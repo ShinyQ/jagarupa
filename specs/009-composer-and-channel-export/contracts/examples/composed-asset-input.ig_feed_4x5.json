@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "composedAssetId": "ca-01JR8Z1Q2W3E4R5T6Y",
+  "candidateId": "cand-01JR8YXXAABBCCDD",
+  "channelId": "ig_feed_4x5",
+  "width": 1080,
+  "height": 1350,
+  "assetRef": "runs/run_01JR8Z0000000000000000/composed/ig_feed_4x5.jpg",
+  "approvedCopy": [
+    {
+      "role": "headline",
+      "text": "Keripik pedas, renyah sampai remah terakhir"
+    },
+    {
+      "role": "price",
+      "text": "Rp25.000"
+    },
+    {
+      "role": "cta",
+      "text": "Pesan sekarang"
+    },
+    {
+      "role": "other",
+      "text": "P-IRT No. 2133201011234"
+    }
+  ],
+  "requiredDisclaimers": [
+    {
+      "ruleId": "AI-01",
+      "text": "Dibuat dengan AI"
+    }
+  ],
+  "layout": [
+    {
+      "role": "headline",
+      "box": [
+        0.0815,
+        0.06,
+        0.837,
+        0.14
+      ],
+      "text": "Keripik pedas, renyah sampai remah terakhir",
+      "fontPx": 58,
+      "contrast": 7.9
+    },
+    {
+      "role": "price",
+      "box": [
+        0.0815,
+        0.21,
+        0.3,
+        0.06
+      ],
+      "text": "Rp25.000",
+      "fontPx": 52,
+      "contrast": 8.4
+    },
+    {
+      "role": "cta",
+      "box": [
+        0.0815,
+        0.84,
+        0.35,
+        0.05
+      ],
+      "text": "Pesan sekarang",
+      "fontPx": 34,
+      "contrast": 5.1
+    },
+    {
+      "role": "disclaimer",
+      "box": [
+        0.62,
+        0.905,
+        0.2985,
+        0.03
+      ],
+      "text": "Dibuat dengan AI",
+      "fontPx": 22,
+      "contrast": 6.2
+    },
+    {
+      "role": "other",
+      "box": [
+        0.0815,
+        0.905,
+        0.45,
+        0.03
+      ],
+      "text": "P-IRT No. 2133201011234",
+      "fontPx": 22,
+      "contrast": 6.2
+    },
+    {
+      "role": "halal_mark",
+      "box": [
+        0.84,
+        0.7,
+        0.0785,
+        0.063
+      ]
+    },
+    {
+      "role": "logo",
+      "box": [
+        0.0815,
+        0.28,
+        0.2,
+        0.08
+      ]
+    },
+    {
+      "role": "product",
+      "box": [
+        0.3,
+        0.35,
+        0.45,
+        0.45
+      ]
+    }
+  ],
+  "logoBox": [
+    0.0815,
+    0.28,
+    0.2,
+    0.08
+  ],
+  "productPlacements": [
+    {
+      "skuClusterId": "sku-keripik-pedas",
+      "box": [
+        0.3,
+        0.35,
+        0.45,
+        0.45
+      ],
+      "cutoutRef": "library/lib_01JR/cutout.png",
+      "maskRef": "library/lib_01JR/mask.png"
+    }
+  ],
+  "gradeRecipe": {
+    "presetId": "pagi_di_warung",
+    "lut": "warm_natural",
+    "saturation": -0.05,
+    "grain": 2.5,
+    "vignette": 0.1
+  },
+  "safety": {
+    "worstSeverity": 0,
+    "categories": {
+      "Hate": 0,
+      "Sexual": 0,
+      "Violence": 0,
+      "SelfHarm": 0
+    },
+    "analyzedAt": "2026-10-02T03:14:06Z"
+  },
+  "postFixesApplied": [
+    "SLP-C02"
+  ]
+}

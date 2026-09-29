@@ -1,0 +1,99 @@
+{
+  "$comment": "Additive patch to contracts/events/run-event.v1.schema.json (after 008). Apply: add the two type values to the type enum, one if/then block per type on data (flat, no schema combinators), and add phase values to agent.step. Payloads carry references and counts only: no text, URLs or tenant ids.",
+  "typeEnumAdd": [
+    "composer.asset_ready",
+    "composer.completed"
+  ],
+  "agentStepPhaseEnumAdd": [
+    "compose.plan",
+    "compose.render",
+    "compose.encode",
+    "compose.recompose"
+  ],
+  "dataSchemas": {
+    "composer.asset_ready": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channelId",
+        "status"
+      ],
+      "properties": {
+        "channelId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{2,40}$"
+        },
+        "composedAssetId": {
+          "type": "string",
+          "pattern": "^ca-[0-9A-Za-z]{10,40}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "composed",
+            "blocked",
+            "missing"
+          ]
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "jpg",
+            "png"
+          ]
+        },
+        "reasonCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        }
+      }
+    },
+    "composer.completed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "composed",
+        "missing",
+        "blocked",
+        "catalogVersion"
+      ],
+      "properties": {
+        "composed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "catalogVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        }
+      }
+    }
+  }
+}
