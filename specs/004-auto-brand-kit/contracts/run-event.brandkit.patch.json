@@ -1,0 +1,108 @@
+{
+  "$comment": "Additive patch to contracts/events/run-event.v1.schema.json (001). Apply: (1) append 'brandkit.section_ready' to properties.type.enum; (2) insert the ifThen block as a new innermost else-branch; (3) add $defs.brandkitSectionReady. No schema combinators. No tenant ids, colors, text or links.",
+  "enumAddition": "brandkit.section_ready",
+  "ifThen": {
+    "if": {
+      "properties": {
+        "type": {
+          "const": "brandkit.section_ready"
+        }
+      }
+    },
+    "then": {
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/brandkitSectionReady"
+        }
+      }
+    }
+  },
+  "defs": {
+    "brandkitSectionReady": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "draftId",
+        "section",
+        "status"
+      ],
+      "properties": {
+        "draftId": {
+          "type": "string",
+          "pattern": "^bkd-[0-9A-Za-z]{10,40}$"
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "logo",
+            "palette",
+            "typography",
+            "tone",
+            "photography",
+            "presets",
+            "do_dont",
+            "rubric"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "warning"
+          ]
+        },
+        "warningCodes": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+\\.[a-z_]+$"
+          }
+        }
+      }
+    }
+  },
+  "progressSteps": [
+    "brandkit.prepare",
+    "brandkit.logo",
+    "brandkit.palette",
+    "brandkit.photos",
+    "brandkit.synthesize",
+    "brandkit.validate",
+    "brandkit.render"
+  ],
+  "progressMessageKeys": [
+    "brandkit.progress.prepare",
+    "brandkit.progress.logo",
+    "brandkit.progress.palette",
+    "brandkit.progress.photos",
+    "brandkit.progress.synthesize",
+    "brandkit.progress.validate",
+    "brandkit.progress.render"
+  ],
+  "terminalResult": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "brandId",
+      "draftId"
+    ],
+    "properties": {
+      "brandId": {
+        "type": "string",
+        "pattern": "^b-[0-9A-Za-z]{10,40}$"
+      },
+      "draftId": {
+        "type": "string",
+        "pattern": "^bkd-[0-9A-Za-z]{10,40}$"
+      }
+    }
+  },
+  "libraryIngestResultAddition": {
+    "followUpRunId": {
+      "type": "string",
+      "pattern": "^r-[0-9A-Za-z]{10,40}$",
+      "description": "Optional; set when the ingest auto-started a brand_kit run (R17)"
+    }
+  }
+}

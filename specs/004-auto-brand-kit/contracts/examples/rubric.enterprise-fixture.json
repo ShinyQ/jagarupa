@@ -1,0 +1,160 @@
+{
+  "id": "bnp-brand-guardian",
+  "version": "1.0.0",
+  "brand": "Bank Nusantara Prima",
+  "effective_date": "2026-09-29",
+  "tier": "enterprise",
+  "template": {
+    "id": "brand-book",
+    "version": 1
+  },
+  "scoring": {
+    "scale": {
+      "min": 0,
+      "max": 5
+    },
+    "formula": "sum(weight * score / 5)",
+    "pass_threshold": 80,
+    "min_criterion_ratio": 0.6
+  },
+  "refine": {
+    "max_loops": 3,
+    "on_exhaustion": "escalate_to_human",
+    "feedback_targets": [
+      "art_director",
+      "copywriter",
+      "composer"
+    ]
+  },
+  "evaluation_order": [
+    "code",
+    "text",
+    "vision"
+  ],
+  "hard_gates": [
+    {
+      "id": "REG-OJK-01",
+      "method": "code+text",
+      "check": "LF-01 exact string present in ID",
+      "source": "brand_book"
+    },
+    {
+      "id": "REG-OJK-03",
+      "method": "vision",
+      "check": "no OJK logo or lookalike lettering",
+      "source": "brand_book"
+    },
+    {
+      "id": "REG-SAFE-01",
+      "method": "code",
+      "check": "Content Safety severity within threshold",
+      "source": "brand_book"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "legal_and_claims",
+      "weight": 20,
+      "method": [
+        "code",
+        "text"
+      ]
+    },
+    {
+      "id": "logo_integrity",
+      "weight": 15,
+      "method": [
+        "code",
+        "vision"
+      ]
+    },
+    {
+      "id": "color_palette",
+      "weight": 10,
+      "method": [
+        "code"
+      ],
+      "palette": {
+        "primary": {
+          "indigo_tarum": "#2B2D6E",
+          "putih_kapas": "#FAF7F2"
+        },
+        "accent": {
+          "kunyit_gold": "#E3A21A"
+        }
+      },
+      "forbidden": [
+        {
+          "name": "competitor_blue_range",
+          "from": "#005BAC",
+          "to": "#0072BC",
+          "max_area_pct": 5
+        }
+      ]
+    },
+    {
+      "id": "typography_legibility",
+      "weight": 10,
+      "method": [
+        "code"
+      ],
+      "fonts": {
+        "headline": "Plus Jakarta Sans 800",
+        "body": "Plus Jakarta Sans 400",
+        "legal": "Inter 400"
+      },
+      "min_legal_px": {
+        "ig_feed_1080x1350": 22
+      }
+    },
+    {
+      "id": "imagery_style",
+      "weight": 15,
+      "method": [
+        "vision"
+      ]
+    },
+    {
+      "id": "people_and_culture",
+      "weight": 10,
+      "method": [
+        "vision"
+      ]
+    },
+    {
+      "id": "copy_and_tone",
+      "weight": 10,
+      "method": [
+        "text"
+      ]
+    },
+    {
+      "id": "composition_channel_fit",
+      "weight": 10,
+      "method": [
+        "code",
+        "vision"
+      ]
+    }
+  ],
+  "banned_terms": {
+    "superlatives": {
+      "id": [
+        "terbaik",
+        "paling"
+      ],
+      "en": [
+        "best"
+      ],
+      "exception": "allowed only with LF-07 source and period approved by Compliance"
+    }
+  },
+  "output_schema": {
+    "verdict": "PASS | FAIL | ESCALATE",
+    "score": "0..100",
+    "loop": "0..3",
+    "hard_gate_failures": "[rule_id]",
+    "criteria_scores": "{...}",
+    "findings": "[...]"
+  }
+}
