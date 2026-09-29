@@ -1,0 +1,29 @@
+{
+  "$comment": "Additive patch to contracts/events/run-event.v1.schema.json (001). Apply: (1) append 'library.asset_processed' to properties.type.enum; (2) insert the ifThen block below as a new innermost else-branch before the terminal chain ends (any position in the if/then/else chain is valid because types are mutually exclusive); (3) add $defs.libraryAssetProcessed. No schema combinators. No tenant ids, links or binaries.",
+  "enumAddition": "library.asset_processed",
+  "ifThen": {
+    "if": {"properties": {"type": {"const": "library.asset_processed"}}},
+    "then": {"properties": {"data": {"$ref": "#/$defs/libraryAssetProcessed"}}}
+  },
+  "defs": {
+    "libraryAssetProcessed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assetId", "status", "processed", "total"],
+      "properties": {
+        "assetId": {"type": "string", "pattern": "^la-[0-9A-Za-z]{10,40}$"},
+        "status": {"type": "string", "enum": ["ready", "needs_review", "duplicate", "quarantined", "failed"]},
+        "category": {"type": "string", "enum": ["product", "packaging", "logo", "store_front", "store_interior", "staff", "owner", "prop", "background", "lifestyle", "menu", "campaign_visual", "other"]},
+        "qualityBand": {"type": "string", "enum": ["good", "fair", "poor"]},
+        "skuClusterId": {"type": "string", "pattern": "^sku-[0-9A-Za-z]{10,40}$"},
+        "duplicateOf": {"type": "string", "pattern": "^la-[0-9A-Za-z]{10,40}$"},
+        "peopleConsentRequired": {"type": "boolean"},
+        "reasonCode": {"type": "string", "maxLength": 64},
+        "processed": {"type": "integer", "minimum": 0, "maximum": 30},
+        "total": {"type": "integer", "minimum": 1, "maximum": 30}
+      }
+    }
+  },
+  "progressSteps": ["library.normalize", "library.assets", "library.cluster", "library.index"],
+  "progressMessageKeys": ["library.progress.normalize", "library.progress.assets", "library.progress.cluster", "library.progress.index"]
+}

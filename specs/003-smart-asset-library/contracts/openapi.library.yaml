@@ -1,0 +1,428 @@
+openapi: 3.1.0
+info:
+  title: JagaRupa api (003 smart asset library fragment)
+  version: 0.3.0
+  description: >
+    Additive fragment merged into the 001 api surface. Same security and headers as 001
+    (webCaller token plus server-built X-JR-User-Id, X-JR-Tenant-Id, X-JR-Demo, X-Request-Id).
+    Tenant is never accepted in bodies or queries; other-tenant ids return 404 NOT_FOUND.
+    Read permission: all active roles. Write permission (library.write): owner, marketing, designer.
+    Demo sessions: writes allowed except DELETE (DEMO_READ_ONLY). Errors: 001 error-codes.md plus error-codes.md here.
+    $ref targets under #/components/parameters/UserId, TenantId, RunId and responses/Error and schemas/ErrorEnvelope are the 001 components.
+servers:
+  - url: http://ca-jr-api (internal ingress)
+security:
+  - webCaller: []
+paths:
+  /api/v1/library/batches:
+    post:
+      operationId: createLibraryBatch
+      summary: Declare an upload batch (1 to 30 files). Checks role, demo policy, sizes, types and caps before any bytes move; skips files whose sha256 already exists in the tenant.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/CreateBatchRequest" } } }
+      responses:
+        "201": { description: Batch created, content: { application/json: { schema: { $ref: "#/components/schemas/Batch" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/library/batches/{batchId}/files/{assetId}:
+    put:
+      operationId: putLibraryFile
+      summary: Upload one declared file (raw bytes, streamed through the BFF Route Handler). Re-hashes and stores the original.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { $ref: "#/components/parameters/BatchId" }
+        - { $ref: "#/components/parameters/AssetId" }
+        - { name: Content-Type, in: header, required: true, schema: { type: string, enum: [image/jpeg, image/png, image/webp, image/heic, image/heif] } }
+      requestBody:
+        required: true
+        content:
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/png: { schema: { type: string, format: binary } }
+          image/webp: { schema: { type: string, format: binary } }
+          image/heic: { schema: { type: string, format: binary } }
+          image/heif: { schema: { type: string, format: binary } }
+      responses:
+        "204": { description: Stored }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/library/batches/{batchId}/commit:
+    post:
+      operationId: commitLibraryBatch
+      summary: Close the batch and start run kind library_ingest (0 credits). Missing files become failed (upload_incomplete).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/BatchId" }]
+      responses:
+        "202": { description: Ingest run accepted, content: { application/json: { schema: { $ref: "#/components/schemas/IngestAccepted" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/v1/library/assets:
+    get:
+      operationId: listLibraryAssets
+      summary: Paged list or hybrid semantic search of the active tenant's library. With q, results come from the index (tenant filter injected); without q, from the record store ordered by createdAt desc.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: q, in: query, schema: { type: string, maxLength: 200 } }
+        - { name: category, in: query, schema: { type: array, items: { $ref: "#/components/schemas/Category" } }, style: form, explode: true }
+        - { name: skuClusterId, in: query, schema: { type: string } }
+        - { name: qualityBand, in: query, schema: { type: string, enum: [good, fair, poor] } }
+        - { name: cutoutStatus, in: query, schema: { type: string, enum: [none, ready, needs_review, failed] } }
+        - { name: people, in: query, schema: { type: boolean } }
+        - { name: consent, in: query, schema: { type: string, enum: [not_applicable, unknown, granted, declined] } }
+        - { name: status, in: query, schema: { type: string, enum: [processing, ready, needs_review, duplicate, quarantined, failed] } }
+        - { name: includeDuplicates, in: query, schema: { type: boolean, default: false } }
+        - { name: groupBy, in: query, schema: { type: string, enum: [none, category, sku], default: none } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 60, default: 30 } }
+      responses:
+        "200": { description: Page, content: { application/json: { schema: { $ref: "#/components/schemas/AssetPage" } } } }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/library/assets/{assetId}:
+    get:
+      operationId: getLibraryAsset
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/AssetId" }]
+      responses:
+        "200": { description: Asset detail with read links (15 min), content: { application/json: { schema: { $ref: "#/components/schemas/LibraryAssetView" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      operationId: updateLibraryAsset
+      summary: Edit category, productName, variant, tags or skuClusterId (moves to an existing product). Marks fields user-edited. Requires If-Match.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { $ref: "#/components/parameters/AssetId" }
+        - { $ref: "#/components/parameters/IfMatch" }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/UpdateAssetRequest" } } }
+      responses:
+        "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/LibraryAssetView" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: deleteLibraryAsset
+      summary: Hard delete files and index entry (within 1 minute), keep a tombstone, write audit. Refused for demo sessions.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/AssetId" }, { $ref: "#/components/parameters/IfMatch" }]
+      responses:
+        "204": { description: Deleted }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+  /api/v1/library/assets/{assetId}/reingest:
+    post:
+      operationId: reingestLibraryAsset
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/AssetId" }]
+      responses:
+        "202": { description: Ingest run accepted, content: { application/json: { schema: { $ref: "#/components/schemas/IngestAccepted" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/library/assets/{assetId}/consent:
+    put:
+      operationId: setLibraryAssetConsent
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/AssetId" }, { $ref: "#/components/parameters/IfMatch" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ConsentRequest" } } }
+      responses:
+        "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/LibraryAssetView" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/library/assets/{assetId}/safety-confirm:
+    post:
+      operationId: confirmLibraryAssetSafety
+      summary: Confirm a severity-2 safety flag so the asset becomes ready (audited). Not allowed for quarantined assets.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/AssetId" }, { $ref: "#/components/parameters/IfMatch" }]
+      responses:
+        "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/LibraryAssetView" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/library/assets/{assetId}/duplicate-override:
+    post:
+      operationId: overrideLibraryDuplicate
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/AssetId" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/DuplicateOverrideRequest" } } }
+      responses:
+        "200": { description: Updated group, content: { application/json: { schema: { $ref: "#/components/schemas/DuplicateGroup" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/library/assets/{assetId}/similar:
+    get:
+      operationId: findSimilarLibraryAssets
+      summary: Up to 12 usable assets of the active tenant most similar to this asset (image vector plus text vector, RRF; text-only fallback).
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { $ref: "#/components/parameters/AssetId" }
+        - { name: category, in: query, schema: { type: array, items: { $ref: "#/components/schemas/Category" } }, style: form, explode: true }
+        - { name: compositionEligible, in: query, schema: { type: boolean, default: false } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 12, default: 12 } }
+      responses:
+        "200": { description: Similar assets, content: { application/json: { schema: { $ref: "#/components/schemas/SimilarResult" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/library/skus:
+    get:
+      operationId: listSkuClusters
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Products with counts and cover thumbnails, content: { application/json: { schema: { $ref: "#/components/schemas/SkuList" } } } }
+  /api/v1/library/skus/merge:
+    post:
+      operationId: mergeSkuClusters
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/MergeRequest" } } }
+      responses:
+        "200": { description: Target product, content: { application/json: { schema: { $ref: "#/components/schemas/SkuCluster" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/library/skus/{skuId}:
+    patch:
+      operationId: updateSkuCluster
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/SkuId" }, { $ref: "#/components/parameters/IfMatch" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/UpdateSkuRequest" } } }
+      responses:
+        "200": { description: Updated, content: { application/json: { schema: { $ref: "#/components/schemas/SkuCluster" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+  /api/v1/library/skus/{skuId}/split:
+    post:
+      operationId: splitSkuCluster
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/SkuId" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SplitRequest" } } }
+      responses:
+        "201": { description: New product, content: { application/json: { schema: { $ref: "#/components/schemas/SkuCluster" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/library/limits:
+    get:
+      operationId: getLibraryLimits
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Tier caps and current usage, content: { application/json: { schema: { $ref: "#/components/schemas/LibraryLimits" } } } }
+components:
+  parameters:
+    BatchId: { name: batchId, in: path, required: true, schema: { type: string, pattern: "^lb-[0-9A-Za-z]{10,40}$" } }
+    AssetId: { name: assetId, in: path, required: true, schema: { type: string, pattern: "^la-[0-9A-Za-z]{10,40}$" } }
+    SkuId: { name: skuId, in: path, required: true, schema: { type: string, pattern: "^sku-[0-9A-Za-z]{10,40}$" } }
+    IfMatch: { name: If-Match, in: header, required: true, schema: { type: string } }
+  schemas:
+    Category: { type: string, enum: [product, packaging, logo, store_front, store_interior, staff, owner, prop, background, lifestyle, menu, campaign_visual, other] }
+    CreateBatchRequest:
+      type: object
+      additionalProperties: false
+      required: [files]
+      properties:
+        retakeOf: { type: string, pattern: "^la-[0-9A-Za-z]{10,40}$", description: "Only with exactly one file" }
+        files:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            type: object
+            additionalProperties: false
+            required: [clientId, fileName, mime, bytes, sha256, slot]
+            properties:
+              clientId: { type: string, maxLength: 64 }
+              fileName: { type: string, maxLength: 255 }
+              mime: { type: string, enum: [image/jpeg, image/png, image/webp, image/heic, image/heif] }
+              bytes: { type: integer, minimum: 1 }
+              sha256: { type: string, pattern: "^[0-9a-f]{64}$" }
+              slot: { type: string, enum: [photo, logo] }
+    Batch:
+      type: object
+      required: [batchId, expiresAt, items]
+      properties:
+        batchId: { type: string }
+        expiresAt: { type: string, format: date-time }
+        items:
+          type: array
+          items:
+            type: object
+            required: [clientId, action]
+            properties:
+              clientId: { type: string }
+              action: { type: string, enum: [upload, exists, rejected] }
+              assetId: { type: string, description: "Set when action is upload" }
+              existingAssetId: { type: string, description: "Set when action is exists" }
+              reasonCode: { type: string, description: "Set when action is rejected" }
+    IngestAccepted:
+      type: object
+      required: [runId, batchId, assetIds]
+      properties:
+        runId: { type: string }
+        batchId: { type: string }
+        assetIds: { type: array, items: { type: string } }
+    ReadLinks:
+      type: object
+      description: Per-blob read links, at most 15 minutes, absent for quarantined or deleted assets
+      properties:
+        thumb: { type: string, format: uri }
+        working: { type: string, format: uri }
+        original: { type: string, format: uri }
+        cutout: { type: string, format: uri }
+        expiresAt: { type: string, format: date-time }
+    LibraryAssetSummary:
+      type: object
+      required: [id, status, category, qualityBand, duplicateCount, updatedAt]
+      properties:
+        id: { type: string }
+        status: { type: string }
+        category: { $ref: "#/components/schemas/Category" }
+        productName: { type: [string, "null"] }
+        variant: { type: [string, "null"] }
+        skuClusterId: { type: [string, "null"] }
+        qualityBand: { type: [string, "null"], enum: [good, fair, poor, null] }
+        topTipId: { type: [string, "null"] }
+        peopleCount: { type: integer }
+        consent: { type: string }
+        cutoutStatus: { type: string }
+        duplicateCount: { type: integer }
+        thumb: { type: [string, "null"], format: uri }
+        score: { type: [number, "null"], description: "Relevance or similarity when from search" }
+        updatedAt: { type: string, format: date-time }
+    AssetPage:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/LibraryAssetSummary" } }
+        groups:
+          type: array
+          items: { type: object, properties: { key: { type: string }, label: { type: string }, count: { type: integer } } }
+        nextCursor: { type: [string, "null"] }
+        linksExpireAt: { type: string, format: date-time }
+    LibraryAssetView:
+      type: object
+      description: LibraryAsset v1 minus tenantId, files and internal markers, plus links, etag and permissions
+      required: [id, etag, status, category, quality, people, cutout, safety, duplicate, lineage, userEdited, canEdit, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        etag: { type: string }
+        status: { type: string }
+        slot: { type: string }
+        category: { $ref: "#/components/schemas/Category" }
+        categoryConfidence: { type: [number, "null"] }
+        skuClusterId: { type: [string, "null"] }
+        productName: { type: [string, "null"] }
+        variant: { type: [string, "null"] }
+        description: { type: object }
+        dominantColors: { type: array, items: { type: object } }
+        quality: { type: object }
+        people: { type: object }
+        cutout: { type: object, description: "cutout without file reference" }
+        safety: { type: object }
+        duplicate: { type: object }
+        lineage: { type: object, description: "uploadedBy shown as display name" }
+        userEdited: { type: array, items: { type: string } }
+        links: { $ref: "#/components/schemas/ReadLinks" }
+        canEdit: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        processedAt: { type: [string, "null"], format: date-time }
+    UpdateAssetRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        category: { $ref: "#/components/schemas/Category" }
+        productName: { type: [string, "null"], maxLength: 80 }
+        variant: { type: [string, "null"], maxLength: 80 }
+        tags: { type: array, maxItems: 20, items: { type: string, maxLength: 40 } }
+        skuClusterId: { type: [string, "null"], description: "Existing product id, or null to detach" }
+    ConsentRequest:
+      type: object
+      additionalProperties: false
+      required: [consent, attestation]
+      properties:
+        consent: { type: string, enum: [granted, declined] }
+        attestation: { type: string, enum: [library.consent.attest.v1], description: "i18n key of the attestation text shown to the user" }
+    DuplicateOverrideRequest:
+      type: object
+      additionalProperties: false
+      required: [action]
+      properties:
+        action: { type: string, enum: [not_duplicate, make_primary] }
+    DuplicateGroup:
+      type: object
+      properties:
+        groupId: { type: [string, "null"] }
+        primaryId: { type: string }
+        memberIds: { type: array, items: { type: string } }
+    SkuCluster:
+      type: object
+      required: [id, etag, name, memberCount]
+      properties:
+        id: { type: string }
+        etag: { type: string }
+        name: { type: string }
+        variants: { type: array, items: { type: string } }
+        coverAssetId: { type: [string, "null"] }
+        coverThumb: { type: [string, "null"], format: uri }
+        memberCount: { type: integer }
+        source: { type: string, enum: [ai, user] }
+    SkuList:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/SkuCluster" } }
+    MergeRequest:
+      type: object
+      additionalProperties: false
+      required: [targetId, sourceIds]
+      properties:
+        targetId: { type: string, pattern: "^sku-[0-9A-Za-z]{10,40}$" }
+        sourceIds: { type: array, minItems: 1, maxItems: 20, items: { type: string, pattern: "^sku-[0-9A-Za-z]{10,40}$" } }
+    SplitRequest:
+      type: object
+      additionalProperties: false
+      required: [assetIds]
+      properties:
+        assetIds: { type: array, minItems: 1, items: { type: string, pattern: "^la-[0-9A-Za-z]{10,40}$" } }
+        name: { type: string, maxLength: 80 }
+    UpdateSkuRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        coverAssetId: { type: string, pattern: "^la-[0-9A-Za-z]{10,40}$" }
+    SimilarResult:
+      type: object
+      required: [items, mode]
+      properties:
+        mode: { type: string, enum: [hybrid, text_only] }
+        items: { type: array, items: { $ref: "#/components/schemas/LibraryAssetSummary" } }
+    LibraryLimits:
+      type: object
+      properties:
+        maxBatchFiles: { type: integer }
+        maxFileBytes: { type: integer }
+        maxActiveAssets: { type: integer }
+        activeAssets: { type: integer }
+        maxIngestPer30Days: { type: integer }
+        ingested30Days: { type: integer }

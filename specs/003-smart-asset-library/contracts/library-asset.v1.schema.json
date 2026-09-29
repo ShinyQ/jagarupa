@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/library/library-asset.v1.schema.json",
+  "title": "JagaRupa LibraryAsset record v1",
+  "description": "Frozen internal record for a Smart Asset Library asset (Cosmos container assets, type library_asset). Consumed by 004 (brand kit), 006 (composition references) and 011 (MCP find_similar_assets). Flat: no schema combinators. Changes are additive within schemaVersion 1. tenantId is server-side only and never sent to browsers; the API view is LibraryAssetView in openapi.library.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "tenantId", "type", "status", "slot", "category", "fingerprint", "duplicate", "people", "cutout", "safety", "files", "embeddings", "lineage", "userEdited", "indexState", "purgeState", "createdAt", "updatedAt"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "id": {"type": "string", "pattern": "^la-[0-9A-Za-z]{10,40}$"},
+    "tenantId": {"type": "string", "pattern": "^t-[a-z0-9-]{3,60}$"},
+    "type": {"const": "library_asset"},
+    "brandId": {"type": ["string", "null"], "maxLength": 64},
+    "status": {"type": "string", "enum": ["uploaded", "processing", "ready", "needs_review", "duplicate", "quarantined", "failed", "deleted"]},
+    "slot": {"type": "string", "enum": ["photo", "logo"]},
+    "category": {"$ref": "#/$defs/category"},
+    "categoryConfidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "skuClusterId": {"type": ["string", "null"], "pattern": "^sku-[0-9A-Za-z]{10,40}$"},
+    "productName": {"type": ["string", "null"], "maxLength": 80},
+    "variant": {"type": ["string", "null"], "maxLength": 80},
+    "description": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["captionId", "captionEn", "tags", "hasText"],
+      "properties": {
+        "captionId": {"type": "string", "maxLength": 600},
+        "captionEn": {"type": "string", "maxLength": 600},
+        "scene": {"type": ["string", "null"], "maxLength": 120},
+        "props": {"type": "array", "maxItems": 12, "items": {"type": "string", "maxLength": 40}},
+        "tags": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 40}},
+        "hasText": {"type": "boolean"},
+        "ocrText": {"type": ["string", "null"], "maxLength": 1000}
+      }
+    },
+    "dominantColors": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["hex", "ratio"],
+        "properties": {
+          "hex": {"type": "string", "pattern": "^#[0-9A-F]{6}$"},
+          "ratio": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "band", "blur", "exposure", "resolution", "framing", "retakeTipIds"],
+      "properties": {
+        "score": {"type": "integer", "minimum": 0, "maximum": 100},
+        "band": {"type": "string", "enum": ["good", "fair", "poor"]},
+        "blur": {"type": "integer", "minimum": 0, "maximum": 100},
+        "exposure": {"type": "integer", "minimum": 0, "maximum": 100},
+        "resolution": {"type": "integer", "minimum": 0, "maximum": 100},
+        "framing": {"type": "integer", "minimum": 0, "maximum": 100},
+        "retakeTipIds": {"type": "array", "maxItems": 3, "items": {"type": "string", "pattern": "^RT-[A-Z0-9-]{2,20}$"}}
+      }
+    },
+    "fingerprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256"],
+      "properties": {
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "phash": {"type": ["string", "null"], "pattern": "^[0-9a-f]{16}$"},
+        "width": {"type": ["integer", "null"], "minimum": 1},
+        "height": {"type": ["integer", "null"], "minimum": 1}
+      }
+    },
+    "duplicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["groupId", "isPrimary", "primaryId", "notDuplicateOf"],
+      "properties": {
+        "groupId": {"type": ["string", "null"], "maxLength": 64},
+        "isPrimary": {"type": "boolean"},
+        "primaryId": {"type": ["string", "null"], "pattern": "^la-[0-9A-Za-z]{10,40}$"},
+        "notDuplicateOf": {"type": "array", "maxItems": 50, "items": {"type": "string", "pattern": "^la-[0-9A-Za-z]{10,40}$"}}
+      }
+    },
+    "people": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "consent"],
+      "properties": {
+        "count": {"type": "integer", "minimum": 0},
+        "consent": {"type": "string", "enum": ["not_applicable", "unknown", "granted", "declined"]},
+        "consentBy": {"type": ["string", "null"], "maxLength": 80},
+        "consentAt": {"type": ["string", "null"], "format": "date-time"}
+      }
+    },
+    "cutout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reasons"],
+      "properties": {
+        "status": {"type": "string", "enum": ["none", "ready", "needs_review", "failed"]},
+        "reasons": {"type": "array", "maxItems": 5, "items": {"type": "string", "enum": ["fg_too_small", "fg_too_large", "multiple_objects", "touches_edge", "holes", "segmenter_error"]}},
+        "foregroundRatio": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "bbox": {"type": ["array", "null"], "minItems": 4, "maxItems": 4, "items": {"type": "number", "minimum": 0, "maximum": 1}},
+        "file": {"$ref": "#/$defs/fileRefNullable"},
+        "segmenter": {"type": ["string", "null"], "maxLength": 64}
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"type": "string", "enum": ["pending", "pass", "needs_review", "quarantined"]},
+        "maxSeverity": {"type": ["integer", "null"], "minimum": 0, "maximum": 7},
+        "categories": {"type": "array", "maxItems": 4, "items": {"type": "string", "enum": ["Hate", "SelfHarm", "Sexual", "Violence"]}},
+        "confirmedBy": {"type": ["string", "null"], "maxLength": 80}
+      }
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["original", "working", "thumb"],
+      "properties": {
+        "original": {"$ref": "#/$defs/fileRefNullable"},
+        "working": {"$ref": "#/$defs/fileRefNullable"},
+        "thumb": {"$ref": "#/$defs/fileRefNullable"}
+      }
+    },
+    "embeddings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["image", "text"],
+      "properties": {
+        "image": {"type": "string", "enum": ["none", "ok", "pending", "failed"]},
+        "imageModel": {"type": ["string", "null"], "maxLength": 64},
+        "imageRetries": {"type": "integer", "minimum": 0, "maximum": 10},
+        "text": {"type": "string", "enum": ["none", "ok", "failed"]},
+        "textModel": {"type": ["string", "null"], "maxLength": 64}
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["batchId", "runIds", "uploadedBy", "source", "fileName", "uploadedAt"],
+      "properties": {
+        "batchId": {"type": "string", "pattern": "^lb-[0-9A-Za-z]{10,40}$"},
+        "runIds": {"type": "array", "maxItems": 20, "items": {"type": "string", "pattern": "^r-[0-9A-Za-z]{10,40}$"}},
+        "uploadedBy": {"type": "string", "maxLength": 80},
+        "source": {"type": "string", "enum": ["upload", "retake", "seed"]},
+        "retakeOf": {"type": ["string", "null"], "pattern": "^la-[0-9A-Za-z]{10,40}$"},
+        "fileName": {"type": "string", "maxLength": 255},
+        "uploadedAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "userEdited": {"type": "array", "uniqueItems": true, "items": {"type": "string", "enum": ["category", "productName", "variant", "tags", "skuClusterId"]}},
+    "models": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "verbalizerDeployment": {"type": ["string", "null"], "maxLength": 64},
+        "verbalizerModel": {"type": ["string", "null"], "maxLength": 64},
+        "verbalizerEffort": {"type": ["string", "null"], "enum": ["low", "medium", "high", "xhigh", null]},
+        "embedModel": {"type": ["string", "null"], "maxLength": 64},
+        "visionModelVersion": {"type": ["string", "null"], "maxLength": 32},
+        "safetyApiVersion": {"type": ["string", "null"], "maxLength": 32},
+        "segmenter": {"type": ["string", "null"], "maxLength": 64}
+      }
+    },
+    "indexState": {"type": "string", "enum": ["none", "current", "stale"]},
+    "purgeState": {"type": "string", "enum": ["none", "pending", "done"]},
+    "failure": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "code": {"type": "string", "maxLength": 64},
+        "step": {"type": "string", "maxLength": 64},
+        "at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "createdAt": {"type": "string", "format": "date-time"},
+    "updatedAt": {"type": "string", "format": "date-time"},
+    "processedAt": {"type": ["string", "null"], "format": "date-time"},
+    "deletedAt": {"type": ["string", "null"], "format": "date-time"},
+    "deletedBy": {"type": ["string", "null"], "maxLength": 80}
+  },
+  "$defs": {
+    "category": {"type": "string", "enum": ["product", "packaging", "logo", "store_front", "store_interior", "staff", "owner", "prop", "background", "lifestyle", "menu", "campaign_visual", "other"]},
+    "fileRefNullable": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["container", "blob", "mime"],
+      "properties": {
+        "container": {"type": "string", "pattern": "^(originals|library|cutouts|ent-t-[a-z0-9-]{3,60})$"},
+        "blob": {"type": "string", "maxLength": 512, "pattern": "^[^/][^.]*(\\.[a-z0-9]{2,5})?$"},
+        "mime": {"type": "string", "enum": ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]},
+        "bytes": {"type": "integer", "minimum": 0},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1}
+      }
+    }
+  }
+}

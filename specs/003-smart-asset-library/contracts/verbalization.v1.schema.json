@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/library/verbalization.v1.schema.json",
+  "title": "Library verbalization structured output v1",
+  "description": "Strict structured output requested from the chat deployment (gpt-6-luna, xhigh) per library image. Tag schema from docs/research/business/08-differentiation.md section 2.1. Flat, all properties required (strict mode), nullable via type arrays. Must never contain names or identifying details of people.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["category", "categoryConfidence", "productNameGuess", "variant", "scene", "props", "peopleCount", "hasText", "ocrText", "captionId", "captionEn", "tags", "framingScore", "framingIssues", "retakeTipIds"],
+  "properties": {
+    "category": {"type": "string", "enum": ["product", "packaging", "logo", "store_front", "store_interior", "staff", "owner", "prop", "background", "lifestyle", "menu", "campaign_visual", "other"]},
+    "categoryConfidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "productNameGuess": {"type": ["string", "null"], "maxLength": 80},
+    "variant": {"type": ["string", "null"], "maxLength": 80},
+    "scene": {"type": ["string", "null"], "maxLength": 120},
+    "props": {"type": "array", "maxItems": 12, "items": {"type": "string", "maxLength": 40}},
+    "peopleCount": {"type": "integer", "minimum": 0, "maximum": 50},
+    "hasText": {"type": "boolean"},
+    "ocrText": {"type": ["string", "null"], "maxLength": 1000},
+    "captionId": {"type": "string", "maxLength": 600},
+    "captionEn": {"type": "string", "maxLength": 600},
+    "tags": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 40}},
+    "framingScore": {"type": "integer", "minimum": 0, "maximum": 100},
+    "framingIssues": {"type": "array", "maxItems": 5, "items": {"type": "string", "enum": ["cut_off", "too_small", "cluttered", "tilted", "glare", "obstructed", "text_unreadable"]}},
+    "retakeTipIds": {"type": "array", "maxItems": 3, "items": {"type": "string", "enum": ["RT-BLUR", "RT-DARK", "RT-BRIGHT", "RT-BACKLIT", "RT-LOWRES", "RT-CUTOFF", "RT-SMALL", "RT-CLUTTER", "RT-TILT", "RT-GLARE", "RT-TEXT"]}}
+  }
+}
