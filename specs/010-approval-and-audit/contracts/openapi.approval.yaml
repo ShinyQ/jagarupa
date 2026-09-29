@@ -1,0 +1,303 @@
+openapi: 3.1.0
+info:
+  title: JagaRupa api, approval and audit surface (010)
+  version: 0.10.0
+  description: >
+    Additive fragment merged into contracts/openapi/api.snapshot.json. Paths are api paths behind the web tier
+    (Server Actions via internalFetch); no new BFF Route Handler. Tenant and person come only from the verified caller
+    context (001 X-JR-* headers); no tenant id in bodies, queries or paths. Responses carry no tenant id except the
+    documented audit export. Requests, runs, records and notifications of other tenants are indistinguishable from not
+    found. Flat schemas (no anyOf, oneOf, allOf); bodies are defined by the JSON Schemas in this folder and referenced
+    by name. Mutations marked demo are on the demo allowlist (research R14).
+paths:
+  /api/v1/runs/{runId}/approval:
+    get:
+      operationId: getRunApproval
+      summary: Approval view of a run's result (state or not_applicable, eligible and excluded assets, open items, allowed actions for the caller with separation of duties applied, decisions, comments). Runs the idempotent recovery of an interrupted seal.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/RunId" }]
+      responses:
+        "200": { description: Approval view, content: { application/json: { schema: { $ref: "#/components/schemas/ApprovalRequest" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/runs/{runId}/approval/submit:
+    post:
+      operationId: submitApproval
+      summary: Enterprise Marketing submits the result for Compliance review (pending_approval to in_review); freezes eligible assets and hashes; snapshots the sign-off setting; notifies Compliance; withdraws a revised request as superseded. Demo allowed.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/RunId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SubmitRequest" } } } }
+      responses:
+        "200": { description: Updated request, content: { application/json: { schema: { $ref: "#/components/schemas/ApprovalRequest" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/approvals:
+    get:
+      operationId: listApprovals
+      summary: Approval queue of the caller's tenant; default state in_review, oldest first, 20 per page; filters; review actions flagged per item for the caller.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: state, in: query, schema: { type: string, enum: [pending_approval, in_review, awaiting_signoff, changes_requested, approved, rejected, withdrawn] } }
+        - { name: brandId, in: query, schema: { type: string, maxLength: 60 } }
+        - { name: submitterId, in: query, schema: { type: string, maxLength: 80 } }
+        - { name: channelId, in: query, schema: { type: string, maxLength: 60 } }
+        - { name: hasOpenMajor, in: query, schema: { type: boolean } }
+        - { name: overdue, in: query, schema: { type: boolean } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        "200": { description: Queue page, content: { application/json: { schema: { $ref: "#/components/schemas/ApprovalQueuePage" } } } }
+  /api/v1/approvals/{approvalId}:
+    get:
+      operationId: getApproval
+      summary: Approval view by id (same body as getRunApproval).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/ApprovalId" }]
+      responses:
+        "200": { description: Approval view, content: { application/json: { schema: { $ref: "#/components/schemas/ApprovalRequest" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/approvals/{approvalId}/review:
+    get:
+      operationId: getApprovalReview
+      summary: Rule-by-rule report per eligible and excluded asset from 007 verdicts and 008 findings and confirmations, with versions and loop history.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/ApprovalId" }]
+      responses:
+        "200": { description: Review report, content: { application/json: { schema: { $ref: "#/components/schemas/ApprovalReview" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/approvals/{approvalId}/decisions:
+    post:
+      operationId: decideApproval
+      summary: Record a decision (resubmit, approve, sign_off, send_back, reject, withdraw, seller_approve, seller_revise) per the frozen state machine; optimistic concurrency by etag and round; separation of duties for review actions; approve and sign_off seal asset audit records before committing. seller_revise returns a Studio prefill reference. Demo allowed.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/ApprovalId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DecisionRequest" } } } }
+      responses:
+        "200": { description: Updated request, content: { application/json: { schema: { $ref: "#/components/schemas/ApprovalRequest" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/approvals/{approvalId}/clearances:
+    post:
+      operationId: clearApprovalItem
+      summary: Clear an open MAJOR item through the 008 confirmation service. confirm (UMKM owner, final), waive (Compliance, new confirmation countersigned), countersign (Compliance, existing pending confirmation). Separation of duties applies to waive and countersign. BLOCKER never. Demo allowed.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/ApprovalId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ClearanceRequest" } } } }
+      responses:
+        "200": { description: Updated request, content: { application/json: { schema: { $ref: "#/components/schemas/ApprovalRequest" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/approvals/{approvalId}/comments:
+    post:
+      operationId: commentApproval
+      summary: Add a comment on the request, an asset or a finding while in_review or awaiting_signoff (Compliance or Marketing). Demo allowed.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/ApprovalId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CommentRequest" } } } }
+      responses:
+        "201": { description: Updated request, content: { application/json: { schema: { $ref: "#/components/schemas/ApprovalRequest" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/approvals/{approvalId}/revision-prefill:
+    get:
+      operationId: getRevisionPrefill
+      summary: Original campaign-brief.v1 of the request's run plus revision feedback (chips, note, send-back comments) for the Studio; the brief carries revisionOf.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/ApprovalId" }]
+      responses:
+        "200": { description: Prefill, content: { application/json: { schema: { $ref: "#/components/schemas/RevisionPrefill" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/approvals/{approvalId}/audit-export:
+    get:
+      operationId: exportApprovalAudit
+      summary: Authoritative JSON audit export of an approved request with chain verification; writes audit.exported. Roles compliance or admin (enterprise), owner (UMKM). Read-like GET with an audit side effect (same pattern as 009 exports).
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { $ref: "#/components/parameters/ApprovalId" }
+        - { name: format, in: query, schema: { type: string, enum: [json, pdf], default: json }, description: "pdf records the audit entry for a PDF rendered by the browser from the same JSON" }
+        - { name: locale, in: query, schema: { type: string, enum: [id, en], default: id } }
+      responses:
+        "200": { description: Audit export, content: { application/json: { schema: { $ref: "#/components/schemas/AuditExport" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/audit/records:
+    get:
+      operationId: listAuditRecords
+      summary: Asset audit records of the caller's tenant with filters and paging (compliance, admin, owner).
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: brandId, in: query, schema: { type: string, maxLength: 60 } }
+        - { name: channelId, in: query, schema: { type: string, maxLength: 60 } }
+        - { name: approverId, in: query, schema: { type: string, maxLength: 80 } }
+        - { name: ruleId, in: query, schema: { type: string, maxLength: 40 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        "200": { description: Records page, content: { application/json: { schema: { $ref: "#/components/schemas/AuditRecordPage" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/v1/audit/records/{recordId}:
+    get:
+      operationId: getAuditRecord
+      summary: One asset audit record (compliance, admin, owner).
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: recordId, in: path, required: true, schema: { type: string, pattern: "^aar-[0-9A-Za-z]{10,40}$" } }
+      responses:
+        "200": { description: Record, content: { application/json: { schema: { $ref: "#/components/schemas/AssetAuditRecord" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/audit/chain/verify:
+    get:
+      operationId: verifyAuditChain
+      summary: Verify the caller tenant's audit chain (full or incremental from the last verified position); writes audit.verified and updates the head's verified fields (compliance, admin, owner).
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: mode, in: query, schema: { type: string, enum: [full, incremental], default: incremental } }
+      responses:
+        "200": { description: Verification result, content: { application/json: { schema: { $ref: "#/components/schemas/ChainVerify" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/v1/notifications:
+    get:
+      operationId: listNotifications
+      summary: Latest 50 notifications of the caller in the active tenant (90 days) plus unread count.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: summaryOnly, in: query, schema: { type: boolean, default: false } }
+      responses:
+        "200": { description: Notifications, content: { application/json: { schema: { $ref: "#/components/schemas/NotificationList" } } } }
+  /api/v1/notifications/read:
+    post:
+      operationId: markNotificationsRead
+      summary: Mark the caller's notifications read (ids or all). Demo allowed.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                ids: { type: array, maxItems: 50, items: { type: string, pattern: "^n-[0-9A-Za-z]{10,40}$" } }
+                all: { type: boolean }
+      responses:
+        "204": { description: Marked }
+  /api/v1/me/demo-persona:
+    post:
+      operationId: switchDemoPersona
+      summary: Demo sessions on t-bank-nusantara-prima only. Validates and returns the persona identity; the web reissues the session cookie. Audited. Demo allowed.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [persona]
+              properties:
+                persona: { type: string, enum: [rina, sari] }
+      responses:
+        "200":
+          description: Persona identity for the session
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [userId, displayName, roles]
+                properties:
+                  userId: { type: string, enum: [u-demo-rina, u-demo-sari] }
+                  displayName: { type: string }
+                  roles: { type: array, items: { type: string, enum: [marketing, compliance] } }
+        "403": { $ref: "#/components/responses/Error" }
+components:
+  parameters:
+    UserId: { name: X-JR-User-Id, in: header, required: true, schema: { type: string } }
+    TenantId: { name: X-JR-Tenant-Id, in: header, required: true, schema: { type: string }, description: Set only by the web tier from the verified session (001). }
+    RunId: { name: runId, in: path, required: true, schema: { type: string, pattern: "^r-[0-9A-Za-z]{10,40}$" } }
+    ApprovalId: { name: approvalId, in: path, required: true, schema: { type: string, pattern: "^ap-[0-9A-Za-z]{10,40}$" } }
+  responses:
+    Error:
+      description: Error envelope (001)
+      content: { application/json: { schema: { type: object, required: [error], properties: { error: { type: object, required: [code, message], properties: { code: { type: string }, message: { type: string }, details: { type: object } } } } } } }
+  schemas:
+    ApprovalRequest: { type: object, description: "approval-request.v1.schema.json" }
+    ApprovalReview: { type: object, description: "approval-review.v1.schema.json" }
+    SubmitRequest: { type: object, description: "approval-submit.request.v1.schema.json" }
+    DecisionRequest: { type: object, description: "approval-decision.request.v1.schema.json" }
+    ClearanceRequest: { type: object, description: "approval-clearance.request.v1.schema.json" }
+    CommentRequest: { type: object, description: "approval-comment.request.v1.schema.json" }
+    AssetAuditRecord: { type: object, description: "asset-audit-record.v1.schema.json" }
+    AuditExport: { type: object, description: "audit-export.v1.schema.json" }
+    ChainVerify: { type: object, description: "audit-chain-verify.v1.schema.json" }
+    RevisionPrefill:
+      type: object
+      additionalProperties: false
+      required: [brief, feedback]
+      properties:
+        brief: { type: object, description: "campaign-brief.v1 with revisionOf set" }
+        feedback:
+          type: object
+          additionalProperties: false
+          properties:
+            chips: { type: array, maxItems: 10, items: { type: string } }
+            note: { type: string, maxLength: 200 }
+            comments: { type: array, maxItems: 20, items: { type: string, maxLength: 1000 } }
+    ApprovalQueuePage:
+      type: object
+      additionalProperties: false
+      required: [items, page, total, counts]
+      properties:
+        page: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+        counts:
+          type: object
+          additionalProperties: false
+          properties:
+            in_review: { type: integer }
+            awaiting_signoff: { type: integer }
+            changes_requested: { type: integer }
+            overdue: { type: integer }
+        items:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            additionalProperties: false
+            required: [approvalId, runId, state, round, titleKey, channels, submitterName, waitingWorkingDays, overdue, openMajor, canReview]
+            properties:
+              approvalId: { type: string, pattern: "^ap-[0-9A-Za-z]{10,40}$" }
+              runId: { type: string }
+              state: { type: string }
+              round: { type: integer, minimum: 0 }
+              titleKey: { type: string }
+              titleParams: { type: object }
+              brandName: { type: string }
+              channels: { type: array, items: { type: string } }
+              submitterName: { type: string }
+              submittedAt: { type: string, format: date-time }
+              waitingWorkingDays: { type: number }
+              overdue: { type: boolean }
+              openMajor: { type: integer, minimum: 0 }
+              canReview: { type: boolean }
+    AuditRecordPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, total]
+      properties:
+        page: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+        items: { type: array, maxItems: 20, items: { type: object, description: "audit-record-summary.v1.schema.json" } }
+    NotificationList:
+      type: object
+      additionalProperties: false
+      required: [unread, items]
+      properties:
+        unread: { type: integer, minimum: 0 }
+        items: { type: array, maxItems: 50, items: { type: object, description: "notification.v1.schema.json" } }

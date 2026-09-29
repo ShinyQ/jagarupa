@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/approval/approval-submit.request.v1.schema.json",
+  "title": "Approval submit request v1",
+  "description": "POST /api/v1/runs/{runId}/approval/submit body (enterprise Marketing). Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "etag"
+  ],
+  "properties": {
+    "etag": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "comment": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/audit/audit-export.v1.schema.json",
+  "title": "Audit export v1",
+  "description": "GET /api/v1/approvals/{approvalId}/audit-export. Authoritative JSON export of one approved request. Documented exception: includes the caller's own tenant id inside records (from the session) for external auditors. The PDF is a browser rendering of this document. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "exportId",
+    "generatedAt",
+    "generator",
+    "approvalId",
+    "records",
+    "chain"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "exportId": {
+      "type": "string",
+      "pattern": "^ax-[0-9A-Za-z]{10,40}$"
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "generator": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "approvalId": {
+      "type": "string",
+      "pattern": "^ap-[0-9A-Za-z]{10,40}$"
+    },
+    "locale": {
+      "type": "string",
+      "enum": [
+        "id",
+        "en"
+      ]
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "$ref": "asset-audit-record.v1.schema.json"
+      }
+    },
+    "chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "mode",
+        "verifiedAt",
+        "headSeq",
+        "headHash"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "intact",
+            "broken"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "full",
+            "incremental"
+          ]
+        },
+        "verifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "headSeq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "headHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "entriesChecked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fromSeq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "firstBreakSeq": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "breakKind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "content_changed",
+            "link_broken",
+            "sequence_gap",
+            "duplicate",
+            null
+          ]
+        }
+      }
+    },
+    "disclaimerKey": {
+      "type": "string",
+      "maxLength": 128
+    }
+  }
+}

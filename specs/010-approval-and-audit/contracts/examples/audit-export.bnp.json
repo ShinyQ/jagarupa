@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "exportId": "ax-01JEXPORT00000000001",
+  "generatedAt": "2026-09-30T03:45:00Z",
+  "generator": "jr-api 0.10.0",
+  "approvalId": "ap-01JAPPROVAL0000000001",
+  "locale": "id",
+  "records": [
+    {
+      "schemaVersion": 1,
+      "recordId": "aar-01JAAR000000000000001",
+      "sealedAt": "2026-09-30T03:40:00Z",
+      "tenant": {
+        "tenantId": "t-bank-nusantara-prima",
+        "name": "Bank Nusantara Prima",
+        "tier": "enterprise"
+      },
+      "brand": {
+        "brandId": "b-bnp-main",
+        "name": "Bank Nusantara Prima",
+        "kitVersion": 3
+      },
+      "request": {
+        "approvalId": "ap-01JAPPROVAL0000000001",
+        "rounds": 1,
+        "finalState": "approved",
+        "policySteps": [
+          "submit",
+          "compliance_review"
+        ],
+        "workflowVersion": 1,
+        "revisionOf": null
+      },
+      "decisions": [
+        {
+          "action": "submit",
+          "actorId": "u-demo-rina",
+          "actorName": "Rina (Demo)",
+          "actorRole": "marketing",
+          "at": "2026-09-30T03:10:00Z",
+          "round": 1,
+          "comment": "Mohon ditinjau untuk peluncuran Senin.",
+          "reasonChips": [],
+          "note": null,
+          "demo": true
+        },
+        {
+          "action": "approve",
+          "actorId": "u-demo-sari",
+          "actorName": "Sari (Demo)",
+          "actorRole": "compliance",
+          "at": "2026-09-30T03:40:00Z",
+          "round": 1,
+          "comment": "Sesuai POJK 22/2023, footer lengkap.",
+          "reasonChips": [],
+          "note": null,
+          "demo": true
+        }
+      ],
+      "comments": [],
+      "run": {
+        "runId": "r-01JRUNBNP000000000001",
+        "resultId": "cr-01JRESULTBNP00000001",
+        "candidateId": "cand-01JCAND0000000000001",
+        "pickedCandidateId": "cand-01JCAND0000000000001",
+        "startedBy": "u-demo-rina",
+        "startedAt": "2026-09-30T02:58:00Z",
+        "endedAt": "2026-09-30T03:04:30Z",
+        "outcome": "passed",
+        "loopsUsed": 1,
+        "loopCap": 3
+      },
+      "brief": {
+        "campaignBrief": {
+          "schemaVersion": 1,
+          "goal": "promo",
+          "product": "Tabungan Prima Muda"
+        },
+        "structuredBrief": {
+          "schemaVersion": 1
+        }
+      },
+      "libraryAssets": [
+        {
+          "assetId": "la-01JLIB00000000000001",
+          "role": "style_ref",
+          "category": "campaign_visual",
+          "contentHash": "2bb9eaf06f170742743e686076e1cc7e8ce43a9ef6c44cdd8b3487fea364fc5f",
+          "consentAtUse": "not_applicable",
+          "deleted": false
+        }
+      ],
+      "rules": {
+        "packs": [
+          {
+            "packId": "reg/ojk-id",
+            "version": 1,
+            "verified": false
+          },
+          {
+            "packId": "global/slop-detector",
+            "version": 1,
+            "verified": false
+          }
+        ],
+        "rulesFingerprint": "3b9e1f00aa77c4d2",
+        "channelCatalogVersion": "2",
+        "packGroups": [
+          {
+            "groupId": "bank_social",
+            "version": "1"
+          }
+        ],
+        "rubricId": "rb-bnp",
+        "rubricVersion": 2,
+        "slopDefinitionVersion": "1",
+        "calibrationVersion": "1"
+      },
+      "models": [
+        {
+          "role": "chat",
+          "deployment": "chat",
+          "model": "gpt-6-luna",
+          "version": "2026-09-22",
+          "reasoningEffort": "xhigh"
+        },
+        {
+          "role": "vision-judge",
+          "deployment": "vision-judge",
+          "model": "gpt-6-sol",
+          "version": "2026-09-22",
+          "reasoningEffort": "high"
+        }
+      ],
+      "imageEngine": {
+        "requested": "gpt-image-2",
+        "served": "gpt-image-2",
+        "modelVersion": "2026-04-21",
+        "fallback": false,
+        "generationIds": [
+          "g-01JGEN0000000000001"
+        ]
+      },
+      "guardian": {
+        "inLoop": [
+          {
+            "loop": 0,
+            "verdict": "refine",
+            "score": 78,
+            "slopScore": 80
+          },
+          {
+            "loop": 1,
+            "verdict": "pass",
+            "score": 88,
+            "slopScore": 84
+          }
+        ],
+        "final": {
+          "verdict": "pass",
+          "judge": "final",
+          "score": 90,
+          "passMark": 85,
+          "slopScore": 86,
+          "slopBand": "pass",
+          "gates": [
+            {
+              "gateId": "REG-OJK-01",
+              "status": "pass"
+            },
+            {
+              "gateId": "REG-HITL-01",
+              "status": "satisfied"
+            }
+          ],
+          "findings": [
+            {
+              "ruleId": "BRD-PAL-01",
+              "severity": "MAJOR",
+              "stage": "final",
+              "source": "guardian",
+              "messageKey": "guardian.BRD-PAL-01.title",
+              "evidence": "palette share 0.41 < 0.55",
+              "verified": false,
+              "fingerprint": "9f2c4b7a1d3e5f60"
+            }
+          ]
+        },
+        "runFindings": []
+      },
+      "clearances": [
+        {
+          "confirmationId": "rc-01JCONF000000000002",
+          "kind": "waiver",
+          "ruleId": "BRD-PAL-01",
+          "packId": "global/brand-rubric",
+          "packVersion": 1,
+          "severity": "MAJOR",
+          "stage": "final",
+          "fingerprint": "9f2c4b7a1d3e5f60",
+          "reasonId": "other",
+          "reasonText": "Warna kampanye khusus HUT bank sudah disetujui Brand.",
+          "confirmedBy": "u-demo-sari",
+          "confirmedByName": "Sari (Demo)",
+          "confirmedRole": "compliance",
+          "confirmedAt": "2026-09-30T03:35:00Z",
+          "status": "countersigned",
+          "countersignedBy": "u-demo-sari",
+          "countersignedByName": "Sari (Demo)",
+          "countersignedAt": "2026-09-30T03:35:00Z",
+          "verified": false
+        }
+      ],
+      "safety": {
+        "worstSeverity": 0,
+        "source": "composer",
+        "acknowledgedBy": null,
+        "acknowledgedAt": null
+      },
+      "asset": {
+        "composedAssetId": "ca-01JCAIGFEED000000001",
+        "channelId": "ig_feed_1x1",
+        "width": 1080,
+        "height": 1080,
+        "format": "jpg",
+        "bytes": 412233,
+        "contentHash": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+        "generationMode": "generate",
+        "approvedAt": "2026-09-30T03:40:00Z"
+      },
+      "provenance": {
+        "rawGenerationRefs": [
+          "runs/r-01JRUNBNP000000000001/raw/g-01JGEN0000000000001.png"
+        ],
+        "c2paManifestPresent": true,
+        "iptcDigitalSourceType": "compositeSynthetic",
+        "xmpLineageWritten": true,
+        "lineageRef": "ca-01JCAIGFEED000000001",
+        "composedContentHash": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+        "fontsUsed": [
+          "plus-jakarta-sans",
+          "inter"
+        ],
+        "logoVariant": "primary",
+        "operations": [
+          "crop",
+          "resize",
+          "grade"
+        ]
+      },
+      "cost": {
+        "credits": 12,
+        "idr": 27500,
+        "usdEstimate": 1.68
+      },
+      "chain": {
+        "seq": 1287,
+        "prevHash": "84fd9bac333ad79154348296204fa7f8c537a96e08983e5f73b3f5aca8e8edf7",
+        "hash": "06c604b332b386b6cce8355ccf27fffd3a98b7a7a5b9b3a550c039c6ebae38e4",
+        "retainUntil": "2036-09-30T03:40:00Z"
+      }
+    }
+  ],
+  "chain": {
+    "status": "intact",
+    "mode": "full",
+    "verifiedAt": "2026-09-30T03:45:00Z",
+    "headSeq": 1290,
+    "headHash": "9f2e6d33a3717ee826353a404ba4618d1aeeb6879ad7936bce8ed5f46814924d",
+    "entriesChecked": 1290,
+    "fromSeq": 1,
+    "firstBreakSeq": null,
+    "breakKind": null
+  },
+  "disclaimerKey": "audit.export.disclaimer"
+}

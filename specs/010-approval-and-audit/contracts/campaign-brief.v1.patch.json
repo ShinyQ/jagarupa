@@ -1,0 +1,9 @@
+{
+  "$comment": "Additive patch to contracts/campaign/campaign-brief.v1.schema.json (006). Optional revisionOf validated at admission (same tenant, request in changes_requested). Flat.",
+  "properties": {
+    "revisionOf": {
+      "type": "string",
+      "pattern": "^ap-[0-9A-Za-z]{10,40}$"
+    }
+  }
+}

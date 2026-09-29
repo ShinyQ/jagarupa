@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/approval/revision-reasons.v1.schema.json",
+  "title": "Revision reason catalog v1",
+  "description": "services/api/config/revision_reasons.yaml. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "version",
+    "chips"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "chips": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "labelKey"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,40}$"
+          },
+          "labelKey": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "maps006": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "terlalu_ai",
+              "warna_norak",
+              "produknya_beda",
+              "kurang_lokal",
+              "terlalu_ramai",
+              "teks_tidak_natural",
+              null
+            ]
+          },
+          "requiresNote": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/approval/approval-clearance.request.v1.schema.json",
+  "title": "Approval clearance request v1",
+  "description": "POST /api/v1/approvals/{approvalId}/clearances body. kind confirm (UMKM owner, 008 final), waive (Compliance, 008 confirmation countersigned), countersign (Compliance, existing pending confirmation). BLOCKER, MINOR and INFO refused by 008 with RULE_NOT_OVERRIDABLE. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "confirm",
+        "waive",
+        "countersign"
+      ]
+    },
+    "findingFingerprint": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{16,64}$",
+      "description": "required for confirm and waive"
+    },
+    "ruleId": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+    },
+    "confirmationId": {
+      "type": "string",
+      "pattern": "^rc-[0-9A-Za-z]{10,40}$",
+      "description": "required for countersign"
+    },
+    "reasonId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{2,40}$"
+    },
+    "reasonText": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 300
+    }
+  }
+}
