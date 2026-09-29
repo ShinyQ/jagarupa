@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "chips": [
+    {
+      "id": "harga_salah",
+      "labelKey": "revision.chips.harga_salah",
+      "maps006": null
+    },
+    {
+      "id": "teks_kurang_pas",
+      "labelKey": "revision.chips.teks_kurang_pas",
+      "maps006": null
+    },
+    {
+      "id": "ganti_gaya",
+      "labelKey": "revision.chips.ganti_gaya",
+      "maps006": null
+    },
+    {
+      "id": "terlalu_ai",
+      "labelKey": "chips.terlalu_ai",
+      "maps006": "terlalu_ai"
+    },
+    {
+      "id": "warna_norak",
+      "labelKey": "chips.warna_norak",
+      "maps006": "warna_norak"
+    },
+    {
+      "id": "produknya_beda",
+      "labelKey": "chips.produknya_beda",
+      "maps006": "produknya_beda"
+    },
+    {
+      "id": "kurang_lokal",
+      "labelKey": "chips.kurang_lokal",
+      "maps006": "kurang_lokal"
+    },
+    {
+      "id": "terlalu_ramai",
+      "labelKey": "chips.terlalu_ramai",
+      "maps006": "terlalu_ramai"
+    },
+    {
+      "id": "teks_tidak_natural",
+      "labelKey": "chips.teks_tidak_natural",
+      "maps006": "teks_tidak_natural"
+    },
+    {
+      "id": "lainnya",
+      "labelKey": "revision.chips.lainnya",
+      "maps006": null,
+      "requiresNote": true
+    }
+  ]
+}

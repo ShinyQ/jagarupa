@@ -1,0 +1,19 @@
+{
+  "$comment": "Additive patch to contracts/campaign/campaign-result.v1.schema.json (006). Widen properties.approval.enum and add optional approvalId. Existing values unchanged. Flat.",
+  "approvalEnum": [
+    "pending_approval",
+    "not_applicable",
+    "in_review",
+    "awaiting_signoff",
+    "changes_requested",
+    "approved",
+    "rejected",
+    "withdrawn"
+  ],
+  "properties": {
+    "approvalId": {
+      "type": "string",
+      "pattern": "^ap-[0-9A-Za-z]{10,40}$"
+    }
+  }
+}

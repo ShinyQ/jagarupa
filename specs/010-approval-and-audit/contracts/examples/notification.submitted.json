@@ -1,0 +1,13 @@
+{
+  "notificationId": "n-01JNOTIF000000000001",
+  "kind": "submitted",
+  "approvalId": "ap-01JAPPROVAL0000000001",
+  "runId": "r-01JRUNBNP000000000001",
+  "titleKey": "notifications.submitted",
+  "params": {
+    "product": "Tabungan Prima Muda",
+    "round": 1
+  },
+  "createdAt": "2026-09-30T03:10:01Z",
+  "read": false
+}

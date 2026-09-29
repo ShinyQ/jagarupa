@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/audit/audit-chain-verify.v1.schema.json",
+  "title": "Audit chain verification v1",
+  "description": "GET /api/v1/audit/chain/verify response. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "mode",
+    "verifiedAt",
+    "headSeq",
+    "headHash",
+    "entriesChecked"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "intact",
+        "broken"
+      ]
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "full",
+        "incremental"
+      ]
+    },
+    "verifiedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "headSeq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "headHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "entriesChecked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "startSeq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "startKind": {
+      "type": "string",
+      "enum": [
+        "genesis",
+        "checkpoint"
+      ]
+    },
+    "firstBreakSeq": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "breakKind": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "content_changed",
+        "link_broken",
+        "sequence_gap",
+        "duplicate",
+        null
+      ]
+    }
+  }
+}
