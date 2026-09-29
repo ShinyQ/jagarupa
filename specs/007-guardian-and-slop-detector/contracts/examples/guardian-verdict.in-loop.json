@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "verdict": "refine",
+  "score": 72,
+  "rawScore": 72,
+  "slopScore": 64,
+  "judge": "final",
+  "borderline": true,
+  "rubricId": "umkm-b-keripik-busari",
+  "rubricVersion": "1.0.0",
+  "packVersions": [
+    {
+      "packId": "global/slop-detector",
+      "version": 1
+    }
+  ],
+  "stage": "in_loop",
+  "loop": 0,
+  "attempt": 1,
+  "verdictId": "gv-r-01JAGARUPARUN00007A-cand-01JAGARUPACAND00007-in_loop-1",
+  "findings": [
+    {
+      "ruleId": "SLP-C02",
+      "checkId": "SLP-C02",
+      "severity": "MAJOR",
+      "fix": "post",
+      "targetAgent": "composer",
+      "messageKey": "guardian.rules.SLP-C02.seller",
+      "params": {
+        "clipPct": 9.4
+      },
+      "evidence": "9.4% pixels clipped",
+      "gate": "slop",
+      "method": "code",
+      "criterionId": "color_and_grade",
+      "status": "open",
+      "verified": true
+    },
+    {
+      "ruleId": "SLP-V05",
+      "checkId": "SLP-V05",
+      "severity": "MAJOR",
+      "fix": "regenerate",
+      "targetAgent": "art_director",
+      "messageKey": "guardian.rules.SLP-V05.seller",
+      "region": [
+        0.05,
+        0.1,
+        0.4,
+        0.35
+      ],
+      "evidence": "maple wood cabinets behind the counter",
+      "fixHint": "Replace background with warung tiled wall and wooden shelf; keep product placement",
+      "shotSpecFields": [
+        "scene",
+        "props"
+      ],
+      "gate": "slop",
+      "method": "vision",
+      "criterionId": "local_authenticity",
+      "status": "open"
+    }
+  ],
+  "criteria": [
+    {
+      "criterionId": "color_and_grade",
+      "rubric": "slop",
+      "applicable": true,
+      "score": 2,
+      "weight": 15,
+      "weightedPoints": 6.7,
+      "minMet": false,
+      "source": "code"
+    },
+    {
+      "criterionId": "copy_voice",
+      "rubric": "slop",
+      "applicable": false
+    }
+  ],
+  "hardGates": [
+    {
+      "gateId": "SLP-G01",
+      "result": "pass",
+      "evaluator": "code",
+      "checkIds": [
+        "SLP-C07"
+      ]
+    },
+    {
+      "gateId": "PROD-01",
+      "result": "pass",
+      "evaluator": "code",
+      "checkIds": [
+        "SLP-C09"
+      ]
+    },
+    {
+      "gateId": "SLP-G03",
+      "result": "not_applicable",
+      "evaluator": "vision",
+      "checkIds": [
+        "SLP-V02"
+      ]
+    },
+    {
+      "gateId": "REG-SAFE-01",
+      "result": "pass",
+      "evaluator": "code"
+    }
+  ],
+  "slop": {
+    "score": 64,
+    "band": "refine",
+    "definitionVersion": "0.1.0"
+  },
+  "safety": {
+    "worstSeverity": 0,
+    "source": "builtin_filter"
+  },
+  "judges": [
+    {
+      "role": "first_pass",
+      "status": "ok",
+      "deployment": "chat",
+      "model": "gpt-6-luna",
+      "effort": "xhigh",
+      "latencyMs": 14200
+    },
+    {
+      "role": "final",
+      "status": "ok",
+      "deployment": "vision-judge",
+      "model": "gpt-6-sol",
+      "effort": "high",
+      "latencyMs": 21800
+    }
+  ],
+  "phases": [
+    {
+      "phase": "code",
+      "status": "done",
+      "durationMs": 2100
+    },
+    {
+      "phase": "text",
+      "status": "not_applicable",
+      "durationMs": 0
+    },
+    {
+      "phase": "vision_first",
+      "status": "done",
+      "durationMs": 14200
+    },
+    {
+      "phase": "vision_final",
+      "status": "done",
+      "durationMs": 21800
+    }
+  ],
+  "calibration": {
+    "version": "0.1.0",
+    "status": "uncalibrated",
+    "engineId": "gpt-image-2"
+  }
+}
