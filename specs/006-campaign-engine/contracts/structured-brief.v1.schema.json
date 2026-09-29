@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/campaign/structured-brief.v1.schema.json",
+  "title": "StructuredBrief v1",
+  "description": "Brief agent structured output (chat, gpt-6-luna, xhigh). Facts are verbatim from the brief; the agent must not invent prices, facts or claims.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "objective",
+    "audience",
+    "keyMessage",
+    "facts",
+    "channels",
+    "languages",
+    "register",
+    "risks"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "objective": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "audience": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "keyMessage": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "facts": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "maxLength": 80
+      }
+    },
+    "occasionContext": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "promoSummary": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "channels": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{2,40}$"
+      }
+    },
+    "languages": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "string",
+        "enum": [
+          "id",
+          "en"
+        ]
+      }
+    },
+    "register": {
+      "type": "string",
+      "enum": [
+        "santai_umkm",
+        "formal_bank",
+        "gaul_muda"
+      ]
+    },
+    "sceneHints": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "maxLength": 80
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "maxLength": 120
+      }
+    },
+    "risks": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "field"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "real_person_name",
+              "claim",
+              "competitor",
+              "sensitive_topic",
+              "minor_depiction"
+            ]
+          },
+          "field": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      }
+    }
+  }
+}

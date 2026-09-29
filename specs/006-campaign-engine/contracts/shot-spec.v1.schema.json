@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/campaign/shot-spec.v1.schema.json",
+  "title": "ShotSpec v1",
+  "description": "Art Director output (doc 20 section 2.1), validated in code; rendered into the engine prompt by a fixed template. Vocabulary lists (settings, props, light) are validated against the versioned Indonesian context pack; constraints always include the fixed no-text and product-preservation items added by code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "intendedUse",
+    "presetId",
+    "scene",
+    "subject",
+    "camera",
+    "lighting",
+    "grade",
+    "negativeSpace",
+    "constraints"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "intendedUse": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "presetId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{2,40}$"
+    },
+    "composition": {
+      "type": "string",
+      "enum": [
+        "thirds_left",
+        "thirds_right",
+        "top_down_flatlay",
+        "low_angle",
+        "tight_crop",
+        "over_shoulder",
+        "centered_catalog"
+      ]
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "setting",
+        "description"
+      ],
+      "properties": {
+        "setting": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{2,40}$",
+          "description": "Context pack setting id, for example warung_counter"
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 240
+        }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "product",
+            "scene_only",
+            "people_with_product",
+            "people"
+          ]
+        },
+        "libraryAssetId": {
+          "type": "string",
+          "pattern": "^la-[0-9A-Za-z]{10,40}$"
+        },
+        "placement": {
+          "type": "string",
+          "enum": [
+            "left_third",
+            "right_third",
+            "center",
+            "lower_center",
+            "lower_left",
+            "lower_right"
+          ]
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 0.9,
+          "description": "Product box height as a share of the frame"
+        }
+      }
+    },
+    "people": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ageBand",
+          "role"
+        ],
+        "properties": {
+          "ageBand": {
+            "type": "string",
+            "enum": [
+              "20s",
+              "30s",
+              "40s",
+              "50s",
+              "60s"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "attire": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "hijab": {
+            "type": "boolean"
+          },
+          "fictional": {
+            "const": true
+          }
+        }
+      }
+    },
+    "props": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{2,40}$"
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "angle",
+        "lens",
+        "framing",
+        "dof"
+      ],
+      "properties": {
+        "angle": {
+          "type": "string",
+          "enum": [
+            "top_down",
+            "high_45",
+            "eye_level",
+            "low_angle",
+            "handheld_tilt",
+            "straight_on"
+          ]
+        },
+        "lens": {
+          "type": "string",
+          "enum": [
+            "phone_wide",
+            "24mm",
+            "35mm",
+            "50mm",
+            "85mm"
+          ]
+        },
+        "framing": {
+          "type": "string",
+          "enum": [
+            "wide",
+            "medium",
+            "medium_close",
+            "close",
+            "tight_cropped"
+          ]
+        },
+        "dof": {
+          "type": "string",
+          "enum": [
+            "deep",
+            "moderate",
+            "shallow"
+          ]
+        }
+      }
+    },
+    "lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "time",
+        "quality"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "window_left",
+            "window_right",
+            "overcast_daylight",
+            "golden_hour_back",
+            "hard_sun",
+            "mixed_daylight",
+            "warm_indoor"
+          ]
+        },
+        "time": {
+          "type": "string",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        },
+        "quality": {
+          "type": "string",
+          "enum": [
+            "soft",
+            "crisp",
+            "diffuse"
+          ]
+        }
+      }
+    },
+    "grade": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lutId",
+        "saturation",
+        "grain"
+      ],
+      "properties": {
+        "lutId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{2,40}$"
+        },
+        "saturation": {
+          "type": "string",
+          "enum": [
+            "muted",
+            "natural",
+            "rich"
+          ]
+        },
+        "grain": {
+          "type": "string",
+          "enum": [
+            "none",
+            "light",
+            "visible"
+          ]
+        }
+      }
+    },
+    "negativeSpace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "zone",
+        "rule"
+      ],
+      "properties": {
+        "zone": {
+          "type": "string",
+          "enum": [
+            "top_30",
+            "bottom_25",
+            "left_third",
+            "right_third",
+            "top_20_bottom_20"
+          ]
+        },
+        "rule": {
+          "type": "string",
+          "enum": [
+            "calm_low_detail"
+          ]
+        }
+      }
+    },
+    "imperfections": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "maxLength": 80
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "maxLength": 120
+      }
+    },
+    "changedFromPrevious": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "enum": [
+          "presetId",
+          "composition",
+          "scene",
+          "subject",
+          "people",
+          "props",
+          "camera",
+          "lighting",
+          "grade",
+          "negativeSpace",
+          "imperfections"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "id": "20",
+  "runId": "r-01JAGARUPARUN00006A",
+  "seq": 20,
+  "type": "pick.requested",
+  "ts": "2026-10-12T03:15:20.000Z",
+  "data": {
+    "candidateIds": [
+      "cand-01JAGARUPACAND00001",
+      "cand-01JAGARUPACAND00002",
+      "cand-01JAGARUPACAND00003",
+      "cand-01JAGARUPACAND00004"
+    ],
+    "n": 4,
+    "nReason": "default",
+    "expiresAt": "2026-10-12T03:26:00.000Z"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "id": "9",
+  "runId": "r-01JAGARUPARUN00006A",
+  "seq": 9,
+  "type": "guardrail.blocked",
+  "ts": "2026-10-12T03:15:09.000Z",
+  "data": {
+    "stage": "G3",
+    "reasonCode": "indirect_attack_dropped",
+    "category": "library_verbalization"
+  }
+}
