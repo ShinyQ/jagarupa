@@ -1,0 +1,341 @@
+openapi: 3.1.0
+info:
+  title: JagaRupa api (004 auto brand kit fragment)
+  version: 0.4.0
+  description: >
+    Additive fragment merged into the 001 api surface. Same security and headers as 001
+    (webCaller token plus server-built X-JR-User-Id, X-JR-Tenant-Id, X-JR-Demo, X-Request-Id).
+    Tenant is never accepted in bodies, queries or paths; other-tenant ids return 404 NOT_FOUND.
+    Read permission brand.read: all active roles. Write permission brand.write: UMKM owner (enterprise
+    marketing, designer, admin only where tiers.yaml enables the auto kit). Demo sessions: kit runs, draft
+    edits, confirm, discard and rollback allowed; PUT /brand/regulated refused (DEMO_READ_ONLY).
+    Kit runs start through the 001 createRun operation with kind brand_kit (see BrandKitRunInput).
+    Errors: 001 error-codes.md plus error-codes.md here.
+    $ref targets under #/components/parameters/UserId, TenantId and responses/Error are the 001 components.
+servers:
+  - url: http://ca-jr-api (internal ingress)
+security:
+  - webCaller: []
+paths:
+  /api/v1/brand:
+    get:
+      operationId: getBrand
+      summary: Brand status for the active tenant (none, draft_only, active), active version summary, draft summary, active kit run id, remaining kit runs in 24 h, regulated revision.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Brand status, content: { application/json: { schema: { $ref: "#/components/schemas/BrandStatus" } } } }
+  /api/v1/brand/catalog:
+    get:
+      operationId: getBrandCatalog
+      summary: Categories, channels, fonts, style presets, register presets and halal/registration answer options with i18n keys (static configuration, versioned).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Catalog, content: { application/json: { schema: { $ref: "#/components/schemas/BrandCatalog" } } } }
+  /api/v1/brand/kit/suggestions:
+    get:
+      operationId: getKitSuggestions
+      summary: Pre-selected logo and 3 to 10 eligible product assets plus pre-filled answers (no model call); eligibleProductCount and minimum needed.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Suggestions, content: { application/json: { schema: { $ref: "#/components/schemas/KitSuggestions" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/v1/brand/kit/draft:
+    get:
+      operationId: getKitDraft
+      summary: The open draft with sections, provenance, warnings, diff markers vs active, font pairing options and preset preview read links (15 min).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Draft, headers: { ETag: { schema: { type: string } } }, content: { application/json: { schema: { $ref: "#/components/schemas/KitDraft" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: createKitDraftFromActive
+      summary: Start editing the active version ("Ubah") by copying it into a new draft. 409 if a draft already exists.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "201": { description: Draft created, content: { application/json: { schema: { $ref: "#/components/schemas/KitDraft" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+    patch:
+      operationId: updateKitDraft
+      summary: Apply seller edits (palette roles or custom color, font pairing, tone, presets, do and don't, tagline, voice samples, keep sections from active). Re-validates in code and re-instantiates the rubric.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/KitDraftPatch" } } }
+      responses:
+        "200": { description: Updated draft, headers: { ETag: { schema: { type: string } } }, content: { application/json: { schema: { $ref: "#/components/schemas/KitDraft" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: discardKitDraft
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Discarded }
+        "404": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+  /api/v1/brand/kit/draft/confirm:
+    post:
+      operationId: confirmKitDraft
+      summary: Create the next immutable version from the draft, activate it, render the brand book, audit. Refused while BLOCKER banned terms remain.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+      responses:
+        "201": { description: Version created and active, content: { application/json: { schema: { $ref: "#/components/schemas/KitVersionSummary" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/brand/kit/versions:
+    get:
+      operationId: listKitVersions
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Versions newest first, content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: "#/components/schemas/KitVersionSummary" } } } } } } }
+  /api/v1/brand/kit/versions/{version}:
+    get:
+      operationId: getKitVersion
+      summary: Full version view (brand-kit-version.v1 without tenantId) plus 15 min read links for logo variants and previews.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/KitVersion" }]
+      responses:
+        "200": { description: Version, content: { application/json: { schema: { $ref: "#/components/schemas/KitVersionView" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/brand/kit/versions/{version}/rollback:
+    post:
+      operationId: rollbackKitVersion
+      summary: Create version N+1 with the content of {version} and activate it; audited. 409 if {version} is already the active version.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/KitVersion" }]
+      responses:
+        "201": { description: New active version, content: { application/json: { schema: { $ref: "#/components/schemas/KitVersionSummary" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/brand/kit/versions/{version}/brandbook:
+    get:
+      operationId: getBrandbookLink
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { $ref: "#/components/parameters/KitVersion" }
+        - { name: lang, in: query, schema: { type: string, enum: [id, en], default: id } }
+      responses:
+        "200": { description: Short-lived read link, content: { application/json: { schema: { $ref: "#/components/schemas/ReadLink" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/brand/resolved:
+    get:
+      operationId: getResolvedBrand
+      summary: Resolved Brand {profile, rubric, rules_packs} (resolved-brand.v1). Without version returns the active one. 404 BRAND_KIT_NONE when no active version.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: version, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200": { description: Resolved Brand, content: { application/json: { schema: { $ref: "#/components/schemas/ResolvedBrand" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/brand/regulated:
+    get:
+      operationId: getRegulatedProfile
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Regulated profile with derived statuses, headers: { ETag: { schema: { type: string } } }, content: { application/json: { schema: { $ref: "#/components/schemas/RegulatedProfile" } } } }
+    put:
+      operationId: putRegulatedProfile
+      summary: Replace the regulated profile; attestation required; format and expiry validated in code; revision +1; audited. Does not create a kit version.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: If-Match, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/RegulatedProfilePut" } } }
+      responses:
+        "200": { description: Saved, headers: { ETag: { schema: { type: string } } }, content: { application/json: { schema: { $ref: "#/components/schemas/RegulatedProfile" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+components:
+  parameters:
+    KitVersion: { name: version, in: path, required: true, schema: { type: integer, minimum: 1 } }
+  schemas:
+    CreateRunRequestKindAddition:
+      description: 001 CreateRunRequest.kind enum gains brand_kit; input is BrandKitRunInput when kind is brand_kit.
+      type: string
+      enum: [brand_kit]
+    BrandKitRunInput:
+      type: object
+      additionalProperties: false
+      required: [noLogo, productAssetIds]
+      properties:
+        logoAssetId: { type: [string, "null"], pattern: "^la-[0-9A-Za-z]{10,40}$" }
+        noLogo: { type: boolean }
+        productAssetIds: { type: array, minItems: 3, maxItems: 10, uniqueItems: true, items: { type: string, pattern: "^la-[0-9A-Za-z]{10,40}$" } }
+        businessName: { type: string, maxLength: 80 }
+        answers: { $ref: "#/components/schemas/KitAnswers" }
+        replaceDraft: { type: boolean, default: false, description: Required true when an unconfirmed draft exists }
+    KitAnswers:
+      type: object
+      additionalProperties: false
+      properties:
+        category: { type: string, enum: [makanan_olahan, minuman, katering, kosmetik, fashion_batik, kerajinan, rumah_tangga, lainnya] }
+        targetBuyer: { type: string, maxLength: 120, description: Free text, screened by the G1 input gate }
+        toneWords: { type: array, maxItems: 3, items: { type: string, maxLength: 24 } }
+        halal: { type: string, enum: [sudah_halal, sedang_proses, belum, tidak_perlu, unknown] }
+        registration: { type: string, enum: [pirt, bpom, none, unknown] }
+        channels: { type: array, uniqueItems: true, items: { type: string, enum: [shopee, tokopedia_tiktokshop, instagram, whatsapp, facebook, food_delivery] } }
+    BrandStatus:
+      type: object
+      required: [brandId, status, activeVersion, latestVersion, draft, activeKitRunId, kitRunsRemaining24h, regulatedRevision, autoKitEnabled]
+      properties:
+        brandId: { type: [string, "null"] }
+        name: { type: string }
+        status: { type: string, enum: [none, draft_only, active] }
+        activeVersion: { type: [integer, "null"] }
+        latestVersion: { type: integer }
+        draft: { type: [object, "null"], properties: { draftId: { type: string }, basedOnVersion: { type: [integer, "null"] }, warningCount: { type: integer } } }
+        activeKitRunId: { type: [string, "null"] }
+        kitRunsRemaining24h: { type: integer, minimum: 0 }
+        kitRunsResetAt: { type: [string, "null"], format: date-time }
+        regulatedRevision: { type: integer }
+        regulatedReminders: { type: array, items: { type: object, properties: { certId: { type: string }, expiresAt: { type: string, format: date }, status: { type: string, enum: [expiring, expired] } } } }
+        autoKitEnabled: { type: boolean }
+    BrandCatalog:
+      type: object
+      required: [version, categories, channels, fonts, presets, registers]
+      properties:
+        version: { type: integer }
+        categories: { type: array, items: { type: object, properties: { id: { type: string }, labelKey: { type: string } } } }
+        channels: { type: array, items: { type: object, properties: { id: { type: string }, labelKey: { type: string } } } }
+        fonts: { type: array, items: { type: object, properties: { family: { type: string }, weights: { type: array, items: { type: integer } }, classification: { type: string } } } }
+        presets: { type: array, items: { type: object, properties: { id: { type: string }, labelKey: { type: string }, descriptionKey: { type: string } } } }
+        registers: { type: array, items: { type: object, properties: { id: { type: string }, labelKey: { type: string }, sapaan: { type: array, items: { type: string } }, emojiMax: { type: integer } } } }
+    KitSuggestions:
+      type: object
+      required: [logoAssetId, productAssetIds, answers, eligibleProductCount, minProducts, canStart]
+      properties:
+        logoAssetId: { type: [string, "null"] }
+        productAssetIds: { type: array, items: { type: string } }
+        answers: { $ref: "#/components/schemas/KitAnswers" }
+        eligibleProductCount: { type: integer }
+        minProducts: { type: integer }
+        canStart: { type: boolean }
+        blockedReason: { type: [string, "null"], enum: [not_enough_products, run_active, cap_reached, tier_disabled, null] }
+    KitDraft:
+      type: object
+      required: [draftId, brandId, basedOnVersion, profile, rubric, rulesPacks, fontPairings, sections, warnings, links]
+      properties:
+        draftId: { type: string }
+        brandId: { type: string }
+        basedOnVersion: { type: [integer, "null"] }
+        profile: { type: object, description: brand-kit-version.v1 $defs/profile }
+        rubric: { type: object, description: rubric.v1 }
+        rulesPacks: { type: array, items: { type: object } }
+        fontPairings: { type: array, minItems: 3, maxItems: 3, items: { type: object } }
+        sections: { type: object, additionalProperties: { type: object, properties: { provenance: { type: string, enum: [generated, seller, kept_from_active] }, changedFromActive: { type: boolean }, status: { type: string, enum: [pending, ready, warning] } } } }
+        warnings: { type: array, items: { type: object, properties: { code: { type: string }, section: { type: string }, params: { type: object } } } }
+        blockers: { type: array, items: { type: object, properties: { code: { type: string }, section: { type: string }, term: { type: string } } } }
+        links: { type: object, additionalProperties: { $ref: "#/components/schemas/ReadLink" } }
+    KitDraftPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, maxLength: 80 }
+        tagline: { type: object, properties: { id: { type: string, maxLength: 60 } } }
+        palette:
+          type: object
+          additionalProperties: false
+          properties:
+            assign: { type: array, maxItems: 8, items: { type: object, additionalProperties: false, required: [key, role], properties: { key: { type: string }, role: { type: string, enum: [primary, secondary, accent, neutral] }, candidateIndex: { type: integer, minimum: 0, maximum: 7 }, customHex: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }, nameId: { type: string, maxLength: 40 } } } }
+        fontPairingIndex: { type: integer, minimum: 0, maximum: 2 }
+        tone:
+          type: object
+          additionalProperties: false
+          properties:
+            register: { type: string, enum: [santai_umkm, formal_bank, gaul_muda] }
+            sapaan: { type: string, enum: [kak, kamu, Anda] }
+            emojiMax: { type: integer, minimum: 0, maximum: 3 }
+            principles: { type: array, minItems: 3, maxItems: 3, items: { type: string, maxLength: 40 } }
+            voiceSamples: { type: array, maxItems: 10, items: { type: string, maxLength: 600 } }
+        presets: { type: object, additionalProperties: false, properties: { selected: { type: array, minItems: 4, maxItems: 6, items: { type: string } }, defaultPresetId: { type: string } } }
+        do: { type: array, minItems: 5, maxItems: 5, items: { type: string, maxLength: 120 } }
+        dont: { type: array, minItems: 5, maxItems: 5, items: { type: string, maxLength: 120 } }
+        customBannedTerms: { type: array, maxItems: 50, items: { type: string, maxLength: 80 } }
+        keepFromActive: { type: array, uniqueItems: true, items: { type: string, enum: [logo, palette, typography, tone, photography, presets, do_dont] } }
+    KitVersionSummary:
+      type: object
+      required: [version, active, origin, confirmedBy, confirmedAt]
+      properties:
+        version: { type: integer }
+        active: { type: boolean }
+        origin: { type: object, properties: { kind: { type: string, enum: [generated, edited, rollback, seed] }, rollbackOf: { type: [integer, "null"] }, basedOnVersion: { type: [integer, "null"] } } }
+        confirmedBy: { type: string }
+        confirmedByName: { type: string }
+        confirmedAt: { type: string, format: date-time }
+        paletteHex: { type: array, items: { type: string } }
+    KitVersionView:
+      type: object
+      required: [version, active, kit, links]
+      properties:
+        version: { type: integer }
+        active: { type: boolean }
+        kit: { type: object, description: brand-kit-version.v1 without tenantId and files }
+        links: { type: object, additionalProperties: { $ref: "#/components/schemas/ReadLink" } }
+    ResolvedBrand:
+      type: object
+      description: resolved-brand.v1.schema.json
+    RegulatedProfile:
+      type: object
+      required: [revision, verified, halalCertificates, registrations, products]
+      properties:
+        revision: { type: integer }
+        verified: { const: false }
+        halalCertificates: { type: array, items: { $ref: "#/components/schemas/HalalCertificate" } }
+        registrations: { type: array, items: { $ref: "#/components/schemas/Registration" } }
+        products: { type: array, description: Derived per product status as in resolved-brand.v1 regulated.products, items: { type: object } }
+        attestedBy: { type: [string, "null"] }
+        attestedAt: { type: [string, "null"], format: date-time }
+    RegulatedProfilePut:
+      type: object
+      additionalProperties: false
+      required: [halalCertificates, registrations, attestation]
+      properties:
+        halalCertificates: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/HalalCertificate" } }
+        registrations: { type: array, maxItems: 100, items: { $ref: "#/components/schemas/Registration" } }
+        attestation: { const: true }
+    HalalCertificate:
+      type: object
+      additionalProperties: false
+      required: [number, issuer, expiresAt, skuClusterIds]
+      properties:
+        certId: { type: string, pattern: "^hc-[0-9A-Za-z]{10,40}$", description: Server-assigned; omit for new certificates }
+        number: { type: string, maxLength: 40 }
+        issuer: { type: string, enum: [BPJPH, MUI_legacy] }
+        issuedAt: { type: [string, "null"], format: date }
+        expiresAt: { type: string, format: date }
+        skuClusterIds: { type: array, minItems: 1, maxItems: 100, items: { type: string, pattern: "^sku-[0-9A-Za-z]{10,40}$" } }
+        photoAssetId: { type: [string, "null"], pattern: "^la-[0-9A-Za-z]{10,40}$" }
+        status: { type: string, enum: [valid, expiring, expired], readOnly: true }
+    Registration:
+      type: object
+      additionalProperties: false
+      required: [skuClusterId, type, number]
+      properties:
+        skuClusterId: { type: string, pattern: "^sku-[0-9A-Za-z]{10,40}$" }
+        type: { type: string, enum: [PIRT, BPOM_MD, BPOM_ML, BPOM_NA] }
+        number: { type: string, maxLength: 40 }
+    ReadLink:
+      type: object
+      required: [url, expiresAt]
+      properties:
+        url: { type: string, format: uri }
+        expiresAt: { type: string, format: date-time }

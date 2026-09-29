@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/brand/resolved-brand.v1.schema.json",
+  "title": "Resolved Brand v1 {profile, rubric, rules_packs}",
+  "description": "Tier-agnostic object consumed by every later feature (006, 008, 011) and produced for enterprise by 012. profile follows brand-kit-version.v1 $defs/profile for source auto_brand_kit; 012 may populate optional parts only. rubric follows rubric.v1. No tenant ids. Flat: no anyOf, oneOf or allOf.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "brandId",
+    "kitVersion",
+    "tier",
+    "source",
+    "profile",
+    "rubric",
+    "rules_packs",
+    "regulated",
+    "warnings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "brandId": {
+      "type": "string",
+      "pattern": "^b-[0-9A-Za-z]{10,40}$"
+    },
+    "kitVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "umkm",
+        "enterprise"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "auto_brand_kit",
+        "brand_book_pdf"
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "description": "brand-kit-version.v1 $defs/profile (auto_brand_kit) or the 012 enterprise profile"
+    },
+    "rubric": {
+      "type": "object",
+      "description": "rubric.v1"
+    },
+    "rules_packs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "packId",
+          "version",
+          "scope",
+          "reason",
+          "resolved"
+        ],
+        "properties": {
+          "packId": {
+            "type": "string",
+            "pattern": "^[a-z]+/[a-z0-9-]+$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "global",
+              "tier",
+              "category",
+              "channel",
+              "brand"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "resolved": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "regulated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "verified",
+        "products"
+      ],
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified": {
+          "const": false
+        },
+        "products": {
+          "type": "array",
+          "maxItems": 300,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "skuClusterId",
+              "halal",
+              "registrations"
+            ],
+            "properties": {
+              "skuClusterId": {
+                "type": "string",
+                "pattern": "^sku-[0-9A-Za-z]{10,40}$"
+              },
+              "halal": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "valid",
+                      "expiring",
+                      "expired",
+                      "none"
+                    ]
+                  },
+                  "certNumber": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "issuer": {
+                    "type": "string",
+                    "enum": [
+                      "BPJPH",
+                      "MUI_legacy"
+                    ]
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
+              },
+              "registrations": {
+                "type": "array",
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "number"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "PIRT",
+                        "BPOM_MD",
+                        "BPOM_ML",
+                        "BPOM_NA"
+                      ]
+                    },
+                    "number": {
+                      "type": "string",
+                      "maxLength": 40
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z]+\\.[a-z_]+$"
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      }
+    }
+  }
+}

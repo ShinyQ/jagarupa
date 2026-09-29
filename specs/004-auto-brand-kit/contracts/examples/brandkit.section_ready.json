@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "id": "5",
+  "runId": "r-01JAGARUPARUNKIT0001",
+  "seq": 5,
+  "type": "brandkit.section_ready",
+  "ts": "2026-09-30T02:58:12Z",
+  "data": {
+    "draftId": "bkd-01JAGARUPADRAFT00001",
+    "section": "palette",
+    "status": "ready"
+  }
+}
