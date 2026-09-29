@@ -1,0 +1,9 @@
+.next
+node_modules
+bun.lock
+services/api/.venv
+services/api/.ruff_cache
+services/api/uv.lock
+test-results
+playwright-report
+e2e/.auth

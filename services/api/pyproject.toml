@@ -1,0 +1,49 @@
+[project]
+name = "ai-me-template-api"
+version = "1.0.0"
+description = "FastAPI service for MII Template Dashboard (baseline §7)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi[standard]>=0.141.1",
+    "uvicorn[standard]>=0.54.0",
+    "python-multipart>=0.0.32",
+    "pydantic-settings>=2.15.0",
+    # agent-framework: core/openai/foundry/declarative have stable releases;
+    # anthropic and bedrock do not yet, so their latest are betas. These
+    # versions resolve together against agent-framework-core 1.19.0.
+    "agent-framework-core>=1.19.0",
+    "agent-framework-openai>=1.14.4",
+    "agent-framework-foundry>=1.13.1",
+    "agent-framework-anthropic>=1.0.0b260918",
+    "agent-framework-bedrock>=1.0.0b260918",
+    "agent-framework-declarative>=1.1.0",
+    "pyyaml>=6.0.3",
+    "sse-starlette>=3.4.11",
+    "azure-cosmos>=4.17.1",
+    "azure-identity>=1.25.3",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.16.9",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["app", "."]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # Pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+]
+ignore = ["B008"]  # FastAPI Depends() in argument defaults is intentional
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]

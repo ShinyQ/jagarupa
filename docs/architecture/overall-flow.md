@@ -1,0 +1,257 @@
+# JagaRupa: overall flow diagrams
+
+Visual summary of how JagaRupa works end to end. Diagrams are Mermaid (render on GitHub and in VS Code); rendered SVGs are in [diagrams/](diagrams). Source decisions: [99-synthesis](../research/99-synthesis.md), [00-conventions](../deployment/00-conventions.md), [21-region-placement](../research/technical/21-region-placement.md), [22-model-selection](../research/technical/22-model-selection.md), [09-channel-image-specs](../research/business/09-channel-image-specs.md).
+
+| # | Diagram | Question it answers |
+|---|---|---|
+| 1 | [Big picture](#1-big-picture) | What goes in, what happens, what comes out |
+| 2 | [UMKM seller journey](#2-umkm-seller-journey) | What the seller does, screen by screen |
+| 3 | [Agent workflow](#3-agent-workflow-campaign-engine) | How the agents, Guardian loop and gates work |
+| 4 | [Guardian decision detail](#4-guardian-decision-detail) | How a candidate image passes, gets fixed or escalates |
+| 5 | [Run lifecycle](#5-run-lifecycle-request-job-and-resumable-sse) | How the UI talks to the api without the 240 s timeout |
+| 6 | [Enterprise tier](#6-enterprise-tier-bank-flow) | How the bank uses the same engine |
+| 7 | [Azure topology](#7-azure-topology-and-data-flow) | Which service runs in which region, what leaves Indonesia |
+
+---
+
+## 1. Big picture
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 260}}}%%
+flowchart LR
+    subgraph IN["Inputs"]
+        A1["Seller photos<br/>(products, store, props)"]
+        A2["Logo + 5 quick questions"]
+        A3["Brief<br/>(form or Bahasa voice)"]
+        A4["Bank brand book PDF<br/>(enterprise tier)"]
+    end
+
+    subgraph JR["JagaRupa engine"]
+        B1["Smart Asset Library<br/>tag, dedupe, quality score"]
+        B2["Brand Kit / Brand book<br/>profile + rubric + rules packs"]
+        B3["Agent workflow<br/>Brief > Art Director > Guardian loop<br/>> Copywriter > Composer"]
+        B4["Guardrails<br/>Content Safety, Prompt Shields,<br/>Slop Detector, compliance rules"]
+    end
+
+    subgraph OUT["Outputs"]
+        C1["Channel-ready images<br/>Shopee, TikTok Shop, IG, WA, Google"]
+        C2["Captions ID/EN<br/>with required disclaimers"]
+        C3["Audit trail + C2PA provenance"]
+        C4["Brand health dashboard"]
+    end
+
+    A1 --> B1
+    A2 --> B2
+    A4 --> B2
+    A3 --> B3
+    B1 --> B3
+    B2 --> B3
+    B4 -. checks every step .- B3
+    B3 --> C1
+    B3 --> C2
+    B3 --> C3
+    B3 --> C4
+```
+
+---
+
+## 2. UMKM seller journey
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 260}}}%%
+flowchart TD
+    S0(["Seller opens JagaRupa PWA on phone"]) --> S1["Upload logo + 3 to 20 photos"]
+    S1 --> S2["Library ingest<br/>auto-categorize, SKU clusters,<br/>dedupe, blur/light score"]
+    S2 --> S2a{"Photo quality OK?"}
+    S2a -- "No" --> S2b["Bahasa retake tip<br/>(e.g. 'foto ulang dekat jendela')"] --> S1
+    S2a -- "Yes" --> S3["Auto Brand Kit<br/>palette (code), fonts, tone,<br/>photo style, do/don't"]
+    S3 --> S4{"Seller confirms kit card?"}
+    S4 -- "Edit" --> S3
+    S4 -- "OK" --> S5["Create campaign<br/>brief (form or voice), SKU,<br/>channels, image engine (default gpt-image-2),<br/>estimated cost in IDR"]
+    S5 --> S6["Live run timeline (SSE)<br/>agents, partial images, Guardian findings"]
+    S6 --> S7["Pick 1 of 4 + reason chips"]
+    S7 --> S8{"Approve?"}
+    S8 -- "Revise" --> S5
+    S8 -- "Approve" --> S9["Export listing pack per channel pack<br/>marketplace main (no overlay), gallery,<br/>IG 4:5, WA Status 9:16"]
+    S9 --> S10(["Share to WhatsApp / upload to marketplace"])
+    S9 --> S11[("Asset saved to library<br/>+ audit record")]
+```
+
+Food delivery channels (ShopeeFood, GoFood, GrabFood) skip generation: only crop and light correction of the seller's real photo ([09](../research/business/09-channel-image-specs.md)).
+
+---
+
+## 3. Agent workflow (campaign engine)
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 260}}}%%
+flowchart TD
+    R0(["POST /api/runs<br/>brief + tenant + engine"]) --> G1["G1 input gate<br/>Prompt Shields, text moderation,<br/>blocklists jr-id-terms, jr-brand-banned"]
+    G1 -- "blocked" --> X1(["Refuse with Bahasa reason"])
+    G1 -- "ok" --> Q["Credits check + fair queue<br/>background job, returns 202"]
+    Q --> BR["Brief agent<br/>gpt-6-luna xhigh<br/>structured brief JSON"]
+    BR --> BK["Brand Knowledge<br/>UMKM: Brand Kit from Cosmos<br/>Bank: Foundry IQ kb-brand (kb-model)"]
+    BK --> LIB["Pick references via MCP<br/>find_similar, product cutouts,<br/>store/props from library"]
+    LIB --> AD["Art Director<br/>shot spec: angle, lens, light,<br/>props, negative space for text"]
+    AD --> CAP{"Engine capabilities?<br/>ImageProvider.capabilities()"}
+    CAP -- "edit + refs" --> IMG1["Edit with reference images<br/>scene only"]
+    CAP -- "generate only" --> IMG2["Generate scene"]
+    IMG1 --> SEG["Composite-back<br/>paste original product pixels<br/>(rembg / BiRefNet cutout)"]
+    IMG2 --> SEG
+    SEG --> SAFE{"Engine has built-in filter?"}
+    SAFE -- "no (FLUX)" --> CS["Content Safety image analysis<br/>mandatory"]
+    SAFE -- "yes" --> GU
+    CS --> GU["Brand Guardian + Slop Detector<br/>see diagram 4"]
+    GU -- "fail, loops left<br/>(max 2 UMKM, 3 bank)" --> AD
+    GU -- "fix in post" --> CO
+    GU -- "pass" --> CW["Copywriter<br/>gpt-6-luna xhigh<br/>Bahasa first, EN optional,<br/>banned phrases, disclaimers"]
+    GU -- "fail, no loops left" --> BEST["Return best candidate<br/>with violations flagged"]
+    CW --> CO["Composer (Pillow)<br/>exact text, logo, halal mark if certified,<br/>legal footer, LUT + grain,<br/>crop per channel pack, JPEG fit"]
+    BEST --> CO
+    CO --> FG["Final gate<br/>contrast, OCR text diff,<br/>CH-xxx channel checks,<br/>C2PA re-sign, keep AI metadata"]
+    FG --> SV["save_asset via MCP<br/>Blob + Cosmos + AI Search index"]
+    SV --> HA(["Human approval<br/>seller or Marketing + Compliance"])
+```
+
+Every model call passes the `jr-guardrail` deployment filter (G2). Tool and MCP outputs pass G3 middleware (schema validation + Prompt Shields for indirect injection). Details: [13-guardrails-and-safety](../research/technical/13-guardrails-and-safety.md).
+
+---
+
+## 4. Guardian decision detail
+
+Cheapest checks first; the expensive judge runs only when needed ([20-anti-ai-slop](../research/technical/20-anti-ai-slop.md), [22-model-selection](../research/technical/22-model-selection.md)).
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 260}}}%%
+flowchart TD
+    C0(["Candidate image + brief + rubric + rules packs"]) --> C1["Code checks (fast, deterministic)<br/>palette CIEDE2000, saturation,<br/>OCR gibberish (Vision Read),<br/>product fidelity pHash/embedding,<br/>sameness, composition"]
+    C1 -- "hard gate fails<br/>(stray text, product warped)" --> F["FAIL + fix instructions"]
+    C1 --> C2["Text checks<br/>claims (BPOM, halal, OJK),<br/>banned phrases, disclaimer present"]
+    C2 --> C3["Vision first pass<br/>chat = gpt-6-luna, effort xhigh<br/>JSON rubric score + findings"]
+    C3 --> D1{"Score vs threshold<br/>(pass at 80)"}
+    D1 -- "clear pass, UMKM" --> P["PASS"]
+    D1 -- "clear fail" --> F
+    D1 -- "borderline (within 8 pts)<br/>or bank tier (always)" --> C4["Final verdict<br/>vision-judge = gpt-6-sol, effort high"]
+    C4 -- "pass" --> P
+    C4 -- "fail" --> F
+    F --> D2{"Fixable in post?<br/>(color, grain, crop, footer)"}
+    D2 -- "yes" --> POST["Route to Composer fix<br/>(does not use a loop)"]
+    D2 -- "no" --> LOOP["Back to Art Director<br/>with rule ids + fix hints"]
+```
+
+`JUDGE_ESCALATION_MODE`: `borderline` for UMKM tenants, `always` for bank tenants. Sol never runs above `high`; Astra is not used.
+
+---
+
+## 5. Run lifecycle: request, job and resumable SSE
+
+Container Apps ingress cuts HTTP requests at 240 s, so runs are background jobs with a reconnectable event stream ([12](../research/technical/12-agent-framework-and-service.md), [17](../research/technical/17-platform-and-deploy.md)).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Seller (PWA)
+    participant W as web (Next.js)
+    participant A as api (FastAPI)
+    participant J as Workflow job (Agent Framework)
+    participant E as Cosmos events
+    participant F as Foundry (East US 2)
+
+    U->>W: Create campaign (brief, engine)
+    W->>A: POST /api/runs
+    A->>J: start background job
+    A-->>W: 202 {runId}
+    W->>A: GET /api/runs/{runId}/events (SSE)
+    loop each agent step
+        J->>F: model / image call
+        F-->>J: result
+        J->>E: append event (seq n)
+        A-->>W: event n (agent, partial image, Guardian finding)
+    end
+    Note over W,A: stream closes at about 200 s or network drops
+    W->>A: reconnect with Last-Event-ID = n
+    A->>E: read events after n
+    A-->>W: replay missed events, continue live
+    J->>E: run.completed
+    A-->>W: final assets + audit link
+```
+
+---
+
+## 6. Enterprise tier (bank flow)
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 260}}}%%
+flowchart LR
+    subgraph ON["Onboarding (once)"]
+        E1["Brand book PDF"] --> E2["Blob brandbooks"] --> E3["Foundry IQ knowledge source<br/>ks-brandbooks"] --> E4["Knowledge base kb-brand<br/>(kb-model gpt-5.6-luna)"]
+        E5["Curated rubric YAML<br/>+ OJK / LPS rules pack"]
+    end
+
+    subgraph ASK["Ask the brand book"]
+        Q1["Marketer question"] --> Q2["Foundry prompt agent<br/>jr-brand-agent"] --> Q3["KB as MCP tool<br/>jr-kb-brand-mcp"] --> Q4["Answer with citations"]
+    end
+
+    subgraph RUN["Campaign (same engine)"]
+        R1["Brief, e.g. QRIS promo<br/>featuring a UMKM merchant"] --> R2["Agent workflow<br/>(diagram 3)"] --> R3["Guardian: Sol high every run<br/>exact OJK text: 'berizin dan diawasi<br/>oleh Otoritas Jasa Keuangan'"]
+        R3 --> R4["Marketing + Compliance approval<br/>with waivers"] --> R5["Audit export"]
+    end
+
+    E4 --> Q3
+    E4 --> R2
+    E5 --> R3
+```
+
+The bank also distributes JagaRupa to its UMKM/KUR borrowers (B2B2C), so both tiers share tenants, engine and dashboard.
+
+---
+
+## 7. Azure topology and data flow
+
+Per-service placement approved by the user: Indonesia Central first, then East US / East US 2, then Sweden Central ([21](../research/technical/21-region-placement.md)).
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 260, "nodeSpacing": 40, "rankSpacing": 70}}}%%
+flowchart LR
+    USER(["Users in Indonesia<br/>phone PWA / desktop"])
+
+    subgraph IDC["Indonesia Central: app + data (tier 1)"]
+        direction TB
+        WEB["ca-jr-web<br/>Next.js"]
+        API["ca-jr-api<br/>FastAPI + Agent Framework + segmenter"]
+        MCP["ca-jr-mcp<br/>MCP server, x-api-key"]
+        DATA[("cosmos-jr, stjr<br/>tenants, brands, assets, runs, events, audit<br/>originals, library, cutouts, raw-generations")]
+        OPS["kv-jr, appi-jr, log-jr, crjr"]
+        WEB --> API
+        API --> MCP
+        API --> DATA
+        MCP --> DATA
+        API -.-> OPS
+    end
+
+    subgraph US["United States (tier 2)"]
+        direction TB
+        subgraph EUS2["East US 2: Foundry"]
+            FDY["ai-jr-eus2 + proj-jr<br/>chat gpt-6-luna (xhigh), vision-judge gpt-6-sol (high),<br/>kb-model gpt-5.6-luna, embed,<br/>image engines: image-gpt2 (default), flare, flux<br/>jr-guardrail, Content Safety, evaluations"]
+            AGT["jr-brand-agent<br/>(Ask the brand book)"]
+        end
+        subgraph EUS["East US: Vision"]
+            VIS["ai-jr-eus<br/>multimodal embeddings, Read OCR,<br/>optional image-mai (preview)"]
+        end
+    end
+
+    subgraph SWC["Sweden Central: Search (tier 3)"]
+        SRCH["srch-jr<br/>assets-idx, semantic ranker,<br/>Foundry IQ kb-brand"]
+    end
+
+    USER --> WEB
+    API -- "prompts, photos, images" --> FDY
+    API -- "pixels for embeddings, OCR" --> VIS
+    API -- "queries, index docs" --> SRCH
+    MCP -- "find_similar" --> SRCH
+    AGT -- "MCP over HTTPS" --> MCP
+    SRCH -- "KB model, vectorizer" --> FDY
+    SRCH -. "reads brand books" .-> DATA
+```
+
+What stays in Indonesia: originals, final assets, Cosmos records, logs. What leaves: prompts and images processed by models (East US 2, Global Standard), pixels for embeddings and OCR (East US), index content in Sweden Central. A pilot needs UU PDP consent text and should switch text models to Data Zone US ([11-security-hardening-for-pilot](../deployment/11-security-hardening-for-pilot.md)).

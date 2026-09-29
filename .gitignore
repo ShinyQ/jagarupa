@@ -1,0 +1,35 @@
+# dependencies
+node_modules
+.pnp
+.pnp.js
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# next
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+
+# env
+*.env*
+!.env.example
+
+# python
+services/api/.venv
+services/api/__pycache__
+services/api/*.egg-info/
+*.pyc
+
+# IDE / OS
+.DS_Store
+*.log
+
+# playwright
+/test-results
+/playwright-report
+/e2e/.auth
+
+# azd
+.azure/

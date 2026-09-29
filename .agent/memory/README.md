@@ -1,0 +1,19 @@
+# Agent Memory Index
+
+This directory is the long-term memory store for AI coding sessions on the **AI-ME Template Dashboard** project. After each meaningful work session, create or update a dated log file and add a row to the index below.
+
+## Convention
+
+- **Log file name:** `YYYY-MM-DD.md` (one file per calendar day, append within the day if you work multiple sessions)
+- **Index row format:** `| YYYY-MM-DD | [YYYY-MM-DD.md](YYYY-MM-DD.md) | One-line summary of what was done |`
+- Always keep this README in sync with the log files — if you add a log file, add a row here.
+
+## Index
+
+| Date       | File                           | Summary                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-09-28 | [2026-09-28.md](2026-09-28.md) | Pure flat design pass: all shadow/elevation/blur tokens `none`, solid acrylic/glass, `--border-strong` + `--scrim` tokens, outline-based focus ring, flat overlays/primitives/shell/pages, docs + e2e token probe updated                                                                                                                                                                                                             |
+| 2026-09-27 | [2026-09-27.md](2026-09-27.md) | v1.0.0 UI/UX revamp, then Fluent 2 rework (M365 admin center look, app bar + NavDrawer, DataGrids, drawers): Geist typography, refreshed tokens and primitives, glass collapsible shell with grouped nav, every page redesigned, all deps upgraded; CD workflow (publish profiles); dependency audit fixes (xlsx CDN 0.20.3, lodash-es override) and Actions Node 24 bump; rename to MII Template Dashboard + Azure-portal color pass |
+| 2026-09-24 | [2026-09-24.md](2026-09-24.md) | GPT-6 migration: gpt-5-mini to gpt-6-luna in Bicep, new `MODEL_REASONING_EFFORT` setting wired into Agent default options, docs/env/seed updates                                                                                                                                                                                                                                                                                      |
+| 2026-07-08 | [2026-07-08.md](2026-07-08.md) | Docs refresh for the 11-commit enterprise redesign: updated overview/baseline/backend/azure-deployment/tech-stack/folder-structure/development docs + AGENTS.md/README.md/CLAUDE.md for the design system, functional Playground, Settings, observability routers, and the new chat_usage/user_directory Cosmos containers                                                                                                            |
+| 2026-06-26 | [2026-06-26.md](2026-06-26.md) | Fixed PWA manifest + favicon to use mii.png; updated authentication.md (Entra ID), architecture.md (thread sanitizer, direct thread route), folder-structure.md (agents CRUD, infra, deploy); created AGENTS.md and .agent/memory system                                                                                                                                                                                              |
