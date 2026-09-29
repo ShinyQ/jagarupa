@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "verdict": "refine",
+  "score": 71,
+  "slopScore": 78,
+  "judge": "final",
+  "borderline": true,
+  "rubricId": "umkm-b-01jagarupabusari0001",
+  "rubricVersion": "1.0.0",
+  "packVersions": [
+    {
+      "packId": "global/slop-detector",
+      "version": 1
+    }
+  ],
+  "findings": [
+    {
+      "ruleId": "PROD-02",
+      "severity": "MAJOR",
+      "fix": "regenerate",
+      "targetAgent": "art_director",
+      "messageKey": "findings.PROD-02",
+      "fixHint": "Remove the second jar on the left; exactly one product instance.",
+      "evidence": "2 jar instances detected",
+      "shotSpecFields": [
+        "props",
+        "composition"
+      ],
+      "region": [
+        0.05,
+        0.4,
+        0.2,
+        0.35
+      ],
+      "verified": false
+    },
+    {
+      "ruleId": "SLP-C03",
+      "severity": "MINOR",
+      "fix": "post",
+      "targetAgent": "composer",
+      "messageKey": "findings.SLP-C03",
+      "fixHint": "Reduce saturation toward the preset LUT.",
+      "verified": false
+    }
+  ]
+}

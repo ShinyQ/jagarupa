@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "intendedUse": "Instagram feed 4:5 promo for a home-made keripik seller",
+  "presetId": "pagi_di_warung",
+  "composition": "thirds_right",
+  "scene": {
+    "setting": "warung_counter",
+    "city": "Bekasi",
+    "description": "small warung counter in the morning, worn wooden table, tiled wall softly out of focus"
+  },
+  "subject": {
+    "type": "product",
+    "libraryAssetId": "la-01JAGARUPAASSET0001",
+    "placement": "right_third",
+    "scale": 0.45
+  },
+  "people": [],
+  "props": [
+    "cobek_ulekan",
+    "daun_pisang",
+    "cabai_merah",
+    "piring_enamel"
+  ],
+  "camera": {
+    "angle": "high_45",
+    "lens": "50mm",
+    "framing": "medium_close",
+    "dof": "moderate"
+  },
+  "lighting": {
+    "source": "window_left",
+    "time": "07:30",
+    "quality": "soft"
+  },
+  "grade": {
+    "lutId": "warm_natural",
+    "saturation": "natural",
+    "grain": "light"
+  },
+  "negativeSpace": {
+    "zone": "top_30",
+    "rule": "calm_low_detail"
+  },
+  "imperfections": [
+    "a few crumbs on the table"
+  ],
+  "constraints": [
+    "no text, letters, logos or signage",
+    "do not change the product shape, label or color",
+    "no Western kitchen elements",
+    "no glamorization, no heavy retouching"
+  ]
+}

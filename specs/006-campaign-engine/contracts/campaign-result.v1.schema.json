@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/campaign/campaign-result.v1.schema.json",
+  "title": "Campaign terminal result v1",
+  "description": "data.result of run.succeeded (and of run.failed or run.cancelled when candidates exist) for kinds campaign and campaign_replay. References only; no binaries, prompts or tenant ids.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "resultId",
+    "outcome",
+    "loopsUsed",
+    "loopCap",
+    "composition",
+    "approval",
+    "replay"
+  ],
+  "properties": {
+    "resultId": {
+      "type": "string",
+      "pattern": "^cr-[0-9A-Za-z]{10,40}$"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "needs_review",
+        "partial",
+        "none"
+      ]
+    },
+    "candidateId": {
+      "type": "string",
+      "pattern": "^cand-[0-9A-Za-z]{10,40}$"
+    },
+    "pickedCandidateId": {
+      "type": "string",
+      "pattern": "^cand-[0-9A-Za-z]{10,40}$"
+    },
+    "autoPick": {
+      "type": "boolean"
+    },
+    "loopsUsed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "loopCap": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "copyId": {
+      "type": "string",
+      "pattern": "^cc-[0-9A-Za-z]{10,40}$"
+    },
+    "composition": {
+      "type": "string",
+      "enum": [
+        "done",
+        "pending",
+        "failed",
+        "not_applicable"
+      ]
+    },
+    "composedAssetIds": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "pattern": "^a-[0-9A-Za-z]{10,40}$"
+      }
+    },
+    "approval": {
+      "type": "string",
+      "enum": [
+        "pending_approval",
+        "not_applicable"
+      ]
+    },
+    "missing": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "enum": [
+          "copy",
+          "composition",
+          "save",
+          "final_gate"
+        ]
+      }
+    },
+    "findings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocker",
+        "major",
+        "minor"
+      ],
+      "properties": {
+        "blocker": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "major": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minor": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "idr",
+        "estimateIdr"
+      ],
+      "properties": {
+        "idr": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "estimateIdr": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "engineServed": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$"
+    },
+    "degraded": {
+      "type": "boolean"
+    },
+    "replay": {
+      "type": "boolean"
+    }
+  }
+}

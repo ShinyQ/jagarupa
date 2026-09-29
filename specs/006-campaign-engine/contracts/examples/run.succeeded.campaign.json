@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "id": "46",
+  "runId": "r-01JAGARUPARUN00006A",
+  "seq": 46,
+  "type": "run.succeeded",
+  "ts": "2026-10-12T03:15:46.000Z",
+  "data": {
+    "state": "succeeded",
+    "credits": {
+      "reserved": 16,
+      "actual": 8,
+      "refunded": 8
+    },
+    "result": {
+      "resultId": "cr-01JAGARUPARESULT001",
+      "outcome": "passed",
+      "candidateId": "cand-01JAGARUPACAND00005",
+      "pickedCandidateId": "cand-01JAGARUPACAND00002",
+      "autoPick": false,
+      "loopsUsed": 0,
+      "loopCap": 2,
+      "copyId": "cc-01JAGARUPACOPY00001",
+      "composition": "pending",
+      "approval": "pending_approval",
+      "findings": {
+        "blocker": 0,
+        "major": 0,
+        "minor": 1
+      },
+      "cost": {
+        "idr": 2380,
+        "estimateIdr": 2520
+      },
+      "engineServed": "gpt-image-2",
+      "degraded": false,
+      "replay": false
+    }
+  }
+}

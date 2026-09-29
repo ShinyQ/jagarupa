@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "id": "40",
+  "runId": "r-01JAGARUPARUN00006A",
+  "seq": 40,
+  "type": "copy.ready",
+  "ts": "2026-10-12T03:15:40.000Z",
+  "data": {
+    "copyId": "cc-01JAGARUPACOPY00001",
+    "languages": [
+      "id"
+    ],
+    "register": "santai_umkm",
+    "flagged": false,
+    "rewrites": 0,
+    "disclaimers": 0
+  }
+}

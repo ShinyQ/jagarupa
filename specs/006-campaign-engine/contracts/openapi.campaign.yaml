@@ -1,0 +1,307 @@
+openapi: 3.1.0
+info:
+  title: JagaRupa api, campaign engine surface (006)
+  version: 0.6.0
+  description: >
+    Additive fragment merged into contracts/openapi/api.snapshot.json. Paths are api paths behind the web tier
+    (Server Actions via internalFetch); run progress streams through the existing 001 SSE route. Tenant comes only
+    from the verified caller context (001 X-JR-* headers); no tenant id in bodies, queries, paths or responses.
+    Flat schemas (no anyOf, oneOf, allOf). Brief, shot spec, verdict and result bodies are defined by the JSON
+    Schemas in this folder and referenced by name.
+paths:
+  /api/v1/campaigns/options:
+    get:
+      operationId: getCampaignOptions
+      summary: Brief form options for the active tenant (tier profile fields, goals, occasions, promo types, channels with generation mode, products with readiness, brand presets, regulated toggles per product, chips, N default, loop cap).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Options, content: { application/json: { schema: { $ref: "#/components/schemas/CampaignOptions" } } } }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/campaigns/estimate:
+    post:
+      operationId: estimateCampaign
+      summary: Build the render plan from a (partial) brief and price it per offered engine (005 CostEstimate), with the quota-aware candidate count. Read-like; on the demo allowlist.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/CampaignBriefRef" } } }
+      responses:
+        "200": { description: Estimate, content: { application/json: { schema: { $ref: "#/components/schemas/CampaignEstimate" } } } }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/campaigns/precheck:
+    post:
+      operationId: precheckCampaignBrief
+      summary: Run the rules pre-check hook on claims and promo fields without starting a run (findings with rule ids and fix hints; MAJOR ids to confirm). Read-like; on the demo allowlist. G1 runs only at admission.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/CampaignBriefRef" } } }
+      responses:
+        "200": { description: Pre-check findings, content: { application/json: { schema: { $ref: "#/components/schemas/PrecheckResult" } } } }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/runs:
+    post:
+      operationId: createRun
+      summary: 001 operation; new kinds campaign (input CampaignBrief v1) and campaign_replay (input CampaignReplayInput). Admission adds brand, product, engine, estimate and claims checks before the reservation.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/CreateCampaignRun" } } }
+      responses:
+        "202": { description: Accepted (001 RunAccepted) }
+        "402": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/runs/{runId}/campaign:
+    get:
+      operationId: getCampaignRun
+      summary: Campaign detail of a run owned by the active tenant (brief, structured brief summary, profile, candidates, pick state, verdicts and findings, copy, result). Works after event expiry (summary only). Other tenants get 404.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/RunId" }]
+      responses:
+        "200": { description: Detail, content: { application/json: { schema: { $ref: "#/components/schemas/CampaignRunDetail" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/runs/{runId}/pick:
+    post:
+      operationId: pickCandidate
+      summary: Submit the pick (once, while awaited) with optional reason chips for any candidate of the run. Requires runs.start. Chips are ignored and not stored for demo sessions.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/RunId" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/PickRequest" } } }
+      responses:
+        "202": { description: Pick accepted }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/runs/{runId}/chips:
+    post:
+      operationId: addReasonChips
+      summary: Add reason chips to candidates of a finished run (before or after the pick). Refused for demo sessions and replays.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/RunId" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ChipsRequest" } } }
+      responses:
+        "204": { description: Stored }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/runs/{runId}/candidates/{candidateId}/link:
+    get:
+      operationId: getCandidateLink
+      summary: Per-blob read link (15 minutes) for a candidate image after a tenant check.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { $ref: "#/components/parameters/RunId" }
+        - { name: candidateId, in: path, required: true, schema: { type: string, pattern: "^cand-[0-9A-Za-z]{10,40}$" } }
+      responses:
+        "200": { description: Link, content: { application/json: { schema: { $ref: "#/components/schemas/ReadLink" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/campaigns/replays:
+    get:
+      operationId: listCampaignReplays
+      summary: Pinned replays of the active tenant.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Replays, content: { application/json: { schema: { $ref: "#/components/schemas/ReplayList" } } } }
+    post:
+      operationId: pinCampaignReplay
+      summary: Pin a completed campaign run as a replay (owner or admin; at most 5 per tenant; refused for demo sessions).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/PinRequest" } } }
+      responses:
+        "201": { description: Pinned, content: { application/json: { schema: { $ref: "#/components/schemas/Replay" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/campaigns/replays/{replayId}:
+    delete:
+      operationId: unpinCampaignReplay
+      summary: Unpin (owner or admin; refused for demo sessions).
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: replayId, in: path, required: true, schema: { type: string, pattern: "^rp-[0-9A-Za-z]{10,40}$" } }
+      responses:
+        "204": { description: Removed }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+components:
+  parameters:
+    UserId: { name: X-JR-User-Id, in: header, required: true, schema: { type: string } }
+    TenantId: { name: X-JR-Tenant-Id, in: header, required: true, schema: { type: string }, description: Set only by the web tier from the verified session (001). }
+    RunId: { name: runId, in: path, required: true, schema: { type: string, pattern: "^r-[0-9A-Za-z]{10,40}$" } }
+  responses:
+    Error:
+      description: Error envelope (001)
+      content: { application/json: { schema: { type: object, required: [error], properties: { error: { type: object, required: [code, message], properties: { code: { type: string }, message: { type: string }, details: { type: object } } } } } } }
+  schemas:
+    CampaignBriefRef: { type: object, description: "CampaignBrief v1 (contracts/campaign/campaign-brief.v1.schema.json); estimate and precheck accept partial briefs (only goal, channels and languages required)" }
+    CreateCampaignRun:
+      type: object
+      additionalProperties: false
+      required: [kind, input]
+      properties:
+        kind: { type: string, enum: [campaign, campaign_replay] }
+        input: { type: object, description: "campaign: CampaignBrief v1; campaign_replay: CampaignReplayInput" }
+    CampaignReplayInput:
+      type: object
+      additionalProperties: false
+      required: [replayId]
+      properties: { replayId: { type: string, pattern: "^rp-[0-9A-Za-z]{10,40}$" } }
+    OptionItem:
+      type: object
+      additionalProperties: false
+      required: [id, labelKey]
+      properties: { id: { type: string }, labelKey: { type: string } }
+    ChannelOption:
+      type: object
+      additionalProperties: false
+      required: [id, labelKey, ratio, generationMode]
+      properties:
+        id: { type: string }
+        labelKey: { type: string }
+        ratio: { type: string }
+        generationMode: { type: string, enum: [generate, cutout_on_white, real_photo_only] }
+    ProductOption:
+      type: object
+      additionalProperties: false
+      required: [skuClusterId, name, coverAssetId, cutoutReady, halalDisplayAllowed, registrations]
+      properties:
+        skuClusterId: { type: string }
+        name: { type: string }
+        coverAssetId: { type: string }
+        cutoutReady: { type: boolean }
+        halalDisplayAllowed: { type: boolean }
+        registrations: { type: array, items: { type: string, enum: [PIRT, BPOM_MD, BPOM_ML, BPOM_NA] } }
+        notReadyReason: { type: [string, "null"], enum: [cutout_missing, cutout_failed, quality_poor, null] }
+    PresetOption:
+      type: object
+      additionalProperties: false
+      required: [presetId, labelKey, isDefault]
+      properties: { presetId: { type: string }, labelKey: { type: string }, isDefault: { type: boolean }, previewAssetId: { type: string } }
+    CampaignOptions:
+      type: object
+      additionalProperties: false
+      required: [fields, goals, occasions, promoTypes, channels, products, presets, chips, nDefault, loopCap, languages, brandReady]
+      properties:
+        fields: { type: object, additionalProperties: false, required: [visible, required], properties: { visible: { type: array, items: { type: string } }, required: { type: array, items: { type: string } } } }
+        goals: { type: array, items: { $ref: "#/components/schemas/OptionItem" } }
+        occasions: { type: array, items: { $ref: "#/components/schemas/OptionItem" } }
+        promoTypes: { type: array, items: { $ref: "#/components/schemas/OptionItem" } }
+        enterpriseProductTypes: { type: array, items: { $ref: "#/components/schemas/OptionItem" } }
+        channels: { type: array, items: { $ref: "#/components/schemas/ChannelOption" } }
+        products: { type: array, items: { $ref: "#/components/schemas/ProductOption" } }
+        presets: { type: array, items: { $ref: "#/components/schemas/PresetOption" } }
+        chips: { type: array, items: { $ref: "#/components/schemas/OptionItem" } }
+        nDefault: { type: integer, enum: [1, 2, 4] }
+        loopCap: { type: integer, minimum: 1, maximum: 3 }
+        languages: { type: array, items: { type: string, enum: [id, en] } }
+        brandReady: { type: boolean }
+    CampaignEstimate:
+      type: object
+      additionalProperties: false
+      required: [n, nReason, loopCap, estimates, skipsGeneration]
+      properties:
+        n: { type: integer, enum: [1, 2, 4] }
+        nReason: { type: string, enum: [default, rate_budget, credits, engine_capability] }
+        loopCap: { type: integer, minimum: 1, maximum: 3 }
+        skipsGeneration: { type: boolean, description: True when every selected channel is cutout_on_white or real_photo_only }
+        estimates: { type: array, items: { type: object, description: 005 CostEstimate } }
+    PrecheckFinding:
+      type: object
+      additionalProperties: false
+      required: [ruleId, severity, field, messageKey]
+      properties:
+        ruleId: { type: string }
+        severity: { type: string, enum: [BLOCKER, MAJOR, MINOR, INFO] }
+        field: { type: string }
+        messageKey: { type: string }
+        params: { type: object }
+        verified: { type: boolean }
+    PrecheckResult:
+      type: object
+      additionalProperties: false
+      required: [findings, canStart, confirmRequired]
+      properties:
+        findings: { type: array, items: { $ref: "#/components/schemas/PrecheckFinding" } }
+        canStart: { type: boolean }
+        confirmRequired: { type: array, items: { type: string } }
+    CandidateSummary:
+      type: object
+      additionalProperties: false
+      required: [candidateId, index, loop, stage, status, presetId, composited]
+      properties:
+        candidateId: { type: string }
+        index: { type: integer }
+        loop: { type: integer }
+        stage: { type: string, enum: [draft, refine, final] }
+        status: { type: string, enum: [ready, blocked, discarded, picked, best, final] }
+        presetId: { type: string }
+        composited: { type: boolean }
+        verdicts: { type: array, items: { type: object, description: GuardianVerdict v1 } }
+        chips: { type: array, items: { type: string } }
+    CampaignRunDetail:
+      type: object
+      additionalProperties: false
+      required: [runId, kind, brief, profile, candidates, pick, eventsAvailable]
+      properties:
+        runId: { type: string }
+        kind: { type: string, enum: [campaign, campaign_replay] }
+        brief: { type: object, description: CampaignBrief v1 }
+        profile: { type: object, additionalProperties: false, properties: { loopCap: { type: integer }, n: { type: integer }, draftQuality: { type: string }, finalQuality: { type: string }, pickTimeoutS: { type: integer } } }
+        candidates: { type: array, items: { $ref: "#/components/schemas/CandidateSummary" } }
+        pick: { type: object, additionalProperties: false, properties: { state: { type: string, enum: [none, awaiting, received, auto, skipped] }, candidateId: { type: [string, "null"] }, expiresAt: { type: [string, "null"], format: date-time } } }
+        copy: { type: [object, "null"], description: CopyPack (languages, headline, caption, cta, hashtags, disclaimers, flags) }
+        result: { type: [object, "null"], description: campaign-result v1 }
+        eventsAvailable: { type: boolean }
+        replayOf: { type: [string, "null"] }
+    PickRequest:
+      type: object
+      additionalProperties: false
+      required: [candidateId]
+      properties:
+        candidateId: { type: string, pattern: "^cand-[0-9A-Za-z]{10,40}$" }
+        chips: { type: array, maxItems: 28, items: { $ref: "#/components/schemas/ChipItem" } }
+    ChipItem:
+      type: object
+      additionalProperties: false
+      required: [candidateId, chip]
+      properties:
+        candidateId: { type: string, pattern: "^cand-[0-9A-Za-z]{10,40}$" }
+        chip: { type: string, enum: [ini_bagus, terlalu_ai, warna_norak, produknya_beda, kurang_lokal, terlalu_ramai, teks_tidak_natural] }
+    ChipsRequest:
+      type: object
+      additionalProperties: false
+      required: [chips]
+      properties: { chips: { type: array, minItems: 1, maxItems: 28, items: { $ref: "#/components/schemas/ChipItem" } } }
+    ReadLink:
+      type: object
+      required: [url, expiresAt]
+      properties: { url: { type: string }, expiresAt: { type: string, format: date-time } }
+    PinRequest:
+      type: object
+      additionalProperties: false
+      required: [runId]
+      properties: { runId: { type: string, pattern: "^r-[0-9A-Za-z]{10,40}$" }, label: { type: string, maxLength: 80 } }
+    Replay:
+      type: object
+      additionalProperties: false
+      required: [replayId, sourceRunId, label, pinnedAt, durationS]
+      properties:
+        replayId: { type: string }
+        sourceRunId: { type: string }
+        label: { type: string }
+        pinnedAt: { type: string, format: date-time }
+        durationS: { type: integer, minimum: 1, maximum: 90 }
+    ReplayList:
+      type: object
+      additionalProperties: false
+      required: [items, limit]
+      properties: { items: { type: array, items: { $ref: "#/components/schemas/Replay" } }, limit: { type: integer, enum: [5] } }
