@@ -1,0 +1,46 @@
+{
+  "version": "0.1.0",
+  "status": "uncalibrated",
+  "judge": {
+    "borderlineMargin": 8
+  },
+  "ocr": {
+    "minConfidence": 0.5,
+    "minLength": 2,
+    "strayRatio": 0.85,
+    "disclaimerRatio": 0.97
+  },
+  "checks": {
+    "SLP-C02": {
+      "maxClipShare": 0.06
+    },
+    "SLP-C09": {
+      "phashMax": 8,
+      "ssimMinComposited": 0.9,
+      "ssimMinRendered": 0.8,
+      "deltaEMax": 4,
+      "cosineMin": 0.85,
+      "labelRatioMin": 0.9
+    },
+    "SLP-C08": {
+      "cosineMax": 0.92,
+      "phashMin": 10
+    },
+    "SLP-C11": {
+      "edgeMax": 0.04,
+      "lumStdMax": 18
+    },
+    "BRD-PAL-01": {
+      "deltaE": 12
+    }
+  },
+  "engines": {
+    "flux-2-pro": {
+      "checks": {
+        "SLP-C01": {
+          "relMax": 1.35
+        }
+      }
+    }
+  }
+}

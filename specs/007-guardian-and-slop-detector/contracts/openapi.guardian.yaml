@@ -1,0 +1,52 @@
+openapi: 3.1.0
+info:
+  title: JagaRupa api, Guardian surface (007)
+  version: 0.7.0
+  description: >
+    Additive fragment merged into contracts/openapi/api.snapshot.json. Paths are api paths behind the web tier
+    (Server Actions via internalFetch). Tenant comes only from the verified caller context (001 X-JR-* headers set by
+    the web tier); no tenant id in bodies, queries, paths or responses. Reads only; allowed for demo sessions.
+    Flat schemas (no anyOf, oneOf, allOf). The report body is defined by guardian-report.v1.schema.json.
+paths:
+  /api/v1/runs/{runId}/guardian:
+    get:
+      operationId: getGuardianReport
+      summary: All Guardian verdicts of a campaign run (in-loop and final gate) with criteria, gates, findings and evidence refs.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { $ref: "#/components/parameters/RunId" }
+        - { name: audience, in: query, required: false, schema: { type: string, enum: [seller, console], default: seller }, description: Selects message keys (casual seller or formal console). }
+      responses:
+        "200": { description: Report, content: { application/json: { schema: { $ref: "#/components/schemas/GuardianReportRef" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/runs/{runId}/guardian/evidence-link:
+    get:
+      operationId: getGuardianEvidenceLink
+      summary: Per-blob read link (15 minutes) for one evidence file of one verdict after a tenant and ownership check.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { $ref: "#/components/parameters/RunId" }
+        - { name: verdictId, in: query, required: true, schema: { type: string, pattern: "^gv-[0-9A-Za-z_-]{10,160}$" } }
+        - { name: ref, in: query, required: true, schema: { type: string, maxLength: 512 }, description: evidenceRef, origRef, candRef or overviewRef from the report. }
+      responses:
+        "200": { description: Link, content: { application/json: { schema: { $ref: "#/components/schemas/ReadLink" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+components:
+  parameters:
+    UserId: { name: X-JR-User-Id, in: header, required: true, schema: { type: string } }
+    TenantId: { name: X-JR-Tenant-Id, in: header, required: true, schema: { type: string }, description: Set only by the web tier from the verified session (001). }
+    RunId: { name: runId, in: path, required: true, schema: { type: string, pattern: "^r-[0-9A-Za-z]{10,40}$" } }
+  responses:
+    Error:
+      description: Error envelope (001)
+      content: { application/json: { schema: { type: object, required: [error], properties: { error: { type: object, required: [code, message], properties: { code: { type: string }, message: { type: string }, details: { type: object } } } } } } }
+  schemas:
+    GuardianReportRef: { type: object, description: "Guardian report v1 (contracts/guardian/guardian-report.v1.schema.json)" }
+    ReadLink:
+      type: object
+      additionalProperties: false
+      required: [url, expiresAt]
+      properties: { url: { type: string }, expiresAt: { type: string, format: date-time } }

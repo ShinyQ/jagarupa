@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "id": "61",
+  "runId": "r-01JAGARUPARUN00007A",
+  "seq": 61,
+  "type": "guardian.verdict",
+  "ts": "2026-10-12T03:18:02.000Z",
+  "data": {
+    "candidateId": "cand-01JAGARUPACAND00007",
+    "stage": "final",
+    "loop": 1,
+    "verdict": "refine",
+    "score": 78,
+    "slopScore": 81,
+    "judge": "final",
+    "borderline": false,
+    "counts": {
+      "blocker": 1,
+      "major": 1,
+      "minor": 0,
+      "info": 0
+    },
+    "route": "composer_recompose",
+    "hardGateFailures": [
+      "REG-OJK-01"
+    ],
+    "calibrationStatus": "calibrated",
+    "channelId": "instagram_feed_4x5",
+    "attempt": 1,
+    "escalated": true
+  }
+}
