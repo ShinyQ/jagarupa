@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/composer/listing-pack.v1.schema.json",
+  "title": "Listing pack view v1 (GET /api/v1/runs/{runId}/listing-pack)",
+  "description": "No tenant ids, no URLs (files via the link operation), no raw model text. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "runId",
+    "approval",
+    "composition",
+    "catalogVersion",
+    "cards",
+    "captions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "runId": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "approval": {
+      "type": "string",
+      "enum": [
+        "pending_approval",
+        "approved",
+        "rejected",
+        "changes_requested",
+        "not_available"
+      ]
+    },
+    "composition": {
+      "type": "string",
+      "enum": [
+        "done",
+        "pending",
+        "failed",
+        "not_applicable"
+      ]
+    },
+    "catalogVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "cards": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "channelId",
+          "labelKey",
+          "status",
+          "generationMode",
+          "packVerified",
+          "exportable",
+          "checks"
+        ],
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,40}$"
+          },
+          "labelKey": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "composedAssetId": {
+            "type": "string",
+            "pattern": "^ca-[0-9A-Za-z]{10,40}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "composed",
+              "blocked",
+              "missing",
+              "pending"
+            ]
+          },
+          "missingReason": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "retakeTipKey": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "generationMode": {
+            "type": "string",
+            "enum": [
+              "generate",
+              "cutout_on_white",
+              "real_photo_only"
+            ]
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "jpg",
+              "png"
+            ]
+          },
+          "fileName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "safeZone": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "top",
+              "bottom",
+              "left",
+              "right"
+            ],
+            "properties": {
+              "top": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bottom": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "left": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "right": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "platformCrops": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "packVerified": {
+            "type": "boolean"
+          },
+          "apiPublishable": {
+            "type": "boolean"
+          },
+          "exportable": {
+            "type": "boolean",
+            "description": "true only when approval is approved and no open BLOCKER"
+          },
+          "lockReason": {
+            "type": "string",
+            "enum": [
+              "awaiting_approval",
+              "approval_rejected",
+              "open_blocker",
+              "missing"
+            ]
+          },
+          "checks": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ruleId",
+                "status",
+                "severity",
+                "messageKey",
+                "verified"
+              ],
+              "properties": {
+                "ruleId": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "not_applicable",
+                    "not_evaluated",
+                    "delegated"
+                  ]
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "BLOCKER",
+                    "MAJOR",
+                    "MINOR",
+                    "INFO"
+                  ]
+                },
+                "messageKey": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "verified": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "uploadGuideKey": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "maxCount": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "captions": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lang",
+          "text"
+        ],
+        "properties": {
+          "lang": {
+            "type": "string",
+            "enum": [
+              "id",
+              "en"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "hashtags": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          }
+        }
+      }
+    },
+    "zipAvailable": {
+      "type": "boolean"
+    }
+  }
+}

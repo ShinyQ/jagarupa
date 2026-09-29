@@ -1,0 +1,127 @@
+openapi: 3.1.0
+info:
+  title: JagaRupa api, 009 Composer and channel export surface
+  version: "0.9.0"
+  description: >-
+    Api paths behind the web tier (called from Server Actions via internalFetch; the browser never calls them).
+    No tenant ids in paths, queries, bodies or responses; the tenant comes from the verified session context.
+    Other tenants' runs, assets and references return 404 NOT_FOUND. Link operations return 15-minute per-blob
+    read links (001 R6) and are GET so demo sessions keep working without changing the demo allowlist.
+paths:
+  /api/v1/runs/{runId}/listing-pack:
+    get:
+      summary: Listing pack view for a run (cards per channel, captions, approval and export state)
+      parameters:
+        - { name: runId, in: path, required: true, schema: { type: string } }
+        - { name: lang, in: query, required: false, schema: { type: string, enum: [id, en] } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ListingPackRef" } } } }
+        "404": { description: NOT_FOUND }
+  /api/v1/runs/{runId}/listing-pack/assets/{composedAssetId}/link:
+    get:
+      summary: Per-file read link. purpose=preview is always allowed to readers; download and share require approval approved and no open BLOCKER, and write an audit entry.
+      parameters:
+        - { name: runId, in: path, required: true, schema: { type: string } }
+        - { name: composedAssetId, in: path, required: true, schema: { type: string, pattern: "^ca-[0-9A-Za-z]{10,40}$" } }
+        - { name: purpose, in: query, required: true, schema: { type: string, enum: [preview, download, share] } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ReadLink" } } } }
+        "403": { description: EXPORT_LOCKED }
+        "404": { description: NOT_FOUND }
+  /api/v1/runs/{runId}/listing-pack/zip:
+    get:
+      summary: ZIP of all exportable files plus captions and upload guide; built on first request and reused while the content hash is unchanged; requires approval approved; audited.
+      parameters:
+        - { name: runId, in: path, required: true, schema: { type: string } }
+        - { name: purpose, in: query, required: true, schema: { type: string, enum: [download, share] } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ReadLink" } } } }
+        "403": { description: EXPORT_LOCKED }
+        "404": { description: NOT_FOUND }
+        "409": { description: EXPORT_NOTHING_EXPORTABLE }
+  /api/v1/channel-packs:
+    get:
+      summary: Channel pack catalog view for the caller's tier (ids, labels, sizes, modes, verified flags, upload guide keys, catalog version)
+      parameters:
+        - { name: lang, in: query, required: false, schema: { type: string, enum: [id, en] } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ChannelCatalogView" } } } }
+  /api/v1/channel-packs/validate:
+    post:
+      summary: validate_channel_spec service (used by the 011 MCP server and operators; not called by the web UI). Bytes are never stored.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ValidateChannelSpecRequest" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ValidateChannelSpecResponse" } } } }
+        "404": { description: NOT_FOUND (imageRef or composedAssetId not in the caller tenant) }
+        "413": { description: IMAGE_TOO_LARGE }
+        "422": { description: VALIDATION_ERROR or CHANNEL_UNKNOWN }
+  /api/v1/library/assets/{assetId}/partner:
+    put:
+      summary: Mark a library asset as a partner brand asset with a recorded usage permission (enterprise roles marketing, admin). Audited.
+      parameters:
+        - { name: assetId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/PartnerPermission" } } }
+      responses:
+        "200": { description: OK }
+        "403": { description: ROLE_FORBIDDEN or TIER_NOT_ALLOWED or DEMO_READ_ONLY }
+        "404": { description: NOT_FOUND }
+    delete:
+      summary: Remove partner marking and permission (enterprise roles marketing, admin). Audited.
+      parameters:
+        - { name: assetId, in: path, required: true, schema: { type: string } }
+      responses:
+        "204": { description: Removed }
+        "404": { description: NOT_FOUND }
+components:
+  schemas:
+    ListingPackRef: { type: object, description: "listing-pack.v1 (contracts/composer/listing-pack.v1.schema.json)" }
+    ValidateChannelSpecRequest: { type: object, description: "contracts/channels/validate-channel-spec.request.v1.schema.json" }
+    ValidateChannelSpecResponse: { type: object, description: "contracts/channels/validate-channel-spec.response.v1.schema.json" }
+    ReadLink:
+      type: object
+      additionalProperties: false
+      required: [url, expiresAt, fileName, bytes]
+      properties:
+        url: { type: string, description: "Per-blob read link, 15 minutes" }
+        expiresAt: { type: string, format: date-time }
+        fileName: { type: string }
+        bytes: { type: integer }
+    ChannelCatalogView:
+      type: object
+      additionalProperties: false
+      required: [catalogVersion, channels]
+      properties:
+        catalogVersion: { type: integer }
+        channels:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [channelId, labelKey, group, width, height, ratio, generationMode, overlaysAllowed, verified]
+            properties:
+              channelId: { type: string }
+              labelKey: { type: string }
+              group: { type: string }
+              width: { type: integer }
+              height: { type: integer }
+              ratio: { type: string }
+              generationMode: { type: string, enum: [generate, cutout_on_white, real_photo_only] }
+              overlaysAllowed: { type: boolean }
+              maxFileKb: { type: integer }
+              verified: { type: boolean }
+              confidence: { type: string, enum: [Official, Official-edu, Secondary, UNVERIFIED] }
+              uploadGuideKey: { type: string }
+              apiPublishable: { type: boolean }
+    PartnerPermission:
+      type: object
+      additionalProperties: false
+      required: [partnerId, name, role]
+      properties:
+        partnerId: { type: string, pattern: "^pt-[a-z0-9-]{2,40}$" }
+        name: { type: string, maxLength: 80 }
+        role: { type: string, enum: [logo, product] }
+        evidenceAssetId: { type: string, description: "Optional library asset in the same tenant (for example a signed consent letter photo)" }

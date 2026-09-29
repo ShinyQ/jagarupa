@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/channels/validate-channel-spec.request.v1.schema.json",
+  "title": "validate_channel_spec request v1",
+  "description": "Exactly one of imageRef or imageBase64 must be set (checked in code, not with combinators). imageRef is a blob path relative to the caller tenant storage root (for example runs/<runId>/composed/ig_feed_4x5.jpg or library/<assetId>/working.jpg). No tenant id. Bytes are never stored. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "channelId"
+  ],
+  "properties": {
+    "channelId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{2,40}$"
+    },
+    "imageRef": {
+      "type": "string",
+      "maxLength": 512
+    },
+    "imageBase64": {
+      "type": "string",
+      "maxLength": 11200000,
+      "description": "JPEG or PNG, at most 8 MB decoded"
+    },
+    "composedAssetId": {
+      "type": "string",
+      "pattern": "^ca-[0-9A-Za-z]{10,40}$",
+      "description": "Optional; enables layout and lineage checks from the stored record"
+    },
+    "checks": {
+      "type": "array",
+      "maxItems": 40,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^CH-[0-9]{3}$"
+      },
+      "description": "Subset to run; empty or absent means all activated"
+    },
+    "lang": {
+      "type": "string",
+      "enum": [
+        "id",
+        "en"
+      ]
+    }
+  }
+}

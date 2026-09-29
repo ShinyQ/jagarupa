@@ -1,0 +1,54 @@
+{
+  "$comment": "Additive patch to contracts/library/library-asset.v1.schema.json (003). Apply: add partner to properties (optional). Set only through PUT /api/v1/library/assets/{assetId}/partner by enterprise marketing or admin members. Flat.",
+  "properties": {
+    "partner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "partnerId",
+        "name",
+        "role",
+        "permission"
+      ],
+      "properties": {
+        "partnerId": {
+          "type": "string",
+          "pattern": "^pt-[a-z0-9-]{2,40}$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "logo",
+            "product"
+          ]
+        },
+        "permission": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "grantedBy",
+            "grantedAt"
+          ],
+          "properties": {
+            "grantedBy": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "grantedAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "evidenceAssetId": {
+              "type": "string",
+              "maxLength": 60
+            }
+          }
+        }
+      }
+    }
+  }
+}

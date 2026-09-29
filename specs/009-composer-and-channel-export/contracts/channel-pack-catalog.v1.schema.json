@@ -1,0 +1,735 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/channels/channel-pack-catalog.v1.schema.json",
+  "title": "Channel pack catalog v1 (services/api/config/channel_packs.yaml, extends the 006 seed additively)",
+  "description": "Single source of truth for channel output rules (doc 09, brand book section 8). Flat: no schema combinators. Cross-field rules (006 seed values unchanged, unique ids, genRequest pixel limits, generationMode vs aiGenerationAllowed, overlay-free packs with textMaxAreaPct 0, safe zone inside canvas, every pack in exactly one group, i18n keys present) are enforced by tests/contract/test_channel_catalog.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "catalogVersion",
+    "checked",
+    "defaults",
+    "groups",
+    "packs",
+    "checks",
+    "openItems"
+  ],
+  "properties": {
+    "catalogVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "checked": {
+      "type": "string",
+      "format": "date"
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "colorSpace",
+        "exportFormat",
+        "exportTargetKb",
+        "jpegQualitySearch",
+        "maxUpscale",
+        "keepMetadata",
+        "stripMetadata",
+        "prohibitedEverywhere",
+        "legalMinPxAt1080",
+        "headlineMinPxAt1080"
+      ],
+      "properties": {
+        "colorSpace": {
+          "const": "sRGB"
+        },
+        "exportFormat": {
+          "type": "string",
+          "enum": [
+            "jpg",
+            "png"
+          ]
+        },
+        "exportTargetKb": {
+          "type": "integer",
+          "minimum": 100
+        },
+        "jpegQualitySearch": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 100
+          }
+        },
+        "maxUpscale": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "keepMetadata": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "iptc_digital_source_type",
+              "lineage_ref"
+            ]
+          }
+        },
+        "stripMetadata": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "gps",
+              "camera_exif",
+              "owner_name",
+              "thumbnail"
+            ]
+          }
+        },
+        "prohibitedEverywhere": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,40}$"
+          }
+        },
+        "legalMinPxAt1080": {
+          "type": "integer",
+          "minimum": 8
+        },
+        "headlineMinPxAt1080": {
+          "type": "integer",
+          "minimum": 8
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "groupId",
+          "version",
+          "channelIds"
+        ],
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "pattern": "^channel/[a-z0-9-]{2,60}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "channelIds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{2,40}$"
+            }
+          }
+        }
+      }
+    },
+    "packs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 80,
+      "items": {
+        "$ref": "#/$defs/pack"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 27,
+      "maxItems": 40,
+      "items": {
+        "$ref": "#/$defs/check"
+      }
+    },
+    "openItems": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "what",
+          "where",
+          "channelIds",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "what": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "where": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "channelIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{2,40}$"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "confirmed"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "pack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channelId",
+        "tiers",
+        "labelKey",
+        "ratio",
+        "genRequest",
+        "safeZone",
+        "generationMode",
+        "version",
+        "specRef",
+        "group",
+        "platform",
+        "placement",
+        "width",
+        "height",
+        "minWidth",
+        "maxFileKb",
+        "formats",
+        "backgroundRule",
+        "overlaysAllowed",
+        "textMaxAreaPct",
+        "prohibited",
+        "aiGenerationAllowed",
+        "apiPublishable",
+        "layoutClass",
+        "sources",
+        "confidence",
+        "verified",
+        "checkedAt"
+      ],
+      "properties": {
+        "channelId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{2,40}$"
+        },
+        "tiers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "umkm",
+              "enterprise"
+            ]
+          }
+        },
+        "labelKey": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{2,127}$"
+        },
+        "ratio": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?:[0-9]+$"
+        },
+        "genRequest": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 3840,
+            "multipleOf": 16
+          },
+          "description": "Engine request size; null means no model call. Pixel count 655,360 to 8,294,400 checked by the catalog lint."
+        },
+        "safeZone": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "top",
+            "bottom",
+            "left",
+            "right"
+          ],
+          "properties": {
+            "top": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4000
+            },
+            "bottom": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4000
+            },
+            "left": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4000
+            },
+            "right": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4000
+            }
+          }
+        },
+        "generationMode": {
+          "type": "string",
+          "enum": [
+            "generate",
+            "cutout_on_white",
+            "real_photo_only"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "specRef": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "group": {
+          "type": "string",
+          "enum": [
+            "channel/marketplace-id",
+            "channel/meta",
+            "channel/whatsapp",
+            "channel/food-delivery-id",
+            "channel/tiktok",
+            "channel/google-merchant",
+            "channel/enterprise-social"
+          ]
+        },
+        "platform": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "placement": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 8000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 8000
+        },
+        "minWidth": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "maxFileKb": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 50
+        },
+        "maxMegapixels": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "formats": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "jpg",
+              "png",
+              "webp",
+              "gif",
+              "bmp",
+              "tiff"
+            ]
+          }
+        },
+        "backgroundRule": {
+          "type": "string",
+          "enum": [
+            "any",
+            "white_or_plain_neutral",
+            "pure_white_ffffff",
+            "match_main",
+            "any_non_distracting",
+            "clean_uncluttered",
+            "simple_plain"
+          ]
+        },
+        "productFillPct": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "overlaysAllowed": {
+          "type": "boolean"
+        },
+        "textMaxAreaPct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "prohibited": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,40}$"
+          }
+        },
+        "aiGenerationAllowed": {
+          "type": "string",
+          "enum": [
+            "none",
+            "packshot_only",
+            "full",
+            "full_with_disclosure",
+            "full_with_metadata"
+          ]
+        },
+        "post": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "maxCount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "apiPublishable": {
+          "type": "boolean"
+        },
+        "platformCrops": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "ig_grid_3x4",
+              "reel_feed_1x1",
+              "meta_catalog_80",
+              "story_ui_meta",
+              "story_ui_tiktok",
+              "story_ui_wa"
+            ]
+          }
+        },
+        "legalMinPx": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 8
+        },
+        "headlineMinPx": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 8
+        },
+        "logoWidthPct": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 60
+          }
+        },
+        "layoutClass": {
+          "type": "string",
+          "enum": [
+            "square",
+            "portrait",
+            "story",
+            "landscape",
+            "banner"
+          ]
+        },
+        "uploadGuideKey": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^channels\\.upload\\.[a-z0-9_]{3,41}$"
+        },
+        "sources": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "Official",
+            "Official-edu",
+            "Secondary",
+            "UNVERIFIED"
+          ]
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "checkedAt": {
+          "type": "string",
+          "format": "date"
+        },
+        "allowedExceptions": {
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "url",
+              "qr_code"
+            ]
+          },
+          "description": "Removes items from defaults.prohibitedEverywhere for this pack; only enterprise-social packs may use it (catalog lint)."
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ruleId",
+        "titleId",
+        "titleEn",
+        "sellerKey",
+        "consoleKey",
+        "fixKey",
+        "severity",
+        "method",
+        "activation",
+        "fix",
+        "target",
+        "verified"
+      ],
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "pattern": "^CH-[0-9]{3}$"
+        },
+        "titleId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "titleEn": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "sellerKey": {
+          "type": "string",
+          "pattern": "^channels\\.check\\.[A-Za-z0-9_.-]{3,100}$"
+        },
+        "consoleKey": {
+          "type": "string",
+          "pattern": "^channels\\.check\\.[A-Za-z0-9_.-]{3,100}$"
+        },
+        "fixKey": {
+          "type": "string",
+          "pattern": "^channels\\.check\\.[A-Za-z0-9_.-]{3,100}$"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "BLOCKER",
+            "MAJOR",
+            "MINOR"
+          ]
+        },
+        "severityOverrides": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "field",
+              "equals",
+              "severity"
+            ],
+            "properties": {
+              "field": {
+                "type": "string",
+                "enum": [
+                  "backgroundRule",
+                  "group",
+                  "aiGenerationAllowed",
+                  "channelId"
+                ]
+              },
+              "equals": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "BLOCKER",
+                  "MAJOR",
+                  "MINOR"
+                ]
+              }
+            }
+          }
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "code",
+            "vision",
+            "code_vision"
+          ]
+        },
+        "activation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "always",
+                "pack_field",
+                "group",
+                "listing"
+              ]
+            },
+            "field": {
+              "type": "string",
+              "enum": [
+                "overlaysAllowed",
+                "backgroundRule",
+                "productFillPct",
+                "aiGenerationAllowed",
+                "platformCrops",
+                "apiPublishable",
+                "generationMode",
+                "placement"
+              ]
+            },
+            "values": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "maxLength": 60
+              }
+            }
+          }
+        },
+        "params": {
+          "type": "object",
+          "maxProperties": 20,
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        },
+        "visionInstruction": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "fix": {
+          "type": "string",
+          "enum": [
+            "post",
+            "regenerate",
+            "input",
+            "none"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "enum": [
+            "composer",
+            "art_director",
+            "user",
+            "none"
+          ]
+        },
+        "mapsTo": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          }
+        },
+        "verified": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
