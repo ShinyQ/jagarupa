@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/rules/rules-llm-judgment.v1.schema.json",
+  "title": "RulesLlmJudgment v1",
+  "description": "Strict structured output of the LLM-assisted text pass (chat = gpt-6-luna xhigh; fallback chat-fallback = gpt-6-sol high). Every property required and additionalProperties false (strict mode). The engine keeps a finding only if ruleId is in the requested list and quote appears verbatim in the named field; severity is decided by the engine (capped at MAJOR), never by the model. Flat: no anyOf, oneOf or allOf.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "findings"
+  ],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ruleId",
+          "field",
+          "quote",
+          "rationale",
+          "confidence"
+        ],
+        "properties": {
+          "ruleId": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,813 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/rules/rules-pack.v1.schema.json",
+  "title": "RulesPack v1",
+  "description": "One immutable version of a compliance rules pack (008). Authored as YAML, parsed to JSON and validated against this schema. Rule params are validated per evaluator against rules-evaluators.v1.schema.json $defs (by the contract test and the publish step). Tenant and brand packs may only add rules and tighten platform rules through ruleExtensions. Flat: no anyOf, oneOf or allOf.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "packId",
+    "version",
+    "layer",
+    "title",
+    "verified",
+    "checked",
+    "effectiveFrom",
+    "sources",
+    "rules"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "packId": {
+      "type": "string",
+      "pattern": "^[a-z]+/[a-z0-9-]{2,60}$",
+      "description": "namespace/name, for example reg/halal-id, global/uupk-id, tenant/t-bank-nusantara-prima. Matches the 004 rules pack reference pattern."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "layer": {
+      "type": "string",
+      "enum": [
+        "global",
+        "tier",
+        "category",
+        "tenant",
+        "brand"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "rules",
+        "slop_definition"
+      ],
+      "default": "rules",
+      "description": "slop_definition packs carry the 007 Slop Detector definition in slopDefinition and no rules."
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Required for tenant and brand layers only (checked by the contract test). Never returned by the api.",
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "pattern": "^t-[a-z0-9-]{3,60}$"
+        },
+        "brandId": {
+          "type": "string",
+          "pattern": "^b-[0-9A-Za-z]{10,40}$"
+        }
+      }
+    },
+    "title": {
+      "$ref": "#/$defs/i18nText"
+    },
+    "description": {
+      "$ref": "#/$defs/i18nText"
+    },
+    "verified": {
+      "type": "boolean",
+      "description": "Pack-level flag; true only when every rule is verified."
+    },
+    "checked": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the sources were last checked."
+    },
+    "effectiveFrom": {
+      "type": "string",
+      "format": "date"
+    },
+    "effectiveTo": {
+      "type": "string",
+      "format": "date"
+    },
+    "supersedes": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]+/[a-z0-9-]{2,60}@[0-9]{1,4}$"
+      }
+    },
+    "changeNote": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "When the pack applies (used by the pack selection step). Absent arrays mean any.",
+      "properties": {
+        "tiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "umkm",
+              "enterprise"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "categories": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,40}$"
+          },
+          "uniqueItems": true
+        },
+        "sectors": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,40}$"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "maxProperties": 30,
+      "description": "Pack-level typed values used by evaluators and disclaimers, for example lpsGuaranteeRatePercent.",
+      "additionalProperties": {
+        "$ref": "#/$defs/parameter"
+      }
+    },
+    "tenantData": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Tenant layer only: values that fill disclaimer placeholders.",
+      "properties": {
+        "legalName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "termsUrlPrefixes": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "pattern": "^https://",
+            "maxLength": 120
+          }
+        }
+      }
+    },
+    "lexicons": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "$ref": "#/$defs/lexicon"
+      }
+    },
+    "disclaimers": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/disclaimer"
+      }
+    },
+    "confirmReasons": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/confirmReason"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "ruleExtensions": {
+      "type": "array",
+      "maxItems": 60,
+      "description": "Tighten-only changes to rules defined in lower layers (tenant and brand layers; also allowed for category over tier and global). Checked by the tighten-only validator.",
+      "items": {
+        "$ref": "#/$defs/ruleExtension"
+      }
+    },
+    "slopDefinitionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "file"
+      ],
+      "properties": {
+        "schema": {
+          "const": "slop-detector.v1"
+        },
+        "file": {
+          "type": "string",
+          "maxLength": 120
+        }
+      }
+    }
+  },
+  "$defs": {
+    "i18nText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "citation",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{2,40}$"
+        },
+        "citation": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Short legal citation, for example 'POJK 22/2023 Pasal 35 ayat (1)'."
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "secondary",
+            "unverified",
+            "house_rule"
+          ],
+          "description": "Doc 04 legend: verified against primary text, secondary source, unverified, or JagaRupa house/brand rule."
+        }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "percent",
+            "number",
+            "string",
+            "date",
+            "boolean"
+          ]
+        },
+        "number": {
+          "type": "number"
+        },
+        "string": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "boolean": {
+          "type": "boolean"
+        },
+        "effectiveFrom": {
+          "type": "string",
+          "format": "date"
+        },
+        "effectiveTo": {
+          "type": "string",
+          "format": "date"
+        },
+        "sourceId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{2,40}$"
+        }
+      }
+    },
+    "lexicon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "lang",
+        "terms"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{2,40}$"
+        },
+        "lang": {
+          "type": "string",
+          "enum": [
+            "id",
+            "en",
+            "any"
+          ]
+        },
+        "terms": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 300,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "description": "Literal phrases matched on word boundaries after normalization."
+        },
+        "patterns": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": "Anchored regular expressions (Python re syntax, no lookbehind), for example ^ter(baik|murah)$ per token."
+        },
+        "exceptions": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "description": "Phrases whose match is ignored, for example 'jaga keamanan akun', 'topping'."
+        },
+        "normalization": {
+          "type": "string",
+          "enum": [
+            "none",
+            "basic",
+            "slang_id"
+          ],
+          "default": "basic",
+          "description": "basic: casefold, collapse whitespace; slang_id: basic plus repeated letters, digit-for-letter and common Indonesian abbreviations (bkn, bgt, yg) from the normalization table."
+        },
+        "blocklist": {
+          "type": "string",
+          "enum": [
+            "none",
+            "jr-id-terms",
+            "jr-brand-banned"
+          ],
+          "default": "none",
+          "description": "Sync target for the G1 input gate. Only unconditional must-refuse lexicons may be synced (contract test)."
+        }
+      }
+    },
+    "placeholder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "from"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,30}$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "url",
+            "date",
+            "int",
+            "money",
+            "percent"
+          ]
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^(brief|tenant|pack|profile)\\.[A-Za-z0-9_.]{2,80}$",
+          "description": "Data path, for example brief.enterprise.termsUrl, tenant.legalName, pack.lpsGuaranteeRatePercent."
+        }
+      }
+    },
+    "disclaimer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text",
+        "placement",
+        "ocrProfile"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,5}-[0-9]{2}$",
+          "description": "Catalog id, for example LF-01."
+        },
+        "text": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "placeholders": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/placeholder"
+          }
+        },
+        "placement": {
+          "type": "string",
+          "enum": [
+            "footer",
+            "caption",
+            "on_image",
+            "label",
+            "mark"
+          ]
+        },
+        "alsoInCaption": {
+          "type": "boolean",
+          "default": false
+        },
+        "ocrProfile": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "exact_ws",
+            "exact_ws_punct"
+          ],
+          "description": "How the final gate compares OCR text: exact, ignore whitespace and line breaks, or also tolerate OCR punctuation noise."
+        }
+      }
+    },
+    "confirmReason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{2,40}$"
+        },
+        "label": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "requiresText": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Activation conditions. Absent arrays mean any. All present conditions must hold.",
+      "properties": {
+        "tiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "umkm",
+              "enterprise"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "categories": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,40}$"
+          },
+          "uniqueItems": true
+        },
+        "productTypes": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,40}$"
+          },
+          "uniqueItems": true
+        },
+        "channels": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.]{2,40}$"
+          },
+          "uniqueItems": true
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "precheck",
+              "copy",
+              "in_loop",
+              "final"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "briefFlags": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "enum": [
+              "has_conditions",
+              "has_asterisk",
+              "has_prize",
+              "has_cashback",
+              "has_rate",
+              "rate_above_lps",
+              "has_past_performance",
+              "has_ranking_claim",
+              "has_money_visual",
+              "show_halal_mark",
+              "show_registration",
+              "ai_generated_pixels",
+              "has_people"
+            ]
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "sourceIds",
+        "severity",
+        "checkType",
+        "evaluator",
+        "params",
+        "explain",
+        "fixHint",
+        "fix",
+        "target",
+        "messageKey",
+        "verified",
+        "effectiveFrom"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+        },
+        "title": {
+          "$ref": "#/$defs/i18nText"
+        },
+        "topic": {
+          "type": "string",
+          "enum": [
+            "claims",
+            "halal",
+            "registration",
+            "marketplace",
+            "legal_footer",
+            "language",
+            "promo",
+            "money",
+            "people",
+            "personal_data",
+            "ai_disclosure",
+            "safety",
+            "brand",
+            "process"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{2,40}$"
+          }
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "BLOCKER",
+            "MAJOR",
+            "MINOR"
+          ]
+        },
+        "checkType": {
+          "type": "string",
+          "enum": [
+            "code",
+            "text",
+            "vision"
+          ]
+        },
+        "evaluator": {
+          "type": "string",
+          "enum": [
+            "lexicon",
+            "brief_compare",
+            "profile_halal",
+            "profile_halal_mandatory",
+            "profile_registration",
+            "language",
+            "required_disclaimer",
+            "llm_text",
+            "vision",
+            "delegated"
+          ]
+        },
+        "secondaryEvaluator": {
+          "type": "string",
+          "enum": [
+            "llm_text",
+            "vision"
+          ],
+          "description": "Optional second pass after the deterministic evaluator (deterministic first, model second)."
+        },
+        "params": {
+          "type": "object",
+          "description": "Validated against rules-evaluators.v1.schema.json $defs[evaluator]."
+        },
+        "fixHint": {
+          "$ref": "#/$defs/i18nText",
+          "description": "Instruction for the target agent and reviewers; shown to users only inside the rule detail view, never as the finding explanation."
+        },
+        "fix": {
+          "type": "string",
+          "enum": [
+            "input",
+            "rewrite",
+            "post",
+            "regenerate",
+            "none"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "enum": [
+            "user",
+            "copywriter",
+            "composer",
+            "art_director",
+            "none"
+          ]
+        },
+        "messageKey": {
+          "type": "string",
+          "pattern": "^rules\\.[A-Za-z0-9_.-]{3,120}$",
+          "description": "Stable key used in 006 and 007 shapes and telemetry; the text comes from explain."
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "effectiveFrom": {
+          "type": "string",
+          "format": "date"
+        },
+        "effectiveTo": {
+          "type": "string",
+          "format": "date"
+        },
+        "noticeDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 180,
+          "description": "Before effectiveFrom, the rule yields an INFO notice during this window."
+        },
+        "conditions": {
+          "$ref": "#/$defs/conditions"
+        },
+        "confirmReasonIds": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,40}$"
+          },
+          "description": "MAJOR rules only; 'other' (free text) is always offered in addition."
+        },
+        "mapsTo": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          },
+          "description": "Related rule ids owned elsewhere, for example CH-001 (009) for MKT-SHP-02."
+        },
+        "secondaryParams": {
+          "type": "object",
+          "description": "Required when secondaryEvaluator is set; validated against rules-evaluators.v1.schema.json $defs[secondaryEvaluator]."
+        },
+        "explain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seller",
+            "console"
+          ],
+          "description": "User-facing explanation per audience (seller casual Bahasa, console formal), with {param} placeholders filled from finding params. Rule text is data: adding or rewording a rule never requires a web rebuild.",
+          "properties": {
+            "seller": {
+              "$ref": "#/$defs/i18nText"
+            },
+            "console": {
+              "$ref": "#/$defs/i18nText"
+            }
+          }
+        }
+      }
+    },
+    "ruleExtension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ruleId"
+      ],
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+        },
+        "raiseSeverityTo": {
+          "type": "string",
+          "enum": [
+            "BLOCKER",
+            "MAJOR"
+          ]
+        },
+        "addTerms": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "removeExceptions": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "widenConditions": {
+          "$ref": "#/$defs/conditions"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    }
+  }
+}

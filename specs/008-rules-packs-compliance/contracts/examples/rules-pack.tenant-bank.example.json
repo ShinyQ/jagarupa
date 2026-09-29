@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "packId": "tenant/t-bank-nusantara-prima",
+  "version": 1,
+  "layer": "tenant",
+  "kind": "rules",
+  "binding": {
+    "tenantId": "t-bank-nusantara-prima"
+  },
+  "title": {
+    "id": "Bank Nusantara Prima: data tenant dan aturan tambahan",
+    "en": "Bank Nusantara Prima: tenant data and extra rules"
+  },
+  "verified": false,
+  "checked": "2026-09-29",
+  "effectiveFrom": "2026-09-30",
+  "changeNote": "Seed for the fictional bank demo tenant.",
+  "sources": [
+    {
+      "id": "bnp-brand-book",
+      "citation": "Brand book Bank Nusantara Prima v1.0 bagian 6.3 dan 10",
+      "status": "house_rule"
+    }
+  ],
+  "tenantData": {
+    "legalName": "PT Bank Nusantara Prima Tbk",
+    "termsUrlPrefixes": [
+      "https://bnprima.example/"
+    ]
+  },
+  "lexicons": [
+    {
+      "id": "bnp_extra_superlatives",
+      "lang": "id",
+      "terms": [
+        "terunggul",
+        "juara"
+      ],
+      "normalization": "basic",
+      "blocklist": "none"
+    }
+  ],
+  "rules": [],
+  "ruleExtensions": [
+    {
+      "ruleId": "REG-CLM-01",
+      "addTerms": [
+        "terunggul",
+        "juara"
+      ],
+      "note": "Brand book adds two superlatives."
+    },
+    {
+      "ruleId": "REG-PPL-02",
+      "raiseSeverityTo": "BLOCKER",
+      "note": "Brand policy: no minors as primary subject at all."
+    }
+  ]
+}

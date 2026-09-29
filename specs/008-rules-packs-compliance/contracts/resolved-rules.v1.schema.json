@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/rules/resolved-rules.v1.schema.json",
+  "title": "ResolvedRuleSet v1 (summary)",
+  "description": "Summary of a resolved rule set (008), stored on the run snapshot and returned by the rules views. The full effective rules are kept server-side by fingerprint. No tenant ids. Flat: no anyOf, oneOf or allOf.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "fingerprint",
+    "evaluationDate",
+    "packs",
+    "ruleCount",
+    "warnings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{16,64}$"
+    },
+    "evaluationDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Asia/Jakarta date used for effective dates and certificate status."
+    },
+    "packs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "packId",
+          "layer",
+          "resolved"
+        ],
+        "properties": {
+          "packId": {
+            "type": "string",
+            "pattern": "^[a-z]+/[a-z0-9-]{2,60}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "layer": {
+            "type": "string",
+            "enum": [
+              "global",
+              "tier",
+              "category",
+              "channel",
+              "tenant",
+              "brand"
+            ]
+          },
+          "resolved": {
+            "type": "boolean",
+            "description": "false for references not yet published (for example channel packs before 009)."
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16,64}$"
+          },
+          "referencedVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Minimum version from the brand reference; lagging when lower than version."
+          },
+          "lagging": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      }
+    },
+    "ruleCount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "unverified"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unverified": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocker": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "major": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "delegated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "notices": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "messageKey"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "pack_unresolved",
+              "reference_lagging",
+              "weakening_ignored",
+              "reference_ignored",
+              "parameter_expired",
+              "severity_conflict"
+            ]
+          },
+          "messageKey": {
+            "type": "string",
+            "pattern": "^rules\\.[A-Za-z0-9_.-]{3,120}$"
+          },
+          "packId": {
+            "type": "string",
+            "pattern": "^[a-z]+/[a-z0-9-]{2,60}$"
+          },
+          "ruleId": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          }
+        }
+      }
+    }
+  }
+}

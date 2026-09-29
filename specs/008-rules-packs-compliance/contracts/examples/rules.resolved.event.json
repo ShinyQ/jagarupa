@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "id": "12",
+  "runId": "r-01JAGARUPARUN00008A",
+  "seq": 12,
+  "type": "rules.resolved",
+  "ts": "2026-10-12T03:14:05.000Z",
+  "data": {
+    "fingerprint": "9f2c4be07a1d55e3",
+    "packs": [
+      {"packId": "global/uupk-id", "version": 1, "resolved": true},
+      {"packId": "global/epi-id", "version": 1, "resolved": true},
+      {"packId": "global/pdp-id", "version": 1, "resolved": true},
+      {"packId": "global/ai-disclosure", "version": 1, "resolved": true},
+      {"packId": "global/slop-detector", "version": 1, "resolved": true},
+      {"packId": "tier/umkm", "version": 1, "resolved": true},
+      {"packId": "category/food-id", "version": 1, "resolved": true},
+      {"packId": "reg/halal-id", "version": 1, "resolved": true},
+      {"packId": "reg/bpom-food-id", "version": 1, "resolved": true},
+      {"packId": "channel/marketplace-id", "resolved": false}
+    ],
+    "ruleCount": 27,
+    "unverifiedCount": 27,
+    "warnings": 1
+  }
+}

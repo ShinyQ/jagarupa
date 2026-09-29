@@ -1,0 +1,422 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/rules/rules-evaluators.v1.schema.json",
+  "title": "Rules evaluator parameter catalog v1",
+  "description": "Per-evaluator parameter schemas. A rule's params are validated against $defs[<rule.evaluator>]; when secondaryEvaluator is set, rule.secondaryParams is validated against $defs[<secondaryEvaluator>]. The contract test resolves the $def by name in code (no combinators). Evaluators are the only code; wording and values live in packs.",
+  "$defs": {
+    "lexicon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lexiconIds",
+        "fields"
+      ],
+      "properties": {
+        "lexiconIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,40}$"
+          }
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "enum": [
+              "claims",
+              "facts",
+              "keyMessage",
+              "promo",
+              "copy.headline",
+              "copy.caption",
+              "copy.cta",
+              "copy.hashtags",
+              "ocr"
+            ]
+          }
+        },
+        "unless": {
+          "type": "string",
+          "enum": [
+            "none",
+            "brief_no_conditions",
+            "promo_matches_free_offer",
+            "source_and_period_supplied",
+            "valid_halal_certificate"
+          ],
+          "default": "none",
+          "description": "Context exception evaluated in code from brief and profile data."
+        },
+        "replacementSuggestions": {
+          "type": "object",
+          "maxProperties": 40,
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "description": "Matched term to suggested replacement (Bahasa or English by lexicon language), for example gratis -> hadiah."
+        }
+      }
+    },
+    "brief_compare": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "compare",
+        "fields"
+      ],
+      "properties": {
+        "compare": {
+          "type": "string",
+          "enum": [
+            "numbers_match_brief",
+            "discount_matches_promo",
+            "period_matches_promo"
+          ]
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "enum": [
+              "claims",
+              "facts",
+              "keyMessage",
+              "copy.headline",
+              "copy.caption",
+              "copy.cta",
+              "ocr"
+            ]
+          }
+        },
+        "tolerancePercentPoints": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0
+        }
+      }
+    },
+    "profile_halal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "check"
+      ],
+      "properties": {
+        "check": {
+          "type": "string",
+          "enum": [
+            "mark_requires_valid_certificate",
+            "wording_requires_valid_certificate",
+            "expiring_notice"
+          ]
+        },
+        "expiringDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 90,
+          "default": 30
+        }
+      }
+    },
+    "profile_halal_mandatory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mandatoryCategories",
+        "exemptAnswers"
+      ],
+      "properties": {
+        "mandatoryCategories": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,40}$"
+          }
+        },
+        "exemptAnswers": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "enum": [
+              "tidak_perlu"
+            ]
+          }
+        }
+      }
+    },
+    "profile_registration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checks"
+      ],
+      "properties": {
+        "registrationTypes": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "enum": [
+              "PIRT",
+              "BPOM_MD",
+              "BPOM_ML",
+              "BPOM_NA"
+            ]
+          }
+        },
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "display_type_on_file",
+              "number_in_text_matches_profile",
+              "no_bpom_when_pirt_only"
+            ]
+          }
+        }
+      }
+    },
+    "language": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "supplementOnly"
+      ],
+      "properties": {
+        "required": {
+          "type": "string",
+          "enum": [
+            "id"
+          ]
+        },
+        "supplementOnly": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "enum": [
+              "en"
+            ]
+          }
+        },
+        "minConfidence": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1,
+          "default": 0.8
+        }
+      }
+    },
+    "required_disclaimer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items"
+      ],
+      "description": "At pre-check and copy stages computes the required disclaimer list with exact filled strings (missing input is a finding on this rule naming the field); at the final stage verifies each required string in the composed asset OCR text under the disclaimer's ocrProfile.",
+      "properties": {
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "disclaimerId",
+              "when"
+            ],
+            "properties": {
+              "disclaimerId": {
+                "type": "string",
+                "pattern": "^[A-Z]{2,5}-[0-9]{2}$"
+              },
+              "when": {
+                "type": "string",
+                "enum": [
+                  "always",
+                  "flags_any",
+                  "flags_all"
+                ]
+              },
+              "flags": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z_]{3,40}$"
+                }
+              },
+              "languages": {
+                "type": "string",
+                "enum": [
+                  "id_required_en_supplement",
+                  "id_only"
+                ],
+                "default": "id_required_en_supplement"
+              },
+              "channelsExcluded": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_.]{2,40}$"
+                },
+                "description": "Channels where the disclaimer is not placed on the image (for example marketplace main images for AI-01)."
+              }
+            }
+          }
+        }
+      }
+    },
+    "llm_text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instruction",
+        "fields"
+      ],
+      "properties": {
+        "instruction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "en"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 600
+            },
+            "en": {
+              "type": "string",
+              "maxLength": 600
+            }
+          },
+          "description": "What the model must look for; the English text is sent, the Bahasa text is for reviewers."
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "enum": [
+              "claims",
+              "facts",
+              "keyMessage",
+              "copy.headline",
+              "copy.caption",
+              "copy.cta"
+            ]
+          }
+        },
+        "useProductFacts": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "vision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instruction",
+        "stages"
+      ],
+      "properties": {
+        "instruction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "en"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 600
+            },
+            "en": {
+              "type": "string",
+              "maxLength": 600
+            }
+          }
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "in_loop",
+              "final"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "referenceAsset": {
+          "type": "string",
+          "enum": [
+            "none",
+            "halal_mark_official"
+          ],
+          "default": "none"
+        },
+        "generationConstraint": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Negative constraint handed to the Art Director shot spec, for example 'no banknotes or coins'."
+        }
+      }
+    },
+    "delegated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner"
+      ],
+      "properties": {
+        "owner": {
+          "type": "string",
+          "enum": [
+            "003",
+            "007",
+            "009",
+            "010"
+          ]
+        },
+        "ownerRuleIds": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          }
+        },
+        "generationConstraint": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    }
+  }
+}
