@@ -1,0 +1,48 @@
+# Source for infra/tools/check_conventions.py (CI) and teardown verification.
+# Patterns: {env}=dev, {token}=13-char uniqueString(subscription().id, environmentName), {token5}=first 5 chars.
+requiredTags: [azd-env-name, app, owner, costCenter]
+tagValues: {app: jr, costCenter: hackathon}
+resourceGroup: {name: RG-RnD-JagaRupa, managedByBicep: false}
+resources:
+  - {id: logs, type: Microsoft.OperationalInsights/workspaces, name: "log-jr-{env}", location: locationApp, sku: PerGB2018, retentionDays: 30}
+  - {id: appi, type: Microsoft.Insights/components, name: "appi-jr-{env}", location: locationApp}
+  - {id: acr, type: Microsoft.ContainerRegistry/registries, name: "crjr{env}{token}", location: locationApp, sku: Basic, adminUserEnabled: false}
+  - {id: cae, type: Microsoft.App/managedEnvironments, name: "cae-jr-{env}", location: locationApp, workloadProfile: Consumption}
+  - {id: web, type: Microsoft.App/containerApps, name: ca-jr-web, location: locationApp, cpu: 0.5, memory: 1Gi, minReplicas: 1, ingress: external, serviceTag: web}
+  - {id: api, type: Microsoft.App/containerApps, name: ca-jr-api, location: locationApp, cpu: 1.0, memory: 2Gi, minReplicas: 1, maxReplicas: 1, ingress: internal, revisionMode: Single, serviceTag: api}
+  - {id: mcp, type: Microsoft.App/containerApps, name: ca-jr-mcp, location: locationApp, cpu: 0.5, memory: 1Gi, minReplicas: 1, ingress: external, allowInsecure: false, serviceTag: mcp}
+  - {id: st, type: Microsoft.Storage/storageAccounts, name: "stjr{env}{token}", location: locationApp, sku: Standard_ZRS, allowSharedKeyAccess: false, containers: [originals, library, assets, brandkits, brandbooks, raw-generations, cutouts]}
+  - {id: cosmos, type: Microsoft.DocumentDB/databaseAccounts, name: "cosmos-jr-{env}", location: locationApp, capacityMode: Serverless, disableLocalAuth: true, database: jr}
+  - {id: kv, type: Microsoft.KeyVault/vaults, name: "kv-jr-{env}-{token5}", location: locationApp, rbac: true, purgeProtection: false, secrets: [mcp-api-key, auth-session-secret]}
+  - {id: idApi, type: Microsoft.ManagedIdentity/userAssignedIdentities, name: id-jr-api, location: locationApp}
+  - {id: idMcp, type: Microsoft.ManagedIdentity/userAssignedIdentities, name: id-jr-mcp, location: locationApp}
+  - {id: idWeb, type: Microsoft.ManagedIdentity/userAssignedIdentities, name: id-jr-web, location: locationApp}
+  - {id: foundry, type: Microsoft.CognitiveServices/accounts, name: "ai-jr-eus2-{token}", location: locationAi, kind: AIServices, sku: S0, disableLocalAuth: true, project: "proj-jr-{env}"}
+  - {id: vision, type: Microsoft.CognitiveServices/accounts, name: "ai-jr-eus-{token}", location: locationVision, kind: AIServices, sku: S0, disableLocalAuth: true}
+  - {id: search, type: Microsoft.Search/searchServices, name: "srch-jr-{env}-{token}", location: locationSearch, sku: basic, semanticSearch: free, disableLocalAuth: true}
+  - {id: ag, type: Microsoft.Insights/actionGroups, name: "ag-jr-{env}", location: global}
+  - {id: wb, type: Microsoft.Insights/workbooks, displayName: "wb-jr-{env}", location: locationApp}
+  - {id: budget, type: Microsoft.Consumption/budgets, name: "budget-jr-{env}", scope: resourceGroup, tagsExempt: true}
+cosmosContainers:
+  - {name: tenants, partitionKey: [/tenantId]}
+  - {name: users, partitionKey: [/userId]}
+  - {name: runs, partitionKey: [/tenantId, /id]}
+  - {name: events, partitionKey: [/runId], defaultTtl: 604800}
+  - {name: usage_ledger, partitionKey: [/tenantId, /id]}
+  - {name: audit, partitionKey: [/tenantId, /id]}
+  - {name: brands, partitionKey: [/tenantId, /id]}
+  - {name: assets, partitionKey: [/tenantId, /id]}
+  - {name: approvals, partitionKey: [/tenantId, /id]}
+textDeployments:
+  - {name: chat, model: gpt-6-luna, version: "2026-09-22", capacityParam: JR_CHAT_CAPACITY}
+  - {name: vision-judge, model: gpt-6-sol, version: "2026-09-22", capacityParam: JR_JUDGE_CAPACITY}
+  - {name: chat-fallback, model: gpt-6-sol, version: "2026-09-22", capacityParam: JR_FALLBACK_CAPACITY}
+  - {name: kb-model, model: gpt-5.6-luna, version: "2026-07-09", capacityParam: JR_KB_CAPACITY, sku: GlobalStandard}
+  - {name: embed, model: text-embedding-3-large, version: "1", capacityParam: JR_EMBED_CAPACITY}
+forbidden:
+  - "gpt-6-astra"
+  - "listKeys("
+  - "reasoning_effort: max"
+guardrail: {policy: jr-guardrail, base: Microsoft.DefaultV2, blocklists: [jr-id-terms, jr-brand-banned]}
+searchObjects: {index: assets-idx, knowledgeSource: ks-brandbooks, knowledgeBase: kb-brand}
+foundryConnections: [jr-mcp, jr-kb-brand-mcp]

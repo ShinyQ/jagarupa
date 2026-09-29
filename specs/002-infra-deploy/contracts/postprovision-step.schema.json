@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/infra/postprovision-step.schema.json",
+  "title": "Post-provision step result",
+  "description": "Returned by every core step and every infra/hooks/postprovision.d/NN-<name>.py module (function run(ctx) -> StepResult). Steps MUST be idempotent and MUST NOT print secret values.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["step", "status", "summary", "durationMs"],
+  "properties": {
+    "step": {"type": "string", "pattern": "^[0-9]{2}_[a-z0-9_]+$"},
+    "owner": {"type": "string", "description": "feature id, e.g. 002-infra-deploy"},
+    "status": {"type": "string", "enum": ["pass", "warn", "fail", "skip"]},
+    "summary": {"type": "string", "maxLength": 300},
+    "resource": {"type": "string", "description": "resource or object the step acted on"},
+    "missingRole": {"type": "string", "description": "role and scope when status is fail for authorization"},
+    "fallbackApplied": {"type": "string", "description": "name of the documented fallback, when used"},
+    "changes": {"type": "integer", "minimum": 0},
+    "durationMs": {"type": "integer", "minimum": 0}
+  }
+}
