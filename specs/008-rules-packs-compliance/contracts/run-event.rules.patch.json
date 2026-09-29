@@ -1,0 +1,79 @@
+{
+  "$comment": "Additive patch to contracts/events/run-event.v1.schema.json (after 006 and 007). Apply: (1) append 'rules.resolved' to properties.type.enum; (2) insert the ifThen block as a new innermost else-branch; (3) add $defs.rulesResolved. References only: pack ids, versions and counts; no tenant ids, rule wording, user text or URLs. Emitted once per run after the brand context snapshot (006 brand_knowledge step).",
+  "enumAdditions": [
+    "rules.resolved"
+  ],
+  "ifThen": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "rules.resolved"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/rulesResolved"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "rulesResolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fingerprint",
+        "packs",
+        "ruleCount",
+        "unverifiedCount"
+      ],
+      "properties": {
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{16,64}$"
+        },
+        "packs": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "packId",
+              "resolved"
+            ],
+            "properties": {
+              "packId": {
+                "type": "string",
+                "pattern": "^[a-z]+/[a-z0-9-]{2,60}$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "resolved": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "ruleCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unverifiedCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
