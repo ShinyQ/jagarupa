@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "id": "5",
+  "runId": "r-01JC7ZK4Q2W8X9V3N5M6P7R8S9",
+  "seq": 5,
+  "type": "image.engine_switched",
+  "ts": "2026-09-30T08:15:05Z",
+  "data": {
+    "from": "gpt-image-2",
+    "to": "gpt-image-2.5-flare",
+    "reason": "throttled",
+    "estimate": {
+      "credits": 4,
+      "idr": 1690,
+      "approximate": true
+    }
+  }
+}

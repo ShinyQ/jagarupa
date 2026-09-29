@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "engineId": "gpt-image-2",
+  "provider": "aoai",
+  "deployment": "image-gpt2",
+  "resource": "eus2",
+  "region": "eastus2",
+  "preview": false,
+  "generate": true,
+  "edit": true,
+  "mask": true,
+  "maxReferenceImages": 16,
+  "transparentBackground": "unverified",
+  "sizeMode": "multiple_of_16",
+  "fixedSizes": [],
+  "minEdge": 16,
+  "minPixels": 655360,
+  "maxPixels": 8294400,
+  "maxAspect": 3.0,
+  "maxLongEdge": 3840,
+  "qualityLevels": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "streamingPartials": true,
+  "maxPartialImages": 3,
+  "builtinContentFilter": "yes",
+  "c2pa": "yes",
+  "rpm": 5
+}

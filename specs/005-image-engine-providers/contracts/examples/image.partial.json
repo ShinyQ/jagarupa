@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "id": "6",
+  "runId": "r-01JC7ZK4Q2W8X9V3N5M6P7R8S9",
+  "seq": 6,
+  "type": "image.partial",
+  "ts": "2026-09-30T08:15:06Z",
+  "data": {
+    "generationId": "g-01JC7ZM1A2B3C4D5E6F7G8H9J0",
+    "engineId": "gpt-image-2",
+    "index": 0,
+    "ref": "raw-generations/runs/r-01JC7ZK4Q2W8X9V3N5M6P7R8S9/partials/g-01JC7ZM1A2B3C4D5E6F7G8H9J0-0.png"
+  }
+}
