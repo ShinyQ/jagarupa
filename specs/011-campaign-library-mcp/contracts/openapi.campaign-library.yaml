@@ -1,0 +1,191 @@
+openapi: 3.1.0
+info:
+  title: JagaRupa api, campaign library surface (011)
+  version: 0.11.0
+  description: >
+    Additive fragment merged into contracts/openapi/api.snapshot.json. Paths are api paths behind the web tier
+    (Server Actions via internalFetch); no new BFF Route Handler. Tenant and person come only from the verified caller
+    context (001 X-JR-* headers); no tenant id in bodies, queries, paths or responses. Campaigns and assets of other
+    tenants are indistinguishable from not found. Flat schemas (no anyOf, oneOf, allOf). All operations are reads;
+    POST /similar is read-equivalent and on the demo read list (research R18). Images are shown through 001 read links.
+paths:
+  /api/v1/campaign-library/campaigns:
+    get:
+      operationId: listLibraryCampaigns
+      summary: Approved campaigns of the caller's tenant, newest approval first, cursor paged; same service as MCP list_campaigns plus cover read links.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: channelId, in: query, schema: { type: string, maxLength: 41, default: "" } }
+        - { name: occasion, in: query, schema: { type: string, maxLength: 40, default: "" } }
+        - { name: skuId, in: query, schema: { type: string, maxLength: 44, default: "" } }
+        - { name: brandId, in: query, schema: { type: string, maxLength: 60, default: "" } }
+        - { name: approvedFrom, in: query, schema: { type: string, pattern: "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$", default: "" } }
+        - { name: approvedTo, in: query, schema: { type: string, pattern: "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$", default: "" } }
+        - { name: search, in: query, schema: { type: string, maxLength: 100, default: "" } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 24 } }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 200, default: "" } }
+      responses:
+        "200": { description: Page, content: { application/json: { schema: { $ref: "#/components/schemas/CampaignPage" } } } }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/campaign-library/campaigns/{campaignId}:
+    get:
+      operationId: getLibraryCampaign
+      summary: Campaign detail with approved assets per channel, brief summary, scores, approver roles, allowed actions for the caller.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/CampaignId" }]
+      responses:
+        "200": { description: Detail, content: { application/json: { schema: { $ref: "#/components/schemas/CampaignDetail" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/campaign-library/similar:
+    post:
+      operationId: findSimilarLibraryAssets
+      summary: "Mirip ini" over approved campaign assets (default) or composition-eligible library assets; same service as MCP find_similar_assets plus thumbnail read links.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SimilarRequest" } } } }
+      responses:
+        "200": { description: Results, content: { application/json: { schema: { $ref: "#/components/schemas/SimilarPage" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/campaign-library/style-memory/preview:
+    get:
+      operationId: previewStyleMemory
+      summary: For the Studio brief, the base images style memory would pick for the given brand, product, occasion, channels and preset, after pinned ids; empty with reason no_approved_campaigns when the brand has none.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: brandId, in: query, required: true, schema: { type: string, maxLength: 60 } }
+        - { name: skuId, in: query, schema: { type: string, maxLength: 44, default: "" } }
+        - { name: occasion, in: query, schema: { type: string, maxLength: 40, default: "" } }
+        - { name: channelIds, in: query, schema: { type: array, maxItems: 10, items: { type: string, maxLength: 41 } } }
+        - { name: presetId, in: query, schema: { type: string, maxLength: 60, default: "" } }
+        - { name: pinned, in: query, schema: { type: array, maxItems: 2, items: { type: string, pattern: "^la-[0-9A-Za-z]{10,40}$" } } }
+      responses:
+        "200": { description: Preview, content: { application/json: { schema: { $ref: "#/components/schemas/StyleMemoryPreview" } } } }
+        "422": { $ref: "#/components/responses/Error" }
+components:
+  parameters:
+    UserId: { name: X-JR-User-Id, in: header, required: true, schema: { type: string } }
+    TenantId: { name: X-JR-Tenant-Id, in: header, required: true, schema: { type: string }, description: Set only by the web tier from the verified session (001). }
+    CampaignId: { name: campaignId, in: path, required: true, schema: { type: string, pattern: "^cr-[0-9A-Za-z]{10,40}$" } }
+  responses:
+    Error:
+      description: Error envelope (001)
+      content: { application/json: { schema: { type: object, required: [error], properties: { error: { type: object, required: [code, message], properties: { code: { type: string }, message: { type: string }, details: { type: object } } } } } } }
+  schemas:
+    CampaignCard:
+      type: object
+      additionalProperties: false
+      required: [campaignId, runId, label, goal, occasion, skuId, productName, channelIds, approvedAssetCount, approvedAt, bestFinalScore, coverAssetId, coverUrl]
+      properties:
+        campaignId: { type: string }
+        runId: { type: string }
+        label: { type: string, maxLength: 120 }
+        goal: { type: string, enum: [promo, new_product, occasion, awareness] }
+        occasion: { type: string }
+        skuId: { type: string }
+        productName: { type: string, maxLength: 80 }
+        channelIds: { type: array, items: { type: string } }
+        approvedAssetCount: { type: integer }
+        approvedAt: { type: string, format: date-time }
+        bestFinalScore: { type: number }
+        coverAssetId: { type: string }
+        coverUrl: { type: string, description: "001 read link, at most 15 minutes" }
+    CampaignPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor, total]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/CampaignCard" } }
+        nextCursor: { type: string }
+        total: { type: integer, description: "Count for the current filters, capped at 1000" }
+    CampaignAsset:
+      type: object
+      additionalProperties: false
+      required: [assetId, baseAssetId, channelId, finalScore, width, height, url, altText]
+      properties:
+        assetId: { type: string, description: "approved_campaign entry, role composed" }
+        baseAssetId: { type: string, description: "approved_campaign entry, role base (used when reused as style reference)" }
+        channelId: { type: string }
+        finalScore: { type: number }
+        width: { type: integer }
+        height: { type: integer }
+        url: { type: string }
+        altText: { type: string, maxLength: 300 }
+    CampaignDetail:
+      type: object
+      additionalProperties: false
+      required: [campaign, brandId, brief, assets, approverRoles, actions]
+      properties:
+        campaign: { $ref: "#/components/schemas/CampaignCard" }
+        brandId: { type: string }
+        brief:
+          type: object
+          additionalProperties: false
+          required: [goal, occasion, skuId, channelIds]
+          properties:
+            goal: { type: string }
+            occasion: { type: string }
+            skuId: { type: string }
+            channelIds: { type: array, items: { type: string } }
+        assets: { type: array, items: { $ref: "#/components/schemas/CampaignAsset" } }
+        approverRoles: { type: array, items: { type: string, enum: [owner, marketing, compliance, admin] } }
+        actions:
+          type: object
+          additionalProperties: false
+          required: [canReuseStyle, canViewAudit]
+          properties:
+            canReuseStyle: { type: boolean }
+            canViewAudit: { type: boolean }
+            auditRecordId: { type: string, description: "Present only when canViewAudit" }
+    SimilarRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        assetId: { type: string, maxLength: 43, default: "" }
+        queryText: { type: string, maxLength: 1000, default: "" }
+        scope: { type: string, enum: [approved, library], default: approved }
+        channelId: { type: string, maxLength: 41, default: "" }
+        occasion: { type: string, maxLength: 40, default: "" }
+        skuId: { type: string, maxLength: 44, default: "" }
+        topK: { type: integer, minimum: 1, maximum: 12, default: 12 }
+    SimilarItem:
+      type: object
+      additionalProperties: false
+      required: [assetId, kind, role, campaignId, channelId, score, reasons, url, altText]
+      properties:
+        assetId: { type: string }
+        kind: { type: string, enum: [approved_campaign, library] }
+        role: { type: string, enum: [composed, base, none] }
+        campaignId: { type: string }
+        channelId: { type: string }
+        score: { type: number }
+        reasons: { type: array, items: { type: string, enum: [same_product, same_channel, same_occasion, visual_match, text_match, same_preset] } }
+        url: { type: string }
+        altText: { type: string, maxLength: 300 }
+    SimilarPage:
+      type: object
+      additionalProperties: false
+      required: [items, fallback]
+      properties:
+        items: { type: array, maxItems: 12, items: { $ref: "#/components/schemas/SimilarItem" } }
+        fallback: { type: string, enum: [none, text_only] }
+    StyleMemoryPreview:
+      type: object
+      additionalProperties: false
+      required: [enabled, refs, reason]
+      properties:
+        enabled: { type: boolean }
+        reason: { type: string, enum: [ok, no_approved_campaigns, slots_full] }
+        refs:
+          type: array
+          maxItems: 2
+          items:
+            type: object
+            additionalProperties: false
+            required: [assetId, campaignId, source, url]
+            properties:
+              assetId: { type: string, description: "base role" }
+              campaignId: { type: string }
+              source: { type: string, enum: [pinned, memory] }
+              url: { type: string }

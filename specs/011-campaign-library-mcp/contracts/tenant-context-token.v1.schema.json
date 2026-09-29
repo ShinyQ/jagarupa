@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/mcp/tenant-context-token.v1.schema.json",
+  "title": "Tenant context token v1 (decoded header and claims)",
+  "description": "Compact JWS sent by the api to the MCP server in header X-JR-Tenant-Context together with the workflow x-api-key. Signed ES256 with Key Vault key mcp-tenant-context-signer. Never sent to the browser or a model. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "header",
+    "claims"
+  ],
+  "properties": {
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alg",
+        "kid",
+        "typ"
+      ],
+      "properties": {
+        "alg": {
+          "type": "string",
+          "enum": [
+            "ES256"
+          ]
+        },
+        "kid": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Key Vault key id including version"
+        },
+        "typ": {
+          "type": "string",
+          "enum": [
+            "jr-tct+jwt"
+          ]
+        }
+      }
+    },
+    "claims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iss",
+        "aud",
+        "cls",
+        "tid",
+        "tier",
+        "iat",
+        "nbf",
+        "exp",
+        "jti"
+      ],
+      "properties": {
+        "iss": {
+          "type": "string",
+          "enum": [
+            "jr-api"
+          ]
+        },
+        "aud": {
+          "type": "string",
+          "enum": [
+            "jr-mcp"
+          ]
+        },
+        "cls": {
+          "type": "string",
+          "enum": [
+            "workflow"
+          ]
+        },
+        "tid": {
+          "type": "string",
+          "pattern": "^t-[a-z0-9-]{3,60}$"
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "umkm",
+            "enterprise"
+          ]
+        },
+        "run": {
+          "type": "string",
+          "maxLength": 43,
+          "description": "Optional run id; absent for non-run calls"
+        },
+        "iat": {
+          "type": "integer"
+        },
+        "nbf": {
+          "type": "integer"
+        },
+        "exp": {
+          "type": "integer",
+          "description": "At most iat + 300"
+        },
+        "jti": {
+          "type": "string",
+          "maxLength": 40
+        }
+      }
+    }
+  }
+}

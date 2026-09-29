@@ -1,0 +1,24 @@
+{
+  "results": [
+    {
+      "assetId": "la-01JAPPR0VED0000000001",
+      "kind": "approved_campaign",
+      "role": "composed",
+      "campaignId": "cr-01JCAMPA1GN00000000001",
+      "channelId": "shopee_gallery",
+      "occasion": "harbolnas_12_12",
+      "skuId": "sku-01JKERIPIKPEDAS000001",
+      "aspectRatio": "1:1",
+      "approvedAt": "2026-09-28T09:12:00Z",
+      "score": 0.87,
+      "reasons": [
+        "same_product",
+        "visual_match"
+      ],
+      "captionId": "Keripik pedas di atas meja kayu, cahaya pagi",
+      "captionEn": "Spicy chips on a wooden table, morning light"
+    }
+  ],
+  "droppedForSafety": 0,
+  "errorCode": ""
+}

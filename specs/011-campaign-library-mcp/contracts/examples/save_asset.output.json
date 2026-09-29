@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "finalAssetId": "fa-01JFINAL00000000000000001",
+  "composedAssetId": "ca-01JCOMPOSED000000000001",
+  "campaignId": "cr-01JCAMPA1GN00000000001",
+  "reviewStatus": "ready_for_approval",
+  "version": 1,
+  "indexed": true,
+  "createdAt": "2026-09-30T02:10:00Z",
+  "errorCode": ""
+}

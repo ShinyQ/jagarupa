@@ -1,0 +1,19 @@
+{
+  "$comment": "Additive patch to contracts/campaign/campaign-brief.v1.schema.json (006, after 010). Admission validates pins (approved campaign assets of the tenant and the brief's brand) and maps each to its base sibling. Flat.",
+  "properties": {
+    "styleReferenceAssetIds": {
+      "type": "array",
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^la-[0-9A-Za-z]{10,40}$"
+      },
+      "default": []
+    },
+    "styleMemory": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

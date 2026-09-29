@@ -1,0 +1,69 @@
+{
+  "$comment": "Additive patch to contracts/events/run-event.v1.schema.json (after 010). One type value and one if/then data block (flat). References only: no text, URLs or tenant ids.",
+  "typeEnumAdd": [
+    "campaign.style_refs_selected"
+  ],
+  "agentStepPhaseEnumAdd": [
+    "references.style_memory",
+    "save.mcp"
+  ],
+  "dataSchemas": {
+    "campaign.style_refs_selected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refs",
+        "styleMemory",
+        "via"
+      ],
+      "properties": {
+        "refs": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "assetId",
+              "source",
+              "rank"
+            ],
+            "properties": {
+              "assetId": {
+                "type": "string",
+                "pattern": "^la-[0-9A-Za-z]{10,40}$"
+              },
+              "campaignId": {
+                "type": "string",
+                "pattern": "^cr-[0-9A-Za-z]{10,40}$"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "pinned",
+                  "memory",
+                  "library_fallback"
+                ]
+              },
+              "rank": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2
+              }
+            }
+          }
+        },
+        "styleMemory": {
+          "type": "boolean"
+        },
+        "via": {
+          "type": "string",
+          "enum": [
+            "mcp",
+            "in_process"
+          ]
+        }
+      }
+    }
+  }
+}
