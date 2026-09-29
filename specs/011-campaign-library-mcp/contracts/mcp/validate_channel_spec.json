@@ -1,0 +1,117 @@
+{
+  "name": "validate_channel_spec",
+  "description": "Check an image against a JagaRupa channel pack (size, file size, format, overlays, safe zones, text area, contact info, QR codes, provenance) and return CH-xxx results. The tenant comes from the server context, never from arguments.",
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "channelId"
+    ],
+    "properties": {
+      "channelId": {
+        "type": "string",
+        "description": "Channel pack id, for example shopee_main or ig_feed_4x5"
+      },
+      "imageRef": {
+        "type": "string",
+        "description": "Blob path relative to the tenant storage root"
+      },
+      "imageBase64": {
+        "type": "string",
+        "description": "JPEG or PNG bytes, base64, at most 8 MB"
+      },
+      "composedAssetId": {
+        "type": "string",
+        "description": "Optional composed asset id for layout and lineage checks"
+      },
+      "lang": {
+        "type": "string",
+        "enum": [
+          "id",
+          "en"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "channelId",
+      "catalogVersion",
+      "packVerified",
+      "summary",
+      "results"
+    ],
+    "properties": {
+      "channelId": {
+        "type": "string"
+      },
+      "catalogVersion": {
+        "type": "integer"
+      },
+      "packVerified": {
+        "type": "boolean"
+      },
+      "summary": {
+        "type": "string",
+        "enum": [
+          "pass",
+          "fail_blocker",
+          "fail_major",
+          "warnings"
+        ]
+      },
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ruleId",
+            "status",
+            "severity",
+            "messageKey"
+          ],
+          "properties": {
+            "ruleId": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail",
+                "not_applicable",
+                "not_evaluated",
+                "delegated"
+              ]
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "BLOCKER",
+                "MAJOR",
+                "MINOR",
+                "INFO"
+              ]
+            },
+            "messageKey": {
+              "type": "string"
+            },
+            "expected": {
+              "type": "string"
+            },
+            "actual": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string",
+              "description": "Rendered in the requested language"
+            }
+          }
+        }
+      }
+    }
+  }
+}
