@@ -1,0 +1,219 @@
+{
+  "$comment": "Additive patch to contracts/events/run-event.v1.schema.json (001). Apply: (1) append the three types to properties.type.enum; (2) insert the three ifThen blocks as new innermost else-branches in order; (3) add the $defs. No schema combinators. No tenant ids, prompts, URLs or binary.",
+  "enumAdditions": [
+    "image.engine_switched",
+    "image.partial",
+    "image.generated"
+  ],
+  "ifThen": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "image.engine_switched"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/imageEngineSwitched"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "image.partial"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/imagePartial"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "image.generated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/imageGenerated"
+          }
+        }
+      }
+    }
+  ],
+  "defs": {
+    "imageEngineSwitched": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "reason",
+        "estimate"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "throttled",
+            "unavailable",
+            "capacity_zero"
+          ]
+        },
+        "estimate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "credits",
+            "idr",
+            "approximate"
+          ],
+          "properties": {
+            "credits": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "idr": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "approximate": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "imagePartial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "generationId",
+        "engineId",
+        "index",
+        "ref"
+      ],
+      "properties": {
+        "generationId": {
+          "type": "string",
+          "pattern": "^g-[0-9A-Za-z]{10,40}$"
+        },
+        "engineId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "ref": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Blob path relative to the tenant storage root; the web requests a read link"
+        }
+      }
+    },
+    "imageGenerated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "generationId",
+        "engineId",
+        "stage",
+        "operation",
+        "quality",
+        "width",
+        "height",
+        "safetyAction",
+        "ref"
+      ],
+      "properties": {
+        "generationId": {
+          "type": "string",
+          "pattern": "^g-[0-9A-Za-z]{10,40}$"
+        },
+        "engineId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$"
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "refine",
+            "final",
+            "probe"
+          ]
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "generate",
+            "edit"
+          ]
+        },
+        "quality": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "fixed"
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 16
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 16
+        },
+        "safetyAction": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "needs_review",
+            "not_required"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "costIdr": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "reuse": {
+    "status.waiting_quota": "resource = engine id (for example gpt-image-2), position when known",
+    "guardrail.blocked": "stage G4, reasonCode image_output_blocked or image_prompt_blocked, category = worst Content Safety category",
+    "run.progress": "step image.render, messageKey images.progress.rendering, params {engine}, emitted every 3 s for non-streaming engines"
+  }
+}

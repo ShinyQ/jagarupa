@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/images/engine-parity-report.v1.schema.json",
+  "title": "Engine parity report v1 (spike S11)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "reportId",
+    "measuredAt",
+    "environment",
+    "briefs",
+    "defaultEngine",
+    "bar",
+    "engines"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "reportId": {
+      "type": "string",
+      "pattern": "^par-[0-9]{8}-[a-z0-9]{4,12}$"
+    },
+    "measuredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "environment": {
+      "const": "dev"
+    },
+    "briefs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "enum": [
+          "umkm-keripik-1x1",
+          "umkm-keripik-9x16",
+          "bank-4x5"
+        ]
+      }
+    },
+    "defaultEngine": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$"
+    },
+    "bar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxGuardianGapPoints",
+        "maxP50Ms"
+      ],
+      "properties": {
+        "maxGuardianGapPoints": {
+          "const": 20
+        },
+        "maxP50Ms": {
+          "const": 60000
+        }
+      }
+    },
+    "engines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "engineId",
+          "runsPlanned",
+          "runsCompleted",
+          "failureReason",
+          "p50Ms",
+          "p95Ms",
+          "throttled",
+          "contentSafety",
+          "images",
+          "guardianPassRate",
+          "slopPassRate",
+          "fidelityPassRate",
+          "status",
+          "hiddenForTiers"
+        ],
+        "properties": {
+          "engineId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$"
+          },
+          "runsPlanned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "runsCompleted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failureReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "p50Ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "p95Ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "throttled": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "contentSafety": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "analyzed",
+              "pass",
+              "needsReview",
+              "discarded"
+            ],
+            "properties": {
+              "analyzed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pass": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "needsReview": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "discarded": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "quality",
+                "requested",
+                "units",
+                "usd"
+              ],
+              "properties": {
+                "quality": {
+                  "type": "string",
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    "fixed"
+                  ]
+                },
+                "requested": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "width",
+                    "height"
+                  ],
+                  "properties": {
+                    "width": {
+                      "type": "integer",
+                      "minimum": 16,
+                      "maximum": 8192
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 16,
+                      "maximum": 8192
+                    }
+                  }
+                },
+                "units": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "outputTokens",
+                    "megapixels"
+                  ],
+                  "properties": {
+                    "outputTokens": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "megapixels": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "usd": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "guardianPassRate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "slopPassRate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "fidelityPassRate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "measured",
+              "experimental",
+              "unmeasured"
+            ]
+          },
+          "hiddenForTiers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "umkm",
+                "enterprise"
+              ]
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  }
+}

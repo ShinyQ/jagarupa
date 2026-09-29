@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/images/image-capabilities.v1.schema.json",
+  "title": "ImageCapabilities v1",
+  "description": "Frozen description of what an image engine supports (doc 22 section 4.2). Flat: no anyOf, oneOf or allOf. Every adapter's capabilities() output must validate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "engineId",
+    "provider",
+    "deployment",
+    "resource",
+    "region",
+    "preview",
+    "generate",
+    "edit",
+    "mask",
+    "maxReferenceImages",
+    "transparentBackground",
+    "sizeMode",
+    "fixedSizes",
+    "minEdge",
+    "maxPixels",
+    "maxAspect",
+    "maxLongEdge",
+    "qualityLevels",
+    "streamingPartials",
+    "builtinContentFilter",
+    "c2pa",
+    "rpm"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "engineId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$"
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "aoai",
+        "bfl",
+        "mai"
+      ]
+    },
+    "deployment": {
+      "type": "string",
+      "pattern": "^image-[a-z0-9-]{2,30}$"
+    },
+    "resource": {
+      "type": "string",
+      "enum": [
+        "eus2",
+        "eus"
+      ]
+    },
+    "region": {
+      "type": "string",
+      "enum": [
+        "eastus2",
+        "eastus"
+      ]
+    },
+    "preview": {
+      "type": "boolean"
+    },
+    "generate": {
+      "type": "boolean"
+    },
+    "edit": {
+      "type": "boolean"
+    },
+    "mask": {
+      "type": "boolean"
+    },
+    "maxReferenceImages": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16
+    },
+    "transparentBackground": {
+      "type": "string",
+      "enum": [
+        "yes",
+        "no",
+        "unverified"
+      ]
+    },
+    "sizeMode": {
+      "type": "string",
+      "enum": [
+        "multiple_of_16",
+        "fixed",
+        "pixel_budget"
+      ]
+    },
+    "fixedSizes": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "width",
+          "height"
+        ],
+        "properties": {
+          "width": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 8192
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 8192
+          }
+        }
+      }
+    },
+    "minEdge": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "minPixels": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "maxPixels": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "maxAspect": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "maxLongEdge": {
+      "type": "integer",
+      "minimum": 16
+    },
+    "qualityLevels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          "fixed"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "streamingPartials": {
+      "type": "boolean"
+    },
+    "maxPartialImages": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "builtinContentFilter": {
+      "type": "string",
+      "enum": [
+        "yes",
+        "no",
+        "unverified"
+      ]
+    },
+    "c2pa": {
+      "type": "string",
+      "enum": [
+        "yes",
+        "unverified"
+      ]
+    },
+    "rpm": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    }
+  }
+}

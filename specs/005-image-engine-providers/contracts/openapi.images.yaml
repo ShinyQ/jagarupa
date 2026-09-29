@@ -1,0 +1,220 @@
+openapi: 3.1.0
+info:
+  title: JagaRupa api, image engine surface (005)
+  version: 0.5.0
+  description: >
+    Additive fragment merged into contracts/openapi/api.snapshot.json. Paths are api paths behind the web tier
+    (Server Actions via internalFetch). Tenant comes only from the verified caller context (001 X-JR-* headers);
+    no tenant id in bodies, queries, paths or responses. Flat schemas (no anyOf, oneOf, allOf).
+paths:
+  /api/v1/image-engines:
+    get:
+      operationId: listImageEngines
+      summary: Engines offered for the active tenant's tier with allowed/default flags, badges, availability, parity status and the estimate for the tier default render plan (extends 001).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Catalog, content: { application/json: { schema: { $ref: "#/components/schemas/ImageEngineList" } } } }
+  /api/v1/image-engines/estimate:
+    post:
+      operationId: estimateRenderPlan
+      summary: Price a render plan for every offered engine (read-like; on the demo allowlist).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/RenderPlanInput" } } }
+      responses:
+        "200": { description: Estimates, content: { application/json: { schema: { $ref: "#/components/schemas/EstimateList" } } } }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/image-engines/probe-scenes:
+    get:
+      operationId: listProbeScenes
+      summary: Fixed, text-free and people-free probe scenes for the engine probe run kind.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Scenes, content: { application/json: { schema: { $ref: "#/components/schemas/ProbeSceneList" } } } }
+  /api/v1/runs/{runId}/generations:
+    get:
+      operationId: listRunGenerations
+      summary: Generation summaries of a run owned by the active tenant (other tenants get 404).
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: runId, in: path, required: true, schema: { type: string, pattern: "^r-[0-9A-Za-z]{10,40}$" } }
+      responses:
+        "200": { description: Generations, content: { application/json: { schema: { $ref: "#/components/schemas/GenerationList" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/generations/{generationId}/link:
+    get:
+      operationId: getGenerationLink
+      summary: Per-blob read link (15 minutes) for the raw or fitted image after a tenant check; discarded generations have none.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: generationId, in: path, required: true, schema: { type: string, pattern: "^g-[0-9A-Za-z]{10,40}$" } }
+        - { name: variant, in: query, required: false, schema: { type: string, enum: [fit, raw, partial], default: fit } }
+        - { name: index, in: query, required: false, schema: { type: integer, minimum: 0, maximum: 2 } }
+      responses:
+        "200": { description: Link, content: { application/json: { schema: { $ref: "#/components/schemas/ReadLink" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/tenant/settings:
+    patch:
+      operationId: updateTenantSettings
+      summary: 001 operation; TenantSettingsPatch gains imageAutoFallback. Owner (UMKM) or admin (enterprise) only; audited; refused for demo sessions.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/TenantSettingsPatch" } } }
+      responses:
+        "200": { description: Updated (001 Tenant) }
+        "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/runs:
+    post:
+      operationId: createRun
+      summary: 001 operation; new kind image_probe with ImageProbeInput. Image-producing kinds accept imageEngine and allowFallback inside their input.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/CreateImageProbeRun" } } }
+      responses:
+        "202": { description: Accepted (001 RunAccepted) }
+        "402": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+components:
+  parameters:
+    UserId: { name: X-JR-User-Id, in: header, required: true, schema: { type: string } }
+    TenantId: { name: X-JR-Tenant-Id, in: header, required: true, schema: { type: string }, description: Set only by the web tier from the verified session (001). }
+  responses:
+    Error:
+      description: Error envelope (001)
+      content: { application/json: { schema: { type: object, required: [error], properties: { error: { type: object, required: [code, message], properties: { code: { type: string }, message: { type: string }, details: { type: object } } } } } } }
+  schemas:
+    EngineId: { type: string, pattern: "^[a-z0-9][a-z0-9.-]{2,40}$" }
+    CostEstimate:
+      type: object
+      additionalProperties: false
+      required: [engineId, credits, idr, usd, approximate, priceTableVersion]
+      properties:
+        engineId: { $ref: "#/components/schemas/EngineId" }
+        credits: { type: integer, minimum: 0, description: Maximum plan (refines at the iteration cap) }
+        idr: { type: integer, minimum: 0, description: Typical plan (expected refines), rounded up to Rp10 }
+        usd: { type: number, minimum: 0 }
+        approximate: { type: boolean }
+        priceTableVersion: { type: string }
+    ImageEngine:
+      type: object
+      additionalProperties: false
+      required: [id, labelKey, speedBadge, capabilityBadges, preview, parityStatus, allowed, isDefault, availability, estimate]
+      properties:
+        id: { $ref: "#/components/schemas/EngineId" }
+        labelKey: { type: string, description: "i18n key, for example images.engine.standar" }
+        speedBadge: { type: string, enum: [fast, standard, slow] }
+        capabilityBadges: { type: array, items: { type: string, enum: [edit_precise, product_reference, multi_reference, mask, native_story_size, text_rendering, preview, experimental, premium] } }
+        maxReferenceImages: { type: integer, minimum: 0 }
+        preview: { type: boolean }
+        parityStatus: { type: string, enum: [measured, unmeasured, experimental] }
+        allowed: { type: boolean }
+        isDefault: { type: boolean }
+        availability: { type: string, enum: [available, not_deployed, no_quota] }
+        estimate: { $ref: "#/components/schemas/CostEstimate" }
+    ImageEngineList:
+      type: object
+      additionalProperties: false
+      required: [items, effectiveDefault, autoFallback, autoFallbackPlatform, settingsNotice]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/ImageEngine" } }
+        effectiveDefault: { $ref: "#/components/schemas/EngineId" }
+        autoFallback: { type: boolean, description: Tenant setting imageAutoFallback (effective) }
+        autoFallbackPlatform: { type: boolean, description: IMAGE_AUTO_FALLBACK }
+        settingsNotice: { type: [string, "null"], enum: [engine_default_unavailable, engine_allowed_unavailable, null] }
+    RenderTarget:
+      type: object
+      additionalProperties: false
+      required: [ratio, width, height]
+      properties:
+        ratio: { type: string, pattern: "^[0-9]+(\\.[0-9]+)?:[0-9]+(\\.[0-9]+)?$" }
+        width: { type: integer, minimum: 64, maximum: 4000 }
+        height: { type: integer, minimum: 64, maximum: 4000 }
+        genWidth: { type: integer, minimum: 64, maximum: 4000, description: Channel pack gen_request width (optional) }
+        genHeight: { type: integer, minimum: 64, maximum: 4000 }
+    RenderPlanInput:
+      type: object
+      additionalProperties: false
+      required: [targets]
+      properties:
+        targets: { type: array, minItems: 1, maxItems: 8, items: { $ref: "#/components/schemas/RenderTarget" } }
+        draftsPerTarget: { type: integer, minimum: 0, maximum: 4, default: 2 }
+        finalsPerTarget: { type: integer, minimum: 0, maximum: 4, default: 1 }
+        referenceImages: { type: integer, minimum: 0, maximum: 16, default: 0 }
+    EstimateList:
+      type: object
+      additionalProperties: false
+      required: [items, fxIdrPerUsd]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/CostEstimate" } }
+        fxIdrPerUsd: { type: integer }
+    ProbeScene:
+      type: object
+      additionalProperties: false
+      required: [id, labelKey, ratios]
+      properties:
+        id: { type: string, pattern: "^[a-z0-9-]{3,40}$" }
+        labelKey: { type: string }
+        ratios: { type: array, items: { type: string, enum: ["1:1", "4:5", "9:16"] } }
+    ProbeSceneList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties: { items: { type: array, items: { $ref: "#/components/schemas/ProbeScene" } } }
+    ImageProbeInput:
+      type: object
+      additionalProperties: false
+      required: [engineId, sceneId, ratio]
+      properties:
+        engineId: { $ref: "#/components/schemas/EngineId" }
+        sceneId: { type: string, pattern: "^[a-z0-9-]{3,40}$" }
+        ratio: { type: string, enum: ["1:1", "4:5", "9:16"] }
+        allowFallback: { type: boolean }
+    CreateImageProbeRun:
+      type: object
+      additionalProperties: false
+      required: [kind, input]
+      properties:
+        kind: { const: image_probe }
+        input: { $ref: "#/components/schemas/ImageProbeInput" }
+    GenerationSummary:
+      type: object
+      additionalProperties: false
+      required: [generationId, engineId, stage, operation, quality, target, status, safetyAction, costIdr, createdAt]
+      properties:
+        generationId: { type: string, pattern: "^g-[0-9A-Za-z]{10,40}$" }
+        engineId: { $ref: "#/components/schemas/EngineId" }
+        fallbackFrom: { type: [string, "null"] }
+        stage: { type: string, enum: [draft, refine, final, probe] }
+        operation: { type: string, enum: [generate, edit] }
+        quality: { type: string, enum: [low, medium, high, fixed] }
+        target: { type: object, additionalProperties: false, required: [width, height], properties: { width: { type: integer }, height: { type: integer } } }
+        status: { type: string, enum: [pending, succeeded, discarded, failed] }
+        safetyAction: { type: string, enum: [pass, needs_review, discarded, not_required] }
+        c2paManifestPresent: { type: boolean }
+        costIdr: { type: integer, minimum: 0 }
+        createdAt: { type: string, format: date-time }
+    GenerationList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties: { items: { type: array, items: { $ref: "#/components/schemas/GenerationSummary" } } }
+    ReadLink:
+      type: object
+      additionalProperties: false
+      required: [url, expiresAt]
+      properties: { url: { type: string }, expiresAt: { type: string, format: date-time } }
+    TenantSettingsPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        imageEngineDefault: { $ref: "#/components/schemas/EngineId" }
+        imageEnginesAllowed: { type: array, minItems: 1, items: { $ref: "#/components/schemas/EngineId" } }
+        imageAutoFallback: { type: boolean }
+        locale: { type: string, enum: [id, en] }
