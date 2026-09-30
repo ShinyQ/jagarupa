@@ -71,6 +71,12 @@ ERROR_STATUS: dict[str, int] = {
     "TOOL_CALLER_FORBIDDEN": 403,
     "TENANT_CONTEXT_INVALID": 401,
     "CHANNEL_CHECK_UNAVAILABLE": 503,
+    # 009 composer and channel export
+    "EXPORT_LOCKED": 403,
+    "EXPORT_NOTHING_EXPORTABLE": 409,
+    "CHANNEL_UNKNOWN": 422,
+    "IMAGE_TOO_LARGE": 413,
+    "IMAGE_UNREADABLE": 422,
     # Startup refusal (model policy guard); never returned to a seller request.
     "MODEL_POLICY_VIOLATION": 500,
     "INTERNAL_ERROR": 500,
@@ -91,6 +97,9 @@ EVENT_ONLY_CODES = {
     "ART_DIRECTOR_FAILED",
     "NO_CANDIDATES",
     "RUN_DEADLINE_EXCEEDED",
+    # 009 composer: missing reason and hook failure recorded on the run (never HTTP errors).
+    "SOURCE_ASSET_DELETED",
+    "COMPOSER_FAILED",
 }
 
 CAMPAIGN_CODES = frozenset(
@@ -173,6 +182,11 @@ _DEFAULT_MESSAGES = {
     "TOOL_CALLER_FORBIDDEN": "This caller may not use this route.",
     "TENANT_CONTEXT_INVALID": "The tenant context token is missing or invalid.",
     "CHANNEL_CHECK_UNAVAILABLE": "The channel check service is not available.",
+    "EXPORT_LOCKED": "Download and sharing unlock after approval.",
+    "EXPORT_NOTHING_EXPORTABLE": "No composed file can be exported yet.",
+    "CHANNEL_UNKNOWN": "Unknown channel.",
+    "IMAGE_TOO_LARGE": "The image is larger than allowed.",
+    "IMAGE_UNREADABLE": "The image cannot be read as JPEG or PNG.",
     "MODEL_POLICY_VIOLATION": "The configured model or reasoning effort breaks the model policy.",
     "INTERNAL_ERROR": "Unexpected error.",
 }

@@ -25,6 +25,7 @@ from app.campaign.hooks.defaults import install_defaults as install_campaign_hoo
 from app.campaign.repository import CampaignRepository
 from app.campaign.service import CampaignService
 from app.campaign.storage import CandidateStorage
+from app.composer.storage import ComposerStorage
 from app.core.caller_auth import CallerVerifier, EntraCallerVerifier
 from app.core.config import Settings
 from app.credits.ledger import CreditLedger
@@ -118,6 +119,7 @@ class Services:
     mcp_signer: Any = None
     mcp_public_keys: Any = None
     mcp_transport: Any = None
+    composer_storage: ComposerStorage | None = None
 
     def __post_init__(self) -> None:
         self.platform = PlatformConfig.load(self.settings.platform_config_path)
@@ -187,6 +189,7 @@ class Services:
         self.mcp_services: Any = None
         self._wire_campaign_library()
         self._wire_campaign()
+        self._wire_composer()
 
     def _wire_images(self) -> None:
         """Feature 005: the image engine layer and the `image_probe` run kind."""
@@ -334,6 +337,16 @@ class Services:
         register(CampaignReplayKind(self.campaign_deps))
         self.campaign = CampaignService(self.campaign_deps)
 
+    def _wire_composer(self) -> None:
+        """Feature 009: channel pack catalog, channel checks, the Composer hook and listing pack
+        export. The Composer hook replaces the 006 default only when the campaign engine and the
+        composer storage are wired."""
+        from app.channels.wiring import build_channels
+        from app.composer.wiring import build_composer
+
+        self.channels = build_channels(self)
+        self.composer = build_composer(self)
+
     @classmethod
     def from_cosmos(cls, settings: Settings) -> Services:
         settings.require_runtime()
@@ -343,6 +356,7 @@ class Services:
         from app.campaign.agents import build_agents
         from app.campaign.repository import CosmosCampaignRepository
         from app.campaign.storage import AzureCandidateStorage
+        from app.composer.storage import AzureComposerStorage
         from app.guardrails.image_safety import ContentSafetyScreen
         from app.guardrails.tool_output import ContentSafetyPromptShield
         from app.images.repository import CosmosGenerationRepository
@@ -419,6 +433,7 @@ class Services:
             content_safety=content_safety,
             campaign_repo=CosmosCampaignRepository(db["runs"], db["brands"]),
             campaign_storage=AzureCandidateStorage(settings),
+            composer_storage=AzureComposerStorage(settings),
             campaign_agents=campaign_agents,
             prompt_shield=prompt_shield,
             campaign_library_repo=CosmosCampaignLibraryRepository(db["runs"], db["assets"]),
@@ -442,6 +457,7 @@ class Services:
             self.image_blobs,
             self.content_safety,
             self.campaign_storage,
+            self.composer_storage,
             self.prompt_shield,
             self.campaign_search,
             self.mcp_client,

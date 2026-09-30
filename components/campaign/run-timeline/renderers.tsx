@@ -44,6 +44,8 @@ import {
 import { cn } from "@/lib/utils";
 
 import { CandidateImage } from "../candidate-image";
+import { ComposerAssetReadyEvent } from "../timeline/renderers/composer-asset-ready";
+import { ComposerCompletedEvent } from "../timeline/renderers/composer-completed";
 import { SEVERITY_TAG } from "../finding-overlay";
 import { LoopIndicator } from "../loop-indicator";
 import { ReferencesStep } from "../references-step";
@@ -341,6 +343,12 @@ const Terminal: Renderer = ({ event }) => {
   );
 };
 
+const ComposerAssetReady: Renderer = ({ event, ctx }) => (
+  <ComposerAssetReadyEvent event={event} runId={ctx.runId} />
+);
+
+const ComposerCompleted: Renderer = ({ event }) => <ComposerCompletedEvent event={event} />;
+
 /** Renderer registry keyed by event type (R15). Unknown types use the fallback text. */
 export const TIMELINE_RENDERERS: Partial<Record<RunEvent["type"], Renderer>> = {
   "run.accepted": Accepted,
@@ -363,6 +371,8 @@ export const TIMELINE_RENDERERS: Partial<Record<RunEvent["type"], Renderer>> = {
   "loop.iteration": LoopEvent,
   "copy.ready": CopyReady,
   "campaign.style_refs_selected": StyleRefsEvent,
+  "composer.asset_ready": ComposerAssetReady,
+  "composer.completed": ComposerCompleted,
 };
 
 export function Fallback() {

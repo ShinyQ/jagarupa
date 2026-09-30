@@ -14,6 +14,8 @@ test.use({ storageState: { cookies: [], origins: [] }, locale: "id-ID" });
 
 const GENERATIVE_CHANNEL = id.studio.channels.shopee_gallery;
 const RUN_TIMEOUT_MS = 9 * 60_000;
+/** Run started by the first test, reused by the listing pack test (serial, one worker). */
+let studioRunId: string | undefined;
 
 test("demo seller creates a promo, picks a candidate and sees the result", async ({
   page,
@@ -41,6 +43,7 @@ test("demo seller creates a promo, picks a candidate and sees the result", async
 
   await expect(page).toHaveURL(/\/app\/studio\/runs\/r-[0-9A-Za-z]+$/, { timeout: 30_000 });
   expect(quotaGuard.imageRuns()).toBeLessThanOrEqual(quotaGuard.maxImageRuns);
+  studioRunId = page.url().match(/r-[0-9A-Za-z]+$/)?.[0];
 
   const sheet = page.getByRole("region", { name: id.contactSheet.sheetLabel });
   const result = page.getByRole("region", { name: id.result.title });
@@ -63,4 +66,38 @@ test("demo seller creates a promo, picks a candidate and sees the result", async
     ),
   ).toBeVisible();
   await expect(result.getByRole("link", { name: id.result.restore })).toBeVisible();
+});
+
+// 009 T066: open the listing pack, toggle the safe-zone overlay and check the locked export state.
+// Continues from the run above (serial mode) so it never spends another image run.
+test("listing pack shows previews with the safe zone and locks export until approval", async ({ page }) => {
+  test.skip(process.env.E2E_STUDIO !== "1", "Set E2E_STUDIO=1 to spend one campaign run on dev.");
+  test.setTimeout(3 * 60_000);
+
+  await page.goto("/login");
+  await page.getByRole("button", { name: id.auth.login.demo }).click();
+  await expect(page).toHaveURL(/\/app\/?$/);
+
+  const runId = studioRunId;
+  test.skip(!runId, "The studio run test did not start a run.");
+
+  await page.goto(`/app/studio/runs/${runId}`);
+  const entry = page.getByRole("link", { name: id.listingPack.entry });
+  await expect(entry).toBeVisible({ timeout: 60_000 });
+  await entry.click();
+
+  await expect(page).toHaveURL(/\/pack$/);
+  await expect(page.getByRole("heading", { level: 1, name: id.listingPack.title })).toBeVisible();
+
+  const toggle = page.getByRole("switch", { name: id.listingPack.safeZone.toggle });
+  if ((await toggle.count()) > 0) {
+    await toggle.check({ force: true });
+    await expect(page.getByTestId("safe-zone-overlay").first()).toBeAttached({ timeout: 30_000 });
+  }
+
+  // Approval (010) defaults to pending, so export stays locked (FR-049).
+  const bar = page.getByTestId("pack-export-bar");
+  await expect(bar.getByText(id.listingPack.lockedNotice)).toBeVisible();
+  await expect(bar.getByRole("button", { name: id.listingPack.export.share })).toBeDisabled();
+  await expect(bar.getByRole("button", { name: id.listingPack.export.downloadAll })).toBeDisabled();
 });

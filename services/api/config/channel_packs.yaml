@@ -1,100 +1,1756 @@
-# Channel packs seed for 006 (research R16, values from doc 09 section 7). Only the fields 006 needs;
-# feature 009 extends this file and schema additively. `genRequest` edges are multiples of 16 (null when
-# the channel never calls an image model): 9:16 1088x1920, 4:5 1024x1280, 1:1 1024x1024 so every engine in
-# the 005 catalog accepts the master; the Composer (009) scales or crops to `export`. `export` is the delivered size. `safeZone` is in export
-# pixels. `textZones` lists the shot spec `negativeSpace.zone` values whose text stays inside the safe
-# zone for this channel (empty when overlays are not allowed).
-# generationMode: generate | cutout_on_white (marketplace main image, FR-037) | real_photo_only (food
-# delivery bans AI images, FR-037).
-version: 1
-channels:
-  shopee_main:
-    labelKey: studio.channels.shopee_main
-    ratio: "1:1"
-    export: [1200, 1200]
-    genRequest: null
-    safeZone: {top: 0, bottom: 0, left: 0, right: 0}
-    textZones: []
-    generationMode: cutout_on_white
-    version: 1
-  shopee_gallery:
-    labelKey: studio.channels.shopee_gallery
-    ratio: "1:1"
-    export: [1200, 1200]
-    genRequest: [1024, 1024]
-    safeZone: {top: 60, bottom: 60, left: 60, right: 60}
-    textZones: [top_30, bottom_25, left_third, right_third, top_20_bottom_20]
-    generationMode: generate
-    version: 1
-  tokopedia_main:
-    labelKey: studio.channels.tokopedia_main
-    ratio: "1:1"
-    export: [1200, 1200]
-    genRequest: null
-    safeZone: {top: 0, bottom: 0, left: 0, right: 0}
-    textZones: []
-    generationMode: cutout_on_white
-    version: 1
-  tiktokshop_main:
-    labelKey: studio.channels.tiktokshop_main
-    ratio: "1:1"
-    export: [1200, 1200]
-    genRequest: null
-    safeZone: {top: 0, bottom: 0, left: 0, right: 0}
-    textZones: []
-    generationMode: cutout_on_white
-    version: 1
-  ig_feed_4x5:
-    labelKey: studio.channels.ig_feed_4x5
-    ratio: "4:5"
-    export: [1080, 1350]
-    genRequest: [1024, 1280]
-    safeZone: {top: 68, bottom: 68, left: 88, right: 88}
-    textZones: [top_30, bottom_25, top_20_bottom_20]
-    generationMode: generate
-    version: 1
-  ig_story_9x16:
-    labelKey: studio.channels.ig_story_9x16
-    ratio: "9:16"
-    export: [1080, 1920]
-    genRequest: [1088, 1920]
-    safeZone: {top: 269, bottom: 672, left: 65, right: 65}
-    textZones: [top_30]
-    generationMode: generate
-    version: 1
-  wa_status_9x16:
-    labelKey: studio.channels.wa_status_9x16
-    ratio: "9:16"
-    export: [1080, 1920]
-    genRequest: [1088, 1920]
-    safeZone: {top: 200, bottom: 250, left: 54, right: 54}
-    textZones: [top_30, bottom_25, top_20_bottom_20]
-    generationMode: generate
-    version: 1
-  shopeefood_menu:
-    labelKey: studio.channels.shopeefood_menu
-    ratio: "1:1"
-    export: [720, 720]
-    genRequest: null
-    safeZone: {top: 0, bottom: 0, left: 0, right: 0}
-    textZones: []
-    generationMode: real_photo_only
-    version: 1
-  gofood_menu:
-    labelKey: studio.channels.gofood_menu
-    ratio: "4:3"
-    export: [1200, 900]
-    genRequest: null
-    safeZone: {top: 0, bottom: 0, left: 0, right: 0}
-    textZones: []
-    generationMode: real_photo_only
-    version: 1
-  grabfood_menu:
-    labelKey: studio.channels.grabfood_menu
-    ratio: "1:1"
-    export: [1000, 1000]
-    genRequest: null
-    safeZone: {top: 0, bottom: 0, left: 0, right: 0}
-    textZones: []
-    generationMode: real_photo_only
-    version: 1
+# Channel pack catalog (feature 009, contracts/channels/channel-pack-catalog.v1.schema.json).
+# Extends the 006 seed additively: every seed pack keeps its `labelKey`, `ratio`, `export`, `genRequest`,
+# `safeZone`, `textZones`, `generationMode` and `version` values (the Composer crops masters to
+# `width` x `height`; `genRequest` edges are multiples of 16, null when no image model is called).
+# Values come from docs/research/business/09-channel-image-specs.md sections 1 to 9 (channel_packs and
+# CH-001 to CH-027); `verified` is true only for values read on an official public developer page.
+# Changing any value needs a `catalogVersion` bump (and the group version) plus a deploy, never code.
+# generationMode: generate | cutout_on_white (Mode A, no model call) | real_photo_only (food delivery).
+catalogVersion: 1
+checked: '2026-09-29'
+defaults:
+  colorSpace: sRGB
+  exportFormat: jpg
+  exportTargetKb: 1900
+  jpegQualitySearch: [90, 60]
+  maxUpscale: 1.25
+  keepMetadata: [iptc_digital_source_type, lineage_ref]
+  stripMetadata: [gps, camera_exif, owner_name, thumbnail]
+  prohibitedEverywhere: [contact_phone, whatsapp_number, email, url, qr_code, social_handle, other_platform_logo,
+    other_platform_name, fake_platform_badge]
+  legalMinPxAt1080: 20
+  headlineMinPxAt1080: 44
+groups:
+- groupId: channel/marketplace-id
+  version: 1
+  channelIds: [shopee_main, shopee_gallery, shopee_gallery_3x4, shopee_variant, shopee_banner, tokopedia_main, tiktokshop_main,
+    tts_gallery, tts_variant, tts_description, tts_shop_banner, lazada_main, lazada_gallery, blibli_main]
+- groupId: channel/meta
+  version: 1
+  channelIds: [ig_feed_4x5, ig_feed_3x4, ig_feed_1x1, ig_feed_191, ig_story_9x16, meta_catalog, fb_feed_4x5, fb_link_191,
+    fb_story_9x16]
+- groupId: channel/whatsapp
+  version: 1
+  channelIds: [wa_catalog, wa_status_9x16]
+- groupId: channel/food-delivery-id
+  version: 1
+  channelIds: [shopeefood_menu, shopeefood_outlet_card, shopeefood_banner, gofood_menu, grabfood_menu, grabfood_banner]
+- groupId: channel/tiktok
+  version: 1
+  channelIds: [tiktok_vertical]
+- groupId: channel/google-merchant
+  version: 1
+  channelIds: [google_product]
+packs:
+- channelId: shopee_main
+  labelKey: studio.channels.shopee_main
+  ratio: '1:1'
+  export: [1200, 1200]
+  genRequest: null
+  safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+  textZones: []
+  generationMode: cutout_on_white
+  version: 1
+  specRef: shopee.main
+  group: channel/marketplace-id
+  platform: shopee
+  placement: main_cover
+  width: 1200
+  height: 1200
+  minWidth: 500
+  maxFileKb: 2048
+  formats: [jpg, png]
+  backgroundRule: white_or_plain_neutral
+  productFillPct: [70, 90]
+  overlaysAllowed: false
+  textMaxAreaPct: 0
+  prohibited: [text, watermark, logo_overlay, sticker, border, collage, promo_badge, contact_info, qr_code, other_platform_logo]
+  aiGenerationAllowed: packshot_only
+  post: none
+  maxCount: 9
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.shopee_main
+  sources: S10,S11,S14
+  confidence: Secondary
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: shopee_gallery
+  labelKey: studio.channels.shopee_gallery
+  ratio: '1:1'
+  export: [1200, 1200]
+  genRequest: [1024, 1024]
+  safeZone: {top: 60, bottom: 60, left: 60, right: 60}
+  textZones: [top_30, bottom_25, left_third, right_third, top_20_bottom_20]
+  generationMode: generate
+  version: 1
+  specRef: shopee.gallery
+  group: channel/marketplace-id
+  platform: shopee
+  placement: gallery
+  width: 1200
+  height: 1200
+  minWidth: 500
+  maxFileKb: 2048
+  formats: [jpg, png]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 20
+  prohibited: [contact_info, qr_code, url, other_platform_logo, other_platform_name, fake_platform_badge]
+  aiGenerationAllowed: full
+  post: none
+  maxCount: 9
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.shopee_gallery
+  sources: S10,S14; 20% is house rule MKT-ALL-01
+  confidence: Secondary
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: shopee_gallery_3x4
+  labelKey: studio.channels.shopee_gallery_3x4
+  ratio: '3:4'
+  export: [900, 1200]
+  genRequest: [912, 1216]
+  safeZone: {top: 60, bottom: 60, left: 45, right: 45}
+  textZones: [top_30, bottom_25, top_20_bottom_20]
+  generationMode: generate
+  version: 1
+  specRef: shopee.gallery_34
+  group: channel/marketplace-id
+  platform: shopee
+  placement: gallery_portrait
+  width: 900
+  height: 1200
+  minWidth: 500
+  maxFileKb: 2048
+  formats: [jpg, png]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 20
+  prohibited: [contact_info, qr_code, url, other_platform_logo, fake_platform_badge]
+  aiGenerationAllowed: full
+  post: resize 900x1200
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: portrait
+  uploadGuideKey: channels.upload.shopee_gallery_3x4
+  sources: S13,S14
+  confidence: UNVERIFIED
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: shopee_variant
+  labelKey: studio.channels.shopee_variant
+  ratio: '1:1'
+  export: [1200, 1200]
+  genRequest: null
+  safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+  textZones: []
+  generationMode: cutout_on_white
+  version: 1
+  specRef: shopee.variant
+  group: channel/marketplace-id
+  platform: shopee
+  placement: variant
+  width: 1200
+  height: 1200
+  minWidth: 500
+  maxFileKb: 2048
+  formats: [jpg, png]
+  backgroundRule: match_main
+  productFillPct: null
+  overlaysAllowed: false
+  textMaxAreaPct: 0
+  prohibited: [text, watermark, logo_overlay, contact_info, qr_code]
+  aiGenerationAllowed: packshot_only
+  post: none
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.shopee_variant
+  sources: house rule
+  confidence: UNVERIFIED
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: shopee_banner
+  labelKey: studio.channels.shopee_banner
+  ratio: '2:1'
+  export: [2000, 1000]
+  genRequest: [2000, 1008]
+  safeZone: {top: 50, bottom: 50, left: 100, right: 100}
+  textZones: [left_third, right_third]
+  generationMode: generate
+  version: 1
+  specRef: shopee.decoration_banner
+  group: channel/marketplace-id
+  platform: shopee
+  placement: shop_decoration_banner
+  width: 2000
+  height: 1000
+  minWidth: null
+  maxFileKb: 2048
+  formats: [jpg, png, gif]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 40
+  prohibited: [contact_info, qr_code, url, other_platform_logo, fake_platform_badge]
+  aiGenerationAllowed: full
+  post: crop 4px top/bottom
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: banner
+  uploadGuideKey: channels.upload.shopee_banner
+  sources: S12
+  confidence: Secondary
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: tokopedia_main
+  labelKey: studio.channels.tokopedia_main
+  ratio: '1:1'
+  export: [1200, 1200]
+  genRequest: null
+  safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+  textZones: []
+  generationMode: cutout_on_white
+  version: 1
+  specRef: tts.main
+  group: channel/marketplace-id
+  platform: tokopedia_tiktok_shop
+  placement: main_cover
+  width: 1200
+  height: 1200
+  minWidth: 600
+  maxFileKb: 10240
+  formats: [jpg, png]
+  backgroundRule: pure_white_ffffff
+  productFillPct: [70, 90]
+  overlaysAllowed: false
+  textMaxAreaPct: 0
+  prohibited: [text, watermark, logo_overlay, border, promo_banner, collage, grayscale, contact_info, qr_code, url,
+    social_handle, before_after, other_platform_name]
+  aiGenerationAllowed: packshot_only
+  post: none
+  maxCount: 9
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.tokopedia_main
+  sources: S1 (size, count), S2 (content), S15/S16 (white bg, no text)
+  confidence: Official-edu
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: tiktokshop_main
+  labelKey: studio.channels.tiktokshop_main
+  ratio: '1:1'
+  export: [1200, 1200]
+  genRequest: null
+  safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+  textZones: []
+  generationMode: cutout_on_white
+  version: 1
+  specRef: tts.main
+  group: channel/marketplace-id
+  platform: tokopedia_tiktok_shop
+  placement: main_cover
+  width: 1200
+  height: 1200
+  minWidth: 600
+  maxFileKb: 10240
+  formats: [jpg, png]
+  backgroundRule: pure_white_ffffff
+  productFillPct: [70, 90]
+  overlaysAllowed: false
+  textMaxAreaPct: 0
+  prohibited: [text, watermark, logo_overlay, border, promo_banner, collage, grayscale, contact_info, qr_code, url,
+    social_handle, before_after, other_platform_name]
+  aiGenerationAllowed: packshot_only
+  post: none
+  maxCount: 9
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.tiktokshop_main
+  sources: S1 (size, count), S2 (content), S15/S16 (white bg, no text)
+  confidence: Official-edu
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: tts_gallery
+  labelKey: studio.channels.tts_gallery
+  ratio: '1:1'
+  export: [1200, 1200]
+  genRequest: [1200, 1200]
+  safeZone: {top: 60, bottom: 60, left: 60, right: 60}
+  textZones: [top_30, bottom_25, left_third, right_third, top_20_bottom_20]
+  generationMode: generate
+  version: 1
+  specRef: tts.gallery
+  group: channel/marketplace-id
+  platform: tokopedia_tiktok_shop
+  placement: gallery
+  width: 1200
+  height: 1200
+  minWidth: 600
+  maxFileKb: 10240
+  formats: [jpg, png]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 20
+  prohibited: [contact_info, qr_code, url, social_handle, before_after, platform_comparison, absolute_claim_unverified,
+    other_platform_name]
+  aiGenerationAllowed: full_with_disclosure
+  post: none
+  maxCount: 9
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.tts_gallery
+  sources: S1, S2; disclosure S18
+  confidence: Official-edu
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: tts_variant
+  labelKey: studio.channels.tts_variant
+  ratio: '1:1'
+  export: [1200, 1200]
+  genRequest: null
+  safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+  textZones: []
+  generationMode: cutout_on_white
+  version: 1
+  specRef: tts.variant
+  group: channel/marketplace-id
+  platform: tokopedia_tiktok_shop
+  placement: variant
+  width: 1200
+  height: 1200
+  minWidth: 600
+  maxFileKb: 10240
+  formats: [jpg, png]
+  backgroundRule: match_main
+  productFillPct: null
+  overlaysAllowed: false
+  textMaxAreaPct: 0
+  prohibited: [text, watermark, contact_info, qr_code]
+  aiGenerationAllowed: packshot_only
+  post: none
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.tts_variant
+  sources: S1
+  confidence: Official-edu
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: tts_description
+  labelKey: studio.channels.tts_description
+  ratio: '1:1'
+  export: [1200, 1200]
+  genRequest: [1200, 1200]
+  safeZone: {top: 40, bottom: 40, left: 40, right: 40}
+  textZones: [top_30, bottom_25, left_third, right_third, top_20_bottom_20]
+  generationMode: generate
+  version: 1
+  specRef: tts.description
+  group: channel/marketplace-id
+  platform: tokopedia_tiktok_shop
+  placement: description_image_or_size_chart
+  width: 1200
+  height: 1200
+  minWidth: 600
+  maxFileKb: 10240
+  formats: [jpg, png]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 60
+  prohibited: [contact_info, qr_code, url, social_handle, platform_comparison]
+  aiGenerationAllowed: full_with_disclosure
+  post: none
+  maxCount: 30
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.tts_description
+  sources: S1, S2
+  confidence: Official-edu
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: tts_shop_banner
+  labelKey: studio.channels.tts_shop_banner
+  ratio: '3:1'
+  export: [1200, 400]
+  genRequest: [1440, 480]
+  safeZone: {top: 20, bottom: 20, left: 60, right: 60}
+  textZones: [left_third, right_third]
+  generationMode: generate
+  version: 1
+  specRef: tts.shop_banner
+  group: channel/marketplace-id
+  platform: tokopedia_tiktok_shop
+  placement: shop_homepage_banner
+  width: 1200
+  height: 400
+  minWidth: null
+  maxFileKb: 5120
+  formats: [jpg, png]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 40
+  prohibited: [contact_info, qr_code, url, other_platform_logo, watermark]
+  aiGenerationAllowed: full_with_disclosure
+  post: resize 1200x400
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: banner
+  uploadGuideKey: channels.upload.tts_shop_banner
+  sources: S15
+  confidence: UNVERIFIED
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: lazada_main
+  labelKey: studio.channels.lazada_main
+  ratio: '1:1'
+  export: [1200, 1200]
+  genRequest: null
+  safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+  textZones: []
+  generationMode: cutout_on_white
+  version: 1
+  specRef: lazada.main
+  group: channel/marketplace-id
+  platform: lazada
+  placement: main_cover
+  width: 1200
+  height: 1200
+  minWidth: 500
+  maxFileKb: 3072
+  formats: [jpg, png]
+  backgroundRule: pure_white_ffffff
+  productFillPct: [75, 85]
+  overlaysAllowed: false
+  textMaxAreaPct: 0
+  prohibited: [text, watermark, frame, logo_overlay, contact_info, qr_code]
+  aiGenerationAllowed: packshot_only
+  post: none
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.lazada_main
+  sources: S19 (min 330 or 500; we enforce 500)
+  confidence: Secondary
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: lazada_gallery
+  labelKey: studio.channels.lazada_gallery
+  ratio: '1:1'
+  export: [1200, 1200]
+  genRequest: [1200, 1200]
+  safeZone: {top: 60, bottom: 60, left: 60, right: 60}
+  textZones: [top_30, bottom_25, left_third, right_third, top_20_bottom_20]
+  generationMode: generate
+  version: 1
+  specRef: lazada.gallery
+  group: channel/marketplace-id
+  platform: lazada
+  placement: gallery
+  width: 1200
+  height: 1200
+  minWidth: 500
+  maxFileKb: 3072
+  formats: [jpg, png]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 20
+  prohibited: [contact_info, qr_code, url, other_platform_logo]
+  aiGenerationAllowed: full
+  post: none
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.lazada_gallery
+  sources: S19
+  confidence: Secondary
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: blibli_main
+  labelKey: studio.channels.blibli_main
+  ratio: '1:1'
+  export: [1200, 1200]
+  genRequest: null
+  safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+  textZones: []
+  generationMode: cutout_on_white
+  version: 1
+  specRef: blibli.main
+  group: channel/marketplace-id
+  platform: blibli
+  placement: main_cover
+  width: 1200
+  height: 1200
+  minWidth: 500
+  maxFileKb: null
+  formats: [jpg, png]
+  backgroundRule: pure_white_ffffff
+  productFillPct: null
+  overlaysAllowed: false
+  textMaxAreaPct: 0
+  prohibited: [text, watermark, logo_overlay, contact_info, qr_code]
+  aiGenerationAllowed: packshot_only
+  post: none
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.blibli_main
+  sources: S20
+  confidence: Secondary
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: google_product
+  labelKey: studio.channels.google_product
+  ratio: '1:1'
+  export: [1500, 1500]
+  genRequest: null
+  safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+  textZones: []
+  generationMode: cutout_on_white
+  version: 1
+  specRef: google.product
+  group: channel/google-merchant
+  platform: google_merchant_center
+  placement: image_link_and_additional
+  width: 1500
+  height: 1500
+  minWidth: 500
+  maxFileKb: 16384
+  maxMegapixels: 64
+  formats: [jpg, webp, png, gif, bmp, tiff]
+  backgroundRule: any_non_distracting
+  productFillPct: [75, 90]
+  overlaysAllowed: false
+  textMaxAreaPct: 0
+  prohibited: [cta_text, price, free_shipping, warranty_text, promo_adjective, condition_text, watermark, brand_name_overlay,
+    logo_overlay, barcode, border, placeholder, upscaled, unrelated_products]
+  aiGenerationAllowed: packshot_only
+  post: crop 2px each side
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.google_product
+  sources: S3
+  confidence: Official
+  verified: true
+  checkedAt: '2026-09-29'
+- channelId: ig_feed_4x5
+  labelKey: studio.channels.ig_feed_4x5
+  ratio: '4:5'
+  export: [1080, 1350]
+  genRequest: [1024, 1280]
+  safeZone: {top: 68, bottom: 68, left: 88, right: 88}
+  textZones: [top_30, bottom_25, top_20_bottom_20]
+  generationMode: generate
+  version: 1
+  specRef: ig.feed_45
+  group: channel/meta
+  platform: instagram
+  placement: feed_portrait
+  width: 1080
+  height: 1350
+  minWidth: 320
+  maxFileKb: 8192
+  formats: [jpg]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 25
+  prohibited: [other_platform_logo]
+  aiGenerationAllowed: full
+  post: crop 4px left/right, 5px top/bottom
+  maxCount: null
+  apiPublishable: true
+  platformCrops: [ig_grid_3x4]
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: portrait
+  uploadGuideKey: null
+  sources: S4 (API), S21 (grid crop)
+  confidence: Official
+  verified: true
+  checkedAt: '2026-09-29'
+- channelId: ig_feed_3x4
+  labelKey: studio.channels.ig_feed_3x4
+  ratio: '3:4'
+  export: [1080, 1440]
+  genRequest: [1088, 1440]
+  safeZone: {top: 100, bottom: 100, left: 54, right: 54}
+  textZones: [top_30, bottom_25, top_20_bottom_20]
+  generationMode: generate
+  version: 1
+  specRef: ig.feed_34
+  group: channel/meta
+  platform: instagram
+  placement: feed_portrait_app_only
+  width: 1080
+  height: 1440
+  minWidth: 320
+  maxFileKb: 8192
+  formats: [jpg]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 25
+  prohibited: [other_platform_logo]
+  aiGenerationAllowed: full
+  post: crop 4px left/right
+  maxCount: null
+  apiPublishable: false
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: portrait
+  uploadGuideKey: null
+  sources: S21, S30
+  confidence: Secondary
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: ig_feed_1x1
+  labelKey: studio.channels.ig_feed_1x1
+  ratio: '1:1'
+  export: [1080, 1080]
+  genRequest: [1088, 1088]
+  safeZone: {top: 54, bottom: 54, left: 189, right: 189}
+  textZones: [top_30, bottom_25, left_third, right_third, top_20_bottom_20]
+  generationMode: generate
+  version: 1
+  specRef: ig.feed_11
+  group: channel/meta
+  platform: instagram
+  placement: feed_square
+  width: 1080
+  height: 1080
+  minWidth: 320
+  maxFileKb: 8192
+  formats: [jpg]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 25
+  prohibited: [other_platform_logo]
+  aiGenerationAllowed: full
+  post: crop 4px each side
+  maxCount: null
+  apiPublishable: true
+  platformCrops: [ig_grid_3x4]
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: null
+  sources: S4, S21
+  confidence: Official
+  verified: true
+  checkedAt: '2026-09-29'
+- channelId: ig_feed_191
+  labelKey: studio.channels.ig_feed_191
+  ratio: 1.91:1
+  export: [1080, 566]
+  genRequest: [1216, 640]
+  safeZone: {top: 28, bottom: 28, left: 54, right: 54}
+  textZones: [left_third, right_third]
+  generationMode: generate
+  version: 1
+  specRef: ig.feed_191
+  group: channel/meta
+  platform: instagram
+  placement: feed_landscape
+  width: 1080
+  height: 566
+  minWidth: 320
+  maxFileKb: 8192
+  formats: [jpg]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 25
+  prohibited: [other_platform_logo]
+  aiGenerationAllowed: full
+  post: resize 1080x568, crop 1px top/bottom
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: landscape
+  uploadGuideKey: null
+  sources: S4
+  confidence: Official
+  verified: true
+  checkedAt: '2026-09-29'
+- channelId: ig_story_9x16
+  labelKey: studio.channels.ig_story_9x16
+  ratio: '9:16'
+  export: [1080, 1920]
+  genRequest: [1088, 1920]
+  safeZone: {top: 269, bottom: 672, left: 65, right: 65}
+  textZones: [top_30]
+  generationMode: generate
+  version: 1
+  specRef: ig.story_reel
+  group: channel/meta
+  platform: instagram
+  placement: story_or_reel_cover
+  width: 1080
+  height: 1920
+  minWidth: 320
+  maxFileKb: 8192
+  formats: [jpg]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 30
+  prohibited: [other_platform_logo]
+  aiGenerationAllowed: full
+  post: crop 4px left/right
+  maxCount: null
+  apiPublishable: true
+  platformCrops: [story_ui_meta, reel_feed_1x1]
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: story
+  uploadGuideKey: null
+  sources: S4 (spec), S22 (zones)
+  confidence: Secondary
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: meta_catalog
+  labelKey: studio.channels.meta_catalog
+  ratio: '1:1'
+  export: [1200, 1200]
+  genRequest: null
+  safeZone: {top: 120, bottom: 120, left: 120, right: 120}
+  textZones: []
+  generationMode: cutout_on_white
+  version: 1
+  specRef: meta.catalog
+  group: channel/meta
+  platform: meta_catalog
+  placement: fb_shop_ig_shopping_product
+  width: 1200
+  height: 1200
+  minWidth: 500
+  maxFileKb: 8192
+  formats: [jpg, png]
+  backgroundRule: white_or_plain_neutral
+  productFillPct: [70, 80]
+  overlaysAllowed: false
+  textMaxAreaPct: 0
+  prohibited: [text, watermark, logo_overlay, contact_info, qr_code]
+  aiGenerationAllowed: packshot_only
+  post: none
+  maxCount: null
+  apiPublishable: true
+  platformCrops: [meta_catalog_80]
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.meta_catalog
+  sources: S8 (gated), S25
+  confidence: Secondary
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: fb_feed_4x5
+  labelKey: studio.channels.fb_feed_4x5
+  ratio: '4:5'
+  export: [1440, 1800]
+  genRequest: [1440, 1808]
+  safeZone: {top: 90, bottom: 90, left: 72, right: 72}
+  textZones: [top_30, bottom_25, top_20_bottom_20]
+  generationMode: generate
+  version: 1
+  specRef: fb.feed_45
+  group: channel/meta
+  platform: facebook
+  placement: feed_image
+  width: 1440
+  height: 1800
+  minWidth: 600
+  maxFileKb: 30720
+  formats: [jpg, png]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 20
+  prohibited: [other_platform_logo]
+  aiGenerationAllowed: full
+  post: crop 4px top/bottom
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: portrait
+  uploadGuideKey: null
+  sources: S24
+  confidence: Secondary
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: fb_link_191
+  labelKey: studio.channels.fb_link_191
+  ratio: 1.91:1
+  export: [1200, 628]
+  genRequest: [1216, 640]
+  safeZone: {top: 32, bottom: 32, left: 60, right: 60}
+  textZones: [left_third, right_third]
+  generationMode: generate
+  version: 1
+  specRef: fb.link_191
+  group: channel/meta
+  platform: facebook
+  placement: link_or_marketplace_landscape
+  width: 1200
+  height: 628
+  minWidth: 600
+  maxFileKb: 30720
+  formats: [jpg, png]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 20
+  prohibited: [contact_info, other_platform_logo]
+  aiGenerationAllowed: full
+  post: resize 1200x632, crop 2px top/bottom
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: landscape
+  uploadGuideKey: null
+  sources: S24
+  confidence: Secondary
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: fb_story_9x16
+  labelKey: studio.channels.fb_story_9x16
+  ratio: '9:16'
+  export: [1080, 1920]
+  genRequest: [1088, 1920]
+  safeZone: {top: 269, bottom: 672, left: 65, right: 65}
+  textZones: [top_30, bottom_25, top_20_bottom_20]
+  generationMode: generate
+  version: 1
+  specRef: fb.story
+  group: channel/meta
+  platform: facebook
+  placement: story
+  width: 1080
+  height: 1920
+  minWidth: 600
+  maxFileKb: 30720
+  formats: [jpg, png]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 30
+  prohibited: [other_platform_logo]
+  aiGenerationAllowed: full
+  post: crop 4px left/right
+  maxCount: null
+  apiPublishable: true
+  platformCrops: [story_ui_meta, reel_feed_1x1]
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: story
+  uploadGuideKey: null
+  sources: S22
+  confidence: Secondary
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: wa_catalog
+  labelKey: studio.channels.wa_catalog
+  ratio: '1:1'
+  export: [1200, 1200]
+  genRequest: null
+  safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+  textZones: []
+  generationMode: cutout_on_white
+  version: 1
+  specRef: wa.catalog
+  group: channel/whatsapp
+  platform: whatsapp_business
+  placement: catalog_item
+  width: 1200
+  height: 1200
+  minWidth: 500
+  maxFileKb: 5120
+  formats: [jpg, png]
+  backgroundRule: white_or_plain_neutral
+  productFillPct: null
+  overlaysAllowed: false
+  textMaxAreaPct: 0
+  prohibited: [text, watermark, qr_code]
+  aiGenerationAllowed: packshot_only
+  post: none
+  maxCount: 10
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.wa_catalog
+  sources: S26 (app), S5 (API 5 MB)
+  confidence: Secondary
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: wa_status_9x16
+  labelKey: studio.channels.wa_status_9x16
+  ratio: '9:16'
+  export: [1080, 1920]
+  genRequest: [1088, 1920]
+  safeZone: {top: 200, bottom: 250, left: 54, right: 54}
+  textZones: [top_30, bottom_25, top_20_bottom_20]
+  generationMode: generate
+  version: 1
+  specRef: wa.status
+  group: channel/whatsapp
+  platform: whatsapp
+  placement: status
+  width: 1080
+  height: 1920
+  minWidth: null
+  maxFileKb: 5120
+  formats: [jpg, png]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 30
+  prohibited: []
+  aiGenerationAllowed: full
+  post: crop 4px left/right
+  maxCount: null
+  apiPublishable: true
+  platformCrops: [story_ui_wa]
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: story
+  uploadGuideKey: null
+  sources: S5 (size); zones house estimate
+  confidence: UNVERIFIED
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: tiktok_vertical
+  labelKey: studio.channels.tiktok_vertical
+  ratio: '9:16'
+  export: [1080, 1920]
+  genRequest: [1088, 1920]
+  safeZone: {top: 200, bottom: 450, left: 86, right: 140}
+  textZones: [top_30, bottom_25, top_20_bottom_20]
+  generationMode: generate
+  version: 1
+  specRef: tiktok.vertical
+  group: channel/tiktok
+  platform: tiktok
+  placement: organic_photo_or_ad_image_or_live_cover
+  width: 1080
+  height: 1920
+  minWidth: 540
+  maxFileKb: 5120
+  formats: [jpg, png]
+  backgroundRule: any
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 30
+  prohibited: [contact_info, qr_code, other_platform_logo]
+  aiGenerationAllowed: full_with_disclosure
+  post: crop 4px left/right
+  maxCount: null
+  apiPublishable: true
+  platformCrops: [story_ui_tiktok]
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: story
+  uploadGuideKey: null
+  sources: S7 (min, overlay files), S23 (px zones)
+  confidence: Secondary
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: shopeefood_menu
+  labelKey: studio.channels.shopeefood_menu
+  ratio: '1:1'
+  export: [720, 720]
+  genRequest: null
+  safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+  textZones: []
+  generationMode: real_photo_only
+  version: 1
+  specRef: shopeefood.menu
+  group: channel/food-delivery-id
+  platform: shopeefood
+  placement: menu_item
+  width: 720
+  height: 720
+  minWidth: 720
+  maxFileKb: 300
+  formats: [jpg, png]
+  backgroundRule: clean_uncluttered
+  productFillPct: null
+  overlaysAllowed: false
+  textMaxAreaPct: 0
+  prohibited: [ai_generated, illustration, text, watermark, third_party_logo, human_hands, human_model, cropped_dish,
+    overexposed, prohibited_items]
+  aiGenerationAllowed: none
+  post: 'real photo: crop, exposure, resize'
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.shopeefood_menu
+  sources: S6 (Malaysia page)
+  confidence: Official
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: shopeefood_outlet_card
+  labelKey: studio.channels.shopeefood_outlet_card
+  ratio: '1:1'
+  export: [270, 270]
+  genRequest: null
+  safeZone: {top: 14, bottom: 14, left: 14, right: 14}
+  textZones: []
+  generationMode: real_photo_only
+  version: 1
+  specRef: shopeefood.outlet_card
+  group: channel/food-delivery-id
+  platform: shopeefood
+  placement: outlet_card
+  width: 270
+  height: 270
+  minWidth: 270
+  maxFileKb: 300
+  formats: [jpg]
+  backgroundRule: clean_uncluttered
+  productFillPct: null
+  overlaysAllowed: true
+  textMaxAreaPct: 25
+  prohibited: [no_food_shown, phone_number, social_handle, watermark, shopfront, discount_only, human_faces]
+  aiGenerationAllowed: none
+  post: real photo + brand logo composite
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.shopeefood_outlet_card
+  sources: S6
+  confidence: Official
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: shopeefood_banner
+  labelKey: studio.channels.shopeefood_banner
+  ratio: '2:1'
+  export: [1200, 600]
+  genRequest: null
+  safeZone: {top: 30, bottom: 30, left: 60, right: 60}
+  textZones: []
+  generationMode: real_photo_only
+  version: 1
+  specRef: shopeefood.banner
+  group: channel/food-delivery-id
+  platform: shopeefood
+  placement: outlet_banner
+  width: 1200
+  height: 600
+  minWidth: 1200
+  maxFileKb: 300
+  formats: [jpg]
+  backgroundRule: clean_uncluttered
+  productFillPct: null
+  overlaysAllowed: false
+  textMaxAreaPct: 0
+  prohibited: [shopfront, ai_generated, watermark, phone_number]
+  aiGenerationAllowed: none
+  post: real photo crop/resize
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: banner
+  uploadGuideKey: channels.upload.shopeefood_banner
+  sources: S6
+  confidence: Official
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: gofood_menu
+  labelKey: studio.channels.gofood_menu
+  ratio: '4:3'
+  export: [1200, 900]
+  genRequest: null
+  safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+  textZones: []
+  generationMode: real_photo_only
+  version: 1
+  specRef: gofood.menu
+  group: channel/food-delivery-id
+  platform: gofood
+  placement: menu_item
+  width: 1200
+  height: 900
+  minWidth: null
+  maxFileKb: 500
+  formats: [jpg]
+  backgroundRule: simple_plain
+  productFillPct: null
+  overlaysAllowed: false
+  textMaxAreaPct: 0
+  prohibited: [ai_generated, illustration, watermark, other_platform_logo, human_elements, prohibited_items]
+  aiGenerationAllowed: none
+  post: real photo crop to 4:3, resize
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: landscape
+  uploadGuideKey: channels.upload.gofood_menu
+  sources: S28
+  confidence: Secondary
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: grabfood_menu
+  labelKey: studio.channels.grabfood_menu
+  ratio: '1:1'
+  export: [1000, 1000]
+  genRequest: null
+  safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+  textZones: []
+  generationMode: real_photo_only
+  version: 1
+  specRef: grabfood.menu
+  group: channel/food-delivery-id
+  platform: grabfood
+  placement: menu_item
+  width: 1000
+  height: 1000
+  minWidth: 500
+  maxFileKb: 200
+  formats: [jpg]
+  backgroundRule: clean_uncluttered
+  productFillPct: null
+  overlaysAllowed: false
+  textMaxAreaPct: 0
+  prohibited: [ai_generated, collage, watermark, promo_text, logo_overlay]
+  aiGenerationAllowed: none
+  post: real photo crop, resize
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: square
+  uploadGuideKey: channels.upload.grabfood_menu
+  sources: S27
+  confidence: UNVERIFIED
+  verified: false
+  checkedAt: '2026-09-29'
+- channelId: grabfood_banner
+  labelKey: studio.channels.grabfood_banner
+  ratio: '9:5'
+  export: [900, 500]
+  genRequest: null
+  safeZone: {top: 25, bottom: 25, left: 45, right: 45}
+  textZones: []
+  generationMode: real_photo_only
+  version: 1
+  specRef: grabfood.banner
+  group: channel/food-delivery-id
+  platform: grabfood
+  placement: store_banner
+  width: 900
+  height: 500
+  minWidth: 900
+  maxFileKb: 200
+  formats: [jpg]
+  backgroundRule: clean_uncluttered
+  productFillPct: null
+  overlaysAllowed: false
+  textMaxAreaPct: 0
+  prohibited: [ai_generated, watermark, promo_text]
+  aiGenerationAllowed: none
+  post: real photo crop, resize
+  maxCount: null
+  apiPublishable: true
+  platformCrops: []
+  legalMinPx: null
+  headlineMinPx: null
+  logoWidthPct: null
+  layoutClass: landscape
+  uploadGuideKey: channels.upload.grabfood_banner
+  sources: S27
+  confidence: UNVERIFIED
+  verified: false
+  checkedAt: '2026-09-29'
+checks:
+- ruleId: CH-001
+  titleId: Ukuran file sama persis dengan ukuran channel
+  titleEn: Output size equals the pack size exactly
+  sellerKey: channels.check.ch001.seller
+  consoleKey: channels.check.ch001.console
+  fixKey: channels.check.ch001.fix
+  severity: BLOCKER
+  method: code
+  activation: {kind: always}
+  fix: post
+  target: composer
+  mapsTo: [MKT-SHP-02]
+  verified: false
+- ruleId: CH-002
+  titleId: Lebar minimum terpenuhi dan sumber tidak diperbesar lebih dari 1,25x
+  titleEn: Minimum width met and source not upscaled above 1.25x
+  sellerKey: channels.check.ch002.seller
+  consoleKey: channels.check.ch002.console
+  fixKey: channels.check.ch002.fix
+  severity: MAJOR
+  method: code
+  activation: {kind: always}
+  params: {maxUpscale: 1.25}
+  fix: input
+  target: user
+  verified: false
+- ruleId: CH-003
+  titleId: Ukuran file di bawah batas setelah kompresi
+  titleEn: File size within the cap after quality search
+  sellerKey: channels.check.ch003.seller
+  consoleKey: channels.check.ch003.console
+  fixKey: channels.check.ch003.fix
+  severity: BLOCKER
+  method: code
+  activation: {kind: always}
+  params: {minQuality: 60}
+  fix: post
+  target: composer
+  verified: false
+- ruleId: CH-004
+  titleId: Format diizinkan, ekstensi cocok, warna sRGB
+  titleEn: Format allowed, extension matches content, sRGB
+  sellerKey: channels.check.ch004.seller
+  consoleKey: channels.check.ch004.console
+  fixKey: channels.check.ch004.fix
+  severity: BLOCKER
+  method: code
+  activation: {kind: always}
+  fix: post
+  target: composer
+  verified: false
+- ruleId: CH-005
+  titleId: Tidak ada teks di gambar selain label produk
+  titleEn: No text on the image outside the product label
+  sellerKey: channels.check.ch005.seller
+  consoleKey: channels.check.ch005.console
+  fixKey: channels.check.ch005.fix
+  severity: BLOCKER
+  method: code_vision
+  activation:
+    kind: pack_field
+    field: overlaysAllowed
+    values: ['false']
+  params: {maxTextAreaPct: 0.5}
+  visionInstruction: Report any added text, captions, stickers or price tags that are not printed on the physical
+    product packaging.
+  fix: post
+  target: composer
+  mapsTo: [MKT-SHP-01, MKT-TTS-01]
+  verified: false
+- ruleId: CH-006
+  titleId: Tidak ada logo, watermark, stiker, lencana, bingkai tambahan
+  titleEn: No added logo, watermark, sticker, badge, border or frame
+  sellerKey: channels.check.ch006.seller
+  consoleKey: channels.check.ch006.console
+  fixKey: channels.check.ch006.fix
+  severity: BLOCKER
+  method: code_vision
+  activation:
+    kind: pack_field
+    field: overlaysAllowed
+    values: ['false']
+  params: {borderStdMax: 2.0, borderPx: 6}
+  visionInstruction: Report any watermark, sticker, badge, border or frame that was added on top of the photo.
+  fix: post
+  target: composer
+  mapsTo: [MKT-ALL-03]
+  verified: false
+- ruleId: CH-007
+  titleId: Latar sesuai aturan channel
+  titleEn: Background follows the pack rule
+  sellerKey: channels.check.ch007.seller
+  consoleKey: channels.check.ch007.console
+  fixKey: channels.check.ch007.fix
+  severity: MAJOR
+  severityOverrides:
+  - {field: backgroundRule, equals: pure_white_ffffff, severity: BLOCKER}
+  method: code
+  activation:
+    kind: pack_field
+    field: backgroundRule
+    values: [pure_white_ffffff, white_or_plain_neutral]
+  params: {bandPct: 5, pureWhiteMean: 250, pureWhiteStd: 3, neutralStd: 12}
+  fix: post
+  target: composer
+  verified: false
+- ruleId: CH-008
+  titleId: Ukuran produk dalam gambar sesuai rentang
+  titleEn: Product fill within the pack range
+  sellerKey: channels.check.ch008.seller
+  consoleKey: channels.check.ch008.console
+  fixKey: channels.check.ch008.fix
+  severity: MAJOR
+  method: code
+  activation:
+    kind: pack_field
+    field: productFillPct
+    values: []
+  fix: post
+  target: composer
+  mapsTo: [MKT-SHP-03]
+  verified: false
+- ruleId: CH-009
+  titleId: Tidak ada kolase atau panel ganda di foto utama
+  titleEn: No collage or multi-panel layout on main images
+  sellerKey: channels.check.ch009.seller
+  consoleKey: channels.check.ch009.console
+  fixKey: channels.check.ch009.fix
+  severity: BLOCKER
+  method: vision
+  activation:
+    kind: pack_field
+    field: placement
+    values: [main_cover, menu_item, fb_shop_ig_shopping_product, catalog_item, image_link_and_additional]
+  visionInstruction: Fail if the image is a collage, grid or multi-panel layout instead of one photo.
+  fix: regenerate
+  target: art_director
+  verified: false
+- ruleId: CH-010
+  titleId: Tidak ada info kontak di gambar
+  titleEn: No contact information in the image
+  sellerKey: channels.check.ch010.seller
+  consoleKey: channels.check.ch010.console
+  fixKey: channels.check.ch010.fix
+  severity: BLOCKER
+  method: code
+  activation: {kind: always}
+  params:
+    phoneRegex: (\+62|62|0)8\d{7,11}
+    patterns: [wa\.me, 'https?://', www\., '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', '(?<![A-Za-z0-9])@[A-Za-z0-9_.]{3,}']
+  fix: post
+  target: composer
+  verified: false
+- ruleId: CH-011
+  titleId: Tidak ada kode QR atau barcode
+  titleEn: No QR code or barcode
+  sellerKey: channels.check.ch011.seller
+  consoleKey: channels.check.ch011.console
+  fixKey: channels.check.ch011.fix
+  severity: BLOCKER
+  method: code
+  activation: {kind: always}
+  fix: input
+  target: user
+  verified: false
+- ruleId: CH-012
+  titleId: Tidak ada nama atau logo platform lain
+  titleEn: No other platform names or logos
+  sellerKey: channels.check.ch012.seller
+  consoleKey: channels.check.ch012.console
+  fixKey: channels.check.ch012.fix
+  severity: BLOCKER
+  method: code_vision
+  activation: {kind: always}
+  params:
+    lexicon: [shopee, tokopedia, tiktok, lazada, blibli, bukalapak, gofood, grabfood, whatsapp, instagram]
+  visionInstruction: Report any logo of Shopee, Tokopedia, TikTok, Lazada, Blibli, Bukalapak, GoFood, GrabFood,
+    WhatsApp or Instagram visible in the image.
+  fix: post
+  target: composer
+  mapsTo: [MKT-ALL-03]
+  verified: false
+- ruleId: CH-013
+  titleId: Tidak ada lencana platform palsu
+  titleEn: No fake platform badges
+  sellerKey: channels.check.ch013.seller
+  consoleKey: channels.check.ch013.console
+  fixKey: channels.check.ch013.fix
+  severity: BLOCKER
+  method: code_vision
+  activation: {kind: always}
+  params:
+    lexicon: [star seller, mall, gratis ongkir, official store, pilihan]
+  visionInstruction: Report any badge that imitates a marketplace badge such as Star Seller, Mall, Gratis Ongkir,
+    Official Store or Pilihan.
+  fix: post
+  target: composer
+  mapsTo: [MKT-ALL-03]
+  verified: false
+- ruleId: CH-014
+  titleId: Luas teks dalam batas channel
+  titleEn: Text area within the pack limit
+  sellerKey: channels.check.ch014.seller
+  consoleKey: channels.check.ch014.console
+  fixKey: channels.check.ch014.fix
+  severity: MAJOR
+  method: code
+  activation:
+    kind: pack_field
+    field: overlaysAllowed
+    values: ['true']
+  fix: post
+  target: composer
+  mapsTo: [MKT-ALL-01]
+  verified: false
+- ruleId: CH-015
+  titleId: Semua teks dan logo di dalam area aman
+  titleEn: All overlays inside the safe zone
+  sellerKey: channels.check.ch015.seller
+  consoleKey: channels.check.ch015.console
+  fixKey: channels.check.ch015.fix
+  severity: MAJOR
+  method: code
+  activation:
+    kind: pack_field
+    field: overlaysAllowed
+    values: ['true']
+  fix: post
+  target: composer
+  verified: false
+- ruleId: CH-016
+  titleId: Elemen penting tetap terlihat setelah dipotong platform
+  titleEn: Key elements survive platform crops
+  sellerKey: channels.check.ch016.seller
+  consoleKey: channels.check.ch016.console
+  fixKey: channels.check.ch016.fix
+  severity: MINOR
+  method: code
+  activation:
+    kind: pack_field
+    field: platformCrops
+    values: []
+  fix: post
+  target: composer
+  verified: false
+- ruleId: CH-017
+  titleId: 'Google: tidak ada kata promosi di gambar'
+  titleEn: 'Google: no promo wording in the image'
+  sellerKey: channels.check.ch017.seller
+  consoleKey: channels.check.ch017.console
+  fixKey: channels.check.ch017.fix
+  severity: BLOCKER
+  method: code
+  activation:
+    kind: group
+    values: [channel/google-merchant]
+  params:
+    lexicon: [beli, diskon, promo, gratis ongkir, harga, rp, terbaik, termurah, baru, garansi, best, sale, free
+        shipping]
+  fix: post
+  target: composer
+  verified: false
+- ruleId: CH-018
+  titleId: Metadata asal AI tersedia
+  titleEn: AI provenance metadata present
+  sellerKey: channels.check.ch018.seller
+  consoleKey: channels.check.ch018.console
+  fixKey: channels.check.ch018.fix
+  severity: MAJOR
+  severityOverrides:
+  - {field: group, equals: channel/google-merchant, severity: BLOCKER}
+  method: code
+  activation: {kind: always}
+  fix: post
+  target: composer
+  mapsTo: [AI-01]
+  verified: false
+- ruleId: CH-019
+  titleId: Tidak ada piksel buatan AI di channel ini
+  titleEn: No generated pixels on this channel
+  sellerKey: channels.check.ch019.seller
+  consoleKey: channels.check.ch019.console
+  fixKey: channels.check.ch019.fix
+  severity: BLOCKER
+  method: code
+  activation:
+    kind: pack_field
+    field: aiGenerationAllowed
+    values: [none]
+  params:
+    allowedOperations: [orient, straighten, crop, resize, exposure, white_balance, marks, typeset, encode]
+  fix: input
+  target: user
+  verified: false
+- ruleId: CH-020
+  titleId: 'Packshot: piksel produk sama dengan foto asli'
+  titleEn: 'Packshot: product pixels equal the real cutout'
+  sellerKey: channels.check.ch020.seller
+  consoleKey: channels.check.ch020.console
+  fixKey: channels.check.ch020.fix
+  severity: BLOCKER
+  method: code_vision
+  activation:
+    kind: pack_field
+    field: aiGenerationAllowed
+    values: [packshot_only]
+  params: {minSsim: 0.95}
+  visionInstruction: Fail if props, scenery or objects other than the product appear on the plain background.
+  fix: post
+  target: composer
+  mapsTo: [MKT-ALL-04]
+  verified: false
+- ruleId: CH-021
+  titleId: Label AI TikTok Shop tersedia
+  titleEn: TikTok Shop AI disclosure present
+  sellerKey: channels.check.ch021.seller
+  consoleKey: channels.check.ch021.console
+  fixKey: channels.check.ch021.fix
+  severity: MAJOR
+  method: code
+  activation:
+    kind: pack_field
+    field: aiGenerationAllowed
+    values: [full_with_disclosure]
+  fix: post
+  target: composer
+  mapsTo: [AI-01]
+  verified: false
+- ruleId: CH-022
+  titleId: 'Foto menu: tanpa orang, hidangan utuh, tidak terlalu terang'
+  titleEn: 'Food menu photo: no people, full dish, not over-exposed'
+  sellerKey: channels.check.ch022.seller
+  consoleKey: channels.check.ch022.console
+  fixKey: channels.check.ch022.fix
+  severity: MAJOR
+  method: code_vision
+  activation:
+    kind: group
+    values: [channel/food-delivery-id]
+  params: {maxMeanL: 85, maxClippedPct: 2}
+  visionInstruction: Report hands, faces or people in the photo and dishes cut off at the image edges.
+  fix: input
+  target: user
+  verified: false
+- ruleId: CH-023
+  titleId: Tidak ada panel sebelum dan sesudah
+  titleEn: No before and after or comparison panels
+  sellerKey: channels.check.ch023.seller
+  consoleKey: channels.check.ch023.console
+  fixKey: channels.check.ch023.fix
+  severity: BLOCKER
+  method: vision
+  activation:
+    kind: group
+    values: [channel/marketplace-id]
+  visionInstruction: Fail if the image shows before and after, comparison or result panels.
+  fix: regenerate
+  target: art_director
+  mapsTo: [BPOM-COS-01]
+  verified: false
+- ruleId: CH-024
+  titleId: Bahasa teks Indonesia atau Inggris
+  titleEn: Text language is Bahasa Indonesia or English
+  sellerKey: channels.check.ch024.seller
+  consoleKey: channels.check.ch024.console
+  fixKey: channels.check.ch024.fix
+  severity: MINOR
+  method: code
+  activation:
+    kind: pack_field
+    field: overlaysAllowed
+    values: ['true']
+  fix: none
+  target: none
+  verified: false
+- ruleId: CH-025
+  titleId: Jumlah foto listing dan duplikat
+  titleEn: Listing image count and duplicates
+  sellerKey: channels.check.ch025.seller
+  consoleKey: channels.check.ch025.console
+  fixKey: channels.check.ch025.fix
+  severity: MINOR
+  method: code
+  activation: {kind: listing}
+  params: {minCountTts: 3, dupHashDistance: 4}
+  fix: input
+  target: user
+  verified: false
+- ruleId: CH-026
+  titleId: Foto varian sesuai atribut varian
+  titleEn: Variant image matches the variant attribute
+  sellerKey: channels.check.ch026.seller
+  consoleKey: channels.check.ch026.console
+  fixKey: channels.check.ch026.fix
+  severity: MAJOR
+  method: code_vision
+  activation:
+    kind: pack_field
+    field: placement
+    values: [variant]
+  params: {maxDeltaE: 20}
+  visionInstruction: Fail if the dominant product colour does not match the variant colour name.
+  fix: input
+  target: user
+  mapsTo: [MKT-ALL-04]
+  verified: false
+- ruleId: CH-027
+  titleId: Format feed Instagram bisa dipublikasikan lewat API
+  titleEn: API publishable Instagram feed format
+  sellerKey: channels.check.ch027.seller
+  consoleKey: channels.check.ch027.console
+  fixKey: channels.check.ch027.fix
+  severity: BLOCKER
+  method: code
+  activation:
+    kind: pack_field
+    field: placement
+    values: [feed_portrait, feed_portrait_app_only, feed_square, feed_landscape]
+  params: {minRatio: 0.8, maxRatio: 1.91, minWidth: 320, maxWidth: 1440}
+  fix: post
+  target: composer
+  verified: false
+openItems:
+- id: 1
+  what: Shopee cover rules, min px, 2 MB cap, 9 images, 3:4 support for ID, overlay cap
+  where: Shopee Seller Centre > Produk > Tambah Produk (upload tooltip) and Edu articles 350, 16726
+  channelIds: [shopee_main, shopee_gallery, shopee_gallery_3x4]
+  status: open
+- id: 2
+  what: Shopee shop decoration sizes and 2 MB cap
+  where: Seller Centre > Toko > Dekorasi Toko
+  channelIds: [shopee_banner]
+  status: open
+- id: 3
+  what: TikTok Shop main image pure white requirement and "no text" wording; AI disclosure label rule and how to
+    set it
+  where: Seller Center "?" tooltip on image upload; Pusat Edukasi
+  channelIds: [tokopedia_main, tiktokshop_main, tts_gallery, tts_description]
+  status: open
+- id: 4
+  what: TikTok Shop homepage banner size, LIVE cover size
+  where: Seller Center > Dekorasi Toko, LIVE Manager
+  channelIds: [tts_shop_banner]
+  status: open
+- id: 5
+  what: Lazada and Blibli min size, max file, max count
+  where: Lazada Seller Center, Blibli Seller Center upload forms
+  channelIds: [lazada_main, lazada_gallery, blibli_main]
+  status: open
+- id: 6
+  what: Meta catalog image spec text (page is JS-gated) and Stories/Reels safe-zone percentages
+  where: Meta Business Help 686259348512056, 980593475366490 (logged-in browser)
+  channelIds: [meta_catalog, ig_story_9x16, fb_story_9x16]
+  status: open
+- id: 7
+  what: WhatsApp Business app catalog limits (500x500, 5 MB, 10 images)
+  where: WhatsApp Business app, Commerce Manager
+  channelIds: [wa_catalog]
+  status: open
+- id: 8
+  what: ShopeeFood Indonesia equals the Malaysia rules (720x720, 300 KB, no AI)
+  where: Shopee Partner app (ID)
+  channelIds: [shopeefood_menu, shopeefood_outlet_card, shopeefood_banner]
+  status: open
+- id: 9
+  what: GoFood menu ratio (4:3 vs 1:1), 500 KB, AI ban
+  where: GoBiz app, GoFood Merchant help (JS-gated)
+  channelIds: [gofood_menu]
+  status: open
+- id: 10
+  what: GrabFood menu and banner sizes, file cap, AI policy
+  where: GrabMerchant app/portal
+  channelIds: [grabfood_menu, grabfood_banner]
+  status: open
+- id: 11
+  what: Does replacing the background of a real food photo count as "AI-generated" for ShopeeFood/GoFood?
+  where: Ask platform merchant support
+  channelIds: [shopeefood_menu, gofood_menu, grabfood_menu]
+  status: open
+- id: 12
+  what: Does Shopee or Tokopedia/TikTok Shop detect and penalise AI-generated gallery images without disclosure?
+  where: Seller Centre policy pages
+  channelIds: [shopee_gallery, tts_gallery, tts_description]
+  status: open

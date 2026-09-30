@@ -54,7 +54,9 @@
         "guardian.verdict",
         "loop.iteration",
         "copy.ready",
-        "campaign.style_refs_selected"
+        "campaign.style_refs_selected",
+        "composer.asset_ready",
+        "composer.completed"
       ]
     },
     "ts": {
@@ -391,6 +393,38 @@
                                               "properties": {
                                                 "data": {
                                                   "$ref": "#/$defs/campaignStyleRefsSelected"
+                                                }
+                                              }
+                                            },
+                                            "else": {
+                                              "if": {
+                                                "properties": {
+                                                  "type": {
+                                                    "const": "composer.asset_ready"
+                                                  }
+                                                }
+                                              },
+                                              "then": {
+                                                "properties": {
+                                                  "data": {
+                                                    "$ref": "#/$defs/composerAssetReady"
+                                                  }
+                                                }
+                                              },
+                                              "else": {
+                                                "if": {
+                                                  "properties": {
+                                                    "type": {
+                                                      "const": "composer.completed"
+                                                    }
+                                                  }
+                                                },
+                                                "then": {
+                                                  "properties": {
+                                                    "data": {
+                                                      "$ref": "#/$defs/composerCompleted"
+                                                    }
+                                                  }
                                                 }
                                               }
                                             }
@@ -943,6 +977,15 @@
         "reasonCode": {
           "type": "string",
           "maxLength": 64
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "compose.plan",
+            "compose.render",
+            "compose.encode",
+            "compose.recompose"
+          ]
         }
       }
     },
@@ -1438,6 +1481,90 @@
             "mcp",
             "in_process"
           ]
+        }
+      }
+    },
+    "composerAssetReady": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channelId",
+        "status"
+      ],
+      "properties": {
+        "channelId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{2,40}$"
+        },
+        "composedAssetId": {
+          "type": "string",
+          "pattern": "^ca-[0-9A-Za-z]{10,40}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "composed",
+            "blocked",
+            "missing"
+          ]
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "jpg",
+            "png"
+          ]
+        },
+        "reasonCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        }
+      }
+    },
+    "composerCompleted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "composed",
+        "missing",
+        "blocked",
+        "catalogVersion"
+      ],
+      "properties": {
+        "composed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "catalogVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
         }
       }
     }

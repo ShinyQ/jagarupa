@@ -1,0 +1,87 @@
+# Composer layout templates (feature 009, research R8, contracts/composer/composer-layouts.v1).
+# Boxes are [x, y, w, h] fractions of the effective safe area (pack safe zone and brand margin).
+# sizePctOfWidth is the starting font size as a percent of the canvas width; the typesetter shrinks
+# to the role minimum and never below. dropPriority: lower drops first when the text area budget is
+# exceeded (subhead, then CTA, then badge); legal roles are never optional.
+version: 1
+templates:
+  - layoutClass: portrait
+    variant: standard
+    slots:
+      - {role: logo, box: [0.0, 0.0, 0.34, 0.09], align: start, fontRole: none, sizePctOfWidth: 20, maxLines: 1, optional: true}
+      - {role: halal_mark, box: [0.84, 0.0, 0.16, 0.1], align: end, fontRole: none, sizePctOfWidth: 9, maxLines: 1, optional: true}
+      - {role: headline, box: [0.0, 0.12, 1.0, 0.2], align: start, fontRole: headline, sizePctOfWidth: 6.2, maxLines: 2, optional: false}
+      - {role: subhead, box: [0.0, 0.33, 0.8, 0.06], align: start, fontRole: body, sizePctOfWidth: 3.4, maxLines: 1, optional: true, dropPriority: 1}
+      - {role: price, box: [0.0, 0.4, 0.6, 0.08], align: start, fontRole: headline, sizePctOfWidth: 5.2, maxLines: 1, optional: true, dropPriority: 4}
+      - {role: badge, box: [0.62, 0.4, 0.38, 0.07], align: end, fontRole: body, sizePctOfWidth: 3.0, maxLines: 1, optional: true, dropPriority: 3}
+      - {role: cta, box: [0.0, 0.76, 0.7, 0.07], align: start, fontRole: body, sizePctOfWidth: 3.4, maxLines: 1, optional: true, dropPriority: 2}
+      - {role: disclaimer, box: [0.0, 0.84, 1.0, 0.05], align: start, fontRole: legal, sizePctOfWidth: 2.0, maxLines: 2, optional: false}
+      - {role: registration, box: [0.0, 0.9, 0.56, 0.1], align: start, fontRole: legal, sizePctOfWidth: 2.0, maxLines: 2, optional: false}
+      - {role: ai_label, box: [0.58, 0.9, 0.42, 0.1], align: end, fontRole: legal, sizePctOfWidth: 2.0, maxLines: 1, optional: false}
+    footerStrip: {heightPct: [10, 14], colorKey: primary, textColorKey: neutral, aiLabelAlign: end}
+    plate: {paddingX: 1.0, radiusPx: 4}
+  - layoutClass: square
+    variant: standard
+    slots:
+      - {role: logo, box: [0.0, 0.0, 0.34, 0.1], align: start, fontRole: none, sizePctOfWidth: 20, maxLines: 1, optional: true}
+      - {role: halal_mark, box: [0.84, 0.0, 0.16, 0.12], align: end, fontRole: none, sizePctOfWidth: 9, maxLines: 1, optional: true}
+      - {role: headline, box: [0.0, 0.13, 1.0, 0.22], align: start, fontRole: headline, sizePctOfWidth: 6.0, maxLines: 2, optional: false}
+      - {role: subhead, box: [0.0, 0.36, 0.8, 0.07], align: start, fontRole: body, sizePctOfWidth: 3.4, maxLines: 1, optional: true, dropPriority: 1}
+      - {role: price, box: [0.0, 0.44, 0.6, 0.09], align: start, fontRole: headline, sizePctOfWidth: 5.0, maxLines: 1, optional: true, dropPriority: 4}
+      - {role: badge, box: [0.62, 0.44, 0.38, 0.08], align: end, fontRole: body, sizePctOfWidth: 3.0, maxLines: 1, optional: true, dropPriority: 3}
+      - {role: cta, box: [0.0, 0.72, 0.7, 0.08], align: start, fontRole: body, sizePctOfWidth: 3.4, maxLines: 1, optional: true, dropPriority: 2}
+      - {role: disclaimer, box: [0.0, 0.82, 1.0, 0.06], align: start, fontRole: legal, sizePctOfWidth: 2.0, maxLines: 2, optional: false}
+      - {role: registration, box: [0.0, 0.89, 0.56, 0.11], align: start, fontRole: legal, sizePctOfWidth: 2.0, maxLines: 2, optional: false}
+      - {role: ai_label, box: [0.58, 0.89, 0.42, 0.11], align: end, fontRole: legal, sizePctOfWidth: 2.0, maxLines: 1, optional: false}
+    footerStrip: {heightPct: [10, 14], colorKey: primary, textColorKey: neutral, aiLabelAlign: end}
+    plate: {paddingX: 1.0, radiusPx: 4}
+  - layoutClass: square
+    variant: outlet_card
+    slots:
+      - {role: logo, box: [0.0, 0.0, 0.45, 0.25], align: start, fontRole: none, sizePctOfWidth: 30, maxLines: 1, optional: true}
+    plate: {paddingX: 1.0, radiusPx: 0}
+  - layoutClass: story
+    variant: standard
+    slots:
+      - {role: logo, box: [0.0, 0.0, 0.36, 0.08], align: start, fontRole: none, sizePctOfWidth: 22, maxLines: 1, optional: true}
+      - {role: halal_mark, box: [0.82, 0.0, 0.18, 0.09], align: end, fontRole: none, sizePctOfWidth: 10, maxLines: 1, optional: true}
+      - {role: headline, box: [0.0, 0.1, 1.0, 0.2], align: start, fontRole: headline, sizePctOfWidth: 7.0, maxLines: 2, optional: false}
+      - {role: subhead, box: [0.0, 0.31, 0.85, 0.06], align: start, fontRole: body, sizePctOfWidth: 3.8, maxLines: 1, optional: true, dropPriority: 1}
+      - {role: price, box: [0.0, 0.38, 0.6, 0.08], align: start, fontRole: headline, sizePctOfWidth: 6.0, maxLines: 1, optional: true, dropPriority: 4}
+      - {role: badge, box: [0.62, 0.38, 0.38, 0.07], align: end, fontRole: body, sizePctOfWidth: 3.4, maxLines: 1, optional: true, dropPriority: 3}
+      - {role: cta, box: [0.0, 0.74, 0.75, 0.07], align: start, fontRole: body, sizePctOfWidth: 3.8, maxLines: 1, optional: true, dropPriority: 2}
+      - {role: disclaimer, box: [0.0, 0.82, 1.0, 0.06], align: start, fontRole: legal, sizePctOfWidth: 2.0, maxLines: 2, optional: false}
+      - {role: registration, box: [0.0, 0.89, 0.56, 0.11], align: start, fontRole: legal, sizePctOfWidth: 2.0, maxLines: 2, optional: false}
+      - {role: ai_label, box: [0.58, 0.89, 0.42, 0.11], align: end, fontRole: legal, sizePctOfWidth: 2.0, maxLines: 1, optional: false}
+    footerStrip: {heightPct: [10, 14], colorKey: primary, textColorKey: neutral, aiLabelAlign: end}
+    plate: {paddingX: 1.0, radiusPx: 4}
+  - layoutClass: landscape
+    variant: standard
+    slots:
+      - {role: logo, box: [0.78, 0.0, 0.22, 0.16], align: end, fontRole: none, sizePctOfWidth: 14, maxLines: 1, optional: true}
+      - {role: halal_mark, box: [0.9, 0.62, 0.1, 0.2], align: end, fontRole: none, sizePctOfWidth: 7, maxLines: 1, optional: true}
+      - {role: headline, box: [0.0, 0.0, 0.56, 0.36], align: start, fontRole: headline, sizePctOfWidth: 4.4, maxLines: 2, optional: false}
+      - {role: subhead, box: [0.0, 0.38, 0.5, 0.1], align: start, fontRole: body, sizePctOfWidth: 2.6, maxLines: 1, optional: true, dropPriority: 1}
+      - {role: price, box: [0.0, 0.5, 0.4, 0.14], align: start, fontRole: headline, sizePctOfWidth: 3.8, maxLines: 1, optional: true, dropPriority: 4}
+      - {role: badge, box: [0.42, 0.5, 0.2, 0.12], align: start, fontRole: body, sizePctOfWidth: 2.4, maxLines: 1, optional: true, dropPriority: 3}
+      - {role: cta, box: [0.0, 0.66, 0.4, 0.12], align: start, fontRole: body, sizePctOfWidth: 2.6, maxLines: 1, optional: true, dropPriority: 2}
+      - {role: disclaimer, box: [0.0, 0.8, 1.0, 0.08], align: start, fontRole: legal, sizePctOfWidth: 1.9, maxLines: 1, optional: false}
+      - {role: registration, box: [0.0, 0.88, 0.56, 0.12], align: start, fontRole: legal, sizePctOfWidth: 1.9, maxLines: 1, optional: false}
+      - {role: ai_label, box: [0.58, 0.88, 0.42, 0.12], align: end, fontRole: legal, sizePctOfWidth: 1.9, maxLines: 1, optional: false}
+    footerStrip: {heightPct: [12, 14], colorKey: primary, textColorKey: neutral, aiLabelAlign: end}
+    plate: {paddingX: 1.0, radiusPx: 4}
+  - layoutClass: banner
+    variant: standard
+    slots:
+      - {role: logo, box: [0.0, 0.0, 0.16, 0.24], align: start, fontRole: none, sizePctOfWidth: 10, maxLines: 1, optional: true}
+      - {role: halal_mark, box: [0.92, 0.0, 0.08, 0.24], align: end, fontRole: none, sizePctOfWidth: 5, maxLines: 1, optional: true}
+      - {role: headline, box: [0.0, 0.28, 0.5, 0.3], align: start, fontRole: headline, sizePctOfWidth: 3.2, maxLines: 2, optional: false}
+      - {role: price, box: [0.0, 0.6, 0.26, 0.16], align: start, fontRole: headline, sizePctOfWidth: 2.8, maxLines: 1, optional: true, dropPriority: 4}
+      - {role: subhead, box: [0.28, 0.6, 0.3, 0.14], align: start, fontRole: body, sizePctOfWidth: 1.9, maxLines: 1, optional: true, dropPriority: 1}
+      - {role: badge, box: [0.6, 0.6, 0.16, 0.14], align: start, fontRole: body, sizePctOfWidth: 1.8, maxLines: 1, optional: true, dropPriority: 3}
+      - {role: cta, box: [0.78, 0.6, 0.22, 0.14], align: end, fontRole: body, sizePctOfWidth: 1.9, maxLines: 1, optional: true, dropPriority: 2}
+      - {role: disclaimer, box: [0.0, 0.78, 1.0, 0.1], align: start, fontRole: legal, sizePctOfWidth: 1.2, maxLines: 1, optional: false}
+      - {role: registration, box: [0.0, 0.88, 0.56, 0.12], align: start, fontRole: legal, sizePctOfWidth: 1.2, maxLines: 1, optional: false}
+      - {role: ai_label, box: [0.58, 0.88, 0.42, 0.12], align: end, fontRole: legal, sizePctOfWidth: 1.2, maxLines: 1, optional: false}
+    footerStrip: {heightPct: [12, 14], colorKey: primary, textColorKey: neutral, aiLabelAlign: end}
+    plate: {paddingX: 1.0, radiusPx: 4}

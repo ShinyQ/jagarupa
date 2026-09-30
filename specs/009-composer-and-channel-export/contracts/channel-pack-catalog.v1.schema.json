@@ -245,6 +245,17 @@
           "type": "string",
           "pattern": "^[0-9]+(\\.[0-9]+)?:[0-9]+$"
         },
+        "export": {
+          "type": "array",
+          "description": "006 seed field: delivered size [width, height]; equals width and height.",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 8192
+          }
+        },
         "genRequest": {
           "type": [
             "array",
@@ -290,6 +301,21 @@
               "minimum": 0,
               "maximum": 4000
             }
+          }
+        },
+        "textZones": {
+          "type": "array",
+          "description": "006 seed field: shot spec negativeSpace zones whose text stays inside the safe zone (empty when overlays are not allowed).",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "top_30",
+              "bottom_25",
+              "left_third",
+              "right_third",
+              "top_20_bottom_20"
+            ]
           }
         },
         "generationMode": {

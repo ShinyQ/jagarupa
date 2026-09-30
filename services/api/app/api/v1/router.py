@@ -5,11 +5,13 @@ from . import (
     brand,
     campaign_library,
     campaigns,
+    channel_packs,
     credits,
     engines,
     generations,
     identity,
     library,
+    listing_pack,
     me,
     runs,
     tenant,
@@ -29,5 +31,7 @@ for module in (
     brand,
     campaigns,
     campaign_library,
+    listing_pack,
+    channel_packs,
 ):
     router.include_router(module.router)

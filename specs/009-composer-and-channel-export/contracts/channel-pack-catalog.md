@@ -20,7 +20,7 @@ Safe zone is top, bottom, left, right in px. Mode: G = `generate`, A = `cutout_o
 | Channel id | Seed | specRef | Size | Ratio | genRequest | Mode | AI | Overlays | Text max % | Safe zone | Max KB | Formats | Fill % | Background | Confidence | Verified |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | shopee_main | seed | shopee.main | 1200x1200 | 1:1 | null | A | p | no | 0 | 0,0,0,0 | 2048 | jpg, png | 70 to 90 | white_or_plain_neutral | Secondary | no |
-| shopee_gallery | seed | shopee.gallery | 1200x1200 | 1:1 | 1200x1200 | G | f | yes | 20 | 60,60,60,60 | 2048 | jpg, png | | any | Secondary | no |
+| shopee_gallery | seed | shopee.gallery | 1200x1200 | 1:1 | 1024x1024 | G | f | yes | 20 | 60,60,60,60 | 2048 | jpg, png | | any | Secondary | no |
 | shopee_gallery_3x4 | | shopee.gallery_34 | 900x1200 | 3:4 | 912x1216 | G | f | yes | 20 | 60,60,45,45 | 2048 | jpg, png | | any | UNVERIFIED | no |
 | shopee_variant | | shopee.variant | 1200x1200 | 1:1 | null | A | p | no | 0 | 0,0,0,0 | 2048 | jpg, png | | match_main | UNVERIFIED | no |
 | shopee_banner | | shopee.decoration_banner | 2000x1000 | 2:1 | 2000x1008 | G | f | yes | 40 | 50,50,100,100 | 2048 | jpg, png | | any | Secondary | no |
@@ -34,7 +34,7 @@ Safe zone is top, bottom, left, right in px. Mode: G = `generate`, A = `cutout_o
 | lazada_gallery | | lazada.gallery | 1200x1200 | 1:1 | 1200x1200 | G | f | yes | 20 | 60,60,60,60 | 3072 | jpg, png | | any | Secondary | no |
 | blibli_main | | blibli.main | 1200x1200 | 1:1 | null | A | p | no | 0 | 0,0,0,0 | null | jpg, png | | pure_white_ffffff | Secondary | no |
 | google_product | | google.product | 1500x1500 | 1:1 | null | A | p | no | 0 | 0,0,0,0 | 16384 | jpg, png | 75 to 90 | any_non_distracting | Official | yes |
-| ig_feed_4x5 | seed | ig.feed_45 | 1080x1350 | 4:5 | 1088x1360 | G | f | yes | 25 | 68,68,88,88 | 8192 | jpg | | any | Official | yes |
+| ig_feed_4x5 | seed | ig.feed_45 | 1080x1350 | 4:5 | 1024x1280 | G | f | yes | 25 | 68,68,88,88 | 8192 | jpg | | any | Official | yes |
 | ig_feed_3x4 | | ig.feed_34 | 1080x1440 | 3:4 | 1088x1440 | G | f | yes | 25 | 100,100,54,54 | 8192 | jpg | | any | Secondary | no |
 | ig_feed_1x1 | | ig.feed_11 | 1080x1080 | 1:1 | 1088x1088 | G | f | yes | 25 | 54,54,189,189 | 8192 | jpg | | any | Official | yes |
 | ig_feed_191 | | ig.feed_191 | 1080x566 | 1.91:1 | 1216x640 | G | f | yes | 25 | 28,28,54,54 | 8192 | jpg | | any | Official | yes |

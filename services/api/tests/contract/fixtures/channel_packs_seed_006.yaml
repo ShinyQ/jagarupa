@@ -1,0 +1,100 @@
+# Channel packs seed for 006 (research R16, values from doc 09 section 7). Only the fields 006 needs;
+# feature 009 extends this file and schema additively. `genRequest` edges are multiples of 16 (null when
+# the channel never calls an image model): 9:16 1088x1920, 4:5 1024x1280, 1:1 1024x1024 so every engine in
+# the 005 catalog accepts the master; the Composer (009) scales or crops to `export`. `export` is the delivered size. `safeZone` is in export
+# pixels. `textZones` lists the shot spec `negativeSpace.zone` values whose text stays inside the safe
+# zone for this channel (empty when overlays are not allowed).
+# generationMode: generate | cutout_on_white (marketplace main image, FR-037) | real_photo_only (food
+# delivery bans AI images, FR-037).
+version: 1
+channels:
+  shopee_main:
+    labelKey: studio.channels.shopee_main
+    ratio: "1:1"
+    export: [1200, 1200]
+    genRequest: null
+    safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+    textZones: []
+    generationMode: cutout_on_white
+    version: 1
+  shopee_gallery:
+    labelKey: studio.channels.shopee_gallery
+    ratio: "1:1"
+    export: [1200, 1200]
+    genRequest: [1024, 1024]
+    safeZone: {top: 60, bottom: 60, left: 60, right: 60}
+    textZones: [top_30, bottom_25, left_third, right_third, top_20_bottom_20]
+    generationMode: generate
+    version: 1
+  tokopedia_main:
+    labelKey: studio.channels.tokopedia_main
+    ratio: "1:1"
+    export: [1200, 1200]
+    genRequest: null
+    safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+    textZones: []
+    generationMode: cutout_on_white
+    version: 1
+  tiktokshop_main:
+    labelKey: studio.channels.tiktokshop_main
+    ratio: "1:1"
+    export: [1200, 1200]
+    genRequest: null
+    safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+    textZones: []
+    generationMode: cutout_on_white
+    version: 1
+  ig_feed_4x5:
+    labelKey: studio.channels.ig_feed_4x5
+    ratio: "4:5"
+    export: [1080, 1350]
+    genRequest: [1024, 1280]
+    safeZone: {top: 68, bottom: 68, left: 88, right: 88}
+    textZones: [top_30, bottom_25, top_20_bottom_20]
+    generationMode: generate
+    version: 1
+  ig_story_9x16:
+    labelKey: studio.channels.ig_story_9x16
+    ratio: "9:16"
+    export: [1080, 1920]
+    genRequest: [1088, 1920]
+    safeZone: {top: 269, bottom: 672, left: 65, right: 65}
+    textZones: [top_30]
+    generationMode: generate
+    version: 1
+  wa_status_9x16:
+    labelKey: studio.channels.wa_status_9x16
+    ratio: "9:16"
+    export: [1080, 1920]
+    genRequest: [1088, 1920]
+    safeZone: {top: 200, bottom: 250, left: 54, right: 54}
+    textZones: [top_30, bottom_25, top_20_bottom_20]
+    generationMode: generate
+    version: 1
+  shopeefood_menu:
+    labelKey: studio.channels.shopeefood_menu
+    ratio: "1:1"
+    export: [720, 720]
+    genRequest: null
+    safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+    textZones: []
+    generationMode: real_photo_only
+    version: 1
+  gofood_menu:
+    labelKey: studio.channels.gofood_menu
+    ratio: "4:3"
+    export: [1200, 900]
+    genRequest: null
+    safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+    textZones: []
+    generationMode: real_photo_only
+    version: 1
+  grabfood_menu:
+    labelKey: studio.channels.grabfood_menu
+    ratio: "1:1"
+    export: [1000, 1000]
+    genRequest: null
+    safeZone: {top: 0, bottom: 0, left: 0, right: 0}
+    textZones: []
+    generationMode: real_photo_only
+    version: 1

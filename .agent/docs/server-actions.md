@@ -14,6 +14,7 @@ Server Actions are the default interface for seller page reads and mutations. Th
 | `credits` | `credits.actions.ts`, `credits.types.ts` | `getCredits` |
 | `preferences` | `preferences.actions.ts` | `setLocaleAction` (writes the `jr_locale` cookie) |
 | `library` (003) | `batches.actions.ts`, `assets.actions.ts`, `skus.actions.ts`, `similar.actions.ts`, `limits.actions.ts`, `library.service.ts`, `library.types.ts` | `createLibraryBatch`, `commitLibraryBatch`, `reingestLibraryAsset`, `listLibraryAssets`, `getLibraryAsset`, `updateLibraryAsset` / `deleteLibraryAsset` / `setLibraryAssetConsent` / `confirmLibraryAssetSafety` (`If-Match`), `overrideLibraryDuplicate`, `listSkuClusters`, `mergeSkuClusters`, `updateSkuCluster`, `splitSkuCluster`, `findSimilarLibraryAssets`, `getLibraryLimits`; id regexes checked before any path is built |
+| `listing-pack` (009) | `listing-pack.actions.ts` | `getListingPack`, `getAssetLink` (`preview`, `download`, `share`), `getZipLink`, `getChannelCatalog`; all GET behind the api so demo sessions keep working |
 
 Pattern: `{domain}.actions.ts` holds `"use server"` functions wrapped in `withActionResult()`; a `{domain}.service.ts` holds orchestration when needed; `{domain}.types.ts` holds contracts (aligned with `lib/api-client/generated/schema.d.ts`). A repository file exists only when the slice owns persistence (the session cookie). `lib/actions/index.ts` re-exports the shared infrastructure only.
 

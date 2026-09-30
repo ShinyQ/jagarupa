@@ -740,7 +740,14 @@
     "RATE_LIMITED": "Too many requests. Wait a moment and try again.",
     "TIMEOUT": "The request took too long. Please try again.",
     "INTERNAL": "Something went wrong on our side. Try again in a moment.",
-    "CHANNEL_CHECK_UNAVAILABLE": "The channel check is unavailable right now. Try again in a moment."
+    "CHANNEL_CHECK_UNAVAILABLE": "The channel check is unavailable right now. Try again in a moment.",
+    "EXPORT_LOCKED": "Download and sharing unlock after approval.",
+    "EXPORT_NOTHING_EXPORTABLE": "No file can be downloaded yet.",
+    "CHANNEL_UNKNOWN": "Unknown channel.",
+    "IMAGE_TOO_LARGE": "The image is too large (8 MB max).",
+    "IMAGE_UNREADABLE": "The image cannot be read. Use JPEG or PNG.",
+    "SOURCE_ASSET_DELETED": "The source photo was deleted, so it cannot be recomposed.",
+    "COMPOSER_FAILED": "Composing the channel files failed. Other results are kept."
   },
   "brand": {
     "title": "Brand",
@@ -1487,7 +1494,30 @@
       "wa_status_9x16": "WhatsApp status",
       "shopeefood_menu": "ShopeeFood (menu)",
       "gofood_menu": "GoFood (menu)",
-      "grabfood_menu": "GrabFood (menu)"
+      "grabfood_menu": "GrabFood (menu)",
+      "shopee_gallery_3x4": "Shopee (gallery 3:4)",
+      "shopee_variant": "Shopee (variant)",
+      "shopee_banner": "Shopee (shop banner)",
+      "tts_gallery": "Tokopedia and TikTok Shop (gallery)",
+      "tts_variant": "Tokopedia and TikTok Shop (variant)",
+      "tts_description": "Tokopedia and TikTok Shop (description image)",
+      "tts_shop_banner": "Tokopedia and TikTok Shop (shop banner)",
+      "lazada_main": "Lazada (main image)",
+      "lazada_gallery": "Lazada (gallery)",
+      "blibli_main": "Blibli (main image)",
+      "google_product": "Google Merchant (product image)",
+      "ig_feed_3x4": "Instagram feed 3:4 (manual upload)",
+      "ig_feed_1x1": "Instagram square feed",
+      "ig_feed_191": "Instagram landscape feed",
+      "meta_catalog": "Meta catalog (Facebook and Instagram Shop)",
+      "fb_feed_4x5": "Facebook feed",
+      "fb_link_191": "Facebook link and Marketplace",
+      "fb_story_9x16": "Facebook story",
+      "wa_catalog": "WhatsApp Business catalog",
+      "tiktok_vertical": "TikTok (vertical)",
+      "shopeefood_outlet_card": "ShopeeFood (outlet card)",
+      "shopeefood_banner": "ShopeeFood (outlet banner)",
+      "grabfood_banner": "GrabFood (store banner)"
     },
     "facts": {
       "label": "Product facts",
@@ -2109,6 +2139,590 @@
     "reuse": {
       "action": "Use this style",
       "hint": "Open the Studio with this image style as a reference."
+    }
+  },
+  "channels": {
+    "label": {
+      "shopee_main": "Shopee (main image)",
+      "shopee_gallery": "Shopee (gallery)",
+      "shopee_gallery_3x4": "Shopee (gallery 3:4)",
+      "shopee_variant": "Shopee (variant)",
+      "shopee_banner": "Shopee (shop banner)",
+      "tokopedia_main": "Tokopedia (main image)",
+      "tiktokshop_main": "TikTok Shop (main image)",
+      "tts_gallery": "Tokopedia and TikTok Shop (gallery)",
+      "tts_variant": "Tokopedia and TikTok Shop (variant)",
+      "tts_description": "Tokopedia and TikTok Shop (description image)",
+      "tts_shop_banner": "Tokopedia and TikTok Shop (shop banner)",
+      "lazada_main": "Lazada (main image)",
+      "lazada_gallery": "Lazada (gallery)",
+      "blibli_main": "Blibli (main image)",
+      "google_product": "Google Merchant (product image)",
+      "ig_feed_4x5": "Instagram feed",
+      "ig_feed_3x4": "Instagram feed 3:4 (manual upload)",
+      "ig_feed_1x1": "Instagram square feed",
+      "ig_feed_191": "Instagram landscape feed",
+      "ig_story_9x16": "Instagram story",
+      "meta_catalog": "Meta catalog (Facebook and Instagram Shop)",
+      "fb_feed_4x5": "Facebook feed",
+      "fb_link_191": "Facebook link and Marketplace",
+      "fb_story_9x16": "Facebook story",
+      "wa_catalog": "WhatsApp Business catalog",
+      "wa_status_9x16": "WhatsApp Status",
+      "tiktok_vertical": "TikTok (vertical)",
+      "shopeefood_menu": "ShopeeFood (menu)",
+      "shopeefood_outlet_card": "ShopeeFood (outlet card)",
+      "shopeefood_banner": "ShopeeFood (outlet banner)",
+      "gofood_menu": "GoFood (menu)",
+      "grabfood_menu": "GrabFood (menu)",
+      "grabfood_banner": "GrabFood (store banner)"
+    },
+    "check": {
+      "ch001": {
+        "title": "Output size equals the pack size exactly",
+        "seller": "The file size in pixels does not match the channel.",
+        "console": "CH-001: Output size equals the pack size exactly. Method code, severity BLOCKER.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch002": {
+        "title": "Minimum width met and source not upscaled above 1.25x",
+        "seller": "The source photo is too small for this size. Try a larger photo.",
+        "console": "CH-002: Minimum width met and source not upscaled above 1.25x. Method code, severity MAJOR.",
+        "fix": "A new photo or detail from you is needed."
+      },
+      "ch003": {
+        "title": "File size within the cap after quality search",
+        "seller": "The file is too large for this channel.",
+        "console": "CH-003: File size within the cap after quality search. Method code, severity BLOCKER.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch004": {
+        "title": "Format allowed, extension matches content, sRGB",
+        "seller": "This channel does not accept the file format.",
+        "console": "CH-004: Format allowed, extension matches content, sRGB. Method code, severity BLOCKER.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch005": {
+        "title": "No text on the image outside the product label",
+        "seller": "The main image must not carry added text.",
+        "console": "CH-005: No text on the image outside the product label. Method code_vision, severity BLOCKER.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch006": {
+        "title": "No added logo, watermark, sticker, badge, border or frame",
+        "seller": "The main image must not carry an added logo, sticker, badge or frame.",
+        "console": "CH-006: No added logo, watermark, sticker, badge, border or frame. Method code_vision, severity BLOCKER.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch007": {
+        "title": "Background follows the pack rule",
+        "seller": "The background does not follow the channel rule (plain white).",
+        "console": "CH-007: Background follows the pack rule. Method code, severity MAJOR.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch008": {
+        "title": "Product fill within the pack range",
+        "seller": "The product size in the photo does not follow the channel rule.",
+        "console": "CH-008: Product fill within the pack range. Method code, severity MAJOR.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch009": {
+        "title": "No collage or multi-panel layout on main images",
+        "seller": "The main image must not be a collage.",
+        "console": "CH-009: No collage or multi-panel layout on main images. Method vision, severity BLOCKER.",
+        "fix": "The image needs to be generated again."
+      },
+      "ch010": {
+        "title": "No contact information in the image",
+        "seller": "Phone numbers or contacts in the image are not allowed. Buyers can chat in the app.",
+        "console": "CH-010: No contact information in the image. Method code, severity BLOCKER.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch011": {
+        "title": "No QR code or barcode",
+        "seller": "QR codes or barcodes are not allowed in the image.",
+        "console": "CH-011: No QR code or barcode. Method code, severity BLOCKER.",
+        "fix": "A new photo or detail from you is needed."
+      },
+      "ch012": {
+        "title": "No other platform names or logos",
+        "seller": "Other platform names or logos are not allowed in the image.",
+        "console": "CH-012: No other platform names or logos. Method code_vision, severity BLOCKER.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch013": {
+        "title": "No fake platform badges",
+        "seller": "Badges such as Star Seller or Free Shipping must not be added.",
+        "console": "CH-013: No fake platform badges. Method code_vision, severity BLOCKER.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch014": {
+        "title": "Text area within the pack limit",
+        "seller": "Too much text for this channel.",
+        "console": "CH-014: Text area within the pack limit. Method code, severity MAJOR.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch015": {
+        "title": "All overlays inside the safe zone",
+        "seller": "Some text or a logo sits outside the safe area.",
+        "console": "CH-015: All overlays inside the safe zone. Method code, severity MAJOR.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch016": {
+        "title": "Key elements survive platform crops",
+        "seller": "A key element is cut off by the platform crop.",
+        "console": "CH-016: Key elements survive platform crops. Method code, severity MINOR.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch017": {
+        "title": "Google: no promo wording in the image",
+        "seller": "Google does not allow promo wording on product images.",
+        "console": "CH-017: Google: no promo wording in the image. Method code, severity BLOCKER.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch018": {
+        "title": "AI provenance metadata present",
+        "seller": "The AI image marker is missing from the file.",
+        "console": "CH-018: AI provenance metadata present. Method code, severity MAJOR.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch019": {
+        "title": "No generated pixels on this channel",
+        "seller": "This channel only accepts real photos without AI.",
+        "console": "CH-019: No generated pixels on this channel. Method code, severity BLOCKER.",
+        "fix": "A new photo or detail from you is needed."
+      },
+      "ch020": {
+        "title": "Packshot: product pixels equal the real cutout",
+        "seller": "The product must match the real photo exactly.",
+        "console": "CH-020: Packshot: product pixels equal the real cutout. Method code_vision, severity BLOCKER.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch021": {
+        "title": "TikTok Shop AI disclosure present",
+        "seller": "TikTok Shop asks for an AI label on AI images.",
+        "console": "CH-021: TikTok Shop AI disclosure present. Method code, severity MAJOR.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "ch022": {
+        "title": "Food menu photo: no people, full dish, not over-exposed",
+        "seller": "Menu photos should have no hands or people, show the whole dish and not be too bright.",
+        "console": "CH-022: Food menu photo: no people, full dish, not over-exposed. Method code_vision, severity MAJOR.",
+        "fix": "A new photo or detail from you is needed."
+      },
+      "ch023": {
+        "title": "No before and after or comparison panels",
+        "seller": "Before and after panels are not allowed.",
+        "console": "CH-023: No before and after or comparison panels. Method vision, severity BLOCKER.",
+        "fix": "The image needs to be generated again."
+      },
+      "ch024": {
+        "title": "Text language is Bahasa Indonesia or English",
+        "seller": "Image text should be Bahasa Indonesia or English.",
+        "console": "CH-024: Text language is Bahasa Indonesia or English. Method code, severity MINOR.",
+        "fix": "No action needed."
+      },
+      "ch025": {
+        "title": "Listing image count and duplicates",
+        "seller": "Check the listing photo count or duplicates.",
+        "console": "CH-025: Listing image count and duplicates. Method code, severity MINOR.",
+        "fix": "A new photo or detail from you is needed."
+      },
+      "ch026": {
+        "title": "Variant image matches the variant attribute",
+        "seller": "The variant image does not match the variant colour.",
+        "console": "CH-026: Variant image matches the variant attribute. Method code_vision, severity MAJOR.",
+        "fix": "A new photo or detail from you is needed."
+      },
+      "ch027": {
+        "title": "API publishable Instagram feed format",
+        "seller": "This format can only be uploaded manually, not through the API.",
+        "console": "CH-027: API publishable Instagram feed format. Method code, severity BLOCKER.",
+        "fix": "We fix this automatically when recomposing."
+      },
+      "status": {
+        "pass": "Passed",
+        "fail": "Failed",
+        "not_applicable": "Not applicable",
+        "not_evaluated": "Not checked yet",
+        "delegated": "Checked by the Guardian"
+      }
+    },
+    "upload": {
+      "shopee_main": {
+        "title": "Upload the Shopee main photo",
+        "steps": {
+          "1": "Open Shopee Seller Centre (web) or the Shopee Seller app.",
+          "2": "Go to Product > My Products, then choose Add a New Product or edit an existing one.",
+          "3": "Under Product Images, put shopee_main.jpg in the first slot (Cover Photo).",
+          "4": "Check the preview: the product should be centred on a plain white background.",
+          "5": "Save and publish the product."
+        }
+      },
+      "shopee_gallery": {
+        "title": "Upload the Shopee gallery photo",
+        "steps": {
+          "1": "Open Shopee Seller Centre > Product > My Products and pick the product.",
+          "2": "Under Product Images, choose an empty slot after the cover photo.",
+          "3": "Upload shopee_gallery.jpg. You can have up to 9 product photos.",
+          "4": "Drag photos to change the order if needed.",
+          "5": "Save your changes."
+        }
+      },
+      "shopee_gallery_3x4": {
+        "title": "Upload the Shopee 3:4 gallery photo",
+        "steps": {
+          "1": "Open Shopee Seller Centre > Product > My Products and pick the product.",
+          "2": "Under Product Images, turn on the 3:4 photo option if your shop has it.",
+          "3": "Upload shopee_gallery_3x4.jpg into a gallery slot.",
+          "4": "Keep every product photo in the same ratio so the listing looks tidy.",
+          "5": "Save your changes."
+        }
+      },
+      "shopee_variant": {
+        "title": "Upload the Shopee variation photo",
+        "steps": {
+          "1": "Open Shopee Seller Centre > Product > My Products and pick the product.",
+          "2": "Under Sales Information, turn on Variations and name them.",
+          "3": "Add a photo to each variation option, choosing shopee_variant.jpg for the matching one.",
+          "4": "Save your changes."
+        }
+      },
+      "shopee_banner": {
+        "title": "Upload the Shopee shop banner",
+        "steps": {
+          "1": "Open Shopee Seller Centre > Shop > Shop Decoration.",
+          "2": "Pick a template and add a Banner component.",
+          "3": "Upload shopee_banner.jpg into the banner component.",
+          "4": "Check the mobile preview, then Publish."
+        }
+      },
+      "tokopedia_main": {
+        "title": "Upload the Tokopedia main photo",
+        "steps": {
+          "1": "Open the Tokopedia and TikTok Shop Seller Center at seller-id.tokopedia.com or the TikTok Shop Seller app.",
+          "2": "Go to Products > Manage Products, then choose Add Product or edit an existing one.",
+          "3": "Under Product Photos, put tokopedia_main.jpg in the first slot (Main Photo).",
+          "4": "Make sure the product is clear and the main photo has no promo text.",
+          "5": "Save the product."
+        }
+      },
+      "tiktokshop_main": {
+        "title": "Upload the TikTok Shop main image",
+        "steps": {
+          "1": "Open the Tokopedia and TikTok Shop Seller Center at seller-id.tokopedia.com or the TikTok Shop Seller app.",
+          "2": "Go to Products > Manage Products, then choose Add Product or edit an existing one.",
+          "3": "Under Product Images, put tiktokshop_main.jpg in the first slot (main image).",
+          "4": "Keep the background clean with no frame, extra logo or promo text.",
+          "5": "Submit the product for review."
+        }
+      },
+      "tts_gallery": {
+        "title": "Upload the Tokopedia and TikTok Shop gallery image",
+        "steps": {
+          "1": "Open the Tokopedia and TikTok Shop Seller Center at seller-id.tokopedia.com or the TikTok Shop Seller app.",
+          "2": "Go to Products > Manage Products and pick the product.",
+          "3": "Under Product Images, upload tts_gallery.jpg in a slot after the main image. You can have up to 9 images.",
+          "4": "Save your changes."
+        }
+      },
+      "tts_variant": {
+        "title": "Upload the Tokopedia and TikTok Shop variant image",
+        "steps": {
+          "1": "Open the Tokopedia and TikTok Shop Seller Center at seller-id.tokopedia.com or the TikTok Shop Seller app.",
+          "2": "Go to Products > Manage Products and pick the product.",
+          "3": "Under Variants, turn on variants and add images to the first variant.",
+          "4": "Upload tts_variant.jpg for the matching variant.",
+          "5": "Save your changes."
+        }
+      },
+      "tts_description": {
+        "title": "Upload the Tokopedia and TikTok Shop description image",
+        "steps": {
+          "1": "Open the Tokopedia and TikTok Shop Seller Center at seller-id.tokopedia.com or the TikTok Shop Seller app.",
+          "2": "Go to Products > Manage Products and pick the product.",
+          "3": "Under Product Description, choose Add Image.",
+          "4": "Upload tts_description.jpg in the right part of the description.",
+          "5": "Save your changes."
+        }
+      },
+      "tts_shop_banner": {
+        "title": "Upload the Tokopedia and TikTok Shop shop banner",
+        "steps": {
+          "1": "Open the Tokopedia and TikTok Shop Seller Center at seller-id.tokopedia.com or the TikTok Shop Seller app.",
+          "2": "Go to Shop > Shop Decoration.",
+          "3": "Add a Banner component and upload tts_shop_banner.jpg.",
+          "4": "Check the preview, then Publish."
+        }
+      },
+      "lazada_main": {
+        "title": "Upload the Lazada main photo",
+        "steps": {
+          "1": "Open Lazada Seller Center or the Lazada Seller app.",
+          "2": "Go to Products > Manage Products, then choose Add Product or edit an existing one.",
+          "3": "Under Product Images, put lazada_main.jpg in the first slot.",
+          "4": "Make sure the background is white and the product fills most of the photo.",
+          "5": "Submit the product."
+        }
+      },
+      "lazada_gallery": {
+        "title": "Upload the Lazada gallery photo",
+        "steps": {
+          "1": "Open Lazada Seller Center > Products > Manage Products and pick the product.",
+          "2": "Under Product Images, upload lazada_gallery.jpg in a slot after the main photo. You can have up to 8 photos.",
+          "3": "Save your changes."
+        }
+      },
+      "blibli_main": {
+        "title": "Upload the Blibli main photo",
+        "steps": {
+          "1": "Open Blibli Seller Center.",
+          "2": "Go to Products > Product List, then choose Add Product or edit an existing one.",
+          "3": "Under Product Images, put blibli_main.jpg in the Main Image slot.",
+          "4": "Make sure the background is plain white with no text.",
+          "5": "Save and submit for review."
+        }
+      },
+      "google_product": {
+        "title": "Upload the Google Merchant Center product image",
+        "steps": {
+          "1": "Open Google Merchant Center and pick your store account.",
+          "2": "Go to Products > Add products (one by one) or open an existing product.",
+          "3": "Under Images, upload google_product.jpg as the main image.",
+          "4": "Make sure the image has no shop logo, promo text or watermark.",
+          "5": "Save, then wait until the product status is Approved."
+        }
+      },
+      "meta_catalog": {
+        "title": "Upload to the Meta catalog (Commerce Manager)",
+        "steps": {
+          "1": "Open Commerce Manager at business.facebook.com/commerce.",
+          "2": "Pick your catalog, then go to Items > Add items > Manual.",
+          "3": "Upload meta_catalog.jpg under Images.",
+          "4": "Fill in the product name, price and link, then save.",
+          "5": "The product shows on Facebook and Instagram Shop after review."
+        }
+      },
+      "wa_catalog": {
+        "title": "Upload to the WhatsApp Business catalog",
+        "steps": {
+          "1": "Open the WhatsApp Business app.",
+          "2": "Tap Business tools > Catalog > Add new item.",
+          "3": "Tap Add images and choose wa_catalog.jpg from your gallery.",
+          "4": "Fill in the product name, price and description.",
+          "5": "Tap Save."
+        }
+      },
+      "shopeefood_menu": {
+        "title": "Upload the ShopeeFood menu photo",
+        "steps": {
+          "1": "Open the ShopeeFood Merchant app (ShopeePay Merchant).",
+          "2": "Go to Menu > pick a category, then pick the item or Add Menu.",
+          "3": "Tap the menu photo and upload shopeefood_menu.jpg.",
+          "4": "Save. The new photo shows after review."
+        }
+      },
+      "shopeefood_outlet_card": {
+        "title": "Upload the ShopeeFood outlet card photo",
+        "steps": {
+          "1": "Open the ShopeeFood Merchant app.",
+          "2": "Go to Store Profile > Store Photo.",
+          "3": "Upload shopeefood_outlet_card.jpg as the outlet card photo.",
+          "4": "Save. The new photo shows after review."
+        }
+      },
+      "shopeefood_banner": {
+        "title": "Upload the ShopeeFood outlet banner",
+        "steps": {
+          "1": "Open the ShopeeFood Merchant app.",
+          "2": "Go to Store Profile > Store Banner.",
+          "3": "Upload shopeefood_banner.jpg.",
+          "4": "Save. The banner shows after review."
+        }
+      },
+      "gofood_menu": {
+        "title": "Upload the GoFood menu photo",
+        "steps": {
+          "1": "Open the GoBiz app.",
+          "2": "Tap Menu > pick the item or Add menu.",
+          "3": "Tap the menu photo and upload gofood_menu.jpg.",
+          "4": "Save. The new photo shows after the GoFood team reviews it."
+        }
+      },
+      "grabfood_menu": {
+        "title": "Upload the GrabFood menu photo",
+        "steps": {
+          "1": "Open the GrabMerchant app.",
+          "2": "Tap Menu > Edit Menu, then pick the item or Add Item.",
+          "3": "Tap the item photo and upload grabfood_menu.jpg.",
+          "4": "Save. The new photo shows after review."
+        }
+      },
+      "grabfood_banner": {
+        "title": "Upload the GrabFood store banner",
+        "steps": {
+          "1": "Open the GrabMerchant app.",
+          "2": "Go to Store > Store Info > Cover Photo.",
+          "3": "Upload grabfood_banner.jpg.",
+          "4": "Save. The cover photo shows after review."
+        }
+      }
+    },
+    "retake": {
+      "cutout_missing": "We could not separate the product from its background. Retake the product on a plain background in bright light, then upload it to the Library.",
+      "source_too_small": "The original photo is too small for this size. Upload a larger photo, at least 1200 px on the short side.",
+      "no_compatible_master": "No image fits this channel's shape yet. Try again with this channel picked from the start.",
+      "source_asset_deleted": "The source photo was deleted from the Library. Upload it again, then try again.",
+      "compose_failed": "The file for this channel could not be put together. Try again; no credits are used for this file.",
+      "dish_cropped": "Part of the dish is cut off at the edge. Retake the photo with the whole dish in view."
+    },
+    "advice": {
+      "label": "Advice, not legal certainty",
+      "unverified": "Spec not yet confirmed in the seller centre"
+    },
+    "crop": {
+      "ig_grid_3x4": "Instagram 3:4 grid crop",
+      "reel_feed_1x1": "Reel to feed 1:1 crop",
+      "meta_catalog_80": "Meta catalog 80% centre",
+      "story_ui_meta": "Instagram and Facebook story UI",
+      "story_ui_tiktok": "TikTok UI",
+      "story_ui_wa": "WhatsApp status UI"
+    }
+  },
+  "listingPack": {
+    "entry": "Listing pack",
+    "entryHint": "Files per channel, captions and upload steps",
+    "title": "Listing pack",
+    "back": "Back to the result",
+    "intro": "One card per channel. Check the preview and the safe zone before you upload.",
+    "loadError": "The listing pack could not load. Please try again in a moment.",
+    "notFound": "This run was not found.",
+    "empty": "No channel files for this run yet.",
+    "catalogVersion": "Channel catalog v{version}",
+    "composition": {
+      "done": "Every channel file is ready.",
+      "pending": "Channel files are still being put together. Reload in a moment.",
+      "failed": "Some channel files could not be put together.",
+      "not_applicable": "This run has no channel files."
+    },
+    "approval": {
+      "pending_approval": "Awaiting approval",
+      "approved": "Approved",
+      "withdrawn": "Approval withdrawn",
+      "changes_requested": "Changes requested",
+      "not_available": "Not ready for approval"
+    },
+    "lock": {
+      "awaiting_approval": "Awaiting approval",
+      "approval_withdrawn": "Approval withdrawn",
+      "open_blocker": "A serious issue still needs fixing",
+      "missing": "File not available"
+    },
+    "lockedNotice": "You can still see the previews. Download and sharing unlock once the result is approved.",
+    "status": {
+      "composed": "Ready",
+      "blocked": "On hold",
+      "missing": "Missing",
+      "pending": "In progress"
+    },
+    "card": {
+      "previewAlt": "{channel} preview",
+      "loadingPreview": "Loading preview...",
+      "previewUnavailable": "Preview not available yet",
+      "download": "Download",
+      "downloadManual": "Download for manual upload",
+      "manualOnly": "Manual upload only. The 3:4 size cannot be published through the Instagram API, so upload it yourself from your phone.",
+      "uploadGuide": "How to upload",
+      "notExportable": "Not included in downloads or shares: {reason}",
+      "downloadFailed": "The file could not be downloaded. Please try again."
+    },
+    "facts": {
+      "label": "File details",
+      "pixels": "{width} x {height} px",
+      "size": "{kb} KB",
+      "maxCount": "Up to {count} photos in this slot"
+    },
+    "checks": {
+      "title": "Channel checks",
+      "allPass": "All checks passed",
+      "issues": "{count, plural, one {# check needs} other {# checks need}} attention",
+      "none": "No check results yet",
+      "details": "Show rule ids",
+      "severity": {
+        "BLOCKER": "Blocker",
+        "MAJOR": "Major",
+        "MINOR": "Minor",
+        "INFO": "Info"
+      }
+    },
+    "safeZone": {
+      "toggle": "Show safe zone",
+      "zone": "Safe zone",
+      "hint": "The lines only appear on the preview; the file does not change."
+    },
+    "captions": {
+      "title": "Caption",
+      "lang": {
+        "id": "Bahasa Indonesia",
+        "en": "English"
+      },
+      "copy": "Copy caption",
+      "copied": "Caption copied",
+      "empty": "No caption for this run yet."
+    },
+    "export": {
+      "title": "Download and share",
+      "downloadAll": "Download all (ZIP)",
+      "share": "Share to WhatsApp",
+      "preparing": "Preparing files...",
+      "locked": "Locked: {reason}",
+      "fileCount": "{count, plural, one {# file} other {# files}} ready to share",
+      "shared": "The share sheet is open.",
+      "fallback": "The files are downloaded. Open WhatsApp and attach them.",
+      "openWhatsApp": "Open WhatsApp",
+      "failed": "The files could not be prepared. Please try again.",
+      "zipReady": "The ZIP is downloaded."
+    },
+    "missing": {
+      "title": "File not available",
+      "reason": {
+        "cutout_missing": "No product cutout yet",
+        "source_too_small": "Source photo too small",
+        "no_compatible_master": "No matching image yet",
+        "source_asset_deleted": "Source photo deleted",
+        "compose_failed": "Could not be put together",
+        "generic": "The file for this channel could not be made yet"
+      },
+      "tipTitle": "Retake tip",
+      "genericTip": "Try again from this brief or use a clearer product photo."
+    },
+    "guide": {
+      "title": "How to upload to {channel}",
+      "file": "File: {fileName}",
+      "close": "Close",
+      "unavailable": "No guide for this channel yet."
+    }
+  },
+  "composer": {
+    "assetReady": {
+      "composed": "{channel} file ready",
+      "blocked": "{channel} file held by a check",
+      "missing": "{channel} file could not be made"
+    },
+    "facts": "{width} x {height} px, {kb} KB",
+    "attempt": "Attempt {attempt}",
+    "completed": "Channel files done: {composed} ready, {missing} missing, {blocked} on hold",
+    "catalog": "Channel catalog v{version}",
+    "thumbAlt": "{channel} file preview",
+    "finding": {
+      "CMP-TXT-01": "The headline is too long for this size. Try a shorter headline.",
+      "CMP-TXT-02": "Required legal text does not fit in the safe area. This file cannot be downloaded yet.",
+      "CMP-TXT-03": "Some characters are missing from the brand fonts and were left out.",
+      "CMP-CON-01": "The text does not contrast enough with the background.",
+      "CMP-LOGO-01": "The logo is too small for this size. Upload a higher resolution logo.",
+      "CMP-HAL-01": "The halal mark was left out because the certificate is not valid today.",
+      "CMP-FIX-01": "No automatic fix is available for this finding yet.",
+      "CMP-META-01": "The file metadata is incomplete. We will recompose this file."
     }
   }
 }

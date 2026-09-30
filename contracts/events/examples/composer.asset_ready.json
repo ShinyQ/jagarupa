@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "id": "42",
+  "runId": "r-01J9ZK3Q7M8N2P4R6T8V0X2Y4A",
+  "seq": 42,
+  "type": "composer.asset_ready",
+  "ts": "2026-10-02T03:14:07Z",
+  "data": {
+    "channelId": "ig_feed_4x5",
+    "composedAssetId": "ca-01JR8Z1Q2W3E4R5T6Y",
+    "status": "composed",
+    "width": 1080,
+    "height": 1350,
+    "bytes": 612345,
+    "format": "jpg",
+    "attempt": 1
+  }
+}

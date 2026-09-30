@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "channelId": "tokopedia_main",
+  "catalogVersion": 1,
+  "packVerified": false,
+  "summary": "fail_blocker",
+  "counts": {
+    "blocker": 1,
+    "major": 0,
+    "minor": 0,
+    "notEvaluated": 1
+  },
+  "image": {
+    "width": 1200,
+    "height": 1200,
+    "bytes": 402113,
+    "format": "jpg"
+  },
+  "results": [
+    {
+      "ruleId": "CH-001",
+      "status": "pass",
+      "severity": "BLOCKER",
+      "method": "code",
+      "messageKey": "channels.check.ch001.pass",
+      "verified": false
+    },
+    {
+      "ruleId": "CH-010",
+      "status": "fail",
+      "severity": "BLOCKER",
+      "method": "code",
+      "fix": "regenerate",
+      "targetAgent": "art_director",
+      "messageKey": "channels.check.ch010.fail",
+      "params": {
+        "kind": "phone"
+      },
+      "region": [
+        0.62,
+        0.81,
+        0.3,
+        0.05
+      ],
+      "verified": false,
+      "mapsTo": [
+        "MKT-TTS-01"
+      ]
+    },
+    {
+      "ruleId": "CH-019",
+      "status": "not_applicable",
+      "severity": "BLOCKER",
+      "method": "code",
+      "reason": "not_activated",
+      "messageKey": "channels.check.ch019.na",
+      "verified": false
+    },
+    {
+      "ruleId": "CH-020",
+      "status": "not_evaluated",
+      "severity": "BLOCKER",
+      "method": "code_vision",
+      "reason": "lineage_unavailable",
+      "messageKey": "channels.check.ch020.not_evaluated",
+      "verified": false
+    }
+  ],
+  "adviceLabelKey": "rules.advice_label"
+}
