@@ -97,6 +97,12 @@ const WRITE_ALLOWLIST: Array<{ method: string; pattern: RegExp }> = [
   // 005 image engines (read-like estimate). Probe runs go through POST
   // /api/v1/runs above; PATCH /api/v1/tenant/settings stays refused.
   { method: "POST", pattern: /^\/api\/v1\/image-engines\/estimate$/ },
+  // 006 campaign engine (FR-072). Campaign and replay runs start and cancel
+  // through the run paths above; estimate and pre-check are read-like. Pins
+  // (POST/DELETE /api/v1/campaigns/replays) and chips stay refused.
+  { method: "POST", pattern: /^\/api\/v1\/campaigns\/estimate$/ },
+  { method: "POST", pattern: /^\/api\/v1\/campaigns\/precheck$/ },
+  { method: "POST", pattern: /^\/api\/v1\/runs\/r-[0-9A-Za-z]{10,40}\/pick$/ },
 ];
 
 /** True when a demo session is permitted to issue this request. */

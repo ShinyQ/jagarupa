@@ -1,19 +1,32 @@
 import {
-  House,
   ImageIcon,
   Images,
   ListChecks,
   type LucideIcon,
+  Megaphone,
   Palette,
   Settings,
   UserRound,
 } from "lucide-react";
 
+export const STUDIO_HREF = "/app/studio";
+export const STUDIO_REPLAYS_HREF = "/app/studio/replays";
+
+/** Studio run page of a campaign or replay run. */
+export function studioRunHref(runId: string): string {
+  return `${STUDIO_HREF}/runs/${encodeURIComponent(runId)}`;
+}
+
+/** Studio brief form prefilled from a finished run (FR-007). */
+export function studioRestoreHref(runId: string): string {
+  return `${STUDIO_HREF}?fromRunId=${encodeURIComponent(runId)}`;
+}
+
 export type SellerNavItem = {
-  id: "home" | "library" | "brand" | "runs" | "account";
+  id: "studio" | "library" | "brand" | "runs" | "account";
   href: string;
   /** Key under `common.nav`. */
-  labelKey: "home" | "library" | "brand" | "runs" | "account";
+  labelKey: "studio" | "library" | "brand" | "runs" | "account";
   icon: LucideIcon;
   /** Only an exact match marks the item active (home is a prefix of every route). */
   exact?: boolean;
@@ -22,11 +35,12 @@ export type SellerNavItem = {
 };
 
 /**
- * Seller destinations (FR-028): at most 5. Beranda, Pustaka (003 FR-030),
- * Merek (004), Proses and Akun. Settings open from Akun.
+ * Seller destinations (FR-028): at most 5. Buat Promo (006 T040) takes the
+ * first slot; Beranda stays one tap away through the brand mark in the header.
+ * Then Pustaka (003 FR-030), Merek (004), Proses and Akun. Settings open from Akun.
  */
 export const SELLER_MENU: readonly SellerNavItem[] = [
-  { id: "home", href: "/app", labelKey: "home", icon: House, exact: true },
+  { id: "studio", href: STUDIO_HREF, labelKey: "studio", icon: Megaphone },
   { id: "library", href: "/app/library", labelKey: "library", icon: Images },
   { id: "brand", href: "/app/brand", labelKey: "brand", icon: Palette },
   { id: "runs", href: "/app/runs", labelKey: "runs", icon: ListChecks },

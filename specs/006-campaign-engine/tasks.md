@@ -28,7 +28,7 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 - [x] T003 [P] Create `services/api/config/campaign_profile.yaml` (single profile from spec Assumptions: `loopCap: 2`, `nDefault`, qualities, `productRequired`, `maxProducts`, `languages`, `copyLimits`, `pickTimeoutS: 600`, `activeDeadlineS: 600`, `draftDeadlineS: 180`, `briefFields` visible and required sets) and `services/api/config/brief_catalog.yaml` (goals, occasions, promo types, field limits)
 - [x] T004 [P] Create `services/api/config/context_pack_id.yaml` (settings, props, light, negative list per category from doc 20 technique 4), `services/api/config/reason_chips.yaml` (chip ids, label keys, weight effects per research R14) and `services/api/config/banned_phrases_copy.yaml` (seed EN and ID lists from doc 20 section 3)
 - [x] T005 [P] Create `services/api/config/channel_packs.yaml` with the seed fields from research R16 (`channelId`, `labelKey`, `ratio`, `genRequest`, `safeZone`, `generationMode`, `version`) using doc 09 values
-- [ ] T006 [P] Add i18n keys to `messages/id.json` and `messages/en.json`: `studio.*` (form labels, helper text, goals, occasions, promo types, estimate bar, start, restore), `timeline.*` (agent step narration per agent and status, progress steps, waiting, reconnect, loop "Putaran {n} dari {cap}", engine switch, refunds, replay label "Putar ulang"), `contactSheet.*`, `chips.*`, `findings.*` placeholders, `copy.*`, `replays.*`, `errors.<CODE>` for every code in `specs/006-campaign-engine/contracts/error-codes.md`; Bahasa written natively, casual seller variants
+- [x] T006 [P] Add i18n keys to `messages/id.json` and `messages/en.json`: `studio.*` (form labels, helper text, goals, occasions, promo types, estimate bar, start, restore), `timeline.*` (agent step narration per agent and status, progress steps, waiting, reconnect, loop "Putaran {n} dari {cap}", engine switch, refunds, replay label "Putar ulang"), `contactSheet.*`, `chips.*`, `findings.*` placeholders, `copy.*`, `replays.*`, `errors.<CODE>` for every code in `specs/006-campaign-engine/contracts/error-codes.md`; Bahasa written natively, casual seller variants
 - [x] T007 Add the error codes from `specs/006-campaign-engine/contracts/error-codes.md` to `services/api/app/core/errors.py`
 
 ---
@@ -50,7 +50,7 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 - [ ] T018 Run kind `campaign` skeleton in `services/api/app/runs/kinds/campaign.py`: build workflow, iterate the stream, map progress to events, active-time accounting for the deadline (excludes queue, quota and pick waits), terminal event with `campaign-result.v1` result, credits settle through 001
 - [ ] T019 Admission core in `services/api/app/campaign/admission.py`: brief schema validation (FR-001, FR-005), brand resolved (`BRAND_KIT_NONE`), product readiness and count against the profile (`PRODUCT_NOT_READY`, `PRODUCT_NOT_ALLOWED`), regulated display validity (`REGULATED_DISPLAY_INVALID`), engine resolution and estimate (`ESTIMATE_UNAVAILABLE`), then the 001 order G1 > reserve > queue
 - [ ] T020 [P] Cross-tenant negative suite `services/api/tests/tenancy/test_campaign_isolation.py`: tenant B cannot read options-derived product data, estimate or precheck with A's asset ids, get A's campaign detail, candidate links, pick, chips, pin or replay A's runs (all 404), and events of A's run are not streamable by B
-- [ ] T021 [P] Web types in `lib/types/campaign.ts` generated from the OpenAPI fragment and event schemas; Server Actions skeleton in `lib/actions/campaign/{options,estimate,precheck,start,detail,pick,chips,replays}.ts` via `internalFetch`; extend `lib/demo/demo.config.ts` allowlist with campaign start, cancel, pick, estimate, precheck and replay start (not pins, not chips)
+- [x] T021 [P] Web types in `lib/types/campaign.ts` generated from the OpenAPI fragment and event schemas; Server Actions skeleton in `lib/actions/campaign/{options,estimate,precheck,start,detail,pick,chips,replays}.ts` via `internalFetch`; extend `lib/demo/demo.config.ts` allowlist with campaign start, cancel, pick, estimate, precheck and replay start (not pins, not chips)
 - [ ] T022 Thin routes in `services/api/app/api/v1/campaigns.py` for every path in `specs/006-campaign-engine/contracts/openapi.campaign.yaml` and extend `createRun` kinds; regenerate `contracts/openapi/api.snapshot.json` and make the 001 snapshot diff test pass
 - [ ] T023 [P] G3 middleware in `services/api/app/guardrails/tool_output.py` (schema validation, `text:shieldPrompt` documents chunked, delimiters, drop and continue, non-terminal `guardrail.blocked` G3, audit safety event) exposed as function middleware plus `screen_documents()` and used by the brand knowledge (T028, including optional UMKM playbook citations) and references (T029) paths, per-agent tool allowlist, with `services/api/tests/campaign/test_g3_middleware.py` (attack fixture dropped, run continues)
 - [ ] T024 [P] Telemetry in `services/api/app/campaign/telemetry.py`: `jr.campaign.<node>` spans with `jagarupa.tenant`, `run`, `engine`, `loop`, `verdict`, `cost`, deployment and effort attributes; `enable_instrumentation(enable_sensitive_data=False)`; redaction test asserting no brief text in span attributes
@@ -78,9 +78,9 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 - [ ] T035 [US1] Refine-final executor `services/api/app/campaign/executors/refine_final.py`: final-quality render using the picked draft and product canvas as references, composite-back again, `candidate.ready` stage `final`
 - [ ] T036 [US1] Guardian, composer, final gate and save executors in `services/api/app/campaign/executors/{guardian,composer,final_gate,save}.py` calling hooks (defaults until 007, 009, 010), result doc and audit record per FR-058
 - [ ] T037 [US1] Copywriter executor minimal in `services/api/app/campaign/executors/copywriter.py`: Bahasa copy pack in the brand register with placeholders, `copy.ready`
-- [ ] T038 [P] [US1] Seller Studio brief form `app/(seller)/app/studio/page.tsx` with `components/campaign/{brief-form-umkm,product-picker,channel-picker,claims-field,regulated-toggles,preset-picker,estimate-bar}.tsx` using the 005 engine picker; no free prompt field; start disabled without estimate
-- [ ] T039 [P] [US1] Seller run page `app/(seller)/app/studio/runs/[id]/page.tsx` with `components/campaign/{run-timeline,contact-sheet,result-view,copy-card}.tsx` and a renderer registry keyed by event type using `lib/hooks/use-run-events.ts`
-- [ ] T040 [US1] Seller navigation entry "Buat Promo" in `lib/nav/` and "Buat ulang dari brief ini" (FR-007) on the result view prefilling the form with `fromRunId`
+- [x] T038 [P] [US1] Seller Studio brief form `app/(seller)/app/studio/page.tsx` with `components/campaign/{brief-form-umkm,product-picker,channel-picker,claims-field,regulated-toggles,preset-picker,estimate-bar}.tsx` using the 005 engine picker; no free prompt field; start disabled without estimate
+- [x] T039 [P] [US1] Seller run page `app/(seller)/app/studio/runs/[id]/page.tsx` with `components/campaign/{run-timeline,contact-sheet,result-view,copy-card}.tsx` and a renderer registry keyed by event type using `lib/hooks/use-run-events.ts`
+- [x] T040 [US1] Seller navigation entry "Buat Promo" in `lib/nav/` and "Buat ulang dari brief ini" (FR-007) on the result view prefilling the form with `fromRunId`
 - [ ] T041 [US1] Live test `services/api/tests/live/test_campaign_live.py` (manual dispatch on `dev`): 1 UMKM run, pick submitted, asserts succeeded result, composite records, no logo references, schema-valid events, one reserve and one settle
 
 **Checkpoint**: UMKM happy path works end to end on `dev`.
@@ -95,7 +95,7 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 
 - [ ] T042 [P] [US2] Real G1 in `services/api/app/guardrails/input_gate.py`: Prompt Shields `text:shieldPrompt`, `text:analyze` with `jr-id-terms` and `jr-brand-banned`, name check list `services/api/config/g1_names.yaml`, 3 s timeout, fail closed, reason codes per research R8, decision recorded
 - [ ] T043 [P] [US2] Rules pre-check wiring in `services/api/app/campaign/admission.py` and precheck endpoint: BLOCKER refuses (`CLAIM_BLOCKED`), MAJOR requires `confirmedMajorRuleIds` (`CLAIM_CONFIRMATION_REQUIRED`), confirmations stored on the run
-- [ ] T044 [P] [US2] Studio refusal UI in `components/campaign/claims-field.tsx` and `components/campaign/refusal-banner.tsx`: inline pre-check findings with fix hints, MAJOR confirm checkbox, refusal banner naming the field, 402 credits message with available and required
+- [x] T044 [P] [US2] Studio refusal UI in `components/campaign/claims-field.tsx` and `components/campaign/refusal-banner.tsx`: inline pre-check findings with fix hints, MAJOR confirm checkbox, refusal banner naming the field, 402 credits message with available and required
 - [ ] T045 [US2] Test `services/api/tests/campaign/test_admission_refusals.py`: golden must-refuse briefs (fake returns, fake halal, cure claim) refused with no run, no reservation and no model call (agents and image service fixtures assert zero calls); G1 error yields `G1_UNAVAILABLE`
 
 **Checkpoint**: Must-refuse 100% at admission.
@@ -129,7 +129,7 @@ Removed by descope (2026-09-30): T050 (scene-only path for runs without a produc
 - [ ] T052 [US4] Art Director refine handler in `services/api/app/campaign/executors/art_director.py` and validator rule in `services/api/app/campaign/shot_spec.py` confirming targeted fields changed (`changedFromPrevious`)
 - [ ] T053 [US4] Best candidate selection and exhaustion in `services/api/app/campaign/executors/guardian.py` (highest score, earliest on ties, unscored last, outcome `needs_review`), and `not_evaluated` handling (no loop, `needs_review`)
 - [ ] T054 [US4] Content-filter retry in `services/api/app/campaign/executors/image.py`: one sanitized retry counted as a loop, second block ends the candidate as blocked, `NO_CANDIDATES` when none remain
-- [ ] T055 [P] [US4] Findings overlay and loop indicator in `components/campaign/{finding-overlay,loop-indicator,findings-list}.tsx` (outlined regions, short Bahasa notes from `findings.<ruleId>` keys, severity labels, "Putaran n dari cap")
+- [x] T055 [P] [US4] Findings overlay and loop indicator in `components/campaign/{finding-overlay,loop-indicator,findings-list}.tsx` (outlined regions, short Bahasa notes from `findings.<ruleId>` keys, severity labels, "Putaran n dari cap")
 - [ ] T056 [US4] Test `services/api/tests/campaign/test_loop_routing.py` with a registered test Guardian (regenerate always, post only, pass at loop 1, not_evaluated): loop counts, routes, outcomes and events match; cap 2 from the profile fixture
 
 **Checkpoint**: Loop correct and honest (cap 2).
@@ -142,11 +142,11 @@ Removed by descope (2026-09-30): T050 (scene-only path for runs without a produc
 
 **Independent Test**: Quickstart section 4.
 
-- [ ] T057 [P] [US5] Timeline renderers for all event types in `components/campaign/run-timeline/*` (agent steps, references, partial images, candidates, pick, findings, verdicts, loops, engine switched, waiting quota, copy ready, terminal with estimate versus actual, G3 notice "Satu sumber diabaikan demi keamanan") with restrained motion and reduced-motion support
-- [ ] T058 [P] [US5] Reconnect and reload behavior in `components/campaign/run-timeline/connection-status.tsx` using `use-run-events` (dedupe by seq, "Menyambung ulang", rebuild from seq 0) and expired-events fallback to `getCampaignRun` summary
+- [x] T057 [P] [US5] Timeline renderers for all event types in `components/campaign/run-timeline/*` (agent steps, references, partial images, candidates, pick, findings, verdicts, loops, engine switched, waiting quota, copy ready, terminal with estimate versus actual, G3 notice "Satu sumber diabaikan demi keamanan") with restrained motion and reduced-motion support
+- [x] T058 [P] [US5] Reconnect and reload behavior in `components/campaign/run-timeline/connection-status.tsx` using `use-run-events` (dedupe by seq, "Menyambung ulang", rebuild from seq 0) and expired-events fallback to `getCampaignRun` summary
 - [ ] T059 [US5] Cancellation in `services/api/app/runs/kinds/campaign.py`: stop scheduling new model and image calls within 5 s, discard in-flight outputs, release pick gate, settle completed operations and refund the rest; `components/campaign/cancel-dialog.tsx`
 - [ ] T060 [US5] Failure handling in `services/api/app/runs/kinds/campaign.py`: coded terminal failures per FR-064, partial outcome per FR-065, deadline per FR-017 (`RUN_DEADLINE_EXCEEDED`), refund display "Kredit dikembalikan" in `components/campaign/result-view.tsx`
-- [ ] T061 [P] [US5] Desktop two-pane layout for the seller run page `app/(seller)/app/studio/runs/[id]/page.tsx` (timeline left, candidate with findings and rule ids right) reusing renderers
+- [x] T061 [P] [US5] Desktop two-pane layout for the seller run page `app/(seller)/app/studio/runs/[id]/page.tsx` (timeline left, candidate with findings and rule ids right) reusing renderers
 - [ ] T062 [US5] Test `services/api/tests/campaign/test_cancel_and_deadline.py`: cancel during draft stage and during pick wait (no further calls, correct ledger entries), deadline with and without a composited candidate
 
 **Checkpoint**: Timeline survives disconnects; cancel and failures reconcile credits.
@@ -161,7 +161,7 @@ Removed by descope (2026-09-30): T050 (scene-only path for runs without a produc
 
 - [x] T063 [P] [US6] Quota-aware N in `services/api/app/campaign/plan.py` (`choose_n` per research R3 using the 005 limiter snapshot, engine caps and available credits) with `services/api/tests/campaign/test_choose_n.py`
 - [ ] T064 [P] [US6] Preferences in `services/api/app/campaign/preferences.py`: chip storage and bounded weight update (research R14, 10% floor, default preset first), used by the Art Director rotation; chips endpoint (refused for demo sessions and replays)
-- [ ] T065 [US6] Contact sheet full UX in `components/campaign/contact-sheet.tsx` and `components/campaign/reason-chips.tsx`: full-screen candidate view, preset labels, chips on any candidate, "Pilih ini", "Hemat kuota: n pilihan" notice, countdown to auto-pick, duplicate pick conflict message
+- [x] T065 [US6] Contact sheet full UX in `components/campaign/contact-sheet.tsx` and `components/campaign/reason-chips.tsx`: full-screen candidate view, preset labels, chips on any candidate, "Pilih ini", "Hemat kuota: n pilihan" notice, countdown to auto-pick, duplicate pick conflict message
 
 **Checkpoint**: Taste signal captured and applied.
 
@@ -175,7 +175,7 @@ Removed by descope (2026-09-30): T050 (scene-only path for runs without a produc
 
 - [x] T066 [P] [US7] Copy checks in `services/api/app/campaign/copy_checks.py` (banned phrases from rules hook or seed, brand banned terms, em dash, exclamations, word limits, emoji budget, facts present, sapaan) with `services/api/tests/campaign/test_copy_checks.py`
 - [ ] T067 [US7] Copywriter completion in `services/api/app/campaign/executors/copywriter.py`: one rewrite with violations then flag, EN derived from final Bahasa when requested, placeholders only for prices and registration numbers, disclaimers from `RulesHook.copy_checks` attached as exact strings, copy findings emitted with stage `copy`
-- [ ] T068 [P] [US7] Copy card UI in `components/campaign/copy-card.tsx`: ID and EN tabs, flagged phrase highlight, disclaimers shown separately, copy-to-clipboard
+- [x] T068 [P] [US7] Copy card UI in `components/campaign/copy-card.tsx`: ID and EN tabs, flagged phrase highlight, disclaimers shown separately, copy-to-clipboard
 
 **Checkpoint**: Copy meets SC-009 on the golden set.
 
@@ -195,7 +195,7 @@ Removed by descope (2026-09-30): T069 (enterprise brief form), T070 (enterprise 
 
 - [ ] T072 [P] [US9] Pin and unpin in `services/api/app/campaign/replay.py`: copy events with offsets and result into `campaign_replay` chunks (limit 5, `REPLAY_PIN_LIMIT`, `REPLAY_SOURCE_INVALID`), pinned markers on referenced blobs, tenant owner only, refused for demo
 - [ ] T073 [US9] Run kind `campaign_replay` in `services/api/app/runs/kinds/campaign_replay.py`: 0 credits, no hooks or model calls, re-emit events with compressed timing (at most 90 s), result `replay: true`, pick, chips and approval refused (`REPLAY_ACTION_UNAVAILABLE`)
-- [ ] T074 [P] [US9] Replays page `app/(seller)/app/studio/replays/page.tsx` plus `components/campaign/replay-badge.tsx` ("Putar ulang" on timeline, sheet and result) and "Simpan sebagai putar ulang" on the result view
+- [x] T074 [P] [US9] Replays page `app/(seller)/app/studio/replays/page.tsx` plus `components/campaign/replay-badge.tsx` ("Putar ulang" on timeline, sheet and result) and "Simpan sebagai putar ulang" on the result view
 - [ ] T075 [US9] Test `services/api/tests/campaign/test_replay.py`: pin limit, replay emits identical type sequence with schema-valid events, 0 ledger entries, no agent or image calls
 
 **Checkpoint**: Demo fallback ready.

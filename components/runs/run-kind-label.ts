@@ -3,6 +3,8 @@ const KNOWN_KINDS = [
   "library_ingest",
   "brand_kit",
   "image_probe",
+  "campaign",
+  "campaign_replay",
 ] as const;
 
 export type RunKindKey = (typeof KNOWN_KINDS)[number] | "unknown";

@@ -30,7 +30,8 @@
       "runs": "Runs",
       "account": "Account",
       "library": "Library",
-      "brand": "Brand"
+      "brand": "Brand",
+      "studio": "Create promo"
     },
     "notFound": {
       "code": "Error 404",
@@ -151,7 +152,9 @@
       "unknown": "Run",
       "library_ingest": "Library processing",
       "brand_kit": "Brand kit",
-      "image_probe": "Image engine test"
+      "image_probe": "Image engine test",
+      "campaign": "Promo",
+      "campaign_replay": "Promo replay"
     },
     "selfTest": {
       "tick": "Step {n} of {total}"
@@ -706,7 +709,23 @@
     "IMAGE_SAFETY_UNAVAILABLE": "The image safety check had a problem, so the image is not shown. Your credits were refunded.",
     "IMAGE_ENGINE_ERROR": "The image engine has a problem. Your credits were refunded, try again in a moment.",
     "image_output_blocked": "The generated image did not pass the safety check, so it is not shown.",
-    "image_prompt_blocked": "The image request did not pass the safety check."
+    "image_prompt_blocked": "The image request did not pass the safety check.",
+    "CLAIM_BLOCKED": "One of your claims is not allowed. Please change it.",
+    "CLAIM_CONFIRMATION_REQUIRED": "Some claims need your confirmation before you start.",
+    "PRODUCT_NOT_READY": "This product photo is not ready yet. Prepare its cutout in the library first.",
+    "PRODUCT_NOT_ALLOWED": "One campaign can use only 1 product.",
+    "REGULATED_DISPLAY_INVALID": "The halal logo or registration number is not on file. Add it under Brand first.",
+    "ESTIMATE_UNAVAILABLE": "The cost could not be estimated, so the run cannot start. Please try again shortly.",
+    "PICK_NOT_AWAITED": "A pick was already recorded or the time is up.",
+    "CANDIDATE_NOT_FOUND": "This image was not found in your run.",
+    "REPLAY_PIN_LIMIT": "You already saved 5 replays. Remove one first.",
+    "REPLAY_SOURCE_INVALID": "Only a finished campaign run can be saved as a replay.",
+    "REPLAY_ACTION_UNAVAILABLE": "Picking, approving and exporting are not available on replays.",
+    "BRIEF_AGENT_FAILED": "We could not understand your brief. Your credits are back; please try again.",
+    "ART_DIRECTOR_FAILED": "We could not plan the shots. Your credits are back; please try again.",
+    "NO_CANDIDATES": "Every image option failed or was blocked. Your credits are back.",
+    "RUN_DEADLINE_EXCEEDED": "The run took too long and was stopped. Unused credits are back.",
+    "MODEL_POLICY_VIOLATION": "The model settings are not valid. Our team is on it."
   },
   "brand": {
     "title": "Brand",
@@ -1333,5 +1352,572 @@
       "optionDescription": "{speed}. {badges}. {estimate}",
       "startBlocked": "Wait for the estimated cost to appear before starting."
     }
+  },
+  "studio": {
+    "title": "Create promo",
+    "description": "Fill in a short brief and JagaRupa makes promo images from your real product photo.",
+    "noPromptNote": "No prompt needed. Images are built from the choices below.",
+    "replaysLink": "Saved replays",
+    "loadError": "The promo form could not load. Please try again.",
+    "brandNotReady": {
+      "title": "Brand Kit not ready",
+      "body": "Create your Brand Kit first so promo images match your shop style.",
+      "action": "Open Brand"
+    },
+    "noProducts": {
+      "title": "No products yet",
+      "body": "Upload product photos to the library first, then they show up here.",
+      "action": "Open Library"
+    },
+    "restore": {
+      "banner": "This brief is filled from an earlier run. Starting makes a new run with new credits.",
+      "notFound": "The earlier brief was not found, so the form starts fresh."
+    },
+    "required": "required",
+    "optional": "optional",
+    "counter": "{count}/{max}",
+    "sections": {
+      "product": "Product",
+      "goal": "Promo goal",
+      "promo": "Promo details",
+      "channels": "Where will it go?",
+      "details": "Product story",
+      "display": "Logo and registration",
+      "style": "Photo style",
+      "languages": "Caption language",
+      "engine": "Image engine and cost"
+    },
+    "product": {
+      "label": "Choose a product",
+      "hint": "One campaign per product.",
+      "ready": "Ready",
+      "notReady": {
+        "cutout_missing": "No cutout yet",
+        "cutout_failed": "Cutout failed",
+        "quality_poor": "Photo not sharp enough"
+      },
+      "notReadyHint": "This product works only for real photo channels until its cutout is ready.",
+      "fixLink": "Fix in library",
+      "coverAlt": "Product photo of {name}"
+    },
+    "goal": {
+      "label": "Goal",
+      "occasionLabel": "Occasion",
+      "occasionHint": "The occasion sets the mood only; it is not required."
+    },
+    "goals": {
+      "promo": "Promo",
+      "new_product": "New product",
+      "occasion": "Special day"
+    },
+    "occasions": {
+      "none": "No occasion",
+      "payday": "Payday",
+      "harbolnas_11_11": "Harbolnas 11.11",
+      "harbolnas_12_12": "Harbolnas 12.12",
+      "ramadan": "Ramadan",
+      "lebaran": "Eid al-Fitr",
+      "hut_ri_17_agustus": "Independence Day (17 August)",
+      "natal": "Christmas",
+      "imlek": "Lunar New Year",
+      "tahun_baru": "New Year"
+    },
+    "promoTypes": {
+      "none": "No promo",
+      "percent_discount": "Percent discount",
+      "price_cut": "Price cut",
+      "free_shipping": "Free shipping",
+      "bundle": "Bundle deal"
+    },
+    "promo": {
+      "typeLabel": "Promo type",
+      "percent": "Discount (%)",
+      "normalPrice": "Normal price (Rp)",
+      "promoPrice": "Promo price (Rp)",
+      "price": "Selling price (Rp)",
+      "priceHint": "Prices are shown exactly as you enter them, never retyped by AI.",
+      "startDate": "Starts",
+      "endDate": "Ends",
+      "headline": "Promo headline",
+      "headlineHint": "Example: 20% off for 12.12",
+      "errors": {
+        "promoPriceNotLower": "The promo price must be lower than the normal price.",
+        "wholeRupiah": "Enter whole rupiah, no decimals.",
+        "percentRange": "Discount between 1 and 90 percent.",
+        "endBeforeStart": "The end date must be after the start date.",
+        "inPast": "The promo period is over. Pick today or a later date.",
+        "tooLong": "At most {max} characters."
+      }
+    },
+    "channels": {
+      "label": "Channels",
+      "hint": "Pick 1 to 8. Each channel gets the right size.",
+      "ratio": "Ratio {ratio}",
+      "mode": {
+        "generate": "New image",
+        "cutout_on_white": "Plain white background",
+        "real_photo_only": "Real photo only"
+      },
+      "modeHint": {
+        "cutout_on_white": "Marketplaces want a white background main photo, so no new image is made.",
+        "real_photo_only": "Food delivery apps ban AI images, so your real photo is used."
+      },
+      "limit": "At most 8 channels.",
+      "shopee_main": "Shopee (main photo)",
+      "shopee_gallery": "Shopee (gallery)",
+      "tokopedia_main": "Tokopedia (main photo)",
+      "tiktokshop_main": "TikTok Shop (main photo)",
+      "ig_feed_4x5": "Instagram feed",
+      "ig_story_9x16": "Instagram story",
+      "wa_status_9x16": "WhatsApp status",
+      "shopeefood_menu": "ShopeeFood (menu)",
+      "gofood_menu": "GoFood (menu)",
+      "grabfood_menu": "GrabFood (menu)"
+    },
+    "facts": {
+      "label": "Product facts",
+      "hint": "True things about your product, at most 5.",
+      "placeholder": "Example: Spice level 5",
+      "add": "Add fact",
+      "remove": "Remove fact {n}",
+      "item": "Fact {n}"
+    },
+    "claims": {
+      "label": "Claims",
+      "hint": "Claims you can prove, at most 3. They are checked before you start.",
+      "placeholder": "Example: No preservatives",
+      "add": "Add claim",
+      "remove": "Remove claim {n}",
+      "item": "Claim {n}",
+      "check": "Check claims",
+      "checking": "Checking...",
+      "clean": "Claims look fine.",
+      "checkError": "Claims could not be checked. Please try again.",
+      "stale": "Claims changed. Check again before you start.",
+      "fixHint": "Tip: {hint}",
+      "confirm": "I am sure this claim is true and can be proven ({ruleId})",
+      "confirmNeeded": "Confirm the flagged claims before you start."
+    },
+    "keyMessage": {
+      "label": "Key message",
+      "hint": "The one sentence that matters most to buyers.",
+      "placeholder": "Example: The family favorite spicy snack"
+    },
+    "regulated": {
+      "halal": "Show the halal logo",
+      "halalHint": "Uses the halal certificate saved under Brand.",
+      "halalDisabled": "There is no valid halal certificate for this product.",
+      "registration": "Show a registration number",
+      "registrationNone": "Do not show",
+      "registrationEmpty": "No registration number is saved for this product.",
+      "types": {
+        "PIRT": "P-IRT",
+        "BPOM_MD": "BPOM MD",
+        "BPOM_ML": "BPOM ML",
+        "BPOM_NA": "BPOM NA"
+      },
+      "storePhotos": "Use my store photos",
+      "storePhotosHint": "Store photos from the library set the scene."
+    },
+    "presets": {
+      "label": "Photo style",
+      "hint": "Your brand default is selected.",
+      "auto": "Let JagaRupa choose",
+      "autoHint": "Each image option uses a different style.",
+      "default": "Brand default",
+      "fallback": "Style {id}",
+      "unknown": "Other style"
+    },
+    "languages": {
+      "label": "Caption language",
+      "id": "Bahasa Indonesia",
+      "idNote": "Always written",
+      "en": "English",
+      "enNote": "Translated from the Bahasa version"
+    },
+    "estimate": {
+      "title": "Estimated cost",
+      "loading": "Calculating the cost...",
+      "unavailable": "The cost could not be calculated, so Start is off for now.",
+      "incomplete": "Choose a product and channels to see the cost.",
+      "candidates": "{n, plural, one {# image option} other {# image options}}",
+      "loopCap": "Up to {cap} fix rounds",
+      "skipsGeneration": "Every channel uses the real photo, so no new image is created.",
+      "nReason": {
+        "default": "Normal number of options.",
+        "rate_budget": "Saving quota: {n, plural, one {# option} other {# options}} because the image engine is busy.",
+        "credits": "Saving quota: {n, plural, one {# option} other {# options}} so your credits are enough.",
+        "engine_capability": "Saving quota: {n, plural, one {# option} other {# options}} because of the image engine limits."
+      }
+    },
+    "start": "Start",
+    "starting": "Starting...",
+    "startHint": "Credits for the maximum estimate are reserved; the rest comes back when it finishes.",
+    "fixErrors": "Some fields are not quite right. Check the marked parts.",
+    "noPermission": "You cannot start a promo yet.",
+    "refusal": {
+      "title": "The promo cannot start yet",
+      "dismiss": "Dismiss message",
+      "field": "Change: {field}",
+      "fields": {
+        "productSkuClusterId": "Product",
+        "goal": "Goal",
+        "occasion": "Occasion",
+        "promo": "Promo details",
+        "priceIdr": "Selling price",
+        "channels": "Channels",
+        "facts": "Product facts",
+        "claims": "Claims",
+        "showHalalMark": "Halal logo",
+        "showRegistration": "Registration number",
+        "presetId": "Photo style",
+        "languages": "Caption language",
+        "keyMessage": "Key message",
+        "imageEngine": "Image engine",
+        "brief": "Brief"
+      }
+    },
+    "run": {
+      "title": "Your promo",
+      "back": "Create a new promo",
+      "notFound": "This promo run was not found in your shop.",
+      "loadError": "The promo run could not load.",
+      "notCampaign": "This run is not a promo run.",
+      "openGeneric": "Open run details",
+      "stepsTitle": "Steps",
+      "imagePane": "Image",
+      "imagePaneEmpty": "Images show up here once ready.",
+      "cancel": "Cancel",
+      "cancelling": "Cancelling...",
+      "cancelTitle": "Cancel this promo?",
+      "cancelBody": "Running steps stop. Credits for steps that did not run come back to you.",
+      "cancelConfirm": "Yes, cancel",
+      "cancelKeep": "Keep running"
+    }
+  },
+  "timeline": {
+    "title": "Promo steps",
+    "empty": "No steps yet. Hang on a moment.",
+    "live": "Connected",
+    "connecting": "Connecting...",
+    "reconnecting": "Reconnecting",
+    "closed": "Updates finished",
+    "expired": "The step history has expired. Here is the result summary.",
+    "notFound": "The step history was not found.",
+    "accepted": "Promo accepted, {credits, plural, one {# credit} other {# credits}} reserved",
+    "queued": "Waiting for a slot, position {position}",
+    "started": "Getting started",
+    "loop": "Round {n} of {cap}",
+    "loopReason": {
+      "guardian_regenerate": "Fixing because of: {rules}",
+      "content_filter_retry": "Recreated with a safer instruction"
+    },
+    "candidateReady": "Option {n} ready, {preset} style",
+    "candidateFinal": "Final image ready, {preset} style",
+    "candidateRefine": "Fixed image ready, {preset} style",
+    "candidateNeedsReview": "Needs your review",
+    "pickRequested": "Pick 1 of {n} images",
+    "pickReceived": "Option {n} picked",
+    "pickAuto": "Time is up, JagaRupa used option {n} (brand default style)",
+    "verdict": {
+      "pass": "Passed the check",
+      "refine": "Needs fixing",
+      "fail": "Did not pass the check",
+      "not_evaluated": "Not checked automatically"
+    },
+    "score": "Score {score}",
+    "finding": "{rule}: {note}",
+    "copyReady": "Caption ready",
+    "copyFlagged": "Caption ready, some phrases need your review",
+    "g3Notice": "One source was ignored for safety",
+    "blocked": "Blocked by a safety check",
+    "degraded": "using the backup model",
+    "duration": "{seconds} s",
+    "succeeded": "Promo finished",
+    "failed": "Promo failed",
+    "cancelled": "Promo cancelled",
+    "estimateVsActual": "Estimate {estimate}, actual cost {actual}",
+    "refunded": "Credits refunded: {credits, plural, one {# credit} other {# credits}}",
+    "replayLabel": "Replay",
+    "seq": "#{seq}",
+    "stepFallback": "Working on it",
+    "agent": {
+      "brief": {
+        "started": "Reading your brief",
+        "completed": "Brief understood",
+        "skipped": "Brief step skipped",
+        "retrying": "Reading the brief again",
+        "failed": "Could not read the brief"
+      },
+      "brand_knowledge": {
+        "started": "Loading your brand rules",
+        "completed": "Brand rules ready",
+        "skipped": "Brand rules skipped",
+        "retrying": "Loading brand rules again",
+        "failed": "Could not load brand rules"
+      },
+      "references": {
+        "started": "Picking photos from your library",
+        "completed": "{count, plural, one {# reference photo} other {# reference photos}} picked",
+        "skipped": "No extra reference photos",
+        "retrying": "Picking reference photos again",
+        "failed": "Could not pick reference photos"
+      },
+      "art_director": {
+        "started": "Planning the shots",
+        "completed": "{count, plural, one {# shot plan} other {# shot plans}} ready",
+        "skipped": "Shot planning skipped",
+        "retrying": "Fixing the shot plan",
+        "failed": "Could not plan the shots"
+      },
+      "image": {
+        "started": "Creating images",
+        "completed": "Images created",
+        "skipped": "Image skipped for this channel",
+        "retrying": "Creating the image again with a safer instruction",
+        "failed": "Could not create the image"
+      },
+      "composite": {
+        "started": "Placing your real product photo",
+        "completed": "Real product photo placed",
+        "skipped": "Product placement skipped",
+        "retrying": "Placing the product photo again",
+        "failed": "Could not place the product photo"
+      },
+      "pick": {
+        "started": "Waiting for your pick",
+        "completed": "Your pick is in",
+        "skipped": "Only 1 image, moving on",
+        "retrying": "Waiting for the pick again",
+        "failed": "Could not use the pick"
+      },
+      "refine_final": {
+        "started": "Polishing your pick",
+        "completed": "Final image ready",
+        "skipped": "Polishing skipped",
+        "retrying": "Polishing the image again",
+        "failed": "Could not create the final image"
+      },
+      "guardian": {
+        "started": "Checking the image",
+        "completed": "Check finished",
+        "skipped": "Check not available yet",
+        "retrying": "Checking the image again",
+        "failed": "Could not run the check"
+      },
+      "copywriter": {
+        "started": "Writing the caption",
+        "completed": "Caption ready",
+        "skipped": "Caption skipped",
+        "retrying": "Rewriting the caption",
+        "failed": "Could not write the caption"
+      },
+      "composer": {
+        "started": "Laying out the text",
+        "completed": "Layout ready",
+        "skipped": "Text layout comes later",
+        "retrying": "Laying out the text again",
+        "failed": "Could not lay out the text"
+      },
+      "final_gate": {
+        "started": "Final check before saving",
+        "completed": "Final check done",
+        "skipped": "Final check not available yet",
+        "retrying": "Running the final check again",
+        "failed": "Could not run the final check"
+      },
+      "save": {
+        "started": "Saving the result",
+        "completed": "Result saved",
+        "skipped": "Saving skipped",
+        "retrying": "Saving the result again",
+        "failed": "Could not save the result"
+      }
+    },
+    "progress": {
+      "admitted": "Brief accepted, getting started",
+      "draft_stage": "Creating image options",
+      "awaiting_pick": "Your turn to pick an image",
+      "refine": "Refining your pick",
+      "copy": "Writing the caption",
+      "compose": "Putting the final result together",
+      "save": "Saving the result"
+    },
+    "references": {
+      "title": "Reference photos",
+      "role": {
+        "product_cutout": "Your product photo",
+        "style": "Style",
+        "store": "Store",
+        "prop": "Prop",
+        "previous_candidate": "Previous image"
+      },
+      "summary": "{product} product, {style} style, {store} store, {prop} prop",
+      "fallbackNote": "No approved photos yet, so the best on-brand library photos were used.",
+      "noLogo": "Logos are never used as references.",
+      "thumbAlt": "Reference: {role}",
+      "unavailable": "Photo was deleted"
+    }
+  },
+  "chips": {
+    "ini_bagus": "This is good",
+    "terlalu_ai": "Too AI",
+    "warna_norak": "Colors too loud",
+    "produknya_beda": "Product looks different",
+    "kurang_lokal": "Not local enough",
+    "terlalu_ramai": "Too busy",
+    "teks_tidak_natural": "Text feels unnatural"
+  },
+  "findings": {
+    "PROD-01": "The product is unclear or cut off. It must be fully visible.",
+    "PROD-02": "The product in the image differs from your real photo.",
+    "SLP-C03": "This part looks too AI made.",
+    "GRD-JUDGE-01": "This image was not checked automatically. Please review it yourself.",
+    "generic": "Something here needs a look.",
+    "ui": {
+      "title": "Findings",
+      "none": "No findings.",
+      "ruleId": "Rule {ruleId}",
+      "severity": {
+        "BLOCKER": "Must change",
+        "MAJOR": "Important",
+        "MINOR": "Minor",
+        "INFO": "Info"
+      },
+      "fix": {
+        "post": "Fixed during layout",
+        "regenerate": "Recreated",
+        "rewrite": "Rewritten",
+        "none": "No fix"
+      },
+      "verified": "Double checked",
+      "overlayLabel": "Finding area {n}: {note}",
+      "showOverlay": "Show marks",
+      "hideOverlay": "Hide marks"
+    }
+  },
+  "contactSheet": {
+    "title": "Pick your favorite",
+    "hint": "Tap an image to see it bigger. Add reasons if you like, so the next options fit better.",
+    "candidate": "Option {n}",
+    "open": "View option {n}",
+    "pick": "Pick this",
+    "picking": "Saving your pick...",
+    "picked": "Picked",
+    "close": "Close",
+    "previous": "Previous",
+    "next": "Next",
+    "expires": "Time left to pick {time}",
+    "expired": "Time to pick is up",
+    "autoPickNote": "If you do not pick, JagaRupa uses the brand default style.",
+    "savingQuota": "Saving quota: {n, plural, one {# option} other {# options}}",
+    "chipsLabel": "Why? (optional)",
+    "chipsDemo": "Reasons are not saved in demo mode.",
+    "chipsSave": "Save reasons",
+    "chipsSaved": "Reasons saved",
+    "replayNote": "On a replay you can only look.",
+    "status": {
+      "ready": "Ready",
+      "blocked": "Blocked",
+      "discarded": "Discarded",
+      "picked": "Picked",
+      "best": "Best",
+      "final": "Final"
+    },
+    "imageAlt": "Image option {n}, {preset} style",
+    "loadingImage": "Loading image",
+    "imageUnavailable": "Image unavailable",
+    "sheetLabel": "Image options"
+  },
+  "copy": {
+    "title": "Caption",
+    "headline": "Headline",
+    "caption": "Caption",
+    "cta": "Call to action",
+    "hashtags": "Hashtags",
+    "disclaimers": "Required notes",
+    "disclaimersHint": "Written exactly from the rules; do not change them.",
+    "copy": "Copy {part}",
+    "copyAll": "Copy all",
+    "copied": "Copied",
+    "flagged": "Some phrases did not pass the check. You may want to replace the marked ones.",
+    "placeholders": "Markers like {example} are filled from the brief during layout.",
+    "empty": "No caption yet.",
+    "register": {
+      "santai_umkm": "Casual",
+      "gaul_muda": "Trendy"
+    },
+    "tabs": {
+      "id": "Bahasa",
+      "en": "English"
+    }
+  },
+  "result": {
+    "title": "Result",
+    "outcome": {
+      "passed": "Passed the check",
+      "needs_review": "Needs your review",
+      "partial": "Partly finished",
+      "none": "No result yet"
+    },
+    "outcomeHint": {
+      "passed": "The image and caption are ready to use.",
+      "needs_review": "The fix round limit was reached or it was not checked automatically. This is the best image; review the findings below.",
+      "partial": "Some steps did not finish. The finished parts are saved.",
+      "none": "The run stopped before any image was made."
+    },
+    "imageAlt": "Final promo image",
+    "restore": "Remake from this brief",
+    "pin": "Save as replay",
+    "pinning": "Saving...",
+    "pinned": "Saved as a replay",
+    "openReplays": "See replays",
+    "cost": "Actual cost {actual}",
+    "costVsEstimate": "Estimate {estimate}, actual cost {actual}",
+    "refundTitle": "Credits refunded",
+    "refundBody": "{credits, plural, one {# credit is} other {# credits are}} back in your balance.",
+    "creditsSummary": "Credits: {reserved} reserved, {actual} used, {refunded} refunded",
+    "loops": "Fix rounds: {used} of {cap}",
+    "autoPick": "Picked automatically because time ran out",
+    "composition": {
+      "done": "Layout done",
+      "pending": "Text layout comes later",
+      "failed": "Layout failed",
+      "not_applicable": "No layout"
+    },
+    "approval": {
+      "pending_approval": "Waiting for your approval",
+      "not_applicable": "No approval needed"
+    },
+    "missing": "Not finished: {parts}",
+    "engine": "Image engine: {engine}",
+    "degraded": "Some steps used the backup model.",
+    "findingsSummary": "{blocker} must change, {major} important, {minor} minor",
+    "failedTitle": "Promo failed",
+    "cancelledTitle": "Promo cancelled"
+  },
+  "replays": {
+    "title": "Replays",
+    "description": "Finished promos can be replayed without credits, handy for demos.",
+    "badge": "Replay",
+    "note": "Replays use no credits and call no model. Picking, approving and exporting are not available.",
+    "emptyTitle": "No replays yet",
+    "emptyBody": "Open a finished promo and tap Save as replay.",
+    "limit": "{count} of {limit} saved",
+    "play": "Play",
+    "playing": "Starting...",
+    "unpin": "Remove",
+    "unpinning": "Removing...",
+    "unpinTitle": "Remove this replay?",
+    "unpinBody": "The original run stays; only the recording is removed.",
+    "unpinConfirm": "Yes, remove",
+    "unpinKeep": "Keep",
+    "pinnedAt": "Saved {time}",
+    "duration": "{seconds} seconds",
+    "source": "From run {runId}",
+    "openSource": "Open the original run",
+    "back": "Back to Create promo",
+    "loadError": "The replays list could not load.",
+    "demoNote": "In demo mode you can play replays but not save or remove them."
   }
 }
