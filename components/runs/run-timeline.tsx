@@ -60,6 +60,12 @@ function deriveState(initial: RunState, events: RunEvent[]): RunState {
     if (event.type === "run.failed" || event.type === "run.cancelled") {
       const data = event.data as Partial<TerminalData>;
       state = data.state ?? STATE_BY_EVENT[event.type] ?? state;
+    } else if (
+      event.type === "status.waiting_quota" &&
+      ((event.data as { resource?: string }).resource ?? "runs") !== "runs"
+    ) {
+      // Waiting for an image engine happens while the run is already running (005).
+      continue;
     } else {
       state = STATE_BY_EVENT[event.type] ?? state;
     }

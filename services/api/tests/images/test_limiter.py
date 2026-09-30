@@ -88,3 +88,18 @@ def test_cancel_removes_waiter():
     waiter = gate.enqueue("t-a", "r1")
     gate.cancel(waiter)
     assert gate.position(waiter) == 0 and not gate.waiters
+
+
+async def test_cancelled_waiter_granted_by_release_is_not_returned():
+    import asyncio
+
+    gate = EngineGate("e", rpm=60000, concurrency=1)
+    first = await gate.acquire("t-a", "r1", timeout=1)
+    assert first is not None
+    flag = {"c": False}
+    task = asyncio.create_task(gate.acquire("t-b", "r2", timeout=5, cancelled=lambda: flag["c"]))
+    await asyncio.sleep(0.05)
+    flag["c"] = True
+    gate.release()
+    assert await task is None
+    assert gate.in_flight == 0

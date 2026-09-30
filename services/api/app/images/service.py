@@ -392,6 +392,9 @@ class ImageService:
                     budget_deadline = hard_deadline
                     continue
                 raise RunFailed("IMAGE_QUOTA_EXHAUSTED", reason="quota_exhausted")
+            if run.cancelled():
+                gate.release()
+                raise RunCancelled(self._charged(run))
             attempts += 1
             wait_ms = int((self.clock() - started) * 1000)
             try:
@@ -667,13 +670,23 @@ class ImageService:
                     doc["error"] = {"code": f"provider_{err.kind}"}
                 await self.generations.update(ctx, doc)
                 raise
-            except SafetyUnavailable:
+            except (RunCancelled, RunFailed, asyncio.CancelledError):
                 await self._drop_partials(ctx, partial_refs)
-                doc.update(
-                    status="failed", error={"code": "IMAGE_SAFETY_UNAVAILABLE"}, endedAt=iso()
-                )
-                await self.generations.update(ctx, doc)
                 raise
+            except Exception as exc:
+                if isinstance(exc, SafetyUnavailable):
+                    await self._drop_partials(ctx, partial_refs)
+                    doc.update(
+                        status="failed", error={"code": "IMAGE_SAFETY_UNAVAILABLE"}, endedAt=iso()
+                    )
+                    await self.generations.update(ctx, doc)
+                    raise
+                # Unexpected adapter failure: never leave the record pending; retry as unavailable.
+                logger.warning("image provider error %s on %s", type(exc).__name__, engine_id)
+                await self._drop_partials(ctx, partial_refs)
+                doc.update(status="failed", error={"code": "provider_unexpected"}, endedAt=iso())
+                await self.generations.update(ctx, doc)
+                raise ProviderError("unavailable") from exc
             finally:
                 if progress is not None:
                     progress.cancel()

@@ -92,6 +92,9 @@ class AoaiImagesProvider(BaseAdapter):
             raise map_http_error(
                 exc.status_code, dict(exc.response.headers), getattr(exc, "body", None) or str(exc)
             ) from exc
+        except openai.APIError as exc:
+            # Errors inside a stream arrive as the base class (no HTTP status).
+            raise map_http_error(500, None, getattr(exc, "body", None) or str(exc)) from exc
 
     async def generate(self, req: ProviderRequest) -> AsyncIterator[ImageEvent]:
         async for event in self._run(self.client().images.generate, self._params(req)):

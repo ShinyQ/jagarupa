@@ -135,3 +135,12 @@ async def test_streaming_partials_forwarded_then_deleted(env):
     assert partial and partial[0]["data"]["ref"].startswith("raw-generations/runs/")
     assert not [k for k in env.services.images.blobs.blobs if "/partials/" in k[1]]
     assert ScriptedAdapter.calls[0][1].partial_images == 2
+
+
+async def test_unexpected_adapter_error_never_leaves_pending_record(env):
+    ScriptedAdapter.scripts = {"gpt-image-2": [RuntimeError("stream broke")]}
+    async with env.client_for() as client:
+        _, run = await run_probe(env, client, engine="gpt-image-2", allowFallback=False)
+    assert run["state"] == "failed" and run["outcome"]["code"] == "IMAGE_ENGINE_ERROR"
+    docs = list(env.services.images.generations.docs.values())
+    assert len(docs) == 2 and all(d["status"] == "failed" for d in docs)

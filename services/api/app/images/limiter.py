@@ -169,6 +169,9 @@ class EngineGate:
                 while self.try_grant(now) is not None:
                     pass
                 if waiter.granted:
+                    if cancelled():
+                        self.release()
+                        return None
                     return waiter
                 if cancelled() or now >= deadline:
                     self.cancel(waiter)
