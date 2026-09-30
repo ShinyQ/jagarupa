@@ -18,6 +18,7 @@ import { getEngineCatalog } from "@/lib/actions/images/catalog.actions";
 import { listSkuClusters } from "@/lib/actions/library/skus.actions";
 import { RUN_ID_PATTERN } from "@/lib/actions/runs/runs.types";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
+import { getCurrentVoiceBrief, getVoiceOptions } from "@/lib/actions/voice/voice.actions";
 import { STUDIO_REPLAYS_HREF } from "@/lib/nav/seller-menu";
 import { ASSET_ID_PATTERN } from "@/lib/types/campaign";
 
@@ -64,13 +65,15 @@ export default async function StudioPage({
   const styleRef = rawStyleRef && ASSET_ID_PATTERN.test(rawStyleRef) ? rawStyleRef : null;
   const t = await getTranslations("studio");
 
-  const [options, catalog, skus, ctx, source, styleRefs] = await Promise.all([
+  const [options, catalog, skus, ctx, source, styleRefs, voiceOptions, voiceDraft] = await Promise.all([
     getCampaignOptions(),
     getEngineCatalog(),
     listSkuClusters(),
     getTenantContext(),
     fromRunId ? getCampaignRun(fromRunId) : Promise.resolve(null),
     resolveStyleRefs(styleRef),
+    getVoiceOptions(),
+    fromRunId ? Promise.resolve(null) : getCurrentVoiceBrief(),
   ]);
 
   const thumbs: Record<string, string | null> = {};
@@ -164,6 +167,8 @@ export default async function StudioPage({
         fromRunId={restored ? fromRunId : null}
         canStart={canStart}
         styleRefs={styleRefs}
+        voiceOptions={voiceOptions.ok ? voiceOptions.data : null}
+        voiceDraft={voiceDraft && voiceDraft.ok ? voiceDraft.data : null}
       />
     </PageContainer>
   );

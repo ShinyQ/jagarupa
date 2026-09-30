@@ -107,6 +107,15 @@ const WRITE_ALLOWLIST: Array<{ method: string; pattern: RegExp }> = [
   // read-equivalent POST; the api mirror lives in
   // services/api/app/tenancy/context.py.
   { method: "POST", pattern: /^\/api\/v1\/campaign-library\/similar$/ },
+  // 015 voice brief (FR-047). Consent withdrawal (DELETE /api/v1/voice/consent)
+  // stays refused for demo sessions.
+  { method: "POST", pattern: /^\/api\/v1\/voice\/consent$/ },
+  { method: "POST", pattern: /^\/api\/v1\/voice-briefs$/ },
+  {
+    method: "POST",
+    pattern: /^\/api\/v1\/voice-briefs\/vb-[0-9A-Za-z]{10,40}\/(transcript|mapping|confirmations)$/,
+  },
+  { method: "DELETE", pattern: /^\/api\/v1\/voice-briefs\/vb-[0-9A-Za-z]{10,40}$/ },
 ];
 
 /** True when a demo session is permitted to issue this request. */

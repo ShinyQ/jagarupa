@@ -109,7 +109,7 @@ class CampaignKind:
         )
         n = admitted.n if admitted else profile.n_default
         reason = admitted.n_reason if admitted else "default"
-        return {
+        block: dict[str, Any] = {
             "profile": profile.snapshot(n_chosen=n, n_reason=reason),
             "claimConfirmations": list(admitted.claim_confirmations) if admitted else [],
             "pick": {"state": "none"},
@@ -117,16 +117,22 @@ class CampaignKind:
             "outcome": None,
             "degraded": False,
         }
+        if admitted is not None and admitted.voice:
+            block["voice"] = dict(admitted.voice)
+        return block
 
     def image_request(self, data: BaseModel) -> tuple[str | None, bool | None, RenderPlan]:
         assert isinstance(data, CampaignBrief)
         plan = self.admission_plan(data)
         return data.imageEngine, data.allowFallback, plan.render_plan
 
-    async def after_admit(self, ctx: TenantContext, data: BaseModel, run_id: str) -> None:  # noqa: ARG002
+    async def after_admit(self, ctx: TenantContext, data: BaseModel, run_id: str) -> None:
         found = self._pending.pop(id(data), None)
         if found is not None:
             self._admitted[run_id] = found[0]
+            voice_brief_id = getattr(data, "voiceBriefId", None)
+            if found[0].voice and voice_brief_id and self.deps.voice is not None:
+                await self.deps.voice.mark_used(ctx, voice_brief_id, run_id, self.deps.runs)
 
     def take_admitted(self, run_id: str) -> AdmissionPlan | None:
         return self._admitted.pop(run_id, None)

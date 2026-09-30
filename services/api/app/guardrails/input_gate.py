@@ -51,6 +51,16 @@ class GateInput:
 
 
 @dataclass(frozen=True)
+class BlocklistHit:
+    """Internal only (015): which blocklist item matched. Never serialized to the API, events or
+    audit text; the voice screening uses it to tell claim terms from other blocked terms."""
+
+    blocklist: str
+    item_id: str
+    term: str
+
+
+@dataclass(frozen=True)
 class GateDecision:
     allow: bool
     reason_code: str
@@ -59,6 +69,7 @@ class GateDecision:
     error: bool = False
     field: str | None = None
     flags: tuple[str, ...] = ()
+    blocklist_hits: tuple[BlocklistHit, ...] = ()
 
     def as_doc(self) -> dict:
         doc = {
@@ -163,6 +174,7 @@ def possible_names(text: str) -> bool:
 class TextAnalysis:
     severities: dict[str, int] = field(default_factory=dict)
     blocklists_hit: list[str] = field(default_factory=list)
+    blocklist_hits: list[BlocklistHit] = field(default_factory=list)
 
 
 class TextSafetyClient(Protocol):
@@ -230,7 +242,18 @@ class ContentSafetyTextClient:
             for m in data.get("blocklistsMatch") or []
             if m.get("blocklistName")
         ]
-        return TextAnalysis(severities=severities, blocklists_hit=list(dict.fromkeys(hits)))
+        items = [
+            BlocklistHit(
+                blocklist=str(m.get("blocklistName")),
+                item_id=str(m.get("blocklistItemId") or ""),
+                term=str(m.get("blocklistItemText") or ""),
+            )
+            for m in data.get("blocklistsMatch") or []
+            if m.get("blocklistName")
+        ]
+        return TextAnalysis(
+            severities=severities, blocklists_hit=list(dict.fromkeys(hits)), blocklist_hits=items
+        )
 
     async def close(self) -> None:
         if self._client is not None:
@@ -265,12 +288,18 @@ class ContentSafetyGate:
         self.names = names if names is not None else name_lists()
         self.budget_seconds = budget_seconds
 
-    def _block(self, code: str, field_name: str | None = None) -> GateDecision:
+    def _block(
+        self,
+        code: str,
+        field_name: str | None = None,
+        hits: tuple[BlocklistHit, ...] = (),
+    ) -> GateDecision:
         return GateDecision(
             allow=False,
             reason_code=code,
             gate_version=self.version,
             field=display_field(field_name) if field_name else None,
+            blocklist_hits=hits,
         )
 
     def _verdict(self, attack: bool, analysis: Any) -> str | None:
@@ -320,7 +349,12 @@ class ContentSafetyGate:
             name = (
                 next(iter(fields)) if len(fields) == 1 else await self._attribute(fields, blocked)
             )
-            return self._block(blocked, name)
+            hits = (
+                tuple(getattr(analysis, "blocklist_hits", None) or ())
+                if blocked.startswith("blocklist_")
+                else ()
+            )
+            return self._block(blocked, name, hits)
         flags = ("possible_real_person",) if any(possible_names(v) for v in fields.values()) else ()
         return GateDecision(
             allow=True, reason_code="ALLOWED", gate_version=self.version, flags=flags

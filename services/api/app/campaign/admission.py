@@ -60,6 +60,8 @@ class AdmissionPlan:
     estimate: dict[str, Any] | None = None
     # 011: pinned style references mapped to their base images (`{assetId, campaignId, source}`).
     style_refs: list[dict[str, Any]] = field(default_factory=list)
+    # 015: `campaign.voice` provenance when the brief came from a confirmed voice brief.
+    voice: dict[str, Any] | None = None
 
 
 @dataclass
@@ -345,9 +347,23 @@ async def quote(
 # Admission ----------------------------------------------------------------------------------
 
 
+async def check_voice(
+    deps: CampaignDeps, ctx: TenantContext, brief: CampaignBrief
+) -> dict[str, Any] | None:
+    """015 FR-035: a linked voice brief must be the caller's, unexpired, confirmed and unused
+    (`NOT_FOUND`, `VOICE_BRIEF_UNCONFIRMED`, `VOICE_BRIEF_USED`); returns its provenance."""
+    voice_brief_id = getattr(brief, "voiceBriefId", None)
+    if not voice_brief_id:
+        return None
+    if deps.voice is None:
+        raise JrError("NOT_FOUND")
+    return await deps.voice.admission_check(ctx, voice_brief_id)
+
+
 async def check(
     deps: CampaignDeps, ctx: TenantContext, brief: CampaignBrief, *, profile: CampaignProfile
 ) -> AdmissionPlan:
+    voice = await check_voice(deps, ctx, brief)
     validate_brief(brief)
     check_product_count(brief, profile)
     try:
@@ -375,6 +391,7 @@ async def check(
         claim_confirmations=confirmations,
         estimate=priced.estimates[0] if priced.estimates else None,
         style_refs=style_refs,
+        voice=voice,
     )
 
 

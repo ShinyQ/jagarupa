@@ -23,6 +23,7 @@ import {
 } from "@/lib/types/campaign";
 import { MAX_STYLE_REFS } from "@/lib/types/campaign-library";
 import { ENGINE_ID_PATTERN } from "@/lib/types/images";
+import { VOICE_BRIEF_ID_PATTERN } from "@/lib/types/voice";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const LANGUAGE_PATTERN = /^(id|en)$/;
@@ -281,6 +282,9 @@ export function sanitizeBrief(
   }
   if (raw.styleMemory !== undefined) {
     brief.styleMemory = bool(raw.styleMemory, "styleMemory");
+  }
+  if (raw.voiceBriefId !== undefined) {
+    brief.voiceBriefId = matching(VOICE_BRIEF_ID_PATTERN, raw.voiceBriefId, "voiceBriefId");
   }
   return brief;
 }

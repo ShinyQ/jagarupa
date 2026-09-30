@@ -134,6 +134,7 @@ class CampaignBrief(_Contract):
         default_factory=list, max_length=2
     )
     styleMemory: bool = True
+    voiceBriefId: str | None = Field(default=None, pattern=r"^vb-[0-9A-Za-z]{10,40}$")
 
     @model_validator(mode="after")
     def _unique_items(self) -> CampaignBrief:
