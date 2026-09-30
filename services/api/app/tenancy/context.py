@@ -27,6 +27,7 @@ _LB = r"lb-[0-9A-Za-z]{10,40}"
 _LA = r"la-[0-9A-Za-z]{10,40}"
 _SKU = r"sku-[0-9A-Za-z]{10,40}"
 _RUN = r"r-[0-9A-Za-z]{10,40}"
+_VB = r"vb-[0-9A-Za-z]{10,40}"
 
 # Writes a demo session may perform (research R17). Mirrors lib/demo/demo.config.ts.
 DEMO_WRITE_ALLOWLIST: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -61,6 +62,13 @@ DEMO_WRITE_ALLOWLIST: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("POST", re.compile(rf"^/api/v1/runs/{_RUN}/pick$")),
     # 011 campaign library: "Mirip ini" is read-equivalent (research R18).
     ("POST", re.compile(r"^/api/v1/campaign-library/similar$")),
+    # 015 voice brief (FR-047). DELETE /api/v1/voice/consent (withdrawal) stays refused.
+    ("POST", re.compile(r"^/api/v1/voice/consent$")),
+    ("POST", re.compile(r"^/api/v1/voice-briefs$")),
+    ("POST", re.compile(rf"^/api/v1/voice-briefs/{_VB}/transcript$")),
+    ("POST", re.compile(rf"^/api/v1/voice-briefs/{_VB}/mapping$")),
+    ("POST", re.compile(rf"^/api/v1/voice-briefs/{_VB}/confirmations$")),
+    ("DELETE", re.compile(rf"^/api/v1/voice-briefs/{_VB}$")),
 )
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 

@@ -12,6 +12,10 @@ param locationApp string = 'indonesiacentral'
 param locationAi string = 'eastus2'
 @description('Tier 2: Vision multimodal embeddings, Read OCR, optional image-mai')
 param locationVision string = 'eastus'
+@description('015 voice brief: location of the optional dedicated Speech account (change only after spike S12 and update the consent location label)')
+param locationSpeech string = 'eastus2'
+@description('015 voice brief: deploy spch-jr-{env}-{token} instead of using Speech on ai-jr-eus2-* (fallback if spike S12 fails)')
+param deploySpeechDedicated bool = false
 @description('Tier 3: AI Search and Foundry IQ (southeastasia since 2026-09-30: swedencentral had no Basic capacity)')
 param locationSearch string = 'southeastasia'
 @description('Resource name prefix (change only on a product rename)')
@@ -123,6 +127,7 @@ var roles = {
   kvSecretsOfficer: 'b86a8fe4-44ce-4948-aee5-eccb2c155cd7'
   kvCryptoUser: '12338af0-0e69-4776-bea7-57ae8d297424'
   acrPull: '7f951dda-4ed3-4680-a7ca-43fe172d538d'
+  speechUser: 'f2dc8367-1007-4938-bd23-fe263f013447'
 }
 
 // ================= Tier 1: app and data (Indonesia Central) =================
@@ -262,6 +267,11 @@ module vision 'modules/ai/vision.bicep' = {
   params: { location: locationVision, resourceToken: resourceToken, tags: tags }
 }
 
+module speech 'modules/ai/speech.bicep' = if (deploySpeechDedicated) {
+  name: 'jr-speech'
+  params: { location: locationSpeech, name: 'spch-jr-${environmentName}-${resourceToken}', tags: tags }
+}
+
 module guardrailVision 'modules/ai/guardrail.bicep' = if (deployImageMai) {
   name: 'jr-guardrail-eus'
   params: { accountName: vision.outputs.name, attachBlocklists: guardrailBlocklistsReady }
@@ -314,7 +324,12 @@ var trustedCallerOids = join(
 
 // ================= Role assignment plan (contracts/role-matrix.md) =================
 // kind: cognitive | project | search | storage | container | kv | secret | key | acr
-var accountNames = { eus2: 'ai-jr-eus2-${resourceToken}', eus: 'ai-jr-eus-${resourceToken}' }
+// kind: cognitive | project | search | storage | container | kv | secret | acr
+var accountNames = {
+  eus2: 'ai-jr-eus2-${resourceToken}'
+  eus: 'ai-jr-eus-${resourceToken}'
+  speech: 'spch-jr-${environmentName}-${resourceToken}'
+}
 var storageName = 'stjr${environmentName}${resourceToken}'
 var vaultName = 'kv-jr-${environmentName}-${take(resourceToken, 5)}'
 var registryName = 'crjr${environmentName}${resourceToken}'
@@ -391,8 +406,14 @@ var deployerKeyPlan = environmentName == 'dev'
       roleId: roles.kvCryptoUser
     })
   : []
-var roleAssignmentPlan = concat(appPlan, mcpTenantKeysReady ? mcpTenantSecretPlan : [], deployerPlan, deployerKeyPlan)
-var roleAssignmentPlanAll = concat(appPlan, mcpTenantSecretPlan, deployerPlan, deployerKeyPlan)
+// 015 voice brief: A13 and the deployer Cognitive Services User only with the dedicated Speech account.
+var speechPlan = deploySpeechDedicated ? concat([
+  { ref: 'A13', kind: 'cognitive', target: accountNames.speech, sub: '', principalId: apiP, principalType: sp, roleId: roles.speechUser }
+], map(deployers, d => { ref: 'D5', kind: 'cognitive', target: accountNames.speech, sub: '', principalId: d.id, principalType: d.type, roleId: roles.cognitiveUser })) : []
+var roleAssignmentPlan = concat(appPlan, mcpTenantKeysReady ? mcpTenantSecretPlan : [], deployerPlan, deployerKeyPlan, speechPlan)
+var roleAssignmentPlanAll = concat(appPlan, mcpTenantSecretPlan, deployerPlan, deployerKeyPlan, speechPlan)
+var speechEndpoint = deploySpeechDedicated ? 'https://${accountNames.speech}.cognitiveservices.azure.com/' : foundry.outputs.endpoint
+var speechLocationLabel = deploySpeechDedicated ? locationSpeech : locationAi
 
 module rbacRegistry 'modules/rbac/registry.bicep' = if (deployRoleAssignments) {
   name: 'jr-rbac-registry'
@@ -419,6 +440,12 @@ module rbacFoundry 'modules/rbac/cognitive.bicep' = if (deployRoleAssignments) {
 module rbacVision 'modules/rbac/cognitive.bicep' = if (deployRoleAssignments) {
   name: 'jr-rbac-vision'
   params: { accountName: vision.outputs.name, plan: roleAssignmentPlan }
+}
+
+module rbacSpeech 'modules/rbac/cognitive.bicep' = if (deployRoleAssignments && deploySpeechDedicated) {
+  name: 'jr-rbac-speech'
+  dependsOn: [speech]
+  params: { accountName: accountNames.speech, plan: roleAssignmentPlan }
 }
 
 module rbacSearch 'modules/rbac/search.bicep' = if (deployRoleAssignments) {
@@ -556,6 +583,12 @@ module api 'modules/app/containerapp.bicep' = {
       { name: 'LIBRARY_RECONCILER_ENABLED', value: 'true' }
       { name: 'COSMOS_CONTAINER_BRANDS', value: 'brands' }
       { name: 'BRAND_RECONCILER_ENABLED', value: 'true' }
+      // 015 voice brief: keyless Speech fast transcription (kill switch VOICE_BRIEF_ENABLED).
+      { name: 'VOICE_BRIEF_ENABLED', value: 'true' }
+      { name: 'AZURE_SPEECH_ENDPOINT', value: speechEndpoint }
+      { name: 'SPEECH_API_VERSION', value: '2025-10-15' }
+      { name: 'SPEECH_LOCATION_LABEL', value: speechLocationLabel }
+      { name: 'AZURE_COSMOS_VOICE_CONTAINER', value: 'voice_briefs' }
       { name: 'STORAGE_CONTAINERS', value: 'originals,library,assets,brandkits,playbooks,raw-generations,cutouts' }
       { name: 'MCP_SERVER_URL', value: '${mcpOrigin}/mcp' }
       // 011: internal tool routes accept only id-jr-mcp; tenant context tokens are signed with this key.
@@ -671,6 +704,8 @@ output AZURE_AI_PROJECT_ENDPOINT string = foundry.outputs.projectEndpoint
 output AZURE_AI_PROJECT_ID string = foundry.outputs.projectId
 output AZURE_VISION_ACCOUNT_NAME string = vision.outputs.name
 output AZURE_VISION_ENDPOINT string = vision.outputs.endpoint
+output AZURE_SPEECH_ENDPOINT string = speechEndpoint
+output SPEECH_LOCATION_LABEL string = speechLocationLabel
 output AZURE_SEARCH_ENDPOINT string = search.outputs.endpoint
 output AZURE_SEARCH_NAME string = search.outputs.name
 output AZURE_COSMOS_ENDPOINT string = cosmos.outputs.endpoint

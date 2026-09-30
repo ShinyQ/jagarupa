@@ -1,0 +1,30 @@
+{
+  "enabled": true,
+  "disabledReason": "none",
+  "maxSeconds": 60,
+  "minSeconds": 1,
+  "maxBytes": 2097152,
+  "acceptedMime": [
+    "audio/webm",
+    "audio/ogg",
+    "audio/mp4",
+    "audio/mpeg",
+    "audio/wav"
+  ],
+  "locales": [
+    "id-ID",
+    "en-US"
+  ],
+  "consent": {
+    "currentVersion": "voice-consent-2026.10.1",
+    "accepted": true,
+    "acceptedVersion": "voice-consent-2026.10.1"
+  },
+  "limits": {
+    "dailyLimit": 60,
+    "dailyUsed": 3,
+    "resetAt": "2026-12-01T17:00:00Z"
+  },
+  "sampleAvailable": true,
+  "speechLocationLabel": "eastus2"
+}

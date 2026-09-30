@@ -1055,6 +1055,144 @@ export interface paths {
         patch: operations["updateTenantSettings"];
         trace?: never;
     };
+    "/api/v1/voice-briefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload one recording (raw audio, at most 2 MB, 1 to 61 s), transcribe it keyless with Azure AI Speech fast transcription, mask phone and email, and screen the transcript (G1 + rules text scan). Audio is never stored. Idempotent per clientRequestId. */
+        post: operations["createVoiceBrief"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/voice-briefs/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's newest open draft for the resume banner; 404 when none. */
+        get: operations["getCurrentVoiceBrief"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/voice-briefs/{voiceBriefId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Voice Brief */
+        get: operations["getVoiceBrief"];
+        put?: never;
+        post?: never;
+        /** Discard Voice Brief */
+        delete: operations["discardVoiceBrief"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/voice-briefs/{voiceBriefId}/confirmations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record confirmations or edits of highlighted fields. */
+        post: operations["confirmVoiceBriefFields"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/voice-briefs/{voiceBriefId}/mapping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run the Brief agent on the screened transcript and return the proposed partial CampaignBrief with field states and highlights. */
+        post: operations["mapVoiceBrief"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/voice-briefs/{voiceBriefId}/transcript": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept the transcript, optionally edited; an edit re-screens and clears the mapping. */
+        post: operations["acceptVoiceTranscript"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/voice/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept the current voice consent version (audited voice.consent_granted). */
+        post: operations["acceptVoiceConsent"];
+        /** Withdraw voice consent and delete the caller's drafts; refused for demo sessions. */
+        delete: operations["withdrawVoiceConsent"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/voice/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Voice availability for the caller: flag, consent, daily limit, formats, locales. */
+        get: operations["getVoiceOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1317,6 +1455,8 @@ export interface components {
              * @default false
              */
             useStorePhotos: boolean;
+            /** Voicebriefid */
+            voiceBriefId?: string | null;
         };
         /**
          * CampaignBriefDraft
@@ -1390,6 +1530,8 @@ export interface components {
              * @default false
              */
             useStorePhotos: boolean;
+            /** Voicebriefid */
+            voiceBriefId?: string | null;
         };
         /** CampaignCard */
         CampaignCard: {
@@ -1766,6 +1908,21 @@ export interface components {
         ChipsRequest: {
             /** Chips */
             chips: components["schemas"]["ChipItem"][];
+        };
+        /** ConfirmationItem */
+        ConfirmationItem: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "confirmed" | "edited";
+            /** Field */
+            field: string;
+        };
+        /** ConfirmationsRequest */
+        ConfirmationsRequest: {
+            /** Items */
+            items: components["schemas"]["ConfirmationItem"][];
         };
         /** ConsentRequest */
         ConsentRequest: {
@@ -2553,6 +2710,11 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** MappingRequest */
+        MappingRequest: {
+            /** Touchedfields */
+            touchedFields: components["schemas"]["TouchedField"][];
+        };
         /** MeResponse */
         MeResponse: {
             activeTenant: components["schemas"]["TenantOut"];
@@ -3269,6 +3431,18 @@ export interface components {
             /** Voicesamples */
             voiceSamples?: string[] | null;
         };
+        /** TouchedField */
+        TouchedField: {
+            /** Field */
+            field: string;
+            /** Value */
+            value: string;
+        };
+        /** TranscriptAccept */
+        TranscriptAccept: {
+            /** Text */
+            text: string;
+        };
         /**
          * UpdateAssetRequest
          * @description Only fields present in the body are applied (`model_fields_set`).
@@ -3372,6 +3546,94 @@ export interface components {
             height?: number | null;
             /** Width */
             width?: number | null;
+        };
+        /** VoiceBriefView */
+        VoiceBriefView: {
+            /** Createdat */
+            createdAt: string;
+            /** Durationms */
+            durationMs: number;
+            /** Expiresat */
+            expiresAt: string;
+            /** Mapping */
+            mapping?: {
+                [key: string]: unknown;
+            } | null;
+            /** Runid */
+            runId?: string | null;
+            /** Sample */
+            sample: boolean;
+            /**
+             * Schemaversion
+             * @constant
+             */
+            schemaVersion: 1;
+            /** Screening */
+            screening: {
+                [key: string]: unknown;
+            };
+            /**
+             * Spokenlocale
+             * @enum {string}
+             */
+            spokenLocale: "id-ID" | "en-US";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "transcribed" | "screened" | "blocked" | "screen_unavailable" | "mapping" | "mapped" | "map_failed" | "confirmed" | "used";
+            /** Transcript */
+            transcript: {
+                [key: string]: unknown;
+            };
+            /** Voicebriefid */
+            voiceBriefId: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** VoiceConsentRequest */
+        VoiceConsentRequest: {
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "id" | "en";
+            /** Version */
+            version: string;
+        };
+        /** VoiceOptionsView */
+        VoiceOptionsView: {
+            /** Acceptedmime */
+            acceptedMime: string[];
+            /** Consent */
+            consent: {
+                [key: string]: unknown;
+            };
+            /**
+             * Disabledreason
+             * @enum {string}
+             */
+            disabledReason: "none" | "feature_off" | "limit_reached" | "consent_withdrawn";
+            /** Enabled */
+            enabled: boolean;
+            /** Limits */
+            limits: {
+                [key: string]: unknown;
+            };
+            /** Locales */
+            locales: ("id-ID" | "en-US")[];
+            /** Maxbytes */
+            maxBytes: number;
+            /** Maxseconds */
+            maxSeconds: number;
+            /** Minseconds */
+            minSeconds: number;
+            /** Sampleavailable */
+            sampleAvailable: boolean;
+            /** Speechlocationlabel */
+            speechLocationLabel: string;
+        } & {
+            [key: string]: unknown;
         };
         /** Warning_ */
         Warning_: {
@@ -7958,6 +8220,778 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TenantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createVoiceBrief: {
+        parameters: {
+            query: {
+                locale: string;
+                clientRequestId: string;
+                sample?: boolean;
+                replaces?: string | null;
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "audio/mp4": string;
+                "audio/mpeg": string;
+                "audio/ogg": string;
+                "audio/wav": string;
+                "audio/webm": string;
+            };
+        };
+        responses: {
+            /** @description Idempotent repeat */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceBriefView"];
+                };
+            };
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceBriefView"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getCurrentVoiceBrief: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceBriefView"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getVoiceBrief: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                voiceBriefId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceBriefView"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discardVoiceBrief: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                voiceBriefId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirmVoiceBriefFields: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                voiceBriefId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmationsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceBriefView"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    mapVoiceBrief: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                voiceBriefId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MappingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceBriefView"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    acceptVoiceTranscript: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                voiceBriefId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranscriptAccept"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceBriefView"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    acceptVoiceConsent: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoiceConsentRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    withdrawVoiceConsent: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Withdrawn */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getVoiceOptions: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceOptionsView"];
                 };
             };
             /** @description Validation Error */

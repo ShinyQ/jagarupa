@@ -82,6 +82,10 @@ def static_checks() -> list[str]:
     for f in ("modules/ai/foundry.bicep", "modules/ai/vision.bicep"):
         if "disableLocalAuth: true" not in sources[f]:
             errors.append(f"{f} must disable local auth")
+    if not re.search(r"name: 'voice_briefs', pk: hpk, ttl: 86400", cosmos):
+        errors.append("cosmos container voice_briefs must use the HPK and TTL 86400 (015)")
+    if "disableLocalAuth: true" not in sources["modules/ai/speech.bicep"]:
+        errors.append("modules/ai/speech.bicep must disable local auth")
     if "disableLocalAuth: true" not in sources["modules/search/search.bicep"]:
         errors.append("search must disable local auth")
     if "allowInsecure: false" not in sources["modules/app/containerapp.bicep"]:

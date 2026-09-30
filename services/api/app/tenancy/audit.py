@@ -51,6 +51,10 @@ AUDIT_ACTIONS = {
     "listing_pack.download",
     "listing_pack.download_zip",
     "listing_pack.share_started",
+    # 015 voice brief
+    "voice.consent_granted",
+    "voice.consent_withdrawn",
+    "voice.input_blocked",
 }
 
 

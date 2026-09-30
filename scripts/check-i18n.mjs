@@ -33,6 +33,7 @@ const CODE_SOURCES = [
   "specs/011-campaign-library-mcp/contracts/error-codes.md",
   "specs/009-composer-and-channel-export/contracts/error-codes.md",
   "specs/007-guardian-and-slop-detector/contracts/error-codes.md",
+  "specs/015-voice-brief/contracts/error-codes.md",
   "contracts/error-codes.md",
 ];
 const LIBRARY_CONFIG = "services/api/config/library.yaml";

@@ -113,6 +113,17 @@ class CopyRules:
 
 
 @dataclass
+class ScanResult:
+    """Deterministic claims scan of free text (015 `RulesHook.scan_text`). `findings` are 008
+    `rule-finding.v1` dicts with `field: transcript`, `detector: deterministic`, `target: user`
+    and `evidence.{quote, start, end}` character offsets into the scanned text."""
+
+    findings: list[dict[str, Any]] = field(default_factory=list)
+    pack_versions: list[dict[str, Any]] = field(default_factory=list)
+    fingerprint: str = ""
+
+
+@dataclass
 class ComposeResult:
     composition: Composition
     asset_ids: list[str] = field(default_factory=list)
@@ -174,6 +185,18 @@ class RulesHook(Protocol):
     ) -> list[dict[str, Any]]:
         """CH-001 to CH-027 results (`channel-check.v1` result dicts) for one composed asset,
         delegated to the 009 channel pack provider; `ocr` lines are `{text, box}` from 007."""
+        ...
+
+    async def scan_text(
+        self,
+        ctx: TenantContext,
+        text: str,
+        brand: BrandContext | None,
+        product_category: str | None,
+    ) -> ScanResult:
+        """015 (additive): claims lexicons of the tenant's resolved packs over free text (the
+        voice transcript). Optional for implementations: callers fall back to the default seed
+        scan when a registered hook does not provide it."""
         ...
 
 

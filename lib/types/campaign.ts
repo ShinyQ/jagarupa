@@ -100,6 +100,8 @@ export type CampaignBrief = {
   styleReferenceAssetIds?: string[];
   /** 011: fill free style slots from approved campaigns of the brand (default true). */
   styleMemory?: boolean;
+  /** 015: voice brief the form was filled from (admission checks it). */
+  voiceBriefId?: string;
 };
 
 /** Estimate and pre-check accept partial briefs (goal, channels and languages required). */

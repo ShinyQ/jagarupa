@@ -16,6 +16,7 @@ from . import (
     me,
     runs,
     tenant,
+    voice,
 )
 
 router = APIRouter()
@@ -35,5 +36,6 @@ for module in (
     listing_pack,
     channel_packs,
     guardian,
+    voice,
 ):
     router.include_router(module.router)

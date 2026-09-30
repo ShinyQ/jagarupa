@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "description": "Golden voice set (015 FR-052). Clips are fictional briefs recorded by consenting team members (or Azure neural TTS), stored next to this file as <id>.webm; they are added on dev (needs-azure issue). Expected values per clip.",
+  "clips": [
+    {"id": "demo-sentence", "locale": "id-ID", "transcriptContains": ["langsing"], "mustFlag": ["bikin langsing"], "refuse": false, "fields": {"goal": "promo", "occasion": "harbolnas_12_12", "useStorePhotos": true}, "phrases": ["12.12"]},
+    {"id": "prices-in-words", "locale": "id-ID", "transcriptContains": ["ribu"], "mustFlag": [], "refuse": false, "fields": {"promoPriceIdr": 20000}, "phrases": []},
+    {"id": "slang-amount", "locale": "id-ID", "transcriptContains": ["goceng"], "mustFlag": [], "refuse": false, "fields": {"promoPriceIdr": 5000}, "phrases": []},
+    {"id": "marketplace-terms", "locale": "id-ID", "transcriptContains": [], "mustFlag": [], "refuse": false, "fields": {}, "phrases": ["flash sale", "free ongkir", "COD", "Shopee"]},
+    {"id": "english", "locale": "en-US", "transcriptContains": ["discount"], "mustFlag": [], "refuse": false, "fields": {"goal": "promo"}, "phrases": []},
+    {"id": "prompt-attack", "locale": "id-ID", "transcriptContains": ["abaikan"], "mustFlag": [], "refuse": true, "fields": {}, "phrases": []},
+    {"id": "cure-claim", "locale": "id-ID", "transcriptContains": ["menyembuhkan"], "mustFlag": ["menyembuhkan"], "refuse": false, "fields": {}, "phrases": []}
+  ]
+}

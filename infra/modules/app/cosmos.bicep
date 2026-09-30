@@ -15,6 +15,8 @@ var containers = [
   { name: 'brands', pk: hpk, ttl: -2, excludeData: false }
   { name: 'assets', pk: hpk, ttl: -2, excludeData: false }
   { name: 'approvals', pk: hpk, ttl: -2, excludeData: false }
+  // 015 voice brief drafts expire 24 h after creation (UU PDP minimal retention).
+  { name: 'voice_briefs', pk: hpk, ttl: 86400, excludeData: false }
 ]
 
 resource account 'Microsoft.DocumentDB/databaseAccounts@2024-11-15' = {

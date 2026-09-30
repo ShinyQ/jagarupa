@@ -130,6 +130,16 @@ class Settings(BaseSettings):
     judge_borderline_margin: int = Field(default=8, ge=0, le=20)
     guardian_calibration_file: str = ""
     guardian_code_workers: int = Field(default=2, ge=1, le=8)
+    # Voice brief (feature 015): Speech fast transcription on the shared AIServices account (or the
+    # optional dedicated Speech account), keyless. VOICE_BRIEF_ENABLED is the kill switch.
+    voice_brief_enabled: bool = True
+    azure_speech_endpoint: str = ""
+    speech_api_version: str = "2025-10-15"
+    speech_location_label: str = "eastus2"
+    cosmos_container_voice_briefs: str = Field(
+        default="voice_briefs", alias="AZURE_COSMOS_VOICE_CONTAINER"
+    )
+    voice_config_path: Path = SERVICE_ROOT / "config" / "voice.yaml"
 
     # Observability
     applicationinsights_connection_string: str = ""
