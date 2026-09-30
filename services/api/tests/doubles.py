@@ -34,8 +34,11 @@ class MemTenantRepository:
         await asyncio.sleep(0)
         if tenant.tenant_id in self.tenants:
             return False
-        self.tenants[tenant.tenant_id] = tenant.to_doc()
         self.memberships[(membership.tenant_id, membership.user_id)] = membership.to_doc()
+        await asyncio.sleep(0)
+        if tenant.tenant_id in self.tenants:
+            return False
+        self.tenants[tenant.tenant_id] = tenant.to_doc()
         return True
 
     async def system_upsert_membership(self, membership: Membership) -> None:

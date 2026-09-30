@@ -201,9 +201,18 @@ class TenancyService:
             updated_at=now,
         )
         created = await self.tenants.system_create_tenant(tenant, membership)
+        grant = self.platform.plan("free").grant_credits
+        if not created:
+            # Repair an interrupted provisioning: owner membership and the one free grant.
+            existing = await self.tenants.system_get_tenant(tenant_id)
+            if existing is not None and existing.created_by == user.user_id:
+                if await self.tenants.system_get_membership(tenant_id, user.user_id) is None:
+                    await self.tenants.system_upsert_membership(membership)
+                ctx = TenantContext.system_for(existing)
+                if grant > 0 and not await self.ledger.has_grant(ctx, "free_plan_grant"):
+                    await self.ledger.grant(ctx, grant, "free_plan_grant")
         if created:
             ctx = TenantContext.system_for(tenant)
-            grant = self.platform.plan("free").grant_credits
             if grant > 0:
                 await self.ledger.grant(ctx, grant, "free_plan_grant")
             await self.audit.record(

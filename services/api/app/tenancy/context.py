@@ -115,9 +115,7 @@ async def get_tenant_context(
     request: Request, caller: Annotated[CallerIdentity, Depends(get_caller)]
 ) -> TenantContext:
     services: Services = request.app.state.services
-    return await resolve_tenant_context(
-        services, caller, request.method.upper(), request.url.path
-    )
+    return await resolve_tenant_context(services, caller, request.method.upper(), request.url.path)
 
 
 TenantCtx = Annotated[TenantContext, Depends(get_tenant_context)]

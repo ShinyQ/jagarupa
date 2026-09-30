@@ -27,6 +27,9 @@ export default async function SellerLayout({
   if (!ctx.ok) {
     const { code } = ctx.error;
     if (code === "UNAUTHENTICATED") redirect("/login");
+    if (code === "TENANT_FORBIDDEN" && ctx.error.details?.reason === "suspended") {
+      redirect("/no-access?reason=suspended");
+    }
     if (code === "NO_ACCESS" || code === "TENANT_FORBIDDEN") {
       redirect("/no-access");
     }

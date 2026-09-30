@@ -89,7 +89,9 @@
       "body": "Akun kamu belum terdaftar sebagai penjual di JagaRupa.",
       "guidance": "Kalau kamu sudah daftar, hubungi tim JagaRupa dan sebutkan email yang kamu pakai buat masuk.",
       "signedInAs": "Kamu masuk sebagai {email}",
-      "tryOther": "Keluar dan pakai akun lain"
+      "tryOther": "Keluar dan pakai akun lain",
+      "suspendedTitle": "Toko kamu lagi dinonaktifkan",
+      "suspendedBody": "Akses ke toko ini sedang dihentikan sementara oleh tim JagaRupa."
     }
   },
   "seller": {

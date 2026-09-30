@@ -71,11 +71,15 @@ class CosmosTenantRepository:
     async def system_create_tenant(self, tenant: Tenant, membership: Membership) -> bool:
         from azure.cosmos.exceptions import CosmosResourceExistsError
 
+        if await self._read(tenant.tenant_id, tenant.tenant_id) is not None:
+            return False
+        # Membership first: a crash between the writes leaves no tenant, so a retry creates
+        # it (a tenant without its owner membership would lock the seller out).
+        await self._c.upsert_item(membership.to_doc())
         try:
             await self._c.create_item(tenant.to_doc())
         except CosmosResourceExistsError:
             return False
-        await self._c.upsert_item(membership.to_doc())
         return True
 
     async def system_upsert_membership(self, membership: Membership) -> None:

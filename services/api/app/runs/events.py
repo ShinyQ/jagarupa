@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 
 from app.core.ids import iso
 from app.db.errors import Conflict
-from app.runs.models import EVENT_TYPES
+from app.runs.models import EVENT_TYPES, TERMINAL_EVENT_TYPES
 from app.runs.repository import EventRepository
 
 if TYPE_CHECKING:
@@ -44,6 +44,8 @@ class EventStore:
         self._locks: dict[str, asyncio.Lock] = {}
         self._last: dict[str, int] = {}
         self._subscribers: dict[str, set[asyncio.Queue[dict[str, Any]]]] = {}
+        # Exactly one terminal event per run: a second terminal append returns the first.
+        self._terminal: dict[str, dict[str, Any]] = {}
 
     def last_seq(self, run_id: str) -> int:
         return self._last.get(run_id, 0)
@@ -58,7 +60,9 @@ class EventStore:
         lock = self._locks.setdefault(run_id, asyncio.Lock())
         async with lock:
             if run_id not in self._last:
-                self._last[run_id] = await self._repo.last_seq(run_id)
+                await self._load(run_id)
+            if event_type in TERMINAL_EVENT_TYPES and run_id in self._terminal:
+                return self._terminal[run_id]
             while True:
                 seq = self._last[run_id] + 1
                 doc = {
@@ -75,14 +79,30 @@ class EventStore:
                 try:
                     await self._repo.create(doc)
                 except Conflict:
-                    self._last[run_id] = await self._repo.last_seq(run_id)
+                    await self._load(run_id)
+                    if event_type in TERMINAL_EVENT_TYPES and run_id in self._terminal:
+                        return self._terminal[run_id]
                     continue
                 self._last[run_id] = seq
                 break
-        env = envelope(doc)
+            env = envelope(doc)
+            if event_type in TERMINAL_EVENT_TYPES:
+                self._terminal[run_id] = env
         for queue in list(self._subscribers.get(run_id, ())):
             queue.put_nowait(env)
         return env
+
+    async def _load(self, run_id: str) -> None:
+        """Load the last seq (and a stored terminal event) after a restart or a conflict."""
+        last = await self._repo.last_seq(run_id)
+        self._last[run_id] = last
+        if last and run_id not in self._terminal:
+            for doc in await self._repo.list_after(run_id, last - 1):
+                if doc["type"] in TERMINAL_EVENT_TYPES:
+                    self._terminal[run_id] = envelope(doc)
+
+    def terminal(self, run_id: str) -> dict[str, Any] | None:
+        return self._terminal.get(run_id)
 
     async def replay(self, run_id: str, after_seq: int) -> list[dict[str, Any]]:
         return [envelope(doc) for doc in await self._repo.list_after(run_id, after_seq)]

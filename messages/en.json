@@ -89,7 +89,9 @@
       "body": "Your account is not registered as a seller on JagaRupa yet.",
       "guidance": "If you already signed up, contact the JagaRupa team and mention the email you use to sign in.",
       "signedInAs": "You are signed in as {email}",
-      "tryOther": "Sign out and use another account"
+      "tryOther": "Sign out and use another account",
+      "suspendedTitle": "Your shop is suspended",
+      "suspendedBody": "Access to this shop has been paused by the JagaRupa team."
     }
   },
   "seller": {

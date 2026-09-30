@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from app.queue.fair_queue import Ticket
 
@@ -22,6 +22,7 @@ class ActiveRun:
     cancel_requested: bool = False
     task: asyncio.Task[None] | None = None
     finalized: bool = False
+    pending: tuple[Any, ...] | None = None
     started: bool = field(default=False)
 
 

@@ -47,24 +47,29 @@ class CreditLedger:
         self, ctx: TenantContext, change: Callable[[dict[str, Any]], dict[str, Any]]
     ) -> dict[str, Any]:
         async with self._lock(ctx.tenant_id):
-            for attempt in range(MAX_ETAG_RETRIES):
-                current = await self._repo.get_balance(ctx)
-                if current is None:
-                    fresh = {"type": "credit_balance", "available": 0, "reserved": 0}
-                    try:
-                        await self._repo.create_balance(ctx, {**fresh, "updatedAt": iso()})
-                    except Conflict:
-                        pass
-                    continue
-                etag = current.get("_etag", "")
-                updated = change(dict(current))
-                updated["updatedAt"] = iso()
+            return await self._mutate_locked(ctx, change)
+
+    async def _mutate_locked(
+        self, ctx: TenantContext, change: Callable[[dict[str, Any]], dict[str, Any]]
+    ) -> dict[str, Any]:
+        for attempt in range(MAX_ETAG_RETRIES):
+            current = await self._repo.get_balance(ctx)
+            if current is None:
+                fresh = {"type": "credit_balance", "available": 0, "reserved": 0}
                 try:
-                    await self._repo.replace_balance(ctx, updated, etag)
-                    return updated
-                except PreconditionFailed:
-                    await asyncio.sleep(random.uniform(0.005, 0.05) * (attempt + 1))
-            raise JrError("INTERNAL_ERROR", "Credit balance is busy; retry.")
+                    await self._repo.create_balance(ctx, {**fresh, "updatedAt": iso()})
+                except Conflict:
+                    pass
+                continue
+            etag = current.get("_etag", "")
+            updated = change(dict(current))
+            updated["updatedAt"] = iso()
+            try:
+                await self._repo.replace_balance(ctx, updated, etag)
+                return updated
+            except PreconditionFailed:
+                await asyncio.sleep(random.uniform(0.005, 0.05) * (attempt + 1))
+        raise JrError("INTERNAL_ERROR", "Credit balance is busy; retry.")
 
     async def _entry(
         self,
@@ -118,6 +123,16 @@ class CreditLedger:
             await self._mutate(ctx, change)
             return await self._entry(ctx, "reserve", amount, run_id, "run_admission")
 
+    async def _closed(self, ctx: TenantContext, run_id: str, reserved: int) -> Settlement | None:
+        """The settlement already recorded for this run, if any (settle and refund are
+        idempotent per run so retries and races never release a reservation twice)."""
+        for entry in await self._repo.list_entries(ctx, limit=20, run_id=run_id):
+            if entry["entryType"] == "settle":
+                return Settlement(reserved, entry["amount"], max(0, reserved - entry["amount"]))
+            if entry["entryType"] == "refund":
+                return Settlement(reserved, 0, entry["amount"])
+        return None
+
     async def settle(
         self, ctx: TenantContext, run_id: str, reserved: int, actual: int, reason: str = "run_end"
     ) -> Settlement:
@@ -126,29 +141,41 @@ class CreditLedger:
         if actual == 0:
             return await self.refund(ctx, run_id, reserved, reason)
         with span("jr.credits.settle", tenant=ctx.tenant_id, run=run_id, credits=actual):
+            async with self._lock(ctx.tenant_id):
+                done = await self._closed(ctx, run_id, reserved)
+                if done is not None:
+                    return done
 
-            def change(doc: dict[str, Any]) -> dict[str, Any]:
-                doc["reserved"] = max(0, int(doc.get("reserved", 0)) - reserved)
-                doc["available"] = int(doc.get("available", 0)) + (reserved - actual)
-                return doc
+                def change(doc: dict[str, Any]) -> dict[str, Any]:
+                    doc["reserved"] = max(0, int(doc.get("reserved", 0)) - reserved)
+                    doc["available"] = int(doc.get("available", 0)) + (reserved - actual)
+                    return doc
 
-            await self._mutate(ctx, change)
-            await self._entry(ctx, "settle", actual, run_id, reason)
-            return Settlement(reserved, actual, reserved - actual)
+                await self._mutate_locked(ctx, change)
+                await self._entry(ctx, "settle", actual, run_id, reason)
+                return Settlement(reserved, actual, reserved - actual)
 
     async def refund(
         self, ctx: TenantContext, run_id: str, reserved: int, reason: str
     ) -> Settlement:
         with span("jr.credits.refund", tenant=ctx.tenant_id, run=run_id, credits=reserved):
+            async with self._lock(ctx.tenant_id):
+                done = await self._closed(ctx, run_id, reserved)
+                if done is not None:
+                    return done
 
-            def change(doc: dict[str, Any]) -> dict[str, Any]:
-                doc["reserved"] = max(0, int(doc.get("reserved", 0)) - reserved)
-                doc["available"] = int(doc.get("available", 0)) + reserved
-                return doc
+                def change(doc: dict[str, Any]) -> dict[str, Any]:
+                    doc["reserved"] = max(0, int(doc.get("reserved", 0)) - reserved)
+                    doc["available"] = int(doc.get("available", 0)) + reserved
+                    return doc
 
-            await self._mutate(ctx, change)
-            await self._entry(ctx, "refund", reserved, run_id, reason)
-            return Settlement(reserved, 0, reserved)
+                await self._mutate_locked(ctx, change)
+                await self._entry(ctx, "refund", reserved, run_id, reason)
+                return Settlement(reserved, 0, reserved)
+
+    async def has_grant(self, ctx: TenantContext, reason: str) -> bool:
+        entries = await self._repo.list_entries(ctx, limit=50)
+        return any(e["entryType"] == "grant" and e.get("reason") == reason for e in entries)
 
     async def summary(self, ctx: TenantContext, limit: int = 20) -> dict[str, Any]:
         balance = await self._repo.get_balance(ctx) or {}

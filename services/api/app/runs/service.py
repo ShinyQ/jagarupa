@@ -129,6 +129,7 @@ class RunService:
             active = ActiveRun(
                 run_id=run_id, tenant_id=ctx.tenant_id, kind=kind.name, ctx=ctx, ticket=ticket
             )
+            self.registry.add(active)
             try:
                 await self.runs.create(ctx, run)
                 await self.events.append(
@@ -138,10 +139,10 @@ class RunService:
                     {"kind": kind.name, "state": "queued", "estimatedCredits": estimate},
                 )
             except BaseException:
+                self.registry.remove(run_id)
                 self.queue.cancel(ticket)
                 await self.ledger.refund(ctx, run_id, estimate, "admission_failed")
                 raise
-            self.registry.add(active)
             active.task = asyncio.create_task(self._execute(active, run, data))
             current.set_attribute("jagarupa.run", run_id)
             current.set_attribute("jagarupa.outcome", "accepted")
@@ -222,10 +223,14 @@ class RunService:
         except Exception:
             logger.exception("Run %s failed", run.id)
             try:
-                settlement = await self.ledger.refund(ctx, run.id, reserved, "system_failure")
-                await self._finish(
-                    active, run, "failed", "system_failure", "INTERNAL_ERROR", settlement
-                )
+                if active.pending is not None:
+                    # Credits were already settled: retry the intended terminal write only.
+                    await self._finish(active, run, *active.pending)
+                else:
+                    settlement = await self.ledger.refund(ctx, run.id, reserved, "system_failure")
+                    await self._finish(
+                        active, run, "failed", "system_failure", "INTERNAL_ERROR", settlement
+                    )
             except Exception:
                 logger.exception("Could not finalize failed run %s", run.id)
         finally:
@@ -243,13 +248,12 @@ class RunService:
         settlement: Settlement,
         result: dict[str, Any] | None = None,
     ) -> None:
-        if active is not None:
-            if active.finalized:
-                return
-            active.finalized = True
-        ctx = active.ctx if active is not None else None
-        assert ctx is not None
-        await self.write_terminal(ctx, run, state, reason, code, settlement, result)
+        assert active is not None
+        if active.finalized:
+            return
+        active.pending = (state, reason, code, settlement, result)
+        await self.write_terminal(active.ctx, run, state, reason, code, settlement, result)
+        active.finalized = True
 
     async def write_terminal(
         self,
@@ -269,6 +273,11 @@ class RunService:
         if result:
             payload["result"] = result
         env = await self.events.append(ctx, run.id, TERMINAL_EVENT_FOR_STATE[state], payload)
+        # The event store keeps exactly one terminal event; the run document follows it.
+        data = env["data"]
+        state = data.get("state", state)
+        reason, code = data.get("reason"), data.get("code")
+        settlement = Settlement(**data["credits"]) if "credits" in data else settlement
         run.state = state  # type: ignore[assignment]
         run.endedAt = iso()
         run.lastSeq = env["seq"]
@@ -293,14 +302,21 @@ class RunService:
     async def cancel(self, ctx: TenantContext, run_id: str) -> Run:
         ctx.require("runs.cancel")
         run = await self.get(ctx, run_id)
-        if run.terminal:
-            raise JrError("RUN_NOT_CANCELLABLE", details={"state": run.state})
+        # Look up the registry after the read: a run that finished meanwhile is gone from it
+        # and its terminal event is known to the event store.
         active = self.registry.get(ctx.tenant_id, run_id)
+        terminal = self.events.terminal(run_id)
+        if run.terminal or (active is None and terminal is not None):
+            state = terminal["data"]["state"] if terminal else run.state
+            raise JrError("RUN_NOT_CANCELLABLE", details={"state": state})
         run.cancelRequested = True
         if active is None:
-            # Not tracked in memory (should not happen on a single replica): end it now.
+            # Orphaned run (not tracked in memory): end it now. Ledger and event store are
+            # idempotent per run, so a concurrent finish cannot refund or terminate twice.
             settlement = await self.ledger.refund(ctx, run.id, run.credits.reserved, "cancelled")
             await self.write_terminal(ctx, run, "cancelled", "user_cancelled", None, settlement)
+            if run.state != "cancelled":
+                raise JrError("RUN_NOT_CANCELLABLE", details={"state": run.state})
             return run
         active.cancel_requested = True
         active.ticket.changed.set()

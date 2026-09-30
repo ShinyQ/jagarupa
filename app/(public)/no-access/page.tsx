@@ -13,7 +13,13 @@ export async function generateMetadata() {
 }
 
 /** Shown when the signed-in person has no tenant (FR-011). No tenant data here. */
-export default async function NoAccessPage() {
+export default async function NoAccessPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ reason?: string }>;
+}) {
+  const { reason } = await searchParams;
+  const suspended = reason === "suspended";
   const t = await getTranslations("auth.noAccess");
   const tc = await getTranslations("common");
   const session = await readSession();
@@ -32,8 +38,12 @@ export default async function NoAccessPage() {
               {tc("appName")}
             </span>
           </div>
-          <h1 className="mt-6 text-title2 font-semibold">{t("title")}</h1>
-          <p className="mt-2 text-body text-neutral-fg1">{t("body")}</p>
+          <h1 className="mt-6 text-title2 font-semibold">
+            {suspended ? t("suspendedTitle") : t("title")}
+          </h1>
+          <p className="mt-2 text-body text-neutral-fg1">
+            {suspended ? t("suspendedBody") : t("body")}
+          </p>
           <p className="mt-2 text-body text-neutral-fg2">{t("guidance")}</p>
           {session?.email ? (
             <p className="mt-4 text-caption text-neutral-fg3">
