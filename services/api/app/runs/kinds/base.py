@@ -55,6 +55,10 @@ class ExecutionContext:
     # Run document `image` block for image-producing kinds (feature 005); mutations are persisted
     # with the terminal write.
     image: dict[str, Any] | None = None
+    # Run document `campaign` block (feature 006), persisted like `image`; `save()` writes the run
+    # document now (for example the pick state) instead of waiting for the terminal write.
+    campaign: dict[str, Any] | None = None
+    save: Callable[[], Awaitable[None]] | None = None
 
 
 class RunKind(Protocol):
@@ -82,7 +86,9 @@ class ImageKindInput(BaseModel):
 
 class ImageKind(Protocol):
     """Kinds with `produces_images = True` implement `image_request`; admission resolves the
-    engine and adds the image credits to the base price before reserving (feature 005)."""
+    engine and adds the image credits to the base price before reserving (feature 005). A kind
+    may also implement `needs_images(data) -> bool` to skip engine resolution for one input
+    (006: briefs whose channels are all non-generative)."""
 
     produces_images: bool
 
@@ -97,6 +103,9 @@ class AdmissionHooks(Protocol):
     async def before_admit(self, ctx: TenantContext, data: BaseModel) -> None: ...
 
     async def after_admit(self, ctx: TenantContext, data: BaseModel, run_id: str) -> None: ...
+
+    def run_block(self, data: BaseModel) -> dict[str, Any] | None:
+        """Initial `campaign` block of the run document (feature 006)."""
 
 
 _REGISTRY: dict[str, RunKind] = {}

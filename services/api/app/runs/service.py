@@ -89,7 +89,13 @@ class RunService:
             if before_admit is not None:
                 await before_admit(ctx, data)
             image_block, image_credits = None, 0
-            if getattr(kind, "produces_images", False):
+            needs_images = getattr(kind, "needs_images", None)
+            produces = (
+                needs_images(data)
+                if needs_images is not None
+                else getattr(kind, "produces_images", False)
+            )
+            if produces:
                 # Engine resolution and image pricing before any reservation (FR-009).
                 if self.images is None:
                     raise JrError(
@@ -131,6 +137,8 @@ class RunService:
             plan = self.platform.plan(ctx.tenant.plan)
             estimate = kind.estimate_credits(data, self.platform) + image_credits
             run_id = run_id or f"r-{ulid()}"
+            run_block = getattr(kind, "run_block", None)
+            campaign_block = run_block(data) if run_block is not None else None
             ticket = Ticket(
                 run_id=run_id,
                 tenant_id=ctx.tenant_id,
@@ -154,6 +162,7 @@ class RunService:
                 credits=RunCredits(estimated=estimate, reserved=estimate),
                 reserveEntryId=entry_id,
                 image=image_block,
+                campaign=campaign_block,
                 createdAt=iso(),
             )
             active = ActiveRun(
@@ -225,6 +234,10 @@ class RunService:
             async def emit(event_type: str, payload: dict[str, Any]) -> dict[str, Any]:
                 return await self.events.append(ctx, run.id, event_type, payload)
 
+            async def save() -> None:
+                if not active.finalized:
+                    await self.runs.update(ctx, run)
+
             with span("jr.run.execute", tenant=ctx.tenant_id, run=run.id, run_kind=run.kind) as sp:
                 try:
                     result = await kind.execute(
@@ -236,6 +249,8 @@ class RunService:
                             reserved=reserved,
                             sleep=self.sleep,
                             image=run.image,
+                            campaign=run.campaign,
+                            save=save,
                         ),
                         data,
                     )

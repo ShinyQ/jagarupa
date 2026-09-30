@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel
 
-from app.campaign import admission
+from app.campaign import admission, plan
 from app.campaign.models import CampaignBrief
 from app.campaign.profile import resolve_profile
 from app.credits.pricing import PlatformConfig
@@ -83,6 +83,33 @@ class CampaignKind:
         if found is None:
             raise RuntimeError("campaign admission plan missing (before_admit not called)")
         return found[0]
+
+    def needs_images(self, data: BaseModel) -> bool:
+        """False when every channel is non-generative (FR-037): no engine resolution and 0
+        image credits."""
+        assert isinstance(data, CampaignBrief)
+        try:
+            return not plan.skips_generation(list(data.channels))
+        except KeyError:
+            return True
+
+    def run_block(self, data: BaseModel) -> dict[str, Any]:
+        """Initial `campaign` block of the run document (data-model section 1)."""
+        found = self._pending.get(id(data))
+        admitted = found[0] if found is not None else None
+        profile = (admitted.profile if admitted else None) or resolve_profile(
+            admitted.brand_resolved.rubric if admitted else None
+        )
+        n = admitted.n if admitted else profile.n_default
+        reason = admitted.n_reason if admitted else "default"
+        return {
+            "profile": profile.snapshot(n_chosen=n, n_reason=reason),
+            "claimConfirmations": list(admitted.claim_confirmations) if admitted else [],
+            "pick": {"state": "none"},
+            "loopsUsed": 0,
+            "outcome": None,
+            "degraded": False,
+        }
 
     def image_request(self, data: BaseModel) -> tuple[str | None, bool | None, RenderPlan]:
         assert isinstance(data, CampaignBrief)

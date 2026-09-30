@@ -7,8 +7,11 @@ registered. Agents are `FakeAgents` with responders per role (tests may replace 
 
 from __future__ import annotations
 
+import asyncio
+import json
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -50,8 +53,94 @@ def structured_brief_for(_system: str, _content: Any, _output: Any) -> dict[str,
     }
 
 
+COMPOSITIONS = ["thirds_right", "thirds_left", "top_down_flatlay", "centered_catalog"]
+
+
+def _payload(content: Any) -> dict[str, Any]:
+    first = content[0]["text"] if isinstance(content, list) else content
+    return json.loads(first)
+
+
+def shot_spec_for(_system: str, content: Any, _output: Any) -> dict[str, Any]:
+    p = _payload(content)
+    index = int(p.get("index") or 0)
+    zones = p.get("negativeSpaceZones") or ["top_30"]
+    previous = p.get("previousSpec")
+    if previous is not None:
+        spec = json.loads(json.dumps(previous))
+        targeted = p.get("fieldsToChange") or ["lighting"]
+        changed = []
+        for field_name in targeted:
+            if field_name == "lighting":
+                current = spec["lighting"]["source"]
+                spec["lighting"]["source"] = (
+                    "window_right" if current != "window_right" else "window_left"
+                )
+            elif field_name == "composition":
+                spec["composition"] = (
+                    "thirds_left" if spec.get("composition") != "thirds_left" else "thirds_right"
+                )
+            elif field_name == "props":
+                spec["props"] = (p.get("props") or [])[2:4]
+            else:
+                continue
+            changed.append(field_name)
+        if not changed:
+            spec["lighting"]["source"] = "overcast_daylight"
+            changed = ["lighting"]
+        spec["changedFromPrevious"] = changed
+        return spec
+    return {
+        "schemaVersion": 1,
+        "intendedUse": "Instagram feed promo for a home seller",
+        "presetId": p.get("assignedPresetId"),
+        "composition": COMPOSITIONS[index % len(COMPOSITIONS)],
+        "scene": {
+            "setting": (p.get("settings") or ["warung_counter"])[0],
+            "description": "small counter in the morning, worn wooden table",
+        },
+        "subject": {"type": "product", "placement": "center", "scale": 0.45},
+        "props": (p.get("props") or [])[:2],
+        "camera": {
+            "angle": "high_45",
+            "lens": "50mm",
+            "framing": "medium_close",
+            "dof": "moderate",
+        },
+        "lighting": {"source": "window_left", "time": "07:30", "quality": "soft"},
+        "grade": {"lutId": "warm_natural", "saturation": "natural", "grain": "light"},
+        "negativeSpace": {"zone": zones[0], "rule": "calm_low_detail"},
+        "constraints": [
+            "no text, letters, logos or signage",
+            "do not change the product shape, label or color",
+            "no glamorization, no heavy retouching",
+        ],
+    }
+
+
+def copy_for(_system: str, content: Any, _output: Any) -> dict[str, Any]:
+    p = _payload(content)
+    if p.get("task") == "copy_en":
+        return {
+            "headline": "Spicy level 5 sambal",
+            "caption": "Sambal Bawang, pedas level 5, 250 gram per jar. Now only {harga_promo}.",
+            "cta": "Order now",
+            "hashtags": ["#sambal"],
+            "placeholders": ["harga_promo"],
+        }
+    return {
+        "headline": "Sambal pedas level 5",
+        "caption": "Sambal Bawang pedas level 5, isi 250 gram. Sekarang cuma {harga_promo} kak.",
+        "cta": "Pesan sekarang",
+        "hashtags": ["#sambal", "#umkm"],
+        "placeholders": ["harga_promo"],
+    }
+
+
 def default_agents() -> FakeAgents:
-    return FakeAgents({"brief": structured_brief_for})
+    return FakeAgents(
+        {"brief": structured_brief_for, "art_director": shot_spec_for, "copywriter": copy_for}
+    )
 
 
 @dataclass
@@ -151,6 +240,60 @@ async def build_campaign_env(agents: FakeAgents | None = None, **extra: Any) -> 
     return cenv
 
 
+EVENT_SCHEMA = json.loads(
+    (Path(__file__).resolve().parents[4] / "contracts/events/run-event.v1.schema.json").read_text()
+)
+RESULT_SCHEMA = json.loads(
+    (
+        Path(__file__).resolve().parents[4] / "contracts/campaign/campaign-result.v1.schema.json"
+    ).read_text()
+)
+
+
+def validate_event(envelope: dict[str, Any]) -> None:
+    from jsonschema import Draft202012Validator
+
+    Draft202012Validator(EVENT_SCHEMA).validate(envelope)
+
+
+def validate_result(result: dict[str, Any]) -> None:
+    from jsonschema import Draft202012Validator
+
+    Draft202012Validator(RESULT_SCHEMA).validate(result)
+
+
+def run_events(cenv: CampaignEnv, run_id: str) -> list[dict[str, Any]]:
+    """Client envelopes of a run in seq order (tenant id stripped like the SSE route)."""
+    from app.runs.events import envelope
+
+    bucket = cenv.env.events.events.get(run_id, {})
+    return [envelope(bucket[s]) for s in sorted(bucket)]
+
+
+async def start_campaign(cenv: CampaignEnv, tenant_id: str = TENANT_A, **brief: Any) -> str:
+    async with cenv.client(tenant_id) as client:
+        res = await client.post(
+            "/api/v1/runs", json={"kind": "campaign", "input": cenv.brief(tenant_id, **brief)}
+        )
+    assert res.status_code == 202, res.text
+    return res.json()["runId"]
+
+
+async def wait_for(predicate, timeout: float = 20.0) -> Any:
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + timeout
+    while loop.time() < deadline:
+        value = predicate()
+        if value:
+            return value
+        await asyncio.sleep(0.01)
+    raise AssertionError("condition not reached")
+
+
+async def wait_gate(cenv: CampaignEnv, run_id: str, tenant_id: str = TENANT_A):
+    return await wait_for(lambda: cenv.deps.pick_gates.get(tenant_id, run_id))
+
+
 @pytest.fixture(autouse=True)
 def _reset_campaign_state():
     hooks.reset()
@@ -178,4 +321,6 @@ __all__ = [
     "default_agents",
     "seed_product",
     "structured_brief_for",
+    "shot_spec_for",
+    "copy_for",
 ]

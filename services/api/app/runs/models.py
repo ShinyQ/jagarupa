@@ -155,6 +155,9 @@ class Run(BaseModel):
     outcome: RunOutcome | None = None
     cancelRequested: bool = False
     image: dict[str, Any] | None = None
+    # Feature 006 campaign block (data-model section 1); mutated by the run kind and persisted
+    # with run updates and the terminal write, like `image`.
+    campaign: dict[str, Any] | None = None
     createdAt: str
     startedAt: str | None = None
     endedAt: str | None = None

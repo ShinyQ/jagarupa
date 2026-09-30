@@ -154,3 +154,53 @@ async def test_function_middleware_allowlist_and_screening():
     blocked = await run("find_similar", ATTACK)
     assert blocked == TOOL_OUTPUT_BLOCKED
     assert emit.events[-1][0] == "guardrail.blocked"
+
+
+async def test_attack_in_library_verbalization_is_dropped_and_run_continues(campaign_env):
+    from app.library.models import Description
+    from tests.campaign.conftest import (
+        TENANT_A,
+        run_events,
+        start_campaign,
+        validate_event,
+        wait_gate,
+    )
+    from tests.conftest import wait_terminal
+    from tests.library.conftest import seed_asset
+
+    cenv = campaign_env
+    lib = cenv.brand_env.lib
+    ctx = lib.ctx(TENANT_A)
+    clean = await seed_asset(lib, TENANT_A, category="lifestyle", product_name=None, seed=7)
+    bad = await seed_asset(lib, TENANT_A, category="lifestyle", product_name=None, seed=8)
+    found = await lib.repo.get_asset(ctx, bad.id)
+    record, etag = found
+    record.description = Description(captionEn=ATTACK, captionId=ATTACK, tags=["meja"])
+    await lib.repo.replace_asset(ctx, record, etag)
+
+    run_id = await start_campaign(cenv)
+    gate = await wait_gate(cenv, run_id)
+    gate.submit(gate.candidate_ids[0], "u-alpha")
+    run = await wait_terminal(cenv.env, TENANT_A, run_id, timeout=30)
+    assert run["state"] == "succeeded", run
+    events = run_events(cenv, run_id)
+    for env in events:
+        validate_event(env)
+    blocked = [e["data"] for e in events if e["type"] == "guardrail.blocked"]
+    assert blocked == [
+        {"stage": "G3", "reasonCode": "indirect_attack_dropped", "category": "library"}
+    ]
+    used = {
+        r["assetId"] for c in cenv.repo.of(TENANT_A, "campaign_candidate") for r in c["references"]
+    }
+    assert bad.id not in used and clean.id in used
+    refs_step = [
+        e["data"]["params"]
+        for e in events
+        if e["type"] == "agent.step"
+        and e["data"]["agent"] == "references"
+        and e["data"]["status"] == "completed"
+    ][0]
+    assert refs_step["fallback"] is True
+    assert f"style:{clean.id}" in refs_step.values()
+    assert ATTACK not in str(events)

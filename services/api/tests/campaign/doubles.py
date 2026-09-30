@@ -205,3 +205,34 @@ def rgba_cutout(width: int = 200, height: int = 260, color=(200, 40, 30)) -> byt
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return buf.getvalue()
+
+
+class BlockingAgents(FakeAgents):
+    """Fake agents whose calls for `block_role` wait until `release` is set (in-flight call)."""
+
+    def __init__(self, responders: dict[str, Responder], block_role: str) -> None:
+        import asyncio
+
+        super().__init__(responders)
+        self.block_role = block_role
+        self.release = asyncio.Event()
+        self.entered = asyncio.Event()
+
+    async def run(self, role, system, user_content, output, *, run_id, user) -> AgentResult:
+        if role == self.block_role:
+            self.entered.set()
+            await self.release.wait()
+        return await super().run(role, system, user_content, output, run_id=run_id, user=user)
+
+
+class JumpClock:
+    """Monotonic clock whose value tests can move forward (active-time deadline)."""
+
+    def __init__(self) -> None:
+        import time
+
+        self._time = time.monotonic
+        self.offset = 0.0
+
+    def __call__(self) -> float:
+        return self._time() + self.offset
