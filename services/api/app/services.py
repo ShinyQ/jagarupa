@@ -19,6 +19,7 @@ from app.brand.reconciler import BrandReconciler
 from app.brand.repository import BrandRepository
 from app.brand.service import BrandService
 from app.brand.storage import BrandBlobStore
+from app.campaign import hooks as campaign_hooks
 from app.campaign.agents import CampaignAgents, StructuredAgent, StructuredChat, check_model_policy
 from app.campaign.deps import CampaignDeps
 from app.campaign.hooks.defaults import install_defaults as install_campaign_hooks
@@ -56,6 +57,10 @@ from app.library.ports import (
 from app.library.reconciler import LibraryReconciler
 from app.library.service import LibraryService
 from app.queue.fair_queue import FairQueue
+from app.rules.hook_impl import RulesHookImpl
+from app.rules.llm import RulesJudge
+from app.rules.slop import PackSlopDefinitionProvider, set_slop_provider
+from app.rules.store import CosmosPackRepository, PackStore
 from app.runs.events import EventStore
 from app.runs.kinds import self_test  # noqa: F401 - registers the self_test kind
 from app.runs.kinds.base import Sleep, register
@@ -128,6 +133,12 @@ class Services:
     guardian_embed: Any = None
     voice_repo: VoiceRepository | None = None
     speech: SpeechTranscriber | None = None
+    # Feature 008: rules pack store (Cosmos `rules_packs`), UMKM playbook retriever and the
+    # "Tanya aturan" ask service. No store keeps the 006 default rules hook.
+    rules_store: PackStore | None = None
+    playbook: Any = None
+    playbook_ask: Any = None
+    rules_judge: Any = None
 
     def __post_init__(self) -> None:
         self.platform = PlatformConfig.load(self.settings.platform_config_path)
@@ -198,6 +209,8 @@ class Services:
         self._wire_campaign_library()
         self._wire_campaign()
         self._wire_composer()
+        self.rules: RulesHookImpl | None = None
+        self._wire_rules()
         self.guardian: Any = None
         self._wire_guardian()
         self.voice: Any = None
@@ -349,6 +362,33 @@ class Services:
         register(CampaignReplayKind(self.campaign_deps))
         self.campaign = CampaignService(self.campaign_deps)
 
+    def _wire_rules(self) -> None:
+        """Feature 008: the rules packs hook replaces the 006 default rules hook, and the 004
+        resolve reports the pack versions it uses (FR-017)."""
+        if self.rules_store is None:
+            return
+        judge = self.rules_judge
+        chat = self.campaign_chat
+        if chat is None and isinstance(self.campaign_agents, StructuredAgent):
+            chat = self.campaign_agents.chat
+        if judge is None and chat is not None:
+            judge = RulesJudge.from_chat(chat, self.settings, usage=self.image_usage)
+        self.rules = RulesHookImpl(self.rules_store, playbook=self.playbook, judge=judge)
+        campaign_hooks.register("rules", self.rules)
+        slop = PackSlopDefinitionProvider(self.rules_store)
+        set_slop_provider(slop)
+        # 007 reads the Slop Detector definition through its provider seam.
+        from app.guardian.definition import parse_definition, register_definition_provider
+
+        class _GuardianSlop:
+            async def get(self, ctx: Any) -> Any:
+                del ctx
+                return parse_definition(slop.get())
+
+        register_definition_provider(_GuardianSlop())
+        if self.brand is not None:
+            self.brand.pack_lookup = self.rules_store.latest_version
+
     def _wire_composer(self) -> None:
         """Feature 009: channel pack catalog, channel checks, the Composer hook and listing pack
         export. The Composer hook replaces the 006 default only when the campaign engine and the
@@ -358,6 +398,7 @@ class Services:
 
         self.channels = build_channels(self)
         self.composer = build_composer(self)
+
     def _wire_guardian(self) -> None:
         """Feature 007: the Guardian registers the in-loop and final-stage gates of 006.
         Without a Guardian repository (or the campaign engine) the 006 defaults stay installed
@@ -513,6 +554,15 @@ class Services:
             )
         else:
             logger.warning("AZURE_SPEECH_ENDPOINT not set; the voice brief is disabled")
+        image_usage = CosmosUsageRepository(db["usage_ledger"])
+        playbook, playbook_ask = None, None
+        try:
+            from app.rules.playbook import build_ask_service, build_playbook
+
+            playbook = build_playbook(settings, prompt_shield=prompt_shield, usage=image_usage)
+            playbook_ask = build_ask_service(settings, playbook, gate, image_usage)
+        except Exception as exc:  # noqa: BLE001 - guidance is advisory; enforcement stays on
+            logger.warning("UMKM playbook not wired: %s", type(exc).__name__)
         campaign_agents = None
         if settings.azure_ai_project_endpoint:
             campaign_agents = build_agents(settings)
@@ -554,7 +604,7 @@ class Services:
             brand_blobs=AzureBrandBlobStore(settings),
             brand_model=build_brand_model(settings),
             image_generations=CosmosGenerationRepository(db["runs"]),
-            image_usage=CosmosUsageRepository(db["usage_ledger"]),
+            image_usage=image_usage,
             image_blobs=AzureImageBlobStore(settings),
             content_safety=content_safety,
             campaign_repo=CosmosCampaignRepository(db["runs"], db["brands"]),
@@ -572,6 +622,9 @@ class Services:
             guardian_embed=guardian_embed,
             voice_repo=CosmosVoiceRepository(db["voice_briefs"], db["tenants"]),
             speech=speech,
+            rules_store=PackStore(CosmosPackRepository(db["rules_packs"])),
+            playbook=playbook,
+            playbook_ask=playbook_ask,
         )
 
     async def close(self) -> None:
@@ -597,6 +650,8 @@ class Services:
             getattr(self.gate, "client", None),
             getattr(self.campaign_agents, "chat", None),
             self.speech,
+            self.playbook,
+            self.playbook_ask,
         ]
         if self.library_ai is not None:
             clients.extend(vars(self.library_ai).values())

@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
 import { EnginePicker } from "@/components/images/engine-picker";
+import { PlaybookAskProvider } from "@/components/rules/playbook-ask-provider";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -37,6 +38,8 @@ import type {
   VoiceFieldName,
   VoiceOptions,
 } from "@/lib/types/voice";
+import type { MajorConfirmation } from "@/lib/types/rules";
+import type { ConfirmChoice } from "@/components/rules/confirm-major-sheet";
 
 import {
   type PinnedStyleRef,
@@ -46,6 +49,7 @@ import {
 import { ChannelPicker } from "./channel-picker";
 import { ClaimsField } from "./claims-field";
 import { ChoiceChips, FieldShell, FormSection } from "./form-bits";
+import { findingKey, PrecheckPanel } from "./precheck-panel";
 import { PresetPicker } from "./preset-picker";
 import { ProductPicker } from "./product-picker";
 import { RefusalBanner, refusalField } from "./refusal-banner";
@@ -61,6 +65,8 @@ const VoiceBriefPanel = dynamic(
 );
 
 const ESTIMATE_DEBOUNCE_MS = 400;
+/** Rules pre-check runs once the brief stops changing for 400 ms (008 T032). */
+const PRECHECK_DEBOUNCE_MS = 400;
 const RUPIAH_PATTERN = /^\d{1,10}$/;
 
 /** Promo fields shown per promo type (mirrors services/api/config/brief_catalog.yaml). */
@@ -93,7 +99,8 @@ type FormState = {
   presetId: string;
   english: boolean;
   keyMessage: string;
-  confirmed: string[];
+  /** MAJOR confirmations with a reason, by finding fingerprint (008 FR-047). */
+  confirmations: Record<string, MajorConfirmation>;
 };
 
 /** Form keys behind each voice brief field (015 FR-032, FR-034). */
@@ -220,7 +227,7 @@ function initialState(options: CampaignOptions, brief: CampaignBrief | null): Fo
         : defaultPreset,
     english: brief?.languages.includes("en") ?? false,
     keyMessage: brief?.keyMessage ?? "",
-    confirmed: [],
+    confirmations: {},
   };
 }
 
@@ -272,7 +279,6 @@ function buildBrief(
     languages,
     ...(state.keyMessage.trim() ? { keyMessage: state.keyMessage.trim() } : {}),
     ...(engine?.imageEngine ? { imageEngine: engine.imageEngine, allowFallback: engine.allowFallback } : {}),
-    ...(state.confirmed.length ? { confirmedMajorRuleIds: state.confirmed } : {}),
     ...(fromRunId ? { fromRunId } : {}),
     ...(style && style.pins.length > 0
       ? { styleReferenceAssetIds: style.pins.map((p) => p.assetId) }
@@ -333,8 +339,8 @@ export function BriefFormUmkm({
   const [engine, setEngine] = useState<EngineSelection | null>(null);
   const [estimate, setEstimate] = useState<{ key: string; value: CampaignEstimate | null } | null>(null);
   const [precheck, setPrecheck] = useState<{ key: string; value: PrecheckResult } | null>(null);
-  const [checkFailed, setCheckFailed] = useState(false);
-  const [checking, startChecking] = useTransition();
+  const [precheckError, setPrecheckError] = useState<{ key: string; error: ActionErrorPayload } | null>(null);
+  const [precheckNonce, setPrecheckNonce] = useState(0);
   const [starting, startStarting] = useTransition();
   const [refusal, setRefusal] = useState<ActionErrorPayload | null>(null);
   const [showErrors, setShowErrors] = useState(false);
@@ -373,7 +379,6 @@ export function BriefFormUmkm({
     facts: undefined,
     claims: undefined,
     keyMessage: undefined,
-    confirmedMajorRuleIds: undefined,
     promo: undefined,
     fromRunId: undefined,
     styleReferenceAssetIds: undefined,
@@ -384,10 +389,6 @@ export function BriefFormUmkm({
     state.channels.length > 0 && state.productSkuClusterId ? JSON.stringify(estimateInput) : null;
   const estimateLoading = estimateKey !== null && estimate?.key !== estimateKey;
   const currentEstimate = estimateKey !== null && estimate?.key === estimateKey ? estimate.value : null;
-  const precheckKey = JSON.stringify({ claims: brief.claims ?? [], promo: brief.promo, facts: brief.facts ?? [] });
-  const precheckStale = precheck !== null && precheck.key !== precheckKey;
-  const currentPrecheck = precheck && !precheckStale ? precheck.value : null;
-
   useEffect(() => {
     if (estimateKey === null) return;
     let cancelled = false;
@@ -515,9 +516,37 @@ export function BriefFormUmkm({
     if (fieldErrors[key]) shownErrors[key] = fieldErrors[key];
   }
 
+  // Invalid promo values are refused by the brief sanitizer; the form shows them first.
+  const precheckable = state.channels.length > 0 && !hasFieldErrors;
+  const precheckKey = JSON.stringify({
+    ...brief,
+    imageEngine: undefined,
+    allowFallback: undefined,
+    fromRunId: undefined,
+    presetId: undefined,
+  });
+  const currentPrecheck = precheck && precheck.key === precheckKey ? precheck.value : null;
+  const currentPrecheckError = precheckError && precheckError.key === precheckKey ? precheckError.error : null;
+  const checking = precheckable && !currentPrecheck && !currentPrecheckError;
+
+  useEffect(() => {
+    if (!precheckable) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const result = await precheckCampaign(JSON.parse(precheckKey));
+      if (cancelled) return;
+      if (result.ok) setPrecheck({ key: precheckKey, value: result.data });
+      else setPrecheckError({ key: precheckKey, error: result.error });
+    }, PRECHECK_DEBOUNCE_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [precheckKey, precheckable, precheckNonce]);
+
   const findings: PrecheckFinding[] = currentPrecheck?.findings ?? [];
   const blockers = findings.filter((f) => f.severity === "BLOCKER");
-  const majorsOpen = (currentPrecheck?.confirmRequired ?? []).filter((id) => !state.confirmed.includes(id));
+  const majorsOpen = findings.filter((f) => f.severity === "MAJOR" && !state.confirmations[findingKey(f)]);
 
   const selectedEstimate =
     currentEstimate && engine?.imageEngine
@@ -534,32 +563,50 @@ export function BriefFormUmkm({
     majorsOpen.length === 0 &&
     openHighlights === 0;
 
-  function runPrecheck(): Promise<PrecheckResult | null> {
-    return new Promise((resolve) => {
-      startChecking(async () => {
-        setCheckFailed(false);
-        const result = await precheckCampaign(brief);
-        if (result.ok) {
-          setPrecheck({ key: precheckKey, value: result.data });
-          resolve(result.data);
-        } else {
-          setCheckFailed(true);
-          resolve(null);
-        }
-      });
-    });
+  async function runPrecheck(): Promise<PrecheckResult | null> {
+    const key = precheckKey;
+    const result = await precheckCampaign(JSON.parse(key));
+    if (result.ok) {
+      setPrecheck({ key, value: result.data });
+      return result.data;
+    }
+    setPrecheckError({ key, error: result.error });
+    return null;
   }
 
   useEffect(() => {
     // 015 FR-033: run the pre-check after a voice mapping filled the form.
-    if (autoCheck > 0) void runPrecheck();
+    if (autoCheck > 0) setPrecheckNonce((n) => n + 1);
   }, [autoCheck]);
 
-  function onConfirm(ruleId: string, checked: boolean) {
-    setState((s) => ({
-      ...s,
-      confirmed: checked ? [...new Set([...s.confirmed, ruleId])] : s.confirmed.filter((id) => id !== ruleId),
-    }));
+  function onConfirm(confirmed: PrecheckFinding[], choice: ConfirmChoice) {
+    setState((s) => {
+      const next = { ...s.confirmations };
+      for (const finding of confirmed) {
+        next[findingKey(finding)] = {
+          ruleId: finding.ruleId,
+          findingFingerprint: finding.fingerprint ?? "",
+          reasonId: choice.reasonId,
+          ...(choice.reasonText ? { reasonText: choice.reasonText } : {}),
+        };
+      }
+      return { ...s, confirmations: next };
+    });
+    setRefusal(null);
+  }
+
+  /** Confirmations for the MAJOR findings of a pre-check result (brief fields of FR-051). */
+  function confirmationFields(result: PrecheckResult | null) {
+    const majors = (result?.findings ?? []).filter((f) => f.severity === "MAJOR");
+    const entries = majors
+      .map((f) => state.confirmations[findingKey(f)])
+      .filter((e): e is MajorConfirmation => !!e);
+    const majorConfirmations = entries.filter((e) => e.findingFingerprint);
+    const ruleIds = [...new Set(entries.map((e) => e.ruleId))];
+    return {
+      ...(majorConfirmations.length ? { majorConfirmations } : {}),
+      ...(ruleIds.length ? { confirmedMajorRuleIds: ruleIds } : {}),
+    };
   }
 
   function onStart() {
@@ -567,16 +614,21 @@ export function BriefFormUmkm({
     setRefusal(null);
     if (hasFieldErrors || !state.productSkuClusterId) return;
     startStarting(async () => {
-      const hasClaimText = (brief.claims?.length ?? 0) > 0 || state.promoType !== "none";
-      if (hasClaimText && !currentPrecheck) {
-        const checked = await runPrecheck();
-        if (checked && (!checked.canStart || checked.confirmRequired.some((id) => !state.confirmed.includes(id)))) {
-          return;
-        }
+      let checked = currentPrecheck;
+      if (!checked) {
+        checked = await runPrecheck();
+        const open = (checked?.findings ?? []).some(
+          (f) => f.severity === "BLOCKER" || (f.severity === "MAJOR" && !state.confirmations[findingKey(f)]),
+        );
+        if (open) return;
       }
       const result = await startCampaignRun({
         kind: "campaign",
-        input: { ...brief, productSkuClusterId: state.productSkuClusterId as string },
+        input: {
+          ...brief,
+          ...confirmationFields(checked),
+          productSkuClusterId: state.productSkuClusterId as string,
+        },
       });
       if (result.ok) {
         router.push(studioRunHref(result.data.runId));
@@ -592,27 +644,17 @@ export function BriefFormUmkm({
         setPrecheck({
           key: precheckKey,
           value: {
-            findings: (details.findings as PrecheckFinding[]).map((f) => ({ ...f, severity: "BLOCKER" })),
+            findings: (details.findings as PrecheckFinding[]).map((f) => ({ ...f, severity: f.severity ?? "BLOCKER" })),
             canStart: false,
             confirmRequired: [],
           },
         });
       }
-      if (result.error.code === "CLAIM_CONFIRMATION_REQUIRED" && Array.isArray(details?.ruleIds)) {
-        const ruleIds = (details.ruleIds as unknown[]).filter((id): id is string => typeof id === "string");
-        setPrecheck({
-          key: precheckKey,
-          value: {
-            findings: ruleIds.map((ruleId) => ({
-              ruleId,
-              severity: "MAJOR",
-              field: "claims",
-              messageKey: `findings.${ruleId}`,
-            })),
-            canStart: false,
-            confirmRequired: ruleIds,
-          },
-        });
+      // Evidence changed or a confirmation is missing: check again for the current findings.
+      if (result.error.code === "CLAIM_CONFIRMATION_REQUIRED" || result.error.code === "FINDING_NOT_OPEN") {
+        setPrecheck(null);
+        setPrecheckError(null);
+        setPrecheckNonce((n) => n + 1);
       }
     });
   }
@@ -624,6 +666,7 @@ export function BriefFormUmkm({
     items.map((item) => ({ value: item.id, label: labelFor(item.labelKey, item.id) }));
 
   return (
+    <PlaybookAskProvider>
     <div className="flex flex-col gap-4">
     <VoiceBriefPanel
       initialOptions={voiceOptions}
@@ -637,313 +680,320 @@ export function BriefFormUmkm({
       onChooseProduct={onVoiceProduct}
       onTypeInstead={focusForm}
     />
-    <form
-      ref={formRef}
-      className="flex flex-col gap-4"
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (startEnabled) onStart();
-      }}
-    >
-      <p className="text-caption text-neutral-fg3">{t("noPromptNote")}</p>
-      {!canStart ? <MessageBar intent="warning">{t("noPermission")}</MessageBar> : null}
+      <form
+        ref={formRef}
+        className="flex flex-col gap-4"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (startEnabled) onStart();
+        }}
+      >
+        <p className="text-caption text-neutral-fg3">{t("noPromptNote")}</p>
+        {!canStart ? <MessageBar intent="warning">{t("noPermission")}</MessageBar> : null}
 
-      {visible("productSkuClusterId") ? (
-        <FormSection title={t("sections.product")} hint={t("product.hint")}>
-          <ProductPicker
-            products={options.products}
-            thumbs={thumbs}
-            value={state.productSkuClusterId}
-            onChange={(id) => patch({ productSkuClusterId: id, showHalalMark: false, showRegistration: "none" })}
-          />
-        </FormSection>
-      ) : null}
+        {visible("productSkuClusterId") ? (
+          <FormSection title={t("sections.product")} hint={t("product.hint")}>
+            <ProductPicker
+              products={options.products}
+              thumbs={thumbs}
+              value={state.productSkuClusterId}
+              onChange={(id) => patch({ productSkuClusterId: id, showHalalMark: false, showRegistration: "none" })}
+            />
+          </FormSection>
+        ) : null}
 
-      <FormSection title={t("sections.goal")}>
-        <FieldShell label={t("goal.label")} required={req("goal")}>
-          <ChoiceChips
-            name="goal"
-            label={t("goal.label")}
-            choices={choices(options.goals)}
-            value={state.goal}
-            onChange={(value) => patch({ goal: value as CampaignGoal })}
-          />
-        </FieldShell>
-        {visible("occasion") ? (
-          <FieldShell label={t("goal.occasionLabel")} hint={t("goal.occasionHint")} required={req("occasion")}>
+        <FormSection title={t("sections.goal")}>
+          <FieldShell label={t("goal.label")} required={req("goal")}>
             <ChoiceChips
-              name="occasion"
-              label={t("goal.occasionLabel")}
-              choices={choices(options.occasions)}
-              value={state.occasion}
-              onChange={(value) => patch({ occasion: value as CampaignOccasion })}
+              name="goal"
+              label={t("goal.label")}
+              choices={choices(options.goals)}
+              value={state.goal}
+              onChange={(value) => patch({ goal: value as CampaignGoal })}
             />
           </FieldShell>
-        ) : null}
-      </FormSection>
-
-      {visible("promo") || visible("priceIdr") ? (
-        <FormSection title={t("sections.promo")} hint={t("promo.priceHint")}>
-          {visible("priceIdr") ? (
-            <FieldShell htmlFor="brief-price" label={t("promo.price")} required={req("priceIdr")} error={shownErrors.price}>
-              <Input
-                id="brief-price"
-                inputMode="numeric"
-                autoComplete="off"
-                className="h-11"
-                value={state.price}
-                aria-invalid={!!shownErrors.price}
-                onChange={(e) => patch({ price: e.target.value.replace(/[^\d]/g, "") })}
+          {visible("occasion") ? (
+            <FieldShell label={t("goal.occasionLabel")} hint={t("goal.occasionHint")} required={req("occasion")}>
+              <ChoiceChips
+                name="occasion"
+                label={t("goal.occasionLabel")}
+                choices={choices(options.occasions)}
+                value={state.occasion}
+                onChange={(value) => patch({ occasion: value as CampaignOccasion })}
               />
             </FieldShell>
           ) : null}
-          {visible("promo") ? (
-            <>
-              <FieldShell label={t("promo.typeLabel")} required={req("promo")}>
-                <ChoiceChips
-                  name="promoType"
-                  label={t("promo.typeLabel")}
-                  choices={choices(options.promoTypes)}
-                  value={state.promoType}
-                  onChange={(value) => patch({ promoType: value as PromoType })}
+        </FormSection>
+
+        {visible("promo") || visible("priceIdr") ? (
+          <FormSection title={t("sections.promo")} hint={t("promo.priceHint")}>
+            {visible("priceIdr") ? (
+              <FieldShell htmlFor="brief-price" label={t("promo.price")} required={req("priceIdr")} error={shownErrors.price}>
+                <Input
+                  id="brief-price"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  className="h-11"
+                  value={state.price}
+                  aria-invalid={!!shownErrors.price}
+                  onChange={(e) => patch({ price: e.target.value.replace(/[^\d]/g, "") })}
                 />
               </FieldShell>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {promoFields.includes("percent") ? (
-                  <FieldShell htmlFor="brief-percent" label={t("promo.percent")} required error={shownErrors.percent}>
-                    <Input
-                      id="brief-percent"
-                      inputMode="numeric"
-                      className="h-11"
-                      value={state.percent}
-                      aria-invalid={!!shownErrors.percent}
-                      onChange={(e) => patch({ percent: e.target.value.replace(/[^\d]/g, "").slice(0, 2) })}
-                    />
-                  </FieldShell>
-                ) : null}
-                {promoFields.includes("normalPriceIdr") ? (
-                  <FieldShell htmlFor="brief-normal" label={t("promo.normalPrice")} required error={shownErrors.normalPrice}>
-                    <Input
-                      id="brief-normal"
-                      inputMode="numeric"
-                      className="h-11"
-                      value={state.normalPrice}
-                      aria-invalid={!!shownErrors.normalPrice}
-                      onChange={(e) => patch({ normalPrice: e.target.value.replace(/[^\d]/g, "") })}
-                    />
-                  </FieldShell>
-                ) : null}
-                {promoFields.includes("promoPriceIdr") ? (
-                  <FieldShell htmlFor="brief-promo" label={t("promo.promoPrice")} required error={shownErrors.promoPrice}>
-                    <Input
-                      id="brief-promo"
-                      inputMode="numeric"
-                      className="h-11"
-                      value={state.promoPrice}
-                      aria-invalid={!!shownErrors.promoPrice}
-                      onChange={(e) => patch({ promoPrice: e.target.value.replace(/[^\d]/g, "") })}
-                    />
-                  </FieldShell>
-                ) : null}
-                {promoFields.includes("startDate") ? (
-                  <FieldShell htmlFor="brief-start" label={t("promo.startDate")} error={shownErrors.startDate}>
-                    <Input
-                      id="brief-start"
-                      type="date"
-                      className="h-11"
-                      value={state.startDate}
-                      aria-invalid={!!shownErrors.startDate}
-                      onChange={(e) => patch({ startDate: e.target.value })}
-                    />
-                  </FieldShell>
-                ) : null}
-                {promoFields.includes("endDate") ? (
-                  <FieldShell htmlFor="brief-end" label={t("promo.endDate")} error={shownErrors.endDate}>
-                    <Input
-                      id="brief-end"
-                      type="date"
-                      className="h-11"
-                      value={state.endDate}
-                      min={state.startDate || undefined}
-                      aria-invalid={!!shownErrors.endDate}
-                      onChange={(e) => patch({ endDate: e.target.value })}
-                    />
-                  </FieldShell>
-                ) : null}
-              </div>
-              {state.promoType !== "none" ? (
-                <FieldShell
-                  htmlFor="brief-headline"
-                  label={t("promo.headline")}
-                  hint={t("promo.headlineHint")}
-                  counter={t("counter", { count: state.headline.length, max: BRIEF_LIMITS.promoHeadline.maxLength })}
-                >
-                  <Input
-                    id="brief-headline"
-                    className="h-11"
-                    maxLength={BRIEF_LIMITS.promoHeadline.maxLength}
-                    value={state.headline}
-                    onChange={(e) => patch({ headline: e.target.value })}
+            ) : null}
+            {visible("promo") ? (
+              <>
+                <FieldShell label={t("promo.typeLabel")} required={req("promo")}>
+                  <ChoiceChips
+                    name="promoType"
+                    label={t("promo.typeLabel")}
+                    choices={choices(options.promoTypes)}
+                    value={state.promoType}
+                    onChange={(value) => patch({ promoType: value as PromoType })}
                   />
                 </FieldShell>
-              ) : null}
-            </>
-          ) : null}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {promoFields.includes("percent") ? (
+                    <FieldShell htmlFor="brief-percent" label={t("promo.percent")} required error={shownErrors.percent}>
+                      <Input
+                        id="brief-percent"
+                        inputMode="numeric"
+                        className="h-11"
+                        value={state.percent}
+                        aria-invalid={!!shownErrors.percent}
+                        onChange={(e) => patch({ percent: e.target.value.replace(/[^\d]/g, "").slice(0, 2) })}
+                      />
+                    </FieldShell>
+                  ) : null}
+                  {promoFields.includes("normalPriceIdr") ? (
+                    <FieldShell htmlFor="brief-normal" label={t("promo.normalPrice")} required error={shownErrors.normalPrice}>
+                      <Input
+                        id="brief-normal"
+                        inputMode="numeric"
+                        className="h-11"
+                        value={state.normalPrice}
+                        aria-invalid={!!shownErrors.normalPrice}
+                        onChange={(e) => patch({ normalPrice: e.target.value.replace(/[^\d]/g, "") })}
+                      />
+                    </FieldShell>
+                  ) : null}
+                  {promoFields.includes("promoPriceIdr") ? (
+                    <FieldShell htmlFor="brief-promo" label={t("promo.promoPrice")} required error={shownErrors.promoPrice}>
+                      <Input
+                        id="brief-promo"
+                        inputMode="numeric"
+                        className="h-11"
+                        value={state.promoPrice}
+                        aria-invalid={!!shownErrors.promoPrice}
+                        onChange={(e) => patch({ promoPrice: e.target.value.replace(/[^\d]/g, "") })}
+                      />
+                    </FieldShell>
+                  ) : null}
+                  {promoFields.includes("startDate") ? (
+                    <FieldShell htmlFor="brief-start" label={t("promo.startDate")} error={shownErrors.startDate}>
+                      <Input
+                        id="brief-start"
+                        type="date"
+                        className="h-11"
+                        value={state.startDate}
+                        aria-invalid={!!shownErrors.startDate}
+                        onChange={(e) => patch({ startDate: e.target.value })}
+                      />
+                    </FieldShell>
+                  ) : null}
+                  {promoFields.includes("endDate") ? (
+                    <FieldShell htmlFor="brief-end" label={t("promo.endDate")} error={shownErrors.endDate}>
+                      <Input
+                        id="brief-end"
+                        type="date"
+                        className="h-11"
+                        value={state.endDate}
+                        min={state.startDate || undefined}
+                        aria-invalid={!!shownErrors.endDate}
+                        onChange={(e) => patch({ endDate: e.target.value })}
+                      />
+                    </FieldShell>
+                  ) : null}
+                </div>
+                {state.promoType !== "none" ? (
+                  <FieldShell
+                    htmlFor="brief-headline"
+                    label={t("promo.headline")}
+                    hint={t("promo.headlineHint")}
+                    counter={t("counter", { count: state.headline.length, max: BRIEF_LIMITS.promoHeadline.maxLength })}
+                  >
+                    <Input
+                      id="brief-headline"
+                      className="h-11"
+                      maxLength={BRIEF_LIMITS.promoHeadline.maxLength}
+                      value={state.headline}
+                      onChange={(e) => patch({ headline: e.target.value })}
+                    />
+                  </FieldShell>
+                ) : null}
+              </>
+            ) : null}
+          </FormSection>
+        ) : null}
+
+        <FormSection title={t("sections.channels")} hint={t("channels.hint")}>
+          <ChannelPicker
+            channels={options.channels}
+            value={state.channels}
+            onChange={(channels) => patch({ channels })}
+          />
         </FormSection>
-      ) : null}
 
-      <FormSection title={t("sections.channels")} hint={t("channels.hint")}>
-        <ChannelPicker
-          channels={options.channels}
-          value={state.channels}
-          onChange={(channels) => patch({ channels })}
-        />
-      </FormSection>
-
-      {visible("facts") || visible("claims") || visible("keyMessage") ? (
-        <FormSection title={t("sections.details")}>
-          {visible("facts") ? (
-            <TextListField
-              namespace="studio.facts"
-              items={state.facts}
-              onChange={(facts) => patch({ facts })}
-              maxItems={BRIEF_LIMITS.facts.maxItems}
-              maxLength={BRIEF_LIMITS.facts.maxLength}
-              required={req("facts")}
-            />
-          ) : null}
-          {visible("claims") ? (
-            <ClaimsField
-              claims={state.claims}
-              onChange={(claims) => patch({ claims })}
-              precheck={precheck?.value ?? null}
-              precheckStale={precheckStale}
-              checking={checking}
-              checkFailed={checkFailed}
-              onCheck={() => void runPrecheck()}
-              confirmed={state.confirmed}
-              onConfirm={onConfirm}
-              required={req("claims")}
-              error={majorsOpen.length > 0 && showErrors ? t("claims.confirmNeeded") : null}
-            />
-          ) : null}
-          {visible("keyMessage") ? (
-            <FieldShell
-              htmlFor="brief-key-message"
-              label={t("keyMessage.label")}
-              hint={t("keyMessage.hint")}
-              required={req("keyMessage")}
-              counter={t("counter", { count: state.keyMessage.length, max: BRIEF_LIMITS.keyMessage.maxLength })}
-            >
-              <Input
-                id="brief-key-message"
-                className="h-11"
-                maxLength={BRIEF_LIMITS.keyMessage.maxLength}
-                placeholder={t("keyMessage.placeholder")}
-                value={state.keyMessage}
-                onChange={(e) => patch({ keyMessage: e.target.value })}
+        {visible("facts") || visible("claims") || visible("keyMessage") ? (
+          <FormSection title={t("sections.details")}>
+            {visible("facts") ? (
+              <TextListField
+                namespace="studio.facts"
+                items={state.facts}
+                onChange={(facts) => patch({ facts })}
+                maxItems={BRIEF_LIMITS.facts.maxItems}
+                maxLength={BRIEF_LIMITS.facts.maxLength}
+                required={req("facts")}
               />
-            </FieldShell>
-          ) : null}
-        </FormSection>
-      ) : null}
+            ) : null}
+            {visible("claims") ? (
+              <ClaimsField
+                claims={state.claims}
+                onChange={(claims) => patch({ claims })}
+                required={req("claims")}
+              />
+            ) : null}
+            {visible("keyMessage") ? (
+              <FieldShell
+                htmlFor="brief-key-message"
+                label={t("keyMessage.label")}
+                hint={t("keyMessage.hint")}
+                required={req("keyMessage")}
+                counter={t("counter", { count: state.keyMessage.length, max: BRIEF_LIMITS.keyMessage.maxLength })}
+              >
+                <Input
+                  id="brief-key-message"
+                  className="h-11"
+                  maxLength={BRIEF_LIMITS.keyMessage.maxLength}
+                  placeholder={t("keyMessage.placeholder")}
+                  value={state.keyMessage}
+                  onChange={(e) => patch({ keyMessage: e.target.value })}
+                />
+              </FieldShell>
+            ) : null}
+          </FormSection>
+        ) : null}
 
-      {visible("showHalalMark") || visible("showRegistration") || visible("useStorePhotos") ? (
-        <FormSection title={t("sections.display")}>
-          <RegulatedToggles
-            product={product}
-            showHalalMark={state.showHalalMark}
-            showRegistration={state.showRegistration}
-            useStorePhotos={state.useStorePhotos}
-            onChange={patch}
-            visible={visible}
-          />
-        </FormSection>
-      ) : null}
+        {visible("showHalalMark") || visible("showRegistration") || visible("useStorePhotos") ? (
+          <FormSection title={t("sections.display")}>
+            <RegulatedToggles
+              product={product}
+              showHalalMark={state.showHalalMark}
+              showRegistration={state.showRegistration}
+              useStorePhotos={state.useStorePhotos}
+              onChange={patch}
+              visible={visible}
+              findings={findings}
+            />
+          </FormSection>
+        ) : null}
 
-      {visible("presetId") ? (
-        <FormSection title={t("sections.style")} hint={t("presets.hint")}>
-          <PresetPicker
-            presets={options.presets}
-            value={state.presetId}
-            onChange={(presetId) => patch({ presetId })}
-          />
-        </FormSection>
-      ) : null}
+        {visible("presetId") ? (
+          <FormSection title={t("sections.style")} hint={t("presets.hint")}>
+            <PresetPicker
+              presets={options.presets}
+              value={state.presetId}
+              onChange={(presetId) => patch({ presetId })}
+            />
+          </FormSection>
+        ) : null}
 
-      {styleRefs ? (
-        <FormSection title={t("styleRefs.title")} hint={t("styleRefs.hint")}>
-          <StyleReferences
-            brandId={styleRefs.brandId}
-            skuId={state.productSkuClusterId}
-            occasion={state.occasion}
-            channelIds={state.channels}
-            presetId={state.presetId}
-            pins={pins}
-            onPinsChange={(next) => {
-              setPins(next);
-              setRefusal(null);
-            }}
-            styleMemory={styleMemory}
-            onStyleMemoryChange={setStyleMemory}
-            notice={styleRefs.notice}
-          />
-        </FormSection>
-      ) : null}
+        {styleRefs ? (
+          <FormSection title={t("styleRefs.title")} hint={t("styleRefs.hint")}>
+            <StyleReferences
+              brandId={styleRefs.brandId}
+              skuId={state.productSkuClusterId}
+              occasion={state.occasion}
+              channelIds={state.channels}
+              presetId={state.presetId}
+              pins={pins}
+              onPinsChange={(next) => {
+                setPins(next);
+                setRefusal(null);
+              }}
+              styleMemory={styleMemory}
+              onStyleMemoryChange={setStyleMemory}
+              notice={styleRefs.notice}
+            />
+          </FormSection>
+        ) : null}
 
-      {visible("languages") ? (
-        <FormSection title={t("sections.languages")}>
-          <Checkbox
-            className="min-h-11"
-            checked
-            disabled
-            label={`${t("languages.id")} (${t("languages.idNote")})`}
-          />
-          {options.languages.includes("en") ? (
+        {visible("languages") ? (
+          <FormSection title={t("sections.languages")}>
             <Checkbox
               className="min-h-11"
-              checked={state.english}
-              label={`${t("languages.en")} (${t("languages.enNote")})`}
-              onChange={(e) => patch({ english: e.target.checked })}
+              checked
+              disabled
+              label={`${t("languages.id")} (${t("languages.idNote")})`}
             />
-          ) : null}
-        </FormSection>
-      ) : null}
+            {options.languages.includes("en") ? (
+              <Checkbox
+                className="min-h-11"
+                checked={state.english}
+                label={`${t("languages.en")} (${t("languages.enNote")})`}
+                onChange={(e) => patch({ english: e.target.checked })}
+              />
+            ) : null}
+          </FormSection>
+        ) : null}
 
-      {visible("imageEngine") && catalog && !skipsGeneration ? (
-        <FormSection title={t("sections.engine")}>
-          <EnginePicker
-            catalog={catalog}
-            estimates={estimateKey === null ? null : (currentEstimate?.estimates ?? null)}
-            estimatesLoading={estimateLoading}
-            onChange={setEngine}
+        {visible("imageEngine") && catalog && !skipsGeneration ? (
+          <FormSection title={t("sections.engine")}>
+            <EnginePicker
+              catalog={catalog}
+              estimates={estimateKey === null ? null : (currentEstimate?.estimates ?? null)}
+              estimatesLoading={estimateLoading}
+              onChange={setEngine}
+            />
+          </FormSection>
+        ) : null}
+
+        <PrecheckPanel
+            precheck={currentPrecheck ?? (checking ? (precheck?.value ?? null) : null)}
+            checking={checking}
+            error={currentPrecheckError}
+            confirmations={state.confirmations}
+            onConfirm={onConfirm}
+            onRetry={() => {
+              setPrecheckError(null);
+              setPrecheckNonce((n) => n + 1);
+            }}
+            disabled={!canStart}
           />
-        </FormSection>
-      ) : null}
 
-      {refusal ? <RefusalBanner error={refusal} onDismiss={() => setRefusal(null)} /> : null}
-      {showErrors && hasFieldErrors ? (
-        <MessageBar intent="error">{t("fixErrors")}</MessageBar>
-      ) : null}
-      {refusalAt === "claims" && majorsOpen.length > 0 ? (
-        <MessageBar intent="warning">{t("claims.confirmNeeded")}</MessageBar>
-      ) : null}
+        {refusal ? <RefusalBanner error={refusal} onDismiss={() => setRefusal(null)} /> : null}
+        {showErrors && hasFieldErrors ? (
+          <MessageBar intent="error">{t("fixErrors")}</MessageBar>
+        ) : null}
+        {refusalAt === "claims" && majorsOpen.length > 0 ? (
+          <MessageBar intent="warning">{t("claims.confirmNeeded")}</MessageBar>
+        ) : null}
 
       {openHighlights > 0 ? (
         <MessageBar intent="warning">{tVoice("applied.startBlocked", { count: openHighlights })}</MessageBar>
       ) : null}
-      <p className="text-caption text-neutral-fg3">{t("startHint")}</p>
-      <EstimateBar
-        estimate={currentEstimate}
-        selected={skipsGeneration ? (currentEstimate?.estimates[0] ?? null) : selectedEstimate}
-        loading={estimateLoading}
-        incomplete={estimateKey === null}
-        canStart={startEnabled}
-        starting={starting || checking}
-        onStart={onStart}
-      />
-    </form>
+        <p className="text-caption text-neutral-fg3">{t("startHint")}</p>
+        <EstimateBar
+          estimate={currentEstimate}
+          selected={skipsGeneration ? (currentEstimate?.estimates[0] ?? null) : selectedEstimate}
+          loading={estimateLoading}
+          incomplete={estimateKey === null}
+          canStart={startEnabled}
+          starting={starting}
+          onStart={onStart}
+        />
+      </form>
     </div>
+    </PlaybookAskProvider>
   );
 }

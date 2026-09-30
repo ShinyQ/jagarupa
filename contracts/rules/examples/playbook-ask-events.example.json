@@ -1,0 +1,147 @@
+[
+  {
+    "type": "ask.started",
+    "seq": 1,
+    "data": {
+      "askId": "ask-01JAGARUPAASK00001",
+      "text": null,
+      "citations": [],
+      "tool": null,
+      "toolStatus": null,
+      "noticeCode": null,
+      "mode": "agent",
+      "model": "chat",
+      "latencyMs": null,
+      "citationCount": null,
+      "uncited": null,
+      "errorCode": null,
+      "retryable": null
+    }
+  },
+  {
+    "type": "ask.tool",
+    "seq": 2,
+    "data": {
+      "askId": "ask-01JAGARUPAASK00001",
+      "text": null,
+      "citations": [],
+      "tool": "knowledge_base_retrieve",
+      "toolStatus": "started",
+      "noticeCode": null,
+      "mode": null,
+      "model": null,
+      "latencyMs": null,
+      "citationCount": null,
+      "uncited": null,
+      "errorCode": null,
+      "retryable": null
+    }
+  },
+  {
+    "type": "ask.tool",
+    "seq": 3,
+    "data": {
+      "askId": "ask-01JAGARUPAASK00001",
+      "text": null,
+      "citations": [],
+      "tool": "knowledge_base_retrieve",
+      "toolStatus": "completed",
+      "noticeCode": null,
+      "mode": null,
+      "model": null,
+      "latencyMs": null,
+      "citationCount": null,
+      "uncited": null,
+      "errorCode": null,
+      "retryable": null
+    }
+  },
+  {
+    "type": "ask.delta",
+    "seq": 4,
+    "data": {
+      "askId": "ask-01JAGARUPAASK00001",
+      "text": "Sebaiknya jangan. Klaim kesehatan seperti 'sehat untuk jantung' tidak boleh untuk makanan tanpa persetujuan BPOM {{cite:1}}. ",
+      "citations": [],
+      "tool": null,
+      "toolStatus": null,
+      "noticeCode": null,
+      "mode": null,
+      "model": null,
+      "latencyMs": null,
+      "citationCount": null,
+      "uncited": null,
+      "errorCode": null,
+      "retryable": null
+    }
+  },
+  {
+    "type": "ask.delta",
+    "seq": 5,
+    "data": {
+      "askId": "ask-01JAGARUPAASK00001",
+      "text": "Coba tulis rasa atau momennya, misalnya 'gurih renyah untuk kumpul keluarga'. Ini saran, bukan kepastian hukum.",
+      "citations": [],
+      "tool": null,
+      "toolStatus": null,
+      "noticeCode": null,
+      "mode": null,
+      "model": null,
+      "latencyMs": null,
+      "citationCount": null,
+      "uncited": null,
+      "errorCode": null,
+      "retryable": null
+    }
+  },
+  {
+    "type": "ask.citation",
+    "seq": 6,
+    "data": {
+      "askId": "ask-01JAGARUPAASK00001",
+      "text": null,
+      "citations": [
+        {
+          "marker": 1,
+          "refId": "0",
+          "sourceFile": "umkm/klaim-pangan.md",
+          "section": "Klaim kesehatan pada makanan",
+          "ruleIds": [
+            "BPOM-FOOD-01"
+          ],
+          "excerpt": "Hindari kata menyembuhkan, mengobati, mencegah penyakit atau bikin langsing untuk makanan.",
+          "playbookVersion": "pb-20260930-3fa1c2d4"
+        }
+      ],
+      "tool": null,
+      "toolStatus": null,
+      "noticeCode": null,
+      "mode": null,
+      "model": null,
+      "latencyMs": null,
+      "citationCount": null,
+      "uncited": null,
+      "errorCode": null,
+      "retryable": null
+    }
+  },
+  {
+    "type": "ask.completed",
+    "seq": 7,
+    "data": {
+      "askId": "ask-01JAGARUPAASK00001",
+      "text": null,
+      "citations": [],
+      "tool": null,
+      "toolStatus": null,
+      "noticeCode": null,
+      "mode": "agent",
+      "model": "chat",
+      "latencyMs": 6120,
+      "citationCount": 1,
+      "uncited": false,
+      "errorCode": null,
+      "retryable": null
+    }
+  }
+]

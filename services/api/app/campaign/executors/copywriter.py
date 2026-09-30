@@ -13,12 +13,13 @@ candidate exists leaves the run `partial` (missing `copy`).
 from __future__ import annotations
 
 import re
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from agent_framework import Executor, WorkflowContext, handler
 
 from app.campaign import hooks
-from app.campaign.agents import AgentFailed
+from app.campaign.agents import AgentFailed, text_part
 from app.campaign.copy_checks import check_copy
 from app.campaign.events import CampaignEmitter, ProgressEvent
 from app.campaign.executors.common import call_agent, guard, json_part, out, step
@@ -115,12 +116,65 @@ def payload(state: CampaignState, rules: CopyRules) -> dict[str, Any]:
     }
 
 
+RuleCheck = Callable[[CopyVariant, str], Awaitable[tuple[list[dict[str, Any]], list[dict]]]]
+
+
+def rule_fixes(rules: CopyRules) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """(pack fix hints, cited playbook passages) for the copywriter-targeted findings of a
+    draft (008 `rule_findings`; empty for the 006 default hook)."""
+    fixes: list[dict[str, Any]] = []
+    passages: list[dict[str, Any]] = []
+    for f in rules.rule_findings:
+        if f.get("severity") == "INFO" or f.get("target") != "copywriter":
+            continue
+        fixes.append(
+            {
+                "ruleId": f["ruleId"],
+                "quote": (f.get("evidence") or {}).get("quote"),
+                "fixHint": f.get("fixHint"),
+                "suggestion": f.get("suggestion"),
+            }
+        )
+        for c in f.get("playbookCitations") or []:
+            passages.append(
+                {"ruleId": f["ruleId"], "section": c.get("section"), "text": c.get("excerpt")}
+            )
+    return fixes[:10], passages[:6]
+
+
+def draft_checker(state: CampaignState, rules_hook: Any) -> RuleCheck:
+    async def check(variant: CopyVariant, lang: str) -> tuple[list[dict[str, Any]], list[dict]]:
+        draft = CopyPack(id=new_id("copy"), runId=state.run_id, languages={lang: variant})
+        return rule_fixes(await rules_hook.copy_checks(state.ctx, draft, state.brief, state.brand))
+
+    return check
+
+
+def passages_part(passages: list[dict[str, Any]]) -> dict[str, Any]:
+    """UMKM playbook passages as delimited reference documents (G3 style, already screened)."""
+    from app.guardrails.tool_output import delimit
+
+    docs = [
+        {"source": f"playbook:{p['ruleId']}", "text": str(p.get("text") or "")[:300]}
+        for p in passages
+        if p.get("text")
+    ]
+    return text_part(delimit(docs))
+
+
 async def write(
-    state: CampaignState, system: str, content: list[dict[str, Any]], rules: CopyRules, lang: str
+    state: CampaignState,
+    system: str,
+    content: list[dict[str, Any]],
+    rules: CopyRules,
+    lang: str,
+    rule_check: RuleCheck | None = None,
 ) -> tuple[CopyVariant, list[str], dict[str, Any], int]:
     result = await call_agent(state, "copywriter", system, content, CopyVariant)
     variant = result.data
     problems, checks = variant_problems(state, variant, rules, lang)
+    fixes, passages = await rule_check(variant, lang) if rule_check else ([], [])
+    problems.extend(f"rule:{f['ruleId']}" for f in fixes if f"rule:{f['ruleId']}" not in problems)
     rewrites = 0
     # FR-058: the violations of the first draft are kept for the audit record (check codes and
     # catalog phrases only, never the copy text).
@@ -132,6 +186,11 @@ async def write(
             json_part({"previousCopy": variant.model_dump()}),
             json_part({"instruction": REWRITE.format(problems=", ".join(problems[:20]))}),
         ]
+        if fixes:
+            # 008: pack fix hints, and cited playbook passages as delimited documents.
+            retry.append(json_part({"ruleFixes": fixes}))
+        if passages:
+            retry.append(passages_part(passages))
         result = await call_agent(state, "copywriter", system, retry, CopyVariant)
         variant = result.data
         problems, checks = variant_problems(state, variant, rules, lang)
@@ -147,7 +206,12 @@ async def run_copy(state: CampaignState, wctx: WorkflowContext) -> None:
     rules = await rules_hook.copy_checks(state.ctx, None, state.brief, brand)
     try:
         id_variant, problems, checks, rewrites = await write(
-            state, SYSTEM_ID, [json_part(payload(state, rules))], rules, "id"
+            state,
+            SYSTEM_ID,
+            [json_part(payload(state, rules))],
+            rules,
+            "id",
+            draft_checker(state, rules_hook) if rules.rules_fingerprint else None,
         )
         languages = {"id": id_variant}
         flags = list(problems)
@@ -178,9 +242,18 @@ async def run_copy(state: CampaignState, wctx: WorkflowContext) -> None:
     )
     final_rules = await rules_hook.copy_checks(state.ctx, pack, state.brief, brand)
     pack.disclaimers = [Disclaimer.model_validate(d) for d in final_rules.disclaimers]
+    # 008: composition directives (halal_mark, registration_text, ai_label) for the Composer.
+    pack.directives = [dict(d) for d in final_rules.directives]
     pack.findings = list(final_rules.findings)
+    pack.ruleFindings = [dict(f) for f in final_rules.rule_findings]
     if pack.findings:
         pack.flags.extend(f"finding:{f.ruleId}" for f in pack.findings)
+    playbook = final_rules.playbook or {}
+    if final_rules.rules_fingerprint:
+        # 008 audit record (FR-068): playbook version and status of the copy stage.
+        state.campaign.setdefault("rules", {})["playbook"] = {
+            k: playbook[k] for k in ("status", "playbookVersion") if playbook.get(k)
+        }
     doc = pack.model_dump(mode="json", by_alias=True, exclude_none=True)
     await state.deps.repo.put_doc(state.ctx, doc)
     state.copy = pack
@@ -201,7 +274,10 @@ async def run_copy(state: CampaignState, wctx: WorkflowContext) -> None:
             disclaimers=len(pack.disclaimers),
         ),
     )
-    await step(wctx, state, "copywriter", "completed", params={"rewrites": rewrites})
+    params: dict[str, Any] = {"rewrites": rewrites}
+    if playbook.get("status") == "degraded":
+        params["playbook"] = "degraded"  # timeline notice: guidance unavailable, rules enforced
+    await step(wctx, state, "copywriter", "completed", params=params)
 
 
 class CopywriterExecutor(Executor):

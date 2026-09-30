@@ -93,7 +93,16 @@ export const API_ERROR_CODES = [
   "VOICE_MAPPING_FAILED",
   "VOICE_BRIEF_UNCONFIRMED",
   "VOICE_BRIEF_USED",
+  // 008 rules packs and compliance (specs/008-rules-packs-compliance/contracts/error-codes.md)
   "RULES_UNAVAILABLE",
+  "RULE_NOT_OVERRIDABLE",
+  "CONFIRMATION_REASON_INVALID",
+  "FINDING_NOT_OPEN",
+  "PACK_NOT_FOUND",
+  "ASK_INPUT_BLOCKED",
+  "ASK_RATE_LIMITED",
+  "ASK_UNAVAILABLE",
+  "ASK_TIMEOUT",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

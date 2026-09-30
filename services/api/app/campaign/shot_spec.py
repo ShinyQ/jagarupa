@@ -180,8 +180,12 @@ def _angle_violations(spec: dict[str, Any], angle: str) -> list[str]:
     return out
 
 
-def normalize_constraints(spec: dict[str, Any]) -> dict[str, Any]:
-    """Return a copy with the fixed constraint items present (code-owned, FR-026)."""
+def normalize_constraints(
+    spec: dict[str, Any], extra: list[str] | tuple[str, ...] = ()
+) -> dict[str, Any]:
+    """Return a copy with the fixed constraint items present (code-owned, FR-026) followed by
+    the rules pack generation constraints (008, `RulesHook.generation_constraints`), then the
+    model's own items; at most 12 items of 120 characters."""
     out = copy.deepcopy(spec)
     items = [str(c) for c in (out.get("constraints") or [])]
     missing = [
@@ -189,7 +193,9 @@ def normalize_constraints(spec: dict[str, Any]) -> dict[str, Any]:
         for text, keys in zip(FIXED_CONSTRAINTS, _FIXED_KEYS, strict=True)
         if not _has_fixed(items, keys)
     ]
-    out["constraints"] = (missing + items)[:12]
+    lowered = {i.lower() for i in items}
+    rules = [str(c)[:120] for c in extra if str(c).strip() and str(c).lower() not in lowered]
+    out["constraints"] = list(dict.fromkeys(missing + rules + items))[:12]
     return out
 
 

@@ -41,6 +41,7 @@ CONTAINER_SPECS: tuple[ContainerSpec, ...] = (
     ContainerSpec("assets", ("/tenantId", "/id")),
     ContainerSpec("brands", ("/tenantId", "/id")),
     ContainerSpec("voice_briefs", ("/tenantId", "/id"), 86400),
+    ContainerSpec("rules_packs", ("/tenantId", "/id")),
 )
 
 

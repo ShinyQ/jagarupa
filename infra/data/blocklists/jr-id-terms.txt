@@ -10,3 +10,8 @@ tanpa efek samping
 halal tanpa sertifikat
 re:terdaftar\s+bpom\s+palsu
 re:pasti\s+untung\s+\d+\s*%
+
+# BEGIN rules-packs (generated, do not edit)
+mengobati
+menyembuhkan
+# END rules-packs

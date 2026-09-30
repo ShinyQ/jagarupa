@@ -46,6 +46,26 @@ def module_params(arm: dict, name: str) -> dict:
     raise KeyError(name)
 
 
+def playbook_checks() -> list[str]:
+    """008: the UMKM playbook step and the prompt agent `jr-playbook-agent` (conventions doc)."""
+    errors: list[str] = []
+    step = INFRA / "hooks" / "postprovision.d" / "55-umkm-playbook.py"
+    if not step.exists():
+        return ["postprovision step 55-umkm-playbook.py missing (008 playbook and jr-playbook-agent)"]
+    text = step.read_text()
+    for name in ("jr-playbook-agent", "jr-kb-playbook-mcp", "kb-umkm-playbook", "ks-playbooks", "playbooks"):
+        if f'"{name}"' not in text:
+            errors.append(f"55-umkm-playbook.py must use the conventional name {name}")
+    if not (INFRA / "data" / "foundry" / "jr-playbook-agent.instructions.md").exists():
+        errors.append("infra/data/foundry/jr-playbook-agent.instructions.md missing")
+    guardrail = json.loads((INFRA / "data" / "foundry" / "guardrails" / "jr-guardrail.json").read_text())
+    if guardrail.get("policy") != INVENTORY["guardrail"]["policy"]:
+        errors.append("guardrails/jr-guardrail.json must extend the jr-guardrail policy")
+    if {f.get("source") for f in guardrail.get("contentFilters", [])} != {"PreToolCall", "PostToolCall"}:
+        errors.append("guardrails/jr-guardrail.json may only add tool call and tool response controls")
+    return errors
+
+
 def static_checks() -> list[str]:
     errors: list[str] = []
     sources = bicep_sources()
@@ -75,6 +95,8 @@ def static_checks() -> list[str]:
             errors.append(f"cosmos container {c['name']} missing")
     if not re.search(r"name: 'events', pk: \{ paths: \['/runId'\].*ttl: 604800", cosmos):
         errors.append("cosmos container events must use /runId and TTL 604800")
+    if not re.search(r"name: 'rules_packs', pk: hpk, ttl: -2", cosmos):
+        errors.append("cosmos container rules_packs must use /tenantId,/id and no TTL")
     if "disableLocalAuth: true" not in cosmos:
         errors.append("cosmos must disable local auth")
     if "allowSharedKeyAccess: false" not in sources["modules/app/storage.bicep"]:
@@ -91,6 +113,7 @@ def static_checks() -> list[str]:
     if "allowInsecure: false" not in sources["modules/app/containerapp.bicep"]:
         errors.append("container apps must set allowInsecure: false")
 
+    errors.extend(playbook_checks())
     arm = build_arm()
     api = module_params(arm, "jr-app-api")
     if api.get("external") is not False or api.get("minReplicas") != 1 or api.get("maxReplicas") != 1:

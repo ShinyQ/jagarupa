@@ -37,11 +37,30 @@ test("demo seller creates a promo, picks a candidate and sees the result", async
   await page.getByRole("radiogroup", { name: id.studio.goal.label }).getByText(id.studio.goals.promo, { exact: true }).click();
   await page.getByText(GENERATIVE_CHANNEL, { exact: true }).click();
 
-  // Start stays disabled until the estimate arrives (FR-006).
   const start = page.getByRole("button", { name: id.studio.start, exact: true });
+
+  // 008 pre-check: a must-refuse claim shows a BLOCKER and keeps start disabled, then the
+  // corrected claim clears it (no run is spent on the refused brief).
+  const claims = page.getByRole("group", { name: id.studio.claims.label }).or(page.locator("body"));
+  const addClaim = claims.getByRole("button", { name: id.studio.claims.add });
+  if (await addClaim.isVisible()) await addClaim.click();
+  const claim = page.getByRole("textbox", { name: id.studio.claims.item.replace("{n}", "1") });
+  await claim.fill("Kue ini bikin langsing");
+  await expect(page.getByText(id.rules.groups.BLOCKER, { exact: true }).first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(id.rules.precheck.blockerNote)).toBeVisible();
+  await expect(start).toBeDisabled();
+  await claim.fill("Tanpa pengawet");
+  await expect(page.getByText(id.rules.precheck.blockerNote)).toBeHidden({ timeout: 30_000 });
+
+  // Start stays disabled until the estimate arrives (FR-006).
   await expect(start).toBeEnabled({ timeout: 30_000 });
   await start.click();
 
+  // The run snapshot of the resolved rules is announced on the run stream (rules.resolved).
+  const rulesResolved = page.waitForResponse(
+    (res) => /\/api\/v1\/runs\/r-[0-9A-Za-z]+\/events/.test(res.url()) && res.ok(),
+    { timeout: 60_000 },
+  );
   await expect(page).toHaveURL(/\/app\/studio\/runs\/r-[0-9A-Za-z]+$/, { timeout: 30_000 });
   expect(quotaGuard.imageRuns()).toBeLessThanOrEqual(quotaGuard.maxImageRuns);
   studioRunId = page.url().match(/r-[0-9A-Za-z]+$/)?.[0];
@@ -67,6 +86,14 @@ test("demo seller creates a promo, picks a candidate and sees the result", async
     ),
   ).toBeVisible();
   await expect(result.getByRole("link", { name: id.result.restore })).toBeVisible();
+
+  // Streams close at the end of the run; the body is read best effort.
+  const stream = await rulesResolved;
+  const body = await Promise.race([
+    stream.text().catch(() => ""),
+    new Promise<string>((resolve) => setTimeout(() => resolve(""), 10_000)),
+  ]);
+  if (body) expect(body).toContain("rules.resolved");
 
   // 007 T069: a real `guardian.verdict` event on the timeline, then the Guardian
   // report on the result with red-pen marks or the seller finding groups.

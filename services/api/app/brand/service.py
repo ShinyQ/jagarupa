@@ -7,6 +7,7 @@ from __future__ import annotations
 import copy
 import logging
 from collections import OrderedDict
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from app.brand import brandbook, brands, regulated, validator
@@ -91,6 +92,9 @@ class BrandService:
         self.deps = deps
         self.runs = runs
         self._versions: OrderedDict[tuple[str, str, int], BrandKitVersion] = OrderedDict()
+        # 008 (FR-017): `(packId, tenantId) -> latest published version` from the rules pack
+        # store; set by the api wiring. None keeps the 004 placeholders (`resolved: false`).
+        self.pack_lookup: Callable[[str, str | None], int | None] | None = None
 
     @property
     def catalogs(self):
@@ -958,7 +962,7 @@ class BrandService:
             "source": "auto_brand_kit",
             "profile": profile,
             "rubric": kit.rubric,
-            "rules_packs": kit.rulesPacks,
+            "rules_packs": self._resolve_pack_refs(kit.rulesPacks, ctx.tenant_id),
             "regulated": {
                 "revision": reg.revision if reg else 0,
                 "verified": False,
@@ -973,6 +977,24 @@ class BrandService:
             },
             "warnings": warnings,
         }
+
+    def _resolve_pack_refs(
+        self, refs: list[dict[str, Any]], tenant_id: str | None
+    ) -> list[dict[str, Any]]:
+        """Non-channel pack references report `resolved: true` with the version the rules engine
+        uses (FR-017); channel packs stay unresolved until 009 publishes them."""
+        out = copy.deepcopy(refs)
+        if self.pack_lookup is None:
+            return out
+        for ref in out:
+            pack_id = str(ref.get("packId") or "")
+            if pack_id.startswith("channel/") or ref.get("scope") == "channel":
+                continue
+            version = self.pack_lookup(pack_id, tenant_id)
+            if version is not None:
+                ref["resolved"] = True
+                ref["version"] = version
+        return out
 
     async def product_regulated(self, ctx: TenantContext, sku_cluster_id: str) -> ProductRegulated:
         brand, _ = await self._brand(ctx)

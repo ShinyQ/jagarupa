@@ -4,7 +4,8 @@ Calls the Brand Knowledge hook (default: 004 UMKM kit from Cosmos plus the produ
 facts; 008 adds cited UMKM playbook guidance), screens playbook citations with G3 before they can
 reach the Art Director or the Copywriter, applies the brand's preset weights (reason chips,
 bounded) and snapshots the brand context on the run (`campaign_brand_snapshot`). The resolved
-rubric may lower the loop cap (profile)."""
+rubric may lower the loop cap (profile). 008 pins the resolved rule set on the brand context,
+writes the `run_rules_snapshot` document and emits `rules.resolved`."""
 
 from __future__ import annotations
 
@@ -59,6 +60,37 @@ async def screen_citations(state: CampaignState, wctx: WorkflowContext) -> None:
     ]
 
 
+async def pin_rules(state: CampaignState, wctx: WorkflowContext) -> None:
+    """008 (FR-014): resolve the rule set once with the brand context, pin it on the brand
+    context for copy checks, Guardian and final gate, write the `run_rules_snapshot` document
+    (`rrs-<runId>`) and emit `rules.resolved` (references and counts only). A hook without
+    packs (006 default) returns no snapshot and nothing is written."""
+    brand = state.brand
+    assert brand is not None
+    resolver = getattr(hooks.get("rules"), "resolve", None)
+    if resolver is None:
+        return
+    rules = await resolver(state.ctx, brand, state.brief)
+    snapshot = rules.snapshot_doc(state.run_id)
+    if snapshot is None:
+        return
+    brand.rules = rules
+    brand.run_id = state.run_id
+    constraints = getattr(hooks.get("rules"), "generation_constraints", None)
+    if constraints is not None:
+        state.generation_constraints = [
+            str(c["text"])[:120] for c in await constraints(state.ctx, brand, state.brief)
+        ]
+    await state.deps.repo.put_doc(state.ctx, {**snapshot, "createdAt": iso()})
+    state.campaign["rules"] = {
+        **(state.campaign.get("rules") or {}),
+        "packVersions": list(rules.pack_versions),
+        "rulesFingerprint": rules.fingerprint,
+        "snapshotId": snapshot["id"],
+    }
+    await out(wctx, state, ProgressEvent("rules.resolved", rules.event_data()))
+
+
 async def run_brand(state: CampaignState, wctx: WorkflowContext) -> None:
     await step(wctx, state, "brand_knowledge", "started")
     brand = await hooks.get("brand_knowledge").resolve(state.ctx, state.brief.productSkuClusterId)
@@ -69,6 +101,7 @@ async def run_brand(state: CampaignState, wctx: WorkflowContext) -> None:
     for preset in brand.presets:
         preset["weight"] = weights.get(preset["presetId"])
     await screen_citations(state, wctx)
+    await pin_rules(state, wctx)
     snapshot_id = new_id("brand_snapshot")
     await state.deps.repo.put_doc(
         state.ctx,

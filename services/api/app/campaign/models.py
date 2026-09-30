@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, model_validator
 
 from app.core.ids import ulid
 
@@ -100,6 +100,15 @@ class Promo(_Contract):
     headline: str | None = Field(default=None, max_length=80)
 
 
+class MajorConfirmation(_Contract):
+    """008 additive brief field: owner confirmation of one open MAJOR pre-check finding."""
+
+    ruleId: str = Field(pattern=RULE_ID_PATTERN)
+    findingFingerprint: str = Field(pattern=r"^[a-f0-9]{16,64}$")
+    reasonId: str = Field(pattern=SLUG_PATTERN)
+    reasonText: str | None = Field(default=None, min_length=10, max_length=300)
+
+
 class CampaignBrief(_Contract):
     """Structured brief submitted by the Studio (contracts/campaign/campaign-brief.v1)."""
 
@@ -128,6 +137,7 @@ class CampaignBrief(_Contract):
     confirmedMajorRuleIds: list[Annotated[str, Field(pattern=RULE_ID_PATTERN)]] | None = Field(
         default=None, max_length=10
     )
+    majorConfirmations: list[MajorConfirmation] | None = Field(default=None, max_length=10)
     fromRunId: str | None = Field(default=None, pattern=RUN_ID_PATTERN)
     # 011: pinned style references (approved campaign assets, mapped to base at admission).
     styleReferenceAssetIds: list[Annotated[str, Field(pattern=r"^la-[0-9A-Za-z]{10,40}$")]] = Field(
@@ -465,12 +475,35 @@ class CampaignReplayInput(_Contract):
 
 
 class PrecheckFinding(_Contract):
+    """006 pre-check finding; 008 fills the optional rule-finding.v1 fields (all additive)."""
+
     ruleId: str
     severity: Severity
     field: str
     messageKey: str
     params: dict[str, Any] | None = None
     verified: bool | None = None
+    ruleSeverity: Literal["BLOCKER", "MAJOR", "MINOR"] | None = None
+    checkType: Literal["code", "text", "vision"] | None = None
+    detector: Literal["deterministic", "llm", "vision", "notice"] | None = None
+    evidence: dict[str, Any] | None = None
+    suggestion: str | None = None
+    fixHintKey: str | None = None
+    fixHint: str | None = None
+    fix: Literal["input", "rewrite", "post", "regenerate", "none"] | None = None
+    target: Literal["user", "copywriter", "composer", "art_director", "none"] | None = None
+    sourceCitations: list[str] | None = None
+    packId: str | None = None
+    packVersion: int | None = None
+    confirmable: bool | None = None
+    confirmReasonIds: list[str] | None = None
+    confirmReasonsRequiringText: list[str] | None = None
+    confirmation: dict[str, Any] | None = None
+    fingerprint: str | None = None
+    explanation: dict[str, Any] | None = None
+    playbookCitations: list[dict[str, Any]] | None = None
+    # Confirm reason ids that need free text (pack `requiresText`, plus `other`); never serialized.
+    _text_reason_ids: frozenset[str] = PrivateAttr(default_factory=frozenset)
 
 
 class ReferenceItem(_Contract):
@@ -543,9 +576,19 @@ class CopyChecks(_Internal):
 
 
 class Disclaimer(_Contract):
+    """Exact disclaimer string; 008 adds the copy-rules.v1 requiredDisclaimer fields."""
+
     ruleId: str
     text: str
     lang: Language
+    disclaimerId: str | None = None
+    placement: Literal["footer", "caption", "on_image", "label"] | None = None
+    alsoInCaption: bool | None = None
+    ocrProfile: Literal["exact", "exact_ws", "exact_ws_punct"] | None = None
+    packId: str | None = None
+    packVersion: int | None = None
+    supplement: bool | None = None
+    channels: list[str] | None = None
 
 
 class CopyPack(_Internal):
@@ -561,4 +604,8 @@ class CopyPack(_Internal):
     rewrites: int = Field(default=0, ge=0, le=1)
     flags: list[str] = Field(default_factory=list)
     disclaimers: list[Disclaimer] = Field(default_factory=list)
+    directives: list[dict[str, Any]] = Field(default_factory=list)
     findings: list[Finding] = Field(default_factory=list)
+    # 008: full rule-finding.v1 dicts of the copy stage (incl. INFO and playbookCitations), read
+    # by the run rules view and standalone confirmations.
+    ruleFindings: list[dict[str, Any]] = Field(default_factory=list)

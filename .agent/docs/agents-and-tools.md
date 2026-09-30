@@ -1,6 +1,6 @@
 # Agents & Tools Catalog
 
-Last updated: 2026-09-30 (features 006, 007 and 011)
+Last updated: 2026-09-30 (features 006, 007, 008 playbook and 011)
 
 The template chat agents were removed in feature 001. Feature 006 (`specs/006-campaign-engine`) adds the campaign engine: one Microsoft Agent Framework `WorkflowBuilder` graph per run, three structured-output agents on Foundry, and hook points that later features (007 to 010) fill without editing the workflow.
 
@@ -105,3 +105,24 @@ Shared components (011):
 | Playbook approval gate | `app.campaign_library.playbook_gate` | `approval_decision(request)` denies `jagarupa_campaigns` approvals (008 in-app client) |
 
 Workflow use: `references` fills style slots with pinned base images, then style memory through `find_similar_assets` (MCP, fallback in process), then 003 library photos; emits `campaign.style_refs_selected` and audits `campaign.style_refs_used`. `save` calls `save_asset` for every composed asset before the `save_approval` hook (`agent.step` params `phase: save.mcp`). The optional Art Director MCP tools (FR-024, flag `CAMPAIGN_ART_DIRECTOR_MCP_TOOLS`, default off) are not wired yet. `ToolOutputGuard.function_middleware` enforces per-agent allowlists for any agent tool.
+## Foundry prompt agent `jr-playbook-agent` (feature 008, "Tanya aturan")
+
+Created or updated by post-provision step `infra/hooks/postprovision.d/55-umkm-playbook.py` (never by the api at request time).
+
+| Property | Value |
+|---|---|
+| Instructions | `infra/data/foundry/jr-playbook-agent.instructions.md` (Bahasa first: answer only from the playbook tool, cite `[ref:<ref_id>]`, say when not covered, advice label "Saran, bukan kepastian hukum.", no legal clearance, no asset legal text, no tenant data) |
+| Model | `chat` (`gpt-6-luna`); `kb-model` (`gpt-5.6-luna`) when Agent Service rejects GPT-6; the step writes `PLAYBOOK_AGENT_MODEL` |
+| Tool | MCP server label `kb_umkm_playbook` over project connection `jr-kb-playbook-mcp` to `kb-umkm-playbook`, `allowed_tools: [knowledge_base_retrieve]`, approval `never` |
+| Other tools | kept when other features attach them (011 `jagarupa_campaigns` on `jr-mcp`, approval `always`); the api refuses every approval request for them (`app/rules/playbook/ask/approvals.py`, deny by default, all tenants including demo) |
+| Guardrail | `jr-guardrail` with added tool call (`PreToolCall`) and tool response (`PostToolCall`) controls for indirect attacks and harms (`infra/data/foundry/guardrails/jr-guardrail.json`, additive to the 002 Bicep policy) |
+
+Api side (`services/api/app/rules/playbook/`):
+
+| Component | Import | Interface |
+|---|---|---|
+| Retriever | `app.rules.playbook` | `build_playbook(settings, *, prompt_shield=None, audit=None, usage=None) -> PlaybookRetriever \| None`; `PlaybookRetriever.guidance_for_findings(ctx, findings, stage, *, resolved_rule_ids=None, run_id=None) -> PlaybookGuidance` (effort `minimal`, 5 rule ids, 3 citations each, 24 h cache, 10 s timeout, `ok`/`reused`/`degraded`/`disabled`); `retrieve(query, effort="low", *, ctx=None) -> list[PlaybookCitation]` (`ga_minimal` fallback); aio `KnowledgeBaseRetrievalClient` from `azure-search-documents==12.1.0b2` |
+| Ask service | `app.rules.playbook` | `build_ask_service(settings, retriever, input_gate, usage, *, agent=None, composer=None) -> AskService \| None`; `AskService.admit(ctx, PlaybookAskRequest) -> AskPlan` (raises `ASK_INPUT_BLOCKED`, `ASK_RATE_LIMITED`, `ASK_UNAVAILABLE`), `AskService.stream(ctx, plan)` yields `playbook-ask-event.v1`; agent via `azure-ai-projects` `get_openai_client().responses.create(..., stream=True, store=False, extra_body={"agent_reference": ...})`; direct mode on agent failure |
+| Route | `app.api.v1.playbook` | `POST /api/v1/playbook/ask` (SSE, not resumable, not stored; on the demo allowlist); reads `services.playbook_ask` |
+| G3 | `app.rules.playbook.screening` | `screen_passages(guard, ctx, passages)` over `ToolOutputGuard.screen_documents` (Prompt Shields documents, fail closed) |
+

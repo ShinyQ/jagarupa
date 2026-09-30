@@ -5,6 +5,7 @@ import {
   type LucideIcon,
   Megaphone,
   Palette,
+  Scale,
   Settings,
   UserRound,
 } from "lucide-react";
@@ -69,7 +70,7 @@ export const SELLER_MENU: readonly SellerNavItem[] = [
     href: "/app/account",
     labelKey: "account",
     icon: UserRound,
-    alsoActiveFor: ["/app/settings"],
+    alsoActiveFor: ["/app/settings", "/app/rules"],
   },
 ];
 
@@ -82,13 +83,16 @@ export function isSellerNavActive(pathname: string, item: SellerNavItem) {
 
 export const SHOP_SETTINGS_HREF = "/app/settings";
 export const ENGINE_SETTINGS_HREF = "/app/settings/engines";
+/** "Aturan yang dicek" (008 FR-063), opened from Akun; its back link returns there. */
+export const RULES_HREF = "/app/rules";
+export const RULES_BACK_HREF = "/app/account";
 
 export type SettingsNavItem = {
-  id: "shop" | "engines";
+  id: "shop" | "engines" | "rules";
   href: string;
   /** Keys under `seller.account`. */
-  labelKey: "settingsLink" | "enginesLink";
-  hintKey: "settingsHint" | "enginesHint";
+  labelKey: "settingsLink" | "enginesLink" | "rulesLink";
+  hintKey: "settingsHint" | "enginesHint" | "rulesHint";
   icon: LucideIcon;
 };
 
@@ -107,5 +111,12 @@ export const SETTINGS_MENU: readonly SettingsNavItem[] = [
     labelKey: "enginesLink",
     hintKey: "enginesHint",
     icon: ImageIcon,
+  },
+  {
+    id: "rules",
+    href: RULES_HREF,
+    labelKey: "rulesLink",
+    hintKey: "rulesHint",
+    icon: Scale,
   },
 ];

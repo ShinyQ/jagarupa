@@ -54,6 +54,26 @@ const PROMO_LABELS: Record<string, string> = {
   startDate: "startDate",
   endDate: "endDate",
 };
+/**
+ * Localized name of a brief field path: "Klaim 1", "Judul promo", "Pesan
+ * utama" (also used by the 008 pre-check panel). Null for unknown paths.
+ */
+export function useBriefFieldLabel(): (path: string | null) => string | null {
+  const t = useTranslations("studio.refusal");
+  const ts = useTranslations("studio");
+  return (path) => {
+    const field = path ? PATH_PATTERN.exec(path) : null;
+    if (!field) return null;
+    const [, top, bracket, dotted, sub] = field;
+    const index = bracket ?? dotted;
+    if (index !== undefined && (top === "facts" || top === "claims")) {
+      return ts(`${top}.item`, { n: Number(index) + 1 });
+    }
+    if (top === "promo" && sub && PROMO_LABELS[sub]) return ts(`promo.${PROMO_LABELS[sub]}`);
+    return t.has(`fields.${top}`) ? t(`fields.${top}`) : null;
+  };
+}
+
 const FIX_CODES = new Set([
   "INPUT_BLOCKED",
   "CLAIM_BLOCKED",
@@ -79,23 +99,14 @@ export function RefusalBanner({
   onDismiss?: () => void;
 }) {
   const t = useTranslations("studio.refusal");
-  const ts = useTranslations("studio");
   const te = useTranslations("errors");
 
-  /** Localized name of a brief field path: "Klaim 1", "Judul promo", "Pesan utama". */
+  const pathLabel = useBriefFieldLabel();
+
   function fieldLabel(path: string | null): string | null {
-    const field = path ? PATH_PATTERN.exec(path) : null;
-    if (!field) {
-      const top = refusalField(error);
-      return top && t.has(`fields.${top}`) ? t(`fields.${top}`) : null;
-    }
-    const [, top, bracket, dotted, sub] = field;
-    const index = bracket ?? dotted;
-    if (index !== undefined && (top === "facts" || top === "claims")) {
-      return ts(`${top}.item`, { n: Number(index) + 1 });
-    }
-    if (top === "promo" && sub && PROMO_LABELS[sub]) return ts(`promo.${PROMO_LABELS[sub]}`);
-    return t.has(`fields.${top}`) ? t(`fields.${top}`) : null;
+    if (path && PATH_PATTERN.test(path)) return pathLabel(path);
+    const top = refusalField(error);
+    return top && t.has(`fields.${top}`) ? t(`fields.${top}`) : null;
   }
 
   const label = fieldLabel(refusalPath(error));

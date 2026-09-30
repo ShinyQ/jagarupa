@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Path, Response
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.deps import ServicesDep
 from app.api.v1.schemas import (
@@ -18,11 +19,11 @@ from app.api.v1.schemas import (
     ChipsRequest,
     PickRequest,
     PinRequest,
-    PrecheckResult,
     ReadLink,
     Replay,
     ReplayList,
 )
+from app.campaign.models import PrecheckFinding
 from app.campaign.service import CampaignService
 from app.core.errors import JrError, error_body
 from app.tenancy.context import TenantCtx
@@ -39,6 +40,30 @@ ERRORS = {
     }
     for code in (403, 404, 409, 422, 503)
 }
+
+
+class PackVersionRef(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    packId: str
+    version: int = Field(ge=1)
+
+
+class PrecheckResultV8(BaseModel):
+    """006 `PrecheckResult` extended additively by 008 (openapi.rules.yaml): findings follow
+    rule-finding.v1 and the result cites the pack versions and fingerprint it ran with."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    findings: list[PrecheckFinding] = Field(max_length=60)
+    canStart: bool = Field(description="False when a BLOCKER finding refuses the start")
+    confirmRequired: list[str] = Field(description="Rule ids of open MAJOR findings")
+    confirmRequiredFingerprints: list[str] = Field(
+        default_factory=list, description="Fingerprints of open MAJOR findings to confirm"
+    )
+    packVersions: list[PackVersionRef] = Field(max_length=40)
+    rulesFingerprint: str = Field(pattern=r"^[a-f0-9]{16,64}$")
+    adviceLabel: bool
 
 
 def _campaign(services: Any) -> CampaignService:
@@ -71,9 +96,10 @@ async def estimate(body: CampaignBriefDraft, ctx: TenantCtx, services: ServicesD
 @router.post(
     "/campaigns/precheck",
     operation_id="precheckCampaignBrief",
-    response_model=PrecheckResult,
-    summary="Rules pre-check on claims and promo fields without starting a run.",
-    responses={k: ERRORS[k] for k in (404, 422)},
+    response_model=PrecheckResultV8,
+    summary="Deterministic rules pre-check of a (partial) brief; findings follow rule-finding.v1 "
+    "and the result carries packVersions, rulesFingerprint and adviceLabel.",
+    responses={k: ERRORS[k] for k in (404, 422, 503)},
 )
 async def precheck(body: CampaignBriefDraft, ctx: TenantCtx, services: ServicesDep) -> dict:
     return await _campaign(services).precheck(ctx, body)

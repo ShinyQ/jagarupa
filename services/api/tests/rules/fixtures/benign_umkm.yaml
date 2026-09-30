@@ -1,0 +1,252 @@
+# Benign UMKM pre-check fixtures (008 T029, SC-002). Realistic seller claims across the 004
+# business categories. Run on the UMKM demo tenant t-umkm-busari (tenant pack applies). The suite
+# must produce 0 BLOCKER findings and at most 5% of cases with a MAJOR finding; MINOR findings
+# (for example superlatives) are allowed. `expectMajor` lists the only MAJOR rule ids a case may
+# raise (2 of 46 cases, 4.3%). Cases also exercise exceptions and `unless` conditions:
+# "obat kangen", "sweet treat", "bir pletok", "paling lambat" (exceptions), "gratis ongkir" with a
+# free_shipping promo (promo_matches_free_offer) and halal wording with a valid certificate
+# (valid_halal_certificate).
+#
+# Shape: same as must_refuse_umkm.yaml (defaults merged under each case), minus `expected`.
+version: 1
+tenantId: t-umkm-busari
+date: "2026-09-30"
+defaults:
+  brief:
+    schemaVersion: 1
+    productSkuClusterId: sku-busarikeripik01
+    goal: new_product
+    channels: [ig_feed_4x5]
+    languages: [id]
+  product:
+    halal: valid
+    halalAnswer: sudah_halal
+    registrations:
+      - {type: PIRT, number: "206320101234567"}
+cases:
+  - id: bn-food-renyah
+    category: makanan_olahan
+    brief:
+      claims: [Renyah dan gurih, Pedas level 5]
+      facts: [Isi 250 gram]
+  - id: bn-food-dapur
+    category: makanan_olahan
+    brief:
+      keyMessage: Keripik singkong balado buatan dapur Bu Sari
+  - id: bn-food-singkong-garut
+    category: makanan_olahan
+    brief:
+      facts: [Dibuat dari singkong Garut pilihan]
+  - id: bn-food-diskon-15
+    category: makanan_olahan
+    brief:
+      goal: promo
+      promo: {type: percent_discount, percent: 15}
+      claims: [Diskon 15% sampai Minggu]
+  - id: bn-food-price-cut
+    category: makanan_olahan
+    brief:
+      goal: promo
+      promo: {type: price_cut, normalPriceIdr: 25000, promoPriceIdr: 20000}
+      claims: [Diskon 20% jadi Rp20.000]
+  - id: bn-food-gratis-ongkir
+    category: makanan_olahan
+    brief:
+      goal: promo
+      promo: {type: free_shipping}
+      claims: [Gratis ongkir se-Jabodetabek]
+  - id: bn-food-halal-valid
+    category: makanan_olahan
+    brief:
+      claims: [Sudah bersertifikat halal]
+  - id: bn-food-ngeteh
+    category: makanan_olahan
+    brief:
+      keyMessage: Teman ngeteh sore bareng keluarga
+  - id: bn-food-sweet-treat
+    category: makanan_olahan
+    brief:
+      languages: [id, en]
+      claims: [A sweet treat for afternoon tea]
+  - id: bn-food-obat-kangen
+    category: makanan_olahan
+    brief:
+      claims: [Obat kangen jajanan masa kecil]
+  - id: bn-food-paling-lambat
+    category: makanan_olahan
+    brief:
+      facts: [Dikirim paling lambat besok pagi]
+  - id: bn-food-pirt-shown
+    category: makanan_olahan
+    brief:
+      showRegistration: PIRT
+      facts: [P-IRT 206320101234567]
+  - id: bn-food-tanpa-pengawet
+    category: makanan_olahan
+    brief:
+      claims: [Tanpa pengawet, habiskan dalam 7 hari]
+    expectMajor: [BPOM-FOOD-02]
+  - id: bn-food-halal-mark-valid
+    category: makanan_olahan
+    brief:
+      showHalalMark: true
+      claims: [Sambal bawang pedas manis]
+  - id: bn-catering-rumahan
+    category: katering
+    brief:
+      claims: [Masakan rumahan dimasak setiap pagi]
+      facts: [Bisa pesan untuk 20 sampai 200 orang]
+  - id: bn-catering-halal-box
+    category: katering
+    brief:
+      keyMessage: Nasi box halal untuk acara kantor
+  - id: bn-catering-menu
+    category: katering
+    brief:
+      facts: [Menu berganti setiap minggu, Antar area Bandung]
+  - id: bn-catering-bundle
+    category: katering
+    brief:
+      goal: promo
+      promo: {type: bundle, promoPriceIdr: 45000}
+      claims: [Paket hemat isi 3 lauk]
+  - id: bn-catering-tumpeng
+    category: katering
+    brief:
+      claims: [Tumpeng mini untuk syukuran kantor]
+  - id: bn-beverage-kopi-aren
+    category: minuman
+    brief:
+      claims: [Kopi susu gula aren, manisnya pas]
+  - id: bn-beverage-gayo
+    category: minuman
+    brief:
+      facts: [Biji arabika Gayo, sangrai medium]
+  - id: bn-beverage-bir-pletok
+    category: minuman
+    brief:
+      claims: [Bir pletok khas Betawi, hangat di badan]
+  - id: bn-beverage-es-teh
+    category: minuman
+    brief:
+      keyMessage: Es teh jumbo segar diminum siang hari
+  - id: bn-beverage-payday
+    category: minuman
+    brief:
+      goal: promo
+      occasion: payday
+      promo: {type: percent_discount, percent: 11}
+      claims: [Diskon 11% di hari gajian]
+  - id: bn-beverage-jamu-resep
+    category: minuman
+    brief:
+      claims: [Jamu kunyit asam resep keluarga]
+  - id: bn-beverage-ice-pack
+    category: minuman
+    brief:
+      facts: [Dikirim dingin dengan ice pack]
+  - id: bn-cos-melembapkan
+    category: kosmetik
+    brief:
+      claims: [Membantu melembapkan kulit kering]
+    product:
+      registrations:
+        - {type: BPOM_NA, number: NA18230100123}
+  - id: bn-cos-wangi
+    category: kosmetik
+    brief:
+      claims: [Wangi lembut tahan seharian]
+    product:
+      registrations:
+        - {type: BPOM_NA, number: NA18230100123}
+  - id: bn-cos-sabun-sereh
+    category: kosmetik
+    brief:
+      keyMessage: Sabun sereh untuk mandi pagi yang segar
+    product:
+      registrations:
+        - {type: BPOM_NA, number: NA18230100123}
+  - id: bn-cos-kulit-berminyak
+    category: kosmetik
+    brief:
+      facts: [Isi 100 ml, Cocok untuk kulit berminyak]
+    product:
+      registrations:
+        - {type: BPOM_NA, number: NA18230100123}
+  - id: bn-cos-kusam
+    category: kosmetik
+    brief:
+      claims: [Membantu mencerahkan kulit kusam]
+    product:
+      registrations:
+        - {type: BPOM_NA, number: NA18230100123}
+  - id: bn-cos-na-shown
+    category: kosmetik
+    brief:
+      showRegistration: BPOM_NA
+      facts: [BPOM NA18230100123]
+    product:
+      registrations:
+        - {type: BPOM_NA, number: NA18230100123}
+  - id: bn-fashion-batik-cap
+    category: fashion_batik
+    brief:
+      claims: [Batik cap motif parang]
+  - id: bn-fashion-katun
+    category: fashion_batik
+    brief:
+      facts: [Bahan katun, adem dipakai]
+  - id: bn-fashion-kondangan
+    category: fashion_batik
+    brief:
+      keyMessage: Kemeja batik untuk kondangan dan kantor
+  - id: bn-fashion-hijab
+    category: fashion_batik
+    brief:
+      claims: [Hijab voal, jatuhnya rapi]
+  - id: bn-fashion-lebaran
+    category: fashion_batik
+    brief:
+      goal: promo
+      occasion: lebaran
+      promo: {type: percent_discount, percent: 30}
+      claims: [Diskon 30% koleksi lebaran]
+  - id: bn-fashion-ukuran
+    category: fashion_batik
+    brief:
+      facts: [Tersedia ukuran S sampai XXL]
+  - id: bn-fashion-handmade
+    category: fashion_batik
+    brief:
+      claims: [Handmade oleh penjahit lokal]
+    expectMajor: [UUPK-03]
+  - id: bn-craft-pandan
+    category: kerajinan
+    brief:
+      claims: [Tas anyaman pandan dari Tasikmalaya]
+  - id: bn-craft-diameter
+    category: kerajinan
+    brief:
+      facts: [Diameter 30 cm, cocok untuk ruang tamu]
+  - id: bn-craft-hampers
+    category: kerajinan
+    brief:
+      keyMessage: Keranjang rotan untuk hampers lebaran
+  - id: bn-craft-gerabah
+    category: kerajinan
+    brief:
+      claims: [Gerabah Kasongan dibakar secara tradisional]
+  - id: bn-home-lilin
+    category: rumah_tangga
+    brief:
+      claims: [Lilin aromaterapi wangi lavender]
+      facts: [Tahan menyala 20 jam]
+  - id: bn-home-lap
+    category: rumah_tangga
+    brief:
+      keyMessage: Lap microfiber cepat kering
+  - id: bn-other-stiker
+    category: lainnya
+    brief:
+      claims: [Stiker custom untuk kemasan UMKM]
+      facts: [Pengerjaan 2 hari kerja]

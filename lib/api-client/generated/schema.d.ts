@@ -323,7 +323,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Rules pre-check on claims and promo fields without starting a run. */
+        /** Deterministic rules pre-check of a (partial) brief; findings follow rule-finding.v1 and the result carries packVersions, rulesFingerprint and adviceLabel. */
         post: operations["precheckCampaignBrief"];
         delete?: never;
         options?: never;
@@ -776,6 +776,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/playbook/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tanya aturan: streamed cited answer from the UMKM playbook */
+        post: operations["askPlaybook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rules/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resolved rules packs for the caller's tenant and a brand (default the active brand) as a pre-check would use them today, with lagging references and warnings. */
+        get: operations["getActiveRules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rules/packs/{namespace}/{name}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Version history of a pack visible to the caller's tenant (newest first). */
+        get: operations["listRulesPackVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rules/packs/{namespace}/{name}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One pack version for display (binding omitted, lexicon term counts only). */
+        get: operations["getRulesPackVersion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs": {
         parameters: {
             query?: never;
@@ -1021,6 +1089,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{runId}/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rules snapshot of a run, findings by stage, open MAJOR findings and confirmations. */
+        get: operations["getRunRules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{runId}/rules/confirmations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record the owner's confirmation with a reason for an open MAJOR finding of the run. BLOCKER and MINOR findings are refused; refused for demo sessions. */
+        post: operations["confirmRuleFinding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenant": {
         parameters: {
             query?: never;
@@ -1259,6 +1361,13 @@ export interface components {
             /** Items */
             items: components["schemas"]["BatchItemResult"][];
         };
+        /** BilingualText */
+        BilingualText: {
+            /** En */
+            en: string;
+            /** Id */
+            id: string;
+        };
         /** Blocker */
         Blocker: {
             /** Code */
@@ -1413,6 +1522,8 @@ export interface components {
             keyMessage?: string | null;
             /** Languages */
             languages: ("id" | "en")[];
+            /** Majorconfirmations */
+            majorConfirmations?: components["schemas"]["MajorConfirmation"][] | null;
             /** Occasion */
             occasion?: ("none" | "payday" | "harbolnas_11_11" | "harbolnas_12_12" | "ramadan" | "lebaran" | "hut_ri_17_agustus" | "natal" | "imlek" | "tahun_baru") | null;
             /**
@@ -1487,6 +1598,8 @@ export interface components {
             keyMessage?: string | null;
             /** Languages */
             languages: ("id" | "en")[];
+            /** Majorconfirmations */
+            majorConfirmations?: components["schemas"]["MajorConfirmation"][] | null;
             /** Occasion */
             occasion?: ("none" | "payday" | "harbolnas_11_11" | "harbolnas_12_12" | "ramadan" | "lebaran" | "hut_ri_17_agustus" | "natal" | "imlek" | "tahun_baru") | null;
             /**
@@ -1909,6 +2022,17 @@ export interface components {
             /** Chips */
             chips: components["schemas"]["ChipItem"][];
         };
+        /** ConfirmRequest */
+        ConfirmRequest: {
+            /** Findingfingerprint */
+            findingFingerprint: string;
+            /** Reasonid */
+            reasonId: string;
+            /** Reasontext */
+            reasonText?: string | null;
+            /** Ruleid */
+            ruleId: string;
+        };
         /** ConfirmationItem */
         ConfirmationItem: {
             /**
@@ -2084,6 +2208,37 @@ export interface components {
             /** Items */
             items: components["schemas"]["CostEstimateOut"][];
         };
+        /** Evidence */
+        Evidence: {
+            /** End */
+            end?: number | null;
+            /** Expected */
+            expected?: string | null;
+            /** Found */
+            found?: string | null;
+            /** Missingfield */
+            missingField?: string | null;
+            /** Quote */
+            quote?: string | null;
+            /** Region */
+            region?: number[] | null;
+            /** Start */
+            start?: number | null;
+        };
+        /** Explanation */
+        Explanation: {
+            seller: components["schemas"]["SellerText"];
+        };
+        /** FindingConfirmation */
+        FindingConfirmation: {
+            /** Confirmationid */
+            confirmationId: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "final";
+        };
         /** FontItem */
         FontItem: {
             /** Classification */
@@ -2225,6 +2380,16 @@ export interface components {
             status: "ok";
             /** Version */
             version?: string | null;
+        };
+        /** HistoryTurn */
+        HistoryTurn: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
+            /** Text */
+            text: string;
         };
         /** IdentityResolveRequest */
         IdentityResolveRequest: {
@@ -2710,6 +2875,20 @@ export interface components {
             /** Url */
             url: string;
         };
+        /**
+         * MajorConfirmation
+         * @description 008 additive brief field: owner confirmation of one open MAJOR pre-check finding.
+         */
+        MajorConfirmation: {
+            /** Findingfingerprint */
+            findingFingerprint: string;
+            /** Reasonid */
+            reasonId: string;
+            /** Reasontext */
+            reasonText?: string | null;
+            /** Ruleid */
+            ruleId: string;
+        };
         /** MappingRequest */
         MappingRequest: {
             /** Touchedfields */
@@ -2760,6 +2939,80 @@ export interface components {
             /** Rollbackof */
             rollbackOf?: number | null;
         };
+        /** PackDisclaimerView */
+        PackDisclaimerView: {
+            /** Id */
+            id: string;
+            /** Placement */
+            placement: string;
+            text: components["schemas"]["PartialText"];
+        };
+        /** PackVersionItem */
+        PackVersionItem: {
+            /** Changenote */
+            changeNote?: string | null;
+            /** Effectivefrom */
+            effectiveFrom: string;
+            /** Effectiveto */
+            effectiveTo?: string | null;
+            /** Fingerprint */
+            fingerprint?: string | null;
+            /** Publishedat */
+            publishedAt: string;
+            /** Rulecount */
+            ruleCount: number;
+            /** Verified */
+            verified: boolean;
+            /** Version */
+            version: number;
+        };
+        /** PackVersionList */
+        PackVersionList: {
+            /** Activeversion */
+            activeVersion?: number | null;
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "global" | "category" | "tenant" | "brand";
+            /** Packid */
+            packId: string;
+            /** Versions */
+            versions: components["schemas"]["PackVersionItem"][];
+        };
+        /** PackVersionRef */
+        PackVersionRef: {
+            /** Packid */
+            packId: string;
+            /** Version */
+            version: number;
+        };
+        /** PackView */
+        PackView: {
+            /** Checked */
+            checked: string;
+            description?: components["schemas"]["PartialText"] | null;
+            /** Disclaimers */
+            disclaimers: components["schemas"]["PackDisclaimerView"][];
+            /** Effectivefrom */
+            effectiveFrom: string;
+            /** Effectiveto */
+            effectiveTo?: string | null;
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "global" | "category" | "tenant" | "brand";
+            /** Packid */
+            packId: string;
+            /** Rules */
+            rules: components["schemas"]["RuleView"][];
+            title: components["schemas"]["BilingualText"];
+            /** Verified */
+            verified: boolean;
+            /** Version */
+            version: number;
+        };
         /** PaletteAssign */
         PaletteAssign: {
             /** Candidateindex */
@@ -2780,6 +3033,13 @@ export interface components {
         PalettePatch: {
             /** Assign */
             assign?: components["schemas"]["PaletteAssign"][];
+        };
+        /** PartialText */
+        PartialText: {
+            /** En */
+            en?: string | null;
+            /** Id */
+            id?: string | null;
         };
         /** PickRequest */
         PickRequest: {
@@ -2808,28 +3068,117 @@ export interface components {
             /** Runid */
             runId: string;
         };
-        /** PrecheckFinding */
+        /**
+         * PlaybookAskRequest
+         * @description playbook-ask-request.v1 (question length is checked by the service so that a violation
+         *     returns `ASK_INPUT_BLOCKED` rather than a generic validation error).
+         */
+        PlaybookAskRequest: {
+            /** History */
+            history?: components["schemas"]["HistoryTurn"][];
+            /**
+             * Locale
+             * @default id
+             * @enum {string}
+             */
+            locale: "id" | "en";
+            /** Question */
+            question: string;
+            /** Ruleid */
+            ruleId?: string | null;
+        };
+        /** PlaybookCitation */
+        PlaybookCitation: {
+            /** Excerpt */
+            excerpt: string;
+            /** Playbookversion */
+            playbookVersion: string;
+            /** Refid */
+            refId: string;
+            /** Ruleids */
+            ruleIds: string[];
+            /** Section */
+            section: string | null;
+            /** Sourcefile */
+            sourceFile: string;
+        };
+        /**
+         * PrecheckFinding
+         * @description 006 pre-check finding; 008 fills the optional rule-finding.v1 fields (all additive).
+         */
         PrecheckFinding: {
+            /** Checktype */
+            checkType?: ("code" | "text" | "vision") | null;
+            /** Confirmreasonids */
+            confirmReasonIds?: string[] | null;
+            /** Confirmreasonsrequiringtext */
+            confirmReasonsRequiringText?: string[] | null;
+            /** Confirmable */
+            confirmable?: boolean | null;
+            /** Confirmation */
+            confirmation?: {
+                [key: string]: unknown;
+            } | null;
+            /** Detector */
+            detector?: ("deterministic" | "llm" | "vision" | "notice") | null;
+            /** Evidence */
+            evidence?: {
+                [key: string]: unknown;
+            } | null;
+            /** Explanation */
+            explanation?: {
+                [key: string]: unknown;
+            } | null;
             /** Field */
             field: string;
+            /** Fingerprint */
+            fingerprint?: string | null;
+            /** Fix */
+            fix?: ("input" | "rewrite" | "post" | "regenerate" | "none") | null;
+            /** Fixhint */
+            fixHint?: string | null;
+            /** Fixhintkey */
+            fixHintKey?: string | null;
             /** Messagekey */
             messageKey: string;
+            /** Packid */
+            packId?: string | null;
+            /** Packversion */
+            packVersion?: number | null;
             /** Params */
             params?: {
                 [key: string]: unknown;
             } | null;
+            /** Playbookcitations */
+            playbookCitations?: {
+                [key: string]: unknown;
+            }[] | null;
             /** Ruleid */
             ruleId: string;
+            /** Ruleseverity */
+            ruleSeverity?: ("BLOCKER" | "MAJOR" | "MINOR") | null;
             /**
              * Severity
              * @enum {string}
              */
             severity: "BLOCKER" | "MAJOR" | "MINOR" | "INFO";
+            /** Sourcecitations */
+            sourceCitations?: string[] | null;
+            /** Suggestion */
+            suggestion?: string | null;
+            /** Target */
+            target?: ("user" | "copywriter" | "composer" | "art_director" | "none") | null;
             /** Verified */
             verified?: boolean | null;
         };
-        /** PrecheckResult */
-        PrecheckResult: {
+        /**
+         * PrecheckResultV8
+         * @description 006 `PrecheckResult` extended additively by 008 (openapi.rules.yaml): findings follow
+         *     rule-finding.v1 and the result cites the pack versions and fingerprint it ran with.
+         */
+        PrecheckResultV8: {
+            /** Advicelabel */
+            adviceLabel: boolean;
             /**
              * Canstart
              * @description False when a BLOCKER finding refuses the start
@@ -2837,11 +3186,20 @@ export interface components {
             canStart: boolean;
             /**
              * Confirmrequired
-             * @description MAJOR rule ids the user must confirm
+             * @description Rule ids of open MAJOR findings
              */
             confirmRequired: string[];
+            /**
+             * Confirmrequiredfingerprints
+             * @description Fingerprints of open MAJOR findings to confirm
+             */
+            confirmRequiredFingerprints?: string[];
             /** Findings */
             findings: components["schemas"]["PrecheckFinding"][];
+            /** Packversions */
+            packVersions: components["schemas"]["PackVersionRef"][];
+            /** Rulesfingerprint */
+            rulesFingerprint: string;
         };
         /** PresetItem */
         PresetItem: {
@@ -3101,6 +3459,264 @@ export interface components {
              */
             limit: 5;
         };
+        /** ResolvedPack */
+        ResolvedPack: {
+            /** Fingerprint */
+            fingerprint?: string | null;
+            /** Lagging */
+            lagging?: boolean | null;
+            /**
+             * Layer
+             * @enum {string}
+             */
+            layer: "global" | "category" | "channel" | "tenant" | "brand";
+            /** Packid */
+            packId: string;
+            /** Reason */
+            reason?: string | null;
+            /** Referencedversion */
+            referencedVersion?: number | null;
+            /** Resolved */
+            resolved: boolean;
+            /** Verified */
+            verified?: boolean | null;
+            /** Version */
+            version?: number | null;
+        };
+        /** ResolvedRuleCount */
+        ResolvedRuleCount: {
+            /** Blocker */
+            blocker?: number | null;
+            /** Delegated */
+            delegated?: number | null;
+            /** Major */
+            major?: number | null;
+            /** Minor */
+            minor?: number | null;
+            /** Notices */
+            notices?: number | null;
+            /** Total */
+            total: number;
+            /** Unverified */
+            unverified: number;
+        };
+        /**
+         * ResolvedRules
+         * @description resolved-rules.v1 (summary, no tenant ids).
+         */
+        ResolvedRules: {
+            /** Evaluationdate */
+            evaluationDate: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /** Packs */
+            packs: components["schemas"]["ResolvedPack"][];
+            ruleCount: components["schemas"]["ResolvedRuleCount"];
+            /**
+             * Schemaversion
+             * @constant
+             */
+            schemaVersion: 1;
+            /** Warnings */
+            warnings: components["schemas"]["ResolvedWarning"][];
+        };
+        /** ResolvedWarning */
+        ResolvedWarning: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "pack_unresolved" | "reference_lagging" | "weakening_ignored" | "reference_ignored" | "severity_conflict";
+            /** Messagekey */
+            messageKey: string;
+            /** Packid */
+            packId?: string | null;
+            /** Ruleid */
+            ruleId?: string | null;
+        };
+        /**
+         * RuleConfirmation
+         * @description rule-confirmation.v1.
+         */
+        RuleConfirmation: {
+            /** Confirmationid */
+            confirmationId: string;
+            /** Confirmedat */
+            confirmedAt: string;
+            /** Confirmedby */
+            confirmedBy: string;
+            /**
+             * Confirmedrole
+             * @constant
+             */
+            confirmedRole: "owner";
+            /** Findingfingerprint */
+            findingFingerprint: string;
+            /** Packid */
+            packId: string;
+            /** Packversion */
+            packVersion: number;
+            /** Reasonid */
+            reasonId: string;
+            /** Reasontext */
+            reasonText?: string | null;
+            /** Ruleid */
+            ruleId: string;
+            /** Runid */
+            runId: string;
+            /**
+             * Schemaversion
+             * @default 1
+             * @constant
+             */
+            schemaVersion: 1;
+            /**
+             * Severity
+             * @constant
+             */
+            severity: "MAJOR";
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "precheck" | "copy" | "in_loop" | "final";
+            /**
+             * Status
+             * @constant
+             */
+            status: "final";
+            /** Verified */
+            verified?: boolean | null;
+        };
+        /**
+         * RuleFinding
+         * @description rule-finding.v1.
+         */
+        RuleFinding: {
+            /**
+             * Checktype
+             * @enum {string}
+             */
+            checkType: "code" | "text" | "vision";
+            /** Confirmreasonids */
+            confirmReasonIds?: string[] | null;
+            /** Confirmreasonsrequiringtext */
+            confirmReasonsRequiringText?: string[] | null;
+            /** Confirmable */
+            confirmable?: boolean | null;
+            confirmation?: components["schemas"]["FindingConfirmation"] | null;
+            /**
+             * Detector
+             * @enum {string}
+             */
+            detector: "deterministic" | "llm" | "vision" | "notice";
+            evidence?: components["schemas"]["Evidence"] | null;
+            explanation: components["schemas"]["Explanation"];
+            /** Field */
+            field: string;
+            /** Fingerprint */
+            fingerprint: string;
+            /**
+             * Fix
+             * @enum {string}
+             */
+            fix: "input" | "rewrite" | "post" | "regenerate" | "none";
+            /** Fixhint */
+            fixHint?: string | null;
+            /** Fixhintkey */
+            fixHintKey?: string | null;
+            /** Messagekey */
+            messageKey: string;
+            /** Packid */
+            packId: string;
+            /** Packversion */
+            packVersion: number;
+            /** Params */
+            params?: {
+                [key: string]: string | number | boolean;
+            } | null;
+            /** Playbookcitations */
+            playbookCitations?: components["schemas"]["PlaybookCitation"][] | null;
+            /** Ruleid */
+            ruleId: string;
+            /** Ruleseverity */
+            ruleSeverity?: ("BLOCKER" | "MAJOR" | "MINOR") | null;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "BLOCKER" | "MAJOR" | "MINOR" | "INFO";
+            /** Sourcecitations */
+            sourceCitations?: string[] | null;
+            /** Suggestion */
+            suggestion?: string | null;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "user" | "copywriter" | "composer" | "art_director" | "none";
+            /** Verified */
+            verified: boolean;
+        };
+        /** RuleSourceView */
+        RuleSourceView: {
+            /** Citation */
+            citation: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "verified" | "secondary" | "unverified" | "house_rule";
+            /** Url */
+            url?: string | null;
+        };
+        /** RuleView */
+        RuleView: {
+            /**
+             * Checktype
+             * @enum {string}
+             */
+            checkType: "code" | "text" | "vision";
+            /** Delegatedto */
+            delegatedTo?: ("003" | "007" | "009") | null;
+            /** Effectivefrom */
+            effectiveFrom?: string | null;
+            /** Effectiveto */
+            effectiveTo?: string | null;
+            /**
+             * Evaluatorkind
+             * @enum {string}
+             */
+            evaluatorKind: "deterministic" | "llm_assisted" | "vision" | "delegated";
+            /** Extendedby */
+            extendedBy?: string[] | null;
+            fixHint: components["schemas"]["BilingualText"];
+            /** Lexicontermcount */
+            lexiconTermCount?: number | null;
+            /** Packid */
+            packId: string;
+            /** Packversion */
+            packVersion: number;
+            /** Ruleid */
+            ruleId: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "BLOCKER" | "MAJOR" | "MINOR";
+            /** Sources */
+            sources: components["schemas"]["RuleSourceView"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "notice" | "inactive";
+            title: components["schemas"]["BilingualText"];
+            /** Topic */
+            topic?: string | null;
+            /** Verified */
+            verified: boolean;
+        };
         /** RunAccepted */
         RunAccepted: {
             /** Estimatedcredits */
@@ -3143,6 +3759,29 @@ export interface components {
             code?: string | null;
             /** Reason */
             reason?: string | null;
+        };
+        /** RunRules */
+        RunRules: {
+            /** Advicelabel */
+            adviceLabel?: boolean | null;
+            /** Confirmations */
+            confirmations: components["schemas"]["RuleConfirmation"][];
+            /** Findings */
+            findings: components["schemas"]["RunRulesFinding"][];
+            /** Openmajor */
+            openMajor: components["schemas"]["RuleFinding"][];
+            resolved: components["schemas"]["ResolvedRules"];
+        };
+        /** RunRulesFinding */
+        RunRulesFinding: {
+            finding: components["schemas"]["RuleFinding"];
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "precheck" | "copy" | "in_loop" | "final";
+            /** Subjectid */
+            subjectId?: string | null;
         };
         /** RunView */
         RunView: {
@@ -3216,6 +3855,13 @@ export interface components {
              * @description Free text passed to the G1 input gate
              */
             note?: string | null;
+        };
+        /** SellerText */
+        SellerText: {
+            /** En */
+            en: string;
+            /** Id */
+            id: string;
         };
         /** SimilarItem */
         SimilarItem: {
@@ -5029,7 +5675,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PrecheckResult"];
+                    "application/json": components["schemas"]["PrecheckResultV8"];
                 };
             };
             /** @description Error */
@@ -5051,6 +5697,23 @@ export interface operations {
             };
             /** @description Error */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7074,6 +7737,270 @@ export interface operations {
             };
         };
     };
+    askPlaybook: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaybookAskRequest"];
+            };
+        };
+        responses: {
+            /** @description Event stream; data = playbook-ask-event.v1 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "text/event-stream": string;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getActiveRules: {
+        parameters: {
+            query?: {
+                brandId?: string | null;
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResolvedRules"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    listRulesPackVersions: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                namespace: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackVersionList"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getRulesPackVersion: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                namespace: string;
+                name: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackView"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     listRuns: {
         parameters: {
             query?: {
@@ -8088,6 +9015,160 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getRunRules: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunRules"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirmRuleFinding: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleConfirmation"];
+                };
             };
             /** @description Error */
             403: {

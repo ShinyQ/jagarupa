@@ -1,0 +1,212 @@
+# Halal rules (UU 33/2014 JPH). Selected for food, beverage, catering and cosmetics. Advice, not
+# legal clearance.
+schemaVersion: 1
+packId: reg/halal-id
+version: 1
+layer: category
+kind: rules
+title:
+  id: Halal (BPJPH)
+  en: Halal (BPJPH)
+description:
+  id: Logo dan klaim halal hanya dengan sertifikat yang berlaku. Saran, bukan kepastian hukum.
+  en: Halal mark and claims only with a valid certificate. Advice, not legal clearance.
+verified: false
+checked: "2026-09-29"
+effectiveFrom: "2026-09-30"
+selection:
+  categories: [makanan_olahan, minuman, katering, kosmetik]
+sources:
+  - id: uu-33-2014
+    citation: UU 33/2014 tentang Jaminan Produk Halal
+    status: secondary
+  - id: pp-39-2021
+    citation: PP 39/2021 tentang Penyelenggaraan Bidang Jaminan Produk Halal
+    status: secondary
+  - id: pp-42-2024
+    citation: PP 42/2024 tentang Penyelenggaraan Bidang Jaminan Produk Halal (pengganti PP 39/2021)
+    status: secondary
+  - id: kep-bpjph-40-2022
+    citation: Keputusan Kepala BPJPH 40/2022 tentang label halal
+    status: unverified
+  - id: uupk-8-1999
+    citation: UU 8/1999 Pasal 8 dan 9
+    status: secondary
+  - id: halal-mandatory-2026
+    citation: Kewajiban sertifikat halal UMK mulai 18 Oktober 2026 (Kemenag, MUI)
+    url: https://kemenag.go.id/nasional/produk-makanan-hingga-kosmetik-wajib-bersertifikat-halal-pada-oktober-2026-n5dJj
+    status: secondary
+  - id: house-halal
+    citation: "Aturan JagaRupa: logo halal hanya dari berkas resmi, disusun oleh kode"
+    status: house_rule
+parameters:
+  halalMandatoryFrom:
+    type: date
+    string: "2026-10-18"
+    sourceId: halal-mandatory-2026
+lexicons:
+  - id: halal_wording
+    lang: any
+    normalization: slang_id
+    blocklist: none
+    terms:
+      - halal
+      - 100% halal
+      - dijamin halal
+      - pasti halal
+      - sertifikat halal
+      - bersertifikat halal
+      - label halal
+      - logo halal
+      - halal mui
+      - halalan thayyiban
+      - halal certified
+      - certified halal
+confirmReasons:
+  - id: certification_in_progress
+    label:
+      id: Sertifikasi halal sedang diproses
+      en: Halal certification in progress
+  - id: product_exempt
+    label:
+      id: Produk dikecualikan dari kewajiban halal
+      en: Product is exempt from the halal obligation
+    requiresText: true
+rules:
+  - id: HAL-01
+    topic: halal
+    title:
+      id: Logo halal hanya jika sertifikat produk berlaku
+      en: Halal mark only with a valid certificate for the product
+    sourceIds: [uu-33-2014, pp-39-2021, pp-42-2024]
+    severity: BLOCKER
+    checkType: code
+    evaluator: profile_halal
+    params:
+      check: mark_requires_valid_certificate
+    secondaryEvaluator: vision
+    secondaryParams:
+      instruction:
+        id: Periksa apakah ada logo halal pada gambar. Jika ada, logo harus sama dengan logo halal nasional resmi (referensi) dan hanya boleh ada bila diizinkan.
+        en: Check whether any halal logo appears. If present it must match the official national halal mark (reference) and may appear only when allowed by the directive list.
+      stages: [in_loop, final]
+      referenceAsset: halal_mark_official
+      generationConstraint: no halal logo or halal lettering of any kind
+    explain:
+      seller:
+        id: Logo halal cuma boleh tampil kalau sertifikat halal produk ini sudah tercatat dan masih berlaku.
+        en: The halal mark can only appear when a valid halal certificate for this product is on file.
+    fixHint:
+      id: Matikan logo halal atau catat sertifikat halal yang berlaku untuk produk ini.
+      en: Turn off the halal mark or record a valid halal certificate for this product.
+    fix: input
+    target: user
+    messageKey: rules.HAL-01
+    verified: false
+    effectiveFrom: "2026-09-30"
+    conditions:
+      stages: [precheck, in_loop, final]
+  - id: HAL-02
+    topic: halal
+    title:
+      id: Hanya logo halal nasional resmi, tanpa diubah
+      en: Only the official national halal mark, unaltered
+    sourceIds: [kep-bpjph-40-2022]
+    severity: BLOCKER
+    checkType: vision
+    evaluator: vision
+    params:
+      instruction:
+        id: Logo halal harus logo nasional BPJPH resmi tanpa perubahan warna atau bentuk; logo MUI lama tidak boleh.
+        en: Any halal mark must be the official BPJPH national mark without recolor or distortion; the old MUI logo is not allowed.
+      stages: [final]
+      referenceAsset: halal_mark_official
+    explain:
+      seller:
+        id: Pakai logo halal resmi yang disediakan, jangan diubah warna atau bentuknya.
+        en: Use the official halal mark provided, without changing its color or shape.
+    fixHint:
+      id: Gunakan berkas logo halal resmi dari JagaRupa.
+      en: Use the official halal mark file supplied by JagaRupa.
+    fix: post
+    target: composer
+    messageKey: rules.HAL-02
+    verified: false
+    effectiveFrom: "2026-09-30"
+  - id: HAL-03
+    topic: halal
+    title:
+      id: Logo halal disusun oleh kode, tidak digambar model
+      en: Halal mark composited by code, never drawn by the model
+    sourceIds: [house-halal]
+    severity: BLOCKER
+    checkType: code
+    evaluator: delegated
+    params:
+      owner: "009"
+      generationConstraint: no halal logo or halal lettering of any kind
+    explain:
+      seller:
+        id: Logo halal ditambahkan otomatis oleh JagaRupa, bukan digambar AI.
+        en: The halal mark is added by JagaRupa, never drawn by AI.
+    fixHint:
+      id: Logo halal hanya ditambahkan oleh Composer dari berkas resmi.
+      en: The halal mark is added only by the Composer from the official file.
+    fix: regenerate
+    target: art_director
+    messageKey: rules.HAL-03
+    verified: false
+    effectiveFrom: "2026-09-30"
+  - id: HAL-04
+    topic: halal
+    title:
+      id: Tidak ada kata halal tanpa sertifikat
+      en: No halal wording without a certificate
+    sourceIds: [uu-33-2014, uupk-8-1999]
+    severity: BLOCKER
+    checkType: text
+    evaluator: lexicon
+    params:
+      lexiconIds: [halal_wording]
+      fields: [claims, facts, keyMessage, promo, copy.headline, copy.caption, copy.cta, copy.hashtags, ocr]
+      unless: valid_halal_certificate
+    explain:
+      seller:
+        id: Kata "{term}" belum boleh dipakai karena sertifikat halal produk ini belum tercatat.
+        en: '"{term}" cannot be used yet because no halal certificate is on file for this product.'
+    fixHint:
+      id: Hapus kata halal sampai sertifikat tercatat.
+      en: Remove halal wording until a certificate is on file.
+    fix: rewrite
+    target: copywriter
+    messageKey: rules.HAL-04
+    verified: false
+    effectiveFrom: "2026-09-30"
+  - id: HAL-05
+    topic: halal
+    title:
+      id: Produk wajib halal belum punya sertifikat berlaku
+      en: Mandatory-halal product has no valid certificate
+    sourceIds: [halal-mandatory-2026, pp-42-2024]
+    severity: MAJOR
+    checkType: code
+    evaluator: profile_halal_mandatory
+    params:
+      mandatoryCategories: [makanan_olahan, minuman, katering, kosmetik]
+      exemptAnswers: [tidak_perlu]
+    explain:
+      seller:
+        id: Mulai 18 Oktober 2026 produk ini wajib bersertifikat halal. Sudah daftar? Pilih alasannya ya.
+        en: From 18 October 2026 this product must be halal certified. Already applied? Pick a reason.
+    fixHint:
+      id: Daftarkan sertifikasi halal (SIHALAL) atau konfirmasi alasannya.
+      en: Apply for halal certification (SIHALAL) or confirm the reason.
+    fix: input
+    target: user
+    messageKey: rules.HAL-05
+    verified: false
+    effectiveFrom: "2026-10-18"
+    noticeDays: 60
+    conditions:
+      stages: [precheck]
+    confirmReasonIds: [certification_in_progress, product_exempt]

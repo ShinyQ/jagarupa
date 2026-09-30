@@ -1,0 +1,86 @@
+# Lexicon normalization profiles (008 research R4). Applied to both the checked text (with an
+# offset map back to the original) and the lexicon terms, exceptions and patterns before matching.
+# Matching is on Unicode word boundaries; multiword terms match across single spaces or line breaks.
+version: 1
+profiles:
+  none:
+    description: Exact text, no changes.
+    casefold: false
+    collapseWhitespace: false
+    stripZeroWidth: false
+  basic:
+    description: Casefold, collapse whitespace and line breaks to one space, strip zero-width characters.
+    casefold: true
+    collapseWhitespace: true
+    stripZeroWidth: true
+  slang_id:
+    description: basic plus repeated letters, digit-for-letter and common Indonesian abbreviations.
+    extends: basic
+    repeatedLetters:
+      minRun: 3
+      collapseTo: 2
+    digitForLetter:
+      map: {"0": o, "1": i, "3": e, "4": a, "5": s, "7": t}
+      # Only inside alphanumeric runs that start with a letter, have at least 2 letters and at most
+      # 2 digits (gr4tis, s3hat), so prices, sizes and numbers (250gr, 100%, no. 1) stay intact.
+      tokenStartsWithLetter: true
+      minLetters: 2
+      maxDigits: 2
+    abbreviations:
+      bkn: bukan
+      bgt: banget
+      bngt: banget
+      yg: yang
+      dgn: dengan
+      dg: dengan
+      utk: untuk
+      tdk: tidak
+      gk: nggak
+      ga: nggak
+      gak: nggak
+      ngga: nggak
+      krn: karena
+      karna: karena
+      sdh: sudah
+      udh: udah
+      blm: belum
+      bs: bisa
+      bsa: bisa
+      bkin: bikin
+      bikn: bikin
+      bikiin: bikin
+      lgsg: langsung
+      lsg: langsung
+      jg: juga
+      aja: saja
+      aj: saja
+      sm: sama
+      tp: tapi
+      klo: kalau
+      kalo: kalau
+      kl: kalau
+      dr: dari
+      pd: pada
+      org: orang
+      pke: pakai
+      pake: pakai
+      bnyk: banyak
+      byk: banyak
+      hrg: harga
+      dsk: diskon
+      disc: diskon
+      mrh: murah
+      skrg: sekarang
+      trs: terus
+      lg: lagi
+      lgi: lagi
+      bner: bener
+      bnr: bener
+      sy: saya
+      kmu: kamu
+      grts: gratis
+      gratiz: gratis
+      ongkr: ongkir
+      sembuhin: menyembuhkan
+      obatin: mengobati
+      lgsing: langsing

@@ -13,6 +13,7 @@ Visual summary of how JagaRupa works end to end. Diagrams are Mermaid (render on
 | 5 | [Run lifecycle](#5-run-lifecycle-request-job-and-resumable-sse) | How the UI talks to the api without the 240 s timeout |
 | 6 | [Enterprise tier](#6-enterprise-tier-bank-flow) | How the bank uses the same engine |
 | 7 | [Azure topology](#7-azure-topology-and-data-flow) | Which service runs in which region, what leaves Indonesia |
+| 8 | [UMKM playbook](#8-umkm-playbook-guidance-and-tanya-aturan-feature-008) | How findings get cited guidance and how "Tanya aturan" answers |
 
 ---
 
@@ -149,6 +150,8 @@ flowchart TD
 
 Escalation is fixed to borderline (feature 007, constitution v2.0.0): the final judge runs only when the brand or slop score is within `JUDGE_BORDERLINE_MARGIN` (8, overridable in `config/guardian_calibration.yaml`) of its pass mark or a vision-decided hard gate failed. Post-fixable hard gate failures (product fidelity `SLP-G02`, route `post`) do not short-circuit: the image still goes to the vision phase and the fix goes to the Composer without using a loop. At the final gate, open post findings trigger at most one re-compose. Sol never runs above `high`; Astra is not used.
 
+Feature 008 note: the text checks come from the run's pinned rules packs (`RulesHook.text_checks` on the OCR text at `in_loop` and `final`; at `final` every required disclaimer and the registration text must be readable under the disclaimer's OCR profile), and the pack vision rules (`RulesHook.vision_rules`: rule ids, severities, English instructions, official halal mark reference) are added to the 007 first-pass and final-judge prompts. Generation constraints from the packs (for example "no halal logo") go into the Art Director shot spec.
+
 ---
 
 ## 5. Run lifecycle: request, job and resumable SSE
@@ -272,3 +275,39 @@ Every tool call then takes the internal tool hop: the MCP server calls `POST {IN
 Voice brief (015): the recording goes browser > `ca-jr-web` > `ca-jr-api` > Speech fast transcription on `ai-jr-eus2-*` (East US 2, or the optional `spch-jr-*` in `locationSpeech`) and is dropped from memory right after; the transcript is screened (G1 + claims scan) and mapped by `chat` in East US 2; drafts live 24 h in Cosmos `voice_briefs` in Indonesia Central. No audio is stored anywhere.
 
 What stays in Indonesia: originals, final assets, Cosmos records, logs. What leaves: prompts and images processed by models (East US 2, Global Standard), pixels for embeddings and OCR (East US), index content in Sweden Central. A pilot needs UU PDP consent text and should switch text models to Data Zone US ([11-security-hardening-for-pilot](../deployment/11-security-hardening-for-pilot.md)).
+
+---
+
+## 8. UMKM playbook: guidance and "Tanya aturan" (feature 008)
+
+The shared UMKM playbook (six Markdown files in `infra/data/playbook/umkm/`, headings tagged with pack rule ids, platform content only) is uploaded by post-provision step `55-umkm-playbook` to Blob `playbooks/umkm/` and indexed by the Foundry IQ knowledge source `ks-playbooks` into `kb-umkm-playbook`. Guidance is advisory: it never creates, clears or changes a finding, severity or verdict.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 240}}}%%
+flowchart TD
+    subgraph RUN["Run: copy, in-loop and final checks"]
+        F["Rule findings<br/>(pack rule ids)"] --> PG["PlaybookRetriever.guidance_for_findings<br/>1 retrieve, effort minimal, at most 5 rule ids<br/>24 h cache per (ruleId, playbookVersion)"]
+        PG --> G3A["G3 screening<br/>Prompt Shields documents"]
+        G3A --> CIT["Up to 3 citations per rule id<br/>tag filter + resolved-set filter"]
+        CIT --> CW["Copywriter rewrite<br/>(passages as delimited documents)"]
+        CIT --> REP["Guardian report and finding cards<br/>'Panduan JagaRupa' chips"]
+        PG -. "KB down or 10 s timeout" .-> DEG["status degraded<br/>'Panduan aturan tidak tersedia'<br/>same findings and verdict"]
+    end
+
+    subgraph ASK["Tanya aturan (seller panel)"]
+        Q(["Question 1 to 1,000 chars<br/>+ last 6 turns kept in the tab"]) --> BFF["BFF route app/api/v1/playbook/ask<br/>(transport-only stream)"]
+        BFF --> ADM["POST /api/v1/playbook/ask<br/>rate limits 10/user/min, 200/tenant/h<br/>G1 input gate"]
+        ADM --> AG["jr-playbook-agent (chat, or kb-model)<br/>Responses stream, store=false"]
+        AG -- "MCP knowledge_base_retrieve<br/>via jr-kb-playbook-mcp" --> KB[("kb-umkm-playbook")]
+        AG -- "approval request for any other tool<br/>(011 jagarupa_campaigns)" --> REF["api answers approve=false<br/>before the tool runs; ask.tool refused"]
+        AG --> MAP["Stream map: [ref:N] to {{cite:N}},<br/>ask.citation after G3, uncited flag"]
+        AG -. "fails before first token" .-> DIR["Direct mode: retrieve low (ga_minimal fallback),<br/>G3, chat completion or extractive answer"]
+        DIR --> MAP
+        MAP --> OUT(["SSE playbook-ask-event.v1<br/>90 s cap, not stored"])
+    end
+
+    PG --> KB
+    DIR --> KB
+```
+
+Nothing of the question or answer is stored: telemetry `jr.playbook.ask` and `jr.playbook.retrieve` carry ids, enums and counts only, and the usage ledger gets a `playbook_usage` entry with 0 credits. Queries carry rule ids or the seller's own question, never tenant ids.

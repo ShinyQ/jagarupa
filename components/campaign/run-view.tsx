@@ -113,7 +113,14 @@ export function CampaignRunView({
   const rightPane = (
     <div className="flex flex-col gap-4">
       {showResult ? (
-        <ResultView runId={run.runId} model={model} copy={detail?.copy ?? null} replay={replay} canPin={canPin} />
+        <ResultView
+          runId={run.runId}
+          model={model}
+          copy={detail?.copy ?? null}
+          replay={replay}
+          canPin={canPin}
+          demo={demo}
+        />
       ) : null}
       {showSheet ? (
         <ContactSheet

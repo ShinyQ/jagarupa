@@ -9,6 +9,8 @@ import { BookmarkPlus, PackageOpen, RefreshCcw } from "lucide-react";
 
 import { GuardianResult } from "@/components/guardian/guardian-result";
 import { useEngineText } from "@/components/images/use-engine-text";
+import { PlaybookAskProvider } from "@/components/rules/playbook-ask-provider";
+import { RunRulesSection } from "@/components/rules/run-rules-section";
 import { Badge, type BadgeColor } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -37,7 +39,8 @@ const OUTCOME_COLOR: Record<ResultOutcome, BadgeColor> = {
  * the Guardian red-pen marks, finding groups, "Cek produk" and "Detail",
  * outcome, loops, actual cost next to the estimate, refunds ("Kredit
  * dikembalikan"), the copy card, "Buat ulang dari brief ini" (FR-007) and
- * "Simpan sebagai putar ulang" (FR-067).
+ * "Simpan sebagai putar ulang" (FR-067). 008 adds "Perlu konfirmasi" for open
+ * MAJOR rule findings (T048).
  */
 export function ResultView({
   runId,
@@ -45,12 +48,15 @@ export function ResultView({
   copy,
   replay,
   canPin,
+  demo = false,
 }: {
   runId: string;
   model: CampaignModel;
   copy: CopyPack | null;
   replay: boolean;
+  /** Owner outside demo: also allows the standalone MAJOR confirmation (FR-066). */
   canPin: boolean;
+  demo?: boolean;
 }) {
   const t = useTranslations("result");
   const tp = useTranslations("listingPack");
@@ -187,6 +193,11 @@ export function ResultView({
         {pinError ? <MessageBar intent="error">{localizeError(te, pinError)}</MessageBar> : null}
       </div>
 
+      {model.terminal ? (
+        <PlaybookAskProvider>
+          <RunRulesSection runId={runId} canConfirm={canPin} demo={demo} />
+        </PlaybookAskProvider>
+      ) : null}
       {copy ? <CopyCard copy={copy} /> : null}
     </section>
   );

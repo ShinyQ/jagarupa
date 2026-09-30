@@ -172,6 +172,20 @@ POST /runs/{id}/pick resolves the in-process pick gate; /runs/{id}/campaign deta
 - Replays: owners pin up to 5 finished runs; `campaign_replay` runs re-emit the stored events at 0 credits within 90 s, labeled "Putar ulang".
 - Demo sessions: start, cancel, pick, estimate, precheck and replay start allowed; pins and chips refused.
 
+## 12. Rules Packs and Compliance Engine (feature 008)
+
+```
+rules_packs/*.yaml -> publish_rules_packs.py (postprovision 50-rules-packs) -> Cosmos rules_packs (+ jr-id-terms section)
+PackStore (60 s publishSeq poll) -> resolve: global > category > tenant > brand (tighten-only) -> ResolvedRuleSet
+RulesHookImpl: precheck (deterministic) | copy_checks (deterministic, then LLM pass) | text_checks (OCR, in_loop/final)
+brand step: run_rules_snapshot rrs-<runId> + rules.resolved; admission: BLOCKER refuses, MAJOR needs a reason
+```
+
+- Rules are data: packs in `services/api/rules_packs/` (catalog `specs/008-rules-packs-compliance/contracts/pack-catalog.md`), evaluators are the only code. UMKM only, no tier layer; `_platform` partition for platform packs, tenant packs under their tenant.
+- The run pins its resolved rule set at the brand-context step (`BrandContext.rules`); later publishes never change a running run. Pack versions and the fingerprint go to the run `campaign.rules` block, the audit record and every copy-rules result.
+- MAJOR findings are confirmed by the owner with a reason (at run start through `majorConfirmations`, or standalone via `POST /runs/{id}/rules/confirmations`); BLOCKER never.
+- Cited UMKM playbook guidance (Foundry IQ) is advisory only. Details: [backend.md](backend.md) section 7.
+
 ## MCP caller classes and internal tool hop (feature 011, infra view)
 
 ```

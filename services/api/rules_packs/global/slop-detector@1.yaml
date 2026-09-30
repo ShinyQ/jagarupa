@@ -1,0 +1,24 @@
+# Slop Detector definition served as a pack (007 FR-067). The body lives in slop-detector.v1.yaml
+# and validates against specs/007-guardian-and-slop-detector/contracts/slop-detector.v1.schema.json.
+schemaVersion: 1
+packId: global/slop-detector
+version: 1
+layer: global
+kind: slop_definition
+title:
+  id: Pendeteksi slop AI
+  en: AI slop detector
+description:
+  id: Pemeriksaan kode, teks dan visual supaya gambar dan caption terasa asli, bukan buatan AI yang generik.
+  en: Code, text and vision checks so images and captions feel authentic, not generic AI output.
+verified: false
+checked: "2026-09-29"
+effectiveFrom: "2026-09-30"
+sources:
+  - id: house-slop
+    citation: "Aturan JagaRupa: rubrik Slop Detector (riset teknis 20, bagian 3)"
+    status: house_rule
+slopDefinitionRef:
+  schema: slop-detector.v1
+  file: slop-detector.v1.yaml
+rules: []

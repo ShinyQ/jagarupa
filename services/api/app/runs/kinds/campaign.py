@@ -119,6 +119,18 @@ class CampaignKind:
         }
         if admitted is not None and admitted.voice:
             block["voice"] = dict(admitted.voice)
+        if admitted is not None and admitted.rules_fingerprint:
+            # 008: pack versions and fingerprint the pre-check ran with (admission record).
+            block["rules"] = {
+                "packVersions": list(admitted.pack_versions),
+                "rulesFingerprint": admitted.rules_fingerprint,
+                # Full rule-finding.v1 items: the run rules view reads them (stage `precheck`).
+                "precheck": [
+                    f.model_dump(exclude_none=True)
+                    for f in admitted.precheck
+                    if getattr(f, "fingerprint", None)
+                ][:60],
+            }
         return block
 
     def image_request(self, data: BaseModel) -> tuple[str | None, bool | None, RenderPlan]:
@@ -133,6 +145,12 @@ class CampaignKind:
             voice_brief_id = getattr(data, "voiceBriefId", None)
             if found[0].voice and voice_brief_id and self.deps.voice is not None:
                 await self.deps.voice.mark_used(ctx, voice_brief_id, run_id, self.deps.runs)
+            # 008 (FR-048, FR-051): store the pre-check confirmations the run was admitted with.
+            from app.rules.confirmations import ConfirmationService
+
+            await ConfirmationService(self.deps.repo, self.deps.audit).record_precheck(
+                ctx, run_id, data, found[0].precheck
+            )
 
     def take_admitted(self, run_id: str) -> AdmissionPlan | None:
         return self._admitted.pop(run_id, None)

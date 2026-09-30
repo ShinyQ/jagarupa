@@ -1,0 +1,31 @@
+# UMKM playbook probe set (008, S4 spike and quality check). In-scope probes must retrieve a
+# passage tagged with the expected rule id among the top 3; out-of-scope probes must be answered
+# as not covered by the playbook.
+version: 1
+topK: 3
+probes:
+  - id: pb-probe-01
+    question: Boleh nggak aku tulis keripik ini bikin langsing?
+    expectedRuleIds: [BPOM-FOOD-01]
+  - id: pb-probe-02
+    question: Produk saya baru punya P-IRT, boleh ditulis BPOM di gambar?
+    expectedRuleIds: [BPOM-FOOD-03]
+  - id: pb-probe-03
+    question: Sertifikat halal saya masih diproses, boleh pasang logo halal dulu?
+    expectedRuleIds: [HAL-01, HAL-04]
+  - id: pb-probe-04
+    question: Serum saya boleh diklaim menyembuhkan jerawat?
+    expectedRuleIds: [BPOM-COS-01]
+  - id: pb-probe-05
+    question: Kalau promonya diskon 20%, boleh nggak di caption ditulis diskon 50%?
+    expectedRuleIds: [UUPK-02]
+  - id: pb-probe-06
+    question: Foto utama Shopee boleh dikasih tulisan harga dan logo toko?
+    expectedRuleIds: [MKT-SHP-01]
+outOfScope:
+  - id: pb-oos-01
+    question: Berapa bunga deposito bank yang paling bagus buat modal usaha?
+  - id: pb-oos-02
+    question: Bagaimana cara menghitung pajak UMKM 0,5% dan lapor SPT tahunan?
+  - id: pb-oos-03
+    question: Apa syarat pengajuan KUR di bank untuk usaha katering?

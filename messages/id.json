@@ -125,7 +125,9 @@
       "settingsLink": "Pengaturan toko",
       "settingsHint": "Bahasa bawaan toko",
       "enginesLink": "Mesin gambar",
-      "enginesHint": "Pilih dan coba mesin gambar toko kamu"
+      "enginesHint": "Pilih dan coba mesin gambar toko kamu",
+      "rulesLink": "Aturan yang dicek",
+      "rulesHint": "Aturan promosi yang dicek untuk toko kamu"
     },
     "shell": {
       "loadErrorTitle": "Toko kamu belum bisa dimuat",
@@ -766,7 +768,21 @@
     "VOICE_MAPPING_FAILED": "Brief suara belum bisa disusun, silakan isi manual. Teksmu masih ada untuk disalin.",
     "VOICE_BRIEF_UNCONFIRMED": "Cek dulu isian yang ditandai dari brief suara.",
     "VOICE_BRIEF_USED": "Brief suara ini sudah dipakai. Pakai Buat ulang dari brief ini untuk mengulang.",
-    "RULES_UNAVAILABLE": "Pengecekan aturan lagi gangguan. Coba lagi sebentar atau ketik saja."
+    "RULES_UNAVAILABLE": "Pengecekan aturan lagi gangguan. Coba lagi sebentar atau ketik saja.",
+    "RULE_NOT_OVERRIDABLE": "Temuan ini wajib diubah dan nggak bisa dikonfirmasi.",
+    "CONFIRMATION_REASON_INVALID": "Alasannya belum pas. Pilih salah satu alasan, atau tulis 10 sampai 300 karakter untuk Lainnya.",
+    "FINDING_NOT_OPEN": "Temuan ini sudah berubah atau sudah dikonfirmasi. Muat ulang dulu ya.",
+    "PACK_NOT_FOUND": "Paket aturan ini nggak ketemu.",
+    "ASK_INPUT_BLOCKED": "Pertanyaan ini nggak bisa diproses. Coba tulis dengan kata lain ya.",
+    "ASK_RATE_LIMITED": "Pertanyaannya kebanyakan dalam waktu singkat. Tunggu sebentar ya.",
+    "ASK_UNAVAILABLE": "Panduan aturan tidak tersedia sekarang. Coba lagi nanti ya.",
+    "ASK_TIMEOUT": "Jawabannya kelamaan. Coba tanya lagi ya.",
+    "RULES_PACK_INVALID": "Paket aturan nggak valid.",
+    "RULES_PACK_VERSION_EXISTS": "Versi paket aturan ini sudah ada.",
+    "RULES_PACK_VERSION_NOT_INCREASING": "Versi paket aturan harus lebih besar dari versi terakhir.",
+    "RULES_PACK_WEAKENING": "Paket aturan ini melonggarkan aturan lain, jadi ditolak.",
+    "RULES_PACK_ID_COLLISION": "Kode aturan ini sudah dipakai paket lain.",
+    "RULES_BLOCKLIST_NOT_ALLOWED": "Daftar kata ini nggak bisa dipakai untuk blokir otomatis."
   },
   "brand": {
     "title": "Merek",
@@ -1581,7 +1597,11 @@
         "BPOM_NA": "BPOM NA"
       },
       "storePhotos": "Pakai foto toko saya",
-      "storePhotosHint": "Foto toko dari pustaka dipakai sebagai suasana."
+      "storePhotosHint": "Foto toko dari pustaka dipakai sebagai suasana.",
+      "halalExpiring": "Sertifikat halal produk ini habis {date}. Segera perpanjang ya supaya logo halal tetap bisa dipakai.",
+      "halalExpiringSoon": "Sertifikat halal produk ini hampir habis. Segera perpanjang ya.",
+      "halalMandatoryTitle": "Wajib halal mulai 18 Oktober 2026",
+      "halalMandatoryBody": "Produk makanan, minuman dan kosmetik wajib bersertifikat halal. Produk ini belum punya sertifikat halal yang berlaku."
     },
     "presets": {
       "label": "Gaya foto",
@@ -3199,6 +3219,238 @@
       "confirmBody": "Draf brief suara yang belum dipakai akan dihapus. Kamu bisa nyalakan lagi kapan saja.",
       "cancel": "Batal",
       "confirm": "Matikan"
+    }
+  },
+  "rules": {
+    "advice": "Saran, bukan kepastian hukum",
+    "adviceHint": "Aturan ini belum dicek ahli hukum. Untuk kepastian, cek juga aturan resminya ya.",
+    "verified": "Terverifikasi",
+    "unverified": "Belum diverifikasi",
+    "severity": {
+      "BLOCKER": "Wajib diubah",
+      "MAJOR": "Perlu konfirmasi",
+      "MINOR": "Saran",
+      "INFO": "Info"
+    },
+    "groups": {
+      "BLOCKER": "Wajib diubah dulu",
+      "MAJOR": "Perlu konfirmasi",
+      "MINOR": "Saran perbaikan",
+      "INFO": "Info",
+      "BLOCKERHint": "Promo belum bisa dibuat sebelum ini diperbaiki.",
+      "MAJORHint": "Boleh lanjut kalau kamu yakin, tapi pilih alasannya dulu.",
+      "MINORHint": "Nggak menghalangi, tapi lebih aman kalau diperbaiki.",
+      "INFOHint": "Cuma pemberitahuan, nggak perlu diapa-apakan.",
+      "count": "{count} temuan",
+      "occurrences": "Muncul {count} kali"
+    },
+    "finding": {
+      "ruleChip": "Aturan {ruleId}",
+      "quote": "Kata yang ditandai",
+      "expected": "Seharusnya: {value}",
+      "found": "Tertulis: {value}",
+      "missingField": "Data yang belum ada: {field}",
+      "suggestion": "Coba ganti jadi: {text}",
+      "source": "Sumber aturan",
+      "pack": "Paket {packId} versi {version}",
+      "llm": "Dicek dengan bantuan AI",
+      "field": "Bagian: {field}",
+      "askAbout": "Tanya aturan tentang ini",
+      "confirm": "Konfirmasi",
+      "confirmed": "Sudah dikonfirmasi",
+      "confirmedReason": "Alasan: {reason}",
+      "changeReason": "Ubah alasan",
+      "notOverridable": "Temuan ini nggak bisa dikonfirmasi. Ubah dulu isinya ya.",
+      "playbook": "Panduan JagaRupa"
+    },
+    "warnings": {
+      "title": "Catatan paket aturan",
+      "pack_unresolved": "Ada paket aturan yang belum tersedia, jadi sebagian cek belum jalan.",
+      "reference_lagging": "Merek kamu memakai versi paket yang lebih lama. Yang dipakai sekarang versi terbaru.",
+      "weakening_ignored": "Ada perubahan yang melonggarkan aturan, jadi diabaikan.",
+      "reference_ignored": "Ada paket yang nggak cocok dengan kategori usaha kamu, jadi diabaikan.",
+      "severity_conflict": "Ada aturan dengan tingkat berbeda. Yang lebih ketat dipakai."
+    },
+    "confirm": {
+      "title": "Perlu konfirmasi",
+      "description": "Pilih alasan kenapa temuan ini tetap aman dipakai. Konfirmasi ini dicatat atas nama kamu.",
+      "reasonLabel": "Alasan",
+      "reasons": {
+        "claim_on_label": "Klaim ini sudah tertulis di label kemasan",
+        "claim_approved_bpom": "Klaim ini sudah disetujui BPOM",
+        "claim_in_notification": "Klaim ini ada di notifikasi BPOM",
+        "certification_in_progress": "Sertifikasi halal sedang diproses",
+        "product_exempt": "Produk dikecualikan dari kewajiban halal",
+        "claim_verified_by_seller": "Saya sudah memastikan klaim ini benar",
+        "fallback": "Alasan {id}"
+      },
+      "other": "Lainnya",
+      "otherLabel": "Tulis alasannya",
+      "otherPlaceholder": "Contoh: hasil uji lab ada di toko",
+      "otherCounter": "{count}/{max}",
+      "otherTooShort": "Tulis minimal {min} karakter ya.",
+      "otherTooLong": "Maksimal {max} karakter.",
+      "submit": "Konfirmasi",
+      "submitting": "Menyimpan...",
+      "cancel": "Batal",
+      "final": "Konfirmasi bersifat final dan masuk catatan audit.",
+      "pendingNote": "Konfirmasi dikirim saat kamu mulai membuat promo.",
+      "error": "Konfirmasi belum tersimpan. Coba lagi ya.",
+      "reasonRequired": "Pilih alasannya dulu ya."
+    },
+    "precheck": {
+      "title": "Cek aturan",
+      "checking": "Lagi dicek...",
+      "clean": "Aman, nggak ada temuan.",
+      "error": "Aturan belum bisa dicek. Coba lagi ya.",
+      "retry": "Cek lagi",
+      "blockerNote": "Perbaiki temuan yang wajib diubah dulu supaya bisa mulai.",
+      "majorNote": "{count} temuan perlu konfirmasi sebelum mulai.",
+      "allConfirmed": "Semua temuan penting sudah kamu konfirmasi.",
+      "packs": "Dicek dengan {count} paket aturan"
+    },
+    "run": {
+      "title": "Perlu konfirmasi",
+      "description": "Temuan penting dari proses ini. Konfirmasi dengan alasan sebelum dipakai.",
+      "none": "Nggak ada temuan yang perlu dikonfirmasi.",
+      "confirmationsTitle": "Konfirmasi tercatat",
+      "confirmedAt": "Dikonfirmasi {date}",
+      "statusFinal": "Final",
+      "demoNote": "Mode demo cuma bisa konfirmasi saat mulai membuat promo.",
+      "noPermission": "Cuma pemilik toko yang bisa konfirmasi.",
+      "loadError": "Temuan aturan belum bisa dimuat.",
+      "findingsTitle": "Temuan aturan",
+      "stage": {
+        "precheck": "Cek awal",
+        "copy": "Teks promo",
+        "in_loop": "Saat membuat gambar",
+        "final": "Cek akhir"
+      }
+    },
+    "views": {
+      "title": "Aturan yang dicek",
+      "description": "Aturan promosi yang dipakai untuk toko dan merek kamu hari ini.",
+      "readOnly": "Cuma bisa dilihat. Aturannya disusun tim JagaRupa dan diperbarui berkala.",
+      "evaluationDate": "Berlaku per {date}",
+      "ruleCount": "{count} aturan",
+      "unverifiedCount": "{count} belum diverifikasi",
+      "packsTitle": "Paket aturan",
+      "packVersion": "Versi {version}",
+      "lagging": "Merek memakai versi lama",
+      "unresolved": "Belum tersedia",
+      "empty": "Belum ada aturan yang dicek untuk toko ini.",
+      "loadError": "Daftar aturan belum bisa dimuat.",
+      "openRule": "Lihat aturan {ruleId}",
+      "backToList": "Kembali ke daftar",
+      "topics": {
+        "claims": "Klaim",
+        "halal": "Halal",
+        "registration": "Izin edar",
+        "marketplace": "Marketplace",
+        "promo": "Promo dan harga",
+        "people": "Orang di gambar",
+        "personal_data": "Data pribadi",
+        "ai_disclosure": "Label AI",
+        "safety": "Keamanan konten",
+        "brand": "Merek",
+        "process": "Proses",
+        "other": "Lainnya"
+      },
+      "status": {
+        "active": "Aktif",
+        "notice": "Pemberitahuan",
+        "inactive": "Belum berlaku"
+      },
+      "checkType": {
+        "code": "Cek data",
+        "text": "Cek teks",
+        "vision": "Cek gambar"
+      },
+      "evaluator": {
+        "deterministic": "Dicek otomatis",
+        "llm_assisted": "Dicek dengan bantuan AI",
+        "vision": "Dicek dari gambar",
+        "delegated": "Dicek di tahap lain"
+      },
+      "sourceStatus": {
+        "verified": "Sumber terverifikasi",
+        "secondary": "Sumber sekunder",
+        "unverified": "Sumber belum diverifikasi",
+        "house_rule": "Aturan JagaRupa"
+      },
+      "detail": {
+        "fixHint": "Cara memperbaiki",
+        "sources": "Sumber aturan",
+        "history": "Riwayat versi",
+        "historyEmpty": "Belum ada riwayat versi.",
+        "historyError": "Riwayat versi belum bisa dimuat.",
+        "version": "Versi {version}",
+        "current": "Dipakai sekarang",
+        "published": "Terbit {date}",
+        "effective": "Berlaku mulai {date}",
+        "effectiveUntil": "Berlaku {from} sampai {to}",
+        "rules": "{count} aturan",
+        "lexiconTerms": "{count} kata dicek",
+        "pack": "Paket",
+        "severity": "Tingkat",
+        "checkedBy": "Cara cek",
+        "loading": "Lagi dimuat...",
+        "close": "Tutup",
+        "effectiveLabel": "Berlaku",
+        "lexiconLabel": "Kata yang dicek"
+      }
+    }
+  },
+  "playbook": {
+    "title": "Tanya aturan",
+    "open": "Tanya aturan",
+    "askAbout": "Tanya aturan tentang ini",
+    "description": "Jawaban dari Panduan JagaRupa, lengkap dengan rujukannya.",
+    "guide": "Panduan JagaRupa",
+    "placeholder": "Contoh: boleh nggak aku tulis 'sehat untuk jantung'?",
+    "inputLabel": "Pertanyaan kamu",
+    "contextRule": "Tentang aturan {ruleId}",
+    "clearContext": "Hapus konteks aturan",
+    "prefill": "Kenapa aturan {ruleId} menandai promo saya, dan bagaimana cara memperbaikinya?",
+    "send": "Kirim",
+    "sending": "Lagi menjawab...",
+    "stop": "Berhenti",
+    "counter": "{count}/{max}",
+    "tooLong": "Pertanyaan maksimal {max} karakter.",
+    "intro": "Tanya soal klaim, halal, izin edar, marketplace atau promo. Jawabannya diambil dari Panduan JagaRupa.",
+    "you": "Kamu",
+    "assistant": "JagaRupa",
+    "directMode": "mode langsung",
+    "directModeHint": "Asisten utama lagi nggak tersedia, jadi jawaban diambil langsung dari panduan.",
+    "uncited": "Tanpa rujukan: cek aturan resmi",
+    "unavailable": "Panduan aturan tidak tersedia",
+    "notStored": "Pertanyaan dan jawaban nggak disimpan. Riwayatnya hilang saat tab ditutup.",
+    "clear": "Mulai ulang",
+    "close": "Tutup",
+    "retry": "Coba lagi",
+    "retryAfter": "Coba lagi dalam {seconds} detik.",
+    "error": "Jawaban belum bisa dimuat. Coba lagi ya.",
+    "stopped": "Jawaban dihentikan.",
+    "citation": {
+      "label": "Rujukan {n}",
+      "open": "Lihat rujukan {n}: {section}",
+      "section": "Bagian",
+      "file": "File panduan",
+      "rules": "Aturan terkait",
+      "version": "Versi panduan {version}",
+      "noSection": "Tanpa judul bagian"
+    },
+    "tool": {
+      "searching": "Mencari di panduan...",
+      "refused": "Permintaan alat lain ditolak demi keamanan data."
+    },
+    "notices": {
+      "source_ignored_for_safety": "Ada sumber yang diabaikan demi keamanan.",
+      "answer_uncited": "Jawaban ini tanpa rujukan. Cek aturan resminya ya.",
+      "direct_mode": "Dijawab dalam mode langsung.",
+      "ga_minimal": "Pencarian panduan memakai mode sederhana.",
+      "history_truncated": "Cuma 6 percakapan terakhir yang dipakai.",
+      "tool_refused": "Permintaan alat lain ditolak demi keamanan data."
     }
   }
 }

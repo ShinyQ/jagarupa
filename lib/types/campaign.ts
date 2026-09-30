@@ -6,6 +6,7 @@
  */
 
 import type { CostEstimate } from "@/lib/types/images";
+import type { DisplayFinding, MajorConfirmation, PrecheckResultV8 } from "@/lib/types/rules";
 
 export const CAMPAIGN_RUN_KINDS = ["campaign", "campaign_replay"] as const;
 export type CampaignRunKind = (typeof CAMPAIGN_RUN_KINDS)[number];
@@ -62,6 +63,7 @@ export const BRIEF_LIMITS = {
   priceIdr: { min: 0, max: 1_000_000_000 },
   channels: { minItems: 1, maxItems: 8 },
   confirmedMajorRuleIds: { maxItems: 10 },
+  majorConfirmations: { maxItems: 10 },
 } as const;
 
 export type Promo = {
@@ -95,6 +97,8 @@ export type CampaignBrief = {
   imageEngine?: string;
   allowFallback?: boolean;
   confirmedMajorRuleIds?: string[];
+  /** 008: one entry with a reason for every open MAJOR pre-check finding (FR-051). */
+  majorConfirmations?: MajorConfirmation[];
   fromRunId?: string;
   /** 011: 0 to 2 approved campaign assets of the brief brand, pinned as style references. */
   styleReferenceAssetIds?: string[];
@@ -127,6 +131,9 @@ export type ProductOption = {
   coverAssetId: string;
   cutoutReady: boolean;
   halalDisplayAllowed: boolean;
+  /** 008 (FR-061): certificate status on today's date and its end date, when the api sends them. */
+  halalStatus?: "valid" | "expiring" | "expired" | "none";
+  halalValidUntil?: string | null;
   registrations: RegistrationType[];
   notReadyReason?: ProductNotReadyReason | null;
 };
@@ -170,20 +177,11 @@ export type CampaignEstimate = {
 
 export type Severity = "BLOCKER" | "MAJOR" | "MINOR" | "INFO";
 
-export type PrecheckFinding = {
-  ruleId: string;
-  severity: Severity;
-  field: string;
-  messageKey: string;
-  params?: Record<string, string | number | boolean>;
-  verified?: boolean;
-};
+/** 006 pre-check finding, extended additively by 008 (rule-finding.v1 fields). */
+export type PrecheckFinding = DisplayFinding;
 
-export type PrecheckResult = {
-  findings: PrecheckFinding[];
-  canStart: boolean;
-  confirmRequired: string[];
-};
+/** 006 pre-check result, extended additively by 008 (PrecheckResultV8). */
+export type PrecheckResult = PrecheckResultV8;
 
 /* Runs */
 

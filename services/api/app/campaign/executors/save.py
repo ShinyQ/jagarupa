@@ -179,6 +179,13 @@ def audit_record(state: CampaignState) -> dict[str, Any]:
         "rulesPacks": [
             f"{p.get('packId')}@{p.get('version')}" for p in (brand.rules_packs if brand else [])
         ][:30],
+        # 008: the pinned rule set of the run (run_rules_snapshot).
+        "packVersions": [
+            f"{p['packId']}@{p['version']}"
+            for p in (state.campaign.get("rules") or {}).get("packVersions") or []
+        ][:40],
+        "rulesFingerprint": (state.campaign.get("rules") or {}).get("rulesFingerprint"),
+        "playbook": (state.campaign.get("rules") or {}).get("playbook") or None,
         "referenceAssetIds": [f"{r.role}:{r.assetId}" for r in state.references][:10],
         # 011 FR-045: style references and their source (pinned, memory, library_fallback).
         "styleRefs": [

@@ -102,7 +102,7 @@ def finalize_spec(state: CampaignState, raw: ShotSpec, preset: str) -> dict[str,
     lut = next((p.get("lut") for p in state.brand.presets if p["presetId"] == preset), None)
     if isinstance(lut, dict) and lut.get("base"):
         spec.setdefault("grade", {})["lutId"] = lut["base"]
-    return shot_spec.normalize_constraints(spec)
+    return shot_spec.normalize_constraints(spec, state.generation_constraints)
 
 
 def violations(

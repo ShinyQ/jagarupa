@@ -1,0 +1,38 @@
+# Category pack fashion-id (008 pack catalog): tighten-only extensions of global rules for this
+# business category. Advice, not legal clearance.
+schemaVersion: 1
+packId: category/fashion-id
+version: 1
+layer: category
+kind: rules
+title:
+  id: Kategori fashion dan batik
+  en: Category fashion and batik
+description:
+  id: Klaim bahan dan proses kain yang perlu bukti. Saran, bukan kepastian hukum.
+  en: Category claims that need proof. Advice, not legal clearance.
+verified: false
+checked: "2026-09-29"
+effectiveFrom: "2026-09-30"
+selection:
+  categories: [fashion_batik]
+sources:
+  - id: uupk-8-1999
+    citation: UU 8/1999 tentang Perlindungan Konsumen, Pasal 8 dan 9
+    status: secondary
+  - id: house-category
+    citation: "Aturan JagaRupa: klaim khas kategori yang perlu dikonfirmasi penjual"
+    status: house_rule
+rules: []
+ruleExtensions:
+  - ruleId: UUPK-03
+    addTerms:
+      - sutra asli
+      - 100% sutra
+      - kulit asli
+      - genuine leather
+      - tenun asli
+      - tenun ikat asli
+      - songket asli
+      - 100% katun
+    note: Category specific origin, material and process claims (fashion-id).

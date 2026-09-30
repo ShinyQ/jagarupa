@@ -69,6 +69,9 @@ DEMO_WRITE_ALLOWLIST: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("POST", re.compile(rf"^/api/v1/voice-briefs/{_VB}/mapping$")),
     ("POST", re.compile(rf"^/api/v1/voice-briefs/{_VB}/confirmations$")),
     ("DELETE", re.compile(rf"^/api/v1/voice-briefs/{_VB}$")),
+    # 008 "Tanya aturan" (FR-066, FR-077): read-like streamed question; the standalone
+    # confirmation (POST /runs/{id}/rules/confirmations) stays refused.
+    ("POST", re.compile(r"^/api/v1/playbook/ask$")),
 )
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 

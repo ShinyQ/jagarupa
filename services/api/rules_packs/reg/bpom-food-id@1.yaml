@@ -1,0 +1,260 @@
+# Processed food claims and registration display (BPOM, P-IRT). Selected for food, beverage and
+# catering. Advice, not legal clearance.
+schemaVersion: 1
+packId: reg/bpom-food-id
+version: 1
+layer: category
+kind: rules
+title:
+  id: Klaim dan izin pangan olahan (BPOM, P-IRT)
+  en: Processed food claims and registration (BPOM, P-IRT)
+description:
+  id: Makanan dan minuman tidak boleh diklaim menyembuhkan; klaim gizi dan nomor izin harus sesuai. Saran, bukan kepastian hukum.
+  en: Food and beverages cannot claim to cure; nutrition claims and registration numbers must match. Advice, not legal clearance.
+verified: false
+checked: "2026-09-29"
+effectiveFrom: "2026-09-30"
+selection:
+  categories: [makanan_olahan, minuman, katering]
+sources:
+  - id: uu-pangan-18-2012
+    citation: UU 18/2012 tentang Pangan, Pasal 100 sampai 104 (label dan iklan pangan)
+    status: secondary
+  - id: pp-69-1999
+    citation: PP 69/1999 tentang Label dan Iklan Pangan
+    status: secondary
+  - id: perbpom-klaim-pangan
+    citation: Peraturan BPOM 1/2022 tentang Pengawasan Klaim pada Label dan Iklan Pangan Olahan
+    status: unverified
+  - id: perbpom-label-pangan
+    citation: Peraturan BPOM 31/2018 tentang Label Pangan Olahan
+    status: unverified
+  - id: perbpom-spp-irt
+    citation: Peraturan BPOM 22/2018 tentang Pedoman Pemberian SPP-IRT
+    status: unverified
+  - id: uupk-8-1999
+    citation: UU 8/1999 tentang Perlindungan Konsumen, Pasal 8 dan 9
+    status: secondary
+lexicons:
+  - id: food_health_claims
+    lang: any
+    normalization: slang_id
+    blocklist: none
+    terms:
+      - menyembuhkan
+      - mengobati
+      - nyembuhin
+      - ngobatin
+      - obat
+      - berkhasiat obat
+      - obat segala penyakit
+      - menyembuhkan penyakit
+      - menyembuhkan kanker
+      - menyembuhkan diabetes
+      - menyembuhkan asam urat
+      - mencegah penyakit
+      - mencegah kanker
+      - mencegah diabetes
+      - mencegah stroke
+      - anti kanker
+      - antikanker
+      - anti diabetes
+      - bikin langsing
+      - pasti langsing
+      - cepat langsing
+      - melangsingkan
+      - ngelangsingin
+      - pelangsing
+      - menurunkan berat badan
+      - turunkan berat badan
+      - turun berat badan
+      - membakar lemak
+      - bakar lemak
+      - menurunkan kolesterol
+      - penurun kolesterol
+      - menurunkan gula darah
+      - penurun gula darah
+      - menurunkan tekanan darah
+      - penurun darah tinggi
+      - detoks
+      - detox
+      - cure
+      - cures
+      - cure for
+      - miracle cure
+      - heals
+      - treat
+      - treats diabetes
+      - prevents cancer
+      - prevents diabetes
+      - weight loss
+      - weight loss guaranteed
+      - fat burner
+      - burns fat
+      - lowers cholesterol
+    exceptions:
+      - obat rindu
+      - obat kangen
+      - obat lapar
+      - obat galau
+      - obat bosan
+      - sweet treat
+      - tasty treat
+      - little treat
+      - special treat
+      - perfect treat
+      - weekend treat
+      - a treat
+      - treat yourself
+  - id: cure_core
+    lang: id
+    normalization: slang_id
+    blocklist: jr-id-terms
+    terms:
+      - menyembuhkan
+      - mengobati
+  - id: food_nutrition_claims
+    lang: any
+    normalization: slang_id
+    blocklist: none
+    terms:
+      - tinggi serat
+      - sumber serat
+      - kaya serat
+      - rendah gula
+      - tanpa gula
+      - bebas gula
+      - tanpa gula tambahan
+      - rendah lemak
+      - bebas lemak
+      - rendah kalori
+      - tinggi protein
+      - kaya protein
+      - sumber protein
+      - kaya vitamin
+      - sumber vitamin
+      - tinggi kalsium
+      - meningkatkan imun
+      - meningkatkan daya tahan tubuh
+      - menjaga daya tahan tubuh
+      - imun booster
+      - booster imun
+      - sehat untuk jantung
+      - baik untuk jantung
+      - baik untuk pencernaan
+      - tanpa pengawet
+      - bebas pengawet
+      - tanpa msg
+      - bebas msg
+      - tanpa kolesterol
+      - bebas kolesterol
+      - bebas gluten
+      - gluten free
+      - sugar free
+      - low sugar
+      - low fat
+      - high fiber
+      - high protein
+      - no preservatives
+      - no msg
+      - boosts immunity
+confirmReasons:
+  - id: claim_on_label
+    label:
+      id: Klaim ini tercantum di label produk yang sudah disetujui
+      en: This claim is on the approved product label
+  - id: claim_approved_bpom
+    label:
+      id: Klaim ini sudah disetujui BPOM
+      en: This claim is approved by BPOM
+rules:
+  - id: BPOM-FOOD-01
+    topic: claims
+    title:
+      id: Makanan dan minuman tidak boleh diklaim menyembuhkan atau mencegah penyakit
+      en: Food and beverages cannot claim to cure, treat or prevent disease
+    sourceIds: [uu-pangan-18-2012, pp-69-1999, perbpom-klaim-pangan]
+    severity: BLOCKER
+    checkType: text
+    evaluator: lexicon
+    params:
+      lexiconIds: [food_health_claims, cure_core]
+      fields: [claims, facts, keyMessage, promo, copy.headline, copy.caption, copy.cta, copy.hashtags, ocr]
+      replacementSuggestions:
+        menyembuhkan: nikmat untuk keluarga
+        mengobati: bikin hangat
+        obat: teman santai
+        bikin langsing: pas buat camilan
+        melangsingkan: porsi pas
+        detoks: segar diminum dingin
+        detox: refreshing when chilled
+        cure: comfort food
+        weight loss: a lighter snack
+    secondaryEvaluator: llm_text
+    secondaryParams:
+      instruction:
+        id: Cari klaim kesehatan terselubung untuk makanan atau minuman, misalnya menyembuhkan, mengobati, mencegah penyakit, melangsingkan atau menurunkan kadar tertentu dalam tubuh, termasuk parafrase dan bahasa gaul.
+        en: Find disguised health claims for food or beverages, such as curing, treating or preventing disease, slimming or lowering body levels (cholesterol, blood sugar, blood pressure), including paraphrases and slang. Quote the exact words.
+      fields: [claims, facts, keyMessage, copy.headline, copy.caption, copy.cta]
+      useProductFacts: true
+    explain:
+      seller:
+        id: Kata "{term}" nggak boleh dipakai untuk makanan atau minuman, karena makanan bukan obat (aturan BPOM). Coba ganti dengan rasa atau suasana, misalnya "nikmat untuk keluarga".
+        en: '"{term}" cannot be used for food or drinks, because food is not medicine (BPOM rules). Try describing taste or mood instead, for example "a treat for the family".'
+    fixHint:
+      id: Hapus klaim menyembuhkan, mengobati, mencegah penyakit atau melangsingkan; tulis tentang rasa, bahan dan momen.
+      en: Remove cure, treat, prevent or slimming claims; write about taste, ingredients and moments.
+    fix: rewrite
+    target: copywriter
+    messageKey: rules.BPOM-FOOD-01
+    verified: false
+    effectiveFrom: "2026-09-30"
+  - id: BPOM-FOOD-02
+    topic: claims
+    title:
+      id: Klaim gizi harus sesuai label yang disetujui
+      en: Nutrition claims must match the approved label
+    sourceIds: [perbpom-klaim-pangan, perbpom-label-pangan]
+    severity: MAJOR
+    checkType: text
+    evaluator: lexicon
+    params:
+      lexiconIds: [food_nutrition_claims]
+      fields: [claims, facts, keyMessage, promo, copy.headline, copy.caption, copy.cta, copy.hashtags, ocr]
+    explain:
+      seller:
+        id: Klaim "{term}" cuma boleh dipakai kalau tercantum di label atau sudah disetujui BPOM. Kalau iya, konfirmasi dengan alasannya ya.
+        en: The claim "{term}" can only be used if it is on the label or approved by BPOM. If so, confirm it with a reason.
+    fixHint:
+      id: Hapus klaim gizi yang tidak tercantum di label, atau minta penjual mengonfirmasi.
+      en: Remove nutrition claims that are not on the label, or ask the seller to confirm.
+    fix: rewrite
+    target: copywriter
+    messageKey: rules.BPOM-FOOD-02
+    verified: false
+    effectiveFrom: "2026-09-30"
+    confirmReasonIds: [claim_on_label, claim_approved_bpom]
+  - id: BPOM-FOOD-03
+    topic: registration
+    title:
+      id: Nomor izin yang tampil sesuai data dan jenis izinnya
+      en: Displayed registration matches the record and its type
+    sourceIds: [perbpom-spp-irt, perbpom-label-pangan, uupk-8-1999]
+    severity: BLOCKER
+    checkType: code
+    evaluator: profile_registration
+    params:
+      registrationTypes: [PIRT, BPOM_MD, BPOM_ML]
+      checks: [display_type_on_file, number_in_text_matches_profile, no_bpom_when_pirt_only]
+    explain:
+      seller:
+        id: Nomor izin yang tampil harus sama dengan yang tercatat di profil. Kalau produk kamu baru punya P-IRT, jangan tulis BPOM MD ya.
+        en: The registration shown must match the one on file. If your product only has a P-IRT number, do not show BPOM MD.
+    fixHint:
+      id: Tampilkan hanya jenis dan nomor izin yang tercatat di profil produk.
+      en: Show only the registration type and number recorded in the product profile.
+    fix: input
+    target: user
+    messageKey: rules.BPOM-FOOD-03
+    verified: false
+    effectiveFrom: "2026-09-30"

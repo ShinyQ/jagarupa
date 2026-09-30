@@ -271,7 +271,14 @@ async def test_precheck_findings(campaign_env):
             },
         )
         assert ok.status_code == 200
-        assert ok.json() == {"findings": [], "canStart": True, "confirmRequired": []}
+        body = ok.json()
+        # 008 extends the result additively (PrecheckResultV8).
+        assert {k: body[k] for k in ("findings", "canStart", "confirmRequired")} == {
+            "findings": [],
+            "canStart": True,
+            "confirmRequired": [],
+        }
+        assert body["packVersions"] == [] and len(body["rulesFingerprint"]) == 16
         bad = await client.post(
             "/api/v1/campaigns/precheck",
             json={

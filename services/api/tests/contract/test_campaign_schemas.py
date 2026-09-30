@@ -32,6 +32,7 @@ EXAMPLES = {
     "shot-spec.example.json": "shot-spec.v1",
     "guardian-verdict.example.json": "guardian-verdict.v1",
 }
+# Additive properties merged by later features (008 majorConfirmations).
 NEW_EVENT_EXAMPLES = {
     "agent.step": "agent.step.json",
     "candidate.ready": "candidate.ready.json",
@@ -69,6 +70,11 @@ ADDITIVE_PATCHES = {
     "campaign-brief.v1": [
         REPO / "specs" / "011-campaign-library-mcp" / "contracts" / "campaign-brief.v1.patch.json",
         REPO / "specs" / "015-voice-brief" / "contracts" / "campaign-brief.v1.patch.json",
+        REPO
+        / "specs"
+        / "008-rules-packs-compliance"
+        / "contracts"
+        / "campaign-brief.v1.patch.json",
     ],
 }
 def with_007_verdict(schema: dict) -> dict:

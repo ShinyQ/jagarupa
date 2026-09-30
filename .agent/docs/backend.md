@@ -106,12 +106,33 @@ Feature 004: container `brands` (HPK `/tenantId,/id`) holds `brand` (one per ten
 
 `app/core/config.py` refuses to start when `CHAT_REASONING_EFFORT` is `max`, when a Sol effort (`JUDGE_`, `FALLBACK_REASONING_EFFORT`) is above `high`, or when any deployment references `gpt-6-astra`. `require_runtime()` fails fast without `AZURE_COSMOS_ENDPOINT`, `AZURE_TENANT_ID`, `API_AUDIENCE` and `API_TRUSTED_CALLER_OIDS` (`JR_EXPORT_OPENAPI=1` skips it for snapshot export and CI).
 
-## 6. Tests
+## 6. Rules Packs and Compliance Engine (feature 008)
+
+| Path | Responsibility |
+| --- | --- |
+| `rules_packs/` | Pack YAML (`global/`, `category/`, `reg/`, `seed/tenants/`), `selection.yaml` (mirrors 004 `category_packs.yaml`), `_normalization.yaml`, `global/slop-detector.v1.yaml` |
+| `app/rules/models.py`, `validate.py` | Pydantic models of `contracts/rules/*`; pack validation (schema, evaluator params, ids, tighten-only, blocklist flags, em dashes) |
+| `app/rules/store.py`, `publish.py` | `PackStore` over Cosmos `rules_packs` (HPK `/tenantId,/id`, `_platform` partition, `_meta.publishSeq` poll 60 s, fail closed with `RULES_UNAVAILABLE`); immutable publish and the generated `jr-id-terms` section |
+| `app/rules/resolve.py`, `selection.py` | Selection by business category, merge global > category > tenant > brand, tighten-only `ruleExtensions`, 004 banned groups into lexicons, Asia/Jakarta date status and notice windows, unresolved channel packs (`RUL-PACK-01`), fingerprint |
+| `app/rules/engine.py`, `evaluators/` | Stage filter and deterministic evaluators (`lexicon`, `brief_compare`, `profile_halal[_mandatory]`, `profile_registration`, `required_disclaimer`), `llm_text`, `vision`, `delegated`; rule results for every rule, required disclaimers, directives, vision rules, generation constraints |
+| `app/rules/llm.py` | LLM pass on copy (`chat` xhigh, one `chat-fallback` high retry, 45 s, `rules-llm-judgment.v1`, verbatim span check, MAJOR cap, skipped on BLOCKER, `RUL-LLM-01` when unavailable) |
+| `app/rules/hook_impl.py` | `RulesHookImpl`, registered in `Services._wire_rules` when a pack store is wired |
+| `app/rules/confirmations.py`, `views.py`, `app/api/v1/rules.py` | MAJOR confirmations (owner, reason, `final`), run rules view, active rules and pack versions |
+| `app/rules/slop.py` | `SlopDefinitionProvider` backed by pack `global/slop-detector` (file fallback), `get_slop_provider()` for 007 |
+| `app/rules/playbook/` | `PlaybookRetriever` (Foundry IQ `kb-umkm-playbook`, cited guidance on findings) and the "Tanya aturan" ask service |
+| `scripts/publish_rules_packs.py` | Validate, dry run, publish, `--write-blocklists`; run by post-provision step `infra/hooks/postprovision.d/50-rules-packs.py` |
+
+Hook methods (`app/campaign/hooks/base.py`; 006 signatures unchanged): `precheck(ctx, brief, brand) -> list[PrecheckFinding]`, `copy_checks(ctx, copy, brief, brand) -> CopyRules`, and additive `resolve(ctx, brand, brief, at=None)`, `text_checks(ctx, texts, brief, brand, stage) -> CopyRules`, `vision_rules(ctx, brand, brief, stage)`, `generation_constraints(ctx, brand, brief)`, `channel_checks(ctx, composed, brand)`. `CopyRules.document` is the full copy-rules.v1.
+
+Run records: `run_rules_snapshot` (`rrs-<runId>` in `runs`, written at the brand step with event `rules.resolved`), `campaign.rules` on the run (pack versions, fingerprint, pre-check findings), copy findings on `campaign_copy.ruleFindings`, confirmations as `rule_confirmation` docs. Pre-check returns `PrecheckResultV8` (`packVersions`, `rulesFingerprint`, `adviceLabel`, `confirmRequiredFingerprints`). Admission refuses with `CLAIM_BLOCKED`, `CLAIM_CONFIRMATION_REQUIRED`, `CONFIRMATION_REASON_INVALID` and `RULE_NOT_OVERRIDABLE`.
+
+## 7. Tests
 
 `uv run pytest -q` runs without Azure using repository doubles:
 
 - `tests/contract`: OpenAPI snapshot diff, event schema validation (examples and self-test events), config guardrails.
 - `tests/tenancy`: cross-tenant isolation (runs, credits, blob paths, repository guard), revocation, provisioning, settings; `test_live_cosmos.py` is marked `live`.
 - `tests/runs`, `tests/credits`, `tests/queue`: lifecycle, ledger invariants under concurrency, fairness.
+- `tests/rules` (008): resolution, must-refuse and benign UMKM fixtures, halal dates, no-tier lint, copy and OCR checks (LLM stubbed at the chat transport), gate coverage, versioning, confirmations; `tests/contract/test_rules_contracts.py` and `test_pack_catalog.py` for the 008 contracts.
 
 `JR_LIVE_TESTS=1 uv run pytest -q -m live` repeats the guarantees against the real `dev` Cosmos once feature 002 provisions it.

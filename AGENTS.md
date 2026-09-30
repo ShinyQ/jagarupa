@@ -79,6 +79,7 @@ One category, one home. Do not reintroduce root-level `types/`, `hooks/`, or `co
 | Credits ledger, fair queue, G1 gate | `services/api/app/credits/`, `services/api/app/queue/fair_queue.py`, `services/api/app/guardrails/input_gate.py` |
 | Campaign engine (006: workflow, executors, hooks, agents, G3) | `services/api/app/campaign/`, `services/api/app/guardrails/{input_gate,tool_output}.py`, `services/api/app/runs/kinds/{campaign,campaign_replay}.py` |
 | Studio (006) | `app/(seller)/app/studio/`, `components/campaign/`, `lib/actions/campaign/` |
+| Rules packs and compliance (008: packs, engine, hook, confirmations, playbook) | `services/api/app/rules/` (`playbook/`), `services/api/rules_packs/`, `services/api/app/api/v1/rules.py`, `services/api/scripts/publish_rules_packs.py`, `contracts/rules/` |
 | Platform config (plans, prices, engines) | `services/api/config/{platform,image_engines}.yaml` |
 | Frozen contracts | `contracts/` (`openapi/`, `events/`, `mcp/`) |
 | CI, CD | `.github/workflows/ci.yml` (`ci-gate` is the single required check), `.github/workflows/deploy.yml` |

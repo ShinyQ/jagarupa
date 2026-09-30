@@ -33,6 +33,9 @@ def create_app(services: Services | None = None, settings: Settings | None = Non
         current: Services = app.state.services
         app.state.caller_verifier = current.caller_verifier
         await recover_interrupted_runs(current.runs, current.tenants)
+        if current.rules_store is not None and not await current.rules_store.start():
+            # Fail closed (008): pre-check and admissions refuse with RULES_UNAVAILABLE.
+            logger.error("rules packs unavailable at startup; campaign admissions are refused")
         if owned and settings.library_reconciler_enabled and current.library_reconciler:
             current.library_reconciler.start()
         if owned and settings.brand_reconciler_enabled and current.brand_reconciler:

@@ -1,0 +1,63 @@
+# AI disclosure rules and the disclaimer catalog (UL-01). Advice, not legal clearance.
+schemaVersion: 1
+packId: global/ai-disclosure
+version: 1
+layer: global
+kind: rules
+title:
+  id: Label konten AI
+  en: AI content label
+description:
+  id: Label "Dibuat dengan AI" di media sosial; tidak dipasang di foto utama marketplace. Saran, bukan kepastian hukum.
+  en: '"Made with AI" label on social channels; not placed on marketplace main images. Advice, not legal clearance.'
+verified: false
+checked: "2026-09-29"
+effectiveFrom: "2026-09-30"
+sources:
+  - id: platform-ai-label
+    citation: Kebijakan label konten AI Meta (Instagram) dan TikTok
+    status: secondary
+  - id: epi-2020
+    citation: Etika Pariwara Indonesia (amandemen 2020), kejujuran iklan
+    status: secondary
+  - id: house-ai-label
+    citation: "Aturan JagaRupa: label AI pada konten media sosial, Content Credentials oleh 009"
+    status: house_rule
+disclaimers:
+  - id: UL-01
+    text:
+      id: Dibuat dengan AI
+      en: Made with AI
+    placement: label
+    alsoInCaption: false
+    ocrProfile: exact_ws
+rules:
+  - id: AI-01
+    topic: ai_disclosure
+    title:
+      id: Label "Dibuat dengan AI" di media sosial
+      en: '"Made with AI" label on social channels'
+    sourceIds: [platform-ai-label, house-ai-label]
+    severity: MINOR
+    checkType: code
+    evaluator: required_disclaimer
+    params:
+      items:
+        - disclaimerId: UL-01
+          when: flags_any
+          flags: [ai_generated_pixels]
+          languages: id_required_en_supplement
+          channelsExcluded: [shopee_main, tokopedia_main, tiktokshop_main]
+    explain:
+      seller:
+        id: Gambar ini dibuat dengan bantuan AI, jadi di media sosial kami tambahkan label kecil "Dibuat dengan AI". Di foto utama marketplace labelnya nggak dipasang.
+        en: This image was made with AI help, so on social channels we add a small "Made with AI" label. It is not placed on marketplace main images.
+    fixHint:
+      id: Pasang label UL-01 persis "Dibuat dengan AI" pada aset media sosial.
+      en: Place label UL-01 exactly "Dibuat dengan AI" on social channel assets.
+    fix: post
+    target: composer
+    messageKey: rules.AI-01
+    verified: false
+    effectiveFrom: "2026-09-30"
+    mapsTo: [CH-018]

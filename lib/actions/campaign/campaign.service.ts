@@ -24,6 +24,13 @@ import {
 import { MAX_STYLE_REFS } from "@/lib/types/campaign-library";
 import { ENGINE_ID_PATTERN } from "@/lib/types/images";
 import { VOICE_BRIEF_ID_PATTERN } from "@/lib/types/voice";
+import {
+  FINGERPRINT_PATTERN,
+  type MajorConfirmation,
+  OTHER_REASON_ID,
+  REASON_ID_PATTERN,
+  REASON_TEXT_LIMITS,
+} from "@/lib/types/rules";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const LANGUAGE_PATTERN = /^(id|en)$/;
@@ -267,6 +274,8 @@ export function sanitizeBrief(
     );
     if (ids.length > 0) brief.confirmedMajorRuleIds = ids;
   }
+  const confirmations = sanitizeMajorConfirmations(raw.majorConfirmations);
+  if (confirmations) brief.majorConfirmations = confirmations;
   if (raw.fromRunId !== undefined) {
     brief.fromRunId = matching(RUN_ID_PATTERN, raw.fromRunId, "fromRunId");
   }
@@ -287,6 +296,39 @@ export function sanitizeBrief(
     brief.voiceBriefId = matching(VOICE_BRIEF_ID_PATTERN, raw.voiceBriefId, "voiceBriefId");
   }
   return brief;
+}
+
+/**
+ * 008 MAJOR confirmations with a reason (campaign-brief.v1 patch, FR-047, FR-051).
+ * Reason text (10 to 300 chars) is kept for any reason id, so pack reasons in the
+ * finding's `confirmReasonsRequiringText` pass through; "other" always needs it.
+ */
+function sanitizeMajorConfirmations(value: unknown): MajorConfirmation[] | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (!Array.isArray(value) || value.length > BRIEF_LIMITS.majorConfirmations.maxItems) {
+    invalid("majorConfirmations");
+  }
+  const seen = new Set<string>();
+  const out: MajorConfirmation[] = [];
+  for (const item of value) {
+    const raw = (item ?? {}) as Record<string, unknown>;
+    const entry: MajorConfirmation = {
+      ruleId: matching(RULE_ID_PATTERN, raw.ruleId, "majorConfirmations"),
+      findingFingerprint: matching(FINGERPRINT_PATTERN, raw.findingFingerprint, "majorConfirmations"),
+      reasonId: matching(REASON_ID_PATTERN, raw.reasonId, "majorConfirmations"),
+    };
+    const text = shortText(raw.reasonText, REASON_TEXT_LIMITS.max, "majorConfirmations");
+    if (text !== undefined) {
+      if (text.length < REASON_TEXT_LIMITS.min) invalid("majorConfirmations");
+      entry.reasonText = text;
+    } else if (entry.reasonId === OTHER_REASON_ID) {
+      invalid("majorConfirmations");
+    }
+    if (seen.has(entry.findingFingerprint)) continue;
+    seen.add(entry.findingFingerprint);
+    out.push(entry);
+  }
+  return out.length > 0 ? out : undefined;
 }
 
 export function assertRunId(runId: unknown): asserts runId is string {
