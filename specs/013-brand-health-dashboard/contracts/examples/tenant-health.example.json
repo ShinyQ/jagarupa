@@ -3,14 +3,12 @@
     "from": "2026-09-06",
     "to": "2026-10-05",
     "brandId": null,
-    "includeSubBrands": true,
     "channelId": null,
     "engineId": null
   },
   "computedAt": "2026-10-05T02:10:00Z",
   "cached": false,
   "definitionsVersion": "health-1",
-  "tier": "enterprise",
   "summary": [
     {
       "metricId": "runs",
@@ -47,14 +45,14 @@
     },
     {
       "metricId": "avg_loops",
-      "value": 1.6,
+      "value": 1.3,
       "n": 40,
-      "previous": 1.8,
-      "delta": -0.2,
+      "previous": 1.4,
+      "delta": -0.1,
       "unit": "loops",
       "smallN": false,
-      "target": 1.8,
-      "targetMet": true
+      "target": null,
+      "targetMet": null
     },
     {
       "metricId": "fidelity",
@@ -91,10 +89,10 @@
     },
     {
       "metricId": "cost_per_asset",
-      "value": 0.52,
+      "value": 0.132,
       "n": 31,
-      "previous": 0.61,
-      "delta": -0.09,
+      "previous": 0.15,
+      "delta": -0.018,
       "unit": "usd",
       "smallN": false,
       "target": null,
@@ -102,7 +100,7 @@
     },
     {
       "metricId": "credits_available",
-      "value": 180,
+      "value": 9,
       "n": 1,
       "previous": null,
       "delta": null,
@@ -165,12 +163,12 @@
   },
   "cost": {
     "runs": 42,
-    "perRunUsd": 0.83,
-    "perRunIdr": 14857,
-    "perAssetUsd": 0.52,
-    "perAssetIdr": 9308,
-    "totalUsd": 34.86,
-    "totalIdr": 623994,
+    "perRunUsd": 0.141,
+    "perRunIdr": 2524,
+    "perAssetUsd": 0.132,
+    "perAssetIdr": 2363,
+    "totalUsd": 5.92,
+    "totalIdr": 105968,
     "fxMin": 17900,
     "fxMax": 17900,
     "incompleteRuns": 0,
@@ -182,11 +180,11 @@
     }
   },
   "credits": {
-    "available": 180,
-    "reserved": 4,
-    "consumed": 120,
-    "refunded": 6,
-    "granted": 300
+    "available": 9,
+    "reserved": 0,
+    "consumed": 42,
+    "refunded": 1,
+    "granted": 50
   },
   "latency": {
     "p50Ms": 64000,
@@ -195,9 +193,9 @@
     "n": 40
   },
   "value": {
-    "kind": "enterprise_value",
-    "idr": 16800000,
-    "assetsMade": 67,
+    "kind": "umkm_money_saved",
+    "idr": 1450000,
+    "assetsMade": 45,
     "modelVersion": "value-1"
   },
   "truncated": false

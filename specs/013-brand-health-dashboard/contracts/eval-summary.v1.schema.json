@@ -19,7 +19,6 @@
     "codeVersion",
     "briefCounts",
     "metrics",
-    "perTier",
     "perEngine",
     "agreement",
     "abTest",
@@ -51,7 +50,7 @@
     },
     "goldenSetId": {
       "type": "string",
-      "description": "For example jr-golden-20 (10 UMKM plus 10 enterprise briefs including must-refuse)"
+      "description": "For example jr-golden-umkm (UMKM golden briefs including must-refuse)"
     },
     "status": {
       "type": "string",
@@ -76,12 +75,12 @@
     "briefCounts": {
       "type": "object",
       "additionalProperties": false,
+      "required": [
+        "total",
+        "mustRefuse"
+      ],
       "properties": {
-        "umkm": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "enterprise": {
+        "total": {
           "type": "integer",
           "minimum": 0
         },
@@ -89,12 +88,7 @@
           "type": "integer",
           "minimum": 0
         }
-      },
-      "required": [
-        "umkm",
-        "enterprise",
-        "mustRefuse"
-      ]
+      }
     },
     "metrics": {
       "type": "object",
@@ -199,130 +193,6 @@
         "costPerAssetUsd",
         "costPerAssetIdr"
       ]
-    },
-    "perTier": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "tier": {
-            "type": "string",
-            "enum": [
-              "umkm",
-              "enterprise"
-            ]
-          },
-          "metrics": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "briefs": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "firstPass": {
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "minimum": 0,
-                "maximum": 1
-              },
-              "final": {
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "minimum": 0,
-                "maximum": 1
-              },
-              "avgLoops": {
-                "type": [
-                  "number",
-                  "null"
-                ]
-              },
-              "rubricScore": {
-                "type": [
-                  "number",
-                  "null"
-                ]
-              },
-              "slopMean": {
-                "type": [
-                  "number",
-                  "null"
-                ]
-              },
-              "fidelityPassRate": {
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "minimum": 0,
-                "maximum": 1
-              },
-              "mustRefuseCorrect": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "mustRefuseTotal": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "safetyViolations": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "latencyP50Ms": {
-                "type": [
-                  "integer",
-                  "null"
-                ]
-              },
-              "latencyP95Ms": {
-                "type": [
-                  "integer",
-                  "null"
-                ]
-              },
-              "costPerAssetUsd": {
-                "type": [
-                  "number",
-                  "null"
-                ]
-              },
-              "costPerAssetIdr": {
-                "type": [
-                  "number",
-                  "null"
-                ]
-              }
-            },
-            "required": [
-              "briefs",
-              "firstPass",
-              "final",
-              "avgLoops",
-              "rubricScore",
-              "slopMean",
-              "fidelityPassRate",
-              "mustRefuseCorrect",
-              "mustRefuseTotal",
-              "safetyViolations",
-              "latencyP50Ms",
-              "latencyP95Ms",
-              "costPerAssetUsd",
-              "costPerAssetIdr"
-            ]
-          }
-        },
-        "required": [
-          "tier",
-          "metrics"
-        ]
-      }
     },
     "perEngine": {
       "type": "array",

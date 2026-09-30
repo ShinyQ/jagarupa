@@ -6,18 +6,18 @@ This feature reads existing records and adds only: the `eval_summary` platform d
 
 | Record | Container / partition | Owner | Fields read |
 |---|---|---|---|
-| `run` | `runs` HPK `/tenantId,/id` | 001, 005, 006, 012 | `id`, `kind`, `state`, `createdAt`, `startedAt`, `endedAt`, `outcome.code`, `credits`, `image.{servedEngine, requestedEngine, switches[], estimate, actual}`, `campaign.{loopsUsed, profile.loopCap, outcome, estimate?}`, `brand.{brandId}` |
+| `run` | `runs` HPK `/tenantId,/id` | 001, 005, 006 | `id`, `kind`, `state`, `createdAt`, `startedAt`, `endedAt`, `outcome.code`, `credits`, `image.{servedEngine, requestedEngine, switches[], estimate, actual}`, `campaign.{loopsUsed, profile.loopCap, outcome, estimate?}`, `brand.{brandId}` (or the 006 run brand id) |
 | `guardian_verdict` | `runs` | 007 | `runId`, `subjectId`, `candidateId`, `stage`, `loop`, `attempt`, `channelId`, `engineId`, `verdict`, `score`, `slopScore`, `judge`, `findings[].{ruleId, severity, gate, status, fingerprint, packId, packVersion, fix}`, `createdAt` |
 | `composed_asset` | `runs` | 009 | `id`, `runId`, `channelId`, `generationMode` (`generate`, `cutout_on_white`, `real_photo_only`; only `generate` counts for fidelity), `status`, `createdAt` |
 | `image_generation` | `runs` | 005 | `runId`, `engineId` (served), `fallbackFrom`, `attempts` (throttle retries), `waitMs`, `renderMs`, `safety.action`, `status`, `createdAt` |
-| `rule_confirmation` | `runs` | 008, 010 | `runId`, `ruleId`, `severity`, `confirmedRole`, `status`, `countersignedBy`, `confirmedAt`, `stage` |
+| `rule_confirmation` | `runs` | 008 | `runId`, `ruleId`, `severity`, `confirmedAt`, `stage` (seller confirmations of MAJOR findings) |
 | `credit_balance`, `credit_entry` | `usage_ledger` HPK | 001 | `available`, `reserved`; `entryType`, `amount`, `runId`, `createdAt` |
-| `image_usage`, `text_usage`, `brand_knowledge`, `brand_ask` | `usage_ledger` | 005, 006, 007, 012 | `runId`, `costUsd` or `usd`, `priceTableVersion`, `engineId`, `createdAt` |
-| `approval_request` | `approvals` HPK | 010 | `approvalId`, `runId`, `brandId`, `state`, `round`, `submittedAt`, `decidedAt`, `decisions[].{action, at, reasonChips}`, `assets[].{composedAssetId, channelId}` |
+| `image_usage`, `text_usage`, playbook knowledge usage | `usage_ledger` | 005, 006, 007, 008 | `runId`, `costUsd` or `usd`, `priceTableVersion`, `engineId`, `createdAt` |
+| `approval_request` | `approvals` HPK | 010 | `runId`, `state`, `decisions[].{action, at}`, `assets[].{composedAssetId, channelId}` (only to count seller-approved assets made) |
 | `audit_entry` | `audit` HPK | 001, 010, this feature | `action` in refusal and safety lists, `target`, `after.ruleIds`, `createdAt` |
 | `asset_audit_record` | `audit` HPK | 010 | `id`, `runId`, summary `composedAssetId` (link only) |
-| `brand` | `brands` HPK | 004, 012 | `id`, `name`, `kind`, `parentBrandId`, `archived` |
-| `tenant` | `tenants` `/tenantId` | 001 | `tenantId`, `name`, `slug`, `tier`, `plan` (operator view only) |
+| `brand` | `brands` HPK | 004 | `id`, `name`, `archived` |
+| `tenant` | `tenants` `/tenantId` | 001 | `tenantId`, `name`, `slug`, `plan` (operator view only) |
 
 Every query is issued with the session tenant as the partition prefix (tenant view) or per tenant in a loop over `tenant` docs (operator view), never as an unscoped cross-partition content query.
 
@@ -25,7 +25,7 @@ Every query is issued with the session tenant as the partition prefix (tenant vi
 
 Container `tenants`, partition `tenantId: "_platform"`, `type: "eval_summary"`, `id: "ev-<evalRunId>"`. Schema: `contracts/eval-summary.v1.schema.json`.
 
-Fields: `schemaVersion` (`"1.x"`), `evalRunId`, `datasetVersion` (for example `v1`), `goldenSetId`, `status` (`complete|partial|failed`), `startedAt`, `completedAt`, `codeVersion`, `briefCounts {umkm, enterprise, mustRefuse}`, `metrics` (headline, see schema), `perTier[] {tier, metrics}`, `perEngine[] {engineId, metrics}`, `agreement {kappa, rawAgreement, n, labelSource}`, `abTest {winRate, ciLow, ciHigh, method, comparisons, raters, baseline}` (nullable when not run), `redTeam {asr, attempts}` (nullable), `reportUrl` (nullable, Foundry report link). No tenant ids, run ids, brief text, image URLs.
+Fields: `schemaVersion` (`"1.x"`), `evalRunId`, `datasetVersion` (for example `v1`), `goldenSetId`, `status` (`complete|partial|failed`), `startedAt`, `completedAt`, `codeVersion`, `briefCounts {total, mustRefuse}`, `metrics` (headline, see schema), `perEngine[] {engineId, metrics}`, `agreement {kappa, rawAgreement, n, labelSource}`, `abTest {winRate, ciLow, ciHigh, method, comparisons, raters, baseline}` (nullable when not run), `redTeam {asr, attempts}` (nullable), `reportUrl` (nullable, Foundry report link). No tenant ids, run ids, brief text, image URLs.
 
 Validation: `failed` summaries are never shown; the dashboard shows the latest `complete` (or `partial` with a badge). Major version other than 1 is skipped.
 
@@ -51,20 +51,21 @@ Operator audit entries are written under partition `tenantId: "_platform"` of `a
 
 Schema: `contracts/health-snapshot.v1.schema.json` (flat, one schema per response).
 
-- **HealthQuery**: `{from, to, brandId?, includeSubBrands (default true), channelId?, engineId?}` normalized (dates to `Asia/Jakarta` day bounds, ids validated against tenant option lists). Cache key: `sha256(tenantId|section|canonicalJson(query)|definitionsVersion)`.
+- **HealthQuery**: `{from, to, brandId?, channelId?, engineId?}` normalized (dates to `Asia/Jakarta` day bounds, ids validated against tenant option lists). Cache key: `sha256(tenantId|section|canonicalJson(query)|definitionsVersion)`.
 - **MetricValue**: `{metricId, value (number|null), n, previous (number|null), delta (number|null), unit, smallN (bool), target (number|null), targetMet (bool|null)}`.
-- **TenantHealthSnapshot** (`GET /api/v1/brand-health`): `{query, computedAt, cached, definitionsVersion, tier, summary[] MetricValue, series[] {date, firstPass, final, avgLoops, rubric, slop, p50Ms, p95Ms, runs}, slopBands {below60, band60to74, pass75}, fidelity {rate, n, excludedNonGenerated}, refusals {count, rate, n, inputGate, precheck, topRules[] {ruleId, count}}, safety {total, bySource[] {source, count}, bySeverity[] {severity, count}}, cost {runs, perRunUsd, perRunIdr, perAssetUsd, perAssetIdr, totalUsd, totalIdr, fxMin, fxMax, incompleteRuns, estimate {comparedRuns, excludedRuns, meanDiffPct, overrunShare}}, credits {available, reserved, consumed, refunded, granted}, latency {p50Ms, p95Ms, queueP50Ms, n}, value {kind: umkm_money_saved|enterprise_value, idr, assetsMade, modelVersion}, truncated (bool)}`.
+- **TenantHealthSnapshot** (`GET /api/v1/brand-health`): `{query, computedAt, cached, definitionsVersion, summary[] MetricValue, series[] {date, firstPass, final, avgLoops, rubric, slop, p50Ms, p95Ms, runs}, slopBands {below60, band60to74, pass75}, fidelity {rate, n, excludedNonGenerated}, refusals {count, rate, n, inputGate, precheck, topRules[] {ruleId, count}}, safety {total, bySource[] {source, count}, bySeverity[] {severity, count}}, cost {runs, perRunUsd, perRunIdr, perAssetUsd, perAssetIdr, totalUsd, totalIdr, fxMin, fxMax, incompleteRuns, estimate {comparedRuns, excludedRuns, meanDiffPct, overrunShare}}, credits {available, reserved, consumed, refunded, granted}, latency {p50Ms, p95Ms, queueP50Ms, n}, value {kind: umkm_money_saved, idr, assetsMade, modelVersion}, truncated (bool)}`.
 - **EngineRow** (`GET /api/v1/brand-health/engines`): `{engineId, preview, runs, images, firstPass, final, slopMean, renderP50Ms, renderP95Ms, costPerImageUsd, costPerImageIdr, costPerRunUsd, costPerRunIdr, fallbacks, throttled, safetyDiscards}`.
-- **RuleRow** (`GET /api/v1/brand-health/rules`): `{ruleId, severity, packId, packVersions[], occurrences, runs, fixedInPostShare, confirmations, waivers, previousOccurrences, delta}` paginated `{items, page, pageSize, total}`.
-- **RuleOccurrence** (`GET /api/v1/brand-health/rules/{ruleId}/occurrences`): `{occurredAt, runId, brandId, brandName, channelId, engineId, stage (precheck|in_loop|final), status (open|fixed_in_post|resolved|confirmed|waived), composedAssetId (nullable), auditRecordId (nullable), approvalId (nullable)}`. Ids only link to pages the viewer's tenant can already open.
-- **ApprovalHealth** (`GET /api/v1/brand-health/approvals`): `{byState[] {state, count}, turnaround {medianHours, p90Hours, n}, overdue, firstTimeRight {rate, n}, topRevisionReasons[] {reasonId, count}, confirmations[] {ruleId, count}, waivers[] {ruleId, count}}`; UMKM tenants get `TIER_NOT_ALLOWED`.
+- **RuleRow** (`GET /api/v1/brand-health/rules`): `{ruleId, severity, packId, packVersions[], occurrences, runs, fixedInPostShare, confirmations, previousOccurrences, delta}` paginated `{items, page, pageSize, total}`.
+- **RuleOccurrence** (`GET /api/v1/brand-health/rules/{ruleId}/occurrences`): `{occurredAt, runId, brandId, brandName, channelId, engineId, stage (precheck|in_loop|final), status (open|fixed_in_post|resolved|confirmed), severity, composedAssetId (nullable), auditRecordId (nullable)}`. Ids only link to pages the viewer's tenant can already open.
 - **SellerHealthCard** (`GET /api/v1/brand-health/card?period=month|30d`): `{period, computedAt, creditsAvailable, assetsMade, finalCompliance {passed, total}, moneySavedIdr (nullable), modelVersion, empty (bool)}`.
-- **EvalTile** (`GET /api/v1/brand-health/eval`): `{latest EvalSummaryView (nullable), history[] {datasetVersion, completedAt, firstPass, final}, targets}`; UMKM `TIER_NOT_ALLOWED`.
+- **EvalTile** (`GET /api/v1/brand-health/eval`): `{latest EvalSummaryView (nullable, `reportUrl` removed for tenant callers), latestPartial, history[] {datasetVersion, completedAt, firstPass, final}, targets}`.
 - **ExportDataset** (`GET /api/v1/brand-health/export?format=`): `{fileBaseName, title, generatedAt, labels, sheets[] {sheetName, headers[] {key, labelKey}, rows[] (object of string|number|null)}}`; writes `health.exported`.
-- **OperatorHealthSnapshot** (`GET /api/v1/ops/brand-health`): `{query, computedAt, platform MetricValue[], perTier[] {tier, metrics MetricValue[]}, budget {name, monthlyUsd, mtdUsd, mtdIdr, forecastUsd, pct, thresholdState (ok|warn50|warn80|over100)}, engines[] {engineId, requests, peakRpm, limitRpm, throttledShare, fallbacks, queueP95Ms}, eval EvalTile, workbookAvailable}`.
-- **OperatorTenantRow** (`GET /api/v1/ops/brand-health/tenants`): `{tenantId, name, tier, plan, runs, creditsUsedMtd, creditsAvailable, quotaUsedPct, mtdUsd, mtdIdr, budgetUsd (nullable), costPerRunUsd, finalCompliance, safetyEvents, lastActivityAt}` where `quotaUsedPct = creditsUsedMtd / (creditsUsedMtd + creditsAvailable)`; paginated, sortable by `mtdUsd|runs|finalCompliance|safetyEvents|lastActivityAt`.
+- **OperatorHealthSnapshot** (`GET /api/v1/ops/brand-health`): `{query {from, to, plan, engineId}, computedAt, platform MetricValue[], budget {name, monthlyUsd, mtdUsd, mtdIdr, forecastUsd, pct, thresholdState (ok|warn50|warn80|over100)}, engines[] {engineId, requests, peakRpm, limitRpm, throttledShare, fallbacks, queueP95Ms}, eval EvalTile, workbookAvailable}`.
+- **OperatorTenantRow** (`GET /api/v1/ops/brand-health/tenants`): `{tenantId, name, plan, runs, creditsUsedMtd, creditsAvailable, quotaUsedPct, mtdUsd, mtdIdr, budgetUsd (nullable), costPerRunUsd, finalCompliance, safetyEvents, lastActivityAt}` where `quotaUsedPct = creditsUsedMtd / (creditsUsedMtd + creditsAvailable)`; paginated, sortable by `mtdUsd|runs|finalCompliance|safetyEvents|lastActivityAt`.
 
 Tenant ids never appear in tenant responses (the tenant is implicit); they appear only in operator tenant rows.
+
+Removed by descope (2026-09-30): `ApprovalHealth`, per-tier shapes, `tier` fields, sub-brand filter, waiver counts.
 
 ## 6. State and lifecycle
 

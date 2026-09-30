@@ -31,6 +31,7 @@
 
 ## Notes
 
-- Record names from earlier features (for example `usage_ledger`, `g1.blocked`, `wb-jr-dev`) are domain vocabulary shared with specs 001 to 012, not implementation choices.
+- Record names from earlier features (for example `usage_ledger`, `g1.blocked`, `wb-jr-dev`) are domain vocabulary shared with specs 001 to 011, not implementation choices.
 - 7 clarifications were answered autonomously (assumed, pending user review) and integrated; see spec Clarifications and `specs/ASSUMED-DECISIONS.md`.
 - Re-validated after clarification integration on 2026-09-30: all items pass.
+- Descope 2026-09-30 (user decision): banking and enterprise removed (enterprise console view, per-tier breakdowns, Compliance approval turnaround, waivers, tier fields); FR-022, FR-023 and User Story 7 removed; re-validated: all items pass.

@@ -168,8 +168,7 @@
         "version",
         "sourceNote",
         "verified",
-        "umkm",
-        "enterprise"
+        "baselineIdrPerAsset"
       ],
       "properties": {
         "version": {
@@ -181,36 +180,9 @@
         "verified": {
           "type": "boolean"
         },
-        "umkm": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "baselineIdrPerAsset": {
-              "type": "number",
-              "minimum": 0
-            }
-          },
-          "required": [
-            "baselineIdrPerAsset"
-          ]
-        },
-        "enterprise": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "baselineLaborIdrPerAsset": {
-              "type": "number",
-              "minimum": 0
-            },
-            "assistedLaborIdrPerAsset": {
-              "type": "number",
-              "minimum": 0
-            }
-          },
-          "required": [
-            "baselineLaborIdrPerAsset",
-            "assistedLaborIdrPerAsset"
-          ]
+        "baselineIdrPerAsset": {
+          "type": "number",
+          "minimum": 0
         }
       }
     },

@@ -15,9 +15,9 @@ Frozen before implementation (constitution XIII). Implementation copies them int
 Internal service functions (stable signatures, `services/api/app/health/`):
 
 - `HealthService.tenant_snapshot(ctx, query) -> TenantHealthSnapshot`
-- `HealthService.engines(ctx, query) -> EngineBreakdown`, `.rules(ctx, query, page) -> RulePage`, `.occurrences(ctx, rule_id, query, page) -> OccurrencePage`, `.approvals(ctx, query) -> ApprovalHealth`, `.seller_card(ctx, period) -> SellerHealthCard`, `.eval_tile(ctx) -> EvalTile`, `.export_dataset(ctx, query, fmt) -> ExportDataset`
+- `HealthService.engines(ctx, query) -> EngineBreakdown`, `.rules(ctx, query, page) -> RulePage`, `.occurrences(ctx, rule_id, query, page) -> OccurrencePage`, `.seller_card(ctx, period) -> SellerHealthCard`, `.eval_tile(ctx) -> EvalTile`, `.export_dataset(ctx, query, fmt) -> ExportDataset`
 - `OperatorHealthService.overview(ops_ctx, query)`, `.tenants(ops_ctx, query, sort, page)`, `.export_dataset(ops_ctx, query, fmt)`; `ops_ctx` is built only by `require_platform_ops(request)`.
 - `HealthCache.get_or_compute(key, ttl, fn, *, force: bool)` with single flight.
 - `PrecheckRefusalAudit.record(ctx, findings)` called by the 008 pre-check path on BLOCKER refusal.
 
-Web contract: Server Actions `lib/actions/health/{get-tenant-health,get-engines,list-rules,list-occurrences,get-approvals,get-seller-card,get-eval,get-export-dataset,get-options}.ts` and `lib/actions/ops-health/{get-overview,list-tenants,get-export-dataset}.ts`, each returning the 001 `ActionResult` envelope. `lib/demo/demo.config.ts` needs no change (GET only). Session: `SessionUser.platformOps?: boolean` set only at Entra staff sign-in from `PLATFORM_OPS_ALLOWLIST`; `internalFetch` adds `X-JR-Platform-Ops: 1` only for `/api/v1/ops/*` and only when the flag is set.
+Web contract: Server Actions `lib/actions/health/{get-tenant-health,get-engines,list-rules,list-occurrences,get-seller-card,get-eval,get-export-dataset,get-options}.ts` and `lib/actions/ops-health/{get-overview,list-tenants,get-export-dataset}.ts`, each returning the 001 `ActionResult` envelope. `lib/demo/demo.config.ts` needs no change (GET only). Session: `SessionUser.platformOps?: boolean` set only at Entra staff sign-in from `PLATFORM_OPS_ALLOWLIST`; `internalFetch` adds `X-JR-Platform-Ops: 1` only for `/api/v1/ops/*` and only when the flag is set.

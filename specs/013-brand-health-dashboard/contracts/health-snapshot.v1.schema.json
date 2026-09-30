@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jagarupa.dev/contracts/health/health-snapshot.v1.schema.json",
   "title": "Brand health api response shapes v1 (013)",
-  "description": "Flat response shapes (no anyOf, oneOf, allOf). Tenant responses carry no tenant id; only OperatorTenantRow carries tenantId. No brief text, prompts, image URLs or finding text anywhere.",
+  "description": "Flat response shapes (no anyOf, oneOf, allOf). Tenant responses carry no tenant id; only OperatorTenantRow carries tenantId. No brief text, prompts, image URLs or finding text anywhere. Descoped 2026-09-30: no tier fields, no approval or waiver shapes.",
   "$defs": {
     "HealthQuery": {
       "type": "object",
@@ -22,9 +22,6 @@
             "null"
           ]
         },
-        "includeSubBrands": {
-          "type": "boolean"
-        },
         "channelId": {
           "type": [
             "string",
@@ -42,7 +39,6 @@
         "from",
         "to",
         "brandId",
-        "includeSubBrands",
         "channelId",
         "engineId"
       ]
@@ -67,9 +63,7 @@
             "cost_per_asset",
             "credits_available",
             "latency_p50",
-            "latency_p95",
-            "first_time_right",
-            "turnaround_median"
+            "latency_p95"
           ]
         },
         "value": {
@@ -104,7 +98,6 @@
             "usd",
             "idr",
             "ms",
-            "hours",
             "credits"
           ]
         },
@@ -240,13 +233,6 @@
         },
         "definitionsVersion": {
           "type": "string"
-        },
-        "tier": {
-          "type": "string",
-          "enum": [
-            "umkm",
-            "enterprise"
-          ]
         },
         "summary": {
           "type": "array",
@@ -557,8 +543,7 @@
             "kind": {
               "type": "string",
               "enum": [
-                "umkm_money_saved",
-                "enterprise_value"
+                "umkm_money_saved"
               ]
             },
             "idr": {
@@ -591,7 +576,6 @@
         "computedAt",
         "cached",
         "definitionsVersion",
-        "tier",
         "summary",
         "series",
         "slopBands",
@@ -624,12 +608,6 @@
             "null"
           ]
         },
-        "parentId": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
         "archived": {
           "type": "boolean"
         },
@@ -641,7 +619,6 @@
         "id",
         "labelKey",
         "label",
-        "parentId",
         "archived",
         "preview"
       ]
@@ -870,10 +847,6 @@
           "type": "integer",
           "minimum": 0
         },
-        "waivers": {
-          "type": "integer",
-          "minimum": 0
-        },
         "previousOccurrences": {
           "type": "integer",
           "minimum": 0
@@ -894,7 +867,6 @@
         "runs",
         "fixedInPostShare",
         "confirmations",
-        "waivers",
         "previousOccurrences",
         "delta"
       ]
@@ -986,8 +958,7 @@
             "open",
             "fixed_in_post",
             "resolved",
-            "confirmed",
-            "waived"
+            "confirmed"
           ]
         },
         "severity": {
@@ -1010,12 +981,6 @@
             "string",
             "null"
           ]
-        },
-        "approvalId": {
-          "type": [
-            "string",
-            "null"
-          ]
         }
       },
       "required": [
@@ -1029,8 +994,7 @@
         "status",
         "severity",
         "composedAssetId",
-        "auditRecordId",
-        "approvalId"
+        "auditRecordId"
       ]
     },
     "OccurrencePage": {
@@ -1069,112 +1033,6 @@
         "page",
         "pageSize",
         "total"
-      ]
-    },
-    "ApprovalHealth": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "query": {
-          "$ref": "#/$defs/HealthQuery"
-        },
-        "computedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "byState": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/CountBy"
-          }
-        },
-        "turnaround": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "medianHours": {
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            "p90Hours": {
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            "n": {
-              "type": "integer",
-              "minimum": 0
-            }
-          },
-          "required": [
-            "medianHours",
-            "p90Hours",
-            "n"
-          ]
-        },
-        "overdue": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "pending": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "firstTimeRight": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "rate": {
-              "type": [
-                "number",
-                "null"
-              ],
-              "minimum": 0,
-              "maximum": 1
-            },
-            "n": {
-              "type": "integer",
-              "minimum": 0
-            }
-          },
-          "required": [
-            "rate",
-            "n"
-          ]
-        },
-        "topRevisionReasons": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/CountBy"
-          }
-        },
-        "confirmations": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/CountBy"
-          }
-        },
-        "waivers": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/CountBy"
-          }
-        }
-      },
-      "required": [
-        "query",
-        "computedAt",
-        "byState",
-        "turnaround",
-        "overdue",
-        "pending",
-        "firstTimeRight",
-        "topRevisionReasons",
-        "confirmations",
-        "waivers"
       ]
     },
     "SellerHealthCard": {
@@ -1448,29 +1306,6 @@
         "sheets"
       ]
     },
-    "TierMetrics": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "tier": {
-          "type": "string",
-          "enum": [
-            "umkm",
-            "enterprise"
-          ]
-        },
-        "metrics": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/MetricValue"
-          }
-        }
-      },
-      "required": [
-        "tier",
-        "metrics"
-      ]
-    },
     "BudgetStatus": {
       "type": "object",
       "additionalProperties": false,
@@ -1583,15 +1418,13 @@
               "type": "string",
               "format": "date"
             },
-            "tier": {
-              "type": "string",
-              "enum": [
-                "all",
-                "umkm",
-                "enterprise"
+            "engineId": {
+              "type": [
+                "string",
+                "null"
               ]
             },
-            "engineId": {
+            "plan": {
               "type": [
                 "string",
                 "null"
@@ -1601,8 +1434,8 @@
           "required": [
             "from",
             "to",
-            "tier",
-            "engineId"
+            "engineId",
+            "plan"
           ]
         },
         "computedAt": {
@@ -1619,12 +1452,6 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/MetricValue"
-          }
-        },
-        "perTier": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/TierMetrics"
           }
         },
         "budget": {
@@ -1653,7 +1480,6 @@
         "cached",
         "definitionsVersion",
         "platform",
-        "perTier",
         "budget",
         "engines",
         "eval",
@@ -1671,13 +1497,6 @@
         },
         "name": {
           "type": "string"
-        },
-        "tier": {
-          "type": "string",
-          "enum": [
-            "umkm",
-            "enterprise"
-          ]
         },
         "plan": {
           "type": "string"
@@ -1742,7 +1561,6 @@
       "required": [
         "tenantId",
         "name",
-        "tier",
         "plan",
         "runs",
         "creditsUsedMtd",
