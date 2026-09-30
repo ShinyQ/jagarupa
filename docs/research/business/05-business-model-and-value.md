@@ -1,5 +1,7 @@
 # 05. Business Model and Value
 
+> **Descoped 2026-09-30:** banking/enterprise removed, see [constitution v2.0.0](../../../.specify/memory/constitution.md). The bank / enterprise pricing and value model are historical and out of scope. Do not implement bank, enterprise-tier or OJK features from this document.
+
 Project: **JagaRupa** by Mitra Integrasi Informatika (MII), Microsoft partner in Indonesia
 Initial market: Indonesian banks and BFSI (OJK-supervised), then other regulated industries
 

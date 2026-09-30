@@ -1,5 +1,7 @@
 # 03. Personas and Jobs-to-be-Done
 
+> **Descoped 2026-09-30:** banking/enterprise removed, see [constitution v2.0.0](../../../.specify/memory/constitution.md). The bank personas are historical and out of scope. Do not implement bank, enterprise-tier or OJK features from this document.
+
 Project: **JagaRupa**, agentic on-brand campaign image studio
 Demo client: **Bank Nusantara Prima (BNP)**, fictional Indonesian bank
 Scope: marketing content for a regulated Indonesian bank (OJK-supervised PUJK)
