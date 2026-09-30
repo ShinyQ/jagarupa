@@ -238,7 +238,6 @@ _DEFAULT_MESSAGES = {
     "VOICE_BRIEF_UNCONFIRMED": "Confirm the highlighted voice brief fields first.",
     "VOICE_BRIEF_USED": "This voice brief was already used for a run.",
     "RULES_UNAVAILABLE": "The rules check is unavailable; try again shortly.",
-    "RULES_UNAVAILABLE": "Compliance rules are unavailable; the request was refused.",
     "RULE_NOT_OVERRIDABLE": "This finding cannot be confirmed.",
     "CONFIRMATION_REASON_INVALID": "The confirmation reason is invalid.",
     "FINDING_NOT_OPEN": "The finding is no longer open.",
