@@ -1,0 +1,13 @@
+# Audit retention and verification (010, research R16). One value for every tenant; no tier.
+schemaVersion: 1
+retentionYears: 5
+purge:
+  enabled: false
+verify:
+  fullMaxAgeHours: 24
+# Model name recorded in asset audit records per deployment (docs/deployment/00-conventions.md).
+modelsByDeployment:
+  chat: gpt-6-luna
+  vision-judge: gpt-6-sol
+  chat-fallback: gpt-6-sol
+  kb-model: gpt-5.6-luna

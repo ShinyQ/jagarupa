@@ -127,7 +127,9 @@
       "enginesLink": "Image engines",
       "enginesHint": "Choose and try your shop's image engines",
       "rulesLink": "Rules we check",
-      "rulesHint": "The promotion rules checked for your shop"
+      "rulesHint": "The promotion rules checked for your shop",
+      "auditLink": "Audit history",
+      "auditHint": "Proof of checks and approval for every asset"
     },
     "shell": {
       "loadErrorTitle": "Your shop could not be loaded",
@@ -811,7 +813,15 @@
     "CUSTOM_MOMENT_INVALID": "The moment name or date is not right. Please check it.",
     "CUSTOM_MOMENT_BLOCKED": "The safety check refused this moment name. Try another name.",
     "CUSTOM_MOMENT_IN_USE": "This moment is still used by an unfinished item.",
-    "PLANNER_PERIOD_INVALID": "The calendar covers this month up to 12 months ahead."
+    "PLANNER_PERIOD_INVALID": "The calendar covers this month up to 12 months ahead.",
+    "APPROVAL_INVALID_TRANSITION": "This action is not allowed in the current approval state.",
+    "APPROVAL_CONFLICT": "Another decision happened first. Reload and try again.",
+    "APPROVAL_OPEN_ITEMS": "Some findings still need confirmation.",
+    "APPROVAL_NO_ELIGIBLE_ASSETS": "No asset can be approved yet.",
+    "APPROVAL_STALE": "The asset changed. Check it again before approving.",
+    "APPROVAL_COMMENT_REQUIRED": "Pick at least one reason, and keep notes within the limit.",
+    "APPROVAL_NOT_APPLICABLE": "This result does not need approval.",
+    "APPROVAL_REVISION_INVALID": "The revision request does not match this brief."
   },
   "brand": {
     "title": "Brand",
@@ -4021,6 +4031,343 @@
         "body": "An item for {moment} needs your check in the plan.",
         "action": "Open plan"
       }
+    },
+    "title": "Notifications",
+    "ready_for_approval": "Promo ready to check",
+    "readyBody": "{product} is ready for your approval",
+    "empty": "No notifications yet",
+    "markAll": "Mark all read",
+    "markRead": "Mark read",
+    "unread": "{count} unread",
+    "open": "Open notifications",
+    "loadError": "Notifications could not be loaded.",
+    "openWithUnread": "Open notifications, {count} unread",
+    "badgeOverflow": "99+",
+    "moment_upcoming": "{moment} is {daysLeft} days away",
+    "plan_items_waiting": "{count} planned promos are waiting for review",
+    "plan_item_attention": "A planned promo needs attention"
+  },
+  "approval": {
+    "title": {
+      "campaign": "{product} promo",
+      "fallback": "Campaign result"
+    },
+    "state": {
+      "pending_approval": "Waiting for approval",
+      "changes_requested": "Changes requested",
+      "approved": "Approved",
+      "withdrawn": "Withdrawn",
+      "not_applicable": "No approval"
+    },
+    "notApplicable": {
+      "replay": "Replays do not need approval.",
+      "no_composed_assets": "No finished asset to approve yet.",
+      "run_not_succeeded": "The run did not finish well."
+    },
+    "actions": {
+      "seller_approve": "Approve",
+      "seller_revise": "Revise",
+      "withdraw": "Withdraw",
+      "confirm": "Confirm",
+      "superseded": "Replaced by revision"
+    },
+    "panel": {
+      "heading": "Check and approve",
+      "summary": "{eligible} assets ready, {excluded} cannot be used",
+      "allClear": "All checks passed. Ready to approve.",
+      "approvedAt": "Approved {date}",
+      "loading": "Loading approval",
+      "safetyAck": "I have looked at this asset and still want to use it",
+      "exportUnlocked": "Download and share are unlocked.",
+      "history": "Decision history",
+      "advice": "Advice, rule not verified",
+      "approving": "Saving approval",
+      "loadError": "The approval could not be loaded.",
+      "reloaded": "The approval was reloaded. Please check it again.",
+      "eligibleHeading": "Assets to approve",
+      "revisionRequested": "You asked for a revision. This result can still be approved if its assets did not change.",
+      "openRevision": "Open the revision in the Studio"
+    },
+    "openItems": {
+      "heading": "Check these first",
+      "major_unconfirmed": "Important finding not confirmed",
+      "safety_review": "Content needs a manual look",
+      "rule": "Rule {ruleId}"
+    },
+    "excluded": {
+      "heading": "Not included in approval",
+      "blocked": "Blocked by a check",
+      "missing": "Asset not ready",
+      "blocker_finding": "Has a finding that cannot be skipped",
+      "final_gate_missing": "Not checked by the Guardian yet",
+      "cannotApprove": "Cannot be approved"
+    },
+    "clearance": {
+      "title": "Confirm finding",
+      "reason": "Reason",
+      "reasonOther": "Write a reason (10 to 300 characters)",
+      "submit": "Confirm",
+      "cancel": "Cancel",
+      "body": "Confirm only if the claim is true. Your reason is kept in the audit history.",
+      "reasons": {
+        "other": "Other",
+        "approved_by_bpom": "Claim is approved by BPOM"
+      },
+      "count": "{count}/{max} characters",
+      "submitting": "Saving confirmation"
+    },
+    "revise": {
+      "title": "What should change?",
+      "chipsLabel": "Pick reasons",
+      "note": "Note (optional, up to 200 characters)",
+      "submit": "Send revision",
+      "cancel": "Cancel",
+      "prefillBanner": "Revision of an earlier result",
+      "feedback": "Revision feedback",
+      "description": "Pick at least one reason. The same brief opens again in the Studio.",
+      "chipRequired": "Pick at least one reason.",
+      "noteRequired": "Write a note for the reason Other.",
+      "noteCount": "{count}/{max} characters",
+      "submitting": "Saving revision",
+      "feedbackLine": "Revision feedback: {chips}",
+      "prefillMissing": "The revision brief was not found. Fill in a new brief below."
+    },
+    "blocked": {
+      "open_items": "Resolve findings first",
+      "no_eligible_assets": "No asset can be approved yet",
+      "stale": "Assets changed, reload",
+      "terminal": "The decision is final"
+    },
+    "history": {
+      "empty": "No decisions yet.",
+      "actor": "{name}, {role}, round {round}"
+    },
+    "confirm": {
+      "title": "Approve these assets?",
+      "body": "{count, plural, one {# asset} other {# assets}} will be approved. You can download and share right after.",
+      "cancel": "Cancel"
+    }
+  },
+  "revision": {
+    "chips": {
+      "harga_salah": "Wrong price",
+      "teks_kurang_pas": "Text not quite right",
+      "ganti_gaya": "Change the style",
+      "lainnya": "Other"
+    }
+  },
+  "audit": {
+    "title": "Audit history",
+    "subtitle": "Permanent records for every approved asset",
+    "empty": "No audit records yet.",
+    "nav": "Audit history",
+    "filters": {
+      "from": "From",
+      "to": "To",
+      "brand": "Brand",
+      "channel": "Channel",
+      "rule": "Rule",
+      "apply": "Apply",
+      "reset": "Reset",
+      "label": "Filter audit history",
+      "all": "All channels",
+      "rulePlaceholder": "Example: BPOM-FOOD-02"
+    },
+    "columns": {
+      "sealedAt": "Sealed",
+      "channel": "Channel",
+      "brand": "Brand",
+      "approvers": "Approvers",
+      "majorCleared": "Findings confirmed",
+      "seq": "Sequence",
+      "title": "Asset"
+    },
+    "sections": {
+      "request": "Request and decisions",
+      "run": "Run",
+      "brief": "Brief",
+      "libraryAssets": "Library assets",
+      "rules": "Rules and versions",
+      "models": "Models and image engine",
+      "guardian": "Guardian results",
+      "clearances": "Confirmations",
+      "safety": "Content safety",
+      "asset": "Asset",
+      "provenance": "Provenance",
+      "cost": "Cost",
+      "chain": "Audit chain"
+    },
+    "fields": {
+      "hash": "Hash",
+      "prevHash": "Previous hash",
+      "seq": "Sequence",
+      "retainUntil": "Kept until",
+      "deleted": "file deleted",
+      "tenant": "Store",
+      "brand": "Brand",
+      "approvalId": "Approval id",
+      "runId": "Run id",
+      "recordId": "Record id",
+      "decisions": "Decisions",
+      "action": "Action",
+      "actor": "By",
+      "role": "Role",
+      "at": "Time",
+      "round": "Round",
+      "reason": "Reason",
+      "rounds": "Rounds",
+      "finalState": "Final state",
+      "policySteps": "Approval steps",
+      "workflowVersion": "Workflow version",
+      "revisionOf": "Revision of",
+      "resultId": "Result ID",
+      "candidateId": "Candidate ID",
+      "pickedCandidateId": "Picked candidate",
+      "startedBy": "Started by",
+      "startedAt": "Started",
+      "endedAt": "Ended",
+      "outcome": "Outcome",
+      "loops": "Refine loops",
+      "campaignBrief": "Campaign brief",
+      "structuredBrief": "Structured brief",
+      "assetId": "Asset ID",
+      "category": "Category",
+      "contentHash": "Content hash",
+      "consentAtUse": "Consent at use",
+      "status": "Status",
+      "rulesFingerprint": "Rules fingerprint",
+      "channelCatalogVersion": "Channel catalog version",
+      "packGroups": "Rules pack groups",
+      "rubric": "Rubric",
+      "slopDefinitionVersion": "Slop definition version",
+      "calibrationVersion": "Calibration version",
+      "packs": "Rules packs",
+      "packId": "Pack",
+      "version": "Version",
+      "verified": "Verified",
+      "engineRequested": "Image engine requested",
+      "engineServed": "Image engine served",
+      "modelVersion": "Image model version",
+      "fallback": "Fallback used",
+      "generationIds": "Generation IDs",
+      "deployment": "Deployment",
+      "model": "Model",
+      "reasoningEffort": "Reasoning effort",
+      "verdict": "Verdict",
+      "judge": "Judge",
+      "score": "Score",
+      "slopScore": "Slop score",
+      "gates": "Gates",
+      "inLoop": "Per loop checks",
+      "loop": "Loop",
+      "findings": "Findings",
+      "ruleId": "Rule",
+      "severity": "Severity",
+      "stage": "Stage",
+      "evidence": "Evidence",
+      "worstSeverity": "Worst severity",
+      "source": "Source",
+      "acknowledgedBy": "Acknowledged by",
+      "acknowledgedAt": "Acknowledged at",
+      "composedAssetId": "Asset ID",
+      "channel": "Channel",
+      "size": "Size",
+      "format": "Format",
+      "bytes": "File size (bytes)",
+      "generationMode": "Generation mode",
+      "approvedAt": "Approved",
+      "rawGenerationRefs": "Raw generations",
+      "c2paManifestPresent": "C2PA manifest present",
+      "iptcDigitalSourceType": "IPTC digital source type",
+      "xmpLineageWritten": "XMP lineage written",
+      "lineageRef": "Lineage reference",
+      "composedContentHash": "Composed content hash",
+      "fontsUsed": "Fonts used",
+      "logoVariant": "Logo variant",
+      "operations": "Operations",
+      "credits": "Credits",
+      "idr": "Cost (Rupiah)",
+      "usdEstimate": "Cost estimate (USD)",
+      "sealedAt": "Sealed",
+      "exportId": "Export ID",
+      "generator": "Generator",
+      "chainStatus": "Chain status",
+      "chainMode": "Verification mode",
+      "verifiedAt": "Verified",
+      "headSeq": "Head sequence",
+      "entriesChecked": "Entries checked"
+    },
+    "chain": {
+      "intact": "Chain intact",
+      "broken": "Chain broken",
+      "unverified": "Not verified",
+      "verify": "Verify chain",
+      "verifying": "Verifying",
+      "brokenBanner": "The audit chain is broken at sequence {seq} ({kind}). Contact the JagaRupa team.",
+      "headHash": "Head hash",
+      "checked": "{count} entries checked",
+      "kind": {
+        "content_changed": "content changed",
+        "link_broken": "link broken",
+        "sequence_gap": "sequence gap",
+        "duplicate": "duplicate"
+      },
+      "title": "Audit chain",
+      "checkedLabel": "Entries checked",
+      "verifiedAt": "Verified",
+      "mode": {
+        "full": "Full",
+        "incremental": "Incremental"
+      }
+    },
+    "export": {
+      "json": "Download JSON",
+      "pdf": "Download PDF",
+      "exporting": "Preparing export",
+      "disclaimer": "The JSON is the authoritative evidence. The PDF renders the same JSON.",
+      "pdfTitle": "JagaRupa audit record",
+      "generatedAt": "Generated {date}",
+      "failed": "The export could not be created. Try again.",
+      "recordHeading": "Record {n} of {total}: {channel}",
+      "page": "Page {page} of {pages}"
+    },
+    "back": "Back to audit history",
+    "loadError": "The audit history could not be loaded.",
+    "notFound": "Audit record not found.",
+    "recordTitle": "Audit record",
+    "seqLine": "Sequence {seq}, {date}",
+    "pagination": {
+      "range": "{from} to {to} of {total}",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "label": "Audit history pages"
+    },
+    "values": {
+      "none": "None",
+      "yes": "Yes",
+      "no": "No",
+      "demo": "demo",
+      "available": "Available",
+      "loops": "{used} of {cap}",
+      "score": "{score} (pass mark {passMark})",
+      "size": "{width} x {height} px",
+      "brandKit": "{name}, kit version {version}"
+    },
+    "roles": {
+      "owner": "Shop owner",
+      "system": "System"
+    }
+  },
+  "ops": {
+    "audit": {
+      "title": "Tenant audit",
+      "tenant": "Tenant",
+      "pickTenant": "Pick a tenant",
+      "readOnly": "Read only. Every access is recorded in the tenant audit chain.",
+      "records": "Audit records",
+      "verify": "Verify chain",
+      "export": "Export JSON"
     }
   }
 }

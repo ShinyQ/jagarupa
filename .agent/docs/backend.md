@@ -127,6 +127,14 @@ Hook methods (`app/campaign/hooks/base.py`; 006 signatures unchanged): `precheck
 
 Run records: `run_rules_snapshot` (`rrs-<runId>` in `runs`, written at the brand step with event `rules.resolved`), `campaign.rules` on the run (pack versions, fingerprint, pre-check findings), copy findings on `campaign_copy.ruleFindings`, confirmations as `rule_confirmation` docs. Pre-check returns `PrecheckResultV8` (`packVersions`, `rulesFingerprint`, `adviceLabel`, `confirmRequiredFingerprints`). Admission refuses with `CLAIM_BLOCKED`, `CLAIM_CONFIRMATION_REQUIRED`, `CONFIRMATION_REASON_INVALID` and `RULE_NOT_OVERRIDABLE`.
 
+## 6b. Approval and Audit (feature 010)
+
+Slices `app/approval/` (workflow, eligibility, service, clearances, revision, notifications, approved assets, hook, wiring) and `app/audit/` (canonical, repository, service, verify, record builder, export, retention). Routers: `api/v1/approvals.py` (run approval, approval, decisions, clearances, revision prefill, audit export), `api/v1/audit.py` (records, record, chain verify), `api/v1/notifications.py`, `api/v1/ops_audit.py` (platform operators: `X-JR-Platform-Ops: 1` plus `PLATFORM_OPS_ALLOWLIST`, tenant id from the path, every call writes `audit.ops_accessed`). The `audit` container has no update or delete path except the chain head replace (`tests/contract/test_audit_contracts.py`).
+
+014 planner ports registered by 010 (`app/approval/planner_ports.py`): `approvals`, `notifications`, and the wrapped `CampaignKind.revision_resolver` for `revisionOf: ap-...`.
+
+Interfaces for later features: `AuditService.append(ctx, action, target, before, after, *, doc_type, body, doc_id)`, `ChainVerifier.verify(ctx, mode)`, `ApprovalService.for_run/get/decide/clear`, metric `jr.approval.lead_time` and spans `jr.approval.*` / `jr.audit.*`.
+
 ## 7. Tests
 
 `uv run pytest -q` runs without Azure using repository doubles:

@@ -1,0 +1,44 @@
+{
+  "$comment": "Additive patch to the 001 audit_entry document (and every doc type in the audit container). Merge properties; no existing field changes. Flat.",
+  "properties": {
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "prevHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "retainUntil": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "chainVersion": {
+      "const": 1
+    }
+  },
+  "requiredAdded": [
+    "seq",
+    "prevHash",
+    "hash",
+    "retainUntil",
+    "chainVersion"
+  ],
+  "actionsAdded": [
+    "approval.created",
+    "approval.withdrawn",
+    "approval.seller_approved",
+    "approval.seller_revised",
+    "approval.cleared",
+    "asset.audit_sealed",
+    "audit.exported",
+    "audit.verified",
+    "audit.ops_accessed",
+    "chain.genesis",
+    "chain.checkpoint"
+  ]
+}

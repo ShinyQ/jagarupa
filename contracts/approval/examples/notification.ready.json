@@ -1,0 +1,12 @@
+{
+  "notificationId": "n-01JNOTIF000000000001",
+  "kind": "ready_for_approval",
+  "approvalId": "ap-01JAPPROVALBUSARI0001",
+  "runId": "r-01JRUNBUSARI000000001",
+  "titleKey": "notifications.ready_for_approval",
+  "params": {
+    "product": "Keripik Singkong Pedas"
+  },
+  "createdAt": "2026-09-30T03:10:01Z",
+  "read": false
+}

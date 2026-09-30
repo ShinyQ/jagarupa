@@ -1,18 +1,18 @@
 """Audit record (FR-063): tenant creation, settings changes, demo refusals, G1 blocks.
 
-Stored in `audit` (HPK `/tenantId,/id`). Writing never breaks the caller: failures are logged.
+Stored in `audit` (HPK `/tenantId,/id`) through the 010 chained `AuditService`. Writing never
+breaks the caller: failures are logged.
 """
 
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import TYPE_CHECKING, Any
 
-from app.core.ids import iso, ulid
+from app.audit.repository import AuditRepository, CosmosAuditRepository
+from app.audit.service import AuditService
 
 if TYPE_CHECKING:
-    from azure.cosmos.aio import ContainerProxy
-
     from app.tenancy.context import TenantContext
 
 logger = logging.getLogger(__name__)
@@ -60,34 +60,28 @@ AUDIT_ACTIONS = {
     "plan.edited",
     "plan.cancelled",
     "plan.item_cancelled",
+    # 010 approval and audit
+    "approval.created",
+    "approval.withdrawn",
+    "approval.seller_approved",
+    "approval.seller_revised",
+    "approval.cleared",
+    "asset.audit_sealed",
+    "audit.exported",
+    "audit.verified",
+    "audit.ops_accessed",
+    "chain.genesis",
+    "chain.checkpoint",
 }
 
 
-class AuditRepository(Protocol):
-    async def add(self, ctx: TenantContext, entry: dict[str, Any]) -> None: ...
-
-    async def list(self, ctx: TenantContext, limit: int = 50) -> list[dict[str, Any]]: ...
-
-
-class CosmosAuditRepository:
-    def __init__(self, container: ContainerProxy) -> None:
-        self._c = container
-
-    async def add(self, ctx: TenantContext, entry: dict[str, Any]) -> None:
-        await self._c.create_item({**entry, "tenantId": ctx.tenant_id})
-
-    async def list(self, ctx: TenantContext, limit: int = 50) -> list[dict[str, Any]]:
-        items = self._c.query_items(
-            "SELECT TOP @n * FROM c WHERE c.tenantId = @t ORDER BY c.createdAt DESC",
-            parameters=[{"name": "@n", "value": limit}, {"name": "@t", "value": ctx.tenant_id}],
-            partition_key=[ctx.tenant_id],
-        )
-        return [doc async for doc in items]
-
-
 class AuditWriter:
-    def __init__(self, repo: AuditRepository) -> None:
+    """001 writer, now a thin facade over the 010 `AuditService` so every feature's entries are
+    chained without call-site changes. Writing never breaks the caller: failures are logged."""
+
+    def __init__(self, repo: AuditRepository, service: AuditService | None = None) -> None:
         self._repo = repo
+        self.service = service or AuditService(repo)
 
     async def record(
         self,
@@ -100,22 +94,12 @@ class AuditWriter:
     ) -> None:
         if action not in AUDIT_ACTIONS:
             raise ValueError(f"Unknown audit action {action}")
-        entry = {
-            "id": f"a-{ulid()}",
-            "type": "audit_entry",
-            "tenantId": ctx.tenant_id,
-            "actor": ctx.user_id,
-            "actorProvider": actor_provider
-            or ("system" if ctx.system else ("demo" if ctx.demo else "entra")),
-            "demo": ctx.demo,
-            "action": action,
-            "target": target,
-            "before": before,
-            "after": after,
-            "requestId": ctx.request_id,
-            "createdAt": iso(),
-        }
         try:
-            await self._repo.add(ctx, entry)
+            await self.service.append(
+                ctx, action, target, before, after, actor_provider=actor_provider
+            )
         except Exception:  # noqa: BLE001 - audit must not break the request
             logger.exception("Audit write failed (action=%s)", action)
+
+
+__all__ = ["AUDIT_ACTIONS", "AuditRepository", "AuditWriter", "CosmosAuditRepository"]

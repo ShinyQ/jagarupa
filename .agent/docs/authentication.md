@@ -66,6 +66,8 @@ sequenceDiagram
 
 Demo sessions may read everything their tenant can read. Writes are limited to the allowlist in `lib/demo/demo.config.ts` (mirrored in `services/api/app/tenancy/context.py`): `POST /api/v1/runs`, `POST /api/v1/runs/{id}/cancel`, `POST /api/v1/audit/demo-refusal`. `internalFetch` throws `DemoReadOnlyError` for any other write (surfaced as 403 `DEMO_READ_ONLY` in `ActionResult` or BFF responses) and reports it to the audit endpoint; the api refuses and audits the same writes independently. The api also rejects demo callers whose user or tenant is not `u-demo` / `t-umkm-busari`.
 
+Feature 010 adds `POST /api/v1/approvals/{ap}/decisions`, `POST /api/v1/approvals/{ap}/clearances` and `POST /api/v1/notifications/read` to both allowlists (approval-time confirmations for demo supersede the 008 HTTP refusal). Retention and purge have no api path. Operator audit reads (`/api/v1/ops/audit/{tenantId}/*`) need `X-JR-Platform-Ops: 1` and the caller on `PLATFORM_OPS_ALLOWLIST`; tenant and demo sessions get `ROLE_FORBIDDEN`.
+
 ## Related Documentation
 
 - [Architecture](architecture.md)

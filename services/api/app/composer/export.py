@@ -97,6 +97,10 @@ class ListingPackService:
             return "awaiting_approval"
         if _has_blocker(doc):
             return "open_blocker"
+        # 010 FR-030: only assets marked approved by the decision service unlock; excluded
+        # assets of an approved request stay locked.
+        if doc.get("approved") is not True:
+            return "awaiting_approval"
         return None
 
     async def captions(self, ctx: TenantContext, run_id: str) -> list[dict[str, Any]]:

@@ -131,6 +131,9 @@ async def test_campaign_composes_listing_pack(composer_env):
     result_doc = cenv.repo.of(TENANT_A, "campaign_result")[0]
     result_doc["approval"] = "approved"
     await cenv.repo.put_doc(ctx, result_doc)
+    for asset in cenv.repo.of(TENANT_A, "composed_asset"):
+        if asset.get("status") == "composed":
+            await cenv.repo.put_doc(ctx, {**asset, "approved": True})
     async with cenv.client(TENANT_A) as client:
         base = f"/api/v1/runs/{run_id}/listing-pack"
         view = (await client.get(base)).json()

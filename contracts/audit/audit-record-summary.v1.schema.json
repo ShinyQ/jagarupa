@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/audit/audit-record-summary.v1.schema.json",
+  "title": "Audit record list item v1",
+  "description": "Item of GET /api/v1/audit/records. No tenant ids. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "recordId",
+    "approvalId",
+    "runId",
+    "channelId",
+    "sealedAt",
+    "seq"
+  ],
+  "properties": {
+    "recordId": {
+      "type": "string",
+      "pattern": "^aar-[0-9A-Za-z]{10,40}$"
+    },
+    "approvalId": {
+      "type": "string",
+      "pattern": "^ap-[0-9A-Za-z]{10,40}$"
+    },
+    "runId": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "brandId": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "brandName": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "channelId": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "sealedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "approvers": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "role"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "system"
+            ]
+          }
+        }
+      }
+    },
+    "majorCleared": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "titleKey": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "titleParams": {
+      "type": "object",
+      "maxProperties": 8,
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number"
+        ]
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from . import (
+    approvals,
     audit,
     brand,
     campaign_library,
@@ -14,6 +15,8 @@ from . import (
     library,
     listing_pack,
     me,
+    notifications,
+    ops_audit,
     planner,
     playbook,
     rules,
@@ -43,5 +46,8 @@ for module in (
     playbook,
     rules,
     planner,
+    approvals,
+    notifications,
+    ops_audit,
 ):
     router.include_router(module.router)

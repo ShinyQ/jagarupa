@@ -117,7 +117,7 @@ flowchart TD
     BEST --> CO
     CO --> FG["Final gate<br/>contrast, OCR text diff,<br/>CH-xxx channel checks,<br/>C2PA re-sign, keep AI metadata"]
     FG --> SV["save_asset via MCP<br/>Blob + Cosmos + AI Search index"]
-    SV --> HA(["Human approval<br/>seller or Marketing + Compliance"])
+    SV --> HA(["Human approval<br/>seller (010)"])
 ```
 
 Feature 006 implementation note: after composite-back the engine renders N quota-aware drafts (default 4, low quality), emits `pick.requested` and waits up to 10 minutes for the seller's pick 1 of N (auto-pick of the default-preset candidate at expiry, skipped when N = 1); only the picked draft is refined at final quality and enters the Guardian loop (cap 2 for every tenant). Channels marked `real_photo_only` or `cutout_on_white` skip image, pick and loop.
@@ -237,7 +237,7 @@ flowchart LR
 
     subgraph RUN["Campaign (same engine)"]
         R1["Brief, e.g. QRIS promo<br/>featuring a UMKM merchant"] --> R2["Agent workflow<br/>(diagram 3)"] --> R3["Guardian: Sol high every run<br/>exact OJK text: 'berizin dan diawasi<br/>oleh Otoritas Jasa Keuangan'"]
-        R3 --> R4["Marketing + Compliance approval<br/>with waivers"] --> R5["Audit export"]
+        R3 --> R4["Seller approval<br/>(010 state machine)"] --> R5["Audit export"]
     end
 
     E4 --> Q3
@@ -343,3 +343,5 @@ flowchart TD
 ```
 
 Nothing of the question or answer is stored: telemetry `jr.playbook.ask` and `jr.playbook.retrieve` carry ids, enums and counts only, and the usage ledger gets a `playbook_usage` entry with 0 credits. Queries carry rule ids or the seller's own question, never tenant ids.
+
+Approval states and transitions are frozen in `contracts/approval/approval-state-machine.v1.json` (feature 010, single seller-confirm policy; the enterprise workflow was removed by the 2026-09-30 descope).

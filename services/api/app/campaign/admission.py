@@ -453,6 +453,18 @@ async def check_voice(
     return await deps.voice.admission_check(ctx, voice_brief_id)
 
 
+async def check_revision(
+    deps: CampaignDeps, ctx: TenantContext, brief: CampaignBrief, brand: BrandContext
+) -> None:
+    """010 FR-014: `revisionOf` names a request of this tenant and brand in `changes_requested`."""
+    approval_id = getattr(brief, "revisionOf", None)
+    if not approval_id:
+        return
+    if deps.approvals is None:
+        raise JrError("APPROVAL_REVISION_INVALID")
+    await deps.approvals.validate_revision_of(ctx, approval_id, brand.brand_id)
+
+
 async def check(
     deps: CampaignDeps, ctx: TenantContext, brief: CampaignBrief, *, profile: CampaignProfile
 ) -> AdmissionPlan:
@@ -464,6 +476,7 @@ async def check(
     except KeyError as exc:
         raise JrError("VALIDATION_ERROR", details={"fields": {"channels": "unknown"}}) from exc
     brand = await hooks.get("brand_knowledge").resolve(ctx, brief.productSkuClusterId)
+    await check_revision(deps, ctx, brief, brand)
     profile = profile_for(profile, brand)
     product = await product_readiness(deps, ctx, brief, generative)
     check_regulated_display(brief, brand)

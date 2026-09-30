@@ -146,7 +146,7 @@ async def test_quarantine_writes_audit_and_skips_models_and_index():
     assert ai.verbalizer.calls == 0 and ai.segmenter.calls == 0
     assert ai.image_embedder.calls == 0 and ai.text_embedder.calls == 0
     assert not deps.search.docs
-    entries = deps.audit._repo.entries
+    entries = [e for e in deps.audit._repo.entries if e["action"] != "chain.genesis"]
     assert [e["action"] for e in entries] == ["library.asset_quarantined"]
     assert entries[0]["target"] == asset.id
     assert rec.assets()[asset.id]["status"] == "quarantined"

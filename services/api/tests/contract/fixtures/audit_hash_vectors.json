@@ -1,0 +1,19 @@
+{
+  "$comment": "RFC 8785 vectors for contracts/audit/examples/asset-audit-record.busari-ig-feed.json (010 T010). storedSha256 covers the stored chain entry rebuilt from the export record (record_builder.stored_document plus seq, prevHash, retainUntil, chainVersion 1).",
+  "canonicalRecordSha256": "64e07a21b44302dfcf67f615a66bc142ba71bb988a6a08ce749a75c5f5540e57",
+  "storedSha256": "87dfd8aa190269fe63a021fb7e3b0e808eadd64a1aab8da65256723bb63fd7f0",
+  "simple": {
+    "input": {
+      "b": [
+        1,
+        2.5,
+        "é"
+      ],
+      "a": {
+        "z": null,
+        "y": true
+      }
+    },
+    "canonical": "{\"a\":{\"y\":true,\"z\":null},\"b\":[1,2.5,\"é\"]}"
+  }
+}

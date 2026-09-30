@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/approval/approval-workflow.v1.schema.json",
+  "title": "Approval workflow definition v1",
+  "description": "Frozen approval states, actions and transitions for the single seller-confirm workflow (no tier; enterprise workflow removed by the 2026-09-30 descope). Instance: services/api/config/approval_workflow.yaml, equal to approval-state-machine.v1.json. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "workflowVersion",
+    "states",
+    "terminal",
+    "actions",
+    "policy"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "workflowVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "states": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "pending_approval",
+          "changes_requested",
+          "approved",
+          "withdrawn"
+        ]
+      },
+      "minItems": 4,
+      "maxItems": 4,
+      "uniqueItems": true
+    },
+    "terminal": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "pending_approval",
+          "changes_requested",
+          "approved",
+          "withdrawn"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/transition"
+      }
+    },
+    "policy": {
+      "$ref": "#/$defs/policy"
+    }
+  },
+  "$defs": {
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "from",
+        "to",
+        "roles",
+        "comment"
+      ],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "withdraw",
+            "seller_approve",
+            "seller_revise",
+            "superseded"
+          ]
+        },
+        "from": {
+          "type": "string",
+          "enum": [
+            "pending_approval",
+            "changes_requested",
+            "approved",
+            "withdrawn"
+          ]
+        },
+        "to": {
+          "type": "string",
+          "enum": [
+            "pending_approval",
+            "changes_requested",
+            "approved",
+            "withdrawn"
+          ]
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "system"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "comment": {
+          "type": "string",
+          "enum": [
+            "none",
+            "optional",
+            "required"
+          ]
+        },
+        "commentMin": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "commentMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "requiresChips": {
+          "type": "boolean"
+        },
+        "gates": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "eligible_assets",
+              "no_open_items",
+              "hashes_current"
+            ]
+          }
+        },
+        "demoAllowed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "steps"
+      ],
+      "properties": {
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "seller_decision"
+            ]
+          },
+          "maxItems": 1
+        }
+      }
+    }
+  }
+}

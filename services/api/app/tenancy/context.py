@@ -64,6 +64,11 @@ DEMO_WRITE_ALLOWLIST: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("POST", re.compile(rf"^/api/v1/runs/{_RUN}/pick$")),
     # 011 campaign library: "Mirip ini" is read-equivalent (research R18).
     ("POST", re.compile(r"^/api/v1/campaign-library/similar$")),
+    # 010 approval (FR-053): seller decisions, approval-time confirmations and notification reads.
+    # Retention and purge have no api path (operator script only).
+    ("POST", re.compile(r"^/api/v1/approvals/ap-[0-9A-Za-z]{10,40}/decisions$")),
+    ("POST", re.compile(r"^/api/v1/approvals/ap-[0-9A-Za-z]{10,40}/clearances$")),
+    ("POST", re.compile(r"^/api/v1/notifications/read$")),
     # 015 voice brief (FR-047). DELETE /api/v1/voice/consent (withdrawal) stays refused.
     ("POST", re.compile(r"^/api/v1/voice/consent$")),
     ("POST", re.compile(r"^/api/v1/voice-briefs$")),

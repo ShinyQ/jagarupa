@@ -1,4 +1,5 @@
 import {
+  History,
   ImageIcon,
   Images,
   ListChecks,
@@ -23,6 +24,11 @@ export function studioRunHref(runId: string): string {
 /** Studio brief form prefilled from a finished run (FR-007). */
 export function studioRestoreHref(runId: string): string {
   return `${STUDIO_HREF}?fromRunId=${encodeURIComponent(runId)}`;
+}
+
+/** Studio brief prefilled from an approval request the seller asked to revise (010 FR-014). */
+export function studioRevisionHref(approvalId: string): string {
+  return `${STUDIO_HREF}?revisionOf=${encodeURIComponent(approvalId)}`;
 }
 
 export const LIBRARY_HREF = "/app/library";
@@ -95,16 +101,26 @@ export const ENGINE_SETTINGS_HREF = "/app/settings/engines";
 export const RULES_HREF = "/app/rules";
 export const RULES_BACK_HREF = "/app/account";
 
+export const AUDIT_HREF = "/app/account/audit";
+
+/** Asset audit record view (010 US3). */
+export function auditRecordHref(recordId: string): string {
+  return `${AUDIT_HREF}/${encodeURIComponent(recordId)}`;
+}
+
 export type SettingsNavItem = {
-  id: "shop" | "engines" | "rules";
+  id: "shop" | "engines" | "rules" | "audit";
   href: string;
   /** Keys under `seller.account`. */
-  labelKey: "settingsLink" | "enginesLink" | "rulesLink";
-  hintKey: "settingsHint" | "enginesHint" | "rulesHint";
+  labelKey: "settingsLink" | "enginesLink" | "rulesLink" | "auditLink";
+  hintKey: "settingsHint" | "enginesHint" | "rulesHint" | "auditHint";
   icon: LucideIcon;
 };
 
-/** Settings pages opened from Akun (the bottom nav stays at 5 items). */
+/**
+ * Settings pages opened from Akun (the bottom nav stays at 5 items), including
+ * "Riwayat audit" (010 T061).
+ */
 export const SETTINGS_MENU: readonly SettingsNavItem[] = [
   {
     id: "shop",
@@ -126,5 +142,12 @@ export const SETTINGS_MENU: readonly SettingsNavItem[] = [
     labelKey: "rulesLink",
     hintKey: "rulesHint",
     icon: Scale,
+  },
+  {
+    id: "audit",
+    href: AUDIT_HREF,
+    labelKey: "auditLink",
+    hintKey: "auditHint",
+    icon: History,
   },
 ];

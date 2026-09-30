@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "recordId": "aar-01JAAR000000000000001",
+  "sealedAt": "2026-09-30T03:40:00Z",
+  "tenant": {
+    "tenantId": "t-umkm-busari",
+    "name": "Keripik Bu Sari"
+  },
+  "brand": {
+    "brandId": "b-busari-main",
+    "name": "Keripik Bu Sari",
+    "kitVersion": 2
+  },
+  "request": {
+    "approvalId": "ap-01JAPPROVALBUSARI0001",
+    "rounds": 1,
+    "finalState": "approved",
+    "policySteps": [
+      "seller_decision"
+    ],
+    "workflowVersion": 1,
+    "revisionOf": null
+  },
+  "decisions": [
+    {
+      "action": "seller_approve",
+      "actorId": "u-demo",
+      "actorName": "Bu Sari (Demo)",
+      "actorRole": "owner",
+      "at": "2026-09-30T03:40:00Z",
+      "round": 1,
+      "comment": null,
+      "reasonChips": [],
+      "note": null,
+      "demo": true
+    }
+  ],
+  "run": {
+    "runId": "r-01JRUNBUSARI000000001",
+    "resultId": "cr-01JRESULTBUSARI0001",
+    "candidateId": "cand-01JCAND0000000000001",
+    "pickedCandidateId": "cand-01JCAND0000000000001",
+    "startedBy": "u-demo",
+    "startedAt": "2026-09-30T02:58:00Z",
+    "endedAt": "2026-09-30T03:04:30Z",
+    "outcome": "passed",
+    "loopsUsed": 1,
+    "loopCap": 2
+  },
+  "brief": {
+    "campaignBrief": {
+      "schemaVersion": 1,
+      "goal": "promo",
+      "product": "Keripik Singkong Pedas"
+    },
+    "structuredBrief": {
+      "schemaVersion": 1
+    }
+  },
+  "libraryAssets": [
+    {
+      "assetId": "la-01JLIB00000000000001",
+      "role": "product",
+      "category": "product_photo",
+      "contentHash": "2bb9eaf06f170742743e686076e1cc7e8ce43a9ef6c44cdd8b3487fea364fc5f",
+      "consentAtUse": "not_applicable",
+      "deleted": false
+    }
+  ],
+  "rules": {
+    "packs": [
+      {
+        "packId": "umkm/marketplace-id",
+        "version": 1,
+        "verified": false
+      },
+      {
+        "packId": "umkm/bpom-food",
+        "version": 1,
+        "verified": false
+      },
+      {
+        "packId": "global/slop-detector",
+        "version": 1,
+        "verified": false
+      }
+    ],
+    "rulesFingerprint": "3b9e1f00aa77c4d2",
+    "channelCatalogVersion": "2",
+    "packGroups": [
+      {
+        "groupId": "channel/meta",
+        "version": "1"
+      }
+    ],
+    "rubricId": "rb-umkm-default",
+    "rubricVersion": 1,
+    "slopDefinitionVersion": "1",
+    "calibrationVersion": "1"
+  },
+  "models": [
+    {
+      "role": "chat",
+      "deployment": "chat",
+      "model": "gpt-6-luna",
+      "version": "2026-09-22",
+      "reasoningEffort": "xhigh"
+    },
+    {
+      "role": "vision-judge",
+      "deployment": "vision-judge",
+      "model": "gpt-6-sol",
+      "version": "2026-09-22",
+      "reasoningEffort": "high"
+    }
+  ],
+  "imageEngine": {
+    "requested": "gpt-image-2",
+    "served": "gpt-image-2",
+    "modelVersion": "2026-04-21",
+    "fallback": false,
+    "generationIds": [
+      "g-01JGEN0000000000001"
+    ]
+  },
+  "guardian": {
+    "inLoop": [
+      {
+        "loop": 0,
+        "verdict": "refine",
+        "score": 78,
+        "slopScore": 80
+      },
+      {
+        "loop": 1,
+        "verdict": "pass",
+        "score": 88,
+        "slopScore": 84
+      }
+    ],
+    "final": {
+      "verdict": "pass",
+      "judge": "final",
+      "score": 90,
+      "passMark": 75,
+      "slopScore": 86,
+      "slopBand": "pass",
+      "gates": [
+        {
+          "gateId": "CH-001",
+          "status": "pass"
+        },
+        {
+          "gateId": "AI-01",
+          "status": "pass"
+        }
+      ],
+      "findings": [
+        {
+          "ruleId": "BPOM-FOOD-02",
+          "severity": "MAJOR",
+          "stage": "final",
+          "source": "rules",
+          "messageKey": "rules.BPOM-FOOD-02.title",
+          "evidence": "quote: \"tinggi protein\"",
+          "verified": false,
+          "fingerprint": "9f2c4b7a1d3e5f60"
+        }
+      ]
+    },
+    "runFindings": []
+  },
+  "clearances": [
+    {
+      "confirmationId": "rc-01JCONF000000000002",
+      "kind": "confirmation",
+      "ruleId": "BPOM-FOOD-02",
+      "packId": "umkm/bpom-food",
+      "packVersion": 1,
+      "severity": "MAJOR",
+      "stage": "final",
+      "fingerprint": "9f2c4b7a1d3e5f60",
+      "reasonId": "approved_by_bpom",
+      "reasonText": null,
+      "confirmedBy": "u-demo",
+      "confirmedByName": "Bu Sari (Demo)",
+      "confirmedRole": "owner",
+      "confirmedAt": "2026-09-30T03:39:00Z",
+      "status": "final",
+      "verified": false
+    }
+  ],
+  "safety": {
+    "worstSeverity": 0,
+    "source": "composer",
+    "acknowledgedBy": null,
+    "acknowledgedAt": null
+  },
+  "asset": {
+    "composedAssetId": "ca-01JCAIGFEED000000001",
+    "channelId": "ig_feed_4x5",
+    "width": 1080,
+    "height": 1350,
+    "format": "jpg",
+    "bytes": 412233,
+    "contentHash": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+    "generationMode": "generate",
+    "approvedAt": "2026-09-30T03:40:00Z"
+  },
+  "provenance": {
+    "rawGenerationRefs": [
+      "runs/r-01JRUNBUSARI000000001/raw/g-01JGEN0000000000001.png"
+    ],
+    "c2paManifestPresent": true,
+    "iptcDigitalSourceType": "compositeSynthetic",
+    "xmpLineageWritten": true,
+    "lineageRef": "ca-01JCAIGFEED000000001",
+    "composedContentHash": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+    "fontsUsed": [
+      "plus-jakarta-sans"
+    ],
+    "logoVariant": "primary",
+    "operations": [
+      "crop",
+      "resize",
+      "grade"
+    ]
+  },
+  "cost": {
+    "credits": 6,
+    "idr": 2300,
+    "usdEstimate": 0.14
+  },
+  "chain": {
+    "seq": 1287,
+    "prevHash": "84fd9bac333ad79154348296204fa7f8c537a96e08983e5f73b3f5aca8e8edf7",
+    "hash": "06c604b332b386b6cce8355ccf27fffd3a98b7a7a5b9b3a550c039c6ebae38e4",
+    "retainUntil": "2031-09-30T03:40:00Z"
+  }
+}

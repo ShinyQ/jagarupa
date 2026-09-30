@@ -12,6 +12,7 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any
 
+from app.audit.service import AuditService
 from app.brand.ai import BrandModel
 from app.brand.catalogs import catalogs as brand_catalogs
 from app.brand.ports import BrandDeps
@@ -142,6 +143,9 @@ class Services:
     playbook_ask: Any = None
     rules_judge: Any = None
     planner_repo: PlannerRepository | None = None
+    # Feature 010: approvals container (requests, notifications); optional 008 confirmation port.
+    approval_repo: Any = None
+    rule_confirmations: Any = None
 
     def __post_init__(self) -> None:
         self.platform = PlatformConfig.load(self.settings.platform_config_path)
@@ -151,7 +155,8 @@ class Services:
         self.pricing = Pricing(
             PriceTable.load(self.settings.image_pricing_path), self.image_policy, self.catalog
         )
-        self.audit = AuditWriter(self.audit_repo)
+        self.audit_service = AuditService(self.audit_repo)
+        self.audit = AuditWriter(self.audit_repo, self.audit_service)
         self.ledger = CreditLedger(self.ledger_repo)
         self.events = EventStore(self.event_repo)
         self.queue = FairQueue(self.settings.run_global_concurrency)
@@ -237,6 +242,7 @@ class Services:
                 planner_ports.register(
                     "style_refs", CampaignLibraryStyleRefs(self.campaign_library)
                 )
+        self._wire_approval()
 
     def _wire_images(self) -> None:
         """Feature 005: the image engine layer and the `image_probe` run kind."""
@@ -471,6 +477,7 @@ class Services:
             self.guardian_evidence,
             self.run_repo,
         )
+
     def _wire_voice(self) -> None:
         """Feature 015: the voice brief slice (drafts, consent, Speech, screening, mapping). The
         mapping reuses the 006 agents; the admission check is exposed to the campaign kind."""
@@ -507,9 +514,16 @@ class Services:
         if deps is not None:
             deps.voice = self.voice
 
+    def _wire_approval(self) -> None:
+        """Feature 010: approval service, audit viewer and the save and approval hook."""
+        from app.approval.wiring import build_approval
+
+        self.approval = build_approval(self)
+
     @classmethod
     def from_cosmos(cls, settings: Settings) -> Services:
         settings.require_runtime()
+        from app.approval.repository import CosmosApprovalRepository
         from app.brand.ai import build_brand_model
         from app.brand.repository import CosmosBrandRepository
         from app.brand.storage import AzureBrandBlobStore
@@ -649,6 +663,7 @@ class Services:
             playbook=playbook,
             playbook_ask=playbook_ask,
             planner_repo=CosmosPlannerRepository(db["runs"], db["tenants"]),
+            approval_repo=CosmosApprovalRepository(db["approvals"]),
         )
 
     async def close(self) -> None:
@@ -659,6 +674,8 @@ class Services:
         if self.brand_reconciler is not None:
             await self.brand_reconciler.stop()
         await self.runs.shutdown()
+        if getattr(self, "approval", None) is not None and self.approval.service is not None:
+            await self.approval.service.shutdown()
         if self.images is not None:
             await self.images.registry.close()
         clients: list[Any] = [

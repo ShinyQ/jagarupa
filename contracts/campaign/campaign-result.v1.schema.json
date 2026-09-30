@@ -74,8 +74,15 @@
       "type": "string",
       "enum": [
         "pending_approval",
-        "not_applicable"
+        "not_applicable",
+        "changes_requested",
+        "approved",
+        "withdrawn"
       ]
+    },
+    "approvalId": {
+      "type": "string",
+      "pattern": "^ap-[0-9A-Za-z]{10,40}$"
     },
     "missing": {
       "type": "array",

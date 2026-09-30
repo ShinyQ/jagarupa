@@ -48,7 +48,8 @@ async def test_happy_path_pick_to_result(campaign_env):
     assert result["autoPick"] is False
     assert result["outcome"] == "needs_review"  # default Guardian: not_evaluated, never a pass
     assert result["composition"] == "pending"
-    assert result["approval"] == "pending_approval"
+    # 010: nothing composed (default Composer), so no approval request.
+    assert result["approval"] == "not_applicable"
     assert result["loopsUsed"] == 0 and result["loopCap"] == 2
 
     candidates = cenv.repo.of(TENANT_A, "campaign_candidate")
@@ -60,7 +61,7 @@ async def test_happy_path_pick_to_result(campaign_env):
         assert cand["references"][0]["role"] == "product_cutout"
     statuses = sorted(c["status"] for c in candidates)
     assert statuses.count("discarded") == 3 and "picked" in statuses and "best" in statuses
-    assert cenv.repo.of(TENANT_A, "campaign_result")[0]["approval"] == "pending_approval"
+    assert cenv.repo.of(TENANT_A, "campaign_result")[0]["approval"] == "not_applicable"
     assert cenv.repo.of(TENANT_A, "campaign_copy")
     assert cenv.repo.of(TENANT_A, "campaign_brand_snapshot")
 

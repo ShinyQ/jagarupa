@@ -1,4 +1,4 @@
-/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003 to 006, 011 and 014 additions. */
+/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003 to 006, 009 to 011 and 014 additions. */
 export const API_ERROR_CODES = [
   "UNAUTHENTICATED",
   "NO_ACCESS",
@@ -128,6 +128,18 @@ export const API_ERROR_CODES = [
   "CUSTOM_MOMENT_BLOCKED",
   "CUSTOM_MOMENT_IN_USE",
   "PLANNER_PERIOD_INVALID",
+  // 009 composer and channel export (specs/009-composer-and-channel-export/contracts/error-codes.md)
+  "EXPORT_LOCKED",
+  "EXPORT_NOTHING_EXPORTABLE",
+  // 010 approval and audit (specs/010-approval-and-audit/contracts/error-codes.md)
+  "APPROVAL_INVALID_TRANSITION",
+  "APPROVAL_CONFLICT",
+  "APPROVAL_OPEN_ITEMS",
+  "APPROVAL_NO_ELIGIBLE_ASSETS",
+  "APPROVAL_STALE",
+  "APPROVAL_COMMENT_REQUIRED",
+  "APPROVAL_NOT_APPLICABLE",
+  "APPROVAL_REVISION_INVALID",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

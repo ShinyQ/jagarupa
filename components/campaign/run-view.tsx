@@ -13,6 +13,7 @@ import { RunStatusBadge } from "@/components/runs/run-status-badge";
 import { MessageBar } from "@/components/ui/message-bar";
 import { getCampaignRun } from "@/lib/actions/campaign/detail.actions";
 import type { Run, RunEvent } from "@/lib/actions/runs/runs.types";
+import type { ApprovalRequest } from "@/lib/types/approval";
 import { useRunEvents } from "@/lib/hooks/use-run-events";
 import { isLocale } from "@/lib/i18n/locale";
 import type { CampaignRunDetail } from "@/lib/types/campaign";
@@ -33,6 +34,9 @@ import { useCampaignText } from "./use-campaign-text";
 const ContactSheet = dynamic(() => import("./contact-sheet").then((m) => m.ContactSheet));
 const ResultView = dynamic(() => import("./result-view").then((m) => m.ResultView));
 const CancelDialog = dynamic(() => import("./cancel-dialog").then((m) => m.CancelDialog));
+const ApprovalPanel = dynamic(() =>
+  import("@/components/approval/approval-panel").then((m) => m.ApprovalPanel),
+);
 
 const NO_EVENTS: RunEvent[] = [];
 
@@ -48,9 +52,12 @@ export function CampaignRunView({
   canCancel,
   canPin,
   demo,
+  initialApproval = null,
 }: {
   run: Run;
   initialDetail: CampaignRunDetail | null;
+  /** 010: approval view of the result, loaded by the page. */
+  initialApproval?: ApprovalRequest | null;
   canCancel: boolean;
   canPin: boolean;
   demo: boolean;
@@ -121,6 +128,9 @@ export function CampaignRunView({
           canPin={canPin}
           demo={demo}
         />
+      ) : null}
+      {showResult ? (
+        <ApprovalPanel runId={run.runId} initial={initialApproval} refreshKey={terminalSeq} />
       ) : null}
       {showSheet ? (
         <ContactSheet

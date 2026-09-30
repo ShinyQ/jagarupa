@@ -36,6 +36,7 @@ const CODE_SOURCES = [
   "specs/015-voice-brief/contracts/error-codes.md",
   "specs/008-rules-packs-compliance/contracts/error-codes.md",
   "specs/014-campaign-planner/contracts/error-codes.md",
+  "specs/010-approval-and-audit/contracts/error-codes.md",
   "contracts/error-codes.md",
 ];
 const LIBRARY_CONFIG = "services/api/config/library.yaml";

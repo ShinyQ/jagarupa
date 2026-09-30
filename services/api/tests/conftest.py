@@ -19,6 +19,7 @@ from main import create_app
 from tests.doubles import (
     FakeCallerVerifier,
     FakeContentSafety,
+    MemApprovalRepository,
     MemAuditRepository,
     MemEventRepository,
     MemGenerationRepository,
@@ -100,6 +101,7 @@ async def build_env(settings: Settings | None = None, gate=None, **extra_service
         settings=settings, caller_verifier=FakeCallerVerifier(), sleep=fast_sleep, **repos
     )
     kwargs.update(
+        approval_repo=MemApprovalRepository(),
         image_generations=MemGenerationRepository(),
         image_usage=MemUsageRepository(),
         image_blobs=MemImageBlobStore(),

@@ -106,6 +106,8 @@ export type CampaignBrief = {
   styleMemory?: boolean;
   /** 015: voice brief the form was filled from (admission checks it). */
   voiceBriefId?: string;
+  /** 010: approval request this run revises (FR-014); set by the revision prefill. */
+  revisionOf?: string;
 };
 
 /** Estimate and pre-check accept partial briefs (goal, channels and languages required). */

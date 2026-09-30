@@ -174,14 +174,150 @@ class MemLedgerRepository:
 
 
 class MemAuditRepository:
+    """Chained audit container double (010): create-only entries plus a per-tenant head."""
+
     def __init__(self) -> None:
         self.entries: list[dict] = []
+        self.heads: dict[str, tuple[dict, str]] = {}
+        self._etag = 0
+
+    def _mine(self, ctx) -> list[dict]:
+        return [e for e in self.entries if e["tenantId"] == ctx.tenant_id]
 
     async def add(self, ctx, entry: dict[str, Any]) -> None:
+        if any(e["id"] == entry["id"] for e in self._mine(ctx)):
+            raise Conflict(entry["id"])
         self.entries.append({**_c(entry), "tenantId": ctx.tenant_id})
 
     async def list(self, ctx, limit: int = 50) -> list[dict]:
-        return [e for e in self.entries if e["tenantId"] == ctx.tenant_id][-limit:]
+        return _c([e for e in self._mine(ctx) if e.get("type") == "audit_entry"][-limit:])
+
+    async def get(self, ctx, entry_id: str) -> dict | None:
+        found = next((e for e in self._mine(ctx) if e["id"] == entry_id), None)
+        return _c(found) if found else None
+
+    async def get_head(self, ctx):
+        found = self.heads.get(ctx.tenant_id)
+        return (_c(found[0]), found[1]) if found else None
+
+    async def put_head(self, ctx, head: dict, etag: str | None) -> str:
+        current = self.heads.get(ctx.tenant_id)
+        if etag is None and current is not None:
+            raise Conflict("chain-head")
+        if etag is not None and (current is None or current[1] != etag):
+            raise PreconditionFailed("chain-head")
+        self._etag += 1
+        tag = f"h{self._etag}"
+        self.heads[ctx.tenant_id] = ({**_c(head), "tenantId": ctx.tenant_id}, tag)
+        return tag
+
+    async def max_seq(self, ctx) -> int:
+        return max((int(e["seq"]) for e in self._mine(ctx) if "seq" in e), default=0)
+
+    async def by_seq(self, ctx, from_seq: int, to_seq: int | None = None) -> list[dict]:
+        upper = to_seq if to_seq is not None else from_seq + 499
+        rows = [e for e in self._mine(ctx) if "seq" in e and from_seq <= e["seq"] <= upper]
+        return _c(sorted(rows, key=lambda e: e["seq"]))
+
+    async def unchained(self, ctx) -> list[dict]:
+        rows = [e for e in self._mine(ctx) if "seq" not in e and e.get("type") == "audit_entry"]
+        return _c(sorted(rows, key=lambda e: (e.get("createdAt") or "", e["id"])))
+
+    async def latest_checkpoint(self, ctx) -> dict | None:
+        rows = [e for e in self._mine(ctx) if e.get("action") == "chain.checkpoint"]
+        return _c(max(rows, key=lambda e: e["seq"])) if rows else None
+
+    async def record_summaries(self, ctx) -> list[dict]:
+        return _c([e for e in self._mine(ctx) if e.get("type") == "asset_audit_record"])
+
+    async def records_for(self, ctx, approval_id: str) -> list[dict]:
+        rows = [
+            e
+            for e in self._mine(ctx)
+            if e.get("type") == "asset_audit_record"
+            and (e.get("request") or {}).get("approvalId") == approval_id
+        ]
+        return _c(sorted(rows, key=lambda e: e["seq"]))
+
+
+class MemApprovalRepository:
+    """`jr/approvals` double (010): requests with etags, notifications."""
+
+    def __init__(self) -> None:
+        self.docs: dict[tuple[str, str], tuple[dict, str]] = {}
+        self._n = 0
+
+    def _tag(self) -> str:
+        self._n += 1
+        return f"e{self._n}"
+
+    async def get(self, ctx, approval_id: str):
+        found = self.docs.get((ctx.tenant_id, approval_id))
+        if found is None or found[0].get("type") != "approval_request":
+            return None
+        return _c(found[0]), found[1]
+
+    async def by_run(self, ctx, run_id: str):
+        rows = [
+            (d, e)
+            for (t, _), (d, e) in self.docs.items()
+            if t == ctx.tenant_id and d.get("type") == "approval_request" and d["runId"] == run_id
+        ]
+        if not rows:
+            return None
+        doc, etag = max(rows, key=lambda r: r[0]["createdAt"])
+        return _c(doc), etag
+
+    async def create(self, ctx, doc: dict) -> str:
+        key = (ctx.tenant_id, doc["id"])
+        if key in self.docs:
+            raise Conflict(doc["id"])
+        tag = self._tag()
+        body = {**_c(doc), "type": "approval_request", "tenantId": ctx.tenant_id}
+        self.docs[key] = (body, tag)
+        return tag
+
+    async def replace(self, ctx, doc: dict, etag: str) -> str:
+        key = (ctx.tenant_id, doc["id"])
+        current = self.docs.get(key)
+        if current is None or current[1] != etag:
+            raise PreconditionFailed(doc["id"])
+        tag = self._tag()
+        body = {**_c(doc), "type": "approval_request", "tenantId": ctx.tenant_id}
+        self.docs[key] = (body, tag)
+        return tag
+
+    async def list_indexing(self, ctx) -> list[dict]:
+        return [
+            _c(d)
+            for (t, _), (d, _e) in self.docs.items()
+            if t == ctx.tenant_id
+            and d.get("type") == "approval_request"
+            and d.get("state") == "approved"
+            and d.get("libraryIndexing") == "pending"
+        ]
+
+    async def put_notification(self, ctx, doc: dict) -> None:
+        body = {**_c(doc), "type": "notification", "tenantId": ctx.tenant_id}
+        self.docs[(ctx.tenant_id, doc["id"])] = (body, self._tag())
+
+    async def get_notification(self, ctx, notification_id: str) -> dict | None:
+        found = self.docs.get((ctx.tenant_id, notification_id))
+        if found is None or found[0].get("type") != "notification":
+            return None
+        return _c(found[0])
+
+    async def list_notifications(self, ctx, recipient_id: str, since: str) -> list[dict]:
+        recipients = {recipient_id, *(["role:owner"] if "owner" in ctx.roles else [])}
+        rows = [
+            _c(d)
+            for (t, _), (d, _e) in self.docs.items()
+            if t == ctx.tenant_id
+            and d.get("type") == "notification"
+            and d["recipientId"] in recipients
+            and d["createdAt"] >= since
+        ]
+        return sorted(rows, key=lambda d: d["createdAt"], reverse=True)
 
 
 class FakeCallerVerifier:
