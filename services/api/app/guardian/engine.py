@@ -258,7 +258,7 @@ class GuardianEngine:
     ) -> tuple[list[OcrWord] | None, dict[str, np.ndarray | None], list[dict[str, Any]]]:
         """OCR and embeddings in parallel; failures become None (reported, never failed)."""
         usage: list[dict[str, Any]] = []
-        encoded = jpeg(image)
+        encoded = await asyncio.to_thread(jpeg, image)
 
         async def ocr() -> list[OcrWord] | None:
             if self.deps.read is None:
@@ -275,7 +275,7 @@ class GuardianEngine:
             if self.deps.embed is None or data is None:
                 return None
             try:
-                vector = await self.deps.embed.embed(png(data))
+                vector = await self.deps.embed.embed(await asyncio.to_thread(png, data))
             except Exception:  # noqa: BLE001 - GRD-EMB-01
                 logger.warning("guardian embedding unavailable")
                 return None
@@ -646,7 +646,9 @@ class GuardianEngine:
             if not short_circuit:
                 findings.append(self.internal("GRD-JUDGE-01", needs_review=True))
         else:
-            req = self._judge_request(defn, subject, present, image, cx, outcomes, ocr_unavailable)
+            req = await asyncio.to_thread(
+                self._judge_request, defn, subject, present, image, cx, outcomes, ocr_unavailable
+            )
             t2 = time.monotonic()
             with guardian_span(
                 "vision.first", ctx, run_id=subject.run_id, jagarupa__stage=subject.stage
@@ -875,12 +877,9 @@ class GuardianEngine:
             if fidelity is not None and fidelity.crops.get("orig") is not None:
                 orig_ref = ev_files.evidence_ref(subject.run_id, vid, "fidelity-orig.png")
                 cand_ref = ev_files.evidence_ref(subject.run_id, vid, "fidelity-cand.png")
-                await store.put(
-                    ctx, orig_ref, ev_files.encode_png(fidelity.crops["orig"]), "image/png"
-                )
-                await store.put(
-                    ctx, cand_ref, ev_files.encode_png(fidelity.crops["cand"]), "image/png"
-                )
+                for ref, key in ((orig_ref, "orig"), (cand_ref, "cand")):
+                    data = await asyncio.to_thread(ev_files.encode_png, fidelity.crops[key])
+                    await store.put(ctx, ref, data, "image/png")
                 for f in findings:
                     if f.checkId == "SLP-C09":
                         f.evidenceRef = cand_ref
@@ -889,16 +888,18 @@ class GuardianEngine:
                 if f.checkId == "SLP-C07" and f.region and n < 5:
                     n += 1
                     ref = ev_files.evidence_ref(subject.run_id, vid, f"ocr-{n}.jpg")
-                    data = ev_files.encode_jpeg(
-                        ev_files.crop(image, tuple(f.region)),
-                        ev_files.CROP_MAX_BYTES,  # type: ignore[arg-type]
+                    data = await asyncio.to_thread(
+                        ev_files.encode_jpeg,
+                        ev_files.crop(image, tuple(f.region)),  # type: ignore[arg-type]
+                        ev_files.CROP_MAX_BYTES,
                     )
                     await store.put(ctx, ref, data, "image/jpeg")
                     f.evidenceRef = ref
             regions = [tuple(f.region) for f in findings if f.region]
             if regions:
                 ref = ev_files.evidence_ref(subject.run_id, vid, "overview.jpg")
-                await store.put(ctx, ref, ev_files.overview(image, regions), "image/jpeg")  # type: ignore[arg-type]
+                data = await asyncio.to_thread(ev_files.overview, image, regions)  # type: ignore[arg-type]
+                await store.put(ctx, ref, data, "image/jpeg")
         except Exception:  # noqa: BLE001 - evidence is best effort; the verdict stands
             logger.warning("guardian evidence write failed for %s", vid)
 

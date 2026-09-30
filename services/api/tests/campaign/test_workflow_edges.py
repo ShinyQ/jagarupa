@@ -192,3 +192,17 @@ async def test_recompose_edge_runs_once_and_refine_post_can_pass(campaign_env):
     assert "loop.iteration" not in [e["type"] for e in events]
     result = events[-1]["data"]["result"]
     assert result["outcome"] == "passed" and result["loopsUsed"] == 0
+
+
+def test_post_only_ignores_review_and_unevaluated_gates():
+    from app.campaign.executors.guardian import post_only
+    from app.campaign.models import GateResult
+
+    assert post_only(post_verdict("refine", "post", "rewrite"))
+    assert not post_only(post_verdict("refine", "none"))
+    review = post_verdict("refine", "post")
+    review.findings[0].needsReview = True
+    assert not post_only(review)
+    gated = post_verdict("refine", "post")
+    gated.hardGates = [GateResult(gateId="SLP-G03", result="not_evaluated")]
+    assert not post_only(gated)

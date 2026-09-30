@@ -22,7 +22,7 @@ from pydantic import ValidationError
 
 from app.campaign import hooks
 from app.campaign.hooks.guardian import not_evaluated
-from app.campaign.models import GuardianVerdict
+from app.campaign.models import Finding, GuardianVerdict
 from app.guardian.engine import Evaluation, GuardianEngine, Subject
 from app.guardian.evidence import asset_run_id
 from app.guardian.models import ComposedAssetInput
@@ -167,7 +167,11 @@ class GuardianGateImpl:
             image=image,
             brand=brand,
             product_box=box,  # type: ignore[arg-type]
-            product_mask=mask_from_cutout(cutout, box, size) if cutout and box else None,
+            product_mask=(
+                await asyncio.to_thread(mask_from_cutout, cutout, box, size)
+                if cutout and box
+                else None
+            ),
             cutout=cutout,
             composited=candidate.composite is not None,
             label_text=(asset.description.ocrText if asset and asset.description else None),
@@ -255,7 +259,11 @@ class FinalGateImpl:
             image=image,
             brand=brand,
             product_box=box,  # type: ignore[arg-type]
-            product_mask=mask_from_cutout(cutout, box, size) if cutout and box else None,
+            product_mask=(
+                await asyncio.to_thread(mask_from_cutout, cutout, box, size)
+                if cutout and box
+                else None
+            ),
             cutout=cutout,
             composited=True,
             label_text=label,
@@ -272,10 +280,12 @@ class FinalGateImpl:
         self, ctx: TenantContext, composed: ComposeResult, brand: BrandContext
     ) -> GuardianVerdict:
         assets: list[ComposedAssetInput] = []
+        skipped = 0
         for raw in composed.assets or []:
             try:
                 assets.append(ComposedAssetInput.model_validate(raw))
             except ValidationError:
+                skipped += 1
                 logger.warning("final gate: composed asset input does not match the contract")
         if not assets:
             return not_evaluated()
@@ -285,11 +295,55 @@ class FinalGateImpl:
             async with slots:
                 return await self._one(ctx, asset, brand)
 
-        results = [r for r in await asyncio.gather(*(guarded(a) for a in assets)) if r]
+        evaluated = await asyncio.gather(*(guarded(a) for a in assets))
+        results = [r for r in evaluated if r]
+        skipped += len(evaluated) - len(results)
         if not results:
             return not_evaluated()
-        worst = max(results, key=lambda r: VERDICT_ORDER.get(r.verdict.verdict, 0))
-        return worst.verdict
+        return merge_final(results, skipped)
+
+
+def merge_final(results: list[Evaluation], skipped: int = 0) -> GuardianVerdict:
+    """Run-level final verdict (FR-043): the worst asset verdict, carrying the findings of every
+    asset (so post findings of any channel reach the one re-compose) and never a pass when an
+    asset could not be evaluated (FR-048)."""
+    ordered = sorted(
+        results,
+        key=lambda r: (
+            -VERDICT_ORDER.get(r.verdict.verdict, 0),
+            not any(f.fix == "post" for f in r.verdict.findings),
+        ),
+    )
+    worst = ordered[0].verdict
+    findings = list(worst.findings)
+    seen = {(f.ruleId, tuple(f.region or ())) for f in findings}
+    for other in ordered[1:]:
+        for f in other.verdict.findings:
+            key = (f.ruleId, tuple(f.region or ()))
+            if key not in seen:
+                seen.add(key)
+                findings.append(f)
+    verdict = worst.verdict
+    if skipped:
+        findings.append(
+            Finding(
+                ruleId="GRD-GATE-01",
+                checkId="GRD-GATE-01",
+                severity="INFO",
+                fix="none",
+                targetAgent="none",
+                messageKey="guardian.rules.GRD-GATE-01.seller",
+                params={"gate": "channel"},
+                gate="channel",
+                method="code",
+                needsReview=True,
+            )
+        )
+        if verdict == "pass":
+            verdict = "refine"
+    rank = {"BLOCKER": 3, "MAJOR": 2, "MINOR": 1, "INFO": 0}
+    findings.sort(key=lambda f: -rank.get(f.severity, 0))
+    return worst.model_copy(update={"verdict": verdict, "findings": findings[:50]})
 
 
 def install(engine: GuardianEngine, storage: Any, library: Any, evidence: Any, runs: Any) -> None:

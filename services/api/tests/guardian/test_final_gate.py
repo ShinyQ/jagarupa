@@ -161,3 +161,19 @@ async def test_second_attempt_does_not_recompose_again():
     docs = sorted(repo.docs.values(), key=lambda d: d["attempt"])
     assert [d["attempt"] for d in docs] == [1, 2]
     assert docs[1]["route"] == "finish"
+
+
+async def test_invalid_asset_never_lets_the_final_gate_pass():
+    impl, store, _ = gate(FakeRead(words((HEADLINE, 0.06))))
+    good = asset(1)
+    composed = compose(store, [good])
+    composed.assets.append({"schemaVersion": 1, "composedAssetId": "bad"})
+    verdict = await impl.evaluate(ctx(), composed, brand())
+    assert verdict.verdict != "pass"
+    assert any(f.ruleId == "GRD-GATE-01" and f.needsReview for f in verdict.findings)
+
+
+async def test_findings_of_every_asset_are_carried():
+    impl, store, _ = gate(FakeRead(words((HEADLINE, 0.06), ("QWXZ PLOK", 0.6))))
+    verdict = await impl.evaluate(ctx(), compose(store, [asset(1), asset(2)]), brand())
+    assert any(f.fix == "post" for f in verdict.findings)

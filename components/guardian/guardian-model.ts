@@ -63,17 +63,31 @@ export function buildDisplayFindings(
   shown: GuardianReportVerdict | null,
 ): DisplayFinding[] {
   const sorted = [...report.verdicts].sort((a, b) => order(a) - order(b));
+  // "To check" comes from the shown verdict; at the final stage from every channel asset of the
+  // latest attempt, so a BLOCKER on another channel is never hidden.
+  const checkIds = new Set(
+    shown === null
+      ? []
+      : shown.stage === "final"
+        ? sorted
+            .filter((v) => v.stage === "final" && v.attempt === shown.attempt)
+            .map((v) => v.verdictId)
+        : [shown.verdictId],
+  );
   const byKey = new Map<string, Omit<DisplayFinding, "n">>();
   for (const verdict of sorted) {
+    // Regions are normalized to the evaluated image: only in-loop verdicts of the shown
+    // candidate are drawn on the candidate image (composed assets have their own layout).
     const onImage =
       shown !== null &&
-      (verdict.verdictId === shown.verdictId ||
-        (!!shown.candidateId && verdict.candidateId === shown.candidateId));
+      verdict.stage === "in_loop" &&
+      !!shown.candidateId &&
+      verdict.candidateId === shown.candidateId;
     for (const finding of verdict.findings) {
       const group = groupOf(finding);
-      if (group === "check" && verdict.verdictId !== shown?.verdictId) continue;
+      if (group === "check" && !checkIds.has(verdict.verdictId)) continue;
       const key = `${group}:${finding.ruleId}:${finding.checkId ?? ""}:${
-        group === "check" ? (finding.region ?? []).join(",") : ""
+        group === "check" ? `${verdict.channelId ?? ""}:${(finding.region ?? []).join(",")}` : ""
       }`;
       byKey.set(key, {
         group,

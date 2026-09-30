@@ -39,6 +39,17 @@ def best_candidate(state: CampaignState) -> str | None:
     )
 
 
+def post_only(verdict: GuardianVerdict) -> bool:
+    """FR-037: a `refine` the final gate can still turn into a pass. Anything the final gate does
+    not look at again keeps the run at `needs_review`: a finding that needs review, a gate left
+    `not_evaluated`, or an open finding routed `regenerate` or `none` above INFO."""
+    if any(f.needsReview for f in verdict.findings):
+        return False
+    if any(g.result == "not_evaluated" for g in verdict.hardGates or []):
+        return False
+    return all(f.fix in ("post", "rewrite") or f.severity == "INFO" for f in verdict.findings)
+
+
 def route_for(verdict: GuardianVerdict, msg: Verdict) -> str:
     if needs_refine(msg):
         return "art_director"
@@ -136,7 +147,7 @@ async def evaluate(state: CampaignState, wctx: WorkflowContext, msg: FinalReady)
             state.chosen_id = candidate.id
             if verdict.verdict == "pass":
                 state.outcome_hint = "passed"
-            elif verdict.verdict == "refine" and not regenerate:
+            elif verdict.verdict == "refine" and post_only(verdict):
                 state.outcome_hint = "refine_post"
             else:
                 state.outcome_hint = "needs_review"

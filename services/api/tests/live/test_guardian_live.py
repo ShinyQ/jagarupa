@@ -93,9 +93,7 @@ async def test_recolored_product_is_post(live):
 async def test_clean_composite_first_pass_and_usage(live):
     services, ctx = live
     started = time.monotonic()
-    result = await services.guardian.evaluate(
-        ctx, subject("clean.png", "cand-01JAGARUPALIVECLN01")
-    )
+    result = await services.guardian.evaluate(ctx, subject("clean.png", "cand-01JAGARUPALIVECLN01"))
     assert result.verdict.judge in ("first_pass", "final")
     code = next(p for p in result.verdict.phases or [] if p.phase == "code")
     assert (code.durationMs or 0) < 3000  # FR-020 code phase budget (single sample)
