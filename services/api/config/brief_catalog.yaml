@@ -1,0 +1,69 @@
+# Brief catalog (feature 006, FR-002, data-model section 8). Ids match the enums in
+# contracts/campaign/campaign-brief.v1.schema.json; labels are i18n keys in messages/{id,en}.json.
+# Occasion windows drive Studio suggestions only; they never block a run.
+# Window kinds: `monthly` (day of month, may wrap past month end), `annual` (MM-DD, may wrap past
+# year end) and `dated` (explicit YYYY-MM-DD ranges for lunar holidays, per the national calendar).
+# Windows include the promo lead-up (about two weeks before the day itself).
+version: 1
+goals:
+  - {id: promo, labelKey: studio.goals.promo}
+  - {id: new_product, labelKey: studio.goals.new_product}
+  - {id: occasion, labelKey: studio.goals.occasion}
+occasions:
+  - id: none
+    labelKey: studio.occasions.none
+  - id: payday
+    labelKey: studio.occasions.payday
+    window: {kind: monthly, startDay: 25, endDay: 5}
+  - id: harbolnas_11_11
+    labelKey: studio.occasions.harbolnas_11_11
+    window: {kind: annual, start: "11-01", end: "11-11"}
+  - id: harbolnas_12_12
+    labelKey: studio.occasions.harbolnas_12_12
+    window: {kind: annual, start: "12-01", end: "12-12"}
+  - id: ramadan
+    labelKey: studio.occasions.ramadan
+    window:
+      kind: dated
+      ranges:
+        - {start: "2026-02-04", end: "2026-03-19"}
+        - {start: "2027-01-25", end: "2027-03-09"}
+  - id: lebaran
+    labelKey: studio.occasions.lebaran
+    window:
+      kind: dated
+      ranges:
+        - {start: "2026-03-06", end: "2026-03-28"}
+        - {start: "2027-02-24", end: "2027-03-17"}
+  - id: hut_ri_17_agustus
+    labelKey: studio.occasions.hut_ri_17_agustus
+    window: {kind: annual, start: "08-01", end: "08-17"}
+  - id: natal
+    labelKey: studio.occasions.natal
+    window: {kind: annual, start: "12-01", end: "12-25"}
+  - id: imlek
+    labelKey: studio.occasions.imlek
+    window:
+      kind: dated
+      ranges:
+        - {start: "2026-02-03", end: "2026-02-17"}
+        - {start: "2027-01-23", end: "2027-02-06"}
+  - id: tahun_baru
+    labelKey: studio.occasions.tahun_baru
+    window: {kind: annual, start: "12-20", end: "01-01"}
+promoTypes:
+  - {id: none, labelKey: studio.promoTypes.none, fields: []}
+  - {id: percent_discount, labelKey: studio.promoTypes.percent_discount, fields: [percent, startDate, endDate]}
+  - {id: price_cut, labelKey: studio.promoTypes.price_cut, fields: [normalPriceIdr, promoPriceIdr, startDate, endDate]}
+  - {id: free_shipping, labelKey: studio.promoTypes.free_shipping, fields: [startDate, endDate]}
+  - {id: bundle, labelKey: studio.promoTypes.bundle, fields: [promoPriceIdr, startDate, endDate]}
+# Mirrors the schema limits so the Studio can show counters before submit.
+fieldLimits:
+  keyMessage: {maxLength: 120}
+  promoHeadline: {maxLength: 80}
+  promoPercent: {min: 1, max: 90}
+  priceIdr: {min: 0, max: 1000000000}
+  facts: {maxItems: 5, maxLength: 80}
+  claims: {maxItems: 3, maxLength: 80}
+  channels: {minItems: 1, maxItems: 8}
+  languages: {minItems: 1, maxItems: 2}

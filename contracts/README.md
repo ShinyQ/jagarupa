@@ -7,8 +7,9 @@ their first version: `specs/001-platform-foundation/contracts/`.
 |---|---|---|
 | `openapi/api.snapshot.json` | api surface, generated from FastAPI (`cd services/api && uv run python -m scripts.export_openapi`) | `services/api/tests/contract/test_openapi_snapshot.py` diffs live vs committed |
 | `events/run-event.v1.schema.json` | SSE run event envelope v1 and core event payloads | `services/api/tests/contract/test_event_schema.py` validates examples and self-test events |
-| `events/examples/*.json` | one valid example per core event type | validated against the schema |
+| `events/examples/*.json` | one valid example per event type (006 adds the campaign types plus `run.succeeded.campaign` and `guardrail.blocked.g3`) | validated against the schema |
 | `images/*.schema.json` + `images/examples/` | 005 image engine contracts: capabilities, generation record, provenance summary, parity report | `services/api/tests/contract/test_image_schemas.py`, `test_capabilities_registry.py`; flat lint in `scripts/lint-mcp-schemas.mjs` |
+| `campaign/*.schema.json` + `campaign/examples/` | 006 campaign engine contracts: brief, structured brief, shot spec, guardian verdict, campaign result (terminal `data.result` of kinds `campaign` and `campaign_replay`), replay chunk | `services/api/tests/contract/test_campaign_schemas.py`, `test_campaign_models.py`; flat lint in `scripts/lint-mcp-schemas.mjs` |
 | `mcp/**/*.json` | MCP tool schemas (none yet) | `node scripts/lint-mcp-schemas.mjs` fails on `anyOf`, `oneOf`, `allOf` |
 
 Evolution rules:

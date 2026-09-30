@@ -4,8 +4,9 @@
  * `allOf` (several model runtimes reject them). Walks `contracts/mcp/**\/*.json`
  * and the frozen library contracts `contracts/library/**\/*.json` (feature 003,
  * FR-053), the brand contracts `contracts/brand/**\/*.json` (feature 004) and
- * the image contracts `contracts/images/**\/*.json` (feature 005, examples
- * skipped) by default, or the files and directories given as arguments. A
+ * the image contracts `contracts/images/**\/*.json` (feature 005) and the
+ * campaign contracts `contracts/campaign/**\/*.json` (feature 006) by default
+ * (examples skipped), or the files and directories given as arguments. A
  * missing directory counts as zero files.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -18,9 +19,10 @@ const DEFAULT_ROOTS = [
   "contracts/library",
   "contracts/brand",
   "contracts/images",
+  "contracts/campaign",
 ];
 /** Example payloads are data, not schemas; skipped when walking a default root. */
-const SKIPPED_DIRS = new Set(["contracts/images/examples"]);
+const SKIPPED_DIRS = new Set(["contracts/images/examples", "contracts/campaign/examples"]);
 
 function pointerSegment(key) {
   return String(key).replace(/~/g, "~0").replace(/\//g, "~1");

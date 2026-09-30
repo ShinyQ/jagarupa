@@ -11,6 +11,11 @@
  *  - every engine and probe scene `labelKey` in services/api/config/image_engines.yaml
  *    and image_probe_scenes.yaml exists, plus `images.speed.<speed>` and
  *    `images.badge.<badge>` for every speed and capability badge (feature 005)
+ *  - every 006 error code has `errors.<CODE>`, every reason chip in
+ *    services/api/config/reason_chips.yaml has `chips.<id>`, every agent and status of the
+ *    `agentStep` event payload has `timeline.agent.<agent>.<status>`, every campaign progress
+ *    step has its `timeline.progress.*` key and every `labelKey` in
+ *    services/api/config/brief_catalog.yaml exists (feature 006)
  *  - no em dash (U+2014) in any message
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -21,6 +26,7 @@ const CODE_SOURCES = [
   "specs/003-smart-asset-library/contracts/error-codes.md",
   "specs/004-auto-brand-kit/contracts/error-codes.md",
   "specs/005-image-engine-providers/contracts/error-codes.md",
+  "specs/006-campaign-engine/contracts/error-codes.md",
   "contracts/error-codes.md",
 ];
 const LIBRARY_CONFIG = "services/api/config/library.yaml";
@@ -28,6 +34,20 @@ const BRAND_CONFIG_DIR = "services/api/config/brand";
 const IMAGE_ENGINES_CONFIG = "services/api/config/image_engines.yaml";
 const IMAGE_SCENES_CONFIG = "services/api/config/image_probe_scenes.yaml";
 const IMAGE_SPEEDS = ["fast", "standard", "slow"];
+const EVENT_SCHEMA = "contracts/events/run-event.v1.schema.json";
+const CAMPAIGN_PATCH = "specs/006-campaign-engine/contracts/run-event.campaign.patch.json";
+const REASON_CHIPS_CONFIG = "services/api/config/reason_chips.yaml";
+const BRIEF_CATALOG_CONFIG = "services/api/config/brief_catalog.yaml";
+/** Used only when reason_chips.yaml is absent (research R14 seed). */
+const DEFAULT_CHIPS = [
+  "ini_bagus",
+  "terlalu_ai",
+  "warna_norak",
+  "produknya_beda",
+  "kurang_lokal",
+  "terlalu_ramai",
+  "teks_tidak_natural",
+];
 const BRANDKIT_PROGRESS_STEPS = [
   "prepare",
   "logo",
@@ -256,11 +276,58 @@ for (const key of imageRequired) {
   }
 }
 
+let campaignCounts = "";
+const campaignRequired = [];
+{
+  const chips = existsSync(REASON_CHIPS_CONFIG)
+    ? yamlListIds(REASON_CHIPS_CONFIG, "chips")
+    : DEFAULT_CHIPS;
+  if (chips.length === 0) problems.push(`no chips found in ${REASON_CHIPS_CONFIG}`);
+  campaignRequired.push(...chips.map((id) => `chips.${id}`));
+
+  let agents = [];
+  let statuses = [];
+  if (existsSync(EVENT_SCHEMA)) {
+    const step = load(EVENT_SCHEMA).$defs?.agentStep?.properties;
+    agents = step?.agent?.enum ?? [];
+    statuses = step?.status?.enum ?? [];
+    if (agents.length === 0 || statuses.length === 0) {
+      problems.push(`no agentStep agent or status enum in ${EVENT_SCHEMA}`);
+    }
+  }
+  for (const agent of agents) {
+    for (const status of statuses) campaignRequired.push(`timeline.agent.${agent}.${status}`);
+  }
+
+  if (existsSync(CAMPAIGN_PATCH)) {
+    campaignRequired.push(...(load(CAMPAIGN_PATCH).progressMessageKeys ?? []));
+  }
+
+  let catalogKeys = 0;
+  if (existsSync(BRIEF_CATALOG_CONFIG)) {
+    const { labelKeys } = yamlScan(BRIEF_CATALOG_CONFIG);
+    const inline = readFileSync(BRIEF_CATALOG_CONFIG, "utf8")
+      .split("\n")
+      .map((line) => /labelKey:\s*["']?([A-Za-z0-9_.]+)/.exec(line.replace(/\s+#.*$/, ""))?.[1])
+      .filter(Boolean);
+    const keys = [...new Set([...labelKeys, ...inline])];
+    if (keys.length === 0) problems.push(`no labelKey found in ${BRIEF_CATALOG_CONFIG}`);
+    catalogKeys = keys.length;
+    campaignRequired.push(...keys);
+  }
+  campaignCounts = `, ${chips.length} reason chips, ${agents.length}x${statuses.length} agent steps, ${catalogKeys} brief catalog labels`;
+}
+for (const key of new Set(campaignRequired)) {
+  for (const [name, map] of Object.entries(flat)) {
+    if (!map.has(key)) problems.push(`${name}.json is missing ${key}`);
+  }
+}
+
 if (problems.length > 0) {
   console.error(`i18n check failed (${problems.length}):`);
   for (const p of problems) console.error(`  - ${p}`);
   process.exit(1);
 }
 console.log(
-  `i18n check passed: ${flat.id.size} keys per locale, ${codes.size} error codes covered${libraryCounts}${brandCounts}${imageCounts}.`,
+  `i18n check passed: ${flat.id.size} keys per locale, ${codes.size} error codes covered${libraryCounts}${brandCounts}${imageCounts}${campaignCounts}.`,
 );
