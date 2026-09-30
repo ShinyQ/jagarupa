@@ -43,7 +43,8 @@ import {
   type RawSearchParams,
 } from "@/lib/health/query-params";
 import { isLocale } from "@/lib/i18n/locale";
-import { HEALTH_HREF, STUDIO_HREF } from "@/lib/nav/seller-menu";
+import { HEALTH_HREF } from "@/lib/nav/health-menu";
+import { STUDIO_HREF } from "@/lib/nav/seller-menu";
 import type {
   EngineBreakdown,
   EvalTile as EvalTileData,

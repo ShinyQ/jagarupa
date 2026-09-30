@@ -20,6 +20,8 @@ import type { DisplayFinding, MajorConfirmation } from "@/lib/types/rules";
 import { findingKey } from "./finding-key";
 import { useBriefFieldLabel } from "./refusal-banner";
 
+export { findingKey };
+
 // Findings and the sheet load on first use only (seller first-load JS budget, FR-032).
 const FindingGroups = dynamic(() =>
   import("@/components/rules/finding-groups").then((m) => m.FindingGroups),

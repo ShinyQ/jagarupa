@@ -25,7 +25,7 @@ import {
   type HealthHrefInput,
   healthViewHref,
 } from "@/lib/health/query-params";
-import { HEALTH_HREF } from "@/lib/nav/seller-menu";
+import { HEALTH_HREF } from "@/lib/nav/health-menu";
 import type { RulePage } from "@/lib/types/health";
 
 import { SeverityBadge } from "./severity-badge";

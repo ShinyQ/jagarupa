@@ -12,7 +12,7 @@ import type { ActionResult } from "@/lib/actions/action-result";
 import { getSellerHealthCard } from "@/lib/actions/health/get-seller-card";
 import { useHealthLabels } from "@/lib/hooks/use-health-labels";
 import { formatCount, formatIdr } from "@/lib/health/format";
-import { HEALTH_HREF } from "@/lib/nav/seller-menu";
+import { HEALTH_HREF } from "@/lib/nav/health-menu";
 import type {
   SellerCardPeriod,
   SellerHealthCard as CardData,

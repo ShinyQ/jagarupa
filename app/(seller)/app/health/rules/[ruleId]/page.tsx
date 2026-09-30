@@ -24,7 +24,7 @@ import {
   parseHealthSearchParams,
   type RawSearchParams,
 } from "@/lib/health/query-params";
-import { HEALTH_HREF } from "@/lib/nav/seller-menu";
+import { HEALTH_HREF } from "@/lib/nav/health-menu";
 import {
   HEALTH_RULE_ID_PATTERN,
   type HealthFilterOptions,
