@@ -125,7 +125,9 @@
       "settingsLink": "Shop settings",
       "settingsHint": "Default shop language",
       "enginesLink": "Image engines",
-      "enginesHint": "Choose and try your shop's image engines"
+      "enginesHint": "Choose and try your shop's image engines",
+      "rulesLink": "Rules we check",
+      "rulesHint": "The promotion rules checked for your shop"
     },
     "shell": {
       "loadErrorTitle": "Your shop could not be loaded",
@@ -766,7 +768,21 @@
     "VOICE_MAPPING_FAILED": "The voice brief could not be built; please fill the form yourself. Your text is still there to copy.",
     "VOICE_BRIEF_UNCONFIRMED": "Check the highlighted fields from the voice brief first.",
     "VOICE_BRIEF_USED": "This voice brief was already used. Use Run again from this brief to repeat it.",
-    "RULES_UNAVAILABLE": "The rules check is unavailable. Try again shortly or type instead."
+    "RULES_UNAVAILABLE": "The rules check is unavailable. Try again shortly or type instead.",
+    "RULE_NOT_OVERRIDABLE": "This finding must be changed and cannot be confirmed.",
+    "CONFIRMATION_REASON_INVALID": "That reason does not work. Pick one of the reasons, or write 10 to 300 characters for Other.",
+    "FINDING_NOT_OPEN": "This finding changed or was already confirmed. Please reload.",
+    "PACK_NOT_FOUND": "This rules pack was not found.",
+    "ASK_INPUT_BLOCKED": "This question cannot be processed. Try wording it differently.",
+    "ASK_RATE_LIMITED": "Too many questions in a short time. Please wait a moment.",
+    "ASK_UNAVAILABLE": "The rules guide is not available right now. Please try again later.",
+    "ASK_TIMEOUT": "The answer took too long. Please ask again.",
+    "RULES_PACK_INVALID": "The rules pack is not valid.",
+    "RULES_PACK_VERSION_EXISTS": "This rules pack version already exists.",
+    "RULES_PACK_VERSION_NOT_INCREASING": "The rules pack version must be higher than the latest one.",
+    "RULES_PACK_WEAKENING": "This rules pack relaxes another rule, so it was refused.",
+    "RULES_PACK_ID_COLLISION": "This rule id is already used by another pack.",
+    "RULES_BLOCKLIST_NOT_ALLOWED": "This term list cannot be used for automatic blocking."
   },
   "brand": {
     "title": "Brand",
@@ -1581,7 +1597,11 @@
         "BPOM_NA": "BPOM NA"
       },
       "storePhotos": "Use my store photos",
-      "storePhotosHint": "Store photos from the library set the scene."
+      "storePhotosHint": "Store photos from the library set the scene.",
+      "halalExpiring": "The halal certificate for this product expires on {date}. Renew it soon to keep using the halal logo.",
+      "halalExpiringSoon": "The halal certificate for this product expires soon. Renew it soon.",
+      "halalMandatoryTitle": "Halal is mandatory from 18 October 2026",
+      "halalMandatoryBody": "Food, beverage and cosmetic products must be halal certified. This product has no valid halal certificate yet."
     },
     "presets": {
       "label": "Photo style",
@@ -3199,6 +3219,238 @@
       "confirmBody": "Unused voice brief drafts will be deleted. You can turn it on again at any time.",
       "cancel": "Cancel",
       "confirm": "Turn off"
+    }
+  },
+  "rules": {
+    "advice": "Advice, not legal clearance",
+    "adviceHint": "This rule has not been reviewed by a legal expert. Check the official rules to be sure.",
+    "verified": "Verified",
+    "unverified": "Not verified",
+    "severity": {
+      "BLOCKER": "Must change",
+      "MAJOR": "Needs confirmation",
+      "MINOR": "Suggestion",
+      "INFO": "Info"
+    },
+    "groups": {
+      "BLOCKER": "Must change first",
+      "MAJOR": "Needs confirmation",
+      "MINOR": "Suggestions",
+      "INFO": "Info",
+      "BLOCKERHint": "The promo cannot be made until these are fixed.",
+      "MAJORHint": "You can go ahead if you are sure, but pick a reason first.",
+      "MINORHint": "These do not block anything, but fixing them is safer.",
+      "INFOHint": "Just a heads-up, no action needed.",
+      "count": "{count} findings",
+      "occurrences": "Found {count} times"
+    },
+    "finding": {
+      "ruleChip": "Rule {ruleId}",
+      "quote": "Flagged words",
+      "expected": "Expected: {value}",
+      "found": "Found: {value}",
+      "missingField": "Missing data: {field}",
+      "suggestion": "Try instead: {text}",
+      "source": "Rule source",
+      "pack": "Pack {packId} version {version}",
+      "llm": "Checked with AI assistance",
+      "field": "Field: {field}",
+      "askAbout": "Ask about this rule",
+      "confirm": "Confirm",
+      "confirmed": "Confirmed",
+      "confirmedReason": "Reason: {reason}",
+      "changeReason": "Change reason",
+      "notOverridable": "This finding cannot be confirmed. Change the content first.",
+      "playbook": "JagaRupa Guide"
+    },
+    "warnings": {
+      "title": "Rules pack notes",
+      "pack_unresolved": "A rules pack is not available yet, so some checks did not run.",
+      "reference_lagging": "Your brand points to an older pack version. The latest version is used.",
+      "weakening_ignored": "A change that would relax a rule was ignored.",
+      "reference_ignored": "A pack that does not fit your business category was ignored.",
+      "severity_conflict": "A rule has two severities. The stricter one is used."
+    },
+    "confirm": {
+      "title": "Needs confirmation",
+      "description": "Pick why this finding is still fine to use. The confirmation is recorded under your name.",
+      "reasonLabel": "Reason",
+      "reasons": {
+        "claim_on_label": "This claim is already printed on the package label",
+        "claim_approved_bpom": "This claim is approved by BPOM",
+        "claim_in_notification": "This claim is in the BPOM notification",
+        "certification_in_progress": "Halal certification is in progress",
+        "product_exempt": "The product is exempt from the halal obligation",
+        "claim_verified_by_seller": "I have verified this claim is true",
+        "fallback": "Reason {id}"
+      },
+      "other": "Other",
+      "otherLabel": "Write your reason",
+      "otherPlaceholder": "Example: lab test results are kept at the shop",
+      "otherCounter": "{count}/{max}",
+      "otherTooShort": "Write at least {min} characters.",
+      "otherTooLong": "At most {max} characters.",
+      "submit": "Confirm",
+      "submitting": "Saving...",
+      "cancel": "Cancel",
+      "final": "The confirmation is final and goes into the audit trail.",
+      "pendingNote": "The confirmation is sent when you start the promo.",
+      "error": "The confirmation was not saved. Please try again.",
+      "reasonRequired": "Pick a reason first."
+    },
+    "precheck": {
+      "title": "Rules check",
+      "checking": "Checking...",
+      "clean": "All good, no findings.",
+      "error": "Rules could not be checked. Please try again.",
+      "retry": "Check again",
+      "blockerNote": "Fix the must-change findings first so you can start.",
+      "majorNote": "{count} findings need confirmation before you start.",
+      "allConfirmed": "You have confirmed all important findings.",
+      "packs": "Checked with {count} rules packs"
+    },
+    "run": {
+      "title": "Needs confirmation",
+      "description": "Important findings from this run. Confirm them with a reason before use.",
+      "none": "No findings need confirmation.",
+      "confirmationsTitle": "Recorded confirmations",
+      "confirmedAt": "Confirmed {date}",
+      "statusFinal": "Final",
+      "demoNote": "Demo mode can only confirm when starting a promo.",
+      "noPermission": "Only the shop owner can confirm.",
+      "loadError": "Rule findings could not be loaded.",
+      "findingsTitle": "Rule findings",
+      "stage": {
+        "precheck": "Pre-check",
+        "copy": "Promo copy",
+        "in_loop": "While making images",
+        "final": "Final check"
+      }
+    },
+    "views": {
+      "title": "Rules we check",
+      "description": "The promotion rules used for your shop and brand today.",
+      "readOnly": "View only. The rules are written by the JagaRupa team and updated regularly.",
+      "evaluationDate": "As of {date}",
+      "ruleCount": "{count} rules",
+      "unverifiedCount": "{count} not verified",
+      "packsTitle": "Rules packs",
+      "packVersion": "Version {version}",
+      "lagging": "Brand uses an older version",
+      "unresolved": "Not available yet",
+      "empty": "No rules are checked for this shop yet.",
+      "loadError": "The rules list could not be loaded.",
+      "openRule": "Open rule {ruleId}",
+      "backToList": "Back to the list",
+      "topics": {
+        "claims": "Claims",
+        "halal": "Halal",
+        "registration": "Registration",
+        "marketplace": "Marketplace",
+        "promo": "Promos and prices",
+        "people": "People in images",
+        "personal_data": "Personal data",
+        "ai_disclosure": "AI label",
+        "safety": "Content safety",
+        "brand": "Brand",
+        "process": "Process",
+        "other": "Other"
+      },
+      "status": {
+        "active": "Active",
+        "notice": "Notice",
+        "inactive": "Not in effect yet"
+      },
+      "checkType": {
+        "code": "Data check",
+        "text": "Text check",
+        "vision": "Image check"
+      },
+      "evaluator": {
+        "deterministic": "Checked automatically",
+        "llm_assisted": "Checked with AI assistance",
+        "vision": "Checked on the image",
+        "delegated": "Checked in another step"
+      },
+      "sourceStatus": {
+        "verified": "Verified source",
+        "secondary": "Secondary source",
+        "unverified": "Unverified source",
+        "house_rule": "JagaRupa rule"
+      },
+      "detail": {
+        "fixHint": "How to fix",
+        "sources": "Rule sources",
+        "history": "Version history",
+        "historyEmpty": "No version history yet.",
+        "historyError": "The version history could not be loaded.",
+        "version": "Version {version}",
+        "current": "In use now",
+        "published": "Published {date}",
+        "effective": "In effect from {date}",
+        "effectiveUntil": "In effect {from} to {to}",
+        "rules": "{count} rules",
+        "lexiconTerms": "{count} terms checked",
+        "pack": "Pack",
+        "severity": "Severity",
+        "checkedBy": "How it is checked",
+        "loading": "Loading...",
+        "close": "Close",
+        "effectiveLabel": "In effect",
+        "lexiconLabel": "Terms checked"
+      }
+    }
+  },
+  "playbook": {
+    "title": "Ask about rules",
+    "open": "Ask about rules",
+    "askAbout": "Ask about this rule",
+    "description": "Answers from the JagaRupa Guide, with references.",
+    "guide": "JagaRupa Guide",
+    "placeholder": "Example: may I write 'good for your heart'?",
+    "inputLabel": "Your question",
+    "contextRule": "About rule {ruleId}",
+    "clearContext": "Remove rule context",
+    "prefill": "Why did rule {ruleId} flag my promo, and how do I fix it?",
+    "send": "Send",
+    "sending": "Answering...",
+    "stop": "Stop",
+    "counter": "{count}/{max}",
+    "tooLong": "Questions can be at most {max} characters.",
+    "intro": "Ask about claims, halal, registration, marketplaces or promos. Answers come from the JagaRupa Guide.",
+    "you": "You",
+    "assistant": "JagaRupa",
+    "directMode": "direct mode",
+    "directModeHint": "The main assistant is not available, so the answer comes straight from the guide.",
+    "uncited": "No reference: check the official rules",
+    "unavailable": "Rules guide not available",
+    "notStored": "Questions and answers are not stored. The history is gone when you close the tab.",
+    "clear": "Start over",
+    "close": "Close",
+    "retry": "Try again",
+    "retryAfter": "Try again in {seconds} seconds.",
+    "error": "The answer could not be loaded. Please try again.",
+    "stopped": "Answer stopped.",
+    "citation": {
+      "label": "Reference {n}",
+      "open": "Open reference {n}: {section}",
+      "section": "Section",
+      "file": "Guide file",
+      "rules": "Related rules",
+      "version": "Guide version {version}",
+      "noSection": "Untitled section"
+    },
+    "tool": {
+      "searching": "Searching the guide...",
+      "refused": "A request for another tool was refused to protect data."
+    },
+    "notices": {
+      "source_ignored_for_safety": "A source was ignored for safety.",
+      "answer_uncited": "This answer has no reference. Check the official rules.",
+      "direct_mode": "Answered in direct mode.",
+      "ga_minimal": "The guide search used a simple mode.",
+      "history_truncated": "Only the last 6 turns were used.",
+      "tool_refused": "A request for another tool was refused to protect data."
     }
   }
 }

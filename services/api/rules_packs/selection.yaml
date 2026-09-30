@@ -1,0 +1,22 @@
+# Pack selection (008, data-model section 2). Global packs always apply; category keys mirror the
+# 004 mapping in services/api/config/brand/category_packs.yaml (a contract test asserts both agree).
+# Channel packs (channel/*) are passed through to 009 and stay unresolved until 009 publishes them.
+# Tenant and brand packs are selected by binding, not listed here. There is no tier or sector key.
+version: 1
+global:
+  - global/uupk-id
+  - global/epi-id
+  - global/pdp-id
+  - global/ai-disclosure
+  - global/umkm-id
+  - global/slop-detector
+categories:
+  makanan_olahan: [category/food-id, reg/halal-id, reg/bpom-food-id]
+  katering: [category/food-id, reg/halal-id, reg/bpom-food-id]
+  minuman: [category/beverage-id, reg/halal-id, reg/bpom-food-id]
+  kosmetik: [category/cosmetics-id, reg/halal-id, reg/bpom-cos-id]
+  fashion_batik: [category/fashion-id]
+  kerajinan: [category/craft-id]
+  rumah_tangga: [category/general-id]
+  lainnya: [category/general-id]
+channels: {}

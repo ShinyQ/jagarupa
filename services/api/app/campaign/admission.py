@@ -11,7 +11,10 @@ G1, the credit reservation and the queue, so every refusal creates no run and re
 5. regulated display: halal mark only with a valid certificate, registration type only when on
    file (`REGULATED_DISPLAY_INVALID`);
 6. rules pre-check hook on claims and promo fields: BLOCKER refuses (`CLAIM_BLOCKED`), MAJOR needs
-   `confirmedMajorRuleIds` (`CLAIM_CONFIRMATION_REQUIRED`); confirmations are returned for the run;
+   a `majorConfirmations` entry with a valid reason per finding fingerprint (008; 006 findings
+   without a fingerprint accept `confirmedMajorRuleIds`) (`CLAIM_CONFIRMATION_REQUIRED`,
+   `CONFIRMATION_REASON_INVALID`), confirming a BLOCKER is `RULE_NOT_OVERRIDABLE`; confirmations
+   plus the pinned `packVersions` and `rulesFingerprint` are returned for the run;
 7. engine resolution (005) and the quota-aware candidate count N priced through
    `ImageService.estimate` (`ESTIMATE_UNAVAILABLE`).
 """
@@ -62,6 +65,8 @@ class AdmissionPlan:
     style_refs: list[dict[str, Any]] = field(default_factory=list)
     # 015: `campaign.voice` provenance when the brief came from a confirmed voice brief.
     voice: dict[str, Any] | None = None
+    pack_versions: list[dict[str, Any]] = field(default_factory=list)
+    rules_fingerprint: str | None = None
 
 
 @dataclass
@@ -231,28 +236,105 @@ def precheck_summary(findings: list[PrecheckFinding]) -> tuple[bool, list[str]]:
     return not blocked, majors
 
 
+def _finding_detail(f: PrecheckFinding) -> dict[str, Any]:
+    """006 compact shape; 008 findings (with a fingerprint) carry their rule-finding.v1 fields."""
+    if not f.fingerprint:
+        return {"ruleId": f.ruleId, "field": f.field, "messageKey": f.messageKey}
+    return f.model_dump(exclude_none=True)
+
+
+def _check_confirmation_targets(brief: CampaignBrief, findings: list[PrecheckFinding]) -> None:
+    """A confirmation may only name an open MAJOR finding: BLOCKER, MINOR and INFO findings are
+    never overridable (`RULE_NOT_OVERRIDABLE`)."""
+    by_fp = {f.fingerprint: f for f in findings if f.fingerprint}
+    majors = {f.ruleId for f in findings if f.severity == "MAJOR"}
+    for c in brief.majorConfirmations or []:
+        target = by_fp.get(c.findingFingerprint)
+        if target is None and c.ruleId not in majors:
+            target = next((f for f in findings if f.ruleId == c.ruleId), None)
+        if target is not None and target.severity != "MAJOR":
+            raise JrError(
+                "RULE_NOT_OVERRIDABLE",
+                details={"ruleId": target.ruleId, "severity": target.severity},
+            )
+
+
+def _reason_ok(f: PrecheckFinding, reason_id: str, reason_text: str | None) -> bool:
+    allowed = {*(f.confirmReasonIds or []), "other"}
+    if reason_id not in allowed:
+        return False
+    needs_text = reason_id in {"other", *f._text_reason_ids, *(f.confirmReasonsRequiringText or [])}
+    return not needs_text or bool(reason_text and 10 <= len(reason_text.strip()) <= 300)
+
+
 def enforce_precheck(
     ctx: TenantContext, brief: CampaignBrief, findings: list[PrecheckFinding]
 ) -> list[dict[str, Any]]:
-    """Refuse on BLOCKER or unconfirmed MAJOR findings; return the recorded confirmations."""
+    """Refuse on BLOCKER (`CLAIM_BLOCKED`), on a confirmation of a non-MAJOR finding
+    (`RULE_NOT_OVERRIDABLE`) and on open MAJOR findings without a valid confirmation
+    (`CLAIM_CONFIRMATION_REQUIRED`, `CONFIRMATION_REASON_INVALID`); return the recorded
+    confirmations. 008 findings (with a fingerprint) need a `majorConfirmations` entry with a
+    reason; fingerprint-less findings (006 default hook) still accept `confirmedMajorRuleIds`."""
+    _check_confirmation_targets(brief, findings)
     blockers = [f for f in findings if f.severity == "BLOCKER"]
     if blockers:
-        raise JrError(
-            "CLAIM_BLOCKED",
-            details={
-                "findings": [
-                    {"ruleId": f.ruleId, "field": f.field, "messageKey": f.messageKey}
-                    for f in blockers
-                ]
-            },
-        )
-    _, majors = precheck_summary(findings)
-    confirmed = set(brief.confirmedMajorRuleIds or [])
-    missing = [r for r in majors if r not in confirmed]
-    if missing:
-        raise JrError("CLAIM_CONFIRMATION_REQUIRED", details={"ruleIds": missing})
+        details: dict[str, Any] = {"findings": [_finding_detail(f) for f in blockers]}
+        fingerprints = [f.fingerprint for f in blockers if f.fingerprint]
+        if fingerprints:
+            details["fingerprints"] = fingerprints
+        raise JrError("CLAIM_BLOCKED", details=details)
+    confirmations = {c.findingFingerprint: c for c in brief.majorConfirmations or []}
+    legacy = set(brief.confirmedMajorRuleIds or []) | {
+        c.ruleId for c in brief.majorConfirmations or []
+    }
     at = iso()
-    return [{"ruleId": r, "confirmedBy": ctx.user_id, "at": at} for r in majors]
+    recorded: list[dict[str, Any]] = []
+    missing: list[PrecheckFinding] = []
+    for f in (f for f in findings if f.severity == "MAJOR"):
+        if not f.fingerprint:
+            if f.ruleId in legacy:
+                recorded.append({"ruleId": f.ruleId, "confirmedBy": ctx.user_id, "at": at})
+            else:
+                missing.append(f)
+            continue
+        c = confirmations.get(f.fingerprint)
+        if c is None or c.ruleId != f.ruleId:
+            missing.append(f)
+            continue
+        if not _reason_ok(f, c.reasonId, c.reasonText):
+            raise JrError(
+                "CONFIRMATION_REASON_INVALID", details={"ruleId": f.ruleId, "reasonId": c.reasonId}
+            )
+        recorded.append(
+            {
+                "ruleId": f.ruleId,
+                "findingFingerprint": f.fingerprint,
+                "reasonId": c.reasonId,
+                "packId": f.packId,
+                "packVersion": f.packVersion,
+                "confirmedBy": ctx.user_id,
+                "at": at,
+            }
+        )
+    if missing:
+        details = {"ruleIds": list(dict.fromkeys(f.ruleId for f in missing))}
+        fingerprints = [f.fingerprint for f in missing if f.fingerprint]
+        if fingerprints:
+            details["fingerprints"] = fingerprints
+        raise JrError("CLAIM_CONFIRMATION_REQUIRED", details=details)
+    unique: dict[str, dict[str, Any]] = {}
+    for item in recorded:
+        unique.setdefault(item.get("findingFingerprint") or item["ruleId"], item)
+    return list(unique.values())
+
+
+async def resolve_rules(ctx: TenantContext, brief: Any, brand: BrandContext | None) -> Any:
+    """The rules hook's resolution (`packVersions`, `rulesFingerprint`), or None when the
+    installed hook has no `resolve` (006 test doubles)."""
+    resolver = getattr(hooks.get("rules"), "resolve", None)
+    if resolver is None:
+        return None
+    return await resolver(ctx, brand, brief)
 
 
 # Engine, N and estimate (FR-006, FR-038, research R3) ---------------------------------------
@@ -377,6 +459,7 @@ async def check(
     style_refs = await validate_style_pins(deps, ctx, brief, brand)
     findings = await run_precheck(ctx, brief, brand)
     confirmations = enforce_precheck(ctx, brief, findings)
+    resolution = await resolve_rules(ctx, brief, brand)
     priced = await quote(deps, ctx, brief, profile)
     n = priced.n if generative else 0
     return AdmissionPlan(
@@ -392,6 +475,8 @@ async def check(
         estimate=priced.estimates[0] if priced.estimates else None,
         style_refs=style_refs,
         voice=voice,
+        pack_versions=list(getattr(resolution, "pack_versions", None) or []),
+        rules_fingerprint=getattr(resolution, "fingerprint", None),
     )
 
 

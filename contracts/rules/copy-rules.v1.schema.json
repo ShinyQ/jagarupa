@@ -1,0 +1,473 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/rules/copy-rules.v1.schema.json",
+  "title": "RulesCheckResult v1 (CopyRules)",
+  "description": "Return shape of RulesHook.copy_checks and RulesHook.text_checks (008), the required-disclaimer injection contract for the Copywriter (006) and Composer (009), the rule results the Guardian (007) maps to gates, and the vision rule instructions for the Guardian judges, and the playbook guidance status of the stage (Foundry IQ UMKM playbook, cited, advisory only). Required disclaimers are exact strings, never paraphrased. Flat: no anyOf, oneOf or allOf.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "stage",
+    "rulesFingerprint",
+    "packVersions",
+    "findings",
+    "requiredDisclaimers",
+    "directives",
+    "ruleResults"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "precheck",
+        "copy",
+        "in_loop",
+        "final"
+      ]
+    },
+    "rulesFingerprint": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{16,64}$"
+    },
+    "packVersions": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "packId",
+          "version"
+        ],
+        "properties": {
+          "packId": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "description": "Same shape as guardian-verdict.v1 packVersions."
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "$ref": "rule-finding.v1.schema.json"
+      }
+    },
+    "requiredDisclaimers": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "$ref": "#/$defs/requiredDisclaimer"
+      }
+    },
+    "directives": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/directive"
+      }
+    },
+    "ruleResults": {
+      "type": "array",
+      "maxItems": 120,
+      "items": {
+        "$ref": "#/$defs/ruleResult"
+      }
+    },
+    "visionRules": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "$ref": "#/$defs/visionRule"
+      }
+    },
+    "generationConstraints": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ruleId",
+          "text"
+        ],
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "description": "Negative constraints for the Art Director shot spec (for example no halal logo, no marketplace badges, no competitor logos, no text)."
+    },
+    "bannedLists": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lexiconId",
+          "lang",
+          "ruleId"
+        ],
+        "properties": {
+          "lexiconId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,40}$"
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "id",
+              "en",
+              "any"
+            ]
+          },
+          "ruleId": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          }
+        }
+      },
+      "description": "Lexicon references the Copywriter prompt lists as words to avoid (terms resolved server-side)."
+    },
+    "llm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ran",
+            "skipped_blocker",
+            "skipped_stage",
+            "unavailable"
+          ]
+        },
+        "deployment": {
+          "type": "string",
+          "enum": [
+            "chat",
+            "chat-fallback"
+          ]
+        },
+        "droppedFindings": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "adviceLabel": {
+      "type": "boolean",
+      "description": "True when any rule or finding involved is verified false; the UI shows the advice label."
+    },
+    "playbook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "citationCount"
+      ],
+      "description": "Status of the cited UMKM playbook guidance attached to findings of this stage (playbook-guidance.v1). Guidance never creates, clears or changes a finding.",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "reused",
+            "degraded",
+            "disabled",
+            "skipped"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "minimal",
+            "ga_minimal",
+            "none"
+          ]
+        },
+        "playbookVersion": {
+          "type": "string",
+          "pattern": "^pb-[0-9]{8}-[a-f0-9]{8}$"
+        },
+        "citationCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "droppedForSafety": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "$defs": {
+    "requiredDisclaimer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ruleId",
+        "disclaimerId",
+        "lang",
+        "text",
+        "placement",
+        "ocrProfile",
+        "packId",
+        "packVersion"
+      ],
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+        },
+        "disclaimerId": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,5}-[0-9]{2}$"
+        },
+        "lang": {
+          "type": "string",
+          "enum": [
+            "id",
+            "en"
+          ]
+        },
+        "supplement": {
+          "type": "boolean",
+          "description": "True for English lines that accompany the mandatory Bahasa line."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Exact filled string; the Composer renders it verbatim."
+        },
+        "placement": {
+          "type": "string",
+          "enum": [
+            "footer",
+            "caption",
+            "on_image",
+            "label"
+          ]
+        },
+        "alsoInCaption": {
+          "type": "boolean"
+        },
+        "channels": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.]{2,40}$"
+          },
+          "description": "Channels where it applies; absent means every selected channel."
+        },
+        "ocrProfile": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "exact_ws",
+            "exact_ws_punct"
+          ]
+        },
+        "packId": {
+          "type": "string",
+          "pattern": "^[a-z]+/[a-z0-9-]{2,60}$"
+        },
+        "packVersion": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "directive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "ruleId"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "halal_mark",
+            "registration_text",
+            "ai_label"
+          ]
+        },
+        "ruleId": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+        },
+        "skuClusterId": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "certId": {
+          "type": "string",
+          "pattern": "^hc-[0-9A-Za-z]{10,40}$"
+        },
+        "validUntil": {
+          "type": "string",
+          "format": "date"
+        },
+        "assetRef": {
+          "type": "string",
+          "enum": [
+            "halal_mark_official"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Exact text for registration_text (for example 'P-IRT No. 213320101234526')."
+        },
+        "channels": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.]{2,40}$"
+          }
+        }
+      }
+    },
+    "ruleResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ruleId",
+        "status"
+      ],
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "not_applicable",
+            "not_evaluated",
+            "delegated"
+          ]
+        },
+        "owner": {
+          "type": "string",
+          "enum": [
+            "003",
+            "007",
+            "009"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "llm_unavailable",
+            "pack_unresolved",
+            "stage_not_applicable",
+            "inactive_date",
+            "missing_input"
+          ]
+        }
+      }
+    },
+    "visionRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ruleId",
+        "severity",
+        "instruction",
+        "stages",
+        "messageKey",
+        "verified",
+        "packId",
+        "packVersion"
+      ],
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "BLOCKER",
+            "MAJOR",
+            "MINOR"
+          ]
+        },
+        "instruction": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "English instruction for the vision judge."
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "in_loop",
+              "final"
+            ]
+          }
+        },
+        "referenceAsset": {
+          "type": "string",
+          "enum": [
+            "none",
+            "halal_mark_official"
+          ]
+        },
+        "fix": {
+          "type": "string",
+          "enum": [
+            "post",
+            "regenerate",
+            "rewrite",
+            "none"
+          ]
+        },
+        "messageKey": {
+          "type": "string",
+          "pattern": "^rules\\.[A-Za-z0-9_.-]{3,120}$"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "packId": {
+          "type": "string",
+          "pattern": "^[a-z]+/[a-z0-9-]{2,60}$"
+        },
+        "packVersion": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

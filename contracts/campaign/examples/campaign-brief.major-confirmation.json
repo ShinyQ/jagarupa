@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "productSkuClusterId": "sku-01JAGARUPASKU000001",
+  "goal": "promo",
+  "occasion": "harbolnas_12_12",
+  "promo": {
+    "type": "price_cut",
+    "normalPriceIdr": 25000,
+    "promoPriceIdr": 20000,
+    "startDate": "2026-12-10",
+    "endDate": "2026-12-12"
+  },
+  "priceIdr": 25000,
+  "channels": [
+    "ig_feed_4x5"
+  ],
+  "facts": [
+    "pedas level 5",
+    "250 gram"
+  ],
+  "claims": [
+    "tinggi serat"
+  ],
+  "showHalalMark": false,
+  "showRegistration": "none",
+  "presetId": "auto",
+  "languages": [
+    "id"
+  ],
+  "majorConfirmations": [
+    {
+      "ruleId": "BPOM-FOOD-02",
+      "findingFingerprint": "3fa2c1d09b7e4a55",
+      "reasonId": "claim_on_label"
+    },
+    {
+      "ruleId": "HAL-05",
+      "findingFingerprint": "a1b2c3d4e5f60718",
+      "reasonId": "other",
+      "reasonText": "Sertifikat halal sudah diajukan lewat SIHALAL minggu lalu."
+    }
+  ]
+}

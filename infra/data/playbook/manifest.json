@@ -1,0 +1,30 @@
+{
+  "playbookVersion": "pb-20260930-88405b8f",
+  "files": [
+    {
+      "path": "umkm/etika-iklan.md",
+      "sha256": "090ae24aab90ea8f1f9df40317bd27c61076cbe6e256465f0370c4106c837d28"
+    },
+    {
+      "path": "umkm/halal.md",
+      "sha256": "c7bb7c75322daf4394ea19615ecc0d9e8113fee8071fbaa80a19f4ab090b0ed6"
+    },
+    {
+      "path": "umkm/klaim-pangan.md",
+      "sha256": "c3360a70bb9dac72a246dd7ac99d216ceb6efee3e662a5537dd3fa7632648abe"
+    },
+    {
+      "path": "umkm/kosmetik.md",
+      "sha256": "e7e1bcec43d07cf95ed5f1f7f679c784d4b9b71ae456ff3b7945982eb3bfe681"
+    },
+    {
+      "path": "umkm/marketplace.md",
+      "sha256": "8baa739e3c31197462a9a80dabfa1dc2421affb86f7fe2861ebd9f8f9eb4a30d"
+    },
+    {
+      "path": "umkm/promo-dan-harga.md",
+      "sha256": "f75d7cf074be00a68b7d47c03736744542cf6aa704ecffbf9b5c66418b01121f"
+    }
+  ],
+  "publishedAt": "2026-09-30T00:00:00Z"
+}

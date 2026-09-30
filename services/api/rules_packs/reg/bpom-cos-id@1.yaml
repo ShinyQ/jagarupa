@@ -1,0 +1,131 @@
+# Cosmetic claims and notification display (BPOM NA). Selected for cosmetics. Advice, not legal
+# clearance.
+schemaVersion: 1
+packId: reg/bpom-cos-id
+version: 1
+layer: category
+kind: rules
+title:
+  id: Klaim dan notifikasi kosmetik (BPOM NA)
+  en: Cosmetic claims and notification (BPOM NA)
+description:
+  id: Kosmetik tidak boleh diklaim seperti obat; nomor notifikasi harus sesuai. Saran, bukan kepastian hukum.
+  en: Cosmetics cannot make drug-like claims; the notification number must match. Advice, not legal clearance.
+verified: false
+checked: "2026-09-29"
+effectiveFrom: "2026-09-30"
+selection:
+  categories: [kosmetik]
+sources:
+  - id: perbpom-iklan-kosmetik
+    citation: Peraturan BPOM 18/2024 tentang Penandaan, Promosi dan Iklan Kosmetik
+    status: unverified
+  - id: perbpom-notifikasi-kosmetik
+    citation: Peraturan BPOM 12/2020 tentang Tata Cara Pengajuan Notifikasi Kosmetika
+    status: unverified
+  - id: uupk-8-1999
+    citation: UU 8/1999 tentang Perlindungan Konsumen, Pasal 8 dan 9
+    status: secondary
+lexicons:
+  - id: cosmetic_medical_claims
+    lang: any
+    normalization: slang_id
+    blocklist: none
+    terms:
+      - menyembuhkan jerawat
+      - mengobati jerawat
+      - menghilangkan jerawat selamanya
+      - jerawat hilang permanen
+      - memutihkan permanen
+      - putih permanen
+      - hilangkan flek selamanya
+      - menghilangkan flek selamanya
+      - flek hilang permanen
+      - anti bakteri medis
+      - antibakteri medis
+      - antiseptik medis
+      - menyembuhkan eksim
+      - mengobati eksim
+      - mengobati ketombe
+      - menyembuhkan luka
+      - menghilangkan bekas luka permanen
+      - menumbuhkan rambut
+      - regenerasi sel
+      - anti radang
+      - anti inflamasi
+      - efek botox
+      - setara botox
+      - suntik putih
+      - cures acne
+      - treats acne
+      - permanent whitening
+      - medical grade
+      - heals skin
+confirmReasons:
+  - id: claim_in_notification
+    label:
+      id: Klaim ini sesuai data notifikasi BPOM produk
+      en: This claim matches the product's BPOM notification
+rules:
+  - id: BPOM-COS-01
+    topic: claims
+    title:
+      id: Kosmetik tidak boleh diklaim seperti obat
+      en: Cosmetics cannot make medical or drug claims
+    sourceIds: [perbpom-iklan-kosmetik, uupk-8-1999]
+    severity: BLOCKER
+    checkType: text
+    evaluator: lexicon
+    params:
+      lexiconIds: [cosmetic_medical_claims]
+      fields: [claims, facts, keyMessage, promo, copy.headline, copy.caption, copy.cta, copy.hashtags, ocr]
+      replacementSuggestions:
+        menyembuhkan jerawat: membantu merawat kulit berjerawat
+        memutihkan permanen: membantu mencerahkan kulit kusam
+        hilangkan flek selamanya: membantu menyamarkan flek
+        cures acne: helps care for acne-prone skin
+    secondaryEvaluator: llm_text
+    secondaryParams:
+      instruction:
+        id: Cari klaim kosmetik yang terdengar seperti obat atau hasil permanen, misalnya menyembuhkan, mengobati, hasil selamanya atau efek medis, termasuk parafrase.
+        en: Find cosmetic claims that sound like a drug or a permanent result, such as curing, treating, permanent results or medical effects, including paraphrases. Quote the exact words.
+      fields: [claims, facts, keyMessage, copy.headline, copy.caption, copy.cta]
+      useProductFacts: true
+    explain:
+      seller:
+        id: Kata "{term}" terdengar seperti klaim obat, padahal kosmetik cuma boleh merawat, bukan menyembuhkan (aturan BPOM). Coba pakai "membantu merawat" atau "membantu menyamarkan".
+        en: '"{term}" sounds like a drug claim, but cosmetics may only care, not cure (BPOM rules). Try "helps care for" or "helps reduce the look of".'
+    fixHint:
+      id: Ganti klaim medis atau permanen dengan klaim perawatan kosmetik (membantu merawat, membantu menyamarkan).
+      en: Replace medical or permanent claims with cosmetic care claims (helps care for, helps reduce the look of).
+    fix: rewrite
+    target: copywriter
+    messageKey: rules.BPOM-COS-01
+    verified: false
+    effectiveFrom: "2026-09-30"
+    mapsTo: [CH-023]
+  - id: BPOM-COS-02
+    topic: registration
+    title:
+      id: Nomor notifikasi BPOM NA tercatat dan sesuai
+      en: BPOM NA notification on file and matching
+    sourceIds: [perbpom-notifikasi-kosmetik]
+    severity: MAJOR
+    checkType: code
+    evaluator: profile_registration
+    params:
+      registrationTypes: [BPOM_NA]
+      checks: [display_type_on_file, number_in_text_matches_profile]
+    explain:
+      seller:
+        id: Nomor notifikasi BPOM NA yang tampil harus sama dengan yang tercatat di profil produk. Kalau sudah sesuai notifikasi, konfirmasi ya.
+        en: The BPOM NA number shown must match the one in the product profile. If it matches the notification, please confirm.
+    fixHint:
+      id: Catat nomor notifikasi BPOM NA di profil atau tampilkan nomor yang sesuai.
+      en: Record the BPOM NA notification in the profile or show the matching number.
+    fix: input
+    target: user
+    messageKey: rules.BPOM-COS-02
+    verified: false
+    effectiveFrom: "2026-09-30"
+    confirmReasonIds: [claim_in_notification]

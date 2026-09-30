@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "confirmationId": "rc-01JAGARUPACONF0001",
+  "runId": "r-01JAGARUPARUN00008A",
+  "stage": "precheck",
+  "ruleId": "HAL-05",
+  "packId": "reg/halal-id",
+  "packVersion": 1,
+  "severity": "MAJOR",
+  "findingFingerprint": "0c9e7d11ab34f290",
+  "reasonId": "certification_in_progress",
+  "confirmedBy": "u-01JAGARUPAUSER0001",
+  "confirmedRole": "owner",
+  "confirmedAt": "2026-10-20T02:11:09.000Z",
+  "status": "final",
+  "verified": false
+}

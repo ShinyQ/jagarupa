@@ -28,6 +28,10 @@ DOC_TYPES: frozenset[str] = frozenset(
         # 009 composer
         "composed_asset",
         "listing_pack_export",
+        # 008: resolved rule set pinned on the run (data-model section 3).
+        "run_rules_snapshot",
+        # 008: owner confirmation of a MAJOR finding (data-model section 6).
+        "rule_confirmation",
     }
 )
 PREFERENCE_TYPE = "preset_preference"

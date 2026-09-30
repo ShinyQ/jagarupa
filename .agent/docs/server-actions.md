@@ -15,6 +15,7 @@ Server Actions are the default interface for seller page reads and mutations. Th
 | `preferences` | `preferences.actions.ts` | `setLocaleAction` (writes the `jr_locale` cookie) |
 | `library` (003) | `batches.actions.ts`, `assets.actions.ts`, `skus.actions.ts`, `similar.actions.ts`, `limits.actions.ts`, `library.service.ts`, `library.types.ts` | `createLibraryBatch`, `commitLibraryBatch`, `reingestLibraryAsset`, `listLibraryAssets`, `getLibraryAsset`, `updateLibraryAsset` / `deleteLibraryAsset` / `setLibraryAssetConsent` / `confirmLibraryAssetSafety` (`If-Match`), `overrideLibraryDuplicate`, `listSkuClusters`, `mergeSkuClusters`, `updateSkuCluster`, `splitSkuCluster`, `findSimilarLibraryAssets`, `getLibraryLimits`; id regexes checked before any path is built |
 | `listing-pack` (009) | `listing-pack.actions.ts` | `getListingPack`, `getAssetLink` (`preview`, `download`, `share`), `getZipLink`, `getChannelCatalog`; all GET behind the api so demo sessions keep working |
+| `rules` (008) | `getRunRules.ts`, `confirmFinding.ts`, `getActiveRules.ts`, `listPackVersions.ts`, `getPackVersion.ts`, `rules.service.ts`, `index.ts` | `getRunRules(runId)`, `confirmFinding(runId, {ruleId, findingFingerprint, reasonId, reasonText?})` (refused for demo), `getActiveRules(brandId?)`, `listPackVersions(namespace, name)`, `getPackVersion(namespace, name, version)`; types in `lib/types/rules.ts`. Pre-check MAJOR confirmations travel in the brief as `majorConfirmations` (`sanitizeBrief`) |
 
 Pattern: `{domain}.actions.ts` holds `"use server"` functions wrapped in `withActionResult()`; a `{domain}.service.ts` holds orchestration when needed; `{domain}.types.ts` holds contracts (aligned with `lib/api-client/generated/schema.d.ts`). A repository file exists only when the slice owns persistence (the session cookie). `lib/actions/index.ts` re-exports the shared infrastructure only.
 
@@ -44,7 +45,7 @@ export interface ActionErrorPayload {
 ## 3. Server Action vs BFF Route
 
 - **Server Action**: RSC and form reads and mutations (everything on `/app`).
-- **BFF Route Handler**: only when a URL is required: the run SSE proxy `app/api/v1/runs/[id]/events` (consumed by `EventSource`), the library file upload `app/api/v1/library/batches/[batchId]/files/[assetId]` (XHR `PUT` with progress, streamed with `proxyToBackend(..., { requestMode: "stream" })`), Entra start/callback, demo sign-in, logout and `app/api/v1/health`. Use `proxyToBackend()`; keep handlers thin.
+- **BFF Route Handler**: only when a URL is required: the run SSE proxy `app/api/v1/runs/[id]/events` (consumed by `EventSource`), the library file upload `app/api/v1/library/batches/[batchId]/files/[assetId]` (XHR `PUT` with progress, streamed with `proxyToBackend(..., { requestMode: "stream" })`), Entra start/callback, demo sign-in, logout, `app/api/v1/health` and the 008 "Tanya aturan" stream `app/api/v1/playbook/ask` (`POST`, read by `lib/hooks/use-playbook-ask.ts` over `fetch`, not resumable, on the demo allowlist). Use `proxyToBackend()`; keep handlers thin.
 
 ```mermaid
 flowchart LR

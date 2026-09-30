@@ -116,6 +116,9 @@ const WRITE_ALLOWLIST: Array<{ method: string; pattern: RegExp }> = [
     pattern: /^\/api\/v1\/voice-briefs\/vb-[0-9A-Za-z]{10,40}\/(transcript|mapping|confirmations)$/,
   },
   { method: "DELETE", pattern: /^\/api\/v1\/voice-briefs\/vb-[0-9A-Za-z]{10,40}$/ },
+  // 008 "Tanya aturan" (FR-066, FR-077), mirrored in services/api/app/tenancy/context.py.
+  // The standalone MAJOR confirmation (POST /runs/{id}/rules/confirmations) stays refused.
+  { method: "POST", pattern: /^\/api\/v1\/playbook\/ask$/ },
 ];
 
 /** True when a demo session is permitted to issue this request. */

@@ -99,6 +99,14 @@ ERROR_STATUS: dict[str, int] = {
     "VOICE_BRIEF_USED": 409,
     # 008 code reused by 015 screening when the rules scan cannot run (fail closed).
     "RULES_UNAVAILABLE": 503,
+    # 008 rules packs and playbook
+    "RULE_NOT_OVERRIDABLE": 409,
+    "CONFIRMATION_REASON_INVALID": 422,
+    "FINDING_NOT_OPEN": 409,
+    "PACK_NOT_FOUND": 404,
+    "ASK_INPUT_BLOCKED": 422,
+    "ASK_RATE_LIMITED": 429,
+    "ASK_UNAVAILABLE": 503,
     # Startup refusal (model policy guard); never returned to a seller request.
     "MODEL_POLICY_VIOLATION": 500,
     "INTERNAL_ERROR": 500,
@@ -122,6 +130,8 @@ EVENT_ONLY_CODES = {
     # 009 composer: missing reason and hook failure recorded on the run (never HTTP errors).
     "SOURCE_ASSET_DELETED",
     "COMPOSER_FAILED",
+    # 008 "Tanya aturan" stream-level error (ask.error event only).
+    "ASK_TIMEOUT",
 }
 
 CAMPAIGN_CODES = frozenset(
@@ -228,6 +238,14 @@ _DEFAULT_MESSAGES = {
     "VOICE_BRIEF_UNCONFIRMED": "Confirm the highlighted voice brief fields first.",
     "VOICE_BRIEF_USED": "This voice brief was already used for a run.",
     "RULES_UNAVAILABLE": "The rules check is unavailable; try again shortly.",
+    "RULE_NOT_OVERRIDABLE": "This finding cannot be confirmed.",
+    "CONFIRMATION_REASON_INVALID": "The confirmation reason is invalid.",
+    "FINDING_NOT_OPEN": "The finding is no longer open.",
+    "PACK_NOT_FOUND": "Rules pack not found.",
+    "ASK_INPUT_BLOCKED": "The question was refused by the input gate.",
+    "ASK_RATE_LIMITED": "Too many questions; try again shortly.",
+    "ASK_UNAVAILABLE": "The rules guide is unavailable right now.",
+    "ASK_TIMEOUT": "The answer took too long; try again.",
     "MODEL_POLICY_VIOLATION": "The configured model or reasoning effort breaks the model policy.",
     "INTERNAL_ERROR": "Unexpected error.",
 }

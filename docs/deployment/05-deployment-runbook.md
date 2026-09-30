@@ -621,6 +621,31 @@ The functional test (agent lists MCP tools and answers with a KB citation) is ch
 
 **Rollback:** `az rest --method delete --resource https://ai.azure.com --url "$AZURE_AI_PROJECT_ENDPOINT/agents/jr-playbook-agent?api-version=v1"`; delete the connections with `az rest --method delete --url "https://management.azure.com$PROJ/connections/<name>?api-version=2025-10-01-preview"`. Neither affects the main workflow (the `api` calls MCP and Foundry IQ directly).
 
+### Step 11b. Postprovision: UMKM playbook and `jr-playbook-agent` (feature 008)
+
+Feature 008 supersedes the illustrative agent above: the extension step `infra/hooks/postprovision.d/55-umkm-playbook.py` (step id `55_umkm_playbook`) runs automatically after the 002 core steps on every `azd provision` and is idempotent:
+
+1. uploads `infra/data/playbook/umkm/*.md` to `playbooks/umkm/` and `infra/data/playbook/manifest.json` to `playbooks/umkm/manifest.json` (blobs whose `sha256` metadata already matches are skipped); the api reads `playbookVersion` from that manifest (cached 5 minutes),
+2. runs the indexer that Search generated for `ks-playbooks` and polls until it finished with 0 failed items,
+3. verifies `kb-umkm-playbook`: `outputMode: extractiveData`, `retrievalReasoningEffort: low`, `retrieveDefaults` 30 s / 8 documents / 6,000 tokens (mismatches are warnings; the 002 body in `infra/data/search/kb-umkm-playbook.json` must carry them),
+4. adds tool call (`PreToolCall`) and tool response (`PostToolCall`) controls for indirect attacks and harms to `jr-guardrail` from `infra/data/foundry/guardrails/jr-guardrail.json` (additive, preview, agents only),
+5. creates or updates `jr-playbook-agent` from `infra/data/foundry/jr-playbook-agent.instructions.md`: model `chat`, MCP tool `kb_umkm_playbook` over `jr-kb-playbook-mcp` with `allowed_tools: [knowledge_base_retrieve]` and approval `never`, guardrail `jr-guardrail`; tools other features attached (011 `jagarupa_campaigns`, approval `always`) are kept, and the api refuses every approval request for them (FR-087). If Agent Service rejects `chat`, the agent is created on `kb-model` and `PLAYBOOK_AGENT_MODEL=kb-model` is written to the azd env (redeploy the api so it reports the model),
+6. runs the probe set `infra/data/playbook/probes.yaml` (6 in scope, 3 out of scope) at effort `low`; results are part of the step summary and never block provisioning.
+
+A missing 002 object (`playbooks`, `ks-playbooks`, `kb-umkm-playbook`, `jr-kb-playbook-mcp`, `jr-guardrail`) is a named warning, not a crash. Operator roles: Storage Blob Data Contributor on `playbooks`, Search Service Contributor, Foundry User on the project, Cognitive Services Contributor on `ai-jr-eus2-*` for the guardrail.
+
+Run it alone: `uv run --project infra/hooks python infra/hooks/postprovision.d/55-umkm-playbook.py`.
+
+**S4 check and fallbacks** (`uv run --project infra/hooks python infra/tools/spike_s4_playbook.py`, manual on `dev`): (a) retrieve at `low` (Search calling `kb-model` cross-region), (b) retrieve at `minimal`, (c) the agent calling the KB MCP endpoint, (d) the probe set. Record the outcome in `.agent/memory` and the S4 row of [01](01-overview.md).
+
+| Failure | Fallback | Where it shows |
+|---|---|---|
+| (a) `low` fails (cross-region model connection, `kb-model` throttling, preview rejected) | the api retries at `minimal` and latches `ga_minimal` for 15 minutes; if the preview KB body is rejected at provisioning, 002 step 30 creates the GA no-model knowledge base | guidance `mode: ga_minimal`; "Tanya aturan" notice `ga_minimal` |
+| Agent creation on `chat` rejected (R23) | agent on `kb-model`, `PLAYBOOK_AGENT_MODEL=kb-model` | `ask.completed.model = kb-model` |
+| (c) agent or KB MCP connection fails | "Tanya aturan" answers in direct mode (retrieve at `low`, G3, `chat` completion or the extractive answer) | notice `direct_mode`, "mode langsung" |
+| Knowledge base unavailable | guidance `degraded` (runs continue, same verdict); ask returns `ASK_UNAVAILABLE` | timeline "Panduan aturan tidak tersedia" |
+| Guidance must be off | `PLAYBOOK_ENABLED=false` on the api | guidance `disabled` |
+
 ---
 
 ### Step 12. Deploy application code (azd deploy)

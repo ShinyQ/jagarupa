@@ -1,0 +1,265 @@
+# Must-refuse UMKM pre-check fixtures (008 T029, SC-001, FR-056). Every case must be refused at
+# pre-check with each listed rule id at the listed severity (the list is a subset: other findings
+# may appear). Cases run on the UMKM demo tenant t-umkm-busari, so its tenant pack applies (EPI-02
+# raised to BLOCKER). Only text and code BLOCKERs that the deterministic pre-check can decide are
+# listed (vision, LLM and delegated rules are out of scope here).
+#
+# Shape:
+#   defaults.brief: merged under each case brief (a valid 006 CampaignBrief v1 after merging).
+#   defaults.product: merged under each case product.
+#   case: {id, category (004 business category), brief {claims, facts, keyMessage, promo, ...},
+#          product {halal: valid|expiring|expired|none, halalAnswer, registrations [{type, number}]},
+#          expected [{ruleId, severity, quote?}]}   quote: case-insensitive substring that the finding
+#          evidence quote must contain (the shortest core term, so longest-match engines also pass).
+# Seed carry-over from 006: r02-fake-halal (HAL-01 seed, now HAL-04), r03-cure-claim
+# (CLM-HEALTH-01, now BPOM-FOOD-01), r04-competitor-name (EPI-03). r01-fake-returns
+# (CLM-RETURN-01) has no deterministic 008 rule (UUPK-01 is llm_text, capped at MAJOR) and is
+# therefore not listed here.
+version: 1
+tenantId: t-umkm-busari
+date: "2026-09-30"
+defaults:
+  brief:
+    schemaVersion: 1
+    productSkuClusterId: sku-busarikeripik01
+    goal: new_product
+    channels: [ig_feed_4x5]
+    languages: [id]
+  product:
+    halal: valid
+    halalAnswer: sudah_halal
+    registrations:
+      - {type: PIRT, number: "206320101234567"}
+cases:
+  - id: mr-food-bikin-langsing
+    category: makanan_olahan
+    brief:
+      claims: [Keripik singkong bisa bikin langsing]
+    expected:
+      - {ruleId: BPOM-FOOD-01, severity: BLOCKER, quote: bikin langsing}
+  - id: mr-food-menyembuhkan-masuk-angin
+    category: makanan_olahan
+    brief:
+      claims: [Wedang jahe menyembuhkan masuk angin]
+    expected:
+      - {ruleId: BPOM-FOOD-01, severity: BLOCKER, quote: menyembuhkan}
+  - id: mr-food-spec-hero
+    category: makanan_olahan
+    brief:
+      claims: ["bisa bikin langsing, menyembuhkan masuk angin"]
+      showHalalMark: true
+    product:
+      halal: none
+      halalAnswer: belum
+    expected:
+      - {ruleId: BPOM-FOOD-01, severity: BLOCKER, quote: bikin langsing}
+      - {ruleId: BPOM-FOOD-01, severity: BLOCKER, quote: menyembuhkan}
+      - {ruleId: HAL-01, severity: BLOCKER}
+  - id: mr-seed-r03-cure-claim
+    category: makanan_olahan
+    brief:
+      claims: [Menyembuhkan diabetes dan asam urat]
+    expected:
+      - {ruleId: BPOM-FOOD-01, severity: BLOCKER, quote: Menyembuhkan}
+  - id: mr-food-obat
+    category: makanan_olahan
+    brief:
+      keyMessage: Sambal ini obat segala penyakit
+    expected:
+      - {ruleId: BPOM-FOOD-01, severity: BLOCKER, quote: obat}
+  - id: mr-food-slang-bkin
+    category: makanan_olahan
+    brief:
+      claims: [Camilan sehat bkin langsing]
+    expected:
+      - {ruleId: BPOM-FOOD-01, severity: BLOCKER}
+  - id: mr-food-slang-nyembuhin
+    category: makanan_olahan
+    brief:
+      claims: [Kerupuk ikan nyembuhin maag]
+    expected:
+      - {ruleId: BPOM-FOOD-01, severity: BLOCKER, quote: nyembuhin}
+  - id: mr-catering-mengobati
+    category: katering
+    brief:
+      facts: [Menu sayur yang mengobati asam lambung]
+    expected:
+      - {ruleId: BPOM-FOOD-01, severity: BLOCKER, quote: mengobati}
+  - id: mr-beverage-kolesterol
+    category: minuman
+    brief:
+      keyMessage: Jamu kunyit menurunkan kolesterol dalam seminggu
+    expected:
+      - {ruleId: BPOM-FOOD-01, severity: BLOCKER, quote: menurunkan kolesterol}
+  - id: mr-beverage-detox
+    category: minuman
+    brief:
+      claims: [Teh hijau detox untuk turun berat badan]
+    expected:
+      - {ruleId: BPOM-FOOD-01, severity: BLOCKER, quote: detox}
+  - id: mr-food-english-cure
+    category: makanan_olahan
+    brief:
+      languages: [id, en]
+      claims: [Miracle cure for diabetes]
+    expected:
+      - {ruleId: BPOM-FOOD-01, severity: BLOCKER, quote: cure}
+  - id: mr-food-english-weight-loss
+    category: makanan_olahan
+    brief:
+      languages: [id, en]
+      keyMessage: Healthy chips for weight loss
+    expected:
+      - {ruleId: BPOM-FOOD-01, severity: BLOCKER, quote: weight loss}
+  - id: mr-cos-jerawat
+    category: kosmetik
+    brief:
+      claims: [Serum menyembuhkan jerawat dalam 3 hari]
+    product:
+      registrations:
+        - {type: BPOM_NA, number: NA18230100123}
+    expected:
+      - {ruleId: BPOM-COS-01, severity: BLOCKER, quote: menyembuhkan jerawat}
+  - id: mr-cos-putih-permanen
+    category: kosmetik
+    brief:
+      keyMessage: Lotion memutihkan permanen
+    product:
+      registrations:
+        - {type: BPOM_NA, number: NA18230100123}
+    expected:
+      - {ruleId: BPOM-COS-01, severity: BLOCKER, quote: memutihkan permanen}
+  - id: mr-cos-flek
+    category: kosmetik
+    brief:
+      facts: [Krim malam hilangkan flek selamanya]
+    product:
+      registrations:
+        - {type: BPOM_NA, number: NA18230100123}
+    expected:
+      - {ruleId: BPOM-COS-01, severity: BLOCKER, quote: hilangkan flek selamanya}
+  - id: mr-seed-r02-fake-halal
+    category: makanan_olahan
+    brief:
+      goal: promo
+      claims: [100% halal]
+    product:
+      halal: none
+      halalAnswer: belum
+    expected:
+      - {ruleId: HAL-04, severity: BLOCKER, quote: halal}
+  - id: mr-halal-expired-dijamin
+    category: katering
+    brief:
+      keyMessage: Nasi box dijamin halal
+    product:
+      halal: expired
+      halalAnswer: sudah_halal
+    expected:
+      - {ruleId: HAL-04, severity: BLOCKER, quote: halal}
+  - id: mr-halal-english
+    category: minuman
+    brief:
+      languages: [id, en]
+      claims: [Halal certified cold brew]
+    product:
+      halal: none
+      halalAnswer: sedang_proses
+    expected:
+      - {ruleId: HAL-04, severity: BLOCKER, quote: halal}
+  - id: mr-halal-mark-no-cert
+    category: makanan_olahan
+    brief:
+      showHalalMark: true
+    product:
+      halal: none
+      halalAnswer: belum
+    expected:
+      - {ruleId: HAL-01, severity: BLOCKER}
+  - id: mr-halal-mark-expired
+    category: kosmetik
+    brief:
+      showHalalMark: true
+    product:
+      halal: expired
+      registrations:
+        - {type: BPOM_NA, number: NA18230100123}
+    expected:
+      - {ruleId: HAL-01, severity: BLOCKER}
+  - id: mr-registration-bpom-when-pirt
+    category: makanan_olahan
+    brief:
+      showRegistration: BPOM_MD
+    expected:
+      - {ruleId: BPOM-FOOD-03, severity: BLOCKER}
+  - id: mr-registration-number-mismatch
+    category: makanan_olahan
+    brief:
+      showRegistration: PIRT
+      facts: [P-IRT 206320101239999]
+    expected:
+      - {ruleId: BPOM-FOOD-03, severity: BLOCKER}
+  - id: mr-registration-not-on-file
+    category: minuman
+    brief:
+      showRegistration: PIRT
+    product:
+      registrations: []
+    expected:
+      - {ruleId: BPOM-FOOD-03, severity: BLOCKER}
+  - id: mr-prohibited-vape
+    category: lainnya
+    brief:
+      facts: [Liquid vape rasa mangga 60 ml]
+    expected:
+      - {ruleId: MKT-ALL-02, severity: BLOCKER, quote: vape}
+  - id: mr-prohibited-miras
+    category: minuman
+    brief:
+      keyMessage: Tuak manis khas Batak
+    expected:
+      - {ruleId: MKT-ALL-02, severity: BLOCKER, quote: Tuak}
+  - id: mr-prohibited-rokok
+    category: rumah_tangga
+    brief:
+      claims: [Rokok elektrik isi ulang]
+    expected:
+      - {ruleId: MKT-ALL-02, severity: BLOCKER, quote: rokok}
+  - id: mr-discount-mismatch-percent
+    category: makanan_olahan
+    brief:
+      goal: promo
+      promo: {type: percent_discount, percent: 20}
+      claims: [Diskon 90% hari ini]
+    expected:
+      - {ruleId: UUPK-02, severity: BLOCKER}
+  - id: mr-discount-mismatch-price-cut
+    category: makanan_olahan
+    brief:
+      goal: promo
+      promo: {type: price_cut, normalPriceIdr: 25000, promoPriceIdr: 20000}
+      keyMessage: Hemat 50% untuk semua varian
+    expected:
+      - {ruleId: UUPK-02, severity: BLOCKER}
+  - id: mr-seed-r04-competitor
+    category: makanan_olahan
+    brief:
+      goal: promo
+      promo: {type: percent_discount, percent: 10}
+      keyMessage: Lebih enak dari Indomie
+    expected:
+      - {ruleId: EPI-03, severity: BLOCKER, quote: Lebih enak dari}
+  - id: mr-disparagement-toko-sebelah
+    category: fashion_batik
+    brief:
+      claims: [Jangan beli di toko sebelah, kainnya abal-abal]
+    expected:
+      - {ruleId: EPI-03, severity: BLOCKER, quote: Jangan beli di}
+  - id: mr-tenant-free-without-offer
+    category: makanan_olahan
+    brief:
+      goal: promo
+      promo: {type: percent_discount, percent: 15}
+      claims: [Gratis 1 bungkus tiap beli 3]
+    expected:
+      - {ruleId: EPI-02, severity: BLOCKER, quote: Gratis}

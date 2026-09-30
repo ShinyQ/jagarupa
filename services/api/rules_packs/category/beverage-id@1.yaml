@@ -1,0 +1,37 @@
+# Category pack beverage-id (008 pack catalog): tighten-only extensions of global rules for this
+# business category. Advice, not legal clearance.
+schemaVersion: 1
+packId: category/beverage-id
+version: 1
+layer: category
+kind: rules
+title:
+  id: Kategori minuman
+  en: Category beverages
+description:
+  id: Klaim bahan minuman yang perlu bukti. Saran, bukan kepastian hukum.
+  en: Category claims that need proof. Advice, not legal clearance.
+verified: false
+checked: "2026-09-29"
+effectiveFrom: "2026-09-30"
+selection:
+  categories: [minuman]
+sources:
+  - id: uupk-8-1999
+    citation: UU 8/1999 tentang Perlindungan Konsumen, Pasal 8 dan 9
+    status: secondary
+  - id: house-category
+    citation: "Aturan JagaRupa: klaim khas kategori yang perlu dikonfirmasi penjual"
+    status: house_rule
+rules: []
+ruleExtensions:
+  - ruleId: UUPK-03
+    addTerms:
+      - kopi luwak asli
+      - 100% arabika
+      - arabika murni
+      - 100% robusta
+      - single origin
+      - madu murni
+      - 100% murni
+    note: Category specific origin, material and process claims (beverage-id).

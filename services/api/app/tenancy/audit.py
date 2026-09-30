@@ -55,6 +55,7 @@ AUDIT_ACTIONS = {
     "voice.consent_granted",
     "voice.consent_withdrawn",
     "voice.input_blocked",
+    "rules.major_confirmed",
 }
 
 

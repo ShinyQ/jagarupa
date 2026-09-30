@@ -1,0 +1,58 @@
+# Personal data and people rules (UU 27/2022). Advice, not legal clearance.
+schemaVersion: 1
+packId: global/pdp-id
+version: 1
+layer: global
+kind: rules
+title:
+  id: Data pribadi dan orang di gambar
+  en: Personal data and people in images
+description:
+  id: Orang di gambar hanya fiktif atau dengan izin, tanpa wajah tokoh publik. Saran, bukan kepastian hukum.
+  en: People in images are fictional or consented, never public figures. Advice, not legal clearance.
+verified: false
+checked: "2026-09-29"
+effectiveFrom: "2026-09-30"
+sources:
+  - id: uu-pdp-27-2022
+    citation: UU 27/2022 tentang Pelindungan Data Pribadi
+    status: secondary
+  - id: epi-2020
+    citation: Etika Pariwara Indonesia (amandemen 2020), pemeran dan kesaksian
+    status: secondary
+  - id: house-people
+    citation: "Aturan JagaRupa: orang di gambar sintetis, atau foto asli dengan tanda izin"
+    status: house_rule
+rules:
+  - id: PDP-01
+    topic: people
+    title:
+      id: Orang di gambar fiktif atau sudah memberi izin
+      en: People are fictional or have consented
+    sourceIds: [uu-pdp-27-2022, house-people]
+    severity: BLOCKER
+    checkType: code
+    evaluator: delegated
+    params:
+      owner: "003"
+    secondaryEvaluator: vision
+    secondaryParams:
+      instruction:
+        id: Orang di gambar harus terlihat sintetis dan biasa, tidak mirip tokoh publik, artis atau orang nyata yang dikenal.
+        en: People in the image must look synthetic and ordinary, with no resemblance to a public figure, celebrity or known real person.
+      stages: [in_loop, final]
+      generationConstraint: fictional people only, no resemblance to real or famous persons
+    explain:
+      seller:
+        id: Foto orang asli cuma boleh dipakai kalau sudah ada izinnya. Orang buatan AI juga nggak boleh mirip artis atau tokoh terkenal.
+        en: Real people photos can only be used with consent. AI people must not look like celebrities or public figures either.
+    fixHint:
+      id: Pakai foto dengan tanda izin, atau buat ulang orang fiktif yang tidak mirip tokoh publik.
+      en: Use photos tagged with consent, or regenerate fictional people who do not resemble public figures.
+    fix: regenerate
+    target: art_director
+    messageKey: rules.PDP-01
+    verified: false
+    effectiveFrom: "2026-09-30"
+    conditions:
+      briefFlags: [has_people]

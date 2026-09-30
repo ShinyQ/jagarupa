@@ -11,7 +11,7 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
@@ -102,6 +102,7 @@ class Settings(BaseSettings):
     azure_storage_account_name: str = ""
     cosmos_container_assets: str = "assets"
     cosmos_container_brands: str = "brands"
+    cosmos_container_rules_packs: str = "rules_packs"
     brand_reconciler_enabled: bool = True
     segmenter_model: str = ""
     u2net_home: str = ""
@@ -140,6 +141,22 @@ class Settings(BaseSettings):
         default="voice_briefs", alias="AZURE_COSMOS_VOICE_CONTAINER"
     )
     voice_config_path: Path = SERVICE_ROOT / "config" / "voice.yaml"
+    # UMKM playbook (feature 008, FR-070 to FR-087): Foundry IQ knowledge base on the search
+    # service above (AZURE_SEARCH_ENDPOINT) and the prompt agent created by postprovision step
+    # 55-umkm-playbook. The KB name also accepts the 002 app setting AZURE_SEARCH_KNOWLEDGE_BASE.
+    playbook_enabled: bool = True
+    playbook_kb_name: str = Field(
+        default="kb-umkm-playbook",
+        validation_alias=AliasChoices(
+            "PLAYBOOK_KB_NAME", "AZURE_SEARCH_KNOWLEDGE_BASE", "playbook_kb_name"
+        ),
+    )
+    playbook_agent_name: str = "jr-playbook-agent"
+    playbook_agent_model: str = "chat"
+    playbook_container: str = "playbooks"
+    playbook_manifest_blob: str = "umkm/manifest.json"
+    playbook_timeout_seconds: float = Field(default=10.0, gt=0, le=60)
+    playbook_ask_timeout_seconds: float = Field(default=90.0, gt=0, le=120)
 
     # Observability
     applicationinsights_connection_string: str = ""
@@ -173,6 +190,14 @@ class Settings(BaseSettings):
                 "JUDGE_REASONING_EFFORT and FALLBACK_REASONING_EFFORT must be at most 'high' "
                 "(gpt-6-sol ceiling)"
             )
+        return value
+
+    @field_validator("playbook_agent_model")
+    @classmethod
+    def _playbook_model(cls, value: str) -> str:
+        value = (value or "chat").strip()
+        if value not in {"chat", "kb-model"}:
+            raise ValueError("PLAYBOOK_AGENT_MODEL must be 'chat' or 'kb-model' (FR-080)")
         return value
 
     @model_validator(mode="after")

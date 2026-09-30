@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Any
 
 import yaml
 
-from app.campaign.hooks.base import BrandContext, CopyRules, ScanResult
+from app.campaign.hooks.base import BrandContext, CopyRules, RulesResolution, ScanResult
 from app.campaign.hooks.channel_provider import get_channel_pack_provider
 from app.campaign.models import CampaignBrief, Finding, PrecheckFinding
 
@@ -316,6 +316,26 @@ class DefaultRules:
                 )
         return CopyRules(disclaimers=[], banned=banned, findings=findings)
 
+    # 008 additive methods: safe defaults until the rules packs hook is registered.
+
+    async def resolve(self, ctx: TenantContext, brand: Any, brief: Any, at: Any = None) -> Any:
+        del ctx, brand, brief, at
+        return RulesResolution(fingerprint=seed_fingerprint())
+
+    async def text_checks(
+        self, ctx: TenantContext, texts: dict[str, str], brief: Any, brand: Any, stage: str
+    ) -> CopyRules:
+        del ctx, texts, brief, brand
+        return CopyRules(stage=stage)
+
+    async def vision_rules(self, ctx: TenantContext, brand: Any, brief: Any, stage: str) -> list:
+        del ctx, brand, brief, stage
+        return []
+
+    async def generation_constraints(self, ctx: TenantContext, brand: Any, brief: Any) -> list:
+        del ctx, brand, brief
+        return []
+
     async def channel_checks(
         self,
         ctx: TenantContext,
@@ -328,6 +348,11 @@ class DefaultRules:
         if provider is None:
             return []
         return await provider.channel_checks(ctx, composed, brand, ocr=ocr)
+
+
+@lru_cache
+def seed_fingerprint() -> str:
+    return hashlib.sha256(SEED_PATH.read_bytes()).hexdigest()[:16]
 
 
 def _copy_texts(copy: Any) -> list[str]:

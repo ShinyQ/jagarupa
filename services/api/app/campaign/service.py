@@ -92,11 +92,26 @@ class CampaignService:
             if exc.code != "BRAND_KIT_NONE":
                 raise
         findings = await admission.run_precheck(ctx, brief, brand)
+        resolution = await admission.resolve_rules(ctx, brief, brand)
         can_start, majors = admission.precheck_summary(findings)
+        if resolution is None:
+            from app.campaign.hooks.rules import seed_fingerprint
+
+            fingerprint, pack_versions, advice = seed_fingerprint(), [], True
+        else:
+            fingerprint = resolution.fingerprint
+            pack_versions = list(resolution.pack_versions)
+            advice = bool(resolution.advice_label)
         return {
             "findings": [f.model_dump(exclude_none=True) for f in findings],
             "canStart": can_start,
             "confirmRequired": majors,
+            "confirmRequiredFingerprints": [
+                f.fingerprint for f in findings if f.severity == "MAJOR" and f.fingerprint
+            ],
+            "packVersions": pack_versions,
+            "rulesFingerprint": fingerprint,
+            "adviceLabel": advice or any(f.verified is False for f in findings),
         }
 
     # Runs ---------------------------------------------------------------------------------------

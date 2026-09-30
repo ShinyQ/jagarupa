@@ -186,6 +186,15 @@
         "pattern": "^[a-z][a-z0-9_]{2,40}$"
       }
     },
+    "confirmReasonsRequiringText": {
+      "type": "array",
+      "maxItems": 9,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{2,40}$"
+      },
+      "description": "Subset of confirmReasonIds whose confirmation needs reasonText (10 to 300 characters): 'other' plus pack reasons flagged requiresText."
+    },
     "confirmation": {
       "type": "object",
       "additionalProperties": false,

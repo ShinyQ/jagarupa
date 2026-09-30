@@ -186,6 +186,8 @@ class CampaignState:
     structured_brief: StructuredBrief | None = None
     brand: BrandContext | None = None
     brand_snapshot_id: str | None = None
+    # 008: rules pack negative constraints for the shot spec (no halal logo, no badges, ...).
+    generation_constraints: list[str] = field(default_factory=list)
     # Product and reference snapshot (FR-022 to FR-024, edge case: deleted assets between loops)
     product: dict[str, Any] = field(default_factory=dict)
     cutout: bytes | None = None

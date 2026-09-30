@@ -38,6 +38,7 @@ EVENT_TYPES: tuple[str, ...] = (
     # 009 composer
     "composer.asset_ready",
     "composer.completed",
+    "rules.resolved",
 )
 TERMINAL_EVENT_TYPES: frozenset[str] = frozenset({"run.succeeded", "run.failed", "run.cancelled"})
 TERMINAL_EVENT_FOR_STATE = {

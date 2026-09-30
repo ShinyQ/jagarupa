@@ -1,0 +1,17 @@
+{
+  "$comment": "Additive fragment for the 002 guardrail jr-guardrail (defined in infra/modules/ai/guardrail.bicep). Postprovision step 55-umkm-playbook merges these content filters into the live raiPolicy (GET, add the missing entries, PUT) and attaches the policy to jr-playbook-agent. Tool call (PreToolCall) and tool response (PostToolCall) controls are preview and agent-only; they screen the knowledge_base_retrieve calls and results for indirect attacks and harms (FR-075, research R21). Entries owned by 002 are never removed or changed.",
+  "policy": "jr-guardrail",
+  "apiVersion": "2026-07-15-preview",
+  "contentFilters": [
+    {"name": "Indirect Attack", "blocking": true, "enabled": true, "source": "PreToolCall"},
+    {"name": "Indirect Attack", "blocking": true, "enabled": true, "source": "PostToolCall"},
+    {"name": "Hate", "severityThreshold": "Low", "blocking": true, "enabled": true, "source": "PreToolCall"},
+    {"name": "Hate", "severityThreshold": "Low", "blocking": true, "enabled": true, "source": "PostToolCall"},
+    {"name": "Sexual", "severityThreshold": "Low", "blocking": true, "enabled": true, "source": "PreToolCall"},
+    {"name": "Sexual", "severityThreshold": "Low", "blocking": true, "enabled": true, "source": "PostToolCall"},
+    {"name": "Selfharm", "severityThreshold": "Low", "blocking": true, "enabled": true, "source": "PreToolCall"},
+    {"name": "Selfharm", "severityThreshold": "Low", "blocking": true, "enabled": true, "source": "PostToolCall"},
+    {"name": "Violence", "severityThreshold": "Medium", "blocking": true, "enabled": true, "source": "PreToolCall"},
+    {"name": "Violence", "severityThreshold": "Medium", "blocking": true, "enabled": true, "source": "PostToolCall"}
+  ]
+}

@@ -183,6 +183,38 @@
         "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
       }
     },
+    "majorConfirmations": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ruleId",
+          "findingFingerprint",
+          "reasonId"
+        ],
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          },
+          "findingFingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16,64}$"
+          },
+          "reasonId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,40}$"
+          },
+          "reasonText": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300
+          }
+        }
+      }
+    },
     "fromRunId": {
       "type": "string",
       "pattern": "^r-[0-9A-Za-z]{10,40}$"

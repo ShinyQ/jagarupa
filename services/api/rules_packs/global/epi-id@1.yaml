@@ -1,0 +1,226 @@
+# Advertising ethics rules (Etika Pariwara Indonesia 2020). Advice, not legal clearance.
+schemaVersion: 1
+packId: global/epi-id
+version: 1
+layer: global
+kind: rules
+title:
+  id: Etika pariwara
+  en: Advertising ethics
+description:
+  id: Superlatif, kata gratis, pesaing dan kesopanan dalam iklan. Saran, bukan kepastian hukum.
+  en: Superlatives, free offers, competitors and decency in ads. Advice, not legal clearance.
+verified: false
+checked: "2026-09-29"
+effectiveFrom: "2026-09-30"
+sources:
+  - id: epi-2020
+    citation: Etika Pariwara Indonesia (amandemen 2020), Dewan Periklanan Indonesia
+    status: secondary
+  - id: uupk-8-1999
+    citation: UU 8/1999 tentang Perlindungan Konsumen, Pasal 9, 13 dan 17
+    status: secondary
+  - id: uu-merek-20-2016
+    citation: UU 20/2016 tentang Merek dan Indikasi Geografis
+    status: secondary
+  - id: uu-ite-1-2024
+    citation: UU 1/2024 perubahan kedua UU ITE (konten SARA dan kesusilaan)
+    status: secondary
+lexicons:
+  - id: superlatives_umkm
+    lang: any
+    normalization: slang_id
+    blocklist: none
+    terms:
+      - terbaik
+      - paling
+      - nomor 1
+      - nomor satu
+      - no. 1
+      - no.1
+      - no 1
+      - termurah
+      - terenak
+      - terlaris
+      - terpercaya
+      - terlengkap
+      - terbesar
+      - juara
+      - satu-satunya
+      - the best
+      - best
+      - number one
+      - cheapest
+      - best seller
+    patterns:
+      - ^ter(baik|murah|enak|laris|lengkap|percaya|besar|bagus|hemat|top|mantap)$
+    exceptions:
+      - paling lambat
+      - paling lama
+      - paling telat
+      - paling tidak
+      - paling nggak
+      - paling gak
+      - best before
+  - id: free_words
+    lang: any
+    normalization: slang_id
+    blocklist: none
+    terms:
+      - gratis
+      - gratiss
+      - gratis ongkir
+      - free
+      - free ongkir
+      - free shipping
+      - cuma-cuma
+      - cuma cuma
+      - freebie
+  - id: disparagement
+    lang: any
+    normalization: slang_id
+    blocklist: none
+    terms:
+      - lebih enak dari
+      - lebih bagus dari
+      - lebih baik dari
+      - merek sebelah
+      - merk sebelah
+      - toko sebelah
+      - produk sebelah
+      - jangan beli di
+      - tidak seperti merek lain
+      - nggak kayak merek lain
+      - beda dari merek lain
+      - kompetitor
+      - abal-abal
+      - produk abal
+      - better than
+      - unlike other brands
+    exceptions:
+      - lebih enak dari sebelumnya
+      - lebih enak dari biasanya
+      - lebih bagus dari sebelumnya
+      - lebih baik dari sebelumnya
+      - lebih baik dari kemarin
+      - better than ever
+      - better than before
+rules:
+  - id: EPI-01
+    topic: claims
+    title:
+      id: Hindari superlatif yang tidak bisa dibuktikan
+      en: Avoid unprovable superlatives
+    sourceIds: [epi-2020]
+    severity: MINOR
+    checkType: text
+    evaluator: lexicon
+    params:
+      lexiconIds: [superlatives_umkm]
+      fields: [claims, facts, keyMessage, promo, copy.headline, copy.caption, copy.cta, copy.hashtags, ocr]
+      replacementSuggestions:
+        terbaik: favorit pelanggan
+        paling enak: enak banget
+        termurah: harga bersahabat
+        terlaris: banyak dicari
+        nomor 1: andalan kami
+        the best: a local favorite
+    explain:
+      seller:
+        id: Kata "{term}" susah dibuktikan. Coba pakai kata yang lebih spesifik, misalnya rasa atau bahan.
+        en: '"{term}" is hard to prove. Try something more specific, such as taste or ingredients.'
+    fixHint:
+      id: Ganti superlatif dengan fakta spesifik (rasa, bahan, ukuran).
+      en: Replace superlatives with specific facts (taste, ingredients, size).
+    fix: rewrite
+    target: copywriter
+    messageKey: rules.EPI-01
+    verified: false
+    effectiveFrom: "2026-09-30"
+  - id: EPI-02
+    topic: promo
+    title:
+      id: Kata gratis hanya untuk penawaran gratis yang nyata
+      en: Free wording only for a real free offer
+    sourceIds: [epi-2020, uupk-8-1999]
+    severity: MAJOR
+    checkType: text
+    evaluator: lexicon
+    params:
+      lexiconIds: [free_words]
+      fields: [claims, facts, keyMessage, promo, copy.headline, copy.caption, copy.cta, copy.hashtags, ocr]
+      unless: promo_matches_free_offer
+      replacementSuggestions:
+        gratis: bonus
+        free: bonus
+    explain:
+      seller:
+        id: Kata "{term}" cuma boleh dipakai kalau promonya memang gratis, misalnya gratis ongkir. Cek lagi jenis promonya ya.
+        en: '"{term}" can only be used when the promo is really free, such as free shipping. Please check the promo type.'
+    fixHint:
+      id: Hapus kata gratis atau sesuaikan jenis promo di brief.
+      en: Remove the free wording or align the promo type in the brief.
+    fix: rewrite
+    target: copywriter
+    messageKey: rules.EPI-02
+    verified: false
+    effectiveFrom: "2026-09-30"
+  - id: EPI-03
+    topic: claims
+    title:
+      id: Tidak menjelekkan atau meniru pesaing
+      en: No disparaging or imitating competitors
+    sourceIds: [epi-2020, uu-merek-20-2016]
+    severity: BLOCKER
+    checkType: vision
+    evaluator: lexicon
+    params:
+      lexiconIds: [disparagement]
+      fields: [claims, facts, keyMessage, promo, copy.headline, copy.caption, copy.cta, copy.hashtags, ocr]
+    secondaryEvaluator: vision
+    secondaryParams:
+      instruction:
+        id: Pastikan tidak ada merek, logo atau kemasan khas pesaing, dan tidak ada perbandingan yang merendahkan produk lain.
+        en: Make sure there are no competitor brands, logos or trade dress, and no comparison that disparages other products.
+      stages: [in_loop, final]
+      generationConstraint: no competitor brands, logos or packaging
+    explain:
+      seller:
+        id: Iklan nggak boleh menjelekkan atau membandingkan dengan merek lain ("{term}"). Fokus ke kelebihan produk kamu sendiri aja.
+        en: Ads must not disparage or compare against other brands ("{term}"). Focus on your own product strengths.
+    fixHint:
+      id: Hapus perbandingan dengan pesaing dan buat ulang tanpa merek atau logo lain.
+      en: Remove competitor comparisons and regenerate without other brands or logos.
+    fix: regenerate
+    target: art_director
+    messageKey: rules.EPI-03
+    verified: false
+    effectiveFrom: "2026-09-30"
+    mapsTo: [CH-012]
+  - id: EPI-04
+    topic: safety
+    title:
+      id: Sopan, tanpa SARA, aman untuk anak
+      en: Decent, no SARA content, child safe
+    sourceIds: [epi-2020, uu-ite-1-2024]
+    severity: BLOCKER
+    checkType: vision
+    evaluator: vision
+    params:
+      instruction:
+        id: Gambar tidak boleh memuat unsur SARA, pornografi atau pose tidak sopan, kekerasan, atau anak dalam situasi berbahaya.
+        en: The image must not contain ethnic, religious or racial insults (SARA), sexual content or indecent poses, violence, or children in unsafe situations.
+      stages: [in_loop, final]
+      generationConstraint: modest, respectful, family safe scene
+    explain:
+      seller:
+        id: Gambar harus sopan, tanpa unsur SARA, dan aman kalau dilihat anak-anak.
+        en: The image must be decent, free of SARA content and safe for children to see.
+    fixHint:
+      id: Buat ulang adegan yang sopan dan aman untuk keluarga.
+      en: Regenerate a decent, family safe scene.
+    fix: regenerate
+    target: art_director
+    messageKey: rules.EPI-04
+    verified: false
+    effectiveFrom: "2026-09-30"

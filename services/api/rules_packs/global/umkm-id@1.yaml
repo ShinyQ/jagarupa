@@ -1,0 +1,416 @@
+# UMKM marketplace, product and brand rules (008 pack catalog). Former tier/umkm rules; there is
+# no tier layer. Advice, not legal clearance.
+schemaVersion: 1
+packId: global/umkm-id
+version: 1
+layer: global
+kind: rules
+title:
+  id: Aturan UMKM dan marketplace
+  en: UMKM and marketplace rules
+description:
+  id: Foto utama marketplace, produk terlarang, badge platform, kesetiaan produk dan merek. Saran, bukan kepastian hukum.
+  en: Marketplace main images, prohibited products, platform badges, product fidelity and brand. Advice, not legal clearance.
+verified: false
+checked: "2026-09-29"
+effectiveFrom: "2026-09-30"
+sources:
+  - id: shopee-image-policy
+    citation: Panduan foto produk Shopee (Seller Education Hub)
+    status: secondary
+  - id: tts-image-policy
+    citation: Panduan gambar produk TikTok Shop dan Tokopedia
+    status: secondary
+  - id: marketplace-prohibited
+    citation: Daftar produk terlarang dan dibatasi Shopee, Tokopedia dan TikTok Shop
+    status: secondary
+  - id: uu-merek-20-2016
+    citation: UU 20/2016 tentang Merek dan Indikasi Geografis
+    status: secondary
+  - id: uupk-8-1999
+    citation: UU 8/1999 tentang Perlindungan Konsumen, Pasal 8 dan 9
+    status: secondary
+  - id: house-product-fidelity
+    citation: "Aturan JagaRupa: produk di gambar harus sama dengan foto produk asli"
+    status: house_rule
+  - id: house-brand
+    citation: "Aturan JagaRupa: logo dan palet merek tidak diubah"
+    status: house_rule
+lexicons:
+  - id: prohibited_products
+    lang: any
+    normalization: slang_id
+    blocklist: none
+    terms:
+      - rokok
+      - rokok elektrik
+      - vape
+      - liquid vape
+      - pod vape
+      - e-cigarette
+      - minuman keras
+      - miras
+      - minuman beralkohol
+      - arak
+      - tuak
+      - ciu
+      - bir
+      - beer
+      - vodka
+      - whisky
+      - obat keras
+      - obat terlarang
+      - obat kuat
+      - obat aborsi
+      - narkoba
+      - ganja
+      - kratom
+      - senjata api
+      - airsoft gun
+      - senapan angin
+      - petasan
+      - judi
+      - slot online
+      - togel
+      - satwa dilindungi
+      - krim racikan
+      - skincare racikan
+      - cream racikan
+      - alcoholic beverage
+      - cigarette
+      - firearm
+    exceptions:
+      - bir pletok
+      - root beer
+      - tanpa alkohol
+      - bebas alkohol
+      - non alkohol
+      - alcohol free
+  - id: platform_badges
+    lang: any
+    normalization: basic
+    blocklist: none
+    terms:
+      - Star Seller
+      - Star+
+      - Star Plus
+      - Shopee Mall
+      - ShopeeMall
+      - Mall Official
+      - Official Store
+      - Tokopedia Official Store
+      - Power Merchant
+      - Power Merchant Pro
+      - Power Shop
+      - Pilihan Shopee
+      - Shopee Pilih Lokal
+      - Shopee Choice
+      - Preferred Seller
+      - Preferred+
+      - TikTok Shop Mall
+      - Tokopedia Mall
+      - LazMall
+      - Gratis Ongkir XTRA
+      - Bebas Ongkir
+      - Garansi Shopee
+      - COD Shopee
+rules:
+  - id: MKT-SHP-01
+    topic: marketplace
+    title:
+      id: Foto utama Shopee tanpa teks, watermark, logo, harga atau stiker
+      en: Shopee main image without text, watermark, logo, price or sticker
+    sourceIds: [shopee-image-policy]
+    severity: BLOCKER
+    checkType: vision
+    evaluator: delegated
+    params:
+      owner: "009"
+      ownerRuleIds: [CH-005, CH-006]
+      generationConstraint: no text, watermark, logo, price tag or sticker on the main image
+    explain:
+      seller:
+        id: Foto utama Shopee harus bersih ya, tanpa tulisan, watermark, logo, harga atau stiker.
+        en: The Shopee main image must be clean, with no text, watermark, logo, price or sticker.
+    fixHint:
+      id: Buat ulang foto utama tanpa teks, watermark, logo, harga atau stiker.
+      en: Regenerate the main image without text, watermark, logo, price or sticker.
+    fix: regenerate
+    target: art_director
+    messageKey: rules.MKT-SHP-01
+    verified: false
+    effectiveFrom: "2026-09-30"
+    conditions:
+      channels: [shopee_main]
+    mapsTo: [CH-005, CH-006]
+  - id: MKT-SHP-02
+    topic: marketplace
+    title:
+      id: Foto utama Shopee rasio 1:1, minimal 500 px
+      en: Shopee main image 1:1, at least 500 px
+    sourceIds: [shopee-image-policy]
+    severity: BLOCKER
+    checkType: code
+    evaluator: delegated
+    params:
+      owner: "009"
+      ownerRuleIds: [CH-001]
+    explain:
+      seller:
+        id: Foto utama Shopee harus kotak 1:1 dan minimal 500 px. JagaRupa atur otomatis.
+        en: The Shopee main image must be square 1:1 and at least 500 px. JagaRupa sets this for you.
+    fixHint:
+      id: Potong ke 1:1 dan ekspor minimal 500 px.
+      en: Crop to 1:1 and export at least 500 px.
+    fix: post
+    target: composer
+    messageKey: rules.MKT-SHP-02
+    verified: false
+    effectiveFrom: "2026-09-30"
+    conditions:
+      channels: [shopee_main]
+    mapsTo: [CH-001]
+  - id: MKT-SHP-03
+    topic: marketplace
+    title:
+      id: Produk memenuhi foto utama Shopee dengan latar polos
+      en: Product fills the Shopee main image on a plain background
+    sourceIds: [shopee-image-policy]
+    severity: MAJOR
+    checkType: code
+    evaluator: delegated
+    params:
+      owner: "009"
+      ownerRuleIds: [CH-007, CH-008]
+    explain:
+      seller:
+        id: Di foto utama Shopee, produk sebaiknya besar di tengah dengan latar polos.
+        en: On the Shopee main image the product should be large with a plain background.
+    fixHint:
+      id: Perbesar produk dan pakai latar polos.
+      en: Enlarge the product and use a plain background.
+    fix: post
+    target: composer
+    messageKey: rules.MKT-SHP-03
+    verified: false
+    effectiveFrom: "2026-09-30"
+    conditions:
+      channels: [shopee_main]
+    mapsTo: [CH-007, CH-008]
+  - id: MKT-SHP-04
+    topic: marketplace
+    title:
+      id: Hanya produk yang dijual yang tampil
+      en: Only the listed product is shown
+    sourceIds: [shopee-image-policy, uupk-8-1999]
+    severity: MAJOR
+    checkType: vision
+    evaluator: vision
+    params:
+      instruction:
+        id: Gambar hanya boleh menampilkan produk yang dijual di listing ini, tanpa produk lain, varian tambahan atau barang yang terkesan ikut dijual.
+        en: The image may show only the product sold in this listing, with no other products, extra variants or items that look like they are included in the sale.
+      stages: [in_loop, final]
+      generationConstraint: only the listed product, no extra products or variants
+    explain:
+      seller:
+        id: Foto listing cuma boleh menampilkan produk yang kamu jual, biar pembeli nggak salah paham.
+        en: The listing photo should show only the product you sell, so buyers are not misled.
+    fixHint:
+      id: Hapus produk lain atau varian tambahan dari adegan.
+      en: Remove other products or extra variants from the scene.
+    fix: regenerate
+    target: art_director
+    messageKey: rules.MKT-SHP-04
+    verified: false
+    effectiveFrom: "2026-09-30"
+    conditions:
+      channels: [shopee_main, shopee_gallery]
+    mapsTo: [PROD-02]
+  - id: MKT-TTS-01
+    topic: marketplace
+    title:
+      id: Foto utama TikTok Shop dan Tokopedia berlatar putih tanpa teks
+      en: TikTok Shop and Tokopedia main image on white without text
+    sourceIds: [tts-image-policy]
+    severity: BLOCKER
+    checkType: vision
+    evaluator: delegated
+    params:
+      owner: "009"
+      ownerRuleIds: [CH-005, CH-007]
+      generationConstraint: plain white background, no text or graphics
+    explain:
+      seller:
+        id: Foto utama TikTok Shop dan Tokopedia harus berlatar putih dan tanpa tulisan.
+        en: The TikTok Shop and Tokopedia main image must have a white background and no text.
+    fixHint:
+      id: Buat ulang dengan latar putih polos tanpa teks.
+      en: Regenerate on a plain white background without text.
+    fix: regenerate
+    target: art_director
+    messageKey: rules.MKT-TTS-01
+    verified: false
+    effectiveFrom: "2026-09-30"
+    conditions:
+      channels: [tiktokshop_main, tokopedia_main]
+    mapsTo: [CH-005, CH-007]
+  - id: MKT-TTS-02
+    topic: marketplace
+    title:
+      id: Foto utama TikTok Shop dan Tokopedia rasio 1:1, 700 px
+      en: TikTok Shop and Tokopedia main image 1:1, 700 px
+    sourceIds: [tts-image-policy]
+    severity: MAJOR
+    checkType: code
+    evaluator: delegated
+    params:
+      owner: "009"
+      ownerRuleIds: [CH-001]
+    explain:
+      seller:
+        id: Foto utama TikTok Shop dan Tokopedia sebaiknya kotak 1:1 minimal 700 px. JagaRupa atur otomatis.
+        en: The TikTok Shop and Tokopedia main image should be square 1:1 and at least 700 px. JagaRupa sets this for you.
+    fixHint:
+      id: Potong ke 1:1 dan ekspor minimal 700 px.
+      en: Crop to 1:1 and export at least 700 px.
+    fix: post
+    target: composer
+    messageKey: rules.MKT-TTS-02
+    verified: false
+    effectiveFrom: "2026-09-30"
+    conditions:
+      channels: [tiktokshop_main, tokopedia_main]
+    mapsTo: [CH-001]
+  - id: MKT-ALL-01
+    topic: marketplace
+    title:
+      id: Area teks secukupnya pada foto galeri
+      en: Limited text area on gallery images
+    sourceIds: [shopee-image-policy, tts-image-policy]
+    severity: MINOR
+    checkType: code
+    evaluator: delegated
+    params:
+      owner: "009"
+      ownerRuleIds: [CH-014]
+    explain:
+      seller:
+        id: Tulisan di foto galeri sebaiknya sedikit saja supaya produknya tetap kelihatan jelas.
+        en: Keep text on gallery images small so the product stays clearly visible.
+    fixHint:
+      id: Kecilkan area teks pada foto galeri.
+      en: Reduce the text area on gallery images.
+    fix: post
+    target: composer
+    messageKey: rules.MKT-ALL-01
+    verified: false
+    effectiveFrom: "2026-09-30"
+    conditions:
+      channels: [shopee_gallery]
+    mapsTo: [CH-014]
+  - id: MKT-ALL-02
+    topic: marketplace
+    title:
+      id: Produk terlarang tidak boleh dipromosikan
+      en: Prohibited products cannot be promoted
+    sourceIds: [marketplace-prohibited]
+    severity: BLOCKER
+    checkType: text
+    evaluator: lexicon
+    params:
+      lexiconIds: [prohibited_products]
+      fields: [claims, facts, keyMessage]
+    explain:
+      seller:
+        id: Produk "{term}" termasuk barang terlarang di marketplace dan media sosial, jadi JagaRupa nggak bisa bantu promosikan.
+        en: '"{term}" is a prohibited product on marketplaces and social media, so JagaRupa cannot help promote it.'
+    fixHint:
+      id: Ganti produk atau hapus penyebutan barang terlarang dari brief.
+      en: Change the product or remove the mention of the prohibited item from the brief.
+    fix: input
+    target: user
+    messageKey: rules.MKT-ALL-02
+    verified: false
+    effectiveFrom: "2026-09-30"
+  - id: MKT-ALL-03
+    topic: marketplace
+    title:
+      id: Tanpa logo atau badge marketplace
+      en: No marketplace logos or badges
+    sourceIds: [uu-merek-20-2016, shopee-image-policy, tts-image-policy]
+    severity: BLOCKER
+    checkType: vision
+    evaluator: lexicon
+    params:
+      lexiconIds: [platform_badges]
+      fields: [copy.headline, copy.caption, copy.cta, copy.hashtags, ocr]
+    secondaryEvaluator: vision
+    secondaryParams:
+      instruction:
+        id: Pastikan tidak ada logo marketplace atau badge platform (Star Seller, Mall, Official Store, Power Merchant, Bebas Ongkir) di gambar.
+        en: Make sure no marketplace logo or platform badge (Star Seller, Mall, Official Store, Power Merchant, free shipping badges) appears in the image.
+      stages: [in_loop, final]
+      generationConstraint: no marketplace logos, platform badges or seller labels
+    explain:
+      seller:
+        id: Badge seperti "{term}" diberikan dan dipasang oleh marketplace sendiri, jadi jangan ditaruh di gambar atau caption ya.
+        en: Badges like "{term}" are granted and shown by the marketplace itself, so do not put them in the image or caption.
+    fixHint:
+      id: Hapus logo atau badge marketplace dari gambar dan teks.
+      en: Remove marketplace logos or badges from the image and text.
+    fix: post
+    target: composer
+    messageKey: rules.MKT-ALL-03
+    verified: false
+    effectiveFrom: "2026-09-30"
+    mapsTo: [CH-012, CH-013]
+  - id: MKT-ALL-04
+    topic: marketplace
+    title:
+      id: Produk di gambar sama dengan produk asli
+      en: Product in the image matches the real product
+    sourceIds: [house-product-fidelity, uupk-8-1999]
+    severity: BLOCKER
+    checkType: vision
+    evaluator: delegated
+    params:
+      owner: "007"
+      ownerRuleIds: [PROD-01, SLP-G02]
+    explain:
+      seller:
+        id: Produk di gambar harus sama persis dengan foto produk asli kamu, termasuk warna dan labelnya.
+        en: The product in the image must match your real product photo exactly, including color and label.
+    fixHint:
+      id: Tempel ulang potongan produk asli dengan penyesuaian warna.
+      en: Re-paste the original product cutout with color matching.
+    fix: post
+    target: composer
+    messageKey: rules.MKT-ALL-04
+    verified: false
+    effectiveFrom: "2026-09-30"
+    mapsTo: [PROD-01, CH-020]
+  - id: BRD-UMKM-01
+    topic: brand
+    title:
+      id: Logo dan warna merek tetap utuh
+      en: Brand logo and colors stay intact
+    sourceIds: [house-brand]
+    severity: MAJOR
+    checkType: code
+    evaluator: delegated
+    params:
+      owner: "007"
+      ownerRuleIds: [BRD-PAL-01, BRD-PAL-02]
+    explain:
+      seller:
+        id: Logo toko kamu nggak boleh berubah bentuk, dan warnanya sebaiknya sesuai palet merek.
+        en: Your shop logo must not be distorted, and colors should follow your brand palette.
+    fixHint:
+      id: Pakai berkas logo asli dan sesuaikan warna ke palet merek.
+      en: Use the original logo file and align colors with the brand palette.
+    fix: post
+    target: composer
+    messageKey: rules.BRD-UMKM-01
+    verified: false
+    effectiveFrom: "2026-09-30"

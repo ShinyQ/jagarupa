@@ -8,6 +8,7 @@ protocols and never imports a later feature. Every hook receives the `TenantCont
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import date
 from typing import TYPE_CHECKING, Any, Literal, Protocol
 
 if TYPE_CHECKING:
@@ -23,6 +24,7 @@ if TYPE_CHECKING:
     from app.tenancy.context import TenantContext
 
 GuardianStage = Literal["in_loop", "final"]
+RulesStage = Literal["precheck", "copy", "in_loop", "final"]
 Composition = Literal["done", "pending", "failed", "not_applicable"]
 
 
@@ -48,6 +50,9 @@ class BrandContext:
     category: str | None = None
     rubric: dict[str, Any] = field(default_factory=dict)
     profile: dict[str, Any] = field(default_factory=dict)
+    # 008: the run's pinned resolved rule set and run id (never part of the snapshot document).
+    rules: Any = None
+    run_id: str | None = None
 
     @property
     def default_preset(self) -> str | None:
@@ -105,11 +110,47 @@ class BrandContext:
 @dataclass
 class CopyRules:
     """Rules for the Copywriter: required disclaimers as exact strings, banned phrase lists per
-    language and copy findings (stage `copy`)."""
+    language and copy findings (stage `copy`).
 
-    disclaimers: list[dict[str, str]] = field(default_factory=list)
+    008 adds (all optional, defaults keep 006 callers working): `directives` (halal_mark,
+    registration_text, ai_label), `required_disclaimers` and `rule_findings` (copy-rules.v1 and
+    rule-finding.v1 dicts, including INFO findings and playbook citations), `rule_results`,
+    `vision_rules` and `generation_constraints` for 007 and the Art Director, the pinned
+    `pack_versions` and `rules_fingerprint`, the `stage`, the playbook guidance status and the
+    full copy-rules.v1 `document`. `findings` stays the guardian-verdict.v1 shape (no INFO)."""
+
+    disclaimers: list[dict[str, Any]] = field(default_factory=list)
     banned: dict[str, list[str]] = field(default_factory=dict)
     findings: list[Finding] = field(default_factory=list)
+    directives: list[dict[str, Any]] = field(default_factory=list)
+    required_disclaimers: list[dict[str, Any]] = field(default_factory=list)
+    rule_findings: list[dict[str, Any]] = field(default_factory=list)
+    rule_results: list[dict[str, Any]] = field(default_factory=list)
+    vision_rules: list[dict[str, Any]] = field(default_factory=list)
+    generation_constraints: list[dict[str, Any]] = field(default_factory=list)
+    pack_versions: list[dict[str, Any]] = field(default_factory=list)
+    rules_fingerprint: str | None = None
+    stage: str | None = None
+    playbook: dict[str, Any] | None = None
+    document: dict[str, Any] | None = None
+
+
+@dataclass
+class RulesResolution:
+    """Minimal resolution summary returned by `RulesHook.resolve` of the 006 default (no packs);
+    the 008 `ResolvedRuleSet` exposes the same attributes (`fingerprint`, `pack_versions`,
+    `advice_label`, `summary`, `event_data()`, `snapshot_doc(run_id)`)."""
+
+    fingerprint: str
+    pack_versions: list[dict[str, Any]] = field(default_factory=list)
+    advice_label: bool = True
+    summary: dict[str, Any] | None = None
+
+    def event_data(self) -> dict[str, Any] | None:
+        return None
+
+    def snapshot_doc(self, run_id: str) -> dict[str, Any] | None:
+        return None
 
 
 @dataclass
@@ -168,6 +209,10 @@ class BrandKnowledgeHook(Protocol):
 
 
 class RulesHook(Protocol):
+    """006 methods (`precheck`, `copy_checks`, signatures frozen) plus the 008 additive methods
+    (contracts/README "Hook interfaces" of specs/008): `resolve`, `text_checks`, `vision_rules`,
+    `generation_constraints` and `channel_checks`. Stages: precheck, copy, in_loop, final."""
+
     async def precheck(
         self, ctx: TenantContext, brief: CampaignBrief, brand: BrandContext | None
     ) -> list[PrecheckFinding]: ...
@@ -175,6 +220,33 @@ class RulesHook(Protocol):
     async def copy_checks(
         self, ctx: TenantContext, copy: CopyPack | dict[str, Any], brief: Any, brand: BrandContext
     ) -> CopyRules: ...
+
+    async def resolve(
+        self,
+        ctx: TenantContext,
+        brand: BrandContext | None,
+        brief: Any,
+        at: date | None = None,
+    ) -> Any:
+        """Resolved rule set (`ResolvedRuleSet`, summary resolved-rules.v1) or a
+        `RulesResolution`; raises `JrError("RULES_UNAVAILABLE")` when packs cannot load."""
+
+    async def text_checks(
+        self,
+        ctx: TenantContext,
+        texts: dict[str, str],
+        brief: Any,
+        brand: BrandContext,
+        stage: RulesStage,
+    ) -> CopyRules: ...
+
+    async def vision_rules(
+        self, ctx: TenantContext, brand: BrandContext, brief: Any, stage: RulesStage
+    ) -> list[dict[str, Any]]: ...
+
+    async def generation_constraints(
+        self, ctx: TenantContext, brand: BrandContext, brief: Any
+    ) -> list[dict[str, Any]]: ...
 
     async def channel_checks(
         self,
