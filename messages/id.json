@@ -1794,7 +1794,12 @@
       "overlayLabel": "Area temuan {n}: {note}",
       "showOverlay": "Tampilkan tanda",
       "hideOverlay": "Sembunyikan tanda"
-    }
+    },
+    "CLM-HEALTH-01": "Klaim kesehatan seperti menyembuhkan atau mencegah penyakit nggak boleh untuk makanan. Coba ganti jadi 'nikmat untuk keluarga'.",
+    "CLM-RETURN-01": "Janji uang kembali atau garansi tanpa syarat nggak boleh dipakai. Tulis kebijakan retur yang benar-benar kamu jalankan.",
+    "HAL-01": "Klaim halal cuma boleh kalau sertifikat halal produk ini masih berlaku di Merek. Hapus klaimnya atau lengkapi sertifikatnya dulu.",
+    "BAN-BRAND-01": "Ada kata yang dilarang oleh aturan merek kamu. Ganti dengan kata lain ya.",
+    "banned_term": "Ada kata yang nggak boleh dipakai. Ganti dengan kata lain ya."
   },
   "contactSheet": {
     "title": "Pilih gambar favoritmu",

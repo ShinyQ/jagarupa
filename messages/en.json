@@ -1794,7 +1794,12 @@
       "overlayLabel": "Finding area {n}: {note}",
       "showOverlay": "Show marks",
       "hideOverlay": "Hide marks"
-    }
+    },
+    "CLM-HEALTH-01": "Health claims such as curing or preventing illness are not allowed for food. Try 'a family favorite' instead.",
+    "CLM-RETURN-01": "Unconditional money back or lifetime guarantees are not allowed. Describe the return policy you actually offer.",
+    "HAL-01": "Halal claims need a valid halal certificate for this product under Brand. Remove the claim or add the certificate first.",
+    "BAN-BRAND-01": "This uses a word banned by your brand rules. Please choose another word.",
+    "banned_term": "This contains a word that is not allowed. Please choose another word."
   },
   "contactSheet": {
     "title": "Pick your favorite",

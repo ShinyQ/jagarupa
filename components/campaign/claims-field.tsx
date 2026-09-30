@@ -41,9 +41,8 @@ export function PrecheckFindingRow({
 }) {
   const t = useTranslations("studio.claims");
   const tUi = useTranslations("findings.ui");
-  const { findingNote } = useCampaignText();
-  const hint =
-    typeof finding.params?.fixHint === "string" ? finding.params.fixHint : null;
+  const { findingNote, fixHint } = useCampaignText();
+  const hint = fixHint(finding.params);
   return (
     <div className={cn("flex flex-col gap-1 rounded-sm border px-2.5 py-2 text-caption", SEVERITY_STYLE[finding.severity])}>
       <p className="flex flex-wrap items-center gap-x-2">

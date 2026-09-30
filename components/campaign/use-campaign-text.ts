@@ -6,12 +6,24 @@ import type { EventParams } from "@/lib/types/campaign";
 
 type Translator = ReturnType<typeof useTranslations>;
 
+/** True only for a leaf string message (never a namespace object). */
+function isMessage(t: Translator, key: string): boolean {
+  if (!t.has(key)) return false;
+  try {
+    return typeof t.raw(key) === "string";
+  } catch {
+    return false;
+  }
+}
+
 function firstKey(t: Translator, keys: Array<string | undefined>): string | null {
   for (const key of keys) {
-    if (key && t.has(key)) return key;
+    if (key && isMessage(t, key)) return key;
   }
   return null;
 }
+
+const FINDING_ID = /^[A-Za-z][A-Za-z0-9_-]{1,40}$/;
 
 function scalarParams(params?: EventParams): Record<string, string | number> {
   const out: Record<string, string | number> = {};
@@ -50,7 +62,9 @@ export function useCampaignText() {
   }
 
   function findingNote(ruleId: string, messageKey?: string, params?: EventParams): string {
-    const key = firstKey(t, [messageKey, `findings.${ruleId}`]) ?? "findings.generic";
+    // Unknown rule ids and message keys (for example from new rules packs) use the generic note.
+    const byRule = FINDING_ID.test(ruleId) ? `findings.${ruleId}` : undefined;
+    const key = firstKey(t, [messageKey, byRule]) ?? "findings.generic";
     try {
       return t(key, scalarParams(params));
     } catch {
@@ -59,7 +73,7 @@ export function useCampaignText() {
   }
 
   function messageFor(messageKey: string | undefined, params: EventParams | undefined, fallbackKey: string): string {
-    if (messageKey && t.has(messageKey)) {
+    if (messageKey && isMessage(t, messageKey)) {
       try {
         return t(messageKey, scalarParams(params));
       } catch {
@@ -75,5 +89,12 @@ export function useCampaignText() {
     return t.has(key) ? t(key) : null;
   }
 
-  return { t, presetLabel, labelFor, findingNote, messageFor, errorText };
+  /** Fix hint from pre-check params: a message key when one exists, else the rules-pack text. */
+  function fixHint(params?: EventParams): string | null {
+    const raw = params?.fixHintKey ?? params?.fixHint;
+    if (typeof raw !== "string" || !raw.trim()) return null;
+    return isMessage(t, raw) ? t(raw) : raw.slice(0, 160);
+  }
+
+  return { t, presetLabel, labelFor, findingNote, messageFor, errorText, fixHint };
 }
