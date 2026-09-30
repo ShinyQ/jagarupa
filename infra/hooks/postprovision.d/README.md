@@ -25,3 +25,4 @@ top of `kb-umkm-playbook` and `jr-kb-playbook-mcp`.
 | `34-mcp-tenant-keys.py` | 011 | Creates Key Vault secret `mcp-key-<tenantId>` for each tenant in `MCP_TENANT_KEY_SECRETS` when absent (value never printed); sets `JR_MCP_TENANT_KEYS_READY=true` so the next provision grants row M9 |
 | `35-foundry-jr-mcp.py` | 011 | Owns connection `jr-mcp` (target `<mcp>/mcp`, `x-api-key` = current key of `mcp-key-t-umkm-busari`) and attaches MCP tool `jagarupa_campaigns` (three read tools, approval `always`) to `jr-playbook-agent` when 008 created it |
 | `60-seed-library.py`, `61-seed-brand.py` | 003, 004 | Demo seed |
+| `70-ops-workbook-url.py` | 013 | Checks `wb-jr-{env}` (`AZURE_WORKBOOK_ID` output) with an ARM GET and writes the portal link to the azd env as `OPS_WORKBOOK_URL` when it changed; `ca-jr-web` takes it on the next provision (Bicep derives the same link until then) |

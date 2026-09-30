@@ -265,6 +265,36 @@ Seller surface frame (`components/layout/app-shell.tsx`), mobile first, usable o
 - Consistent empty / loading / error states (`components/ui/state-shell.tsx`), skeletons via
   `skeleton-shimmer`. Verify light + dark, mobile widths, and long text.
 
+### Example: brand health page composition (feature 013)
+
+`/app/health` ("Kesehatan Brand") is the reference for a data-heavy seller page built only from
+the mandated blocks, mobile first and usable on desktop:
+
+1. `PageContainer` + `PageHeader` (title, period summary, an export action for CSV, Excel
+   and PDF, a link that opens the metric definitions sheet).
+2. Filter bar (`components/health/filter-bar.tsx`): period presets 7 / 30 / 90 days plus a custom
+   range, brand, channel and engine as `filter-dropdown` / `filter-chips`. Filters live in the
+   address so a view can be shared and reloaded; on phones the bar scrolls horizontally, it never
+   wraps into a second toolbar.
+3. Summary row of `stat-card` tiles (one column on phones, two from `sm`, four from `lg`):
+   first-pass rate, final pass rate, "X dari Y aset lolos", cost per asset in IDR, money saved
+   estimate. Vary tones; `green` only for pass-style metrics, `red` only for failures.
+4. Sections wrapped in `components/health/section-frame.tsx` (`bg-card`, 1px `border-border`,
+   8px radius, `SectionHeader`, own loading skeleton and `state-shell` error, so one slow section
+   never blanks the page): quality trend and slop bands (`components/charts/` via `charts/lazy.tsx`,
+   `--chart-*` tokens, reference lines at 60 and 75, `sr-only` table fallback), refusals and
+   safety, cost and credits, latency, engines, eval tile.
+5. Rules table (`data-table-shell` + `pagination-bar`); a row opens
+   `/app/health/rules/[ruleId]` with the occurrences table, whose run, asset and audit ids link
+   only to pages of the same tenant.
+6. Small samples show `components/health/small-n-hint.tsx` (neutral `message-bar` tint, never
+   a warning color); estimates carry an "estimasi" `badge`; the demo session shows the read-only
+   `message-bar`.
+
+The operator page `/ops/health` uses the same frame and blocks with aggregates only, a budget
+`progress-bar` (brand fill; status tints at the 50 / 80 / 100% thresholds) and a plain link to the
+workbook. No shadows, gradients or sparkle icons anywhere; verify light, dark and 360px widths.
+
 ## Design-system utilities
 
 Defined with Tailwind v4 `@utility` in `app/globals.css` (variants work). The comment block

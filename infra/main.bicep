@@ -42,6 +42,10 @@ param sellerAllowlist string = ''
 param demoLoginEnabled bool = true
 @description('016: comma list of Entra object ids or user ids allowed into the operator area (/ops); empty disables it')
 param platformOpsAllowlist string = ''
+@description('013: comma list of MII operator ids for /ops/health (JagaRupa user ids u-..., the web also accepts Entra object ids); not a secret')
+param platformOpsAllowlist string = ''
+@description('013: portal link to wb-jr-{env} for the operator view; empty derives it from the workbook (post-provision step 70 writes the verified value)')
+param opsWorkbookUrl string = ''
 
 // ---------- Models ----------
 @allowed(['GlobalStandard', 'DataZoneStandard'])
@@ -486,6 +490,8 @@ module web 'modules/app/containerapp.bicep' = {
       { name: 'INTERNAL_API_URL', value: apiInternalUrl }
       { name: 'API_AUDIENCE', value: apiAudience }
       { name: 'DEMO_LOGIN_ENABLED', value: string(demoLoginEnabled) }
+      { name: 'PLATFORM_OPS_ALLOWLIST', value: platformOpsAllowlist }
+      { name: 'OPS_WORKBOOK_URL', value: empty(opsWorkbookUrl) ? workbook.outputs.portalUrl : opsWorkbookUrl }
       { name: 'ENTRA_CLIENT_ID', value: resolvedWebClientId }
       { name: 'ENTRA_TENANT_ID', value: 'organizations' }
       { name: 'ENTRA_REDIRECT_URI', value: '${webOrigin}/api/auth/callback/azure-ad' }
@@ -527,6 +533,7 @@ module api 'modules/app/containerapp.bicep' = {
       { name: 'API_TRUSTED_CALLER_OIDS', value: trustedCallerOids }
       { name: 'SELLER_ALLOWLIST', value: sellerAllowlist }
       { name: 'DEMO_LOGIN_ENABLED', value: string(demoLoginEnabled) }
+      { name: 'PLATFORM_OPS_ALLOWLIST', value: platformOpsAllowlist }
       { name: 'RUN_GLOBAL_CONCURRENCY', value: string(runGlobalConcurrency) }
       { name: 'RUN_STREAM_MAX_SECONDS', value: '200' }
       { name: 'RUN_REGISTRY', value: 'memory' }
@@ -662,9 +669,25 @@ module alerts 'modules/ops/alerts.bicep' = {
   }
 }
 
+// 013: brand health workbook on appi-jr-{env}. Container app ids are built by name so ca-jr-web can
+// take the workbook link (OPS_WORKBOOK_URL) without a dependency cycle.
 module workbook 'modules/ops/workbook.bicep' = {
   name: 'jr-workbook'
-  params: { location: locationApp, envName: environmentName, tags: tags, workspaceId: monitoring.outputs.workspaceId }
+  params: {
+    location: locationApp
+    envName: environmentName
+    tags: tags
+    tenantId: tenantId
+    appInsightsId: monitoring.outputs.appInsightsId
+    containerAppIds: [
+      resourceId('Microsoft.App/containerApps', 'ca-jr-web')
+      resourceId('Microsoft.App/containerApps', 'ca-jr-api')
+      resourceId('Microsoft.App/containerApps', 'ca-jr-mcp')
+    ]
+    cosmosId: cosmos.outputs.id
+    searchId: search.outputs.id
+    foundryId: foundry.outputs.id
+  }
 }
 
 module budget 'modules/ops/budget.bicep' = {
@@ -716,6 +739,7 @@ output AZURE_STORAGE_BLOB_ENDPOINT string = storage.outputs.blobEndpoint
 output AZURE_STORAGE_ACCOUNT_NAME string = storage.outputs.name
 output AZURE_KEY_VAULT_ENDPOINT string = keyvault.outputs.uri
 output AZURE_KEY_VAULT_NAME string = keyvault.outputs.name
+output AZURE_WORKBOOK_ID string = workbook.outputs.id
 output AZURE_LOG_ANALYTICS_NAME string = monitoring.outputs.workspaceName
 output LOG_ANALYTICS_WORKSPACE_ID string = monitoring.outputs.workspaceCustomerId
 output APPLICATIONINSIGHTS_CONNECTION_STRING string = monitoring.outputs.appInsightsConnectionString

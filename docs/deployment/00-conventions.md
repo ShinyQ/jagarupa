@@ -88,7 +88,7 @@ Guardrail policy name: `jr-guardrail` (attached to every deployment; replicate t
 | Resource | Name | Notes |
 |---|---|---|
 | Action group | `ag-jr-{env}` | Email/Teams for alerts (doc 08) |
-| Workbook | `wb-jr-{env}` | Brand health + ops dashboard (doc 08) |
+| Workbook | `wb-jr-{env}` | Brand health + ops dashboard on `appi-jr-{env}` (doc 08 section 5; 013 final: parameters TimeRange, Tenant, Engine; linked from `/ops/health` via `OPS_WORKBOOK_URL`) |
 | Budget | `budget-jr-{env}` | Subscription or RG budget with 50/80/100% alerts (doc 09) |
 | Alert rules (016) | `alert-jr-{env}-a<n>-<name>` (per engine: `alert-jr-{env}-a16-image-429-engine-<engine>`) | Rules as data in `infra/monitoring/alert-rules.yaml` (A2, A9, A10, A14, A16 to A23), deployed by `infra/modules/ops/alerts.bicep` to `appi-jr-{env}` and routed to `ag-jr-{env}`; the 002 starter rules and the 011 MCP rules stay explicit in Bicep |
 | Telemetry attribute registry (016) | `contracts/telemetry/telemetry-attributes.v1.yaml` | Canonical `jagarupa.*`, `image.*`, `gen_ai.*` names; alert and workbook queries use only these (deprecated aliases coalesced until 2026-11-15); no tier |
@@ -148,6 +148,13 @@ Pilot network names (VNet, subnets, private endpoints, DNS zones) are defined in
 | `APPLICATIONINSIGHTS_RESOURCE_ID` | api | ARM id of `appi-jr-{env}`, used only to build the Azure portal link of the operator trace view |
 | `PLATFORM_OPS_ALLOWLIST` | web, api | Comma list of Entra object ids or user ids allowed into the operator area `/ops` (eval, studies, calibration, traces); empty disables it; never a demo session |
 | `OTEL_SERVICE_NAME` (`jr-web`, `jr-api`, `jr-mcp`) | web, api, mcp | `cloud_RoleName` in App Insights |
+## Brand health app settings (feature 013)
+| Setting | App | Purpose |
+|---|---|---|
+| `PLATFORM_OPS_ALLOWLIST` | web, api | Comma-separated JagaRupa user ids (`u-` + base32 of sha256 of the Entra issuer and subject) of MII operators allowed on `/ops/health` and `/api/v1/ops/brand-health/*`. The web checks it only at Entra ID sign-in (it also accepts Entra object ids) and sets `platformOps` in the signed session; the api re-checks the user id on every operator call. Demo sessions never qualify. Not a secret (plain app setting, no Key Vault) |
+| `OPS_WORKBOOK_URL` | web | Portal link to `wb-jr-{env}` shown in the operator view. Bicep derives it from the workbook; post-provision step `70-ops-workbook-url.py` verifies the workbook and writes the value to the azd env |
+
+The health metric definitions, value model and operator budget are config data in `services/api/config/{health_metrics,value_model,ops_budget}.yaml` (not app settings).
 
 ## azd environment values (feature 002)
 | Value | Default | Purpose |
@@ -161,6 +168,8 @@ Pilot network names (VNet, subnets, private endpoints, DNS zones) are defined in
 | `JR_GUARDRAIL_BLOCKLISTS_READY` | `false` | Set by post-provision after the first run; `jr-guardrail` then references `jr-id-terms` and `jr-brand-banned` in Bicep |
 | `JR_MCP_KEY_TENANTS` | `t-umkm-busari` | 011: becomes `MCP_TENANT_KEY_SECRETS`; create a key with `mcp-tenant-key.sh create` before adding a tenant |
 | `JR_MCP_TENANT_KEYS_READY` | `false` | 011: set by post-provision step 34 once every `mcp-key-<tenantId>` exists; Bicep then grants row M9 (id-jr-mcp Secrets User per secret) |
+| `JR_PLATFORM_OPS_ALLOWLIST` | empty | 013: becomes `PLATFORM_OPS_ALLOWLIST` on web and api (GitHub variable of the same name in CD) |
+| `OPS_WORKBOOK_URL` | derived | 013: set by post-provision step 70; becomes `OPS_WORKBOOK_URL` on web. Set it by hand only to point at another workbook |
 | `JR_BUDGET_AMOUNT` | `150` (USD) | Monthly `budget-jr-{env}` amount |
 | `JR_DEMO_LOGIN_ENABLED` | `true` | Becomes `DEMO_LOGIN_ENABLED` on web and api |
 | `JR_RUN_GLOBAL_CONCURRENCY` | `2` | Becomes `RUN_GLOBAL_CONCURRENCY` |
