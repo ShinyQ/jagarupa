@@ -1,19 +1,44 @@
-"""G1 input gate hook (FR-053, FR-054, research R12).
+"""G1 input gate (FR-009, research R8; 001 FR-053, FR-054).
 
-The default gate allows all input and records its decision; real checks (Prompt Shields,
-moderation, `jr-id-terms`) plug in later behind the same protocol. Errors and timeouts fail closed.
+`ContentSafetyGate` screens every free-text brief field (joined with field markers): the curated
+real-person and competitor name list (`config/g1_names.yaml`), Azure AI Content Safety Prompt
+Shields (`text:shieldPrompt`, user prompt attack) and text analysis (`text:analyze`) with the
+blocklists `jr-id-terms` and `jr-brand-banned` (`haltOnBlocklistHit`). Severity policy for input:
+0 passes, 2 or more blocks. Reason codes: `prompt_attack`, `harm_<category>`, `blocklist_<list>`,
+`real_person`, `competitor`. The whole check has a 3 s budget; any error or timeout fails closed
+(`G1_UNAVAILABLE` via `run_gate`). Capitalized name sequences not on the lists are only flagged on
+the decision for the rules hook, never blocked. `AllowAllGate` remains for tests and local runs
+without Content Safety.
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from dataclasses import dataclass, field
-from typing import Protocol
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Protocol
+
+import yaml
 
 from app.core.ids import iso
 
 logger = logging.getLogger(__name__)
+
+NAMES_PATH = Path(__file__).resolve().parents[2] / "config" / "g1_names.yaml"
+CONTENT_SAFETY_API_VERSION = "2024-09-01"
+G1_BLOCKLISTS = ("jr-id-terms", "jr-brand-banned")
+G1_BUDGET_SECONDS = 3.0
+BLOCK_SEVERITY = 2
+HARM_CODES = {
+    "Hate": "harm_hate",
+    "SelfHarm": "harm_self_harm",
+    "Sexual": "harm_sexual",
+    "Violence": "harm_violence",
+}
+_NAME_SEQUENCE = re.compile(r"\b([A-Z][a-z]{2,})\s+([A-Z][a-z]{2,})\b")
 
 
 @dataclass(frozen=True)
@@ -32,14 +57,21 @@ class GateDecision:
     gate_version: str
     checked_at: str = field(default_factory=iso)
     error: bool = False
+    field: str | None = None
+    flags: tuple[str, ...] = ()
 
     def as_doc(self) -> dict:
-        return {
+        doc = {
             "allow": self.allow,
             "reasonCode": self.reason_code,
             "gateVersion": self.gate_version,
             "checkedAt": self.checked_at,
         }
+        if self.field:
+            doc["field"] = self.field
+        if self.flags:
+            doc["flags"] = list(self.flags)
+        return doc
 
 
 class InputGate(Protocol):
@@ -66,4 +98,171 @@ async def run_gate(gate: InputGate, data: GateInput, timeout_seconds: float) -> 
             reason_code="G1_UNAVAILABLE",
             gate_version=getattr(gate, "version", "unknown"),
             error=True,
+        )
+
+
+# Name check ---------------------------------------------------------------------------------
+
+
+@lru_cache
+def name_lists(path: str | None = None) -> dict[str, list[str]]:
+    with Path(path or NAMES_PATH).open(encoding="utf-8") as handle:
+        data = yaml.safe_load(handle) or {}
+    out = {}
+    for key in ("realPeople", "competitors"):
+        values = data.get(key)
+        if not isinstance(values, list):
+            raise ValueError(f"g1_names.yaml: missing {key}")
+        out[key] = [str(v).strip() for v in values if str(v).strip()]
+    return out
+
+
+@lru_cache(maxsize=1024)
+def _term(term: str) -> re.Pattern[str]:
+    return re.compile(r"(?<!\w)" + re.escape(term.lower()) + r"(?!\w)")
+
+
+def name_hit(text: str, names: dict[str, list[str]]) -> str | None:
+    lowered = text.lower()
+    for key, code in (("realPeople", "real_person"), ("competitors", "competitor")):
+        if any(_term(n).search(lowered) for n in names.get(key, [])):
+            return code
+    return None
+
+
+def possible_names(text: str) -> bool:
+    return _NAME_SEQUENCE.search(text) is not None
+
+
+# Content Safety -----------------------------------------------------------------------------
+
+
+@dataclass
+class TextAnalysis:
+    severities: dict[str, int] = field(default_factory=dict)
+    blocklists_hit: list[str] = field(default_factory=list)
+
+
+class TextSafetyClient(Protocol):
+    async def shield_prompt(self, text: str) -> bool:
+        """True when a user prompt attack is detected."""
+
+    async def analyze(self, text: str, blocklists: list[str]) -> TextAnalysis: ...
+
+
+class ContentSafetyTextClient:
+    """REST client for `text:shieldPrompt` and `text:analyze` with an Entra token (keyless)."""
+
+    def __init__(
+        self, endpoint: str, credential: Any = None, timeout: float = G1_BUDGET_SECONDS
+    ) -> None:
+        if not endpoint:
+            raise RuntimeError("AZURE_CONTENT_SAFETY_ENDPOINT is not configured")
+        self._endpoint = endpoint.rstrip("/")
+        self._credential = credential
+        self._timeout = timeout
+        self._client: Any = None
+
+    async def _headers(self) -> dict[str, str]:
+        if self._credential is None:
+            from azure.identity.aio import DefaultAzureCredential
+
+            self._credential = DefaultAzureCredential()
+        token = await self._credential.get_token("https://cognitiveservices.azure.com/.default")
+        return {"Authorization": f"Bearer {token.token}"}
+
+    async def _post(self, operation: str, body: dict[str, Any]) -> dict[str, Any]:
+        import httpx
+
+        if self._client is None:
+            self._client = httpx.AsyncClient(timeout=self._timeout)
+        response = await self._client.post(
+            f"{self._endpoint}/contentsafety/text:{operation}",
+            params={"api-version": CONTENT_SAFETY_API_VERSION},
+            headers=await self._headers(),
+            json=body,
+        )
+        response.raise_for_status()
+        return response.json()
+
+    async def shield_prompt(self, text: str) -> bool:
+        data = await self._post("shieldPrompt", {"userPrompt": text[:10000], "documents": []})
+        return bool((data.get("userPromptAnalysis") or {}).get("attackDetected"))
+
+    async def analyze(self, text: str, blocklists: list[str]) -> TextAnalysis:
+        data = await self._post(
+            "analyze",
+            {
+                "text": text[:10000],
+                "blocklistNames": list(blocklists),
+                "haltOnBlocklistHit": bool(blocklists),
+                "outputType": "FourSeverityLevels",
+            },
+        )
+        severities = {
+            str(item.get("category")): int(item.get("severity") or 0)
+            for item in data.get("categoriesAnalysis") or []
+        }
+        hits = [
+            str(m.get("blocklistName"))
+            for m in data.get("blocklistsMatch") or []
+            if m.get("blocklistName")
+        ]
+        return TextAnalysis(severities=severities, blocklists_hit=list(dict.fromkeys(hits)))
+
+    async def close(self) -> None:
+        if self._client is not None:
+            await self._client.aclose()
+        if self._credential is not None and hasattr(self._credential, "close"):
+            await self._credential.close()
+
+
+def join_fields(fields: dict[str, str]) -> str:
+    return "\n".join(f"[{name}] {value}" for name, value in fields.items() if value)
+
+
+class ContentSafetyGate:
+    version = "g1-cs-1"
+
+    def __init__(
+        self,
+        client: TextSafetyClient,
+        *,
+        blocklists: list[str] | tuple[str, ...] = G1_BLOCKLISTS,
+        names: dict[str, list[str]] | None = None,
+        budget_seconds: float = G1_BUDGET_SECONDS,
+    ) -> None:
+        self.client = client
+        self.blocklists = [b for b in blocklists if b in G1_BLOCKLISTS] or list(G1_BLOCKLISTS)
+        self.names = names if names is not None else name_lists()
+        self.budget_seconds = budget_seconds
+
+    def _block(self, code: str, field_name: str | None = None) -> GateDecision:
+        return GateDecision(
+            allow=False, reason_code=code, gate_version=self.version, field=field_name
+        )
+
+    async def check(self, data: GateInput) -> GateDecision:
+        fields = {k: v for k, v in data.text_fields.items() if v and v.strip()}
+        if not fields:
+            return GateDecision(allow=True, reason_code="ALLOWED", gate_version=self.version)
+        for name, value in fields.items():
+            code = name_hit(value, self.names)
+            if code:
+                return self._block(code, name)
+        text = join_fields(fields)
+        async with asyncio.timeout(self.budget_seconds):
+            attack, analysis = await asyncio.gather(
+                self.client.shield_prompt(text), self.client.analyze(text, self.blocklists)
+            )
+        if attack:
+            return self._block("prompt_attack")
+        if analysis.blocklists_hit:
+            return self._block(f"blocklist_{analysis.blocklists_hit[0]}")
+        for category, code in HARM_CODES.items():
+            if analysis.severities.get(category, 0) >= BLOCK_SEVERITY:
+                return self._block(code)
+        flags = ("possible_real_person",) if any(possible_names(v) for v in fields.values()) else ()
+        return GateDecision(
+            allow=True, reason_code="ALLOWED", gate_version=self.version, flags=flags
         )

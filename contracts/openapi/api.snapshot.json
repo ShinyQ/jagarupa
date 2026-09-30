@@ -423,6 +423,838 @@
         "title": "BrandStatus",
         "type": "object"
       },
+      "BriefFields": {
+        "additionalProperties": false,
+        "properties": {
+          "required": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Required",
+            "type": "array"
+          },
+          "visible": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Visible",
+            "type": "array"
+          }
+        },
+        "required": [
+          "visible",
+          "required"
+        ],
+        "title": "BriefFields",
+        "type": "object"
+      },
+      "CampaignBrief": {
+        "additionalProperties": false,
+        "description": "Structured brief submitted by the Studio (contracts/campaign/campaign-brief.v1).",
+        "properties": {
+          "allowFallback": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowfallback"
+          },
+          "channels": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_]{2,40}$",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Channels",
+            "type": "array"
+          },
+          "claims": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 80,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claims"
+          },
+          "confirmedMajorRuleIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$",
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmedmajorruleids"
+          },
+          "facts": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 80,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facts"
+          },
+          "fromRunId": {
+            "anyOf": [
+              {
+                "pattern": "^r-[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fromrunid"
+          },
+          "goal": {
+            "enum": [
+              "promo",
+              "new_product",
+              "occasion"
+            ],
+            "title": "Goal",
+            "type": "string"
+          },
+          "imageEngine": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imageengine"
+          },
+          "keyMessage": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keymessage"
+          },
+          "languages": {
+            "items": {
+              "enum": [
+                "id",
+                "en"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Languages",
+            "type": "array"
+          },
+          "occasion": {
+            "anyOf": [
+              {
+                "enum": [
+                  "none",
+                  "payday",
+                  "harbolnas_11_11",
+                  "harbolnas_12_12",
+                  "ramadan",
+                  "lebaran",
+                  "hut_ri_17_agustus",
+                  "natal",
+                  "imlek",
+                  "tahun_baru"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occasion"
+          },
+          "presetId": {
+            "default": "auto",
+            "pattern": "^(auto|[a-z][a-z0-9_]{2,40})$",
+            "title": "Presetid",
+            "type": "string"
+          },
+          "priceIdr": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priceidr"
+          },
+          "productAssetId": {
+            "anyOf": [
+              {
+                "pattern": "^la-[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Productassetid"
+          },
+          "productSkuClusterId": {
+            "pattern": "^sku-[0-9A-Za-z]{10,40}$",
+            "title": "Productskuclusterid",
+            "type": "string"
+          },
+          "promo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Promo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schemaVersion": {
+            "const": 1,
+            "title": "Schemaversion",
+            "type": "integer"
+          },
+          "showHalalMark": {
+            "default": false,
+            "title": "Showhalalmark",
+            "type": "boolean"
+          },
+          "showRegistration": {
+            "default": "none",
+            "enum": [
+              "none",
+              "PIRT",
+              "BPOM_MD",
+              "BPOM_ML",
+              "BPOM_NA"
+            ],
+            "title": "Showregistration",
+            "type": "string"
+          },
+          "useStorePhotos": {
+            "default": false,
+            "title": "Usestorephotos",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "productSkuClusterId",
+          "goal",
+          "channels",
+          "languages"
+        ],
+        "title": "CampaignBrief",
+        "type": "object"
+      },
+      "CampaignBriefDraft": {
+        "additionalProperties": false,
+        "description": "CampaignBrief v1 for estimate and pre-check: partial briefs are accepted (only goal,\nchannels and languages are required).",
+        "properties": {
+          "allowFallback": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowfallback"
+          },
+          "channels": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_]{2,40}$",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Channels",
+            "type": "array"
+          },
+          "claims": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 80,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claims"
+          },
+          "confirmedMajorRuleIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$",
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmedmajorruleids"
+          },
+          "facts": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 80,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facts"
+          },
+          "fromRunId": {
+            "anyOf": [
+              {
+                "pattern": "^r-[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fromrunid"
+          },
+          "goal": {
+            "enum": [
+              "promo",
+              "new_product",
+              "occasion"
+            ],
+            "title": "Goal",
+            "type": "string"
+          },
+          "imageEngine": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imageengine"
+          },
+          "keyMessage": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keymessage"
+          },
+          "languages": {
+            "items": {
+              "enum": [
+                "id",
+                "en"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Languages",
+            "type": "array"
+          },
+          "occasion": {
+            "anyOf": [
+              {
+                "enum": [
+                  "none",
+                  "payday",
+                  "harbolnas_11_11",
+                  "harbolnas_12_12",
+                  "ramadan",
+                  "lebaran",
+                  "hut_ri_17_agustus",
+                  "natal",
+                  "imlek",
+                  "tahun_baru"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occasion"
+          },
+          "presetId": {
+            "default": "auto",
+            "pattern": "^(auto|[a-z][a-z0-9_]{2,40})$",
+            "title": "Presetid",
+            "type": "string"
+          },
+          "priceIdr": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priceidr"
+          },
+          "productAssetId": {
+            "anyOf": [
+              {
+                "pattern": "^la-[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Productassetid"
+          },
+          "productSkuClusterId": {
+            "anyOf": [
+              {
+                "pattern": "^sku-[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Productskuclusterid"
+          },
+          "promo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Promo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schemaVersion": {
+            "const": 1,
+            "default": 1,
+            "title": "Schemaversion",
+            "type": "integer"
+          },
+          "showHalalMark": {
+            "default": false,
+            "title": "Showhalalmark",
+            "type": "boolean"
+          },
+          "showRegistration": {
+            "default": "none",
+            "enum": [
+              "none",
+              "PIRT",
+              "BPOM_MD",
+              "BPOM_ML",
+              "BPOM_NA"
+            ],
+            "title": "Showregistration",
+            "type": "string"
+          },
+          "useStorePhotos": {
+            "default": false,
+            "title": "Usestorephotos",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "goal",
+          "channels",
+          "languages"
+        ],
+        "title": "CampaignBriefDraft",
+        "type": "object"
+      },
+      "CampaignEstimate": {
+        "additionalProperties": false,
+        "properties": {
+          "estimates": {
+            "description": "005 CostEstimate per offered engine",
+            "items": {
+              "$ref": "#/components/schemas/CostEstimateOut"
+            },
+            "title": "Estimates",
+            "type": "array"
+          },
+          "loopCap": {
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Loopcap",
+            "type": "integer"
+          },
+          "n": {
+            "enum": [
+              1,
+              2,
+              4
+            ],
+            "title": "N",
+            "type": "integer"
+          },
+          "nReason": {
+            "enum": [
+              "default",
+              "rate_budget",
+              "credits",
+              "engine_capability"
+            ],
+            "title": "Nreason",
+            "type": "string"
+          },
+          "skipsGeneration": {
+            "description": "True when every selected channel is cutout_on_white or real_photo_only",
+            "title": "Skipsgeneration",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "n",
+          "nReason",
+          "loopCap",
+          "skipsGeneration",
+          "estimates"
+        ],
+        "title": "CampaignEstimate",
+        "type": "object"
+      },
+      "CampaignOptions": {
+        "additionalProperties": false,
+        "properties": {
+          "brandReady": {
+            "title": "Brandready",
+            "type": "boolean"
+          },
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/ChannelOption"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "chips": {
+            "items": {
+              "$ref": "#/components/schemas/OptionItem"
+            },
+            "title": "Chips",
+            "type": "array"
+          },
+          "fields": {
+            "$ref": "#/components/schemas/BriefFields"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/OptionItem"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "enum": [
+                "id",
+                "en"
+              ],
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "loopCap": {
+            "maximum": 2.0,
+            "minimum": 1.0,
+            "title": "Loopcap",
+            "type": "integer"
+          },
+          "nDefault": {
+            "enum": [
+              1,
+              2,
+              4
+            ],
+            "title": "Ndefault",
+            "type": "integer"
+          },
+          "occasions": {
+            "items": {
+              "$ref": "#/components/schemas/OptionItem"
+            },
+            "title": "Occasions",
+            "type": "array"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/PresetOption"
+            },
+            "title": "Presets",
+            "type": "array"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ProductOption"
+            },
+            "title": "Products",
+            "type": "array"
+          },
+          "promoTypes": {
+            "items": {
+              "$ref": "#/components/schemas/OptionItem"
+            },
+            "title": "Promotypes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fields",
+          "goals",
+          "occasions",
+          "promoTypes",
+          "channels",
+          "products",
+          "presets",
+          "chips",
+          "nDefault",
+          "loopCap",
+          "languages",
+          "brandReady"
+        ],
+        "title": "CampaignOptions",
+        "type": "object"
+      },
+      "CampaignProfileView": {
+        "additionalProperties": false,
+        "properties": {
+          "draftQuality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draftquality"
+          },
+          "finalQuality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finalquality"
+          },
+          "loopCap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loopcap"
+          },
+          "n": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N"
+          },
+          "pickTimeoutS": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Picktimeouts"
+          }
+        },
+        "title": "CampaignProfileView",
+        "type": "object"
+      },
+      "CampaignReplayInput": {
+        "additionalProperties": false,
+        "description": "Input of run kind `campaign_replay` (openapi.campaign.yaml CampaignReplayInput).",
+        "properties": {
+          "replayId": {
+            "pattern": "^rp-[0-9A-Za-z]{10,40}$",
+            "title": "Replayid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "replayId"
+        ],
+        "title": "CampaignReplayInput",
+        "type": "object"
+      },
+      "CampaignRunDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "brief": {
+            "additionalProperties": true,
+            "description": "CampaignBrief v1",
+            "title": "Brief",
+            "type": "object"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateSummary"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "copy": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "CopyPack (copyId, languages, register, disclaimers, flags, rewrites)",
+            "title": "Copy"
+          },
+          "eventsAvailable": {
+            "title": "Eventsavailable",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "campaign",
+              "campaign_replay"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "pick": {
+            "$ref": "#/components/schemas/PickView"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/CampaignProfileView"
+          },
+          "replayOf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replayof"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "campaign-result v1",
+            "title": "Result"
+          },
+          "runId": {
+            "title": "Runid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "runId",
+          "kind",
+          "brief",
+          "profile",
+          "candidates",
+          "pick",
+          "eventsAvailable"
+        ],
+        "title": "CampaignRunDetail",
+        "type": "object"
+      },
       "CandidateLogo": {
         "properties": {
           "assetId": {
@@ -504,6 +1336,93 @@
         "title": "CandidateProduct",
         "type": "object"
       },
+      "CandidateSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "candidateId": {
+            "title": "Candidateid",
+            "type": "string"
+          },
+          "chips": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chips"
+          },
+          "composited": {
+            "title": "Composited",
+            "type": "boolean"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "loop": {
+            "title": "Loop",
+            "type": "integer"
+          },
+          "presetId": {
+            "title": "Presetid",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "draft",
+              "refine",
+              "final"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "blocked",
+              "discarded",
+              "picked",
+              "best",
+              "final"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "verdicts": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "GuardianVerdict v1",
+            "title": "Verdicts"
+          }
+        },
+        "required": [
+          "candidateId",
+          "index",
+          "loop",
+          "stage",
+          "status",
+          "presetId",
+          "composited"
+        ],
+        "title": "CandidateSummary",
+        "type": "object"
+      },
       "Candidates": {
         "properties": {
           "logos": {
@@ -540,6 +1459,88 @@
           "labelKey"
         ],
         "title": "CatalogItem",
+        "type": "object"
+      },
+      "ChannelOption": {
+        "additionalProperties": false,
+        "properties": {
+          "generationMode": {
+            "enum": [
+              "generate",
+              "cutout_on_white",
+              "real_photo_only"
+            ],
+            "title": "Generationmode",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "labelKey": {
+            "title": "Labelkey",
+            "type": "string"
+          },
+          "ratio": {
+            "title": "Ratio",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "labelKey",
+          "ratio",
+          "generationMode"
+        ],
+        "title": "ChannelOption",
+        "type": "object"
+      },
+      "ChipItem": {
+        "additionalProperties": false,
+        "properties": {
+          "candidateId": {
+            "pattern": "^cand-[0-9A-Za-z]{10,40}$",
+            "title": "Candidateid",
+            "type": "string"
+          },
+          "chip": {
+            "enum": [
+              "ini_bagus",
+              "terlalu_ai",
+              "warna_norak",
+              "produknya_beda",
+              "kurang_lokal",
+              "terlalu_ramai",
+              "teks_tidak_natural"
+            ],
+            "title": "Chip",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidateId",
+          "chip"
+        ],
+        "title": "ChipItem",
+        "type": "object"
+      },
+      "ChipsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "chips": {
+            "items": {
+              "$ref": "#/components/schemas/ChipItem"
+            },
+            "maxItems": 28,
+            "minItems": 1,
+            "title": "Chips",
+            "type": "array"
+          }
+        },
+        "required": [
+          "chips"
+        ],
+        "title": "ChipsRequest",
         "type": "object"
       },
       "ConsentRequest": {
@@ -694,7 +1695,7 @@
       },
       "CreateRunRequest": {
         "additionalProperties": false,
-        "description": "Tenant never appears here (FR-016); unknown fields are rejected. The input model is chosen\nby `kind` (004 adds `brand_kit` with `BrandKitRunInput`).",
+        "description": "Tenant never appears here (FR-016); unknown fields are rejected. The input model is chosen\nby `kind` (004 adds `brand_kit` with `BrandKitRunInput`, 006 adds `campaign` with\n`CampaignBrief` and `campaign_replay` with `CampaignReplayInput`).",
         "properties": {
           "input": {
             "anyOf": [
@@ -706,6 +1707,12 @@
               },
               {
                 "$ref": "#/components/schemas/ImageProbeInput"
+              },
+              {
+                "$ref": "#/components/schemas/CampaignBrief"
+              },
+              {
+                "$ref": "#/components/schemas/CampaignReplayInput"
               }
             ],
             "title": "Input"
@@ -715,7 +1722,9 @@
             "enum": [
               "self_test",
               "brand_kit",
-              "image_probe"
+              "image_probe",
+              "campaign",
+              "campaign_replay"
             ],
             "title": "Kind",
             "type": "string"
@@ -2699,6 +3708,25 @@
         "title": "MergeRequest",
         "type": "object"
       },
+      "OptionItem": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "labelKey": {
+            "title": "Labelkey",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "labelKey"
+        ],
+        "title": "OptionItem",
+        "type": "object"
+      },
       "OriginView": {
         "properties": {
           "basedOnVersion": {
@@ -2818,6 +3846,194 @@
         "title": "PalettePatch",
         "type": "object"
       },
+      "PickRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "candidateId": {
+            "pattern": "^cand-[0-9A-Za-z]{10,40}$",
+            "title": "Candidateid",
+            "type": "string"
+          },
+          "chips": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ChipItem"
+                },
+                "maxItems": 28,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chips"
+          }
+        },
+        "required": [
+          "candidateId"
+        ],
+        "title": "PickRequest",
+        "type": "object"
+      },
+      "PickView": {
+        "additionalProperties": false,
+        "properties": {
+          "candidateId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidateid"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiresat"
+          },
+          "state": {
+            "default": "none",
+            "enum": [
+              "none",
+              "awaiting",
+              "received",
+              "auto",
+              "skipped"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "title": "PickView",
+        "type": "object"
+      },
+      "PinRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "runId": {
+            "pattern": "^r-[0-9A-Za-z]{10,40}$",
+            "title": "Runid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "runId"
+        ],
+        "title": "PinRequest",
+        "type": "object"
+      },
+      "PrecheckFinding": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "messageKey": {
+            "title": "Messagekey",
+            "type": "string"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Params"
+          },
+          "ruleId": {
+            "title": "Ruleid",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "BLOCKER",
+              "MAJOR",
+              "MINOR",
+              "INFO"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "verified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified"
+          }
+        },
+        "required": [
+          "ruleId",
+          "severity",
+          "field",
+          "messageKey"
+        ],
+        "title": "PrecheckFinding",
+        "type": "object"
+      },
+      "PrecheckResult": {
+        "additionalProperties": false,
+        "properties": {
+          "canStart": {
+            "description": "False when a BLOCKER finding refuses the start",
+            "title": "Canstart",
+            "type": "boolean"
+          },
+          "confirmRequired": {
+            "description": "MAJOR rule ids the user must confirm",
+            "items": {
+              "type": "string"
+            },
+            "title": "Confirmrequired",
+            "type": "array"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/PrecheckFinding"
+            },
+            "title": "Findings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "findings",
+          "canStart",
+          "confirmRequired"
+        ],
+        "title": "PrecheckResult",
+        "type": "object"
+      },
       "PresetItem": {
         "properties": {
           "categories": {
@@ -2846,6 +4062,41 @@
           "descriptionKey"
         ],
         "title": "PresetItem",
+        "type": "object"
+      },
+      "PresetOption": {
+        "additionalProperties": false,
+        "properties": {
+          "isDefault": {
+            "title": "Isdefault",
+            "type": "boolean"
+          },
+          "labelKey": {
+            "title": "Labelkey",
+            "type": "string"
+          },
+          "presetId": {
+            "title": "Presetid",
+            "type": "string"
+          },
+          "previewAssetId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previewassetid"
+          }
+        },
+        "required": [
+          "presetId",
+          "labelKey",
+          "isDefault"
+        ],
+        "title": "PresetOption",
         "type": "object"
       },
       "PresetsPatch": {
@@ -2932,6 +4183,70 @@
         "title": "ProbeSceneList",
         "type": "object"
       },
+      "ProductOption": {
+        "additionalProperties": false,
+        "properties": {
+          "coverAssetId": {
+            "title": "Coverassetid",
+            "type": "string"
+          },
+          "cutoutReady": {
+            "title": "Cutoutready",
+            "type": "boolean"
+          },
+          "halalDisplayAllowed": {
+            "title": "Halaldisplayallowed",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notReadyReason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "cutout_missing",
+                  "cutout_failed",
+                  "quality_poor"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notreadyreason"
+          },
+          "registrations": {
+            "items": {
+              "enum": [
+                "PIRT",
+                "BPOM_MD",
+                "BPOM_ML",
+                "BPOM_NA"
+              ],
+              "type": "string"
+            },
+            "title": "Registrations",
+            "type": "array"
+          },
+          "skuClusterId": {
+            "title": "Skuclusterid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "skuClusterId",
+          "name",
+          "coverAssetId",
+          "cutoutReady",
+          "halalDisplayAllowed",
+          "registrations"
+        ],
+        "title": "ProductOption",
+        "type": "object"
+      },
       "ProductRegulated": {
         "properties": {
           "halal": {
@@ -2965,6 +4280,102 @@
           "halal"
         ],
         "title": "ProductRegulated",
+        "type": "object"
+      },
+      "Promo": {
+        "additionalProperties": false,
+        "properties": {
+          "endDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enddate"
+          },
+          "headline": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headline"
+          },
+          "normalPriceIdr": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normalpriceidr"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "promoPriceIdr": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promopriceidr"
+          },
+          "startDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startdate"
+          },
+          "type": {
+            "enum": [
+              "none",
+              "percent_discount",
+              "price_cut",
+              "free_shipping",
+              "bundle"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "title": "Promo",
         "type": "object"
       },
       "ReadLinks": {
@@ -3392,6 +4803,65 @@
           "height"
         ],
         "title": "RenderTargetIn",
+        "type": "object"
+      },
+      "Replay": {
+        "additionalProperties": false,
+        "properties": {
+          "durationS": {
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Durations",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pinnedAt": {
+            "title": "Pinnedat",
+            "type": "string"
+          },
+          "replayId": {
+            "title": "Replayid",
+            "type": "string"
+          },
+          "sourceRunId": {
+            "title": "Sourcerunid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "replayId",
+          "sourceRunId",
+          "label",
+          "pinnedAt",
+          "durationS"
+        ],
+        "title": "Replay",
+        "type": "object"
+      },
+      "ReplayList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Replay"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "const": 5,
+            "default": 5,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ReplayList",
         "type": "object"
       },
       "RunAccepted": {
@@ -6336,6 +7806,784 @@
         "summary": "Resolved Brand {profile, rubric, rules_packs} (resolved-brand.v1).",
         "tags": [
           "brand"
+        ]
+      }
+    },
+    "/api/v1/campaigns/estimate": {
+      "post": {
+        "operationId": "estimateCampaign",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignBriefDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignEstimate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Render plan priced per offered engine with the quota-aware candidate count.",
+        "tags": [
+          "campaigns"
+        ]
+      }
+    },
+    "/api/v1/campaigns/options": {
+      "get": {
+        "operationId": "getCampaignOptions",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Options",
+        "tags": [
+          "campaigns"
+        ]
+      }
+    },
+    "/api/v1/campaigns/precheck": {
+      "post": {
+        "operationId": "precheckCampaignBrief",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignBriefDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrecheckResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Rules pre-check on claims and promo fields without starting a run.",
+        "tags": [
+          "campaigns"
+        ]
+      }
+    },
+    "/api/v1/campaigns/replays": {
+      "get": {
+        "operationId": "listCampaignReplays",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "List Replays",
+        "tags": [
+          "campaigns"
+        ]
+      },
+      "post": {
+        "operationId": "pinCampaignReplay",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Replay"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Pin a completed campaign run (owner only, at most 5, refused for demo sessions).",
+        "tags": [
+          "campaigns"
+        ]
+      }
+    },
+    "/api/v1/campaigns/replays/{replayId}": {
+      "delete": {
+        "operationId": "unpinCampaignReplay",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "replayId",
+            "required": true,
+            "schema": {
+              "pattern": "^rp-[0-9A-Za-z]{10,40}$",
+              "title": "Replayid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Unpin Replay",
+        "tags": [
+          "campaigns"
         ]
       }
     },
@@ -10226,6 +12474,32 @@
             },
             "description": "Error"
           },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -10271,7 +12545,7 @@
             "webCaller": []
           }
         ],
-        "summary": "Admission (tenant, permission, G1, credits, queue); returns 202 within 2 s.",
+        "summary": "Admission (tenant, permission, G1, credits, queue); returns 202 within 2 s. Kinds campaign (CampaignBrief v1) and campaign_replay (CampaignReplayInput) add brand, product, engine, estimate and claims checks before the reservation.",
         "tags": [
           "runs"
         ]
@@ -10401,6 +12675,133 @@
         "summary": "Get Run",
         "tags": [
           "runs"
+        ]
+      }
+    },
+    "/api/v1/runs/{runId}/campaign": {
+      "get": {
+        "operationId": "getCampaignRun",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "runId",
+            "required": true,
+            "schema": {
+              "pattern": "^r-[0-9A-Za-z]{10,40}$",
+              "title": "Runid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignRunDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Campaign Run",
+        "tags": [
+          "campaigns"
         ]
       }
     },
@@ -10541,6 +12942,299 @@
         "summary": "Cancel Run",
         "tags": [
           "runs"
+        ]
+      }
+    },
+    "/api/v1/runs/{runId}/candidates/{candidateId}/link": {
+      "get": {
+        "operationId": "getCandidateLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "runId",
+            "required": true,
+            "schema": {
+              "pattern": "^r-[0-9A-Za-z]{10,40}$",
+              "title": "Runid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "candidateId",
+            "required": true,
+            "schema": {
+              "pattern": "^cand-[0-9A-Za-z]{10,40}$",
+              "title": "Candidateid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__api__v1__schemas__ReadLink"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Candidate Link",
+        "tags": [
+          "campaigns"
+        ]
+      }
+    },
+    "/api/v1/runs/{runId}/chips": {
+      "post": {
+        "operationId": "addReasonChips",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "runId",
+            "required": true,
+            "schema": {
+              "pattern": "^r-[0-9A-Za-z]{10,40}$",
+              "title": "Runid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChipsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Stored"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Add reason chips to candidates of a run; refused for demo sessions and replays.",
+        "tags": [
+          "campaigns"
         ]
       }
     },
@@ -10827,6 +13521,165 @@
         "summary": "Generation summaries of a run owned by the active tenant (other tenants get 404).",
         "tags": [
           "images"
+        ]
+      }
+    },
+    "/api/v1/runs/{runId}/pick": {
+      "post": {
+        "operationId": "pickCandidate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "runId",
+            "required": true,
+            "schema": {
+              "pattern": "^r-[0-9A-Za-z]{10,40}$",
+              "title": "Runid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PickRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Pick accepted"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Submit the pick once while awaited; chips are dropped for demo sessions.",
+        "tags": [
+          "campaigns"
         ]
       }
     },

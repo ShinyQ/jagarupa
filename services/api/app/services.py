@@ -23,6 +23,7 @@ from app.campaign.agents import CampaignAgents, StructuredAgent, StructuredChat,
 from app.campaign.deps import CampaignDeps
 from app.campaign.hooks.defaults import install_defaults as install_campaign_hooks
 from app.campaign.repository import CampaignRepository
+from app.campaign.service import CampaignService
 from app.campaign.storage import CandidateStorage
 from app.core.caller_auth import CallerVerifier, EntraCallerVerifier
 from app.core.config import Settings
@@ -59,6 +60,7 @@ from app.runs.kinds import self_test  # noqa: F401 - registers the self_test kin
 from app.runs.kinds.base import Sleep, register
 from app.runs.kinds.brand_kit import BrandKitKind
 from app.runs.kinds.campaign import CampaignKind
+from app.runs.kinds.campaign_replay import CampaignReplayKind
 from app.runs.kinds.image_probe import ImageProbeKind
 from app.runs.kinds.library_ingest import LibraryIngestKind
 from app.runs.repository import (
@@ -172,6 +174,7 @@ class Services:
             register(ingest_kind)
             self._wire_brand(ingest_kind)
         self.campaign_deps: CampaignDeps | None = None
+        self.campaign: CampaignService | None = None
         self._wire_campaign()
 
     def _wire_images(self) -> None:
@@ -268,6 +271,8 @@ class Services:
             usage=self.image_usage,
         )
         register(CampaignKind(self.campaign_deps))
+        register(CampaignReplayKind(self.campaign_deps))
+        self.campaign = CampaignService(self.campaign_deps)
 
     @classmethod
     def from_cosmos(cls, settings: Settings) -> Services:
@@ -291,13 +296,24 @@ class Services:
         db = CosmosDb.connect(settings)
         content_safety = None
         prompt_shield = None
+        gate: InputGate = AllowAllGate()
         if settings.azure_content_safety_endpoint:
             from azure.identity.aio import DefaultAzureCredential
+
+            from app.guardrails.input_gate import ContentSafetyGate, ContentSafetyTextClient
 
             content_safety = ContentSafetyScreen(
                 settings.azure_content_safety_endpoint, DefaultAzureCredential()
             )
             prompt_shield = ContentSafetyPromptShield(settings.azure_content_safety_endpoint)
+            # Real G1 (feature 006, research R8): Prompt Shields, text analysis with the
+            # jr-id-terms and jr-brand-banned blocklists and the name check; fails closed.
+            gate = ContentSafetyGate(
+                ContentSafetyTextClient(settings.azure_content_safety_endpoint),
+                blocklists=settings.content_safety_blocklist_names,
+            )
+        else:
+            logger.warning("AZURE_CONTENT_SAFETY_ENDPOINT not set; G1 allows all input")
         campaign_agents = None
         if settings.azure_ai_project_endpoint:
             campaign_agents = build_agents(settings)
@@ -312,6 +328,7 @@ class Services:
             ledger_repo=CosmosLedgerRepository(db["usage_ledger"]),
             audit_repo=CosmosAuditRepository(db["audit"]),
             caller_verifier=EntraCallerVerifier(settings),
+            gate=gate,
             closer=db,
             library_repo=CosmosLibraryRepository(db["assets"]),
             library_blobs=BlobLibraryStore(settings),
@@ -346,6 +363,7 @@ class Services:
             self.content_safety,
             self.campaign_storage,
             self.prompt_shield,
+            getattr(self.gate, "client", None),
             getattr(self.campaign_agents, "chat", None),
         ]
         if self.library_ai is not None:

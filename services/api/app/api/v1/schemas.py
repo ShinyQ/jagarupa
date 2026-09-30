@@ -6,6 +6,12 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.campaign.models import (
+    CANDIDATE_ID_PATTERN,
+    RUN_ID_PATTERN,
+    CampaignBrief,
+    PrecheckFinding,
+)
 from app.tenancy.models import Permission
 
 Locale = Literal["id", "en"]
@@ -225,3 +231,197 @@ class CreditSummary(BaseModel):
     available: int = Field(ge=0)
     reserved: int = Field(ge=0)
     recent: list[CreditEntry] = Field(max_length=20)
+
+
+# 006 campaign engine (specs/006-campaign-engine/contracts/openapi.campaign.yaml) --------------
+
+ChipId = Literal[
+    "ini_bagus",
+    "terlalu_ai",
+    "warna_norak",
+    "produknya_beda",
+    "kurang_lokal",
+    "terlalu_ramai",
+    "teks_tidak_natural",
+]
+RegistrationKind = Literal["PIRT", "BPOM_MD", "BPOM_ML", "BPOM_NA"]
+
+
+class CampaignBriefDraft(CampaignBrief):
+    """CampaignBrief v1 for estimate and pre-check: partial briefs are accepted (only goal,
+    channels and languages are required)."""
+
+    schemaVersion: Literal[1] = 1
+    productSkuClusterId: str | None = Field(default=None, pattern=r"^sku-[0-9A-Za-z]{10,40}$")
+
+
+class OptionItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    labelKey: str
+
+
+class ChannelOption(OptionItem):
+    ratio: str
+    generationMode: Literal["generate", "cutout_on_white", "real_photo_only"]
+
+
+class ProductOption(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    skuClusterId: str
+    name: str
+    coverAssetId: str
+    cutoutReady: bool
+    halalDisplayAllowed: bool
+    registrations: list[RegistrationKind]
+    notReadyReason: Literal["cutout_missing", "cutout_failed", "quality_poor"] | None = None
+
+
+class PresetOption(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    presetId: str
+    labelKey: str
+    isDefault: bool
+    previewAssetId: str | None = None
+
+
+class BriefFields(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    visible: list[str]
+    required: list[str]
+
+
+class CampaignOptions(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    fields: BriefFields
+    goals: list[OptionItem]
+    occasions: list[OptionItem]
+    promoTypes: list[OptionItem]
+    channels: list[ChannelOption]
+    products: list[ProductOption]
+    presets: list[PresetOption]
+    chips: list[OptionItem]
+    nDefault: Literal[1, 2, 4]
+    loopCap: int = Field(ge=1, le=2)
+    languages: list[Locale]
+    brandReady: bool
+
+
+class CampaignEstimate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    n: Literal[1, 2, 4]
+    nReason: Literal["default", "rate_budget", "credits", "engine_capability"]
+    loopCap: int = Field(ge=1, le=2)
+    skipsGeneration: bool = Field(
+        description="True when every selected channel is cutout_on_white or real_photo_only"
+    )
+    estimates: list[CostEstimateOut] = Field(description="005 CostEstimate per offered engine")
+
+
+class PrecheckResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    findings: list[PrecheckFinding]
+    canStart: bool = Field(description="False when a BLOCKER finding refuses the start")
+    confirmRequired: list[str] = Field(description="MAJOR rule ids the user must confirm")
+
+
+class CandidateSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    candidateId: str
+    index: int
+    loop: int
+    stage: Literal["draft", "refine", "final"]
+    status: Literal["ready", "blocked", "discarded", "picked", "best", "final"]
+    presetId: str
+    composited: bool
+    verdicts: list[dict] | None = Field(default=None, description="GuardianVerdict v1")
+    chips: list[str] | None = None
+
+
+class CampaignProfileView(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    loopCap: int | None = None
+    n: int | None = None
+    draftQuality: str | None = None
+    finalQuality: str | None = None
+    pickTimeoutS: int | None = None
+
+
+class PickView(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    state: Literal["none", "awaiting", "received", "auto", "skipped"] = "none"
+    candidateId: str | None = None
+    expiresAt: str | None = None
+
+
+class CampaignRunDetail(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True, serialize_by_alias=True)
+
+    runId: str
+    kind: Literal["campaign", "campaign_replay"]
+    brief: dict = Field(description="CampaignBrief v1")
+    profile: CampaignProfileView
+    candidates: list[CandidateSummary]
+    pick: PickView
+    copy_: dict | None = Field(
+        default=None,
+        alias="copy",
+        description="CopyPack (copyId, languages, register, disclaimers, flags, rewrites)",
+    )
+    result: dict | None = Field(default=None, description="campaign-result v1")
+    eventsAvailable: bool
+    replayOf: str | None = None
+
+
+class ChipItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    candidateId: str = Field(pattern=CANDIDATE_ID_PATTERN)
+    chip: ChipId
+
+
+class PickRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    candidateId: str = Field(pattern=CANDIDATE_ID_PATTERN)
+    chips: list[ChipItem] | None = Field(default=None, max_length=28)
+
+
+class ChipsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    chips: list[ChipItem] = Field(min_length=1, max_length=28)
+
+
+class PinRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    runId: str = Field(pattern=RUN_ID_PATTERN)
+    label: str | None = Field(default=None, max_length=80)
+
+
+class Replay(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    replayId: str
+    sourceRunId: str
+    label: str
+    pinnedAt: str
+    durationS: int = Field(ge=1, le=90)
+
+
+class ReplayList(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    items: list[Replay]
+    limit: Literal[5] = 5
