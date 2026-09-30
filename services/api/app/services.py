@@ -103,6 +103,7 @@ class Services:
         self.platform = PlatformConfig.load(self.settings.platform_config_path)
         self.image_policy = ImagePolicy.load(self.settings.platform_config_path)
         self.catalog = ImageCatalog.load(self.settings)
+        self.catalog.auto_fallback_default = self.image_policy.auto_fallback_default
         self.pricing = Pricing(
             PriceTable.load(self.settings.image_pricing_path), self.image_policy, self.catalog
         )

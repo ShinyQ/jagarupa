@@ -139,3 +139,17 @@ Later features -> BrandService.resolve(ctx, version=None) -> Resolved Brand {pro
 - One brand per tenant (`brand_id_for(tenantId)`); versions are create-only, rollback is a new version; a `BrandReconciler` (5 min) repairs lagging pointers, stale run pointers and orphan draft folders.
 - Auto-start: the first successful `library_ingest` run admits a `brand_kit` run and reports `followUpRunId` in its result.
 - Regulated profile (halal certificates, PIRT/BPOM) is revised separately from kit versions, format checked from `config/brand/regulated.yaml` (advice, not legal clearance) and refused for demo sessions.
+
+## 10. Image Engine Layer (feature 005)
+
+```
+Settings "Mesin gambar" / picker -> Server Actions (lib/actions/images) -> api /image-engines, /estimate
+POST /runs {kind: image_probe | campaign (006)} -> admission: ImageService.admit (engine, estimate) -> reserve
+run kind -> ImageService.render -> EngineGate (pacer, fair waiters) -> SafeProvider(adapter) -> Foundry
+      -> raw + fit in raw-generations, image_generation doc, image_usage entry, image.* events -> SSE
+```
+
+- One entry point (`ImageService`); adapters are always wrapped by `SafeProvider`, so FLUX and MAI outputs never skip Content Safety.
+- Pacing is in memory (single api replica); waiting emits `status.waiting_quota` with the engine id as resource.
+- Fallback needs platform and run consent, is sticky and always visible (`image.engine_switched`).
+- Tenant settings add `imageAutoFallback`; the engine settings page `/app/settings/engines` is the single home for engine settings. Details: [ai-integration.md](ai-integration.md).

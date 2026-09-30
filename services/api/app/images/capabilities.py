@@ -71,7 +71,7 @@ class ImageCapabilities(CamelModel):
     streaming_partials: bool
     max_partial_images: int = Field(default=0, ge=0, le=3)
     builtin_content_filter: Tri
-    c2pa: Literal["yes", "unverified"]
+    c2pa: Literal["yes", "unverified"] = Field(alias="c2pa")
     rpm: int = Field(ge=0, le=1000)
 
     @field_validator("engine_id")

@@ -555,6 +555,29 @@ Context: `gpt-image-2` default quota is 5 to 9 requests/min (plan for 5, 00); on
 
 Prevention (T-60 min, [05](05-deployment-runbook.md)): no evals against `demo`, warm-up run done, `IMAGE_MAX_CONCURRENCY=2`, confirm `retry-after` handling and that 429 waits are not counted as refine loops ([13 section 6](../research/technical/13-guardrails-and-safety.md#6-handling-blocks-gracefully-in-the-flow)).
 
+### 7.7 Per-engine throttling and fallback (feature 005)
+
+Signals: `status.waiting_quota` events whose `resource` is an engine id, `image.engine_switched` in run timelines, spans `jr.image.wait` with a rising `image.wait_ms`, and `image.throttled = true` on `jr.image.generate|edit`.
+
+```kusto
+// Per-engine throttling and wait (last 1 h, 5 min bins); alert when throttled_pct > 20 for 15 min
+dependencies
+| where timestamp > ago(1h) and name in ("jr.image.generate", "jr.image.edit", "jr.image.wait")
+| extend engine = tostring(customDimensions["jagarupa.engine"]),
+         throttled = tobool(customDimensions["image.throttled"]),
+         wait_ms = toint(customDimensions["image.wait_ms"])
+| summarize ops = countif(name != "jr.image.wait"), throttled_ops = countif(throttled),
+            p95_wait_ms = percentile(wait_ms, 95) by engine, bin(timestamp, 5m)
+| extend throttled_pct = iff(ops == 0, 0.0, 100.0 * throttled_ops / ops)
+```
+
+Runbook:
+
+1. Check the engine pace: `IMAGE_RATE_LIMITS_RPM` (JSON map from azd) must not exceed the deployment quota (`az cognitiveservices usage list -l eastus2 -o table`, `-l eastus` for MAI).
+2. Confirm `IMAGE_AUTO_FALLBACK=true` and that `IMAGE_MODEL_FALLBACK_ORDER` lists deployed engines after the throttled one; tenants with fallback consent switch once per run (sticky) and see `image.engine_switched`.
+3. Without consent, runs wait up to 180 s per operation, then fail `IMAGE_QUOTA_EXHAUSTED` with a full refund; tell sellers to pick another engine or retry later.
+4. For a longer outage, remove the engine from `IMAGE_MODELS_ENABLED` (availability becomes `not_deployed`, so it is neither selectable nor a fallback target) or set its rpm to 0 (`no_quota`).
+
 ## 8. Open issues and inconsistencies
 
 - **UNVERIFIED:** Foundry project (`eastus2`) to App Insights (`indonesiacentral`) tracing connection; fallback `appi-jr-{env}-eus2` would be a new resource not in 00.

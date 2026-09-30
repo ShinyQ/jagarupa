@@ -24,7 +24,14 @@ def _down16(value: float) -> int:
     return max(16, int(math.floor(value / 16.0)) * 16)
 
 
+CROP_ONLY_MAX_EXCESS = 16  # below one multiple-of-16 step: center crop without resampling
+
+
 def _cover(request: Size, target: Size) -> SizePlan:
+    excess_w, excess_h = request.width - target.width, request.height - target.height
+    if 0 <= excess_w < CROP_ONLY_MAX_EXCESS and 0 <= excess_h < CROP_ONLY_MAX_EXCESS:
+        method = "none" if excess_w == excess_h == 0 else "crop"
+        return SizePlan(request=request, target=target, method=method, upscale_pct=0.0)
     scale = max(target.width / request.width, target.height / request.height)
     same_aspect = request.width * target.height == request.height * target.width
     if request.width == target.width and request.height == target.height:
@@ -110,7 +117,7 @@ def fit(image: Image, plan_: SizePlan) -> Image:
     target = plan_.target
     width, height = image.size
     scale = max(target.width / width, target.height / height)
-    if not math.isclose(scale, 1.0, rel_tol=1e-9):
+    if plan_.method not in ("none", "crop") and not math.isclose(scale, 1.0, rel_tol=1e-9):
         width, height = (
             max(target.width, round(width * scale)),
             max(target.height, round(height * scale)),

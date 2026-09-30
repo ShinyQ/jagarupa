@@ -135,6 +135,8 @@ class ImageCatalog:
             for alias in e.aliases:
                 self._alias[alias.lower()] = e.id
 
+        # `platform.yaml images.autoFallbackDefault`, set by the composition root.
+        self.auto_fallback_default = True
         self.allow_preview = settings.image_allow_preview_models
         self.auto_fallback_platform = settings.image_auto_fallback
         self.enabled = self._ids(_csv(settings.image_models_enabled), "IMAGE_MODELS_ENABLED")
@@ -266,6 +268,7 @@ class ImageCatalog:
         return TenantSettings(
             image_engine_default=self.platform_default,
             image_engines_allowed=allowed,
+            image_auto_fallback=self.auto_fallback_default,
             locale=locale,  # type: ignore[arg-type]
         )
 

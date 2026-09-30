@@ -196,12 +196,19 @@ class EngineGate:
 
 
 class GateRegistry:
-    def __init__(self, clock: Clock = time.monotonic) -> None:
+    def __init__(
+        self,
+        clock: Clock = time.monotonic,
+        jitter: Callable[[], float] = lambda: random.uniform(0.0, 1.0),
+    ) -> None:
         self.clock = clock
+        self.jitter = jitter
         self._gates: dict[str, EngineGate] = {}
 
     def get(self, engine_id: str, rpm: int, concurrency: int) -> EngineGate:
         gate = self._gates.get(engine_id)
         if gate is None:
-            gate = self._gates[engine_id] = EngineGate(engine_id, rpm, concurrency, self.clock)
+            gate = self._gates[engine_id] = EngineGate(
+                engine_id, rpm, concurrency, self.clock, self.jitter
+            )
         return gate

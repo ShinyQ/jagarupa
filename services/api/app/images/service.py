@@ -492,17 +492,22 @@ class ImageService:
             "endedAt": None,
         }
 
+    @staticmethod
+    async def _progress_once(run: RenderRun, engine_id: str) -> None:
+        await run.emit(
+            "run.progress",
+            {
+                "step": "image.render",
+                "messageKey": "images.progress.rendering",
+                "params": {"engine": engine_id},
+            },
+        )
+
     async def _progress(self, run: RenderRun, engine_id: str) -> None:
+        """Synthetic progress for non-streaming engines, every 3 s while rendering (FR-032)."""
         while True:
-            await run.emit(
-                "run.progress",
-                {
-                    "step": "image.render",
-                    "messageKey": "images.progress.rendering",
-                    "params": {"engine": engine_id},
-                },
-            )
             await asyncio.sleep(self.policy.progress_interval_seconds)
+            await self._progress_once(run, engine_id)
 
     async def _charge(
         self,
@@ -593,11 +598,11 @@ class ImageService:
         partial_refs: list[dict[str, str]] = []
         final = None
         render_start = self.clock()
-        progress = (
-            None
-            if caps.streaming_partials and prepared.request.partial_images
-            else asyncio.create_task(self._progress(run, engine_id))
-        )
+        streaming = caps.streaming_partials and prepared.request.partial_images > 0
+        progress = None
+        if not streaming:
+            await self._progress_once(run, engine_id)
+            progress = asyncio.create_task(self._progress(run, engine_id))
         span_name = "jr.image.edit" if op.operation == "edit" else "jr.image.generate"
         with image_span(
             span_name,
