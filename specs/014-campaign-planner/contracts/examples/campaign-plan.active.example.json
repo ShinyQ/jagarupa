@@ -1,0 +1,161 @@
+{
+  "planId": "pl-01JBPLAN1111X1212",
+  "name": "Promo 11.11 dan 12.12",
+  "brandId": "b-01JBBUSARIBRAND01",
+  "state": "active",
+  "period": {
+    "startMonth": "2026-11",
+    "months": 2
+  },
+  "calendarVersion": "2026.10.1",
+  "seriesLook": {
+    "presetId": "hangat_dapur",
+    "styleReferenceAssetIds": [
+      "la-01JBAPPROVEDREF01"
+    ],
+    "useStorePhotos": false,
+    "imageEngine": "gpt-image-2",
+    "allowFallback": true
+  },
+  "items": [
+    {
+      "itemId": "pi-01JBITEM000000001",
+      "occurrenceId": "harbolnas_11_11:2026-11-11",
+      "occurrenceDate": "2026-11-11",
+      "dateStatus": "set",
+      "productSkuClusterId": "sku-01JBSAMBALBAWANG",
+      "channels": [
+        "shopee_main",
+        "wa_status_9x16"
+      ],
+      "brief": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-01JBSAMBALBAWANG",
+        "goal": "promo",
+        "occasion": "harbolnas_11_11",
+        "promo": {
+          "type": "percent_discount",
+          "percent": 11,
+          "startDate": "2026-11-08",
+          "endDate": "2026-11-11",
+          "headline": "Diskon 11% Sambal Bawang"
+        },
+        "channels": [
+          "shopee_main",
+          "wa_status_9x16"
+        ],
+        "facts": [
+          "Sambal bawang 250 g",
+          "Tanpa pengawet"
+        ],
+        "presetId": "hangat_dapur",
+        "languages": [
+          "id"
+        ],
+        "imageEngine": "gpt-image-2",
+        "allowFallback": true,
+        "candidateCount": 1,
+        "styleReferenceAssetIds": [
+          "la-01JBAPPROVEDREF01"
+        ],
+        "styleMemory": false,
+        "useStorePhotos": false
+      },
+      "startMode": "scheduled",
+      "window": {
+        "start": "2026-11-01",
+        "latestStart": "2026-11-09"
+      },
+      "state": "ready",
+      "estimate": {
+        "maxCredits": 4,
+        "typicalIdr": 2520,
+        "typicalUsd": 0.141,
+        "perkiraan": false
+      },
+      "findings": [],
+      "confirmedMajorRuleIds": [],
+      "latestRunId": "r-01JBRUNITEM000001",
+      "approvalId": "ap-01JBAPPROVAL00001",
+      "attempts": [
+        {
+          "attempt": 1,
+          "runId": "r-01JBRUNITEM000001",
+          "origin": "plan",
+          "admittedAt": "2026-11-01T01:05:00Z",
+          "outcome": "succeeded",
+          "reasonCode": null
+        }
+      ]
+    },
+    {
+      "itemId": "pi-01JBITEM000000002",
+      "occurrenceId": "harbolnas_12_12:2026-12-12",
+      "occurrenceDate": "2026-12-12",
+      "dateStatus": "set",
+      "productSkuClusterId": "sku-01JBSAMBALBAWANG",
+      "channels": [
+        "shopee_main",
+        "wa_status_9x16"
+      ],
+      "brief": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-01JBSAMBALBAWANG",
+        "goal": "promo",
+        "occasion": "harbolnas_12_12",
+        "promo": {
+          "type": "none"
+        },
+        "channels": [
+          "shopee_main",
+          "wa_status_9x16"
+        ],
+        "facts": [
+          "Sambal bawang 250 g",
+          "Tanpa pengawet"
+        ],
+        "presetId": "hangat_dapur",
+        "languages": [
+          "id"
+        ],
+        "imageEngine": "gpt-image-2",
+        "allowFallback": true,
+        "candidateCount": 1,
+        "styleReferenceAssetIds": [
+          "la-01JBAPPROVEDREF01"
+        ],
+        "styleMemory": false,
+        "useStorePhotos": false
+      },
+      "startMode": "scheduled",
+      "window": {
+        "start": "2026-12-02",
+        "latestStart": "2026-12-10"
+      },
+      "state": "scheduled",
+      "estimate": {
+        "maxCredits": 4,
+        "typicalIdr": 2520,
+        "typicalUsd": 0.141,
+        "perkiraan": false
+      },
+      "attempts": []
+    }
+  ],
+  "totals": {
+    "creditsSettled": 3,
+    "creditsRefunded": 1,
+    "idrActual": 2380,
+    "done": 1,
+    "waiting": 1,
+    "attention": 0,
+    "expectedFinishAt": null
+  },
+  "seriesCheckStatus": "not_enough_items",
+  "notices": [],
+  "etag": "\"00000a1b-0000-0d00-0000-6721a0b40000\"",
+  "confirmedAt": "2026-10-01T03:00:00Z",
+  "cancelledAt": null,
+  "createdAt": "2026-10-01T02:55:00Z",
+  "updatedAt": "2026-11-01T01:20:00Z"
+}

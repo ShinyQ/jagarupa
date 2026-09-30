@@ -1,0 +1,24 @@
+{
+  "$comment": "Additive patch to contracts/approval/notification.v1.schema.json (010). Append kinds and add optional planId and momentId. Params carry only counts, dates, days left and i18n name keys (never custom moment names or brief text). Ids are deterministic per tenant, kind and occurrence (or item and state) for dedupe. Flat.",
+  "enumAdditions": {
+    "kind": [
+      "moment_upcoming",
+      "plan_items_waiting",
+      "plan_item_attention"
+    ]
+  },
+  "properties": {
+    "planId": {
+      "type": "string",
+      "pattern": "^pl-[0-9A-Za-z]{10,40}$"
+    },
+    "momentId": {
+      "type": "string",
+      "pattern": "^([a-z][a-z0-9_]{2,40}|custom)$"
+    },
+    "itemId": {
+      "type": "string",
+      "pattern": "^pi-[0-9A-Za-z]{10,40}$"
+    }
+  }
+}

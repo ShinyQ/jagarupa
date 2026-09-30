@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/planner/series-check.v1.schema.json",
+  "title": "Series check v1",
+  "description": "Response of GET /api/v1/planner/plans/{planId}/series-check. Advice only, code metrics, no model calls. Metric values null when unavailable. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "target",
+    "itemsIncluded",
+    "score",
+    "metrics",
+    "nearDuplicates",
+    "computedAt"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "not_enough_items",
+        "seragam",
+        "kurang_seragam"
+      ]
+    },
+    "target": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "itemsIncluded": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "score": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "presetMatch",
+        "paletteSpreadDeltaE",
+        "brightnessSpread",
+        "contrastSpread",
+        "embeddingAvailable"
+      ],
+      "properties": {
+        "presetMatch": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "paletteSpreadDeltaE": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "brightnessSpread": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "contrastSpread": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "embeddingAvailable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "nearDuplicates": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "itemA",
+          "itemB",
+          "phashDistance"
+        ],
+        "properties": {
+          "itemA": {
+            "type": "string",
+            "pattern": "^pi-[0-9A-Za-z]{10,40}$"
+          },
+          "itemB": {
+            "type": "string",
+            "pattern": "^pi-[0-9A-Za-z]{10,40}$"
+          },
+          "cosine": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": -1,
+            "maximum": 1
+          },
+          "phashDistance": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          }
+        }
+      }
+    },
+    "computedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

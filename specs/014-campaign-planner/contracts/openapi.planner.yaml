@@ -1,0 +1,230 @@
+openapi: 3.1.0
+info:
+  title: JagaRupa api, campaign planner surface (014)
+  version: 0.14.0
+  description: >
+    Additive fragment merged into contracts/openapi/api.snapshot.json. Paths are api paths behind the web tier.
+    Server Actions (lib/actions/planner/) call every operation through internalFetch; no BFF Route Handler is added
+    (live item progress reuses GET /api/v1/runs/{runId}/events through the existing SSE proxy). Tenant and person come
+    only from the verified caller context (001 X-JR-* headers); no tenant id in queries, bodies or responses. Plan, item,
+    custom moment, product, preset and reference ids of other tenants are indistinguishable from not found.
+    Mutations on plans require If-Match with the plan etag (412 maps to PLAN_STALE). Demo sessions (t-umkm-busari) may
+    call the plan operations allowlisted in lib/demo/demo.config.ts within DEMO_PLAN_LIMIT; settings and custom moment
+    writes are refused for demo. Plan linkage on runs is server-set only; POST /api/v1/runs never accepts it.
+    Flat schemas (no anyOf, oneOf, allOf). No tier parameters or fields.
+paths:
+  /api/v1/planner/calendar:
+    get:
+      operationId: getPlannerCalendar
+      summary: Resolved moment occurrences (calendar, regional by province, custom) for a month or quarter in the tenant time zone.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: from, in: query, required: false, schema: { type: string, pattern: "^[0-9]{4}-(0[1-9]|1[0-2])$" }, description: First month; default current month; at most 12 months ahead }
+        - { name: months, in: query, required: false, schema: { type: integer, enum: [1, 3], default: 1 } }
+      responses:
+        "200": { description: Calendar view, content: { application/json: { schema: { $ref: "calendar-view.v1.schema.json" } } } }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/planner/settings:
+    get:
+      operationId: getPlannerSettings
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Settings (defaults when never saved), content: { application/json: { schema: { $ref: "planner-settings.v1.schema.json" } } } }
+    put:
+      operationId: putPlannerSettings
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/IfMatchOptional" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "planner-settings.v1.schema.json" } } } }
+      responses:
+        "200": { description: Saved, content: { application/json: { schema: { $ref: "planner-settings.v1.schema.json" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/planner/custom-moments:
+    get:
+      operationId: listCustomMoments
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200":
+          description: Custom moments of the tenant (max 10)
+          content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, maxItems: 10, items: { $ref: "custom-moment.v1.schema.json" } } } } } }
+    post:
+      operationId: createCustomMoment
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "custom-moment.v1.schema.json" } } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "custom-moment.v1.schema.json" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/planner/custom-moments/{customMomentId}:
+    put:
+      operationId: updateCustomMoment
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/CustomMomentId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "custom-moment.v1.schema.json" } } } }
+      responses:
+        "200": { description: Updated, content: { application/json: { schema: { $ref: "custom-moment.v1.schema.json" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: deleteCustomMoment
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/CustomMomentId" }]
+      responses:
+        "204": { description: Deleted }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/planner/plans:
+    get:
+      operationId: listPlans
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: state, in: query, required: false, schema: { type: string, enum: [draft, active, completed, cancelled] } }
+      responses:
+        "200":
+          description: Plans of the tenant, newest first (max 50)
+          content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, maxItems: 50, items: { $ref: "campaign-plan.v1.schema.json" } } } } } }
+    post:
+      operationId: createPlan
+      summary: Create a draft plan with one item per occurrence and product (max 24; demo 3).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "campaign-plan.v1.schema.json#/$defs/PlanCreate" } } } }
+      responses:
+        "201": { description: Draft plan, content: { application/json: { schema: { $ref: "campaign-plan.v1.schema.json" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/planner/plans/{planId}:
+    get:
+      operationId: getPlan
+      summary: Plan with item states reconciled from runs and approvals and totals from the ledger.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/PlanId" }]
+      responses:
+        "200": { description: Plan, content: { application/json: { schema: { $ref: "campaign-plan.v1.schema.json" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      operationId: patchPlan
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/PlanId" }, { $ref: "#/components/parameters/IfMatch" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "campaign-plan.v1.schema.json#/$defs/PlanPatch" } } } }
+      responses:
+        "200": { description: Updated plan, content: { application/json: { schema: { $ref: "campaign-plan.v1.schema.json" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: deleteDraftPlan
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/PlanId" }, { $ref: "#/components/parameters/IfMatch" }]
+      responses:
+        "204": { description: Deleted (drafts only) }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+  /api/v1/planner/plans/{planId}/estimate:
+    post:
+      operationId: estimatePlan
+      summary: Per-item and total estimate (005/006 semantics, N = 1, plan engine) and credit coverage.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/PlanId" }]
+      responses:
+        "200": { description: Estimate, content: { application/json: { schema: { $ref: "plan-estimate.v1.schema.json" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/planner/plans/{planId}/precheck:
+    post:
+      operationId: precheckPlan
+      summary: G1 input gate and 008 rules pre-check for every draft or changed item; findings stored on items.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/PlanId" }, { $ref: "#/components/parameters/IfMatch" }]
+      responses:
+        "200": { description: Plan with item findings, content: { application/json: { schema: { $ref: "campaign-plan.v1.schema.json" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/planner/plans/{planId}/confirm:
+    post:
+      operationId: confirmPlan
+      summary: Confirm a draft plan (or newly added draft items of an active plan). No credits reserved, no runs created for items whose window has not opened.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/PlanId" }, { $ref: "#/components/parameters/IfMatch" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "campaign-plan.v1.schema.json#/$defs/ConfirmRequest" } } } }
+      responses:
+        "200": { description: Active plan, content: { application/json: { schema: { $ref: "campaign-plan.v1.schema.json" } } } }
+        "402": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/planner/plans/{planId}/cancel:
+    post:
+      operationId: cancelPlan
+      summary: Cancel unstarted items, cancel queued or running item runs (001/006 settlement and refund), keep finished items; plan becomes read-only.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/PlanId" }, { $ref: "#/components/parameters/IfMatch" }]
+      responses:
+        "200": { description: Cancelled plan, content: { application/json: { schema: { $ref: "campaign-plan.v1.schema.json" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+  /api/v1/planner/plans/{planId}/items/{itemId}/start-now:
+    post:
+      operationId: startPlanItemNow
+      summary: Make a scheduled, waiting_credits, missed or needs_attention item eligible immediately (dispatched on the next cycle, still one per tenant).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/PlanId" }, { $ref: "#/components/parameters/ItemId" }, { $ref: "#/components/parameters/IfMatch" }]
+      responses:
+        "200": { description: Updated plan, content: { application/json: { schema: { $ref: "campaign-plan.v1.schema.json" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+  /api/v1/planner/plans/{planId}/items/{itemId}/cancel:
+    post:
+      operationId: cancelPlanItem
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/PlanId" }, { $ref: "#/components/parameters/ItemId" }, { $ref: "#/components/parameters/IfMatch" }]
+      responses:
+        "200": { description: Updated plan, content: { application/json: { schema: { $ref: "campaign-plan.v1.schema.json" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+  /api/v1/planner/plans/{planId}/items/{itemId}/retry:
+    post:
+      operationId: retryPlanItem
+      summary: '"Buat ulang": schedule a new attempt for a finished or needs_attention item (also re-confirms an item blocked by PLAN_ESTIMATE_CHANGED). The body carries the estimateKey of a plan estimate computed after the change, which the owner saw; the item estimate becomes its confirmed estimate; the run reserves credits at admission; previous attempts kept.'
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/PlanId" }, { $ref: "#/components/parameters/ItemId" }, { $ref: "#/components/parameters/IfMatch" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "campaign-plan.v1.schema.json#/$defs/ConfirmRequest" } } } }
+      responses:
+        "200": { description: Updated plan, content: { application/json: { schema: { $ref: "campaign-plan.v1.schema.json" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "412": { $ref: "#/components/responses/Error" }
+  /api/v1/planner/plans/{planId}/series-check:
+    get:
+      operationId: getPlanSeriesCheck
+      summary: Advisory code-only series consistency score and near-duplicate pairs (cached by input hash).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/PlanId" }]
+      responses:
+        "200": { description: Series check, content: { application/json: { schema: { $ref: "series-check.v1.schema.json" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+components:
+  parameters:
+    UserId: { name: X-JR-User-Id, in: header, required: true, schema: { type: string } }
+    TenantId: { name: X-JR-Tenant-Id, in: header, required: true, schema: { type: string }, description: Set by the web tier from the signed session only }
+    PlanId: { name: planId, in: path, required: true, schema: { type: string, pattern: "^pl-[0-9A-Za-z]{10,40}$" } }
+    ItemId: { name: itemId, in: path, required: true, schema: { type: string, pattern: "^pi-[0-9A-Za-z]{10,40}$" } }
+    CustomMomentId: { name: customMomentId, in: path, required: true, schema: { type: string, pattern: "^cm-[0-9A-Za-z]{10,40}$" } }
+    IfMatch: { name: If-Match, in: header, required: true, schema: { type: string, maxLength: 100 } }
+    IfMatchOptional: { name: If-Match, in: header, required: false, schema: { type: string, maxLength: 100 } }
+  responses:
+    Error:
+      description: Error (001 envelope)
+      content: { application/json: { schema: { $ref: "#/components/schemas/ErrorEnvelope" } } }
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { type: object }

@@ -1,0 +1,45 @@
+{
+  "estimateKey": "9f2c4e1a7b3d5c60",
+  "maxCredits": 16,
+  "typicalIdr": 10080,
+  "typicalUsd": 0.564,
+  "perkiraan": false,
+  "availableCredits": 12,
+  "coveredCount": 3,
+  "itemCount": 4,
+  "firstItemCredits": 4,
+  "expectedMinutes": 16,
+  "priceTableVersion": "2026-09-29",
+  "engineServed": "gpt-image-2",
+  "items": [
+    {
+      "itemId": "pi-01JBITEM000000001",
+      "maxCredits": 4,
+      "typicalIdr": 2520,
+      "typicalUsd": 0.141,
+      "covered": true
+    },
+    {
+      "itemId": "pi-01JBITEM000000002",
+      "maxCredits": 4,
+      "typicalIdr": 2520,
+      "typicalUsd": 0.141,
+      "covered": true
+    },
+    {
+      "itemId": "pi-01JBITEM000000003",
+      "maxCredits": 4,
+      "typicalIdr": 2520,
+      "typicalUsd": 0.141,
+      "covered": true
+    },
+    {
+      "itemId": "pi-01JBITEM000000004",
+      "maxCredits": 4,
+      "typicalIdr": 2520,
+      "typicalUsd": 0.141,
+      "covered": false
+    }
+  ],
+  "computedAt": "2026-10-01T02:58:00Z"
+}

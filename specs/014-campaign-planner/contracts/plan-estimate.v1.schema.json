@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/planner/plan-estimate.v1.schema.json",
+  "title": "Plan estimate v1",
+  "description": "Response of POST /api/v1/planner/plans/{planId}/estimate. Per-item values follow 005/006 estimate semantics for N = 1 with the plan engine; coveredCount walks items in dispatch order against the available balance. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "estimateKey",
+    "maxCredits",
+    "typicalIdr",
+    "typicalUsd",
+    "perkiraan",
+    "availableCredits",
+    "coveredCount",
+    "itemCount",
+    "firstItemCredits",
+    "items",
+    "computedAt"
+  ],
+  "properties": {
+    "estimateKey": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16,64}$"
+    },
+    "maxCredits": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "typicalIdr": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "typicalUsd": {
+      "type": "number",
+      "minimum": 0
+    },
+    "perkiraan": {
+      "type": "boolean"
+    },
+    "availableCredits": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "coveredCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "itemCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "firstItemCredits": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "expectedMinutes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "priceTableVersion": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "engineServed": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "itemId",
+          "maxCredits",
+          "typicalIdr",
+          "typicalUsd",
+          "covered"
+        ],
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "pattern": "^pi-[0-9A-Za-z]{10,40}$"
+          },
+          "maxCredits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "typicalIdr": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "typicalUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "covered": {
+            "type": "boolean"
+          },
+          "unavailableReason": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{2,60}$"
+          }
+        }
+      }
+    },
+    "computedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

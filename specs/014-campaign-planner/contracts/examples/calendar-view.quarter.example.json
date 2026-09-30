@@ -1,0 +1,91 @@
+{
+  "calendarVersion": "2026.10.1",
+  "timeZone": "Asia/Jakarta",
+  "fromMonth": "2026-10",
+  "months": 3,
+  "occurrences": [
+    {
+      "occurrenceId": "twin_10_10:2026-10-10",
+      "source": "calendar",
+      "momentId": "twin_10_10",
+      "nameKey": "moments.twin_10_10.name",
+      "kind": "shopping_day",
+      "date": "2026-10-10",
+      "endDate": null,
+      "windowStart": "2026-10-07",
+      "windowEnd": "2026-10-10",
+      "leadStart": "2026-09-30",
+      "latestStart": "2026-10-08",
+      "dateStatus": "set",
+      "occasion": "twin_10_10",
+      "suggestedGoal": "promo",
+      "suggestedChannels": [
+        "shopee_main",
+        "wa_status_9x16",
+        "ig_feed_4x5"
+      ],
+      "coveredByPlan": false,
+      "hintKey": "moments.hint.lead_days"
+    },
+    {
+      "occurrenceId": "payday:2026-10-25",
+      "source": "calendar",
+      "momentId": "payday",
+      "nameKey": "moments.payday.name",
+      "kind": "payday",
+      "date": "2026-10-25",
+      "endDate": "2026-11-01",
+      "windowStart": "2026-10-25",
+      "windowEnd": "2026-11-01",
+      "leadStart": "2026-10-20",
+      "latestStart": "2026-10-23",
+      "dateStatus": "set",
+      "occasion": "payday",
+      "suggestedGoal": "promo",
+      "suggestedChannels": [
+        "wa_status_9x16",
+        "shopee_main"
+      ],
+      "coveredByPlan": false
+    },
+    {
+      "occurrenceId": "harbolnas_11_11:2026-11-11",
+      "source": "calendar",
+      "momentId": "harbolnas_11_11",
+      "nameKey": "moments.harbolnas_11_11.name",
+      "kind": "shopping_day",
+      "date": "2026-11-11",
+      "endDate": null,
+      "windowStart": "2026-11-08",
+      "windowEnd": "2026-11-11",
+      "leadStart": "2026-11-01",
+      "latestStart": "2026-11-09",
+      "dateStatus": "set",
+      "occasion": "harbolnas_11_11",
+      "suggestedGoal": "promo",
+      "suggestedChannels": [
+        "shopee_main",
+        "wa_status_9x16"
+      ],
+      "coveredByPlan": true
+    },
+    {
+      "occurrenceId": "imlek:2027-02-06",
+      "source": "calendar",
+      "momentId": "imlek",
+      "nameKey": "moments.imlek.name",
+      "kind": "religious",
+      "date": "2027-02-06",
+      "endDate": null,
+      "windowStart": "2027-01-30",
+      "windowEnd": "2027-02-06",
+      "leadStart": "2027-01-23",
+      "latestStart": "2027-02-04",
+      "dateStatus": "unverified",
+      "sourceNote": "Entered from the planned 2027 holiday list; confirm with SKB 3 Menteri 2027",
+      "occasion": "imlek",
+      "suggestedGoal": "occasion",
+      "coveredByPlan": false
+    }
+  ]
+}
