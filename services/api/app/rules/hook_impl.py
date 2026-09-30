@@ -34,7 +34,7 @@ from collections import OrderedDict
 from datetime import date
 from typing import TYPE_CHECKING, Any
 
-from app.campaign.hooks.base import CopyRules
+from app.campaign.hooks.base import CopyRules, ScanResult
 from app.rules.engine import StageResult, copy_texts, evaluate_stage
 from app.rules.findings import OTHER_REASON, to_precheck, to_verdict_finding
 from app.rules.resolve import ResolvedRuleSet, ResolveInput, resolve_rule_set, today_jakarta
@@ -95,12 +95,14 @@ class RulesHookImpl:
         brand: BrandContext | None,
         brief: Any,
         at: date | None = None,
+        *,
+        category: str | None = None,
     ) -> ResolvedRuleSet:
         await self.store.ensure_loaded()
         spec = ResolveInput(
             tenant_id=ctx.tenant_id,
             brand_id=brand.brand_id if brand is not None else None,
-            category=brand.category if brand is not None else None,
+            category=(brand.category if brand is not None else None) or category,
             channels=_channels(brief),
             brand_refs=list(brand.rules_packs) if brand is not None else [],
             banned_groups=dict(brand.banned_groups) if brand is not None else {},
@@ -186,6 +188,39 @@ class RulesHookImpl:
             record_findings(span, result.findings)
         playbook = await self._guidance(ctx, result, stage)
         return self._copy_rules(result, brand, playbook)
+
+    async def scan_text(
+        self,
+        ctx: TenantContext,
+        text: str,
+        brand: BrandContext | None,
+        product_category: str | None,
+    ) -> ScanResult:
+        """015: the deterministic pre-check evaluators of the resolved packs over free text (the
+        voice transcript) as field `transcript`; category from the brand, else the product.
+        Raises `RULES_UNAVAILABLE` when packs cannot load (the caller fails closed)."""
+        rules = await self.resolve(ctx, brand, None, category=product_category)
+        with rules_span("scan_text", ctx, jagarupa__rules__stage="precheck") as span:
+            result = evaluate_stage(
+                rules,
+                "precheck",
+                brief={},
+                brand=brand,
+                texts={"transcript": text},
+                at=rules.evaluation_date,
+            )
+            findings = [
+                {**f, "target": "user", "detector": "deterministic"}
+                for f in result.findings
+                if f.get("field") == "transcript"
+                and f.get("detector") == "deterministic"
+                and "start" in (f.get("evidence") or {})
+            ]
+            set_attrs(span, jagarupa__rules__fingerprint=rules.fingerprint)
+            record_findings(span, findings)
+        return ScanResult(
+            findings=findings, pack_versions=rules.pack_versions, fingerprint=rules.fingerprint
+        )
 
     async def vision_rules(
         self, ctx: TenantContext, brand: BrandContext, brief: Any, stage: str
