@@ -133,13 +133,13 @@ Cheapest checks first; the expensive judge runs only when needed ([20-anti-ai-sl
 %%{init: {"flowchart": {"wrappingWidth": 260}}}%%
 flowchart TD
     C0(["Candidate image + brief + rubric + rules packs"]) --> C1["Code checks (fast, deterministic)<br/>palette CIEDE2000, saturation,<br/>OCR gibberish (Vision Read),<br/>product fidelity pHash/embedding,<br/>sameness, composition"]
-    C1 -- "hard gate fails<br/>(stray text, product warped)" --> F["FAIL + fix instructions"]
+    C1 -- "regenerate gate fails<br/>(stray text in base image)" --> F["FAIL + fix instructions"]
     C1 --> C2["Text checks<br/>claims (BPOM, halal, OJK),<br/>banned phrases, disclaimer present"]
     C2 --> C3["Vision first pass<br/>chat = gpt-6-luna, effort xhigh<br/>JSON rubric score + findings"]
-    C3 --> D1{"Score vs threshold<br/>(pass at 80)"}
-    D1 -- "clear pass, UMKM" --> P["PASS"]
+    C3 --> D1{"Brand score vs rubric pass (75)<br/>slop score vs 75"}
+    D1 -- "clear pass" --> P["PASS"]
     D1 -- "clear fail" --> F
-    D1 -- "borderline (within 8 pts)<br/>or bank tier (always)" --> C4["Final verdict<br/>vision-judge = gpt-6-sol, effort high"]
+    D1 -- "borderline (within 8 pts)<br/>or vision gate failed" --> C4["Final verdict<br/>vision-judge = gpt-6-sol, effort high"]
     C4 -- "pass" --> P
     C4 -- "fail" --> F
     F --> D2{"Fixable in post?<br/>(color, grain, crop, footer)"}
@@ -147,7 +147,7 @@ flowchart TD
     D2 -- "no" --> LOOP["Back to Art Director<br/>with rule ids + fix hints"]
 ```
 
-`JUDGE_ESCALATION_MODE`: `borderline` for UMKM tenants, `always` for bank tenants. Sol never runs above `high`; Astra is not used.
+Escalation is fixed to borderline (feature 007, constitution v2.0.0): the final judge runs only when the brand or slop score is within `JUDGE_BORDERLINE_MARGIN` (8, overridable in `config/guardian_calibration.yaml`) of its pass mark or a vision-decided hard gate failed. Post-fixable hard gate failures (product fidelity `SLP-G02`, route `post`) do not short-circuit: the image still goes to the vision phase and the fix goes to the Composer without using a loop. At the final gate, open post findings trigger at most one re-compose. Sol never runs above `high`; Astra is not used.
 
 ---
 

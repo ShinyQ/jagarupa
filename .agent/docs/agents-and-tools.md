@@ -1,6 +1,6 @@
 # Agents & Tools Catalog
 
-Last updated: 2026-09-30 (features 006 and 011)
+Last updated: 2026-09-30 (features 006, 007 and 011)
 
 The template chat agents were removed in feature 001. Feature 006 (`specs/006-campaign-engine`) adds the campaign engine: one Microsoft Agent Framework `WorkflowBuilder` graph per run, three structured-output agents on Foundry, and hook points that later features (007 to 010) fill without editing the workflow.
 
@@ -53,6 +53,32 @@ Fallback to `chat-fallback` (gpt-6-sol, `FALLBACK_REASONING_EFFORT` at most high
 | Web | `lib/actions/listing-pack/`, `components/listing-pack/` | `getListingPack`, `getAssetLink`, `getZipLink`, `getChannelCatalog`; Studio renderers `composer.asset_ready`, `composer.completed` |
 
 Defaults until later features register: Guardian and FinalGate return `not_evaluated` (never a pass, outcome `needs_review`); Composer returns `composition: pending` when the 009 Composer is not wired (no composer storage); Save stores `campaign_result` with `pending_approval`; Rules blocks the seed must-refuse claims (`config/campaign_rules_seed.yaml`) and brand banned terms.
+
+## Brand Guardian and Slop Detector (feature 007, `services/api/app/guardian/`)
+
+Registered at api startup (`Services._wire_guardian` > `hooks_impl.install`) as the `guardian` (in-loop) and `final_gate` (final stage) hooks; the workflow never imports the slice. One `GuardianEngine.evaluate(ctx, Subject)` per candidate or composed asset:
+
+1. Safety: in-loop the 005 candidate decision, final the composed-asset result or Content Safety analysis (one retry, fail closed). Severity 2 is `needsReview` (never pass), 4+ is a `REG-SAFE-01` BLOCKER.
+2. Code: OCR (Read 4.0) and embeddings (multimodal 4.0) in parallel, people presence (YuNet, palm ONNX), then the applicable checks of `config/slop_detector.yaml` in a bounded pool (`GUARDIAN_CODE_WORKERS`): palette, grade, stray text, fidelity, sameness, composition, grounding, layout. A failed regenerate gate (stray text in the base image) short-circuits every later phase.
+3. Text: the 006 `RulesHook.copy_checks` (008 packs when installed) on visible text or approved copy, `RulesHook.channel_checks` for CH gates when present, Slop copy checks `SLP-T05`, `SLP-T06`, `SLP-T08`.
+4. Vision first pass on `GUARDIAN_FIRST_PASS_DEPLOYMENT` (Luna xhigh) with the strict `vision-judgment.v1` output; unknown rule ids, disallowed routes and code rule ids are dropped into `judgeWarnings`.
+5. Final judge on `vision-judge` (Sol at `JUDGE_REASONING_EFFORT`) only when borderline (margin from the calibration file, else 8) or a vision gate failed; both reuse `StructuredAgent` (repair once, `chat-fallback` once); still failed gives `GRD-JUDGE-01` (verdict at most refine).
+
+Aggregation (`aggregate.py`) renormalizes weights over applicable criteria, evaluates the gate catalog (`config/guardian_gates.yaml`: code, rules_hook, vision, delegated), and returns exactly one verdict plus the suggested route (`art_director`, `copywriter_post`, `copywriter`, `best_candidate`, final `composer_recompose` or `finish`). Thresholds live in `config/guardian_calibration.yaml` (engine > check > default; uncalibrated caps non-gate code checks at MINOR). Verdicts are stored in `jr/runs` (`guardian_verdict`, id `gv-<runId>-<subjectId>-<stage>-<attempt>`, idempotent) with both judgments, metrics, usage and versions; evidence crops under `runs/<runId>/guardian/<verdictId>/`; the brand fingerprint ring (30) in `jr/brands`. Report and evidence links: `GET /api/v1/runs/{runId}/guardian[/evidence-link]`.
+
+Interfaces other features use:
+
+| Interface | Where | For |
+|---|---|---|
+| `SlopDefinitionProvider.get(ctx) -> SlopDefinition`, `register_definition_provider(p)` | `app.guardian.definition` | 008 serves `global/slop-detector` from its pack |
+| `RulesHook.channel_checks(ctx, composed_asset: dict, brand) -> list[Finding]` (optional) | consumed by `checks/text/rules_bridge.py` | 008 channel packs: CH gates stay `not_evaluated` without it |
+| `composed-asset-input.v1` in `ComposeResult.assets` (assetRef `runs/<runId>/...`) | `contracts/guardian/` | 009 Composer output consumed by the final gate |
+| `Recompose` message and `final_route(verdict, count)` | `app.campaign.executors.{state,final_gate}` | one re-compose edge `final_gate > composer` (FR-046) |
+| Guardian report `guardian-report.v1`, `getGuardianReport`, `getEvidenceLink` | `app/api/v1/guardian.py`, `lib/actions/guardian/` | 010 approval view, 013 dashboards, 016 exports |
+| Metrics `jr_guardian_*` and spans `jr.guardian.*` | `app.guardian.telemetry` | 013 brand health dashboard |
+| Calibration script | `services/api/scripts/calibrate_guardian.py` | operators (day-1 thresholds) |
+
+Web: `components/guardian/` (red-pen overlay, finding groups, Detail toggle, fidelity slider) rendered by `components/campaign/result-view.tsx`; timeline narrates `agent.step.phase`.
 
 ## Tools and MCP server (feature 011)
 
