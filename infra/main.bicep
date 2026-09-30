@@ -93,6 +93,8 @@ param budgetStartDate string = utcNow('yyyy-MM-01')
 param alertTeamsWebhook string = ''
 
 var resourceToken = toLower(uniqueString(subscription().id, environmentName))
+// CD runs as the pipeline identity, which is then both principalId and ciPrincipalId.
+var ciPrincipalDistinct = ciPrincipalId == principalId ? '' : ciPrincipalId
 var tenantId = subscription().tenantId
 var tags = {
   'azd-env-name': environmentName
@@ -171,7 +173,7 @@ module cosmos 'modules/app/cosmos.bicep' = {
       { principalId: identities.outputs.apiPrincipalId, scope: 'db' }
       { principalId: identities.outputs.mcpPrincipalId, scope: 'db' }
       { principalId: principalId, scope: 'account' }
-      { principalId: ciPrincipalId, scope: 'account' }
+      { principalId: ciPrincipalDistinct, scope: 'account' }
     ]
   }
 }
@@ -342,7 +344,7 @@ var appPlan = [
 ]
 var deployers = filter([
   { id: principalId, type: principalType }
-  { id: ciPrincipalId, type: sp }
+  { id: ciPrincipalDistinct, type: sp }
 ], d => !empty(d.id))
 var deployerPlan = flatten(map(deployers, d => [
   { ref: 'D1', kind: 'search', target: searchName, sub: '', principalId: d.id, principalType: d.type, roleId: roles.searchServiceContributor }

@@ -5,10 +5,15 @@ title = "jagarupa gitleaks config"
 [extend]
 useDefault = true
 
-[allowlist]
+[[allowlists]]
 description = "Known non-secret fixtures"
 paths = [
   '''^services/api/tests/tenancy/test_blob_paths\.py$''',
   '''^specs/014-campaign-planner/contracts/examples/plan-estimate\.example\.json$''',
   '''^\.next/''',
 ]
+
+[[allowlists]]
+description = "Built-in Azure role definition ids (public GUIDs) named after Key Vault secret roles"
+regexTarget = "line"
+regexes = ['''kvSecrets(User|Officer): '[0-9a-f-]{36}'$''']

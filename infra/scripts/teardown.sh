@@ -69,7 +69,8 @@ order=(
   Microsoft.ManagedIdentity/userAssignedIdentities
 )
 for type in "${order[@]}"; do
-  mapfile -t ids < <(list_ids "$type")
+  ids=()
+  while IFS= read -r line; do [[ -n "$line" ]] && ids+=("$line"); done < <(list_ids "$type")
   [[ ${#ids[@]} -gt 0 ]] || continue
   for id in "${ids[@]}"; do
     [[ -n "$id" ]] || continue
