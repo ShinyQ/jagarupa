@@ -28,7 +28,8 @@
       "label": "Main navigation",
       "home": "Home",
       "runs": "Runs",
-      "account": "Account"
+      "account": "Account",
+      "library": "Library"
     },
     "notFound": {
       "code": "Error 404",
@@ -72,7 +73,7 @@
       "demoHint": "Try it with the sample shop of Bu Sari. In demo mode you can look around and run a self-test, but you cannot change settings.",
       "or": "or",
       "signingIn": "Signing in...",
-      "processingNotice": "Your data is processed in Microsoft Azure data centers that may be outside Indonesia."
+      "processingNotice": "Your data is processed in Microsoft Azure data centers that may be outside Indonesia. Library photos are stored in Indonesia, analyzed by AI services in the United States (East US 2 and East US), and their descriptions are stored in a search service in Sweden (Sweden Central)."
     },
     "loginErrors": {
       "generic": "Sign-in failed. Please try again.",
@@ -143,7 +144,8 @@
     },
     "kind": {
       "self_test": "Self-test",
-      "unknown": "Run"
+      "unknown": "Run",
+      "library_ingest": "Library processing"
     },
     "selfTest": {
       "tick": "Step {n} of {total}"
@@ -188,6 +190,412 @@
       "succeeded": "Run finished",
       "failed": "Run failed",
       "cancelled": "Run cancelled"
+    }
+  },
+  "library": {
+    "title": "Library",
+    "description": "All your product, logo and store photos, sorted by category.",
+    "addPhotos": "Add photos",
+    "search": {
+      "label": "Search the library",
+      "placeholder": "For example: red chili sauce bottle",
+      "submit": "Search",
+      "clear": "Clear search",
+      "results": "Results for “{q}”"
+    },
+    "view": {
+      "label": "View by",
+      "category": "Category",
+      "product": "Product"
+    },
+    "count": "{count, plural, one {# photo} other {# photos}}",
+    "loadMore": "Load more",
+    "loading": "Loading...",
+    "loadError": "The library could not be loaded.",
+    "noResults": "No photos match. Try another search or filter.",
+    "open": "Open {name}",
+    "cardAlt": "{category}: {name}",
+    "hiddenThumb": "Image hidden",
+    "noThumb": "No image yet",
+    "errorHint": "Go back to the library and try again.",
+    "limits": "{active} of {max} photos used. {ingested} of {maxIngest} photos processed in the last 30 days.",
+    "demoNotice": "Demo mode: you can upload, edit tags, set consent and manage products. Deleting photos is not available.",
+    "category": {
+      "product": "Product",
+      "packaging": "Packaging",
+      "logo": "Logo",
+      "store_front": "Store front",
+      "store_interior": "Store interior",
+      "staff": "Staff",
+      "owner": "Owner",
+      "prop": "Prop",
+      "background": "Background",
+      "lifestyle": "Lifestyle",
+      "menu": "Menu",
+      "other": "Other"
+    },
+    "band": {
+      "good": "Good",
+      "fair": "Fair",
+      "poor": "Needs a retake",
+      "label": "Quality: {band}"
+    },
+    "status": {
+      "uploaded": "Uploaded",
+      "processing": "Processing",
+      "ready": "Ready",
+      "needs_review": "Needs review",
+      "duplicate": "Duplicate",
+      "quarantined": "Hidden",
+      "failed": "Processing failed",
+      "deleted": "Deleted"
+    },
+    "badge": {
+      "duplicates": "{count, plural, one {# duplicate} other {# duplicates}}",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "cutout": "Cutout ready"
+    },
+    "cutout": {
+      "title": "Product cutout",
+      "alt": "Product cutout of {name}",
+      "description": "Your product's original pixels on a transparent background, used later when composing content.",
+      "none": "This photo is not a product or packaging, so no cutout was made.",
+      "ratio": "The product fills {percent}% of the photo",
+      "reasonsTitle": "What to check",
+      "status": {
+        "none": "No cutout",
+        "ready": "Cutout ready",
+        "needs_review": "Cutout needs review",
+        "failed": "Cutout failed"
+      },
+      "reason": {
+        "fg_too_small": "The product is too small in the photo (under 5%).",
+        "fg_too_large": "The product fills almost the whole photo (over 90%).",
+        "multiple_objects": "There are several separate objects in the photo.",
+        "touches_edge": "The product touches the edge of the photo.",
+        "holes": "The cutout has holes.",
+        "segmenter_error": "The automatic cutter could not process this photo."
+      }
+    },
+    "consent": {
+      "title": "People in the photo",
+      "question": "There are people in this photo. Did they agree to their photo being used for promotion?",
+      "staffQuestion": "Staff and owner photos need consent. Did the people in this photo agree to it being used for promotion?",
+      "yes": "Yes, they agreed",
+      "no": "No",
+      "attest": {
+        "v1": "By tapping “Yes, they agreed”, I confirm that everyone in this photo gave permission for it to be used to promote my shop."
+      },
+      "excluded": "Until consent is given, this photo is not used to create content.",
+      "declinedNote": "This photo stays in the library but is never used to create content.",
+      "recorded": "Recorded by {by} on {time}",
+      "noIdentity": "JagaRupa never tries to identify who is in a photo.",
+      "saved": "Consent saved.",
+      "status": {
+        "not_applicable": "No people",
+        "unknown": "Consent not confirmed",
+        "granted": "Consent given",
+        "declined": "Consent declined"
+      }
+    },
+    "notice": {
+      "title": "About photo processing",
+      "short": "Your original photos are stored in Indonesia. For analysis, photos are processed by AI services in the United States, and their descriptions are stored in a search service in Sweden. Photos showing people need their consent.",
+      "more": "Read more",
+      "full": "Original photos, working copies and product cutouts are stored in the Microsoft Azure Indonesia Central data center. Photo pixels are sent to Microsoft Azure AI services in East US 2 (content safety, descriptions and text) and East US (image similarity), and the results come back. Derived descriptions and search vectors (no photos, links or personal data) are stored in a search service in Sweden Central. JagaRupa never recognizes faces or identities of people in photos."
+    },
+    "progress": {
+      "normalize": "Preparing {total, plural, one {# photo} other {# photos}}",
+      "assets": "Checking and describing photos: {processed} of {total}",
+      "cluster": "Grouping products: {products} products, {duplicates} duplicates",
+      "index": "Preparing search for {assets, plural, one {# photo} other {# photos}}"
+    },
+    "empty": {
+      "title": "Your library is empty",
+      "body": "Upload 3 to 20 photos from your phone gallery: products from several angles, packaging, your logo and your store. Everyday photos are fine, JagaRupa sorts them for you.",
+      "example": "Example: 5 photos of a chili sauce bottle from the front and side, 1 logo, 1 photo of your store front.",
+      "action": "Add photos"
+    },
+    "filter": {
+      "open": "Filter",
+      "title": "Filter the library",
+      "active": "{count, plural, one {# active filter} other {# active filters}}",
+      "category": "Category",
+      "product": "Product",
+      "quality": "Quality",
+      "retake": "Needs a retake (fair and poor)",
+      "cutout": "Product cutout",
+      "people": "People in the photo",
+      "peopleYes": "With people",
+      "peopleNo": "Without people",
+      "consent": "Consent",
+      "status": "Processing status",
+      "duplicates": "Show duplicates",
+      "any": "Any",
+      "apply": "Apply",
+      "clear": "Clear filters"
+    },
+    "upload": {
+      "title": "Add photos",
+      "description": "Pick photos from your gallery or take them now. Photos are shrunk on your phone first to save data.",
+      "back": "Back to the library",
+      "camera": "Take a photo",
+      "gallery": "Choose from gallery",
+      "logoTitle": "Shop logo",
+      "logoHint": "Choose your logo file (a transparent PNG works best).",
+      "logoButton": "Choose logo",
+      "dropzone": "Drag and drop photos here",
+      "dropzoneHint": "JPEG, PNG, WebP or HEIC. Up to 30 photos per upload.",
+      "browse": "Choose files",
+      "guidance": "Tip: 3 to 20 photos is a good start. One or two photos are fine too.",
+      "selected": "{count, plural, one {# photo selected} other {# photos selected}}",
+      "overflow": "Up to 30 photos per upload. Upload the remaining {count, plural, one {# photo} other {# photos}} in another batch.",
+      "start": "Upload",
+      "declaring": "Checking photos...",
+      "remove": "Remove {name} from the list",
+      "logoTag": "Logo",
+      "exists": "Already in the library",
+      "openExisting": "View the existing photo",
+      "retry": "Try again",
+      "retryAll": "Retry failed uploads",
+      "continueWithout": "Continue without the failed photos",
+      "attention": "Some photos failed to send after 3 attempts.",
+      "networkError": "The connection dropped. Please try again.",
+      "uploadAgain": "Upload more photos",
+      "viewLibrary": "View the library",
+      "uploadProgress": "Sending {name}",
+      "phase": {
+        "preparing": "Preparing...",
+        "ready": "Ready to upload",
+        "rejected": "Rejected",
+        "exists": "Already in the library",
+        "queued": "Waiting",
+        "uploading": "Sending...",
+        "uploaded": "Sent",
+        "upload_failed": "Failed to send",
+        "processing": "Processing...",
+        "processed": "Done"
+      },
+      "retakeTitle": "Retake",
+      "retakeDescription": "Take one new photo. It is linked to the old one, and if it scores higher you can replace the old photo.",
+      "retakeOld": "Old photo"
+    },
+    "retake": {
+      "checking": "Comparing with the old photo...",
+      "offerTitle": "The new photo is better",
+      "offerBody": "New photo score {newScore}, old photo {oldScore}.",
+      "replace": "Replace the old photo",
+      "keepBoth": "Keep both",
+      "confirmTitle": "Delete the old photo?",
+      "confirmBody": "The old photo and its cutout are permanently deleted from the library. The new photo stays.",
+      "confirm": "Delete old photo",
+      "replaced": "The old photo was replaced.",
+      "notBetter": "The new photo does not score higher than the old one ({newScore} and {oldScore}). Both are kept.",
+      "demoKeep": "Demo mode: both photos are kept because deleting is not available."
+    },
+    "timeline": {
+      "title": "Library processing",
+      "counter": "{processed} of {total} done",
+      "live": "Connected",
+      "reconnecting": "Reconnecting...",
+      "closed": "Updates finished",
+      "waiting": "Waiting to be processed...",
+      "done": "All photos are processed.",
+      "partial": "Done. Some photos failed to process; you can process them again.",
+      "stopped": "Processing stopped. Unfinished photos can be processed again.",
+      "reprocess": "Process again",
+      "reprocessing": "Processing again...",
+      "openRun": "View run details",
+      "quarantined": "This photo is hidden because it did not pass the content safety check.",
+      "duplicateOf": "Matches an existing photo and is kept as a duplicate."
+    },
+    "detail": {
+      "title": "Photo details",
+      "back": "Library",
+      "imageAlt": "Photo of {name}",
+      "caption": "Description",
+      "captionOther": "Description in Indonesian",
+      "scene": "Scene",
+      "props": "Props",
+      "textRead": "Text in the photo",
+      "noText": "No readable text.",
+      "colors": "Dominant colors",
+      "colorSwatch": "{hex}, {percent}%",
+      "quality": "Photo quality",
+      "score": "Score {score} of 100",
+      "sub": {
+        "blur": "Sharpness",
+        "exposure": "Light",
+        "resolution": "Resolution",
+        "framing": "Framing"
+      },
+      "tips": "Retake tips",
+      "retake": "Retake",
+      "noTips": "This photo is good, no retake needed.",
+      "product": "Product",
+      "noProduct": "Not part of any product yet.",
+      "openProduct": "Open product",
+      "move": "Move to product",
+      "moveLabel": "Target product",
+      "moveNone": "No product",
+      "moveSubmit": "Move",
+      "variant": "Variant",
+      "tags": "Tags",
+      "noTags": "No tags yet.",
+      "source": "Source",
+      "fileName": "File name",
+      "uploadedAt": "Uploaded",
+      "uploadedBy": "Uploaded by",
+      "sourceType": {
+        "upload": "Upload",
+        "retake": "Retake",
+        "seed": "Starter sample"
+      },
+      "retakeOf": "Retake of",
+      "openOriginal": "Open the old photo",
+      "history": "Processing history",
+      "processedAt": "Processed",
+      "runLink": "Run {index}",
+      "failure": "Failed at step {step}.",
+      "userEdited": "Edited by you",
+      "aiSuggested": "Automatic suggestion",
+      "edit": "Edit details",
+      "editTitle": "Edit photo details",
+      "editDescription": "Your changes are never overwritten by automatic processing.",
+      "fieldCategory": "Category",
+      "fieldProductName": "Product name",
+      "fieldVariant": "Variant",
+      "fieldTags": "Tags",
+      "fieldTagsHint": "Separate with commas. Up to 20 tags.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Changes saved.",
+      "reload": "Reload",
+      "delete": "Delete photo",
+      "deleteTitle": "Delete this photo?",
+      "deleteBody": "The original, copies and cutout are permanently deleted within 1 minute. This cannot be undone.",
+      "deleteConfirm": "Delete permanently",
+      "deleting": "Deleting...",
+      "deleteDemo": "Demo mode cannot delete photos.",
+      "reprocess": "Process again",
+      "reprocessHint": "This photo failed to process. Try processing it again.",
+      "reprocessStarted": "Processing started again.",
+      "recategorizeHint": "The category is now a product. Process again to create the product cutout.",
+      "safetyTitle": "Needs a check first",
+      "safetyBody": "The content safety check flagged this photo. It can be used after you confirm its content is appropriate.",
+      "safetyConfirm": "The content is fine, use this photo",
+      "safetyConfirmed": "Photo confirmed.",
+      "quarantinedTitle": "Photo hidden",
+      "quarantinedBody": "This photo did not pass the content safety check, so it is not shown or used. It is deleted automatically within 30 days, or you can delete it now.",
+      "processingBody": "This photo is still processing. Reload in a moment.",
+      "notFound": "This photo was not found in your library.",
+      "loadError": "Photo details could not be loaded.",
+      "readOnly": "Only the shop owner can change photos."
+    },
+    "duplicates": {
+      "title": "Duplicates",
+      "body": "Identical or near-identical photos are grouped. The primary photo is shown; the rest are hidden but never deleted.",
+      "isPrimary": "This is the primary photo.",
+      "isHidden": "This photo is hidden as a duplicate.",
+      "primary": "Primary photo",
+      "openPrimary": "Open the primary photo",
+      "makePrimary": "Make primary",
+      "notDuplicate": "Not a duplicate",
+      "members": "{count, plural, one {# other photo in this group} other {# other photos in this group}}",
+      "done": "Duplicate group updated."
+    },
+    "similar": {
+      "title": "More like this",
+      "show": "Show similar photos",
+      "loading": "Finding similar photos...",
+      "empty": "No similar photos yet.",
+      "textOnly": "Results are based on descriptions because image similarity is not available yet.",
+      "match": "{percent}% match",
+      "unavailable": "Similar photos cannot be found for this photo yet."
+    },
+    "product": {
+      "title": "Product",
+      "listTitle": "Products",
+      "count": "{count, plural, one {# photo} other {# photos}}",
+      "coverAlt": "Cover of {name}",
+      "noCover": "No cover yet",
+      "empty": "No products yet. Upload product photos from several angles and they are grouped automatically.",
+      "variants": "Variants",
+      "sourceAi": "Named automatically",
+      "sourceUser": "Named by you",
+      "back": "Library",
+      "members": "Photos in this product",
+      "rename": "Rename",
+      "renameLabel": "Product name",
+      "setCover": "Set as cover",
+      "cover": "Cover",
+      "merge": "Merge",
+      "mergeTitle": "Merge with another product",
+      "mergeBody": "Choose the target product. All photos from “{name}” move there and “{name}” is removed. The target keeps its name.",
+      "mergeTarget": "Target product",
+      "mergeConfirm": "Merge",
+      "mergeNone": "There is no other product to merge with.",
+      "merged": "Products merged.",
+      "split": "Split",
+      "splitTitle": "Split into a new product",
+      "splitBody": "Select the photos to move to a new product.",
+      "splitName": "New product name (optional)",
+      "splitNameHint": "Leave empty to name it from the photo descriptions.",
+      "splitConfirm": "Split {count, plural, one {# photo} other {# photos}}",
+      "splitAll": "Keep at least one photo in this product.",
+      "split_done": "New product created.",
+      "select": "Select {name}",
+      "saved": "Product saved.",
+      "notFound": "This product was not found in your library.",
+      "loadError": "The product could not be loaded.",
+      "open": "Open product {name}"
+    },
+    "tip": {
+      "RT-BLUR": {
+        "title": "Blurry photo",
+        "body": "Hold the phone with both hands, tap the product to focus and keep still."
+      },
+      "RT-DARK": {
+        "title": "Too dark",
+        "body": "Retake near a window in the morning or afternoon, without flash."
+      },
+      "RT-BRIGHT": {
+        "title": "Too bright",
+        "body": "Move out of direct sunlight or lower the camera exposure."
+      },
+      "RT-BACKLIT": {
+        "title": "Backlit",
+        "body": "Turn so the window light falls on the front or side of the product."
+      },
+      "RT-LOWRES": {
+        "title": "Low resolution",
+        "body": "Use the main camera, not a screenshot or a photo forwarded on WhatsApp."
+      },
+      "RT-CUTOFF": {
+        "title": "Product cut off",
+        "body": "Step back so the whole product, lid and label included, is in frame."
+      },
+      "RT-SMALL": {
+        "title": "Product too small",
+        "body": "Move closer until it fills about two thirds of the photo."
+      },
+      "RT-CLUTTER": {
+        "title": "Busy background",
+        "body": "Use a plain surface such as white paper or cloth and clear other items."
+      },
+      "RT-TILT": {
+        "title": "Tilted",
+        "body": "Turn on the camera grid and level it with the table."
+      },
+      "RT-GLARE": {
+        "title": "Glare on the packaging",
+        "body": "Tilt the product slightly or move the light source."
+      },
+      "RT-TEXT": {
+        "title": "Label text hard to read",
+        "body": "Shoot closer and straight at the label."
+      }
     }
   },
   "tenancy": {
@@ -240,9 +648,25 @@
     "RUN_HISTORY_EXPIRED": "The history of this run is older than 7 days and is no longer kept.",
     "SYSTEM_RESTART": "The run stopped because the system restarted. Your credits were refunded.",
     "INTERNAL_ERROR": "Something went wrong on our side. Please try again.",
+    "LIBRARY_BATCH_TOO_LARGE": "Too many photos in one upload.",
+    "LIBRARY_FILE_TOO_LARGE": "The photo is too large.",
+    "LIBRARY_UNSUPPORTED_TYPE": "This file type is not supported. Use JPEG, PNG, WebP or HEIC.",
+    "LIBRARY_CAP_REACHED": "Your library limit has been reached.",
+    "LIBRARY_HASH_MISMATCH": "The file was damaged while sending. Please upload it again.",
+    "LIBRARY_BATCH_STATE": "This upload is closed or expired. Please start a new upload.",
+    "LIBRARY_CONFLICT": "The data changed on another device. Reload and try again.",
+    "LIBRARY_INVALID_OPERATION": "This change is not possible for your selection.",
+    "LIBRARY_ASSET_UNAVAILABLE": "This photo cannot be used for this action yet.",
+    "SEARCH_UNAVAILABLE": "Search is briefly unavailable. You can still browse the library.",
     "detail": {
       "INSUFFICIENT_CREDITS": "Available {available}, needed {required}.",
-      "QUEUE_FULL": "At most {max} runs can wait at once."
+      "QUEUE_FULL": "At most {max} runs can wait at once.",
+      "LIBRARY_BATCH_TOO_LARGE": "Up to {max} photos per upload.",
+      "LIBRARY_FILE_TOO_LARGE": "{fileName} is over {maxMb} MB.",
+      "LIBRARY_FILE_TOO_LARGE_GENERIC": "Up to {maxMb} MB per photo.",
+      "LIBRARY_UNSUPPORTED_TYPE": "File: {fileName}.",
+      "LIBRARY_CAP_REACHED_active": "Your library holds {current} of at most {limit} photos. Delete unused photos to make room.",
+      "LIBRARY_CAP_REACHED_ingest30d": "{current} of {limit} photos were processed in the last 30 days. Try again in a few days."
     }
   }
 }

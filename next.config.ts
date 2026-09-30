@@ -29,11 +29,12 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
           },
-          // Starter CSP; tighten per deployment requirements
+          // Starter CSP; tighten per deployment requirements. Library images load
+          // through short-lived per-blob read links (003 FR-038).
           {
             key: "Content-Security-Policy",
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://login.microsoftonline.com; worker-src 'self'; manifest-src 'self';",
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.blob.core.windows.net; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://login.microsoftonline.com; worker-src 'self'; manifest-src 'self';",
           },
         ],
       },

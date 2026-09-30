@@ -79,6 +79,8 @@ flowchart TD
     S9 --> S11[("Asset saved to library<br/>+ audit record")]
 ```
 
+Library ingest (feature 003) runs as run kind `library_ingest` (0 credits) on the shared run lifecycle: per asset normalize, Content Safety screen, code metrics, `chat` verbalization, Vision and `embed` vectors, rembg cutout for products, quality band with Bahasa retake tips and dedupe; then SKU clustering and push indexing into `assets-idx` with the tenant filter always injected.
+
 Food delivery channels (ShopeeFood, GoFood, GrabFood) skip generation: only crop and light correction of the seller's real photo ([09](../research/business/09-channel-image-specs.md)).
 
 ---

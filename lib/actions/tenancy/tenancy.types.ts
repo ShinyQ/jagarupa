@@ -2,7 +2,12 @@
 
 export type Locale = "id" | "en";
 export type Role = "owner";
-export type Permission = "runs.start" | "runs.cancel" | "settings.update";
+export type Permission =
+  | "runs.start"
+  | "runs.cancel"
+  | "settings.update"
+  | "library.read"
+  | "library.write";
 
 export type TenantSettings = {
   imageEngineDefault: string;

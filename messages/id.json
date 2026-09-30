@@ -28,7 +28,8 @@
       "label": "Navigasi utama",
       "home": "Beranda",
       "runs": "Proses",
-      "account": "Akun"
+      "account": "Akun",
+      "library": "Pustaka"
     },
     "notFound": {
       "code": "Error 404",
@@ -72,7 +73,7 @@
       "demoHint": "Coba pakai toko contoh Bu Sari. Di mode demo kamu bisa lihat-lihat dan jalankan proses uji, tapi nggak bisa ubah pengaturan.",
       "or": "atau",
       "signingIn": "Lagi masuk...",
-      "processingNotice": "Data kamu diproses di pusat data Microsoft Azure yang bisa berada di luar Indonesia."
+      "processingNotice": "Data kamu diproses di pusat data Microsoft Azure yang bisa berada di luar Indonesia. Foto di pustaka disimpan di Indonesia, dianalisis layanan AI di Amerika Serikat (East US 2 dan East US), dan deskripsinya disimpan di layanan pencarian di Swedia (Sweden Central)."
     },
     "loginErrors": {
       "generic": "Gagal masuk. Coba lagi ya.",
@@ -143,7 +144,8 @@
     },
     "kind": {
       "self_test": "Proses uji",
-      "unknown": "Proses"
+      "unknown": "Proses",
+      "library_ingest": "Proses pustaka"
     },
     "selfTest": {
       "tick": "Langkah {n} dari {total}"
@@ -188,6 +190,412 @@
       "succeeded": "Proses selesai",
       "failed": "Proses gagal",
       "cancelled": "Proses dibatalkan"
+    }
+  },
+  "library": {
+    "title": "Pustaka",
+    "description": "Semua foto produk, logo, dan toko kamu, rapi per kategori.",
+    "addPhotos": "Tambah foto",
+    "search": {
+      "label": "Cari di pustaka",
+      "placeholder": "Misalnya: sambal botol merah",
+      "submit": "Cari",
+      "clear": "Hapus pencarian",
+      "results": "Hasil untuk “{q}”"
+    },
+    "view": {
+      "label": "Tampilkan per",
+      "category": "Kategori",
+      "product": "Produk"
+    },
+    "count": "{count, plural, other {# foto}}",
+    "loadMore": "Muat lebih banyak",
+    "loading": "Lagi dimuat...",
+    "loadError": "Pustaka belum bisa dimuat.",
+    "noResults": "Nggak ada foto yang cocok. Coba ubah pencarian atau filter.",
+    "open": "Buka {name}",
+    "cardAlt": "{category}: {name}",
+    "hiddenThumb": "Gambar disembunyikan",
+    "noThumb": "Belum ada gambar",
+    "errorHint": "Kembali ke pustaka, lalu coba lagi.",
+    "limits": "{active} dari {max} foto terpakai. Dalam 30 hari terakhir {ingested} dari {maxIngest} foto sudah diproses.",
+    "demoNotice": "Mode demo: kamu bisa unggah, ubah tag, atur persetujuan, dan kelola produk. Menghapus foto nggak bisa.",
+    "category": {
+      "product": "Produk",
+      "packaging": "Kemasan",
+      "logo": "Logo",
+      "store_front": "Tampak depan toko",
+      "store_interior": "Dalam toko",
+      "staff": "Staf",
+      "owner": "Pemilik",
+      "prop": "Properti",
+      "background": "Latar",
+      "lifestyle": "Gaya hidup",
+      "menu": "Menu",
+      "other": "Lainnya"
+    },
+    "band": {
+      "good": "Bagus",
+      "fair": "Cukup",
+      "poor": "Perlu foto ulang",
+      "label": "Kualitas: {band}"
+    },
+    "status": {
+      "uploaded": "Diunggah",
+      "processing": "Lagi diproses",
+      "ready": "Siap",
+      "needs_review": "Perlu dicek",
+      "duplicate": "Duplikat",
+      "quarantined": "Disembunyikan",
+      "failed": "Gagal diproses",
+      "deleted": "Dihapus"
+    },
+    "badge": {
+      "duplicates": "{count, plural, other {# duplikat}}",
+      "people": "{count, plural, other {# orang}}",
+      "cutout": "Potongan siap"
+    },
+    "cutout": {
+      "title": "Potongan produk",
+      "alt": "Potongan produk dari {name}",
+      "description": "Piksel asli produk kamu dengan latar transparan, dipakai nanti saat bikin konten.",
+      "none": "Foto ini bukan produk atau kemasan, jadi nggak dibuatkan potongan.",
+      "ratio": "Produk mengisi {percent}% foto",
+      "reasonsTitle": "Yang perlu dicek",
+      "status": {
+        "none": "Tanpa potongan",
+        "ready": "Potongan siap",
+        "needs_review": "Potongan perlu dicek",
+        "failed": "Potongan gagal"
+      },
+      "reason": {
+        "fg_too_small": "Produk terlalu kecil di foto (kurang dari 5%).",
+        "fg_too_large": "Produk memenuhi hampir seluruh foto (lebih dari 90%).",
+        "multiple_objects": "Ada beberapa benda terpisah di foto.",
+        "touches_edge": "Produk menyentuh tepi foto.",
+        "holes": "Potongan punya bagian yang bolong.",
+        "segmenter_error": "Pemotong otomatis gagal memproses foto ini."
+      }
+    },
+    "consent": {
+      "title": "Orang di foto",
+      "question": "Ada orang di foto ini. Apakah mereka setuju fotonya dipakai untuk promosi?",
+      "staffQuestion": "Foto staf atau pemilik perlu persetujuan. Apakah orang di foto ini setuju fotonya dipakai untuk promosi?",
+      "yes": "Ya, sudah setuju",
+      "no": "Tidak",
+      "attest": {
+        "v1": "Dengan menekan “Ya, sudah setuju”, saya menyatakan bahwa semua orang di foto ini sudah memberi izin fotonya dipakai untuk promosi toko saya."
+      },
+      "excluded": "Sampai ada persetujuan, foto ini nggak dipakai buat bikin konten.",
+      "declinedNote": "Foto ini tetap disimpan, tapi nggak akan dipakai buat bikin konten.",
+      "recorded": "Dicatat oleh {by} pada {time}",
+      "noIdentity": "JagaRupa nggak pernah mengenali siapa orang di foto.",
+      "saved": "Persetujuan tersimpan.",
+      "status": {
+        "not_applicable": "Tanpa orang",
+        "unknown": "Belum ada persetujuan",
+        "granted": "Sudah setuju",
+        "declined": "Tidak setuju"
+      }
+    },
+    "notice": {
+      "title": "Tentang pemrosesan foto",
+      "short": "Foto asli kamu disimpan di Indonesia. Untuk dianalisis, foto diproses layanan AI di Amerika Serikat, dan deskripsinya disimpan di layanan pencarian di Swedia. Foto yang ada orangnya perlu persetujuan mereka.",
+      "more": "Selengkapnya",
+      "full": "Foto asli, salinan kerja, dan potongan produk disimpan di pusat data Microsoft Azure Indonesia Central. Piksel foto dikirim ke layanan AI Microsoft Azure di East US 2 (keamanan konten, deskripsi, dan teks) dan East US (kemiripan gambar), lalu hasilnya dikembalikan. Deskripsi turunan dan vektor pencarian (tanpa foto, tautan, atau data pribadi) disimpan di layanan pencarian di Sweden Central. JagaRupa nggak pernah mengenali wajah atau identitas orang di foto."
+    },
+    "progress": {
+      "normalize": "Menyiapkan {total, plural, other {# foto}}",
+      "assets": "Memeriksa dan mendeskripsikan foto: {processed} dari {total}",
+      "cluster": "Mengelompokkan produk: {products} produk, {duplicates} duplikat",
+      "index": "Menyiapkan pencarian untuk {assets, plural, other {# foto}}"
+    },
+    "empty": {
+      "title": "Pustaka kamu masih kosong",
+      "body": "Unggah 3 sampai 20 foto dari galeri HP kamu: foto produk dari beberapa sisi, kemasan, logo, dan tampak toko. Foto apa adanya juga boleh, nanti JagaRupa yang merapikan.",
+      "example": "Contoh: 5 foto botol sambal dari depan dan samping, 1 foto logo, 1 foto etalase toko.",
+      "action": "Tambah foto"
+    },
+    "filter": {
+      "open": "Filter",
+      "title": "Filter pustaka",
+      "active": "{count, plural, other {# filter aktif}}",
+      "category": "Kategori",
+      "product": "Produk",
+      "quality": "Kualitas",
+      "retake": "Perlu foto ulang (Cukup dan kurang)",
+      "cutout": "Potongan produk",
+      "people": "Orang di foto",
+      "peopleYes": "Ada orang",
+      "peopleNo": "Tanpa orang",
+      "consent": "Persetujuan",
+      "status": "Status proses",
+      "duplicates": "Tampilkan duplikat",
+      "any": "Semua",
+      "apply": "Terapkan",
+      "clear": "Hapus filter"
+    },
+    "upload": {
+      "title": "Tambah foto",
+      "description": "Pilih foto dari galeri atau ambil langsung. Foto dikecilkan dulu di HP supaya hemat kuota.",
+      "back": "Kembali ke pustaka",
+      "camera": "Ambil foto",
+      "gallery": "Pilih dari galeri",
+      "logoTitle": "Logo toko",
+      "logoHint": "Pilih file logo kamu (PNG transparan paling bagus).",
+      "logoButton": "Pilih logo",
+      "dropzone": "Tarik dan lepas foto ke sini",
+      "dropzoneHint": "JPEG, PNG, WebP, atau HEIC. Maksimal 30 foto sekali unggah.",
+      "browse": "Pilih file",
+      "guidance": "Tips: 3 sampai 20 foto sudah cukup buat mulai. Satu atau dua foto juga boleh.",
+      "selected": "{count, plural, other {# foto dipilih}}",
+      "overflow": "Maksimal 30 foto per unggahan. {count, plural, other {# foto}} sisanya bisa diunggah lagi setelah ini.",
+      "start": "Unggah",
+      "declaring": "Mengecek foto...",
+      "remove": "Hapus {name} dari daftar",
+      "logoTag": "Logo",
+      "exists": "Sudah ada di pustaka",
+      "openExisting": "Lihat foto yang sudah ada",
+      "retry": "Coba lagi",
+      "retryAll": "Coba lagi yang gagal",
+      "continueWithout": "Lanjutkan tanpa foto yang gagal",
+      "attention": "Beberapa foto gagal terkirim setelah 3 kali percobaan.",
+      "networkError": "Koneksi terputus. Coba lagi ya.",
+      "uploadAgain": "Unggah foto lain",
+      "viewLibrary": "Lihat pustaka",
+      "uploadProgress": "Mengirim {name}",
+      "phase": {
+        "preparing": "Menyiapkan...",
+        "ready": "Siap diunggah",
+        "rejected": "Ditolak",
+        "exists": "Sudah ada di pustaka",
+        "queued": "Menunggu giliran",
+        "uploading": "Mengirim...",
+        "uploaded": "Terkirim",
+        "upload_failed": "Gagal terkirim",
+        "processing": "Lagi diproses...",
+        "processed": "Selesai"
+      },
+      "retakeTitle": "Foto ulang",
+      "retakeDescription": "Ambil satu foto baru. Foto baru disambungkan ke foto lama, dan kalau hasilnya lebih bagus kamu bisa langsung ganti.",
+      "retakeOld": "Foto lama"
+    },
+    "retake": {
+      "checking": "Membandingkan dengan foto lama...",
+      "offerTitle": "Foto baru lebih bagus",
+      "offerBody": "Skor foto baru {newScore}, foto lama {oldScore}.",
+      "replace": "Ganti foto lama",
+      "keepBoth": "Simpan keduanya",
+      "confirmTitle": "Hapus foto lama?",
+      "confirmBody": "Foto lama beserta potongannya dihapus permanen dari pustaka. Foto baru tetap disimpan.",
+      "confirm": "Hapus foto lama",
+      "replaced": "Foto lama sudah diganti.",
+      "notBetter": "Foto baru belum lebih bagus dari foto lama (skor {newScore} dan {oldScore}). Dua-duanya disimpan.",
+      "demoKeep": "Mode demo: dua-duanya disimpan karena foto nggak bisa dihapus."
+    },
+    "timeline": {
+      "title": "Proses di pustaka",
+      "counter": "{processed} dari {total} selesai",
+      "live": "Tersambung",
+      "reconnecting": "Menyambung ulang...",
+      "closed": "Pembaruan selesai",
+      "waiting": "Menunggu giliran diproses...",
+      "done": "Semua foto selesai diproses.",
+      "partial": "Selesai. Sebagian foto gagal diproses, kamu bisa proses ulang.",
+      "stopped": "Proses berhenti. Foto yang belum selesai bisa diproses ulang.",
+      "reprocess": "Proses ulang",
+      "reprocessing": "Memproses ulang...",
+      "openRun": "Lihat detail proses",
+      "quarantined": "Foto ini disembunyikan karena nggak lolos pemeriksaan keamanan konten.",
+      "duplicateOf": "Mirip foto yang sudah ada, disimpan sebagai duplikat."
+    },
+    "detail": {
+      "title": "Detail foto",
+      "back": "Pustaka",
+      "imageAlt": "Foto {name}",
+      "caption": "Deskripsi",
+      "captionOther": "Deskripsi dalam bahasa Inggris",
+      "scene": "Suasana",
+      "props": "Properti",
+      "textRead": "Tulisan di foto",
+      "noText": "Nggak ada tulisan yang terbaca.",
+      "colors": "Warna dominan",
+      "colorSwatch": "{hex}, {percent}%",
+      "quality": "Kualitas foto",
+      "score": "Skor {score} dari 100",
+      "sub": {
+        "blur": "Ketajaman",
+        "exposure": "Cahaya",
+        "resolution": "Resolusi",
+        "framing": "Komposisi"
+      },
+      "tips": "Saran foto ulang",
+      "retake": "Foto ulang",
+      "noTips": "Foto ini sudah bagus, nggak perlu foto ulang.",
+      "product": "Produk",
+      "noProduct": "Belum masuk produk mana pun.",
+      "openProduct": "Buka produk",
+      "move": "Pindahkan ke produk",
+      "moveLabel": "Produk tujuan",
+      "moveNone": "Tanpa produk",
+      "moveSubmit": "Pindahkan",
+      "variant": "Varian",
+      "tags": "Tag",
+      "noTags": "Belum ada tag.",
+      "source": "Asal foto",
+      "fileName": "Nama file",
+      "uploadedAt": "Diunggah",
+      "uploadedBy": "Diunggah oleh",
+      "sourceType": {
+        "upload": "Unggahan",
+        "retake": "Foto ulang",
+        "seed": "Contoh awal"
+      },
+      "retakeOf": "Foto ulang dari",
+      "openOriginal": "Buka foto lama",
+      "history": "Riwayat proses",
+      "processedAt": "Selesai diproses",
+      "runLink": "Proses {index}",
+      "failure": "Gagal di langkah {step}.",
+      "userEdited": "Diubah olehmu",
+      "aiSuggested": "Saran otomatis",
+      "edit": "Ubah detail",
+      "editTitle": "Ubah detail foto",
+      "editDescription": "Perubahanmu nggak akan ditimpa proses otomatis.",
+      "fieldCategory": "Kategori",
+      "fieldProductName": "Nama produk",
+      "fieldVariant": "Varian",
+      "fieldTags": "Tag",
+      "fieldTagsHint": "Pisahkan dengan koma. Maksimal 20 tag.",
+      "cancel": "Batal",
+      "save": "Simpan",
+      "saving": "Menyimpan...",
+      "saved": "Perubahan tersimpan.",
+      "reload": "Muat ulang",
+      "delete": "Hapus foto",
+      "deleteTitle": "Hapus foto ini?",
+      "deleteBody": "Foto asli, salinan, dan potongannya dihapus permanen dalam 1 menit. Ini nggak bisa dibatalkan.",
+      "deleteConfirm": "Hapus permanen",
+      "deleting": "Menghapus...",
+      "deleteDemo": "Mode demo nggak bisa menghapus foto.",
+      "reprocess": "Proses ulang",
+      "reprocessHint": "Foto ini gagal diproses. Coba proses ulang.",
+      "reprocessStarted": "Proses ulang dimulai.",
+      "recategorizeHint": "Kategori berubah jadi produk. Proses ulang supaya potongan produk dibuat.",
+      "safetyTitle": "Perlu dicek dulu",
+      "safetyBody": "Pemeriksaan keamanan konten menandai foto ini. Foto baru bisa dipakai setelah kamu memastikan isinya pantas.",
+      "safetyConfirm": "Isinya pantas, pakai foto ini",
+      "safetyConfirmed": "Foto sudah dikonfirmasi.",
+      "quarantinedTitle": "Foto disembunyikan",
+      "quarantinedBody": "Foto ini nggak lolos pemeriksaan keamanan konten, jadi nggak ditampilkan dan nggak dipakai. Foto akan dihapus otomatis dalam 30 hari, atau kamu bisa hapus sekarang.",
+      "processingBody": "Foto ini masih diproses. Muat ulang sebentar lagi.",
+      "notFound": "Foto ini nggak ketemu di pustaka kamu.",
+      "loadError": "Detail foto belum bisa dimuat.",
+      "readOnly": "Cuma pemilik toko yang bisa mengubah foto."
+    },
+    "duplicates": {
+      "title": "Duplikat",
+      "body": "Foto yang sama atau hampir sama dikelompokkan. Foto utama yang ditampilkan, sisanya disembunyikan tapi nggak dihapus.",
+      "isPrimary": "Foto ini foto utama.",
+      "isHidden": "Foto ini disembunyikan sebagai duplikat.",
+      "primary": "Foto utama",
+      "openPrimary": "Buka foto utama",
+      "makePrimary": "Jadikan foto utama",
+      "notDuplicate": "Bukan duplikat",
+      "members": "{count, plural, other {# foto lain di grup ini}}",
+      "done": "Grup duplikat diperbarui."
+    },
+    "similar": {
+      "title": "Mirip ini",
+      "show": "Tampilkan yang mirip",
+      "loading": "Mencari yang mirip...",
+      "empty": "Belum ada foto lain yang mirip.",
+      "textOnly": "Hasil berdasarkan deskripsi karena kemiripan gambar belum tersedia.",
+      "match": "Kemiripan {percent}%",
+      "unavailable": "Foto ini belum bisa dicarikan yang mirip."
+    },
+    "product": {
+      "title": "Produk",
+      "listTitle": "Produk",
+      "count": "{count, plural, other {# foto}}",
+      "coverAlt": "Sampul {name}",
+      "noCover": "Belum ada sampul",
+      "empty": "Belum ada produk. Unggah foto produk dari beberapa sisi, nanti dikelompokkan otomatis.",
+      "variants": "Varian",
+      "sourceAi": "Dinamai otomatis",
+      "sourceUser": "Dinamai olehmu",
+      "back": "Pustaka",
+      "members": "Foto di produk ini",
+      "rename": "Ganti nama",
+      "renameLabel": "Nama produk",
+      "setCover": "Jadikan sampul",
+      "cover": "Sampul",
+      "merge": "Gabungkan",
+      "mergeTitle": "Gabungkan dengan produk lain",
+      "mergeBody": "Pilih produk tujuan. Semua foto dari “{name}” pindah ke sana, lalu “{name}” dihapus. Nama produk tujuan yang dipakai.",
+      "mergeTarget": "Produk tujuan",
+      "mergeConfirm": "Gabungkan",
+      "mergeNone": "Belum ada produk lain buat digabungkan.",
+      "merged": "Produk sudah digabungkan.",
+      "split": "Pisahkan",
+      "splitTitle": "Pisahkan jadi produk baru",
+      "splitBody": "Pilih foto yang mau dipindah ke produk baru.",
+      "splitName": "Nama produk baru (opsional)",
+      "splitNameHint": "Kosongkan supaya dinamai dari deskripsi foto.",
+      "splitConfirm": "Pisahkan {count, plural, other {# foto}}",
+      "splitAll": "Sisakan minimal satu foto di produk ini.",
+      "split_done": "Produk baru sudah dibuat.",
+      "select": "Pilih {name}",
+      "saved": "Produk tersimpan.",
+      "notFound": "Produk ini nggak ketemu di pustaka kamu.",
+      "loadError": "Produk belum bisa dimuat.",
+      "open": "Buka produk {name}"
+    },
+    "tip": {
+      "RT-BLUR": {
+        "title": "Foto buram",
+        "body": "Pegang HP dengan dua tangan, ketuk layar pada produk untuk fokus, lalu tahan napas saat memotret."
+      },
+      "RT-DARK": {
+        "title": "Terlalu gelap",
+        "body": "Foto ulang dekat jendela, pagi atau sore hari, tanpa lampu kilat."
+      },
+      "RT-BRIGHT": {
+        "title": "Terlalu terang",
+        "body": "Geser sedikit dari sinar matahari langsung atau turunkan kecerahan di kamera."
+      },
+      "RT-BACKLIT": {
+        "title": "Cahaya dari belakang produk",
+        "body": "Putar posisi supaya cahaya jendela ada di depan atau samping produk."
+      },
+      "RT-LOWRES": {
+        "title": "Resolusi rendah",
+        "body": "Pakai kamera utama HP, jangan tangkapan layar atau foto kiriman WhatsApp."
+      },
+      "RT-CUTOFF": {
+        "title": "Produk terpotong",
+        "body": "Mundur sedikit supaya seluruh produk, termasuk tutup dan label, masuk bingkai."
+      },
+      "RT-SMALL": {
+        "title": "Produk terlalu kecil",
+        "body": "Dekatkan HP sampai produk mengisi sekitar dua pertiga foto."
+      },
+      "RT-CLUTTER": {
+        "title": "Latar terlalu ramai",
+        "body": "Pakai alas polos seperti kertas putih atau kain, singkirkan barang lain."
+      },
+      "RT-TILT": {
+        "title": "Foto miring",
+        "body": "Aktifkan garis bantu kamera dan sejajarkan dengan meja."
+      },
+      "RT-GLARE": {
+        "title": "Ada pantulan cahaya di kemasan",
+        "body": "Miringkan produk sedikit atau pindahkan sumber cahaya."
+      },
+      "RT-TEXT": {
+        "title": "Tulisan label kurang terbaca",
+        "body": "Foto lebih dekat dan tegak lurus ke label."
+      }
     }
   },
   "tenancy": {
@@ -240,9 +648,25 @@
     "RUN_HISTORY_EXPIRED": "Riwayat proses ini sudah lewat 7 hari dan nggak disimpan lagi.",
     "SYSTEM_RESTART": "Proses terhenti karena sistem dimulai ulang. Kredit kamu sudah dikembalikan.",
     "INTERNAL_ERROR": "Ada masalah di sistem kami. Coba lagi ya.",
+    "LIBRARY_BATCH_TOO_LARGE": "Terlalu banyak foto dalam satu unggahan.",
+    "LIBRARY_FILE_TOO_LARGE": "Ukuran foto terlalu besar.",
+    "LIBRARY_UNSUPPORTED_TYPE": "Jenis file ini nggak didukung. Pakai JPEG, PNG, WebP, atau HEIC.",
+    "LIBRARY_CAP_REACHED": "Batas pustaka kamu sudah tercapai.",
+    "LIBRARY_HASH_MISMATCH": "File rusak waktu dikirim. Coba unggah lagi.",
+    "LIBRARY_BATCH_STATE": "Unggahan ini sudah ditutup atau kedaluwarsa. Mulai unggahan baru ya.",
+    "LIBRARY_CONFLICT": "Data sudah berubah di perangkat lain. Muat ulang, lalu coba lagi.",
+    "LIBRARY_INVALID_OPERATION": "Perubahan ini nggak bisa dilakukan untuk pilihan kamu.",
+    "LIBRARY_ASSET_UNAVAILABLE": "Foto ini belum bisa dipakai untuk aksi ini.",
+    "SEARCH_UNAVAILABLE": "Pencarian lagi nggak bisa dipakai sebentar. Pustaka tetap bisa dilihat.",
     "detail": {
       "INSUFFICIENT_CREDITS": "Tersedia {available}, butuh {required}.",
-      "QUEUE_FULL": "Maksimal {max} proses antre sekaligus."
+      "QUEUE_FULL": "Maksimal {max} proses antre sekaligus.",
+      "LIBRARY_BATCH_TOO_LARGE": "Maksimal {max} foto sekali unggah.",
+      "LIBRARY_FILE_TOO_LARGE": "{fileName} lebih dari {maxMb} MB.",
+      "LIBRARY_FILE_TOO_LARGE_GENERIC": "Maksimal {maxMb} MB per foto.",
+      "LIBRARY_UNSUPPORTED_TYPE": "File: {fileName}.",
+      "LIBRARY_CAP_REACHED_active": "Pustaka berisi {current} dari maksimal {limit} foto. Hapus foto yang nggak dipakai supaya ada tempat.",
+      "LIBRARY_CAP_REACHED_ingest30d": "Sudah {current} dari {limit} foto diproses dalam 30 hari terakhir. Coba lagi beberapa hari lagi."
     }
   }
 }

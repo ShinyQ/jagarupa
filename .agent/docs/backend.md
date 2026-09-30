@@ -1,6 +1,6 @@
 # Api Service (FastAPI)
 
-Last updated: 2026-09-30
+Last updated: 2026-09-30 (feature 003 library slice)
 
 `services/api/` is the internal JagaRupa api. Browsers never reach it; the Next.js web tier calls it through `internalFetch` with a verified caller token. See also `services/api/README.md`.
 
@@ -15,6 +15,8 @@ Last updated: 2026-09-30
 | `app/runs/` | `models.py`, `service.py` (admission, execution, cancel), `events.py` (event store), `sse.py`, `registry.py` (in-process job registry), `recovery.py`, `repository.py`, `kinds/` (`base.py` protocol, `self_test.py`) |
 | `app/credits/` | `ledger.py` (grant, reserve, settle, refund, adjust), `repository.py`, `pricing.py` (plan and price config) |
 | `app/queue/fair_queue.py` | Weighted fair queue across tenants |
+| `app/library/` | Smart Asset Library (feature 003): `models.py` (LibraryAsset v1, views), `ports.py` (repository, blob, search and AI protocols, `LibraryDeps`), `config.py` (`config/library.yaml`), `repository.py` (Cosmos `assets`), `storage.py` (Blob via `blob_paths`, 15 min read links), `search/` (`query_builder.py` tenant-bound filters, `client.py` AI Search, `documents.py`), `service.py` (batches, edits, consent, products, duplicates, delete, `find_similar`), `reconciler.py` (60 s loop: stale index, purges, batch expiry, vector retries), `ai/` (Content Safety, `chat` verbalizer with `chat-fallback`, Vision vectors, `embed`, rembg segmenter), `pipeline/` (Agent Framework ingest workflow: normalize, safety, metrics, verbalize, embed, segment, quality, dedupe, cluster, index) |
+| `app/runs/kinds/library_ingest.py` | Run kind `library_ingest` (0 credits) wrapping the ingest workflow |
 | `app/guardrails/input_gate.py` | G1 input gate protocol and default allow-all gate (fail closed) |
 | `app/db/cosmos.py` | One async Cosmos client (keyless), container specs |
 | `config/platform.yaml` | Plans (`free`, `demo`: weight, `maxActiveRuns`, `maxQueuedRuns`, `grantCredits`) and `runKindPrices` |
@@ -41,6 +43,14 @@ All `/api/v1/*` routes require the caller token and `X-JR-*` headers (see [authe
 | `POST /api/v1/runs/{runId}/cancel` | `cancelRun` | `RUN_NOT_CANCELLABLE` once ended |
 | `GET /api/v1/runs/{runId}/events` | `streamRunEvents` | Resumable SSE (`Last-Event-ID`) |
 | `POST /api/v1/audit/demo-refusal` | `recordDemoRefusal` | Demo sessions only; records a web-tier refusal |
+| `POST /api/v1/library/batches` | `createLibraryBatch` | Declare 1 to 30 files; caps, types, sizes and content-hash dedupe before any bytes move |
+| `PUT /api/v1/library/batches/{batchId}/files/{assetId}` | `putLibraryFile` | Raw bytes streamed through the BFF; re-hash, sniff, GPS/serial EXIF strip, store original |
+| `POST /api/v1/library/batches/{batchId}/commit` | `commitLibraryBatch` | `202 {runId}`: run kind `library_ingest` |
+| `GET /api/v1/library/assets` | `listLibraryAssets` | Record paging, or hybrid semantic search with `q` (tenant filter injected) |
+| `GET/PATCH/DELETE /api/v1/library/assets/{assetId}` | `getLibraryAsset`, `updateLibraryAsset`, `deleteLibraryAsset` | `If-Match` on writes; delete refused for demo |
+| `POST /api/v1/library/assets/{assetId}/reingest`, `PUT .../consent`, `POST .../safety-confirm`, `POST .../duplicate-override`, `GET .../similar` | see `contracts/openapi/api.snapshot.json` | Consent attestation, safety confirm, duplicate overrides, "Mirip ini" |
+| `GET /api/v1/library/skus`, `POST /api/v1/library/skus/merge`, `PATCH /api/v1/library/skus/{skuId}`, `POST .../split` | products | Rename, cover, merge, split (audited) |
+| `GET /api/v1/library/limits` | `getLibraryLimits` | Caps and usage |
 
 Error envelope: `{ "error": { "code", "message", "details" } }`. Codes and statuses (`app/core/errors.py`, `specs/001-platform-foundation/contracts/error-codes.md`): `UNAUTHENTICATED` 401, `NO_ACCESS` / `TENANT_FORBIDDEN` / `ROLE_FORBIDDEN` / `DEMO_READ_ONLY` 403, `NOT_FOUND` 404, `VALIDATION_ERROR` / `INPUT_BLOCKED` / `ENGINE_NOT_ALLOWED` 422, `INSUFFICIENT_CREDITS` 402, `QUEUE_FULL` 429, `RUN_NOT_CANCELLABLE` 409, `RUN_HISTORY_EXPIRED` 410, `G1_UNAVAILABLE` 503, `INTERNAL_ERROR` 500.
 
@@ -55,7 +65,8 @@ Database `jr` (serverless, local auth disabled, keyless access via `AZURE_COSMOS
 | `runs` | `/tenantId,/id` | Run docs |
 | `events` | `/runId` | Run events `<runId>:<seq>`, TTL 7 days |
 | `usage_ledger` | `/tenantId,/id` | Credit balance and entries |
-| `audit` | `/tenantId,/id` | Tenant creation, settings changes, G1 blocks, demo refusals |
+| `audit` | `/tenantId,/id` | Tenant creation, settings changes, G1 blocks, demo refusals, `library.*` actions |
+| `assets` | `/tenantId,/id` | `library_asset`, `sku_cluster`, `library_batch` docs (feature 003) |
 
 Containers are provisioned by feature 002 (Bicep). `scripts/sync_cosmos.py` checks names, partition keys and TTL and creates missing containers only with control-plane rights. The template containers (chat, threads, thread files, agents, `chat_usage`, `user_directory`) are gone.
 
