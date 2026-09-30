@@ -185,3 +185,77 @@ async def test_reconciler_repairs_stale_pointers(brand_env):
     assert stats["pointers"] == 1 and stats["runs"] == 1 and stats["drafts"] == 1
     brand, _ = await brand_env.repo.get_brand(ctx)
     assert brand.activeVersion == 1 and brand.activeKitRunId is None and brand.draftId is None
+
+
+async def test_reconciler_removes_draft_of_interrupted_run(brand_env):
+    from app.brand import brands
+
+    run = await start_kit(brand_env, TENANT_A)
+    ctx = brand_env.ctx(TENANT_A)
+    brand, _ = await brand_env.repo.get_brand(ctx)
+    draft, etag = await brand_env.repo.get_draft(ctx, brand.draftId)
+    doc = brand_env.env.runs.runs[(TENANT_A, run["id"])]
+    doc["state"] = "failed"
+    await brands.update(brand_env.brand.deps, ctx, lambda b: None)
+    await brand_env.env.services.brand_reconciler.run_once([TENANT_A])
+    brand, _ = await brand_env.repo.get_brand(ctx)
+    assert brand.draftId is None
+    assert await brand_env.repo.get_draft(ctx, draft.id) is None
+    del etag
+
+
+async def test_concurrent_admissions_admit_one_run(brand_env):
+    import asyncio
+
+    from app.core.errors import JrError
+
+    repo = brand_env.repo
+    real_get, real_replace = repo.get_brand, repo.replace_brand
+
+    async def slow_get(ctx):
+        await asyncio.sleep(0.005)
+        return await real_get(ctx)
+
+    async def slow_replace(ctx, brand, etag):
+        await asyncio.sleep(0.005)
+        return await real_replace(ctx, brand, etag)
+
+    repo.get_brand, repo.replace_brand = slow_get, slow_replace
+    ctx = brand_env.ctx(TENANT_A)
+    body = brand_env.run_input(TENANT_A)
+    runs = brand_env.env.services.runs
+    results = await asyncio.gather(
+        runs.start(ctx, "brand_kit", dict(body), permission="brand.write"),
+        runs.start(ctx, "brand_kit", dict(body), permission="brand.write"),
+        return_exceptions=True,
+    )
+    accepted = [r for r in results if not isinstance(r, Exception)]
+    refused = [r for r in results if isinstance(r, JrError)]
+    assert len(accepted) == 1 and len(refused) == 1
+    assert refused[0].code in ("BRANDKIT_RUN_ACTIVE", "BRANDKIT_CONFLICT")
+    from tests.conftest import wait_terminal
+
+    await wait_terminal(brand_env.env, TENANT_A, accepted[0].runId, timeout=30)
+
+
+async def test_keep_logo_from_active_restores_active_images(brand_env):
+    await confirmed_kit(brand_env, TENANT_A)
+    await start_kit(brand_env, TENANT_A, logoAssetId=None, noLogo=True, replaceDraft=True)
+    draft = await draft_of(brand_env, TENANT_A)
+    assert "logo.wordmark" in draft["links"]
+    async with brand_env.client(TENANT_A) as client:
+        res = await client.patch(
+            "/api/v1/brand/kit/draft",
+            json={"keepFromActive": ["logo"]},
+            headers={"If-Match": draft["etag"]},
+        )
+        assert res.status_code == 200, res.text
+        kept = res.json()
+        assert kept["profile"]["logo"]["source"] == "upload"
+        assert "logo.primary" in kept["links"] and "logo.wordmark" not in kept["links"]
+        res = await client.post(
+            "/api/v1/brand/kit/draft/confirm", headers={"If-Match": kept["etag"]}
+        )
+        assert res.status_code == 201
+        view = (await client.get(f"/api/v1/brand/kit/versions/{res.json()['version']}")).json()
+        assert "logo.primary" in view["links"] and "logo.wordmark" not in view["links"]

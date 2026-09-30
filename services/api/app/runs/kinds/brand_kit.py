@@ -51,8 +51,8 @@ class BrandKitKind:
     async def before_admit(self, ctx: TenantContext, data: BaseModel) -> None:
         await self.service.check_admission(ctx, data)
 
-    async def after_admit(self, ctx: TenantContext, data: BaseModel, run_id: str) -> None:  # noqa: ARG002
-        await self.service.claim_run(ctx, run_id)
+    async def after_admit(self, ctx: TenantContext, data: BaseModel, run_id: str) -> None:
+        await self.service.claim_run(ctx, run_id, data)
 
     async def execute(self, run: ExecutionContext, data: BaseModel) -> KindResult:
         from app.brand.pipeline.workflow import run_kit

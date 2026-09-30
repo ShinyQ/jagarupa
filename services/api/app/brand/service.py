@@ -290,21 +290,33 @@ class BrandService:
         if brand.draftId and not data.replaceDraft:
             raise JrError("BRANDKIT_DRAFT_EXISTS", details={"draftId": brand.draftId})
 
-    async def claim_run(self, ctx: TenantContext, run_id: str) -> None:
-        """Set the active kit run pointer and count the admission (If-Match on the brand)."""
+    async def claim_run(self, ctx: TenantContext, run_id: str, data: Any = None) -> None:
+        """Set the active kit run pointer and count the admission (If-Match on the brand). Every
+        admission rule is re-checked on the freshly read brand inside the conditional write, so
+        concurrent admissions cannot both pass."""
         from app.brand import limits
 
-        stale_check: dict[str, str | None] = {}
         brand, _ = await self._brand(ctx)
-        stale_check["active"] = await self.active_run(ctx, brand)
+        stale: set[str] = set()
+        if brand.activeKitRunId and await self.active_run(ctx, brand) is None:
+            stale.add(brand.activeKitRunId)
+        cap_limit = self.catalogs.limit("maxRunsPer24h")
+        replace = bool(getattr(data, "replaceDraft", True))
+        registry = self.runs.registry if self.runs is not None else None
 
         def change(b: Brand) -> None:
-            if (
-                b.activeKitRunId
-                and b.activeKitRunId != run_id
-                and stale_check["active"] == b.activeKitRunId
-            ):
-                raise JrError("BRANDKIT_RUN_ACTIVE", details={"runId": b.activeKitRunId})
+            pointer = b.activeKitRunId
+            if pointer and pointer != run_id:
+                live = registry is not None and registry.get(ctx.tenant_id, pointer) is not None
+                if live or pointer not in stale:
+                    raise JrError("BRANDKIT_RUN_ACTIVE", details={"runId": pointer})
+            cap = cap_state(b, cap_limit)
+            if cap.remaining <= 0:
+                raise JrError(
+                    "BRANDKIT_CAP_REACHED", details={"limit": cap_limit, "resetAt": cap.reset_at}
+                )
+            if b.draftId and not replace:
+                raise JrError("BRANDKIT_DRAFT_EXISTS", details={"draftId": b.draftId})
             b.activeKitRunId = run_id
             limits.record(b, run_id)
             if b.autoStart == "pending":
@@ -617,6 +629,9 @@ class BrandService:
             else None
         )
         self._apply_patch(draft, patch, active)
+        kept_files = set(patch.keepFromActive or []) & {"logo", "presets"}
+        if kept_files and active is not None:
+            await self._adopt_files(ctx, draft, active, kept_files)
         validator.refresh_derived(draft.profile)
         self._custom_contrast_warning(draft)
         try:
@@ -638,6 +653,30 @@ class BrandService:
         except PreconditionFailed as exc:
             raise JrError("BRANDKIT_CONFLICT") from exc
         return await self._draft_view(ctx, draft, new_etag)
+
+    async def _adopt_files(
+        self, ctx: TenantContext, draft: BrandKitDraft, active: BrandKitVersion, kept: set[str]
+    ) -> None:
+        """ "Pakai yang lama" for logo or presets also brings the active version's images."""
+        from app.brand.models import BlobRef
+
+        dst = draft_prefix(draft.brandId, draft.id)
+
+        async def adopt(raw: Any) -> BlobRef:
+            ref = BlobRef.model_validate(raw)
+            name = ref.blob.rsplit("/", 1)[-1]
+            data = await self.deps.blobs.get(ctx, ref)
+            mime = "image/png" if name.endswith(".png") else "image/jpeg"
+            return await self.deps.blobs.put(ctx, f"{dst}/{name}", data, mime)
+
+        if "logo" in kept:
+            draft.files.logo = {
+                k: await adopt(v) for k, v in (active.files.get("logo") or {}).items()
+            }
+        if "presets" in kept:
+            draft.files.previews = {
+                k: await adopt(v) for k, v in (active.files.get("previews") or {}).items()
+            }
 
     def _custom_contrast_warning(self, draft: BrandKitDraft) -> None:
         colors = draft.profile["palette"]["colors"]
@@ -686,6 +725,7 @@ class BrandService:
         rules: list[dict[str, Any]],
         meta: KitMeta,
         src_prefix: str,
+        logo_keys: set[str],
         origin: Origin,
     ) -> BrandKitVersion:
         """Create version n = latest + 1 (create-only), copy files, render the brand book and move
@@ -708,7 +748,7 @@ class BrandService:
         stored_files = {
             "brandbookId": files["brandbookId"].model_dump(),
             "brandbookEn": files["brandbookEn"].model_dump(),
-            "logo": {k: v.model_dump() for k, v in files["logo"].items()},
+            "logo": {k: v.model_dump() for k, v in files["logo"].items() if k in logo_keys},
             "previews": {
                 k: v.model_dump()
                 for k, v in files["previews"].items()
@@ -791,6 +831,7 @@ class BrandService:
                 rules=draft.rulesPacks,
                 meta=draft.meta,
                 src_prefix=draft_prefix(brand.id, draft.id),
+                logo_keys=set(draft.files.logo),
                 origin=Origin(
                     kind=kind,
                     sourceRunId=draft.runId,
@@ -849,6 +890,7 @@ class BrandService:
             rules=copy.deepcopy(source.rulesPacks),
             meta=source.meta,
             src_prefix=version_prefix(brand.id, number),
+            logo_keys=set(source.files.get("logo") or {}),
             origin=Origin(kind="rollback", basedOnVersion=brand.activeVersion, rollbackOf=number),
         )
         await self.deps.audit.record(

@@ -72,9 +72,16 @@ class BrandReconciler:
             probe += 1
         existing_latest = probe - 1
         run_active = await self.service.active_run(ctx, brand)
-        draft_gone = (
-            bool(brand.draftId) and await self.deps.repo.get_draft(ctx, brand.draftId) is None
-        )
+        draft_gone = False
+        if brand.draftId:
+            found_draft = await self.deps.repo.get_draft(ctx, brand.draftId)
+            if found_draft is None:
+                draft_gone = True
+            elif await self._interrupted(ctx, found_draft[0].runId):
+                # A kit run that died mid-flight (crash, restart) leaves no partial draft.
+                await self.deps.repo.delete_draft(ctx, brand.draftId)
+                await self.deps.blobs.delete_prefix(ctx, draft_prefix(brand.id, brand.draftId))
+                draft_gone = True
         stale_run = bool(brand.activeKitRunId) and run_active is None
 
         if existing_latest > latest or stale_run or draft_gone:
@@ -101,6 +108,13 @@ class BrandReconciler:
                 continue
             await self.deps.blobs.delete_prefix(ctx, draft_prefix(brand.id, draft_id))
             stats["folders"] += 1
+
+    async def _interrupted(self, ctx: TenantContext, run_id: str | None) -> bool:
+        runs = self.service.runs
+        if not run_id or runs is None or runs.registry.get(ctx.tenant_id, run_id) is not None:
+            return False
+        run = await runs.runs.get(ctx, run_id)
+        return run is None or (run.terminal and run.state != "succeeded")
 
     def start(self) -> None:
         if self._task is None or self._task.done():
