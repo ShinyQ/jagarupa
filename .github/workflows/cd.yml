@@ -14,11 +14,13 @@
 #     -n mii-dashboard-ai-be --xml | gh secret set AZURE_WEBAPP_PUBLISH_PROFILE_BACKEND
 # Publish profiles require SCM basic auth publishing to be enabled on each app.
 
+# JagaRupa (feature 001): automatic deploys to the inherited template App Service are disabled.
+# Deployment to Azure Container Apps (ca-jr-web, ca-jr-api) in RG-RnD-JagaRupa moves to feature
+# 002 (azd + Bicep). This workflow stays manual-only until 002 replaces it.
+
 name: CD
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       target:

@@ -1,0 +1,246 @@
+{
+  "common": {
+    "appName": "JagaRupa",
+    "appDescription": "A safe selling-content assistant for small businesses.",
+    "loading": "Loading...",
+    "retry": "Try again",
+    "save": "Save",
+    "saving": "Saving...",
+    "back": "Back",
+    "signOut": "Sign out",
+    "skipToContent": "Skip to content",
+    "demoBadge": "Demo",
+    "credits": "{count, plural, one {# credit} other {# credits}}",
+    "language": {
+      "label": "Language",
+      "groupLabel": "Choose language",
+      "id": "Bahasa Indonesia",
+      "en": "English",
+      "idShort": "ID",
+      "enShort": "EN"
+    },
+    "theme": {
+      "label": "Theme",
+      "toDark": "Switch to dark theme",
+      "toLight": "Switch to light theme"
+    },
+    "nav": {
+      "label": "Main navigation",
+      "home": "Home",
+      "runs": "Runs",
+      "account": "Account"
+    },
+    "notFound": {
+      "code": "Error 404",
+      "title": "Page not found",
+      "body": "The page you are looking for may have moved or never existed.",
+      "home": "Go home"
+    },
+    "error": {
+      "title": "Something went wrong",
+      "body": "We could not load this page. Please try again.",
+      "reference": "Reference: {id}",
+      "home": "Go home"
+    },
+    "offline": {
+      "title": "You are offline",
+      "body": "This page could not load. Check your internet connection, then try again.",
+      "retry": "Reload"
+    },
+    "palette": {
+      "open": "Open command palette",
+      "trigger": "Search",
+      "title": "Command palette",
+      "description": "Type to find a page or command. Use the up and down arrows, then Enter.",
+      "placeholder": "Search pages or commands...",
+      "empty": "Nothing matches.",
+      "groupPages": "Pages",
+      "groupActions": "Commands",
+      "settings": "Settings",
+      "switchLanguage": "Switch language to {language}",
+      "close": "Close",
+      "resultsLabel": "Results"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in to JagaRupa",
+      "subtitle": "Create tidy, safe selling content for your shop.",
+      "microsoft": "Sign in with Microsoft",
+      "microsoftUnavailable": "Sign in with Microsoft is not available in this environment.",
+      "demo": "Sign in as demo",
+      "demoHint": "Try it with the sample shop of Bu Sari. In demo mode you can look around and run a self-test, but you cannot change settings.",
+      "or": "or",
+      "signingIn": "Signing in...",
+      "processingNotice": "Your data is processed in Microsoft Azure data centers that may be outside Indonesia."
+    },
+    "loginErrors": {
+      "generic": "Sign-in failed. Please try again.",
+      "access_denied": "Sign-in was cancelled.",
+      "invalid_state": "The sign-in session expired. Please try again.",
+      "missing_code": "The reply from Microsoft was incomplete. Please try again.",
+      "token_exchange_failed": "Signing in with Microsoft failed. Please try again.",
+      "unverified_email": "The email of your Microsoft account is not verified.",
+      "demo_failed": "Demo mode is unavailable right now. Please try again later.",
+      "entra_unavailable": "Sign in with Microsoft is not available in this environment."
+    },
+    "noAccess": {
+      "title": "No access yet",
+      "body": "Your account is not registered as a seller on JagaRupa yet.",
+      "guidance": "If you already signed up, contact the JagaRupa team and mention the email you use to sign in.",
+      "signedInAs": "You are signed in as {email}",
+      "tryOther": "Sign out and use another account"
+    }
+  },
+  "seller": {
+    "home": {
+      "title": "Home",
+      "greeting": "Hi, {name}",
+      "recentRuns": "Recent runs",
+      "viewAll": "View all",
+      "emptyRunsTitle": "No runs yet",
+      "emptyRunsBody": "Start a self-test above to see how JagaRupa works.",
+      "runsError": "Runs could not be loaded."
+    },
+    "account": {
+      "title": "Account",
+      "profile": "Profile",
+      "name": "Name",
+      "email": "Email",
+      "signInMethod": "Sign-in method",
+      "provider": {
+        "entra": "Microsoft account",
+        "demo": "Demo mode"
+      },
+      "shop": "Shop",
+      "plan": "Plan",
+      "preferences": "Preferences on this device",
+      "settingsLink": "Shop settings",
+      "settingsHint": "Image engines and default shop language"
+    },
+    "shell": {
+      "loadErrorTitle": "Your shop could not be loaded",
+      "loadErrorBody": "Please reload in a moment."
+    }
+  },
+  "runs": {
+    "title": "Runs",
+    "description": "Every run started in your shop.",
+    "emptyTitle": "No runs yet",
+    "emptyBody": "Runs you start will show up here.",
+    "loadError": "Runs could not be loaded.",
+    "startedAt": "Created {time}",
+    "open": "Open {kind} details",
+    "state": {
+      "queued": "Queued",
+      "running": "Running",
+      "succeeded": "Done",
+      "failed": "Failed",
+      "blocked": "Blocked",
+      "cancelled": "Cancelled"
+    },
+    "kind": {
+      "self_test": "Self-test",
+      "unknown": "Run"
+    },
+    "selfTest": {
+      "tick": "Step {n} of {total}"
+    },
+    "launcher": {
+      "title": "Start a self-test",
+      "description": "A self-test checks that JagaRupa works end to end. It uses 1 credit.",
+      "duration": "Duration",
+      "seconds": "{count} seconds",
+      "minutes": "{count} minutes",
+      "note": "Note (optional)",
+      "notePlaceholder": "For example: test before uploading products",
+      "start": "Start self-test",
+      "starting": "Starting...",
+      "noPermission": "You cannot start runs yet."
+    },
+    "detail": {
+      "title": "Run details",
+      "back": "All runs",
+      "runId": "Run ID",
+      "eventCount": "{count, plural, one {# event} other {# events}}",
+      "lastSeq": "Last sequence #{seq}",
+      "cancel": "Cancel run",
+      "cancelling": "Cancelling...",
+      "live": "Connected",
+      "reconnecting": "Reconnecting...",
+      "closed": "Updates finished",
+      "timeline": "Run history",
+      "noEvents": "No events yet. Hang on a moment.",
+      "waitingQuota": "Waiting for a turn",
+      "waitingPosition": "Position {position} in the queue",
+      "creditsSummary": "Credits: {reserved} reserved, {actual} used, {refunded} refunded",
+      "progressFallback": "Working on it",
+      "notFound": "This run was not found in your shop.",
+      "loadError": "Run details could not be loaded."
+    },
+    "events": {
+      "accepted": "Run accepted, estimated {credits, plural, one {# credit} other {# credits}}",
+      "started": "Run started",
+      "waitingQuota": "Waiting for a turn, position {position} in the queue",
+      "blocked": "Blocked by safety check {stage}",
+      "succeeded": "Run finished",
+      "failed": "Run failed",
+      "cancelled": "Run cancelled"
+    }
+  },
+  "tenancy": {
+    "plan": {
+      "free": "Free",
+      "demo": "Demo"
+    },
+    "credits": {
+      "title": "Credit balance",
+      "available": "Available",
+      "reserved": "{count, plural, one {# credit} other {# credits}} held by running work",
+      "loadError": "The credit balance could not be loaded."
+    },
+    "settings": {
+      "title": "Shop settings",
+      "description": "Choose the image engines and default language of your shop.",
+      "defaultEngine": "Default image engine",
+      "defaultEngineHint": "Used when you do not pick another engine.",
+      "allowedEngines": "Allowed image engines",
+      "allowedEnginesHint": "Choose at least one.",
+      "preview": "Preview",
+      "locale": "Default shop language",
+      "localeHint": "Used on devices that have not picked a language.",
+      "saved": "Settings saved.",
+      "demoNotice": "Demo mode: settings are view only. Changes will not be saved.",
+      "noPermission": "Only the shop owner can change settings.",
+      "loadError": "Settings could not be loaded."
+    }
+  },
+  "engines": {
+    "gpt-image-2": "GPT Image 2",
+    "gpt-image-2_5-flare": "GPT Image 2.5 Flare",
+    "FLUX_2-pro": "FLUX.2 Pro",
+    "MAI-Image-2_6-Flash": "MAI Image 2.6 Flash"
+  },
+  "errors": {
+    "UNAUTHENTICATED": "Your session has ended. Please sign in again.",
+    "NO_ACCESS": "Your account does not have access to any shop yet.",
+    "TENANT_FORBIDDEN": "You do not have access to this shop.",
+    "ROLE_FORBIDDEN": "Only the shop owner can do this.",
+    "DEMO_READ_ONLY": "Demo mode is view only. This change cannot be saved.",
+    "NOT_FOUND": "We could not find what you are looking for.",
+    "VALIDATION_ERROR": "Some fields are not quite right. Please check them.",
+    "INPUT_BLOCKED": "Your input was rejected by a safety check. Try changing the note.",
+    "G1_UNAVAILABLE": "The safety check is unavailable right now. Please try again shortly.",
+    "INSUFFICIENT_CREDITS": "You do not have enough credits for this run.",
+    "QUEUE_FULL": "Your shop queue is full. Wait for running work to finish first.",
+    "ENGINE_NOT_ALLOWED": "The default image engine must be in the allowed list.",
+    "RUN_NOT_CANCELLABLE": "This run has already finished, so it cannot be cancelled.",
+    "RUN_HISTORY_EXPIRED": "The history of this run is older than 7 days and is no longer kept.",
+    "SYSTEM_RESTART": "The run stopped because the system restarted. Your credits were refunded.",
+    "INTERNAL_ERROR": "Something went wrong on our side. Please try again.",
+    "detail": {
+      "INSUFFICIENT_CREDITS": "Available {available}, needed {required}.",
+      "QUEUE_FULL": "At most {max} runs can wait at once."
+    }
+  }
+}

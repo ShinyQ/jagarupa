@@ -12,39 +12,48 @@ const DEFAULT_TIMEOUT_MS = 10_000;
 export type ProxyResponseMode = "json" | "empty" | "stream";
 
 export type ProxyInit = {
-  /** Backend method. Defaults to the incoming request method. */
+  /** Api method. Defaults to the incoming request method. */
   method?: string;
-  /** Body to forward (string, FormData, …). Omit for GET/DELETE. */
+  /** Body to forward. Omit for GET. */
   body?: BodyInit;
-  /**
-   * Extra headers merged after the injected identity headers. Set
-   * `Content-Type: application/json` here for JSON bodies; omit it for FormData
-   * so fetch can set the multipart boundary.
-   */
+  /** Extra non-identity headers (identity headers are always rebuilt). */
   headers?: Record<string, string>;
-  /** Per-route timeout override (ms). Defaults to 10s. */
+  /** Per-route timeout (ms). Defaults to 10 s. */
   timeoutMs?: number;
   /**
-   * How to translate the backend response:
-   *  - `json` (default): buffer the body, return it as `application/json`
-   *  - `empty`: discard the body, return status only (e.g. DELETE)
-   *  - `stream`: pass the backend body through unbuffered (SSE)
+   * - `json` (default): buffer the body and return it as JSON
+   * - `empty`: status only
+   * - `stream`: pass the api body through unbuffered (SSE), forwarding `Last-Event-ID`
    */
   responseMode?: ProxyResponseMode;
-  /** Label used in error logs, e.g. `"Threads GET"`. Defaults to the path. */
+  /** Label used in error logs. Defaults to the path. */
   label?: string;
-  /** Client-facing message when the backend is unreachable / times out. */
-  errorMessage?: string;
 };
 
+function errorResponse(
+  status: number,
+  code: string,
+  message: string,
+  requestId: string,
+): NextResponse {
+  const body: ApiErrorEnvelope = {
+    error: { code, message, details: { requestId } },
+  };
+  return NextResponse.json(body, { status });
+}
+
+/** `Last-Event-ID` from the header, or the `lastEventId` query (manual reconnects). */
+function lastEventId(req: Request): string | null {
+  const raw =
+    req.headers.get("last-event-id") ??
+    new URL(req.url).searchParams.get("lastEventId");
+  return raw && /^\d{1,12}$/.test(raw) ? raw : null;
+}
+
 /**
- * Shared BFF transport. Authenticates the caller, forwards identity headers
- * (`X-User-Id` / `X-User-Email`) to FastAPI via `internalFetch`, enforces a
- * timeout, and normalises failures into an `ApiErrorEnvelope`. This is the one
- * place BFF proxy plumbing lives — keep route handlers a thin one-liner over it.
- *
- * See AGENTS.md → "Data access convention" for when to use a BFF route vs a
- * Server Action.
+ * Shared BFF transport: authenticates the caller, lets `internalFetch` build the
+ * caller headers from the session, enforces a timeout and normalises failures
+ * into the api error envelope. Keep route handlers a thin call over it.
  */
 export async function proxyToBackend(
   req: Request,
@@ -62,22 +71,27 @@ export async function proxyToBackend(
     timeoutMs = DEFAULT_TIMEOUT_MS,
     responseMode = "json",
     label = backendPath,
-    errorMessage = "Backend unreachable",
   } = init;
 
-  const headers: Record<string, string> = {
-    "X-User-Id": user.id,
-    "X-User-Email": user.email ?? "",
-    ...extraHeaders,
-  };
+  const headers: Record<string, string> = { ...extraHeaders };
+  if (responseMode === "stream") {
+    headers.Accept = "text/event-stream";
+    const lastId = lastEventId(req);
+    if (lastId) headers["Last-Event-ID"] = lastId;
+  }
 
   try {
     const backendRes = await internalFetch(backendPath, {
       method,
       requestId,
+      identity: {
+        userId: user.userId,
+        tenantId: user.activeTenantId,
+        demo: user.demo,
+      },
       headers,
       ...(body !== undefined ? { body } : {}),
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: AbortSignal.any([req.signal, AbortSignal.timeout(timeoutMs)]),
     });
 
     if (responseMode === "empty") {
@@ -95,9 +109,11 @@ export async function proxyToBackend(
       return new Response(backendRes.body, {
         status: backendRes.status,
         headers: {
-          "Content-Type": "text/event-stream",
-          "Cache-Control": "no-cache",
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          "X-Accel-Buffering": "no",
           Connection: "keep-alive",
+          "X-Request-Id": requestId,
         },
       });
     }
@@ -108,18 +124,10 @@ export async function proxyToBackend(
       headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
-    // A demo session hitting a blocked write is a deliberate 403, not a backend
-    // failure — surface it as such instead of a misleading "Backend unreachable".
     if (error instanceof DemoReadOnlyError) {
-      const err: ApiErrorEnvelope = {
-        error: { code: "FORBIDDEN", message: error.message, requestId },
-      };
-      return NextResponse.json(err, { status: 403 });
+      return errorResponse(403, "DEMO_READ_ONLY", error.message, requestId);
     }
     console.error(`[BFF ${label}]`, error);
-    const err: ApiErrorEnvelope = {
-      error: { code: "INTERNAL", message: errorMessage, requestId },
-    };
-    return NextResponse.json(err, { status: 502 });
+    return errorResponse(502, "INTERNAL_ERROR", "Api unreachable", requestId);
   }
 }

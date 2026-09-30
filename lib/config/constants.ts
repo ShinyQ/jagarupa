@@ -1,10 +1,6 @@
-/**
- * Centralized Application Constants
- * Used across both Client and Server environments.
- */
-
+/** Application constants shared by client and server code. */
 export const APP_CONFIG = {
-  name: process.env.NEXT_PUBLIC_APP_NAME || "MII Template Dashboard",
-  description: "AI-powered multi-agent template dashboard",
-  version: "1.0.0",
+  name: "JagaRupa",
+  themeColor: "#037EC5",
+  version: "0.1.0",
 } as const;

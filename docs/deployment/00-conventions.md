@@ -34,7 +34,7 @@ One resource group **`RG-RnD-JagaRupa`** (created 2026-09-30 with the user's `az
 | Container App: api (FastAPI + Agent Framework workflow, SSE) | `ca-jr-api` | indonesiacentral | 1 vCPU / 2 Gi, min 1, max 1 (in-memory run registry) |
 | Container App: mcp (MCP SDK v2 server) | `ca-jr-mcp` | indonesiacentral | 0.5 vCPU / 1 Gi, min 1, EXTERNAL ingress (Foundry Agent Service must reach it) protected by `x-api-key` header; pilot moves to Entra/APIM |
 | Storage account | `stjr{env}{token}` | indonesiacentral | StorageV2, ZRS, no shared key; containers: `originals`, `library`, `assets`, `brandkits`, `playbooks` (UMKM playbook source for Foundry IQ), `raw-generations` (C2PA-signed originals), `cutouts` (segmented product PNGs) |
-| Cosmos DB (NoSQL) | `cosmos-jr-{env}` | indonesiacentral | Serverless, local auth disabled; db `jr`; containers `tenants`, `brands`, `assets`, `runs`, `events` (SSE run events for resumable streams, TTL 7 days, partition key `/runId`), `approvals`, `audit` (others partition key `/tenantId`) |
+| Cosmos DB (NoSQL) | `cosmos-jr-{env}` | indonesiacentral | Serverless, local auth disabled; db `jr`; containers `tenants` (pk `/tenantId`: tenant + membership docs), `users` (pk `/userId`), `runs`, `usage_ledger` (credit balance + entries), `audit` (hierarchical pk `/tenantId,/id`), `events` (SSE run events for resumable streams, TTL 7 days, pk `/runId`), later `brands`, `assets`, `approvals` (hierarchical `/tenantId,/id`) |
 | Key Vault | `kv-jr-{env}-{token5}` | indonesiacentral | RBAC mode, purge protection on for pilot |
 | User-assigned identities | `id-jr-api`, `id-jr-mcp`, `id-jr-web` | indonesiacentral | One per app |
 | Foundry resource (AIServices) | `ai-jr-eus2-{token}` | eastus2 | S0, custom subdomain, local auth disabled, project `proj-jr-{env}` |
@@ -93,6 +93,22 @@ Pilot network names (VNet, subnets, private endpoints, DNS zones) are defined in
 ## AI Search objects (in `srch-jr-*`)
 - Index `assets-idx` (Smart Asset Library + approved assets, `tenantId` filter field)
 - Knowledge source `ks-playbooks` (Blob `playbooks` container) and knowledge base `kb-umkm-playbook` (Foundry IQ, shared UMKM playbook only; no per-tenant brand-book KBs)
+
+## Platform app settings (feature 001)
+| Setting | App | Purpose |
+|---|---|---|
+| `AZURE_COSMOS_ENDPOINT`, `AZURE_COSMOS_DATABASE=jr` | api | Keyless Cosmos access |
+| `AZURE_STORAGE_BLOB_ENDPOINT` | api | Tenant-prefixed blobs, per-blob user delegation SAS (15 min) |
+| `AZURE_TENANT_ID` | api | Entra tenant that issues the web caller token |
+| `API_AUDIENCE` (`api://jr-api-{env}`) | web, api | Audience of the token `id-jr-web` acquires for every web to api call |
+| `API_TRUSTED_CALLER_OIDS` | api | Object ids allowed to call the api (`id-jr-web`, developer oids in `dev`) |
+| `SELLER_ALLOWLIST` | api | Emails and `@domain` entries that get a UMKM tenant on first Entra ID sign-in |
+| `DEMO_LOGIN_ENABLED` | web, api | Demo login fallback (tenant `t-umkm-busari`); `false` for pilot |
+| `RUN_GLOBAL_CONCURRENCY` (2) | api | Global run slots of the weighted fair queue |
+| `RUN_STREAM_MAX_SECONDS` (200) | api | SSE self-close under the 240 s ingress cap |
+| `AUTH_SESSION_SECRET` | web | Session cookie signing key (Key Vault reference) |
+| `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_REDIRECT_URI` (+ `ENTRA_CLIENT_SECRET` locally only; deployed apps use the managed-identity federated credential) | web | Seller sign-in (Entra ID workforce) |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | web, api | OTel export (`jagarupa.*` attributes) |
 
 ## Conventions
 - Auth: managed identity everywhere; no keys in app settings. Only exception: MCP API key header for the hackathon, stored in Key Vault as `mcp-api-key`.

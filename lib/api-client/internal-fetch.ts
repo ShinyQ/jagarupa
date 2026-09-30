@@ -1,15 +1,77 @@
+import { trace } from "@opentelemetry/api";
+
 import "server-only";
 
+import { readSession } from "@/lib/actions/auth/auth.repository";
 import { internalApiUrl } from "@/lib/config/backend";
-import { assertDemoCanWrite } from "@/lib/demo/demo";
+import { DEMO_REFUSAL_PATH } from "@/lib/demo/demo.config";
+import { assertDemoCanWrite, DemoReadOnlyError } from "@/lib/demo/demo";
+import {
+  ApiError,
+  type ApiErrorEnvelope,
+  isApiErrorCode,
+} from "@/lib/types/api";
 
-export type InternalFetchInit = RequestInit & {
-  /** Propagated as `X-Request-Id` to FastAPI (baseline §8). */
-  requestId?: string;
+import { getCallerToken } from "./caller-token";
+
+/** Identity sent to the api. Built from the signed session, never from client input. */
+export type CallerIdentity = {
+  userId: string;
+  tenantId: string | null;
+  demo: boolean;
 };
 
+export type InternalFetchInit = RequestInit & {
+  /** Propagated as `X-Request-Id`. */
+  requestId?: string;
+  /**
+   * Explicit identity (sign-in flows, before a session cookie exists).
+   * Omit to derive it from the `jr_session` cookie.
+   */
+  identity?: CallerIdentity | null;
+  /**
+   * Skip the demo write policy. Only for the server-initiated sign-in call
+   * (`POST /api/v1/identity/resolve`), which runs before the demo session exists.
+   */
+  signIn?: boolean;
+};
+
+/** Inbound identity headers that must never reach the api from the caller. */
+const STRIPPED_HEADER = /^(x-jr-|x-user-|x-tenant-)|^authorization$/i;
+
+const REFUSAL_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+function reportDemoRefusal(
+  method: string,
+  path: string,
+  identity: CallerIdentity,
+): void {
+  trace
+    .getTracer("jagarupa-web")
+    .startSpan("jagarupa.demo_refused", {
+      attributes: {
+        "jagarupa.tenant": identity.tenantId ?? "",
+        "http.request.method": method,
+        "url.path": path,
+      },
+    })
+    .end();
+  if (!REFUSAL_METHODS.has(method)) return;
+  // Fire and forget: the refusal never waits on the audit write (FR-063).
+  void internalFetch(DEMO_REFUSAL_PATH, {
+    method: "POST",
+    identity,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ method, path: path.slice(0, 200) }),
+    signal: AbortSignal.timeout(5_000),
+  }).catch(() => undefined);
+}
+
 /**
- * Server-only fetch to the internal FastAPI host. Never import from client components.
+ * Server-only fetch to the internal api. Builds fresh caller headers
+ * (`Authorization`, `X-JR-User-Id`, `X-JR-Tenant-Id`, `X-JR-Demo`,
+ * `X-Request-Id`) and enforces the demo write policy for every call,
+ * including Server Actions.
  */
 export async function internalFetch(
   path: string,
@@ -19,31 +81,96 @@ export async function internalFetch(
     throw new Error("Absolute URLs are not allowed in internalFetch");
   }
 
-  const { requestId: incomingId, ...rest } = init;
+  const {
+    requestId: incomingId,
+    identity: explicitIdentity,
+    signIn = false,
+    ...rest
+  } = init;
   const requestId = incomingId ?? crypto.randomUUID();
-  const headers = new Headers(rest.headers);
-  headers.set("X-Request-Id", requestId);
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  // Every backend call in this app funnels through here, so this one check covers
-  // all mutations — including server actions, which bypass middleware entirely.
-  await assertDemoCanWrite(
-    (rest.method ?? "GET").toString(),
-    normalizedPath.split("?")[0],
-  );
-  const url = internalApiUrl(normalizedPath);
-  return fetch(url, {
+  const pathname = normalizedPath.split("?")[0];
+  const method = (rest.method ?? "GET").toString().toUpperCase();
+
+  let identity: CallerIdentity | null = null;
+  if (explicitIdentity !== undefined) {
+    identity = explicitIdentity;
+  } else {
+    const session = await readSession().catch(() => null);
+    if (session) {
+      identity = {
+        userId: session.userId,
+        tenantId: session.activeTenantId,
+        demo: session.demo,
+      };
+    }
+  }
+
+  if (!signIn) {
+    try {
+      await assertDemoCanWrite(method, pathname, { demo: !!identity?.demo });
+    } catch (error) {
+      if (error instanceof DemoReadOnlyError && identity) {
+        reportDemoRefusal(method, pathname, identity);
+      }
+      throw error;
+    }
+  }
+
+  const headers = new Headers();
+  new Headers(rest.headers).forEach((value, key) => {
+    if (!STRIPPED_HEADER.test(key)) headers.set(key, value);
+  });
+  headers.set("X-Request-Id", requestId);
+  if (identity) {
+    headers.set("X-JR-User-Id", identity.userId);
+    if (identity.tenantId) headers.set("X-JR-Tenant-Id", identity.tenantId);
+    headers.set("X-JR-Demo", identity.demo ? "1" : "0");
+  }
+  const token = await getCallerToken();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+
+  return fetch(internalApiUrl(normalizedPath), {
     ...rest,
+    method,
     headers,
     cache: "no-store",
   });
 }
 
-export async function internalJson<T>(
+/** Parse an api error body into an `ApiError`. */
+export async function toApiError(res: Response): Promise<ApiError> {
+  let body: Partial<ApiErrorEnvelope> | null = null;
+  try {
+    body = (await res.json()) as Partial<ApiErrorEnvelope>;
+  } catch {
+    body = null;
+  }
+  const code = body?.error?.code;
+  const fallback =
+    res.status === 401
+      ? "UNAUTHENTICATED"
+      : res.status === 404
+        ? "NOT_FOUND"
+        : "INTERNAL_ERROR";
+  return new ApiError(
+    res.status,
+    isApiErrorCode(code) ? code : fallback,
+    body?.error?.message ?? `api responded ${res.status}`,
+    body?.error?.details,
+  );
+}
+
+/** JSON call to the api; throws `ApiError` on any non-2xx answer. */
+export async function apiJson<T>(
   path: string,
   init: InternalFetchInit = {},
-): Promise<{ res: Response; json: T; requestId: string }> {
-  const requestId = init.requestId ?? crypto.randomUUID();
-  const res = await internalFetch(path, { ...init, requestId });
-  const json = (await res.json()) as T;
-  return { res, json, requestId };
+): Promise<T> {
+  const res = await internalFetch(path, {
+    ...init,
+    signal: init.signal ?? AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw await toApiError(res);
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
 }

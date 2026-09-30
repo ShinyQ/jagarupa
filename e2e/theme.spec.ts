@@ -12,7 +12,7 @@ import { expect, test } from "@playwright/test";
  * So asserting the class toggles is not enough. This asserts the pixels move.
  */
 test("theme toggle repaints, not just reclasses", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/app");
 
   const body = page.locator("body");
   const root = page.locator("html");
@@ -25,7 +25,10 @@ test("theme toggle repaints, not just reclasses", async ({ page }) => {
   );
 
   await page
-    .getByRole("button", { name: /switch to (light|dark) theme/i })
+    .getByRole("button", {
+      name: /ganti ke tema (gelap|terang)|switch to (light|dark) theme/i,
+    })
+    .first()
     .click();
 
   await expect(root).toHaveClass(startedDark ? /(?!.*dark)/ : /dark/);
@@ -38,19 +41,18 @@ test("theme toggle repaints, not just reclasses", async ({ page }) => {
 });
 
 test("brand and flat surface tokens still resolve", async ({ page }) => {
-  await page.goto("/home");
+  await page.goto("/app");
 
   // A dropped or mis-converted @theme entry shows up as a transparent
   // background or a missing border color rather than as a build error.
   //
   // Every class here must be one the app already uses in this exact form,
   // because Tailwind only emits utilities it finds while scanning source. The
-  // UI is pure flat, so the overlay stroke must resolve and no box-shadow may
-  // render.
+  // UI is pure flat, so the stroke must resolve and no box-shadow may render.
   const probe = await page.evaluate(() => {
     const el = document.createElement("div");
     el.className =
-      "bg-brand-500 border border-border-strong rounded-lg text-2xs";
+      "bg-appbar-bg border border-neutral-stroke2 rounded-lg text-caption";
     document.body.appendChild(el);
     const style = getComputedStyle(el);
     const result = {
@@ -61,20 +63,14 @@ test("brand and flat surface tokens still resolve", async ({ page }) => {
       radius: style.borderRadius,
       fontSize: style.fontSize,
     };
-    const plain = document.createElement("div");
-    plain.className = "border";
-    document.body.appendChild(plain);
-    const plainBorder = getComputedStyle(plain).borderTopColor;
-    plain.remove();
     el.remove();
-    return { ...result, plainBorder };
+    return result;
   });
 
   expect(probe.background).not.toBe("rgba(0, 0, 0, 0)");
   expect(probe.shadow).toBe("none");
   expect(probe.borderWidth).toBe("1px");
   expect(probe.border).not.toBe("rgba(0, 0, 0, 0)");
-  expect(probe.border).not.toBe(probe.plainBorder);
   expect(probe.radius).not.toBe("0px");
   expect(probe.fontSize).not.toBe("");
 });

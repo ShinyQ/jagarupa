@@ -1,93 +1,115 @@
-# GEMINI.md — MII Template Dashboard
+# GEMINI.md: JagaRupa
+
+See AGENTS.md first (JagaRupa rules take precedence over anything below; AGENTS.md is the fuller playbook).
+
+## Project notes
 
 Assistant context and playbook for working on this repository.
 
-## Project Overview
+## Project Summary
 
-**MII Template Dashboard** is an enterprise-grade full-stack boilerplate for AI applications. It leverages a rigorous frontend-backend separation to keep prompts, credentials, and complex orchestration secure on the server while delivering a highly interactive client experience.
+**JagaRupa** is an on-brand campaign image studio for Indonesian UMKM sellers only (constitution v2.0.0: no banking / enterprise tier). It is seeded from the MII Template Dashboard; feature 001 (`specs/001-platform-foundation`) removed the template chat, agents, playground, threads, file search and chat-usage dashboards and built the platform skeleton.
 
-### Layered Architecture
+### Core Architecture
 
-1. **Frontend (Next.js 16 App Router)**: UI built with React 19, Tailwind CSS v4, and `assistant-ui`.
-2. **BFF Proxy Layer (`app/api/v1/*` Route Handlers)**: Route all frontend API calls securely to the backend, appending required session headers.
-3. **Backend (FastAPI & Agent Framework)**: Manages AI orchestration, tool execution, and dynamic YAML-based multi-agent routing.
-4. **Hybrid Persistence**: Combines `localStorage` for immediate zero-latency chat UX with Azure Cosmos DB for permanent cross-session synchronization.
+1. **Web**: Next.js 16 App Router + React 19 + Tailwind CSS v4 + Radix UI + `next-intl`. One seller surface under `/app` (mobile-first installable PWA, usable on desktop).
+2. **Server transport**: Server Actions (`lib/actions/<domain>/`) by default; Route Handlers under `app/api/v1/*` only where a URL is required (run SSE proxy, OAuth, demo sign-in, logout, health). Both reach FastAPI through `lib/api-client/internal-fetch.ts`.
+3. **Api**: FastAPI (Python 3.11+) in `services/api`, internal ingress only. Slices: `tenancy`, `runs`, `credits`, `queue`, `guardrails`. Agent Framework workflows arrive with feature 006.
+4. **Data**: Azure Cosmos DB NoSQL serverless (db `jr`: `tenants`, `users`, `runs`, `events`, `usage_ledger`, `audit`) and Blob Storage with tenant-prefixed paths. Keyless access; no local-storage fallback, no mock mode.
 
-### Standout Features
+### Key Capabilities (feature 001)
 
-- **Multi-Agent Chat**: Streaming responses, dynamic tool registries, multimodal uploads, thread file search, and markdown/mermaid rendering.
-- **Analytics & File Handling**: Multi-format data exports (Excel, PDF, CSV) via `lib/export-utils.ts` and robust multi-file upload components.
-- **Secure Authentication**: Protected Next.js server actions and API routes with signed cookies, ensuring identity is propagated securely via headers (`X-User-Id`).
-- **Brand & Type**: Fluent 2 design language (Microsoft 365 admin center / Azure portal look). MII blue `#037EC5` (brand-500) on pure flat Fluent neutral surfaces (no shadows or backdrop blur; solid fills + 1px borders, overlays `border-border-strong`, modal backdrops `bg-scrim`), green `#72BE46` (brand-green-500) for success only; Segoe UI Variable system stack (UI) + Cascadia Code / Consolas / Geist Mono (code, IDs, metrics; Geist Mono via `next/font/google`). See `.agent/docs/brand-guidelines.md`.
-- **Controlled Demo Flow**: Demo Login creates a fixed `user:demo` session marked `demo: true` with an admin navigation role. `internalFetch` permits broad reads and only chat/thread creation/message-sync writes; all other demo mutations return 403.
+- **Sign-in**: Microsoft Entra ID (workforce) for sellers; allowlisted emails (`SELLER_ALLOWLIST`) get a single-seller tenant on first sign-in. Demo login is a flag-gated judge fallback.
+- **Tenancy**: the active tenant lives only in the signed `jr_session` cookie. `internalFetch` sends an Entra caller token plus `X-JR-User-Id`, `X-JR-Tenant-Id`, `X-JR-Demo`, `X-Request-Id`; the api verifies the token, then its `TenantContext` dependency re-checks the membership on every request.
+- **Run lifecycle**: `POST /api/v1/runs` returns `202 {runId}`; events are persisted in Cosmos `events` with a monotonic `seq`; the SSE stream is resumable via `Last-Event-ID` through the BFF (`app/api/v1/runs/[id]/events`) and closes at about 200 s; runs left open by a restart are failed and refunded. Platform self-test run kind.
+- **Credits and queue**: per-tenant ledger (reserve at admission, settle or refund at the end); weighted fair queue across tenants; fail-closed G1 input gate hook at admission.
+- **i18n**: Bahasa Indonesia default, English toggle; all copy in `messages/id.json` and `messages/en.json`.
+- **Contracts**: frozen OpenAPI snapshot, run event schema v1 and MCP schema lint in `contracts/`, checked in CI without Azure.
+- **Design**: Fluent 2 pure flat (no shadows or blur; solid fills + 1px borders, overlays `border-border-strong`, modal backdrops `bg-scrim`, outline-based `focus-ring`), MII blue `#037EC5`, green `#72BE46` for success only, no gradients, glows or sparkle icons. See `.agent/docs/brand-guidelines.md`.
+- **Demo access**: `DEMO_LOGIN_ENABLED` on unless `false` or `0`. Demo sessions are user `u-demo` in tenant `t-umkm-busari`; reads are allowed, writes only `POST /api/v1/runs`, `POST /api/v1/runs/{id}/cancel` and `POST /api/v1/audit/demo-refusal`; everything else is 403 `DEMO_READ_ONLY`.
 
-## Core Request Flow
+## Flow & Guardrails
 
 ```text
-Browser -> Next.js UI -> Next.js Proxy (BFF) -> FastAPI -> Cosmos DB / AI Provider
+Browser -> Next.js UI -> Server Action / BFF -> FastAPI (internal) -> Cosmos DB / Blob
 ```
 
-- **Rule 1**: The Next.js BFF must remain thin; no heavy business logic should reside in route handlers.
-- **Rule 2**: Server actions must be strictly typed and structured within vertical slices (`lib/actions/{domain}`).
-- **Rule 3**: Backend must fail gracefully if Cosmos DB is unreachable, allowing the frontend to fall back to `localStorage`.
-- **Rule 4**: Keep demo enforcement centralized in `lib/api-client/internal-fetch.ts` and the allowlist in `lib/demo/demo.config.ts`; do not bypass it with direct backend calls.
+1. **Browser never calls FastAPI directly.** Always a Server Action or a BFF route.
+2. **Tenant only from the verified session.** Never from bodies, queries, browser headers or tool args; `internalFetch` strips inbound `X-JR-*`, `X-User-*`, `X-Tenant-*` and `Authorization` headers.
+3. **Keep BFF routes thin.** Transport only, via `proxyToBackend()` in `lib/bff/`.
+4. **Vertical slices:** `lib/actions/*` for web orchestration and `services/api/app/<slice>/` for api logic.
+5. **Single-home rule:** shared types in `lib/types/`, hooks in `lib/hooks/`, primitives in `components/ui/` (no app imports). No root-level `types/`, `hooks/`, or `contexts/`.
+6. **No credentials in client code; no runtime mock mode** (test doubles only in `services/api/tests`).
+7. **Demo writes are guarded twice:** `lib/demo/demo.config.ts` in the web and `services/api/app/tenancy/context.py` in the api.
+8. **Always update documentation.** Keep `.agent/docs/*` aligned with architectural changes.
 
-## Directory Anchors
+## Important Paths
 
-- `app/api/v1/` — Next.js BFF routes
-- `lib/chat/` — Local cache, contexts, and history adapters
-- `lib/demo/` — Demo feature flag, identity constants, and mutation allowlist
-- `lib/actions/auth/auth.repository.ts` — Signed email, Entra, and demo sessions
-- `lib/export-utils.ts` — Utilities for PDF/Excel/CSV exports
-- `services/api/app/domains/chat/` — Python streaming chat runtime and agent registry
-- `services/api/app/api/v1/threads.py` — Python Cosmos DB persistence endpoints
-- `services/api/app/api/v1/thread_files.py` — Python thread file upload/list/delete endpoints
-- `.agent/docs/` — Project architecture and reference documentation
+- **Seller surface**: `app/(seller)/app/` (home, `runs`, `runs/[id]`, `account`, `settings`); guard in `app/(seller)/app/layout.tsx`; cookie gate in `proxy.ts`
+- **Public pages**: `app/(public)/login/`, `app/(public)/no-access/`, `app/offline/`, `app/manifest.ts`
+- **Auth routes**: `app/api/v1/auth/{demo,entra/start,logout}/`, `app/api/auth/callback/azure-ad/`
+- **Run SSE proxy**: `app/api/v1/runs/[id]/events/route.ts`, client hook `lib/hooks/use-run-events.ts`
+- **Session**: `lib/actions/auth/auth.repository.ts` (`jr_session`)
+- **Caller transport**: `lib/api-client/internal-fetch.ts`, `lib/api-client/caller-token.ts`
+- **i18n**: `lib/i18n/`, `messages/{id,en}.json`
+- **UI**: `components/{seller,runs,tenancy,layout,ui}/`
+- **Api**: `services/api/main.py`, `services/api/app/api/v1/`, `services/api/app/{core,tenancy,runs,credits,queue,guardrails}/`, `services/api/app/services.py`
+- **Config data**: `services/api/config/{platform,image_engines}.yaml`
+- **Contracts**: `contracts/` (see `contracts/README.md`)
 
-## Development Commands
+## Commands
 
-**Frontend:**
+**Web:**
 
 ```bash
 bun install
 bun run dev
 bun run typecheck
 bun run lint
+bun run build
+node scripts/check-i18n.mjs
+node scripts/lint-mcp-schemas.mjs
+bash scripts/check-no-em-dash.sh
+node scripts/check-seller-bundle.mjs   # after build; seller first-load JS <= 200 KB
+bun run gen:api                        # web types from contracts/openapi/api.snapshot.json
 ```
 
-**Backend:**
+**Api:**
 
 ```bash
 cd services/api
 uv sync
 uv run uvicorn main:app --reload --port 8000
-UV_CACHE_DIR=/tmp/uv-cache uv run ruff check app
+uv run ruff check . && uv run pytest -q
+uv run python -m scripts.export_openapi
+uv run python -m scripts.seed_demo_tenants
 uv run python -m scripts.sync_cosmos --dry-run
 ```
 
-## Environment Essentials
+CI (`.github/workflows/ci.yml`) runs all of the above checks on every PR without Azure. Automatic deploys are disabled; deployment moves to feature 002 (Azure Container Apps via azd). Playwright specs in `e2e/` target the `dev` environment on main/manual only.
 
-**Frontend:**
+## Environment Configuration
 
-- `INTERNAL_API_URL`
-- `AUTH_SESSION_SECRET` (required in production)
-- `DEMO_LOGIN_ENABLED` (enabled unless set to `false` or `0`)
+Names follow `docs/deployment/00-conventions.md`.
+
+**Web (`.env.local`):**
+
+- `INTERNAL_API_URL` (FastAPI host)
+- `AUTH_SESSION_SECRET` (required in production; signs `jr_session`)
+- `DEMO_LOGIN_ENABLED` (default-on; `false` or `0` hides demo login and invalidates demo cookies)
 - `NEXT_PUBLIC_APP_URL`
-- `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET`, `ENTRA_REDIRECT_URI` (optional)
+- `API_AUDIENCE` (api App ID URI for the caller token)
+- `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET`, `ENTRA_REDIRECT_URI`
+- `APPLICATIONINSIGHTS_CONNECTION_STRING` (optional)
 
-**Backend Cosmos Variables:**
+**Api (`services/api/.env`):**
 
-- `COSMOS_DB_URL`
-- `COSMOS_DB_PRIMARY_KEY` (or `COSMOS_DB_KEY`)
-- `COSMOS_DB_DATABASE_NAME` (or `COSMOS_DB_DATABASE`)
-- `COSMOS_DB_CONTAINER_NAME` (or `COSMOS_CHAT_CONTAINER`)
-- `COSMOS_THREADS_CONTAINER`
-- `COSMOS_THREAD_FILES_CONTAINER`
-- `PARTITION_KEY_PATH`
-- `SKIP_DATABASE` (Set to `true` to run strictly local-first without DB errors)
-- `FILE_SEARCH_ENABLED`
-- `AZURE_AI_FOUNDRY_PROJECT_ENDPOINT`
-- `AZURE_AI_FOUNDRY_MODEL_DEPLOYMENT_NAME`
-- `AZURE_AI_FOUNDRY_API_KEY` (or managed identity mode)
-
-FastAPI startup automatically executes a best-effort bootstrap to create missing DB resources when Cosmos is configured.
+- `APP_ENV`
+- `AZURE_COSMOS_ENDPOINT`, `AZURE_COSMOS_DATABASE`
+- `AZURE_STORAGE_BLOB_ENDPOINT`
+- `AZURE_TENANT_ID`, `API_AUDIENCE`, `API_TRUSTED_CALLER_OIDS`
+- `SELLER_ALLOWLIST`, `DEMO_LOGIN_ENABLED`
+- `IMAGE_MODELS_ENABLED`, `IMAGE_MODEL_DEFAULT`, `IMAGE_MODELS_ALLOWED_UMKM`, `IMAGE_ALLOW_PREVIEW_MODELS`
+- `CHAT_REASONING_EFFORT`, `JUDGE_REASONING_EFFORT`, `FALLBACK_REASONING_EFFORT`
+- `RUN_GLOBAL_CONCURRENCY`, `RUN_STREAM_MAX_SECONDS`
+- `APPLICATIONINSIGHTS_CONNECTION_STRING` (optional)

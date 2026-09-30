@@ -1,34 +1,23 @@
 import { NextResponse } from "next/server";
 
-import { internalFetch } from "@/lib/api-client";
 import { getRequestId } from "@/lib/api-client/request-id";
-import type { ApiDataEnvelope } from "@/lib/types/api";
+import { internalApiUrl } from "@/lib/config/backend";
 
+export const dynamic = "force-dynamic";
+
+/** Web liveness plus api reachability (the api `/health` needs no caller token). */
 export async function GET(request: Request) {
   const requestId = getRequestId(request);
-  let backend: { ok: boolean; detail?: string } = { ok: false };
-
+  let apiReachable = false;
   try {
-    const res = await internalFetch("/health", {
-      requestId,
+    const res = await fetch(internalApiUrl("/health"), {
+      headers: { "X-Request-Id": requestId },
+      cache: "no-store",
       signal: AbortSignal.timeout(3000),
     });
-    backend = { ok: res.ok };
+    apiReachable = res.ok;
   } catch {
-    backend = { ok: false, detail: "unreachable" };
+    apiReachable = false;
   }
-
-  const body: ApiDataEnvelope<{
-    app: string;
-    backendReachable: boolean;
-    backendDetail?: string;
-  }> = {
-    data: {
-      app: "next",
-      backendReachable: backend.ok,
-      ...(backend.detail ? { backendDetail: backend.detail } : {}),
-    },
-    meta: { requestId },
-  };
-  return NextResponse.json(body);
+  return NextResponse.json({ status: "ok", apiReachable, requestId });
 }

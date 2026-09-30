@@ -1,6 +1,9 @@
+import { createHash } from "node:crypto";
+
 import "server-only";
 
 export type EntraConfig = {
+  /** Authority tenant segment; `organizations` unless the 002 app registration pins one. */
   tenantId: string;
   clientId: string;
   clientSecret: string;
@@ -9,27 +12,43 @@ export type EntraConfig = {
 };
 
 export type EntraClaims = {
-  sub: string;
+  issuer: string;
+  subject: string;
   email: string;
   name: string;
 };
 
+export class EntraClaimError extends Error {
+  constructor(readonly reason: "unverified_email" | "invalid_token") {
+    super(reason);
+    this.name = "EntraClaimError";
+  }
+}
+
+/** True when the Microsoft sign-in option can be offered in this environment. */
+export function isEntraConfigured(): boolean {
+  return Boolean(
+    process.env.ENTRA_CLIENT_ID &&
+    process.env.ENTRA_CLIENT_SECRET &&
+    process.env.ENTRA_REDIRECT_URI,
+  );
+}
+
 export function getEntraConfig(): EntraConfig {
-  const tenantId = process.env.ENTRA_TENANT_ID;
   const clientId = process.env.ENTRA_CLIENT_ID;
   const clientSecret = process.env.ENTRA_CLIENT_SECRET;
   const redirectUri = process.env.ENTRA_REDIRECT_URI;
-  if (!tenantId || !clientId || !clientSecret || !redirectUri) {
+  if (!clientId || !clientSecret || !redirectUri) {
     throw new Error(
-      "Entra ID is not configured. Set ENTRA_TENANT_ID, ENTRA_CLIENT_ID, ENTRA_CLIENT_SECRET, ENTRA_REDIRECT_URI in .env.local.",
+      "Entra ID is not configured. Set ENTRA_CLIENT_ID, ENTRA_CLIENT_SECRET and ENTRA_REDIRECT_URI.",
     );
   }
   return {
-    tenantId,
+    tenantId: process.env.ENTRA_TENANT_ID?.trim() || "organizations",
     clientId,
     clientSecret,
     redirectUri,
-    scopes: ["openid", "profile", "email", "offline_access"],
+    scopes: ["openid", "profile", "email"],
   };
 }
 
@@ -75,6 +94,7 @@ export async function exchangeCodeForTokens(
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body,
+      signal: AbortSignal.timeout(10_000),
     },
   );
   if (!res.ok) {
@@ -84,22 +104,88 @@ export async function exchangeCodeForTokens(
   return (await res.json()) as TokenResponse;
 }
 
-export function decodeIdTokenClaims(idToken: string): EntraClaims {
+const ISSUER_PATTERN =
+  /^https:\/\/login\.microsoftonline\.com\/[0-9a-f-]{36}\/v2\.0$/i;
+
+/**
+ * Read the id_token received directly from the token endpoint over TLS
+ * (OIDC Core 3.1.3.7), checking issuer, audience, expiry and nonce.
+ * The allowlist email is the UPN (`preferred_username`, always a verified
+ * tenant domain) unless the tenant marks `email` as domain-verified (`xms_edov`).
+ */
+export function decodeIdTokenClaims(
+  idToken: string,
+  expected: { clientId: string; nonce: string | undefined },
+): EntraClaims {
   const [, payload] = idToken.split(".");
-  if (!payload) throw new Error("Malformed id_token");
-  const json = Buffer.from(payload, "base64url").toString("utf8");
-  const claims = JSON.parse(json) as {
+  if (!payload) throw new EntraClaimError("invalid_token");
+  const claims = JSON.parse(
+    Buffer.from(payload, "base64url").toString("utf8"),
+  ) as {
+    iss?: string;
+    aud?: string;
+    exp?: number;
+    nonce?: string;
     oid?: string;
     sub?: string;
     email?: string;
     preferred_username?: string;
-    upn?: string;
+    xms_edov?: boolean;
     name?: string;
   };
-  const email = claims.email ?? claims.preferred_username ?? claims.upn;
-  const id = claims.oid ?? claims.sub;
-  if (!email || !id) {
-    throw new Error("id_token missing required claims (email, oid/sub)");
+
+  if (
+    !claims.iss ||
+    !ISSUER_PATTERN.test(claims.iss) ||
+    claims.aud !== expected.clientId ||
+    typeof claims.exp !== "number" ||
+    claims.exp * 1000 < Date.now() ||
+    !expected.nonce ||
+    claims.nonce !== expected.nonce
+  ) {
+    throw new EntraClaimError("invalid_token");
   }
-  return { sub: id, email: email.toLowerCase(), name: claims.name ?? email };
+
+  const subject = claims.sub ?? claims.oid;
+  if (!subject) throw new EntraClaimError("invalid_token");
+
+  const email =
+    claims.xms_edov === true && claims.email
+      ? claims.email
+      : claims.preferred_username;
+  if (!email || !email.includes("@")) {
+    throw new EntraClaimError("unverified_email");
+  }
+
+  const normalized = email.trim().toLowerCase();
+  return {
+    issuer: claims.iss,
+    subject,
+    email: normalized,
+    name: claims.name?.trim() || normalized,
+  };
+}
+
+const BASE32_ALPHABET = "abcdefghijklmnopqrstuvwxyz234567";
+
+function base32(bytes: Uint8Array): string {
+  let bits = 0;
+  let value = 0;
+  let out = "";
+  for (const byte of bytes) {
+    value = (value << 8) | byte;
+    bits += 8;
+    while (bits >= 5) {
+      out += BASE32_ALPHABET[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) out += BASE32_ALPHABET[(value << (5 - bits)) & 31];
+  return out;
+}
+
+/** `u-` + lowercase base32(sha256(iss + "|" + sub)), first 26 chars (research R3). */
+export function entraUserId(issuer: string, subject: string): string {
+  const digest = createHash("sha256").update(`${issuer}|${subject}`).digest();
+  return `u-${base32(digest).slice(0, 26)}`;
 }

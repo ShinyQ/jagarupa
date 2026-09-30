@@ -1,78 +1,35 @@
-export type ActionErrorCode =
-  "VALIDATION" | "NOT_FOUND" | "CONFLICT" | "FORBIDDEN" | "INTERNAL";
+import { DemoReadOnlyError } from "@/lib/demo/demo.config";
+import { ApiError, type ApiErrorCode } from "@/lib/types/api";
+
+/** Error codes surfaced to the UI; rendered as `errors.<code>` from the message files. */
+export type ActionErrorCode = ApiErrorCode;
 
 export interface ActionErrorPayload {
-  message: string;
   code: ActionErrorCode;
+  /** Developer fallback only; the UI renders `errors.<code>`. */
+  message: string;
+  details?: Record<string, unknown>;
   referenceId?: string;
-  fieldErrors?: Record<string, string[]>;
 }
 
 export type ActionResult<T> =
   { ok: true; data: T } | { ok: false; error: ActionErrorPayload };
 
+/** Throw from a service to return a specific code without calling the api. */
 export class ActionError extends Error {
-  code: Exclude<ActionErrorCode, "INTERNAL">;
+  code: ActionErrorCode;
+  details?: Record<string, unknown>;
 
   constructor(
-    message: string,
-    code: Exclude<ActionErrorCode, "INTERNAL"> = "VALIDATION",
+    code: ActionErrorCode,
+    message: string = code,
+    details?: Record<string, unknown>,
   ) {
     super(message);
     this.name = "ActionError";
     this.code = code;
+    this.details = details;
   }
-}
-
-export const INTERNAL_ACTION_ERROR_MESSAGE =
-  "Something went wrong. Please try again.";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function extractMessageCandidate(value: unknown): string | null {
-  if (typeof value === "string") {
-    const trimmed = value.trim();
-    return trimmed.length > 0 ? trimmed : null;
-  }
-  if (Array.isArray(value)) {
-    const messages = value
-      .map((entry) => extractMessageCandidate(entry))
-      .filter((entry): entry is string => Boolean(entry));
-    return messages.length > 0 ? messages.join("\n") : null;
-  }
-  if (isRecord(value)) {
-    if ("detail" in value) return extractMessageCandidate(value.detail);
-    if ("message" in value) return extractMessageCandidate(value.message);
-    if ("error" in value) return extractMessageCandidate(value.error);
-  }
-  return null;
-}
-
-function getHttpStatus(error: unknown): number | null {
-  if (isRecord(error) && typeof error.status === "number") {
-    return error.status;
-  }
-  return null;
-}
-
-function mapHttpStatusToActionErrorCode(status: number): ActionErrorCode {
-  if (status === 403 || status === 401) return "FORBIDDEN";
-  if (status === 404) return "NOT_FOUND";
-  if (status === 409) return "CONFLICT";
-  if (status >= 400 && status < 500) return "VALIDATION";
-  return "INTERNAL";
-}
-
-export function getUserFacingErrorMessage(error: unknown): string {
-  if (error instanceof Error) {
-    const extracted = extractMessageCandidate(error);
-    if (extracted) return extracted;
-    const m = error.message?.trim();
-    if (m) return m;
-  }
-  return extractMessageCandidate(error) ?? INTERNAL_ACTION_ERROR_MESSAGE;
 }
 
 export function createSuccessResult<T>(data: T): ActionResult<T> {
@@ -90,31 +47,22 @@ export function isActionError(error: unknown): error is ActionError {
 }
 
 export function toActionErrorPayload(error: unknown): ActionErrorPayload {
-  if (isActionError(error)) {
-    return { message: error.message, code: error.code };
-  }
-  const status = getHttpStatus(error);
-  if (status !== null && status >= 400 && status < 500) {
+  if (error instanceof ApiError || error instanceof ActionError) {
     return {
-      message: getUserFacingErrorMessage(error),
-      code: mapHttpStatusToActionErrorCode(status),
+      code: error.code,
+      message: error.message,
+      ...(error.details ? { details: error.details } : {}),
     };
+  }
+  if (error instanceof DemoReadOnlyError) {
+    return { code: "DEMO_READ_ONLY", message: error.message };
   }
   const referenceId = crypto.randomUUID();
   console.error(`[Server Action Error][${referenceId}]`, error);
   return {
-    message: INTERNAL_ACTION_ERROR_MESSAGE,
-    code: "INTERNAL",
+    code: "INTERNAL_ERROR",
+    message: "Unexpected error",
+    details: { requestId: referenceId },
     referenceId,
   };
-}
-
-export function unwrapActionResult<T>(result: ActionResult<T>): T {
-  if (result.ok) return result.data;
-  const error = new Error(result.error.message);
-  error.name = result.error.code;
-  if (result.error.referenceId) {
-    Object.assign(error, { referenceId: result.error.referenceId });
-  }
-  throw error;
 }

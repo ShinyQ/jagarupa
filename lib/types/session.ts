@@ -1,11 +1,17 @@
-/** Aligns with baseline §6.2 — map your auth provider into this shape. */
-export type SessionUser = {
-  id: string;
-  email?: string;
-  name?: string;
-  image?: string;
-  roles?: Array<{ groupId: string; role: string }>;
-  scopes?: string[];
-  /** Signed in via the Demo Login button: full read access, no writes. */
-  demo?: boolean;
+export type SessionProvider = "entra" | "demo";
+
+/** Signed `jr_session` cookie payload (research R2). */
+export type SessionPayload = {
+  v: 1;
+  userId: string;
+  provider: SessionProvider;
+  email: string;
+  name: string;
+  activeTenantId: string | null;
+  demo: boolean;
+  iat: number;
+  exp: number;
 };
+
+/** Session view exposed to server code. Roles are never stored; read them from `/api/v1/me`. */
+export type SessionUser = Omit<SessionPayload, "v" | "iat" | "exp">;

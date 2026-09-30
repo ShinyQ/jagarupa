@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 
+import createNextIntlPlugin from "next-intl/plugin";
+
+// next-intl without i18n routing: locale comes from the `jr_locale` cookie.
+const withNextIntl = createNextIntlPlugin("./lib/i18n/request.ts");
+
 const nextConfig: NextConfig = {
   // Emit a self-contained server bundle (.next/standalone) for zip-deploy to
   // Azure App Service. Startup command runs `node server.js`.
@@ -24,11 +29,11 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
           },
-          // Starter CSP — tighten per your deployment requirements
+          // Starter CSP; tighten per deployment requirements
           {
             key: "Content-Security-Policy",
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://login.microsoftonline.com;",
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://login.microsoftonline.com; worker-src 'self'; manifest-src 'self';",
           },
         ],
       },
@@ -36,4 +41,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

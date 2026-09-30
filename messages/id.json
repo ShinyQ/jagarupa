@@ -1,0 +1,246 @@
+{
+  "common": {
+    "appName": "JagaRupa",
+    "appDescription": "Asisten konten jualan yang aman untuk UMKM.",
+    "loading": "Lagi dimuat...",
+    "retry": "Coba lagi",
+    "save": "Simpan",
+    "saving": "Menyimpan...",
+    "back": "Kembali",
+    "signOut": "Keluar",
+    "skipToContent": "Langsung ke konten",
+    "demoBadge": "Demo",
+    "credits": "{count, plural, other {# kredit}}",
+    "language": {
+      "label": "Bahasa",
+      "groupLabel": "Pilih bahasa",
+      "id": "Bahasa Indonesia",
+      "en": "English",
+      "idShort": "ID",
+      "enShort": "EN"
+    },
+    "theme": {
+      "label": "Tema",
+      "toDark": "Ganti ke tema gelap",
+      "toLight": "Ganti ke tema terang"
+    },
+    "nav": {
+      "label": "Navigasi utama",
+      "home": "Beranda",
+      "runs": "Proses",
+      "account": "Akun"
+    },
+    "notFound": {
+      "code": "Error 404",
+      "title": "Halaman nggak ketemu",
+      "body": "Halaman yang kamu cari mungkin sudah pindah atau memang nggak ada.",
+      "home": "Ke Beranda"
+    },
+    "error": {
+      "title": "Waduh, ada yang salah",
+      "body": "Ada masalah waktu memuat halaman ini. Coba lagi ya.",
+      "reference": "Kode referensi: {id}",
+      "home": "Ke Beranda"
+    },
+    "offline": {
+      "title": "Kamu lagi offline",
+      "body": "Halaman ini belum bisa dimuat. Cek koneksi internet kamu, lalu coba lagi.",
+      "retry": "Muat ulang"
+    },
+    "palette": {
+      "open": "Buka palet perintah",
+      "trigger": "Cari",
+      "title": "Palet perintah",
+      "description": "Ketik buat cari halaman atau perintah. Pakai panah atas dan bawah, lalu Enter.",
+      "placeholder": "Cari halaman atau perintah...",
+      "empty": "Nggak ada yang cocok.",
+      "groupPages": "Halaman",
+      "groupActions": "Perintah",
+      "settings": "Pengaturan",
+      "switchLanguage": "Ganti bahasa ke {language}",
+      "close": "Tutup",
+      "resultsLabel": "Hasil"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Masuk ke JagaRupa",
+      "subtitle": "Bikin konten jualan yang rapi dan aman buat tokomu.",
+      "microsoft": "Masuk dengan Microsoft",
+      "microsoftUnavailable": "Masuk dengan Microsoft belum tersedia di lingkungan ini.",
+      "demo": "Masuk sebagai demo",
+      "demoHint": "Coba pakai toko contoh Bu Sari. Di mode demo kamu bisa lihat-lihat dan jalankan proses uji, tapi nggak bisa ubah pengaturan.",
+      "or": "atau",
+      "signingIn": "Lagi masuk...",
+      "processingNotice": "Data kamu diproses di pusat data Microsoft Azure yang bisa berada di luar Indonesia."
+    },
+    "loginErrors": {
+      "generic": "Gagal masuk. Coba lagi ya.",
+      "access_denied": "Proses masuk dibatalkan.",
+      "invalid_state": "Sesi masuk sudah kedaluwarsa. Coba lagi ya.",
+      "missing_code": "Balasan dari Microsoft nggak lengkap. Coba lagi ya.",
+      "token_exchange_failed": "Gagal masuk dengan Microsoft. Coba lagi ya.",
+      "unverified_email": "Email akun Microsoft kamu belum terverifikasi.",
+      "demo_failed": "Mode demo lagi nggak bisa dipakai. Coba lagi nanti.",
+      "entra_unavailable": "Masuk dengan Microsoft belum tersedia di lingkungan ini."
+    },
+    "noAccess": {
+      "title": "Belum ada akses",
+      "body": "Akun kamu belum terdaftar sebagai penjual di JagaRupa.",
+      "guidance": "Kalau kamu sudah daftar, hubungi tim JagaRupa dan sebutkan email yang kamu pakai buat masuk.",
+      "signedInAs": "Kamu masuk sebagai {email}",
+      "tryOther": "Keluar dan pakai akun lain"
+    }
+  },
+  "seller": {
+    "home": {
+      "title": "Beranda",
+      "greeting": "Halo, {name}",
+      "recentRuns": "Proses terbaru",
+      "viewAll": "Lihat semua",
+      "emptyRunsTitle": "Belum ada proses",
+      "emptyRunsBody": "Jalankan proses uji di atas buat lihat cara kerja JagaRupa.",
+      "runsError": "Daftar proses belum bisa dimuat."
+    },
+    "account": {
+      "title": "Akun",
+      "profile": "Profil",
+      "name": "Nama",
+      "email": "Email",
+      "signInMethod": "Cara masuk",
+      "provider": {
+        "entra": "Akun Microsoft",
+        "demo": "Mode demo"
+      },
+      "shop": "Toko",
+      "plan": "Paket",
+      "preferences": "Preferensi perangkat ini",
+      "settingsLink": "Pengaturan toko",
+      "settingsHint": "Mesin gambar dan bahasa bawaan toko"
+    },
+    "shell": {
+      "loadErrorTitle": "Toko kamu belum bisa dimuat",
+      "loadErrorBody": "Coba muat ulang sebentar lagi ya."
+    }
+  },
+  "runs": {
+    "title": "Proses",
+    "description": "Semua proses yang pernah dijalankan di toko kamu.",
+    "emptyTitle": "Belum ada proses",
+    "emptyBody": "Proses yang kamu jalankan bakal muncul di sini.",
+    "loadError": "Daftar proses belum bisa dimuat.",
+    "startedAt": "Dibuat {time}",
+    "open": "Buka detail proses {kind}",
+    "state": {
+      "queued": "Antre",
+      "running": "Berjalan",
+      "succeeded": "Selesai",
+      "failed": "Gagal",
+      "blocked": "Diblokir",
+      "cancelled": "Dibatalkan"
+    },
+    "kind": {
+      "self_test": "Proses uji",
+      "unknown": "Proses"
+    },
+    "selfTest": {
+      "tick": "Langkah {n} dari {total}"
+    },
+    "launcher": {
+      "title": "Jalankan proses uji",
+      "description": "Proses uji ngecek JagaRupa jalan lancar dari awal sampai akhir. Pakai 1 kredit.",
+      "duration": "Durasi",
+      "seconds": "{count} detik",
+      "minutes": "{count} menit",
+      "note": "Catatan (opsional)",
+      "notePlaceholder": "Misalnya: tes sebelum upload produk",
+      "start": "Mulai proses uji",
+      "starting": "Memulai...",
+      "noPermission": "Kamu belum bisa menjalankan proses."
+    },
+    "detail": {
+      "title": "Detail proses",
+      "back": "Semua proses",
+      "runId": "ID proses",
+      "eventCount": "{count, plural, other {# kejadian}}",
+      "lastSeq": "Urutan terakhir #{seq}",
+      "cancel": "Batalkan proses",
+      "cancelling": "Membatalkan...",
+      "live": "Tersambung",
+      "reconnecting": "Menyambung ulang...",
+      "closed": "Pembaruan selesai",
+      "timeline": "Riwayat proses",
+      "noEvents": "Belum ada kejadian. Tunggu sebentar ya.",
+      "waitingQuota": "Menunggu giliran",
+      "waitingPosition": "Antrean ke-{position}",
+      "creditsSummary": "Kredit: {reserved} dipesan, {actual} terpakai, {refunded} dikembalikan",
+      "progressFallback": "Lagi diproses",
+      "notFound": "Proses ini nggak ketemu di toko kamu.",
+      "loadError": "Detail proses belum bisa dimuat."
+    },
+    "events": {
+      "accepted": "Proses diterima, perkiraan {credits, plural, other {# kredit}}",
+      "started": "Proses dimulai",
+      "waitingQuota": "Menunggu giliran, antrean ke-{position}",
+      "blocked": "Diblokir oleh pemeriksaan keamanan {stage}",
+      "succeeded": "Proses selesai",
+      "failed": "Proses gagal",
+      "cancelled": "Proses dibatalkan"
+    }
+  },
+  "tenancy": {
+    "plan": {
+      "free": "Gratis",
+      "demo": "Demo"
+    },
+    "credits": {
+      "title": "Saldo kredit",
+      "available": "Tersedia",
+      "reserved": "{count, plural, other {# kredit}} lagi dipakai proses",
+      "loadError": "Saldo kredit belum bisa dimuat."
+    },
+    "settings": {
+      "title": "Pengaturan toko",
+      "description": "Atur mesin gambar dan bahasa bawaan toko kamu.",
+      "defaultEngine": "Mesin gambar bawaan",
+      "defaultEngineHint": "Dipakai kalau kamu nggak pilih mesin lain.",
+      "allowedEngines": "Mesin gambar yang boleh dipakai",
+      "allowedEnginesHint": "Pilih minimal satu.",
+      "preview": "Pratinjau",
+      "locale": "Bahasa bawaan toko",
+      "localeHint": "Dipakai di perangkat yang belum pilih bahasa.",
+      "saved": "Pengaturan tersimpan.",
+      "demoNotice": "Mode demo: pengaturan cuma bisa dilihat. Perubahan nggak akan disimpan.",
+      "noPermission": "Cuma pemilik toko yang bisa mengubah pengaturan.",
+      "loadError": "Pengaturan belum bisa dimuat."
+    }
+  },
+  "engines": {
+    "gpt-image-2": "GPT Image 2",
+    "gpt-image-2_5-flare": "GPT Image 2.5 Flare",
+    "FLUX_2-pro": "FLUX.2 Pro",
+    "MAI-Image-2_6-Flash": "MAI Image 2.6 Flash"
+  },
+  "errors": {
+    "UNAUTHENTICATED": "Sesi kamu sudah habis. Silakan masuk lagi.",
+    "NO_ACCESS": "Akun kamu belum punya akses ke toko mana pun.",
+    "TENANT_FORBIDDEN": "Kamu nggak punya akses ke toko ini.",
+    "ROLE_FORBIDDEN": "Cuma pemilik toko yang bisa melakukan ini.",
+    "DEMO_READ_ONLY": "Mode demo cuma bisa lihat. Perubahan ini nggak bisa disimpan.",
+    "NOT_FOUND": "Data yang kamu cari nggak ketemu.",
+    "VALIDATION_ERROR": "Ada isian yang belum pas. Cek lagi ya.",
+    "INPUT_BLOCKED": "Isian kamu ditolak pemeriksaan keamanan. Coba ubah catatannya.",
+    "G1_UNAVAILABLE": "Pemeriksaan keamanan lagi nggak bisa dipakai. Coba lagi sebentar lagi.",
+    "INSUFFICIENT_CREDITS": "Kredit kamu nggak cukup buat proses ini.",
+    "QUEUE_FULL": "Antrean proses toko kamu lagi penuh. Tunggu proses yang jalan selesai dulu ya.",
+    "ENGINE_NOT_ALLOWED": "Mesin gambar bawaan harus ada di daftar mesin yang boleh dipakai.",
+    "RUN_NOT_CANCELLABLE": "Proses ini sudah selesai, jadi nggak bisa dibatalkan.",
+    "RUN_HISTORY_EXPIRED": "Riwayat proses ini sudah lewat 7 hari dan nggak disimpan lagi.",
+    "SYSTEM_RESTART": "Proses terhenti karena sistem dimulai ulang. Kredit kamu sudah dikembalikan.",
+    "INTERNAL_ERROR": "Ada masalah di sistem kami. Coba lagi ya.",
+    "detail": {
+      "INSUFFICIENT_CREDITS": "Tersedia {available}, butuh {required}.",
+      "QUEUE_FULL": "Maksimal {max} proses antre sekaligus."
+    }
+  }
+}

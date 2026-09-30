@@ -1,11 +1,14 @@
 "use client";
 
 import { APP_CONFIG } from "@/lib/config/constants";
+import en from "@/messages/en.json";
+import id from "@/messages/id.json";
 
 /**
  * Last-resort boundary that replaces the root layout, so it must render its
  * own html/body and cannot rely on providers, fonts or the global stylesheet.
- * Styling is inlined and follows the OS color scheme.
+ * Styling is inlined and follows the OS color scheme. Copy is shown in
+ * Bahasa Indonesia and English because the locale is unknown here.
  */
 const css = `
   :root { color-scheme: light dark; }
@@ -27,7 +30,7 @@ const css = `
   .ge-actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
   .ge-btn {
     display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
-    height: 32px; min-width: 96px; padding: 0 12px; border-radius: 4px; font: inherit;
+    height: 44px; min-width: 96px; padding: 0 12px; border-radius: 4px; font: inherit;
     font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none;
     transition: background-color 100ms cubic-bezier(0.33, 0, 0.67, 1), border-color 100ms cubic-bezier(0.33, 0, 0.67, 1);
   }
@@ -68,9 +71,9 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <html lang="en">
+    <html lang="id">
       <head>
-        <title>Something went wrong</title>
+        <title>{id.common.error.title}</title>
         <style dangerouslySetInnerHTML={{ __html: css }} />
       </head>
       <body className="ge-body">
@@ -91,22 +94,23 @@ export default function GlobalError({
               <path d="M12 17h.01" />
             </svg>
           </div>
-          <h1 className="ge-title">An unexpected error occurred</h1>
-          <p className="ge-desc">
-            {process.env.NODE_ENV === "development"
-              ? error.message
-              : "We encountered an issue processing your request. Please try again."}
+          <h1 className="ge-title">{id.common.error.title}</h1>
+          <p className="ge-desc">{id.common.error.body}</p>
+          <p className="ge-desc" lang="en">
+            {en.common.error.body}
           </p>
           {error.digest ? (
-            <p className="ge-ref">Reference: {error.digest}</p>
+            <p className="ge-ref">
+              {id.common.error.reference.replace("{id}", error.digest)}
+            </p>
           ) : null}
           <div className="ge-actions">
             <button type="button" onClick={reset} className="ge-btn ge-primary">
-              Try Again
+              {id.common.retry}
             </button>
             {/* Plain anchor: the router may be unavailable at this level. */}
-            <a href="/home" className="ge-btn ge-outline">
-              Go to Dashboard
+            <a href="/app" className="ge-btn ge-outline">
+              {id.common.error.home}
             </a>
           </div>
         </main>

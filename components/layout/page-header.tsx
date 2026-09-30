@@ -1,10 +1,5 @@
 import type { ReactNode } from "react";
 
-import {
-  PageBreadcrumbs,
-  ShellBreadcrumbs,
-} from "@/components/layout/breadcrumbs";
-import type { Crumb } from "@/lib/nav/breadcrumbs";
 import { cn } from "@/lib/utils";
 
 export type PageHeaderProps = {
@@ -23,15 +18,7 @@ export type PageHeaderProps = {
    * Export). Rendered full width under the title with a bottom hairline.
    */
   commandBar?: ReactNode;
-  /**
-   * Breadcrumb row. Omit to derive it from the pathname; pass a crumb list or
-   * a custom node to override; pass `null` or `false` to hide it.
-   */
-  breadcrumbs?: ReactNode | Crumb[];
-  /**
-   * Accepted for compatibility. Rendered as a quiet caption above the title,
-   * except plain strings while the breadcrumb row is visible (they duplicate it).
-   */
+  /** Quiet caption above the title. */
   eyebrow?: ReactNode;
   /** Leading 24px icon shown beside the title. */
   icon?: ReactNode;
@@ -48,24 +35,12 @@ const titleSize = {
   lg: "text-title1",
 } as const;
 
-function isCrumbList(value: unknown): value is Crumb[] {
-  return Array.isArray(value);
-}
-
-function renderBreadcrumbs(breadcrumbs: PageHeaderProps["breadcrumbs"]) {
-  if (breadcrumbs === undefined) return <PageBreadcrumbs />;
-  if (breadcrumbs === null || breadcrumbs === false) return null;
-  if (isCrumbList(breadcrumbs)) return <ShellBreadcrumbs items={breadcrumbs} />;
-  return breadcrumbs;
-}
-
 export function PageHeader({
   title,
   description,
   size = "md",
   actions,
   commandBar,
-  breadcrumbs,
   eyebrow,
   icon,
   meta,
@@ -73,14 +48,8 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   const bar = commandBar ?? actions;
-  const crumbs = renderBreadcrumbs(breadcrumbs);
-  // Fluent has no eyebrows. Plain-string eyebrows are section labels that the
-  // breadcrumb row already shows, so they only render when crumbs are hidden.
   const showEyebrow =
-    eyebrow !== undefined &&
-    eyebrow !== null &&
-    eyebrow !== false &&
-    (!crumbs || typeof eyebrow !== "string");
+    eyebrow !== undefined && eyebrow !== null && eyebrow !== false;
 
   return (
     <header
@@ -92,8 +61,6 @@ export function PageHeader({
         className,
       )}
     >
-      {crumbs ? <div className="mb-2 -ml-1 min-w-0">{crumbs}</div> : null}
-
       {showEyebrow ? (
         <p className="mb-0.5 text-caption text-neutral-fg3">{eyebrow}</p>
       ) : null}

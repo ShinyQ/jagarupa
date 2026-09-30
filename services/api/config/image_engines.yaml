@@ -1,0 +1,20 @@
+# Platform image engine catalog: one catalog for every tenant (no tier field).
+# Filtered at runtime by IMAGE_MODELS_ENABLED; preview engines need IMAGE_ALLOW_PREVIEW_MODELS=true.
+# labelKey is an i18n key in messages/{id,en}.json.
+engines:
+  - id: gpt-image-2
+    labelKey: engines.gpt-image-2
+    preview: false
+    default: true
+  - id: gpt-image-2.5-flare
+    labelKey: engines.gpt-image-2_5-flare
+    preview: false
+    default: false
+  - id: FLUX.2-pro
+    labelKey: engines.FLUX_2-pro
+    preview: false
+    default: false
+  - id: MAI-Image-2.6-Flash
+    labelKey: engines.MAI-Image-2_6-Flash
+    preview: true
+    default: false
