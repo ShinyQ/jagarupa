@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.campaign import admission
+from app.campaign.models import PrecheckFinding
 from app.core.errors import JrError
 from app.health.precheck_audit import PrecheckRefusalAudit, refusal_after
 from app.tenancy.audit import AuditWriter
@@ -15,7 +16,7 @@ from tests.doubles import MemAuditRepository
 
 
 def finding(rule: str, severity: str, **extra):
-    return SimpleNamespace(
+    return PrecheckFinding(
         ruleId=rule, severity=severity, field="claims.0", messageKey="rules.x", **extra
     )
 
@@ -43,7 +44,10 @@ async def test_admission_refusal_is_audited(env, monkeypatch):
     deps = SimpleNamespace(audit=AuditWriter(repo))
     ctx = env.ctx("t-umkm-alpha")
     brief = SimpleNamespace(
-        productSkuClusterId=None, channels=["ig_feed_4x5"], confirmedMajorRuleIds=[]
+        productSkuClusterId=None,
+        channels=["ig_feed_4x5"],
+        confirmedMajorRuleIds=[],
+        majorConfirmations=[],
     )
 
     async def fake_resolve(*_):
