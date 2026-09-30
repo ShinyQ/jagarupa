@@ -20,6 +20,7 @@ from agent_framework import Executor, WorkflowBuilder, WorkflowContext, handler
 
 from app.core.ids import iso
 from app.library.ai.limits import configure_model_calls
+from app.library.lifecycle import fail_interrupted
 from app.library.models import IngestUsage, LibraryIngestInput
 from app.library.pipeline import cluster as cluster_step
 from app.library.pipeline import dedupe as dedupe_step
@@ -143,10 +144,25 @@ async def _steps(state: RunState, work: AssetWork) -> None:
             await dedupe_step.dedupe(state, work)
 
 
+async def _promote_after_quarantine(
+    state: RunState, work: AssetWork, group_id: str, sku_id: str | None
+) -> None:
+    """A quarantined primary leaves its duplicate group; the next best member takes over."""
+    from app.library.service import LibraryService
+
+    try:
+        await LibraryService(state.deps, None).promote_next(
+            state.ctx, group_id, exclude=work.id, carry_sku=sku_id
+        )
+    except Exception:  # noqa: BLE001 - duplicates stay hidden until the next override
+        logger.exception("promotion after quarantine of %s failed", work.id)
+
+
 async def process_asset(state: RunState, work: AssetWork) -> None:
     await _start(state, work)
     if work.skipped:
         return
+    group_id = work.asset.duplicate.groupId if work.asset.duplicate.isPrimary else None
     with library_span("asset", state.ctx, run_id=state.run_id, assets=1) as current:
         try:
             await _steps(state, work)
@@ -161,7 +177,12 @@ async def process_asset(state: RunState, work: AssetWork) -> None:
     work.working_jpeg = None
     if work.terminal_early:
         work.asset.processedAt = iso()
+    promote = group_id is not None and work.asset.status == "quarantined"
+    if promote:
+        work.asset.duplicate.groupId = None
     await save(state.deps, state.ctx, work)
+    if promote and not work.skipped:
+        await _promote_after_quarantine(state, work, group_id, work.asset.skuClusterId)
 
 
 # Executors -----------------------------------------------------------------------------------
@@ -339,19 +360,26 @@ async def run_ingest(
         cancelled=run.cancelled,
         order=asset_ids,
     )
-    workflow = build_workflow(state, len(asset_ids))
     summary: IngestSummary | None = None
-    with library_span("ingest", run.ctx, run_id=run.run_id, assets=len(asset_ids)) as current:
-        async for event in workflow.run(IngestStart(asset_ids=asset_ids), stream=True):
-            if event.type == "intermediate" and isinstance(event.data, RunEventOut):
-                payload = dict(event.data.data)
-                if event.data.type == ASSET_EVENT:
-                    state.processed += 1
-                    payload["processed"] = min(state.processed, state.total)
-                await run.emit(event.data.type, payload)
-            elif event.type == "output" and isinstance(event.data, IngestSummary):
-                summary = event.data
-        record_usage(current, state.usage)
+    try:
+        workflow = build_workflow(state, len(asset_ids))
+        with library_span("ingest", run.ctx, run_id=run.run_id, assets=len(asset_ids)) as current:
+            async for event in workflow.run(IngestStart(asset_ids=asset_ids), stream=True):
+                if event.type == "intermediate" and isinstance(event.data, RunEventOut):
+                    payload = dict(event.data.data)
+                    if event.data.type == ASSET_EVENT:
+                        state.processed += 1
+                        payload["processed"] = min(state.processed, state.total)
+                    await run.emit(event.data.type, payload)
+                elif event.type == "output" and isinstance(event.data, IngestSummary):
+                    summary = event.data
+            record_usage(current, state.usage)
+    finally:
+        # Cancel, crash or shutdown: nothing of this run may stay uploaded / processing.
+        try:
+            await fail_interrupted(deps.repo, run.ctx, asset_ids, run.run_id)
+        except Exception:  # noqa: BLE001 - the reconciler retries
+            logger.exception("could not mark interrupted assets of run %s", run.run_id)
     if run.cancelled():
         raise RunCancelled(0)
     if summary is None:

@@ -118,7 +118,7 @@ class Services:
                 audit=self.audit,
             )
             self.library = LibraryService(self.library_deps, self.runs)
-            self.library_reconciler = LibraryReconciler(self.library_deps, self.tenants)
+            self.library_reconciler = LibraryReconciler(self.library_deps, self.tenants, self.runs)
             register(LibraryIngestKind(self.library_deps))
 
     @classmethod

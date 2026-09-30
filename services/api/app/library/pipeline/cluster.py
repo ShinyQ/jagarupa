@@ -83,9 +83,7 @@ async def _existing_candidates(state: RunState, work: AssetWork) -> dict[str, _C
                 continue
             view.names.append(got[0].name)
             members = [
-                m
-                for m in await deps.repo.list_cluster_members(ctx, sku_id)
-                if m.duplicate.isPrimary and m.status in ("ready", "needs_review")
+                m for m in await deps.repo.list_cluster_members(ctx, sku_id) if m.cluster_member
             ][:MEMBER_SAMPLE]
             for member in members:
                 if member.productName:
@@ -242,11 +240,7 @@ async def refresh_clusters(state: RunState) -> int:
         if got is None:
             continue
         cluster, etag = got
-        members = [
-            m
-            for m in await deps.repo.list_cluster_members(ctx, sku_id)
-            if m.duplicate.isPrimary and m.status in ("ready", "needs_review")
-        ]
+        members = [m for m in await deps.repo.list_cluster_members(ctx, sku_id) if m.cluster_member]
         if not members:
             await deps.repo.delete_cluster(ctx, sku_id)
             continue

@@ -4,7 +4,8 @@ Every `reconcile.intervalSeconds`, per tenant that owns library documents (syste
 re-push `indexState: stale` entries, finish `purgeState: pending` deletes, expire open batches
 past `expiresAt` (their never-committed records and blobs are removed), delete committed or
 expired batches after `keepCommittedDays`, purge quarantined originals after
-`quarantinePurgeDays`, and retry pending image vectors.
+`quarantinePurgeDays`, retry pending image vectors, and fail `uploaded` / `processing` assets
+whose latest ingest run already ended (`ingest_interrupted`).
 """
 
 from __future__ import annotations
@@ -18,12 +19,14 @@ from typing import TYPE_CHECKING
 from app.core.ids import iso, utcnow
 from app.core.telemetry import span
 from app.db.errors import PreconditionFailed
+from app.library.lifecycle import fail_interrupted, is_stuck_candidate, latest_run_finished
 from app.library.models import LibraryAsset
 from app.library.search.documents import build_document, embedding_text, indexable
 from app.tenancy.context import TenantContext
 
 if TYPE_CHECKING:
     from app.library.ports import LibraryDeps
+    from app.runs.service import RunService
     from app.tenancy.repository import TenantRepository
 
 logger = logging.getLogger(__name__)
@@ -39,15 +42,25 @@ def _parse(value: str | None) -> datetime | None:
 
 
 class LibraryReconciler:
-    def __init__(self, deps: LibraryDeps, tenants: TenantRepository) -> None:
+    def __init__(
+        self, deps: LibraryDeps, tenants: TenantRepository, runs: RunService | None = None
+    ) -> None:
         self.deps = deps
         self.tenants = tenants
+        self.runs = runs
         self._task: asyncio.Task[None] | None = None
 
     # One pass ------------------------------------------------------------------------------
 
     async def run_once(self, tenant_ids: list[str] | None = None) -> dict[str, int]:
-        stats = {"reindexed": 0, "purged": 0, "expired": 0, "batches": 0, "vectors": 0}
+        stats = {
+            "reindexed": 0,
+            "purged": 0,
+            "expired": 0,
+            "batches": 0,
+            "vectors": 0,
+            "interrupted": 0,
+        }
         ids = (
             tenant_ids
             if tenant_ids is not None
@@ -93,6 +106,12 @@ class LibraryReconciler:
                 continue
             asset, etag = found
             try:
+                if is_stuck_candidate(asset):
+                    if await latest_run_finished(self.runs, ctx, asset):
+                        run_id = asset.lineage.runIds[-1]
+                        done = await fail_interrupted(self.deps.repo, ctx, [asset.id], run_id)
+                        stats["interrupted"] += len(done)
+                    continue
                 if asset.purgeState == "pending":
                     if await self._purge(ctx, asset, etag):
                         stats["purged"] += 1

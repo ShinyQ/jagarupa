@@ -22,6 +22,7 @@ from app.core.errors import JrError
 from app.core.ids import iso, ulid, utcnow
 from app.core.telemetry import span
 from app.db.errors import PreconditionFailed
+from app.library.lifecycle import is_stuck_candidate, latest_run_finished
 from app.library.limits import (
     check_batch,
     check_caps,
@@ -76,6 +77,7 @@ T = TypeVar("T")
 RRF_K = 60
 SIMILAR_MAX = 12
 TAG_MAX_CHARS = 40
+_PRIMARY_STATUSES = ("ready", "needs_review", "duplicate")
 MIME_EXT = {
     "image/jpeg": "jpg",
     "image/png": "png",
@@ -189,7 +191,7 @@ def rrf(*ranked: Iterable[SearchHit], k: int = RRF_K) -> list[str]:
 
 
 class LibraryService:
-    def __init__(self, deps: LibraryDeps, runs: RunService) -> None:
+    def __init__(self, deps: LibraryDeps, runs: RunService | None) -> None:
         self.deps = deps
         self.runs = runs
 
@@ -356,9 +358,7 @@ class LibraryService:
                 return
             cluster, etag = found
             members = [
-                m
-                for m in await self.repo.list_cluster_members(ctx, sku_id)
-                if m.duplicate.isPrimary
+                m for m in await self.repo.list_cluster_members(ctx, sku_id) if m.cluster_member
             ]
             if not members:
                 await self.repo.delete_cluster(ctx, sku_id)
@@ -564,6 +564,8 @@ class LibraryService:
         asset_ids: list[str],
         reason: str,
     ) -> None:
+        if self.runs is None:
+            raise JrError("INTERNAL_ERROR", "Run service is not available.")
         await self.runs.start(
             ctx,
             "library_ingest",
@@ -627,6 +629,8 @@ class LibraryService:
             if found_asset is None:
                 continue
             asset, etag = found_asset
+            if asset.status == "deleted":
+                continue
             asset.status = "failed"
             asset.failure = Failure(code="upload_incomplete", step="upload", at=now)
             asset.lineage.runIds = [*asset.lineage.runIds, run_id][-20:]
@@ -658,11 +662,10 @@ class LibraryService:
     async def reingest(self, ctx: TenantContext, asset_id: str) -> IngestAccepted:
         require_write(ctx)
         asset, _ = await self._asset(ctx, asset_id, allow_deleted=True)
-        if (
-            asset.status not in ("failed", "ready", "needs_review")
-            or asset.safety.status == "quarantined"
-            or asset.files.original is None
-        ):
+        allowed = asset.status in ("failed", "ready", "needs_review") or (
+            is_stuck_candidate(asset) and await latest_run_finished(self.runs, ctx, asset)
+        )
+        if not allowed or asset.safety.status == "quarantined" or asset.files.original is None:
             raise JrError("LIBRARY_ASSET_UNAVAILABLE", details={"status": asset.status})
         run_id = f"r-{ulid()}"
         await self._link_run(ctx, [asset_id], run_id, add=True)
@@ -887,34 +890,56 @@ class LibraryService:
             logger.warning("purge of %s deferred to the reconciler", asset.id)
 
         if asset.duplicate.isPrimary and asset.duplicate.groupId:
-            await self._promote_next(ctx, asset.duplicate.groupId, exclude=asset.id)
+            await self.promote_next(
+                ctx, asset.duplicate.groupId, exclude=asset.id, carry_sku=asset.skuClusterId
+            )
         await self._refresh_cluster(ctx, asset.skuClusterId)
 
-    async def _promote_next(self, ctx: TenantContext, group_id: str, *, exclude: str) -> None:
+    async def promote_next(
+        self, ctx: TenantContext, group_id: str, *, exclude: str, carry_sku: str | None
+    ) -> None:
+        """The primary `exclude` left the group (deleted, quarantined): the best remaining
+        member becomes primary and inherits the old primary's product."""
         members = [
             m for m in await self.repo.list_duplicate_group(ctx, group_id) if m.id != exclude
         ]
-        if not members:
+        candidates = [
+            m for m in members if m.status in _PRIMARY_STATUSES and m.safety.status != "quarantined"
+        ]
+        if not candidates:
             return
-        best = sorted(members, key=_rank)[0]
-        await self._set_primary(ctx, best, members)
+        best = sorted(candidates, key=_rank)[0]
+        await self._set_primary(ctx, best, members, carry_sku=carry_sku)
 
     async def _set_primary(
-        self, ctx: TenantContext, new_primary: LibraryAsset, members: list[LibraryAsset]
+        self,
+        ctx: TenantContext,
+        new_primary: LibraryAsset,
+        members: list[LibraryAsset],
+        *,
+        carry_sku: str | None = None,
     ) -> None:
+        """Make `new_primary` the group's primary. Status only moves between ready /
+        needs_review / duplicate; other states (failed, quarantined, ...) are kept."""
+        touched: set[str | None] = {carry_sku}
         for member in members:
             if member.id == new_primary.id:
                 continue
             found = await self.repo.get_asset(ctx, member.id)
-            if found is None:
+            if found is None or found[0].status == "deleted":
                 continue
             record, etag = found
             was_primary = record.duplicate.isPrimary
+            if was_primary and carry_sku is None:
+                carry_sku = record.skuClusterId
+                touched.add(carry_sku)
             record.duplicate.isPrimary = False
             record.duplicate.primaryId = new_primary.id
-            if was_primary:
+            if was_primary and record.status in ("ready", "needs_review"):
                 record.status = "duplicate"
+            if was_primary:
                 await self._write(ctx, record, etag)
+                touched.add(record.skuClusterId)
             else:
                 await self._save(ctx, record, etag)
         found = await self.repo.get_asset(ctx, new_primary.id)
@@ -923,10 +948,19 @@ class LibraryService:
         record, etag = found
         record.duplicate.isPrimary = True
         record.duplicate.primaryId = None
-        if record.status == "duplicate":
+        if record.status in _PRIMARY_STATUSES:
             record.status = "needs_review" if record.safety.status == "needs_review" else "ready"
+        touched.add(record.skuClusterId)
+        if (
+            carry_sku
+            and "skuClusterId" not in record.userEdited
+            and self.config.is_product(record.category)
+            and await self.repo.get_cluster(ctx, carry_sku) is not None
+        ):
+            record.skuClusterId = carry_sku
         await self._write(ctx, record, etag, text=True, image=True)
-        await self._refresh_cluster(ctx, record.skuClusterId)
+        for sku_id in sorted(t for t in touched | {record.skuClusterId} if t):
+            await self._refresh_cluster(ctx, sku_id)
 
     @_traced("set_consent")
     async def set_consent(
@@ -977,6 +1011,8 @@ class LibraryService:
     ) -> DuplicateGroup:
         require_write(ctx)
         asset, etag = await self._asset(ctx, asset_id)
+        if asset.status not in _PRIMARY_STATUSES or asset.safety.status == "quarantined":
+            raise JrError("LIBRARY_ASSET_UNAVAILABLE", details={"status": asset.status})
         group_id = asset.duplicate.groupId
         if asset.duplicate.isPrimary or not group_id:
             raise JrError("LIBRARY_INVALID_OPERATION", details={"reason": "not_duplicate"})

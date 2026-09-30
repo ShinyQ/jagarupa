@@ -95,8 +95,8 @@ class LibraryRepository(Protocol):
     ) -> list[LibraryAsset]: ...
 
     async def list_for_reconcile(self, ctx: TenantContext) -> list[LibraryAsset]:
-        """Assets with indexState stale, purgeState pending, embeddings.image pending, or
-        quarantined (reconciler)."""
+        """Assets with indexState stale, purgeState pending, embeddings.image pending,
+        quarantined, processing, or uploaded with a linked run (reconciler)."""
 
     async def create_cluster(self, ctx: TenantContext, cluster: SkuClusterDoc) -> str: ...
 

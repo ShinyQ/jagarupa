@@ -257,7 +257,9 @@ class CosmosLibraryRepository:
         return await self._assets(
             ctx,
             "c.type = 'library_asset' AND (c.indexState = 'stale' OR c.purgeState = 'pending' "
-            "OR c.embeddings.image = 'pending' OR c.status = 'quarantined')",
+            "OR c.embeddings.image = 'pending' OR c.status = 'quarantined' "
+            "OR c.status = 'processing' "
+            "OR (c.status = 'uploaded' AND ARRAY_LENGTH(c.lineage.runIds) > 0))",
         )
 
     # Clusters ----------------------------------------------------------------------------

@@ -249,6 +249,11 @@ class LibraryAsset(_Record):
         return self.status in ("ready", "needs_review") and self.duplicate.isPrimary
 
     @property
+    def cluster_member(self) -> bool:
+        """Counts toward a product's memberCount and cover (service and pipeline share this)."""
+        return self.duplicate.isPrimary and self.status in ("ready", "needs_review")
+
+    @property
     def composition_eligible(self) -> bool:
         """FR-042 / data-model: ready, primary, safety pass, consent not blocking."""
         return (

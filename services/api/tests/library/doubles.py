@@ -180,7 +180,8 @@ class MemLibraryRepository:
             if d["indexState"] == "stale"
             or d["purgeState"] == "pending"
             or d["embeddings"]["image"] == "pending"
-            or d["status"] == "quarantined"
+            or d["status"] in ("quarantined", "processing")
+            or (d["status"] == "uploaded" and d["lineage"].get("runIds"))
         ]
 
     # clusters
