@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/voice/voice-options.v1.schema.json",
+  "title": "VoiceOptions v1",
+  "description": "GET /api/v1/voice/options for the caller. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "enabled",
+    "disabledReason",
+    "maxSeconds",
+    "minSeconds",
+    "maxBytes",
+    "acceptedMime",
+    "locales",
+    "consent",
+    "limits",
+    "sampleAvailable",
+    "speechLocationLabel"
+  ],
+  "properties": {
+    "enabled": {
+      "type": "boolean"
+    },
+    "disabledReason": {
+      "type": "string",
+      "enum": [
+        "none",
+        "feature_off",
+        "limit_reached",
+        "consent_withdrawn"
+      ]
+    },
+    "maxSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 120
+    },
+    "minSeconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "maxBytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "acceptedMime": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 40
+      }
+    },
+    "locales": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "id-ID",
+          "en-US"
+        ]
+      }
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currentVersion",
+        "accepted",
+        "acceptedVersion"
+      ],
+      "properties": {
+        "currentVersion": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "accepted": {
+          "type": "boolean"
+        },
+        "acceptedVersion": {
+          "type": "string",
+          "maxLength": 40
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dailyLimit",
+        "dailyUsed",
+        "resetAt"
+      ],
+      "properties": {
+        "dailyLimit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dailyUsed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resetAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "sampleAvailable": {
+      "type": "boolean",
+      "description": "true only for demo sessions"
+    },
+    "speechLocationLabel": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Region shown in the consent text, e.g. eastus2"
+    }
+  }
+}
