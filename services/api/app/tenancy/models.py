@@ -41,6 +41,8 @@ class CamelModel(BaseModel):
 class TenantSettings(CamelModel):
     image_engine_default: str = "gpt-image-2"
     image_engines_allowed: list[str] = Field(default_factory=lambda: ["gpt-image-2"], min_length=1)
+    # Fallback consent (feature 005, FR-011); None means the platform default (true).
+    image_auto_fallback: bool | None = None
     locale: Locale = "id"
 
 

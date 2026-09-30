@@ -25,8 +25,8 @@ def build_ai_clients(settings: Settings, config: LibraryConfig | None = None) ->
     from azure.identity.aio import DefaultAzureCredential, get_bearer_token_provider
     from openai import AsyncAzureOpenAI
 
+    from app.guardrails.image_safety import ContentSafetyScreen
     from app.library.ai.embed import AoaiTextEmbedder
-    from app.library.ai.safety import ContentSafetyScreen
     from app.library.ai.segmenter import get_segmenter
     from app.library.ai.verbalizer import AoaiVerbalizer
     from app.library.ai.vision import VisionImageEmbedder
@@ -46,7 +46,9 @@ def build_ai_clients(settings: Settings, config: LibraryConfig | None = None) ->
         timeout=120.0,
     )
     return AiClients(
-        safety=ContentSafetyScreen(settings.azure_content_safety_endpoint, credential),
+        safety=ContentSafetyScreen(
+            settings.azure_content_safety_endpoint, credential, slot=model_slot
+        ),
         verbalizer=AoaiVerbalizer(
             aoai,
             deployment=settings.aoai_deployment_chat,

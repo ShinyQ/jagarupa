@@ -8,6 +8,9 @@
  *  - every category, channel, style preset, register, logo tip and warning code in
  *    services/api/config/brand/*.yaml has its `brand.*` or `brandkit.*` key, and
  *    every kit progress step has `brandkit.progress.<step>` (feature 004)
+ *  - every engine and probe scene `labelKey` in services/api/config/image_engines.yaml
+ *    and image_probe_scenes.yaml exists, plus `images.speed.<speed>` and
+ *    `images.badge.<badge>` for every speed and capability badge (feature 005)
  *  - no em dash (U+2014) in any message
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -17,10 +20,14 @@ const CODE_SOURCES = [
   "specs/001-platform-foundation/contracts/error-codes.md",
   "specs/003-smart-asset-library/contracts/error-codes.md",
   "specs/004-auto-brand-kit/contracts/error-codes.md",
+  "specs/005-image-engine-providers/contracts/error-codes.md",
   "contracts/error-codes.md",
 ];
 const LIBRARY_CONFIG = "services/api/config/library.yaml";
 const BRAND_CONFIG_DIR = "services/api/config/brand";
+const IMAGE_ENGINES_CONFIG = "services/api/config/image_engines.yaml";
+const IMAGE_SCENES_CONFIG = "services/api/config/image_probe_scenes.yaml";
+const IMAGE_SPEEDS = ["fast", "standard", "slow"];
 const BRANDKIT_PROGRESS_STEPS = [
   "prepare",
   "logo",
@@ -205,11 +212,55 @@ for (const key of brandRequired) {
   }
 }
 
+/** Every `labelKey:` value and flow-list values of `field: [a, b]` lines. */
+function yamlScan(path) {
+  const labelKeys = [];
+  const lists = new Map();
+  for (const raw of readFileSync(path, "utf8").split("\n")) {
+    const line = raw.replace(/\s+#.*$/, "");
+    const label = /^\s*labelKey:\s*["']?([A-Za-z0-9_.]+)/.exec(line);
+    if (label) labelKeys.push(label[1]);
+    const list = /^\s*([A-Za-z]+):\s*\[([^\]]*)\]/.exec(line);
+    if (list) {
+      const values = list[2]
+        .split(",")
+        .map((v) => v.trim().replace(/^["']|["']$/g, ""))
+        .filter(Boolean);
+      lists.set(list[1], [...(lists.get(list[1]) ?? []), ...values]);
+    }
+  }
+  return { labelKeys, lists };
+}
+
+let imageCounts = "";
+const imageRequired = [
+  ...IMAGE_SPEEDS.map((speed) => `images.speed.${speed}`),
+  "images.badge.approximate",
+];
+if (existsSync(IMAGE_ENGINES_CONFIG)) {
+  const { labelKeys, lists } = yamlScan(IMAGE_ENGINES_CONFIG);
+  if (labelKeys.length === 0) problems.push(`no engine labelKey found in ${IMAGE_ENGINES_CONFIG}`);
+  const badges = [...new Set(lists.get("capabilityBadges") ?? [])];
+  imageRequired.push(...labelKeys, ...badges.map((badge) => `images.badge.${badge}`));
+  imageCounts = `, ${labelKeys.length} image engines, ${badges.length} capability badges`;
+}
+if (existsSync(IMAGE_SCENES_CONFIG)) {
+  const { labelKeys } = yamlScan(IMAGE_SCENES_CONFIG);
+  if (labelKeys.length === 0) problems.push(`no scene labelKey found in ${IMAGE_SCENES_CONFIG}`);
+  imageRequired.push(...labelKeys);
+  imageCounts += `, ${labelKeys.length} probe scenes`;
+}
+for (const key of imageRequired) {
+  for (const [name, map] of Object.entries(flat)) {
+    if (!map.has(key)) problems.push(`${name}.json is missing ${key}`);
+  }
+}
+
 if (problems.length > 0) {
   console.error(`i18n check failed (${problems.length}):`);
   for (const p of problems) console.error(`  - ${p}`);
   process.exit(1);
 }
 console.log(
-  `i18n check passed: ${flat.id.size} keys per locale, ${codes.size} error codes covered${libraryCounts}${brandCounts}.`,
+  `i18n check passed: ${flat.id.size} keys per locale, ${codes.size} error codes covered${libraryCounts}${brandCounts}${imageCounts}.`,
 );

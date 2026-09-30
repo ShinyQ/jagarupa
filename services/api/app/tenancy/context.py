@@ -32,6 +32,8 @@ DEMO_WRITE_ALLOWLIST: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("POST", re.compile(r"^/api/v1/runs$")),
     ("POST", re.compile(r"^/api/v1/runs/r-[0-9A-Za-z]{10,40}/cancel$")),
     ("POST", re.compile(r"^/api/v1/audit/demo-refusal$")),
+    # 005 image engines: the estimate is read-like (probes start through POST /api/v1/runs).
+    ("POST", re.compile(r"^/api/v1/image-engines/estimate$")),
     # 003 smart asset library (research R13, FR-048). DELETE stays refused.
     ("POST", re.compile(r"^/api/v1/library/batches$")),
     ("PUT", re.compile(rf"^/api/v1/library/batches/{_LB}/files/{_LA}$")),

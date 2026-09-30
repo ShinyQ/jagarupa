@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
 
+from app.guardrails.image_safety import SafetyResult
 from app.library.models import (
     FileRef,
     IngestUsage,
@@ -195,12 +196,6 @@ class LibrarySearchIndex(Protocol):
 
 
 # AI adapters (ingest) ------------------------------------------------------------------------
-
-
-@dataclass
-class SafetyResult:
-    max_severity: int
-    categories: list[str]
 
 
 class SafetyScreen(Protocol):

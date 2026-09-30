@@ -11,10 +11,11 @@ from tests.conftest import TENANT_A, TENANT_B, build_env, demo_client, make_sett
     ("patch", "reason"),
     [
         (
-            {"imageEngineDefault": "FLUX.2-pro", "imageEnginesAllowed": ["gpt-image-2"]},
+            {"imageEngineDefault": "flux-2-pro", "imageEnginesAllowed": ["gpt-image-2"]},
             "default_not_allowed",
         ),
-        ({"imageEnginesAllowed": ["gpt-image-2", "dall-e-9"]}, "not_in_catalog"),
+        ({"imageEnginesAllowed": ["gpt-image-2", "dall-e-9"]}, "unknown_engine"),
+        ({"imageEnginesAllowed": ["gpt-image-2", "gpt-image-1.5"]}, "not_offered"),
         ({"imageEnginesAllowed": ["gpt-image-2", "MAI-Image-2.6-Flash"]}, "preview_disabled"),
     ],
 )
@@ -48,7 +49,9 @@ async def test_valid_change_saved_and_audited(env):
 
 
 async def test_preview_engine_allowed_when_enabled():
-    env = await build_env(make_settings(image_allow_preview_models=True))
+    env = await build_env(
+        make_settings(image_allow_preview_models=True, image_models_allowed_umkm="*")
+    )
     async with env.client_for() as client:
         res = await client.patch(
             "/api/v1/tenant/settings",

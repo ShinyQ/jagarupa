@@ -1,4 +1,7 @@
-/** Hand-written mirrors of specs/001-platform-foundation/contracts/openapi.yaml. */
+/**
+ * Hand-written mirrors of specs/001-platform-foundation/contracts/openapi.yaml.
+ * Image engine types (005) live in lib/types/images.ts.
+ */
 
 export type Locale = "id" | "en";
 export type Role = "owner";
@@ -14,6 +17,8 @@ export type Permission =
 export type TenantSettings = {
   imageEngineDefault: string;
   imageEnginesAllowed: string[];
+  /** 005 FR-011: "Ganti mesin otomatis", default on. */
+  imageAutoFallback: boolean;
   locale: Locale;
 };
 
@@ -37,16 +42,6 @@ export type MeResponse = {
   roles: Role[];
   permissions?: Permission[];
 };
-
-export type ImageEngine = {
-  id: string;
-  labelKey: string;
-  preview: boolean;
-  allowed: boolean;
-  isDefault: boolean;
-};
-
-export type ImageEngineList = { items: ImageEngine[] };
 
 export type IdentityResolveRequest = {
   provider: "entra" | "demo";
@@ -76,7 +71,6 @@ export type TenantContext = {
 
 export type SettingsData = {
   tenant: Tenant;
-  engines: ImageEngine[];
   canEdit: boolean;
   demo: boolean;
 };

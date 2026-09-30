@@ -1,0 +1,52 @@
+{
+  "v": 1,
+  "reportId": "par-20261001-a1b2",
+  "measuredAt": "2026-10-01T03:00:00Z",
+  "environment": "dev",
+  "briefs": [
+    "umkm-keripik-1x1",
+    "umkm-keripik-9x16",
+    "umkm-sambal-4x5"
+  ],
+  "defaultEngine": "gpt-image-2",
+  "bar": {
+    "maxGuardianGapPoints": 20,
+    "maxP50Ms": 60000
+  },
+  "engines": [
+    {
+      "engineId": "gpt-image-2",
+      "runsPlanned": 3,
+      "runsCompleted": 3,
+      "failureReason": null,
+      "p50Ms": 24000,
+      "p95Ms": 41000,
+      "throttled": 1,
+      "contentSafety": {
+        "analyzed": 0,
+        "pass": 0,
+        "needsReview": 0,
+        "discarded": 0
+      },
+      "images": [
+        {
+          "quality": "low",
+          "requested": {
+            "width": 1088,
+            "height": 1088
+          },
+          "units": {
+            "outputTokens": 210,
+            "megapixels": null
+          },
+          "usd": 0.0063
+        }
+      ],
+      "guardianPassRate": null,
+      "slopPassRate": null,
+      "fidelityPassRate": null,
+      "status": "measured",
+      "hidden": false
+    }
+  ]
+}

@@ -8,7 +8,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 if TYPE_CHECKING:
     from app.credits.pricing import PlatformConfig
@@ -52,6 +52,9 @@ class ExecutionContext:
     cancelled: Callable[[], bool]
     reserved: int = 0
     sleep: Sleep = asyncio.sleep
+    # Run document `image` block for image-producing kinds (feature 005); mutations are persisted
+    # with the terminal write.
+    image: dict[str, Any] | None = None
 
 
 class RunKind(Protocol):
@@ -65,6 +68,26 @@ class RunKind(Protocol):
         """User-provided free text passed to the G1 input gate."""
 
     async def execute(self, run: ExecutionContext, data: BaseModel) -> KindResult: ...
+
+
+class ImageKindInput(BaseModel):
+    """Base input of image-producing kinds (FR-008): optional requested engine and per-run
+    fallback consent; absent values take the tenant default and the tenant setting."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    imageEngine: str | None = Field(default=None, pattern=r"^[A-Za-z0-9][A-Za-z0-9.-]{2,40}$")
+    allowFallback: bool | None = None
+
+
+class ImageKind(Protocol):
+    """Kinds with `produces_images = True` implement `image_request`; admission resolves the
+    engine and adds the image credits to the base price before reserving (feature 005)."""
+
+    produces_images: bool
+
+    def image_request(self, data: BaseModel) -> tuple[str | None, bool | None, Any]:
+        """(requested engine, fallback consent, RenderPlan)."""
 
 
 class AdmissionHooks(Protocol):

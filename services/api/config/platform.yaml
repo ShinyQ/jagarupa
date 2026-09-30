@@ -17,3 +17,24 @@ runKindPrices:
   self_test: 1
   library_ingest: 0
   brand_kit: 0
+  image_probe: 0
+
+# Image engine policy (feature 005, research R4): one policy for every tenant, never `high`.
+images:
+  quality: {draft: low, refine: medium, final: medium, probe: low}
+  qualityCeiling: medium
+  iterationCap: 2
+  expectedRefines: 0.5
+  autoFallbackDefault: true
+  # Plan priced for the catalog read (one feed square, research R12).
+  defaultPlan:
+    targets: [{ratio: "1:1", width: 1080, height: 1080}]
+    draftsPerTarget: 2
+    finalsPerTarget: 1
+  waitBudgetSeconds: 45
+  maxWaitSeconds: 180
+  clientTimeoutSeconds: 120
+  throttleRetries: 2
+  progressIntervalSeconds: 3
+  saferSuffix: "safe, family-friendly, adults only, no people if unsure"
+  noTextSuffix: "The image contains no text, letters, numbers, logos or watermarks."

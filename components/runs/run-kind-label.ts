@@ -1,4 +1,9 @@
-const KNOWN_KINDS = ["self_test", "library_ingest", "brand_kit"] as const;
+const KNOWN_KINDS = [
+  "self_test",
+  "library_ingest",
+  "brand_kit",
+  "image_probe",
+] as const;
 
 export type RunKindKey = (typeof KNOWN_KINDS)[number] | "unknown";
 

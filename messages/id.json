@@ -61,7 +61,8 @@
       "settings": "Pengaturan",
       "switchLanguage": "Ganti bahasa ke {language}",
       "close": "Tutup",
-      "resultsLabel": "Hasil"
+      "resultsLabel": "Hasil",
+      "engines": "Mesin gambar"
     }
   },
   "auth": {
@@ -120,7 +121,9 @@
       "plan": "Paket",
       "preferences": "Preferensi perangkat ini",
       "settingsLink": "Pengaturan toko",
-      "settingsHint": "Mesin gambar dan bahasa bawaan toko"
+      "settingsHint": "Bahasa bawaan toko",
+      "enginesLink": "Mesin gambar",
+      "enginesHint": "Pilih dan coba mesin gambar toko kamu"
     },
     "shell": {
       "loadErrorTitle": "Toko kamu belum bisa dimuat",
@@ -147,7 +150,8 @@
       "self_test": "Proses uji",
       "unknown": "Proses",
       "library_ingest": "Proses pustaka",
-      "brand_kit": "Brand Kit"
+      "brand_kit": "Brand Kit",
+      "image_probe": "Uji mesin gambar"
     },
     "selfTest": {
       "tick": "Langkah {n} dari {total}"
@@ -616,18 +620,15 @@
     },
     "settings": {
       "title": "Pengaturan toko",
-      "description": "Atur mesin gambar dan bahasa bawaan toko kamu.",
-      "defaultEngine": "Mesin gambar bawaan",
-      "defaultEngineHint": "Dipakai kalau kamu nggak pilih mesin lain.",
-      "allowedEngines": "Mesin gambar yang boleh dipakai",
-      "allowedEnginesHint": "Pilih minimal satu.",
-      "preview": "Pratinjau",
+      "description": "Atur bahasa bawaan toko kamu. Mesin gambar punya halaman sendiri.",
       "locale": "Bahasa bawaan toko",
       "localeHint": "Dipakai di perangkat yang belum pilih bahasa.",
       "saved": "Pengaturan tersimpan.",
       "demoNotice": "Mode demo: pengaturan cuma bisa dilihat. Perubahan nggak akan disimpan.",
       "noPermission": "Cuma pemilik toko yang bisa mengubah pengaturan.",
-      "loadError": "Pengaturan belum bisa dimuat."
+      "loadError": "Pengaturan belum bisa dimuat.",
+      "enginesLink": "Mesin gambar",
+      "enginesHint": "Mesin bawaan, mesin yang boleh dipakai, dan ganti otomatis"
     }
   },
   "engines": {
@@ -648,7 +649,7 @@
     "G1_UNAVAILABLE": "Pemeriksaan keamanan lagi nggak bisa dipakai. Coba lagi sebentar lagi.",
     "INSUFFICIENT_CREDITS": "Kredit kamu nggak cukup buat proses ini.",
     "QUEUE_FULL": "Antrean proses toko kamu lagi penuh. Tunggu proses yang jalan selesai dulu ya.",
-    "ENGINE_NOT_ALLOWED": "Mesin gambar bawaan harus ada di daftar mesin yang boleh dipakai.",
+    "ENGINE_NOT_ALLOWED": "Mesin gambar ini nggak bisa dipakai.",
     "RUN_NOT_CANCELLABLE": "Proses ini sudah selesai, jadi nggak bisa dibatalkan.",
     "RUN_HISTORY_EXPIRED": "Riwayat proses ini sudah lewat 7 hari dan nggak disimpan lagi.",
     "SYSTEM_RESTART": "Proses terhenti karena sistem dimulai ulang. Kredit kamu sudah dikembalikan.",
@@ -687,8 +688,25 @@
       "LIBRARY_CAP_REACHED_active": "Pustaka berisi {current} dari maksimal {limit} foto. Hapus foto yang nggak dipakai supaya ada tempat.",
       "LIBRARY_CAP_REACHED_ingest30d": "Sudah {current} dari {limit} foto diproses dalam 30 hari terakhir. Coba lagi beberapa hari lagi.",
       "BRANDKIT_NOT_ENOUGH_PRODUCTS": "Butuh minimal {min}, baru {selected} yang dipilih.",
-      "BRANDKIT_CAP_REACHED": "Batasnya {limit} kali per 24 jam."
-    }
+      "BRANDKIT_CAP_REACHED": "Batasnya {limit} kali per 24 jam.",
+      "ENGINE_NOT_ALLOWED_unknown_engine": "Mesin ini nggak dikenal.",
+      "ENGINE_NOT_ALLOWED_not_offered": "Mesin ini belum ditawarkan di JagaRupa.",
+      "ENGINE_NOT_ALLOWED_not_allowed": "Mesin ini belum diizinkan di pengaturan toko kamu.",
+      "ENGINE_NOT_ALLOWED_preview_disabled": "Mesin pratinjau lagi dimatikan.",
+      "ENGINE_NOT_ALLOWED_parity_hidden": "Mesin ini disembunyikan dulu karena kualitasnya belum memenuhi standar.",
+      "ENGINE_NOT_ALLOWED_default_not_allowed": "Mesin bawaan harus ada di daftar mesin yang boleh dipakai.",
+      "ENGINE_UNAVAILABLE_not_deployed": "Mesinnya belum dipasang.",
+      "ENGINE_UNAVAILABLE_no_quota": "Kuota mesinnya lagi habis."
+    },
+    "ENGINE_UNAVAILABLE": "Mesin gambar ini lagi nggak tersedia. Pilih mesin lain ya.",
+    "IMAGE_PLAN_INVALID": "Ukuran gambar yang diminta nggak bisa dibuat. Coba ukuran lain.",
+    "PROBE_SCENE_UNKNOWN": "Latar uji ini nggak tersedia. Pilih latar lain ya.",
+    "IMAGE_QUALITY_CEILING": "Kualitas gambar yang diminta melebihi batas. Permintaan dibatalkan.",
+    "IMAGE_QUOTA_EXHAUSTED": "Mesin gambar lagi penuh terlalu lama dan nggak ada mesin pengganti. Kredit kamu dikembalikan, coba lagi nanti.",
+    "IMAGE_SAFETY_UNAVAILABLE": "Cek keamanan gambar lagi bermasalah, jadi gambar nggak ditampilkan. Kredit kamu dikembalikan.",
+    "IMAGE_ENGINE_ERROR": "Mesin gambar lagi gangguan. Kredit kamu dikembalikan, coba lagi sebentar lagi.",
+    "image_output_blocked": "Gambar yang dihasilkan nggak lolos cek keamanan, jadi nggak ditampilkan.",
+    "image_prompt_blocked": "Permintaan gambar nggak lolos cek keamanan."
   },
   "brand": {
     "title": "Merek",
@@ -1166,6 +1184,154 @@
       "logo_closer": "Dekatkan kamera supaya logo memenuhi bingkai",
       "logo_no_screenshot": "Pakai file logo asli atau foto, bukan tangkapan layar",
       "logo_plain_background": "Taruh logo di latar polos"
+    }
+  },
+  "images": {
+    "engine": {
+      "standar": "Standar",
+      "cepat": "Cepat",
+      "gayaAlternatif": "Gaya alternatif",
+      "editKonsisten": "Edit konsisten",
+      "hemat": "Hemat",
+      "klasik": "Klasik",
+      "eksperimental": "Eksperimental"
+    },
+    "speed": {
+      "fast": "Cepat",
+      "standard": "Sedang",
+      "slow": "Agak lama"
+    },
+    "speedLabel": "Kecepatan: {speed}",
+    "badge": {
+      "edit_precise": "Edit presisi",
+      "product_reference": "Pakai foto produk",
+      "multi_reference": "Banyak foto acuan",
+      "mask": "Edit sebagian",
+      "native_story_size": "Pas untuk Story",
+      "text_rendering": "Tulisan rapi",
+      "preview": "Pratinjau",
+      "experimental": "Eksperimental",
+      "approximate": "Perkiraan"
+    },
+    "badgesLabel": "Kemampuan: {badges}",
+    "tooltip": {
+      "compositeInCode": "Mesin ini nggak mengedit foto produk kamu. JagaRupa bikin latarnya dulu, lalu foto produk asli kamu ditempel di atasnya, jadi produknya tetap sama persis.",
+      "maiRegion": "Gambar untuk mesin ini diproses di pusat data Microsoft di East US (Amerika Serikat).",
+      "open": "Info soal mesin {engine}"
+    },
+    "estimate": {
+      "label": "Perkiraan biaya",
+      "approximate": "perkiraan",
+      "approximateHint": "Biaya mesin ini belum diukur penuh, jadi angkanya masih perkiraan.",
+      "loading": "Lagi menghitung biaya...",
+      "unavailable": "Biaya belum bisa dihitung. Coba lagi sebentar ya.",
+      "credits": "{count, plural, other {# kredit}}",
+      "summary": "{idr} atau {credits}"
+    },
+    "fallback": {
+      "label": "Ganti mesin otomatis",
+      "hint": "Kalau mesin pilihan kamu lagi penuh, JagaRupa pindah ke mesin lain yang kamu izinkan. Biayanya bisa sedikit beda.",
+      "switched": "Mesin diganti ke {to} karena {from} {reason}.",
+      "reason": {
+        "throttled": "lagi penuh",
+        "unavailable": "lagi nggak bisa dipakai",
+        "capacity_zero": "belum punya kuota"
+      },
+      "newEstimate": "Perkiraan biaya baru: {idr} atau {credits}.",
+      "noEngine": "Belum ada mesin gambar yang bisa dipakai sekarang. Coba lagi nanti atau cek pengaturan mesin gambar."
+    },
+    "progress": {
+      "rendering": "{engine} lagi bikin gambar..."
+    },
+    "waiting": {
+      "title": "Mesin lagi ramai",
+      "engine": "Nunggu giliran di mesin {engine}, antrean ke-{position}"
+    },
+    "safety": {
+      "needs_review": "Perlu ditinjau",
+      "needs_reviewHint": "Cek dulu gambar ini sebelum dipakai atau diunduh.",
+      "pass": "Lolos cek keamanan",
+      "not_required": "Cek keamanan bawaan mesin",
+      "discarded": "Dibuang karena cek keamanan"
+    },
+    "generated": {
+      "event": "Gambar {stage} jadi pakai {engine}",
+      "stage": {
+        "draft": "draf",
+        "refine": "perbaikan",
+        "final": "final",
+        "probe": "uji"
+      },
+      "partial": "Pratinjau gambar ke-{n} dari {engine}",
+      "alt": "Gambar hasil mesin {engine}",
+      "partialAlt": "Pratinjau gambar ke-{n}",
+      "loadingImage": "Lagi memuat gambar...",
+      "imageUnavailable": "Gambar sudah nggak tersedia",
+      "cost": "Biaya {idr}"
+    },
+    "probe": {
+      "scene": {
+        "mejaKayuPagi": "Meja kayu pagi hari",
+        "kainBatikPolos": "Kain motif batik polos",
+        "dapurBersih": "Dapur bersih"
+      },
+      "ratio": {
+        "square": "1:1 kotak",
+        "portrait": "4:5 feed",
+        "story": "9:16 Story"
+      },
+      "open": "Coba mesin",
+      "openFor": "Coba mesin {engine}",
+      "start": "Mulai uji",
+      "starting": "Memulai...",
+      "title": "Coba mesin {engine}",
+      "description": "Bikin satu gambar contoh dari latar yang sudah disiapkan, tanpa tulisan dan tanpa orang. Pakai kredit seperti proses biasa.",
+      "sceneLabel": "Latar",
+      "ratioLabel": "Ukuran",
+      "running": "Lagi bikin gambar contoh...",
+      "result": "Hasil uji",
+      "cost": "Biaya",
+      "costValue": "{idr} ({credits})",
+      "safety": "Cek keamanan",
+      "viewRun": "Lihat detail proses",
+      "close": "Tutup",
+      "failed": "Uji belum berhasil.",
+      "loadError": "Pilihan latar belum bisa dimuat.",
+      "noEngine": "Pilih mesin yang tersedia dulu ya."
+    },
+    "settings": {
+      "title": "Mesin gambar",
+      "description": "Pilih mesin gambar yang boleh dipakai toko kamu dan mesin bawaannya.",
+      "linkHint": "Mesin bawaan, mesin yang boleh dipakai, dan ganti otomatis",
+      "defaultLabel": "Mesin bawaan",
+      "defaultHint": "Dipakai otomatis tiap kali bikin gambar. Harus salah satu mesin yang boleh dipakai dan lagi tersedia.",
+      "allowedLabel": "Mesin yang boleh dipakai",
+      "allowedHint": "Pilih minimal satu.",
+      "isDefault": "Bawaan",
+      "availability": {
+        "available": "Tersedia",
+        "not_deployed": "Belum dipasang",
+        "no_quota": "Kuota lagi habis"
+      },
+      "parity": {
+        "unmeasured": "Kualitas belum diukur"
+      },
+      "notice": {
+        "engine_default_unavailable": "Mesin bawaan kamu lagi nggak tersedia, jadi sementara pakai mesin Standar. Pilih mesin bawaan lain kalau mau.",
+        "engine_allowed_unavailable": "Ada mesin yang kamu izinkan tapi lagi nggak tersedia. Mesin itu dilewati dulu sampai tersedia lagi."
+      },
+      "ownerOnly": "Cuma pemilik toko yang bisa mengubah mesin gambar.",
+      "demoNotice": "Mode demo: pengaturan mesin cuma bisa dilihat. Kamu tetap bisa coba mesin.",
+      "saved": "Pengaturan mesin tersimpan.",
+      "loadError": "Daftar mesin gambar belum bisa dimuat.",
+      "tryTitle": "Coba mesin",
+      "tryHint": "Pilih mesin, lalu bikin satu gambar contoh buat lihat hasil dan biayanya."
+    },
+    "picker": {
+      "label": "Mesin gambar",
+      "hint": "Sudah dipilihin mesin bawaan toko. Ganti kalau mau hasil atau biaya yang beda.",
+      "optionDescription": "{speed}. {badges}. {estimate}",
+      "startBlocked": "Tunggu perkiraan biaya muncul dulu ya, baru bisa mulai."
     }
   }
 }

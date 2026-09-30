@@ -1,0 +1,44 @@
+# Image price table (FR-016 to FR-018, research R6). Seeded from doc 22 section 3.3 (Retail Prices
+# API, eastus2, Global, 2026-09-29). A loaded parity report (config/image_parity.yaml
+# measuredPrices) overrides an engine's seed and clears `approximate`.
+# Token engines: USD per 1M tokens; output tokens per megapixel (1 MP = 1,000,000 px) per quality,
+# tuned so a 1024x1024 image gives the doc 22 per-image estimates. Per-image engines: USD per
+# image or per megapixel (partial megapixels round up).
+priceTableVersion: seed-2026-09-29
+fxIdrPerUsd: 17900
+idrRounding: 10
+contentSafetyPerImageUsd: 0.00075
+creditsPerQuality: {low: 0.5, medium: 1, fixed: 1}
+textTokensPerOp: 150
+engines:
+  gpt-image-2:
+    approximate: true
+    tokenMeters: {textIn: 5.00, imageIn: 8.00, cachedImageIn: 2.00, imageOut: 30.00}
+    outputTokensPerMP: {low: 175, medium: 1685, fixed: 1685}
+    inputTokensPerRefMP: 800
+  gpt-image-2.5-flare:
+    approximate: true
+    tokenMeters: {textIn: 5.00, imageIn: 8.00, cachedImageIn: 2.00, imageOut: 30.00}
+    outputTokensPerMP: {low: 175, medium: 1685, fixed: 1685}
+    inputTokensPerRefMP: 800
+  gpt-image-1.5:
+    approximate: true
+    tokenMeters: {textIn: 5.00, imageIn: 8.00, cachedImageIn: 2.00, imageOut: 32.00}
+    outputTokensPerMP: {low: 268, medium: 1013, fixed: 1013}
+    inputTokensPerRefMP: 800
+  gpt-image-1-mini:
+    approximate: true
+    tokenMeters: {textIn: 2.00, imageIn: 2.50, cachedImageIn: 0.25, imageOut: 8.00}
+    outputTokensPerMP: {low: 238, medium: 1013, fixed: 1013}
+    inputTokensPerRefMP: 800
+  flux-2-pro:
+    approximate: true
+    perMP: {firstMP: 0.03, extraMP: 0.015, refMP: 0.015}
+  flux-1-kontext-pro:
+    approximate: true
+    perImage: 0.04
+  mai-image-2.6-flash:
+    approximate: true
+    tokenMeters: {textIn: 1.75, imageIn: 2.50, cachedImageIn: 0.0, imageOut: 19.00}
+    outputTokensPerMP: {low: 2000, medium: 2000, fixed: 2000}
+    inputTokensPerRefMP: 800

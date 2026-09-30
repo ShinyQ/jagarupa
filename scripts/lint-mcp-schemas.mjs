@@ -3,16 +3,24 @@
  * MCP schema lint (FR-057): MCP tool schemas must not use `anyOf`, `oneOf` or
  * `allOf` (several model runtimes reject them). Walks `contracts/mcp/**\/*.json`
  * and the frozen library contracts `contracts/library/**\/*.json` (feature 003,
- * FR-053) and the brand contracts `contracts/brand/**\/*.json` (feature 004) by
- * default, or the files and directories given as arguments. A missing
- * directory counts as zero files.
+ * FR-053), the brand contracts `contracts/brand/**\/*.json` (feature 004) and
+ * the image contracts `contracts/images/**\/*.json` (feature 005, examples
+ * skipped) by default, or the files and directories given as arguments. A
+ * missing directory counts as zero files.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const FORBIDDEN_KEYWORDS = ["anyOf", "oneOf", "allOf"];
-const DEFAULT_ROOTS = ["contracts/mcp", "contracts/library", "contracts/brand"];
+const DEFAULT_ROOTS = [
+  "contracts/mcp",
+  "contracts/library",
+  "contracts/brand",
+  "contracts/images",
+];
+/** Example payloads are data, not schemas; skipped when walking a default root. */
+const SKIPPED_DIRS = new Set(["contracts/images/examples"]);
 
 function pointerSegment(key) {
   return String(key).replace(/~/g, "~0").replace(/\//g, "~1");
@@ -37,6 +45,7 @@ export function findForbidden(value, pointer = "") {
 
 export function collectJsonFiles(root) {
   if (!existsSync(root)) return [];
+  if (SKIPPED_DIRS.has(root.split(sep).join("/"))) return [];
   if (statSync(root).isFile()) return root.endsWith(".json") ? [root] : [];
   const files = [];
   for (const entry of readdirSync(root)) {

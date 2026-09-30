@@ -1,7 +1,29 @@
 from fastapi import APIRouter
 
-from . import audit, brand, credits, engines, identity, library, me, runs, tenant
+from . import (
+    audit,
+    brand,
+    credits,
+    engines,
+    generations,
+    identity,
+    library,
+    me,
+    runs,
+    tenant,
+)
 
 router = APIRouter()
-for module in (identity, me, audit, tenant, engines, credits, runs, library, brand):
+for module in (
+    identity,
+    me,
+    audit,
+    tenant,
+    engines,
+    generations,
+    credits,
+    runs,
+    library,
+    brand,
+):
     router.include_router(module.router)

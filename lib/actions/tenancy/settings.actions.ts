@@ -8,7 +8,6 @@ import { apiJson } from "@/lib/api-client";
 
 import { loadTenantContext } from "./tenancy.service";
 import type {
-  ImageEngineList,
   Locale,
   SettingsData,
   Tenant,
@@ -17,14 +16,12 @@ import type {
 
 const LOCALES: readonly Locale[] = ["id", "en"];
 
-/** Tenant settings plus the platform engine catalog for the settings screen. */
+/** Tenant settings for the shop settings screen (engines live on /app/settings/engines). */
 export async function getSettingsData(): Promise<ActionResult<SettingsData>> {
   return withActionResult(async () => {
     const ctx = await loadTenantContext();
-    const engines = await apiJson<ImageEngineList>("/api/v1/image-engines");
     return {
       tenant: ctx.tenant,
-      engines: engines.items,
       canEdit: ctx.permissions.includes("settings.update"),
       demo: ctx.demo,
     };
@@ -40,6 +37,9 @@ function sanitizePatch(input: TenantSettingsPatch): TenantSettingsPatch {
     patch.imageEnginesAllowed = input.imageEnginesAllowed.filter(
       (id): id is string => typeof id === "string",
     );
+  }
+  if (typeof input.imageAutoFallback === "boolean") {
+    patch.imageAutoFallback = input.imageAutoFallback;
   }
   if (input.locale && LOCALES.includes(input.locale)) {
     patch.locale = input.locale;

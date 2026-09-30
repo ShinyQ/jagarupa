@@ -61,6 +61,35 @@ function libraryDetail(
   }
 }
 
+const ENGINE_NOT_ALLOWED_REASONS = [
+  "unknown_engine",
+  "not_offered",
+  "not_allowed",
+  "preview_disabled",
+  "parity_hidden",
+  "default_not_allowed",
+];
+
+/** Detail line for the 005 engine codes (specs/005-image-engine-providers/contracts/error-codes.md). */
+function engineDetail(
+  t: ErrorsTranslator,
+  error: Pick<ActionErrorPayload, "code" | "details">,
+): string | null {
+  if (error.code === "ENGINE_NOT_ALLOWED") {
+    const reason = stringDetail(error.details, "reason");
+    return reason && ENGINE_NOT_ALLOWED_REASONS.includes(reason)
+      ? t(`detail.ENGINE_NOT_ALLOWED_${reason}`)
+      : null;
+  }
+  if (error.code === "ENGINE_UNAVAILABLE") {
+    const availability = stringDetail(error.details, "availability");
+    return availability === "not_deployed" || availability === "no_quota"
+      ? t(`detail.ENGINE_UNAVAILABLE_${availability}`)
+      : null;
+  }
+  return null;
+}
+
 /**
  * Localized text for an action error, from the `errors` namespace
  * (`errors.<CODE>` plus an optional detail line).
@@ -90,6 +119,8 @@ export function localizeError(
     const limit = numberDetail(error.details, "limit");
     if (limit !== null) return `${base} ${t("detail.BRANDKIT_CAP_REACHED", { limit })}`;
   }
+  const engine = engineDetail(t, error);
+  if (engine) return `${base} ${engine}`;
   if (error.code === "QUEUE_FULL") {
     const max = numberDetail(error.details, "maxQueuedRuns");
     if (max !== null) return `${base} ${t("detail.QUEUE_FULL", { max })}`;

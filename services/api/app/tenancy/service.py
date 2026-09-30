@@ -17,10 +17,10 @@ from app.core.ids import iso, ulid, user_id_for
 from app.credits.ledger import CreditLedger
 from app.credits.pricing import PlatformConfig
 from app.db.errors import Conflict, PreconditionFailed
+from app.images.catalog import ImageCatalog
 from app.tenancy.allowlist import SellerAllowlist
 from app.tenancy.audit import AuditWriter
 from app.tenancy.context import TenantContext
-from app.tenancy.engines import EngineCatalog
 from app.tenancy.models import Membership, Tenant, TenantSettings, User
 from app.tenancy.repository import TenantRepository, UserRepository
 
@@ -61,7 +61,7 @@ class TenancyService:
         users: UserRepository,
         ledger: CreditLedger,
         audit: AuditWriter,
-        catalog: EngineCatalog,
+        catalog: ImageCatalog,
         platform: PlatformConfig,
         settings: Settings,
     ) -> None:
@@ -282,7 +282,8 @@ class TenancyService:
         tenant = await self.tenants.get(ctx)
         before = tenant.settings.model_dump(by_alias=True)
         merged = TenantSettings.model_validate({**before, **patch})
-        self.catalog.validate(merged)
+        # Catalog-driven, parity-aware validation of the changed engine fields only (005 FR-012).
+        merged = self.catalog.validate(merged, set(patch))
         updated = await self.tenants.update_settings(ctx, merged)
         await self.audit.record(
             ctx,

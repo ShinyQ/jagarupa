@@ -191,3 +191,161 @@ class FakeCallerVerifier:
         if token != self.TOKEN:
             raise JrError("UNAUTHENTICATED")
         return {"oid": "00000000-0000-0000-0000-00000000web1"}
+
+
+class MemGenerationRepository:
+    """`image_generation` docs keyed by (tenantId, id) like the tenant-first HPK."""
+
+    def __init__(self) -> None:
+        self.docs: dict[tuple[str, str], dict] = {}
+
+    async def create(self, ctx, doc: dict[str, Any]) -> None:
+        assert doc["tenantId"] == ctx.tenant_id
+        key = (ctx.tenant_id, doc["id"])
+        if key in self.docs:
+            raise Conflict(doc["id"])
+        self.docs[key] = _c(doc)
+
+    async def update(self, ctx, doc: dict[str, Any]) -> None:
+        assert doc["tenantId"] == ctx.tenant_id
+        self.docs[(ctx.tenant_id, doc["id"])] = _c(doc)
+
+    async def get(self, ctx, generation_id: str) -> dict | None:
+        doc = self.docs.get((ctx.tenant_id, generation_id))
+        return _c(doc) if doc else None
+
+    async def list_for_run(self, ctx, run_id: str) -> list[dict]:
+        return [
+            _c(d) for (t, _), d in self.docs.items() if t == ctx.tenant_id and d["runId"] == run_id
+        ]
+
+
+class MemUsageRepository:
+    def __init__(self) -> None:
+        self.entries: list[dict] = []
+
+    async def add(self, ctx, entry: dict[str, Any]) -> None:
+        self.entries.append({**_c(entry), "tenantId": ctx.tenant_id})
+
+    async def list_for_run(self, ctx, run_id: str) -> list[dict]:
+        return [e for e in self.entries if e["tenantId"] == ctx.tenant_id and e["runId"] == run_id]
+
+
+class MemImageBlobStore:
+    def __init__(self) -> None:
+        self.blobs: dict[tuple[str, str], bytes] = {}
+
+    async def put(self, ctx, relative: str, data: bytes, mime: str) -> dict[str, str]:
+        from app.tenancy.blob_paths import resolve
+
+        loc = resolve(ctx, "raw-generations", relative)
+        self.blobs[(loc.container, loc.blob_name)] = data
+        return {"container": loc.container, "blob": loc.blob_name}
+
+    async def delete(self, ctx, ref: dict[str, str]) -> None:
+        from app.tenancy.blob_paths import BlobLocation, assert_owned
+
+        assert_owned(ctx, BlobLocation(ref["container"], ref["blob"]))
+        self.blobs.pop((ref["container"], ref["blob"]), None)
+
+    async def read_link(self, ctx, ref: dict[str, str], minutes: int = 15) -> str:
+        from app.tenancy.blob_paths import BlobLocation, assert_owned
+
+        assert_owned(ctx, BlobLocation(ref["container"], ref["blob"]))
+        if (ref["container"], ref["blob"]) not in self.blobs:
+            raise JrError("NOT_FOUND")
+        return f"https://blob.test/{ref['container']}/{ref['blob']}?sig=test"
+
+
+class FakeContentSafety:
+    """Content Safety double: fixed severities per call; `fail` raises."""
+
+    def __init__(self, severity: int = 0, category: str = "Violence") -> None:
+        self.severity = severity
+        self.category = category
+        self.fail = False
+        self.text_calls = 0
+        self.image_calls = 0
+        self.blocklist_hit = False
+
+    async def analyze(self, image: bytes):
+        from app.guardrails.image_safety import SAFETY_CATEGORIES, SafetyResult
+
+        self.image_calls += 1
+        if self.fail:
+            raise RuntimeError("content safety down")
+        severities = dict.fromkeys(SAFETY_CATEGORIES, 0)
+        severities[self.category] = self.severity
+        flagged = [self.category] if self.severity >= 2 else []
+        return SafetyResult(self.severity, flagged, severities)
+
+    async def analyze_text(self, text: str, blocklists: list[str]):
+        from app.guardrails.image_safety import TextSafetyResult
+
+        self.text_calls += 1
+        if self.fail:
+            raise RuntimeError("content safety down")
+        return TextSafetyResult(0, [], self.blocklist_hit)
+
+
+def png_bytes(width: int = 64, height: int = 64, c2pa: bool = False) -> bytes:
+    import io
+    import struct
+    import zlib
+
+    from PIL import Image
+
+    out = io.BytesIO()
+    Image.new("RGB", (width, height), (200, 180, 150)).save(out, format="PNG")
+    data = out.getvalue()
+    if not c2pa:
+        return data
+    body = b"jumbc2pa"
+    chunk = struct.pack(">I", len(body)) + b"caBX" + body
+    chunk += struct.pack(">I", zlib.crc32(b"caBX" + body) & 0xFFFFFFFF)
+    return data[:33] + chunk + data[33:]
+
+
+class ScriptedAdapter:
+    """Provider adapter double: plays a script of outcomes per call (bytes, ProviderError).
+    Registered through `ProviderRegistry(adapters=...)`, so it is always wrapped by SafeProvider."""
+
+    scripts: dict[str, list] = {}
+    calls: list[tuple[str, Any]] = []
+
+    def __init__(self, caps, *, endpoint, model, request_style, token, timeout, **_):
+        from app.images.providers.base import BaseAdapter
+
+        self._base = BaseAdapter(
+            caps,
+            endpoint=endpoint,
+            model=model,
+            request_style=request_style,
+            token=token,
+            timeout=timeout,
+        )
+        self.engine_id = caps.engine_id
+
+    def capabilities(self):
+        return self._base.capabilities()
+
+    def plan_size(self, target, gen_request=None):
+        return self._base.plan_size(target, gen_request)
+
+    async def _play(self, req):
+        from app.images.providers.base import ImageEvent
+
+        ScriptedAdapter.calls.append((self.engine_id, req))
+        script = ScriptedAdapter.scripts.get(self.engine_id) or ["ok"]
+        step = script.pop(0) if len(script) > 1 else script[0]
+        if isinstance(step, Exception):
+            raise step
+        if step == "partial":
+            yield ImageEvent("partial", png_bytes(32, 32), index=0)
+        yield ImageEvent("final", png_bytes(req.size.width // 16, req.size.height // 16))
+
+    def generate(self, req):
+        return self._play(req)
+
+    def edit(self, req):
+        return self._play(req)

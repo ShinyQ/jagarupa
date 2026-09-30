@@ -34,6 +34,8 @@ AUDIT_ACTIONS = {
     "brand.draft_discarded",
     "brand.regulated_updated",
     "brand.autostart_triggered",
+    "image.safety_flagged",
+    "image.safety_discarded",
 }
 
 

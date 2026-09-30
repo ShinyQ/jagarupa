@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "id": "7",
+  "runId": "r-01JC7ZK4Q2W8X9V3N5M6P7R8S9",
+  "seq": 7,
+  "type": "image.generated",
+  "ts": "2026-09-30T08:15:07Z",
+  "data": {
+    "generationId": "g-01JC7ZM1A2B3C4D5E6F7G8H9J0",
+    "engineId": "gpt-image-2",
+    "stage": "probe",
+    "operation": "generate",
+    "quality": "low",
+    "width": 1080,
+    "height": 1080,
+    "safetyAction": "not_required",
+    "ref": "raw-generations/runs/r-01JC7ZK4Q2W8X9V3N5M6P7R8S9/g-01JC7ZM1A2B3C4D5E6F7G8H9J0.fit.png",
+    "costIdr": 110
+  }
+}

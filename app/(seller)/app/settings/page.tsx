@@ -38,7 +38,6 @@ export default async function SettingsPage() {
       {data.ok ? (
         <SettingsForm
           settings={data.data.tenant.settings}
-          engines={data.data.engines}
           canEdit={data.data.canEdit}
           demo={data.data.demo}
         />
