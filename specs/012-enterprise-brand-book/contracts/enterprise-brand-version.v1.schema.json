@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/brandbook/enterprise-brand-version.v1.schema.json",
+  "title": "Enterprise brand version v1",
+  "description": "Cosmos jr/brands doc of 004 type brand_kit_version selected by source brand_book_pdf. Immutable. Resolves into resolved-brand.v1 via BrandService.resolve. Flat: no anyOf, oneOf or allOf. No tenant ids in api responses.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^bkv-b-[0-9A-Za-z]{10,40}-[1-9][0-9]*$"
+    },
+    "type": {
+      "const": "brand_kit_version"
+    },
+    "tenantId": {
+      "type": "string",
+      "pattern": "^t-[a-z0-9-]{3,60}$",
+      "description": "Storage only"
+    },
+    "brandId": {
+      "type": "string",
+      "pattern": "^b-[0-9A-Za-z]{10,40}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tier": {
+      "const": "enterprise"
+    },
+    "source": {
+      "const": "brand_book_pdf"
+    },
+    "profile": {
+      "type": "object",
+      "description": "enterprise-profile.v1 (validated separately)"
+    },
+    "rubric": {
+      "type": "object",
+      "description": "rubric.v1 plus rubric.v1.patch (gate and banned group source required on every entry)"
+    },
+    "rulesPacks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "packId": {
+            "type": "string",
+            "pattern": "^[a-z]+/[a-z0-9-]+$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "global",
+              "tier",
+              "category",
+              "channel",
+              "brand"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "resolved": {
+            "type": "boolean"
+          },
+          "locked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "packId",
+          "version",
+          "scope",
+          "reason",
+          "resolved",
+          "locked"
+        ]
+      },
+      "maxItems": 30,
+      "minItems": 1
+    },
+    "brandBookVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "seed",
+            "edited",
+            "rollback"
+          ]
+        },
+        "sourceDraftId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^bkd-[0-9A-Za-z]{10,40}$"
+        },
+        "basedOnVersion": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "rollbackOf": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      },
+      "required": [
+        "kind",
+        "sourceDraftId",
+        "basedOnVersion",
+        "rollbackOf"
+      ]
+    },
+    "approval": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "approvedBy",
+        "approvedAt"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "approvedBy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        },
+        "approvedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    },
+    "diffSummary": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "section": {
+            "type": "string",
+            "enum": [
+              "weights",
+              "scoring",
+              "gates",
+              "banned_terms",
+              "packs",
+              "profile",
+              "cobrand",
+              "overlay",
+              "criteria_text"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "before": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          },
+          "after": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          },
+          "loosening": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "section",
+          "path",
+          "before",
+          "after",
+          "loosening"
+        ]
+      },
+      "maxItems": 200
+    },
+    "confirmedBy": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "confirmedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "type",
+    "tenantId",
+    "brandId",
+    "version",
+    "tier",
+    "source",
+    "profile",
+    "rubric",
+    "rulesPacks",
+    "brandBookVersion",
+    "origin",
+    "approval",
+    "diffSummary",
+    "confirmedBy",
+    "confirmedAt"
+  ]
+}
