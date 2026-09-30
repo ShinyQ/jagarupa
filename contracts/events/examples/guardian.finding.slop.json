@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "id": "27",
+  "runId": "r-01JAGARUPARUN00007A",
+  "seq": 27,
+  "type": "guardian.finding",
+  "ts": "2026-10-12T03:15:27.000Z",
+  "data": {
+    "candidateId": "cand-01JAGARUPACAND00007",
+    "stage": "in_loop",
+    "loop": 0,
+    "ruleId": "SLP-C02",
+    "severity": "MAJOR",
+    "fix": "post",
+    "targetAgent": "composer",
+    "messageKey": "guardian.rules.SLP-C02.seller",
+    "params": {
+      "clipPct": 9.4
+    },
+    "gate": "slop",
+    "method": "code",
+    "status": "open"
+  }
+}

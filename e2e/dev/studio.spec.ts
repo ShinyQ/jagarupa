@@ -3,7 +3,8 @@ import { expect, test } from "../fixtures/quota-guard";
 
 /**
  * Studio happy path on `dev` (006 T077): demo sign-in, fill a structured
- * brief, start exactly one campaign run, pick a candidate and see the result.
+ * brief, start exactly one campaign run, pick a candidate and see the result,
+ * including a `guardian.verdict` event and the Guardian report (007 T069).
  * Merge-only and quota-safe: it spends one image run, so it never retries and
  * the quota guard counts `campaign` admissions when E2E_IMAGE_RUN_KINDS lists
  * it (for example `E2E_IMAGE_RUN_KINDS=campaign E2E_MAX_IMAGE_RUNS=1`). It is
@@ -66,6 +67,28 @@ test("demo seller creates a promo, picks a candidate and sees the result", async
     ),
   ).toBeVisible();
   await expect(result.getByRole("link", { name: id.result.restore })).toBeVisible();
+
+  // 007 T069: a real `guardian.verdict` event on the timeline, then the Guardian
+  // report on the result with red-pen marks or the seller finding groups.
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const verdictText = new RegExp(
+    `^(${Object.values(id.timeline.verdict).map(escape).join("|")})$`,
+  );
+  const timeline = page.getByRole("list", { name: id.timeline.title });
+  await expect(timeline.getByText(verdictText).first()).toBeVisible();
+
+  const report = result.getByRole("region", { name: id.guardian.report.title });
+  await expect(report).toBeVisible();
+  const marks = result.getByRole("list", { name: id.guardian.report.marksLabel });
+  const groups = report.getByRole("heading", {
+    level: 3,
+    name: new RegExp(
+      `^(${[id.guardian.groups.check, id.guardian.groups.fixed, id.guardian.groups.remade].map(escape).join("|")})`,
+    ),
+  });
+  const clean = report.getByText(id.guardian.report.none, { exact: true });
+  await expect(marks.or(groups.first()).or(clean).first()).toBeVisible({ timeout: 30_000 });
+  await expect(report.getByText(id.guardian.report.error)).toHaveCount(0);
 });
 
 // 009 T066: open the listing pack, toggle the safe-zone overlay and check the locked export state.

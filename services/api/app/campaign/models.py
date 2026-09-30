@@ -288,6 +288,75 @@ class Finding(_Contract):
     fixHint: str | None = Field(default=None, max_length=300)
     evidence: str | None = Field(default=None, max_length=300)
     shotSpecFields: list[ShotSpecField] | None = Field(default=None, max_length=11)
+    # 007 additive fields (contracts/campaign/guardian-verdict.v1 after the 007 patch)
+    checkId: str | None = Field(default=None, pattern=RULE_ID_PATTERN)
+    gate: Literal["brand", "slop", "safety", "channel"] | None = None
+    method: Literal["code", "text", "vision"] | None = None
+    criterionId: str | None = Field(default=None, pattern=SLUG_PATTERN)
+    needsReview: bool | None = None
+    status: Literal["open", "fixed_in_post", "resolved"] | None = None
+
+
+GateOutcome = Literal["pass", "fail", "not_applicable", "not_evaluated", "delegated"]
+FixRoute = Literal["post", "regenerate", "rewrite", "none"]
+SafetySeverity = Literal[0, 2, 4, 6]
+VERDICT_ID_PATTERN = r"^gv-[0-9A-Za-z_-]{10,160}$"
+
+
+class CriterionScore(_Contract):
+    criterionId: str = Field(pattern=SLUG_PATTERN)
+    rubric: Literal["brand", "slop"]
+    applicable: bool
+    score: float | None = Field(default=None, ge=0, le=5)
+    weight: int | None = Field(default=None, ge=0, le=100)
+    weightedPoints: float | None = Field(default=None, ge=0, le=100)
+    minMet: bool | None = None
+    source: Literal["code", "first_pass", "final", "mixed"] | None = None
+
+
+class GateResult(_Contract):
+    gateId: str = Field(pattern=RULE_ID_PATTERN)
+    result: GateOutcome
+    evaluator: Literal["code", "rules_hook", "vision", "delegated"] | None = None
+    checkIds: list[Annotated[str, Field(pattern=RULE_ID_PATTERN)]] | None = Field(
+        default=None, max_length=10
+    )
+    owner: str | None = Field(default=None, max_length=40)
+    fix: FixRoute | None = None
+
+
+class JudgeInfo(_Contract):
+    role: Literal["first_pass", "final"]
+    status: Literal["ok", "repaired", "fallback", "failed", "skipped"]
+    deployment: Literal["chat", "vision-judge", "chat-fallback"] | None = None
+    model: Literal["gpt-6-luna", "gpt-6-sol"] | None = None
+    modelVersion: str | None = Field(default=None, max_length=40)
+    effort: Literal["xhigh", "high"] | None = None
+    latencyMs: int | None = Field(default=None, ge=0)
+
+
+class PhaseInfo(_Contract):
+    phase: Literal["code", "text", "vision_first", "vision_final"]
+    status: Literal["done", "skipped", "short_circuit", "failed", "not_applicable"]
+    durationMs: int | None = Field(default=None, ge=0)
+
+
+class SlopInfo(_Contract):
+    score: int = Field(ge=0, le=100)
+    band: Literal["pass", "refine", "fail"]
+    definitionVersion: str | None = Field(default=None, max_length=20)
+
+
+class SafetyInfo(_Contract):
+    worstSeverity: SafetySeverity
+    source: Literal["generation", "composer", "guardian", "builtin_filter"]
+    categories: dict[str, SafetySeverity] | None = Field(default=None, max_length=4)
+
+
+class CalibrationInfo(_Contract):
+    version: str = Field(max_length=20)
+    status: Literal["uncalibrated", "calibrated"]
+    engineId: str | None = Field(default=None, max_length=60)
 
 
 class GuardianVerdict(_Contract):
@@ -303,6 +372,24 @@ class GuardianVerdict(_Contract):
     rubricVersion: str | None = Field(default=None, max_length=20)
     packVersions: list[PackVersion] | None = Field(default=None, max_length=30)
     findings: list[Finding] = Field(max_length=50)
+    # 007 additive fields
+    rawScore: int | None = Field(default=None, ge=0, le=100)
+    stage: Literal["in_loop", "final"] | None = None
+    loop: int | None = Field(default=None, ge=0, le=2)
+    attempt: int | None = Field(default=None, ge=1, le=2)
+    channelId: str | None = Field(default=None, max_length=60)
+    criteria: list[CriterionScore] | None = Field(default=None, max_length=24)
+    hardGates: list[GateResult] | None = Field(default=None, max_length=80)
+    slop: SlopInfo | None = None
+    safety: SafetyInfo | None = None
+    judges: list[JudgeInfo] | None = Field(default=None, max_length=2)
+    phases: list[PhaseInfo] | None = Field(default=None, max_length=4)
+    calibration: CalibrationInfo | None = None
+    previousVerdictId: str | None = Field(default=None, pattern=VERDICT_ID_PATTERN)
+    verdictId: str | None = Field(default=None, pattern=VERDICT_ID_PATTERN)
+    resolvedRuleIds: list[Annotated[str, Field(pattern=RULE_ID_PATTERN)]] | None = Field(
+        default=None, max_length=50
+    )
 
 
 # campaign-result.v1

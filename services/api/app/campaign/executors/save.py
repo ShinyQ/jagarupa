@@ -34,6 +34,14 @@ def outcome(state: CampaignState) -> str:
         state.final_verdict is None or state.final_verdict.verdict == "pass"
     ):
         return "passed"
+    # FR-037 (007): a `refine` verdict with only post, rewrite or none findings ended the loop
+    # without consuming one; it passes only when the final gate later passes.
+    if (
+        state.outcome_hint == "refine_post"
+        and state.final_verdict is not None
+        and state.final_verdict.verdict == "pass"
+    ):
+        return "passed"
     return "needs_review"
 
 

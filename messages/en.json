@@ -747,7 +747,10 @@
     "IMAGE_TOO_LARGE": "The image is too large (8 MB max).",
     "IMAGE_UNREADABLE": "The image cannot be read. Use JPEG or PNG.",
     "SOURCE_ASSET_DELETED": "The source photo was deleted, so it cannot be recomposed.",
-    "COMPOSER_FAILED": "Composing the channel files failed. Other results are kept."
+    "COMPOSER_FAILED": "Composing the channel files failed. Other results are kept.",
+    "GUARDIAN_REPORT_UNAVAILABLE": "The check result is not ready yet. Wait until the image has been checked.",
+    "GUARDIAN_EVIDENCE_NOT_FOUND": "The comparison image was not found.",
+    "GUARDIAN_CONFIG_INVALID": "The check settings are not valid. Our team is on it."
   },
   "brand": {
     "title": "Brand",
@@ -2723,6 +2726,273 @@
       "CMP-HAL-01": "The halal mark was left out because the certificate is not valid today.",
       "CMP-FIX-01": "No automatic fix is available for this finding yet.",
       "CMP-META-01": "The file metadata is incomplete. We will recompose this file."
+    }
+  },
+  "guardian": {
+    "rules": {
+      "SLP-C01": {
+        "seller": "Colors look too loud (score {colorfulness}), so the photo feels less natural."
+      },
+      "SLP-C02": {
+        "seller": "{clipPct}% of the image is so saturated that details get lost."
+      },
+      "SLP-C03": {
+        "seller": "Shadows lean teal ({tealPct}%) and highlights lean orange ({orangePct}%), a color grade that often looks AI made."
+      },
+      "SLP-C04": {
+        "seller": "Skin in the image looks too smooth, almost like plastic."
+      },
+      "SLP-C05": {
+        "seller": "There are bright halos around edges (level {ring}), a sign of overdone HDR."
+      },
+      "SLP-C06": {
+        "seller": "The photo is too clean with no grain (noise {sigma}), so it looks less like a real photo."
+      },
+      "SLP-C07": {
+        "seller": "There {words, plural, one {is # stray word} other {are # stray words}} in the image outside your promo text."
+      },
+      "SLP-C08": {
+        "seller": "This image is too similar to your recent promos (similarity {cosine})."
+      },
+      "SLP-C09": {
+        "seller": "The product differs a little from your real photo (color difference {deltaE}, shape similarity {ssim})."
+      },
+      "SLP-C10": {
+        "seller": "The product sits dead center, which feels stiff and repetitive."
+      },
+      "SLP-C11": {
+        "seller": "The space for text is too busy ({edgePct}% detail), so text is hard to read."
+      },
+      "SLP-C12": {
+        "seller": "The product looks pasted on; its shadow and color do not blend with the scene."
+      },
+      "SLP-T05": {
+        "seller": "The caption leans on praise words and uses only {facts} facts from your brief."
+      },
+      "SLP-T06": {
+        "seller": "The caption mixes formal and casual ways of addressing the reader; pick one."
+      },
+      "SLP-T07": {
+        "seller": "The caption reads like a translation and feels unnatural to Indonesian readers."
+      },
+      "SLP-T08": {
+        "seller": "The caption is too similar to your earlier captions (similarity {jaccard})."
+      },
+      "SLP-V01": {
+        "seller": "Skin or material textures look glossy like CGI, not real."
+      },
+      "SLP-V02": {
+        "seller": "Something is off with hands, fingers or faces in the image."
+      },
+      "SLP-V03": {
+        "seller": "Light and shadows do not match, so it looks fake."
+      },
+      "SLP-V04": {
+        "seller": "The background blur looks unnatural, with cutout edges."
+      },
+      "SLP-V05": {
+        "seller": "The setting does not feel Indonesian; some details look Western."
+      },
+      "SLP-V06": {
+        "seller": "The people do not look like everyday Indonesians, or they resemble a public figure."
+      },
+      "SLP-V07": {
+        "seller": "The image options look too alike."
+      },
+      "SLP-V08": {
+        "seller": "It looks like stock photography: everyone smiling at the camera, thumbs up, a spotless set."
+      },
+      "SLP-V09": {
+        "seller": "There are typical AI decorations like glitter, light rays or a floating product."
+      },
+      "SLP-V10": {
+        "seller": "Overall, this does not look like a photo someone really took."
+      },
+      "SLP-G01": {
+        "seller": "There is stray text in the image that is not part of your promo."
+      },
+      "SLP-G02": {
+        "seller": "The product in the image does not match your real photo yet."
+      },
+      "SLP-G03": {
+        "seller": "There is an anatomy error on a person, such as fingers or a face."
+      },
+      "BRD-PAL-01": {
+        "seller": "Your brand colors cover only {sharePct}% of the image."
+      },
+      "BRD-PAL-02": {
+        "seller": "A color your brand avoids ({color}) covers {areaPct}% of the image."
+      },
+      "GRD-LAY-01": {
+        "seller": "Required notes are too small ({fontPx} px, at least {minPx} px)."
+      },
+      "GRD-LAY-02": {
+        "seller": "Text does not stand out enough from the background ({contrast}:1, at least 4.5:1)."
+      },
+      "GRD-LAY-03": {
+        "seller": "The logo is missing or too close to the edge."
+      },
+      "GRD-LAY-04": {
+        "seller": "The price or discount in the image differs from your brief."
+      },
+      "GRD-JUDGE-01": {
+        "seller": "This image was not fully checked automatically. Please review it yourself."
+      },
+      "GRD-OCR-01": {
+        "seller": "Text in the image could not be checked automatically. Please read it once more."
+      },
+      "GRD-GATE-01": {
+        "seller": "The {gate} check could not run, so please review the result."
+      },
+      "GRD-EMB-01": {
+        "seller": "Similarity with earlier promos could not be checked this time."
+      },
+      "REG-SAFE-01": {
+        "seller": "Part of the image may be inappropriate (level {severity}).",
+        "review": "Something may be sensitive (level {severity}). Please check it before using the image.",
+        "block": "This image failed the safety check (level {severity}) and cannot be used."
+      },
+      "PROD-01": {
+        "seller": "The product is unclear or cut off. It must be fully visible."
+      },
+      "PROD-02": {
+        "seller": "The product in the image differs from your real photo."
+      },
+      "REG-AI-03": {
+        "seller": "There is AI made text or marks in the image that could mislead buyers."
+      }
+    },
+    "gateKinds": {
+      "brand": "brand",
+      "slop": "AI look",
+      "safety": "safety",
+      "channel": "channel"
+    },
+    "groups": {
+      "fixed": "Fixed automatically",
+      "remade": "Made again",
+      "check": "Please check",
+      "fixedHint": "We already fixed these in the final image.",
+      "remadeHint": "Because of these, we made the image again.",
+      "checkHint": "Take a look before you use the image."
+    },
+    "slider": {
+      "title": "Check product",
+      "open": "Open Check product",
+      "close": "Close Check product",
+      "hint": "Slide to compare your real photo with the product in the result.",
+      "before": "Your photo",
+      "after": "In the result",
+      "beforeAlt": "The product in your real photo",
+      "afterAlt": "The product in the result image",
+      "sliderLabel": "Slide between your photo and the result",
+      "valueText": "{percent}% of your photo shown",
+      "product": "Product {n}",
+      "loading": "Loading product photos",
+      "linkFailed": "The product photos could not load. Please try again.",
+      "retry": "Try again",
+      "outcome": {
+        "same": "The product matches your real photo.",
+        "fixed_in_post": "The product drifted a little; we fixed it using your real photo.",
+        "different": "The product looks different from your real photo. Check it before using the image.",
+        "not_applicable": "There is no product to compare in this image."
+      }
+    },
+    "detail": {
+      "toggle": "Detail",
+      "hide": "Hide detail",
+      "title": "Check details",
+      "ruleIds": "Rule ids",
+      "criteria": "Scores per criterion",
+      "criterion": "Criterion",
+      "score": "Score",
+      "weight": "Weight",
+      "criterionScore": "{score} of 5",
+      "criterionNotApplicable": "Not applicable",
+      "minNotMet": "below the minimum",
+      "rubric": {
+        "brand": "Brand",
+        "slop": "AI look"
+      },
+      "gates": "Hard gates",
+      "gateResult": {
+        "pass": "Passed",
+        "fail": "Failed",
+        "not_applicable": "Not applicable",
+        "not_evaluated": "Not checked",
+        "delegated": "Checked elsewhere"
+      },
+      "judges": "Judges",
+      "judge": {
+        "first_pass": "First pass judge",
+        "final": "Final judge",
+        "code_only": "Code checks only",
+        "none": "No judge"
+      },
+      "judgeStatus": {
+        "ok": "ok",
+        "repaired": "repaired",
+        "fallback": "fallback",
+        "failed": "failed",
+        "skipped": "skipped"
+      },
+      "versions": "Versions",
+      "rubricVersion": "Rubric {id} v{version}",
+      "slopVersion": "AI look detector v{version}",
+      "calibrationVersion": "Calibration v{version}",
+      "gatesVersion": "Hard gates v{version}",
+      "pack": "Pack {packId} v{version}",
+      "calibration": {
+        "uncalibrated": "uncalibrated thresholds",
+        "calibrated": "calibrated thresholds"
+      },
+      "severity": {
+        "BLOCKER": "Must change",
+        "MAJOR": "Important",
+        "MINOR": "Minor",
+        "INFO": "Info"
+      },
+      "verdict": {
+        "pass": "Passed",
+        "refine": "Needs a fix",
+        "fail": "Failed",
+        "not_evaluated": "Not checked automatically"
+      },
+      "stage": {
+        "in_loop": "Round {loop} check",
+        "final": "Final check"
+      },
+      "attempt": "attempt {attempt}",
+      "history": "Check history",
+      "overallScore": "Score {score}",
+      "slopScore": "AI look score {score}",
+      "borderline": "Close to the limit, rechecked by the final judge",
+      "loops": "{used, plural, one {# fix round} other {# fix rounds}}",
+      "none": "No detail yet.",
+      "latency": "{seconds} s"
+    },
+    "phases": {
+      "code": "Checking colors, text and product",
+      "text": "Checking the caption",
+      "vision_first": "The first pass judge is looking at the image",
+      "vision_final": "The final judge is looking at the image"
+    },
+    "report": {
+      "title": "Check result",
+      "loading": "Loading the check result",
+      "none": "Nothing needed fixing in this image.",
+      "unavailable": "The check result is not ready yet. It usually appears once the image has been checked.",
+      "error": "The check result could not load.",
+      "retry": "Try again",
+      "finding": "Finding {n}",
+      "overlayLabel": "Finding {n}, {severity}: {note}",
+      "marksLabel": "Finding marks on the image",
+      "showMarks": "Show marks",
+      "hideMarks": "Hide marks",
+      "blockerNote": "Findings that must change are always shown and cannot be dismissed.",
+      "highlight": "Show finding {n} on the image",
+      "noRegion": "No mark on the image",
+      "imageAlt": "Result image with finding marks"
     }
   }
 }

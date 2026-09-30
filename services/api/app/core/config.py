@@ -123,6 +123,13 @@ class Settings(BaseSettings):
     api_tool_caller_oids: str = ""
     campaign_art_director_mcp_tools: bool = False
     campaign_library_config_path: Path = SERVICE_ROOT / "config" / "campaign_library.yaml"
+    # Brand Guardian (feature 007): first-pass deployment (`chat`, Luna at CHAT_REASONING_EFFORT),
+    # borderline margin fallback when the calibration file has none, calibration file override and
+    # the bounded CPU pool for code checks (shared with composite-back and rembg on 1 vCPU).
+    guardian_first_pass_deployment: str = "chat"
+    judge_borderline_margin: int = Field(default=8, ge=0, le=20)
+    guardian_calibration_file: str = ""
+    guardian_code_workers: int = Field(default=2, ge=1, le=8)
 
     # Observability
     applicationinsights_connection_string: str = ""
@@ -165,6 +172,7 @@ class Settings(BaseSettings):
             "AOAI_DEPLOYMENT_VISION_JUDGE": self.aoai_deployment_vision_judge,
             "AOAI_DEPLOYMENT_CHAT_FALLBACK": self.aoai_deployment_chat_fallback,
             "AOAI_DEPLOYMENT_KB_MODEL": self.aoai_deployment_kb_model,
+            "GUARDIAN_FIRST_PASS_DEPLOYMENT": self.guardian_first_pass_deployment,
             "IMAGE_DEPLOYMENTS": self.image_deployments,
         }
         for key, value in os.environ.items():

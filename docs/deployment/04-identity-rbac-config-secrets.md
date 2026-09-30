@@ -209,6 +209,8 @@ Source legend: **azd** = Bicep output passed into the Container App env (and ava
 | `FALLBACK_REASONING_EFFORT` | `high` (`chat-fallback` / `gpt-6-sol`; ceiling, 00) | azd output |
 | `GUARDIAN_FIRST_PASS_DEPLOYMENT` | `chat` (two-stage Guardian: Luna `xhigh` first pass, Sol `high` final verdict) | lit |
 | `JUDGE_BORDERLINE_MARGIN` | `8` (rubric points either side of the pass threshold that count as borderline) | azd output |
+| `GUARDIAN_CALIBRATION_FILE` | `config/guardian_calibration.yaml` (Guardian thresholds file, relative to `services/api`; the file's own `judge.borderlineMargin` wins over `JUDGE_BORDERLINE_MARGIN`) | lit |
+| `GUARDIAN_CODE_WORKERS` | `2` (bounded CPU pool for Guardian code checks on the single 1 vCPU api replica) | lit |
 | `IMAGE_MODELS_ENABLED` | `gpt-image-2,gpt-image-2.5-flare,FLUX.2-pro,MAI-Image-2.6-Flash` (only engines actually deployed) | azd (from `JR_DEPLOY_IMAGE_*`) |
 | `IMAGE_MODEL_DEFAULT` | `gpt-image-2` | azd (`JR_IMAGE_MODEL_DEFAULT`) |
 | `IMAGE_MODELS_ALLOWED_UMKM` | `gpt-image-2,gpt-image-2.5-flare,FLUX.2-pro` | lit |

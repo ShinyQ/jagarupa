@@ -77,8 +77,12 @@ class ImageProbeKind:
             image=run.image,
             reserved_image_credits=max(0, run.reserved - base),
         )
-        op = ImageOp(stage="probe", operation="generate", prompt=scene.prompt,
-                     target=probe_target(data.ratio))
+        op = ImageOp(
+            stage="probe",
+            operation="generate",
+            prompt=scene.prompt,
+            target=probe_target(data.ratio),
+        )
         try:
             result = await self.images.render(run.ctx, state, op)
         finally:

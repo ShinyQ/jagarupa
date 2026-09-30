@@ -16,6 +16,9 @@
  *    `agentStep` event payload has `timeline.agent.<agent>.<status>`, every campaign progress
  *    step has its `timeline.progress.*` key and every `labelKey` in
  *    services/api/config/brief_catalog.yaml exists (feature 006)
+ *  - every 007 error code has `errors.<CODE>` and every Guardian-owned rule id in
+ *    services/api/config/guardian_messages.yaml and slop_detector.yaml has
+ *    `guardian.rules.<ruleId>.seller`, plus the `REG-SAFE-01` review and block variants (feature 007)
  *  - no em dash (U+2014) in any message
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -29,6 +32,7 @@ const CODE_SOURCES = [
   "specs/006-campaign-engine/contracts/error-codes.md",
   "specs/011-campaign-library-mcp/contracts/error-codes.md",
   "specs/009-composer-and-channel-export/contracts/error-codes.md",
+  "specs/007-guardian-and-slop-detector/contracts/error-codes.md",
   "contracts/error-codes.md",
 ];
 const LIBRARY_CONFIG = "services/api/config/library.yaml";
@@ -40,6 +44,14 @@ const EVENT_SCHEMA = "contracts/events/run-event.v1.schema.json";
 const CAMPAIGN_PATCH = "specs/006-campaign-engine/contracts/run-event.campaign.patch.json";
 const REASON_CHIPS_CONFIG = "services/api/config/reason_chips.yaml";
 const BRIEF_CATALOG_CONFIG = "services/api/config/brief_catalog.yaml";
+const GUARDIAN_MESSAGES_CONFIG = "services/api/config/guardian_messages.yaml";
+const SLOP_DETECTOR_CONFIG = "services/api/config/slop_detector.yaml";
+const GUARDIAN_ERROR_CODES = [
+  "GUARDIAN_REPORT_UNAVAILABLE",
+  "GUARDIAN_EVIDENCE_NOT_FOUND",
+  "GUARDIAN_CONFIG_INVALID",
+];
+const RULE_ID = "[A-Z][A-Z0-9]{1,9}(?:-[A-Z0-9]{1,10}){1,3}";
 /** Used only when reason_chips.yaml is absent (research R14 seed). */
 const DEFAULT_CHIPS = [
   "ini_bagus",
@@ -325,11 +337,40 @@ for (const key of new Set(campaignRequired)) {
   }
 }
 
+let guardianCounts = "";
+{
+  const guardianRequired = GUARDIAN_ERROR_CODES.map((code) => `errors.${code}`);
+  const ruleIds = new Set();
+  if (existsSync(GUARDIAN_MESSAGES_CONFIG)) {
+    const fromMessages = yamlBlock(GUARDIAN_MESSAGES_CONFIG, "rules")
+      .map((line) => new RegExp(`^ {2}["']?(${RULE_ID})["']?:`).exec(line)?.[1])
+      .filter(Boolean);
+    if (fromMessages.length === 0) problems.push(`no rule ids found in ${GUARDIAN_MESSAGES_CONFIG}`);
+    for (const id of fromMessages) ruleIds.add(id);
+  }
+  if (existsSync(SLOP_DETECTOR_CONFIG)) {
+    for (const raw of readFileSync(SLOP_DETECTOR_CONFIG, "utf8").split("\n")) {
+      const id = new RegExp(`^\\s*-\\s*\\{?\\s*id:\\s*["']?(${RULE_ID})["']?[,}\\s]`).exec(raw)?.[1];
+      if (id) ruleIds.add(id);
+    }
+  }
+  guardianRequired.push(...[...ruleIds].map((id) => `guardian.rules.${id}.seller`));
+  if (ruleIds.has("REG-SAFE-01")) {
+    guardianRequired.push("guardian.rules.REG-SAFE-01.review", "guardian.rules.REG-SAFE-01.block");
+  }
+  for (const key of guardianRequired) {
+    for (const [name, map] of Object.entries(flat)) {
+      if (!map.has(key)) problems.push(`${name}.json is missing ${key}`);
+    }
+  }
+  guardianCounts = `, ${ruleIds.size} guardian rule ids`;
+}
+
 if (problems.length > 0) {
   console.error(`i18n check failed (${problems.length}):`);
   for (const p of problems) console.error(`  - ${p}`);
   process.exit(1);
 }
 console.log(
-  `i18n check passed: ${flat.id.size} keys per locale, ${codes.size} error codes covered${libraryCounts}${brandCounts}${imageCounts}${campaignCounts}.`,
+  `i18n check passed: ${flat.id.size} keys per locale, ${codes.size} error codes covered${libraryCounts}${brandCounts}${imageCounts}${campaignCounts}${guardianCounts}.`,
 );

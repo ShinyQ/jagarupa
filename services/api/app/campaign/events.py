@@ -41,6 +41,8 @@ PROGRESS_STEPS: tuple[str, ...] = (
     "save",
 )
 DEPLOYMENTS = frozenset({"chat", "chat-fallback", "vision-judge", "none"})
+# 007 Guardian phases narrated on the timeline (agent.step `phase`).
+GUARDIAN_PHASES = frozenset({"code", "text", "vision_first", "vision_final"})
 MAX_PARAMS = 8
 _URL_MARKERS = ("://", "sig=", "?se=", "base64,")
 
@@ -95,6 +97,7 @@ def agent_step_data(
     degraded: bool | None = None,
     duration_ms: int | None = None,
     reason_code: str | None = None,
+    phase: str | None = None,
 ) -> dict[str, Any]:
     if agent not in AGENTS or status not in STATUSES:
         raise ValueError(f"unknown agent step {agent}.{status}")
@@ -112,6 +115,7 @@ def agent_step_data(
             "degraded": degraded,
             "durationMs": max(0, int(duration_ms)) if duration_ms is not None else None,
             "reasonCode": reason_code,
+            "phase": phase if phase in GUARDIAN_PHASES else None,
         }
     )
 
@@ -127,6 +131,13 @@ def progress_data(step: str, *, percent: int | None = None, ref: str | None = No
             "ref": _ref(ref),
         }
     )
+
+
+def _escalated(verdict: dict[str, Any]) -> bool | None:
+    judges = verdict.get("judges")
+    if not judges:
+        return None
+    return any(j.get("role") == "final" and j.get("status") != "skipped" for j in judges)
 
 
 def counts(findings: list[Any]) -> dict[str, int]:
@@ -218,7 +229,9 @@ class CampaignEmitter:
         )
 
     @staticmethod
-    def finding_event(candidate_id: str, stage: str, loop: int, finding: Any) -> ProgressEvent:
+    def finding_event(
+        candidate_id: str, stage: str, loop: int, finding: Any, channel_id: str | None = None
+    ) -> ProgressEvent:
         data = finding.model_dump(exclude_none=True) if hasattr(finding, "model_dump") else finding
         return ProgressEvent(
             "guardian.finding",
@@ -236,6 +249,12 @@ class CampaignEmitter:
                     "region": data.get("region"),
                     "evidenceRef": _ref(data.get("evidenceRef")),
                     "verified": data.get("verified"),
+                    # 007 additive fields (no fix hints or free text)
+                    "gate": data.get("gate"),
+                    "method": data.get("method"),
+                    "status": data.get("status"),
+                    "needsReview": data.get("needsReview"),
+                    "channelId": channel_id,
                 }
             ),
         )
@@ -259,6 +278,17 @@ class CampaignEmitter:
                     "borderline": data.get("borderline"),
                     "counts": counts(data.get("findings") or []),
                     "route": route,
+                    # 007 additive fields
+                    "hardGateFailures": [
+                        g["gateId"]
+                        for g in data.get("hardGates") or []
+                        if g.get("result") == "fail"
+                    ][:30]
+                    or None,
+                    "calibrationStatus": (data.get("calibration") or {}).get("status"),
+                    "channelId": data.get("channelId"),
+                    "attempt": data.get("attempt"),
+                    "escalated": _escalated(data),
                 }
             ),
         )

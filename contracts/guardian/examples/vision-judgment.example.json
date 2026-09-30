@@ -1,0 +1,35 @@
+{
+  "criteria": [
+    {
+      "criterionId": "local_authenticity",
+      "rubric": "slop",
+      "score": 2,
+      "note": "Western kitchen cues"
+    },
+    {
+      "criterionId": "imagery_style",
+      "rubric": "brand",
+      "score": 4,
+      "note": "warm natural light"
+    }
+  ],
+  "findings": [
+    {
+      "ruleId": "SLP-V05",
+      "severity": "MAJOR",
+      "region": [
+        0.05,
+        0.1,
+        0.4,
+        0.35
+      ],
+      "evidence": "maple wood cabinets behind the counter",
+      "fix": "regenerate",
+      "fixHint": "Replace background with warung tiled wall",
+      "shotSpecFields": [
+        "scene"
+      ]
+    }
+  ],
+  "visibleText": []
+}

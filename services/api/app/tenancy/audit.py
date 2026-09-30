@@ -40,6 +40,7 @@ AUDIT_ACTIONS = {
     "campaign.pick",
     "campaign.replay_pinned",
     "campaign.replay_unpinned",
+    "guardian.evaluated",
     "safety.g3_dropped",
     # 011 campaign library and MCP
     "final_asset.saved",

@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "verdict": "refine",
+  "score": 78,
+  "rawScore": 78,
+  "slopScore": 81,
+  "judge": "final",
+  "borderline": false,
+  "rubricId": "umkm-b-keripik-busari",
+  "rubricVersion": "1.0.0",
+  "stage": "final",
+  "loop": 1,
+  "attempt": 1,
+  "channelId": "instagram_feed_4x5",
+  "findings": [
+    {
+      "ruleId": "AI-01",
+      "checkId": "SLP-C07",
+      "severity": "BLOCKER",
+      "fix": "post",
+      "targetAgent": "composer",
+      "messageKey": "guardian.rules.disclaimerMissing.seller",
+      "params": {
+        "role": "footer"
+      },
+      "region": [
+        0.0,
+        0.9,
+        1.0,
+        0.1
+      ],
+      "evidence": "footer line not found in OCR",
+      "gate": "brand",
+      "method": "code",
+      "status": "open",
+      "verified": true
+    },
+    {
+      "ruleId": "REG-SAFE-01",
+      "severity": "MAJOR",
+      "fix": "none",
+      "targetAgent": "none",
+      "messageKey": "guardian.rules.REG-SAFE-01.review.seller",
+      "params": {
+        "category": "Violence",
+        "severity": 2
+      },
+      "gate": "safety",
+      "method": "code",
+      "needsReview": true,
+      "status": "open"
+    }
+  ],
+  "hardGates": [
+    {
+      "gateId": "AI-01",
+      "result": "fail",
+      "evaluator": "code",
+      "checkIds": [
+        "SLP-C07"
+      ],
+      "fix": "post"
+    }
+  ],
+  "slop": {
+    "score": 81,
+    "band": "pass",
+    "definitionVersion": "0.1.0"
+  },
+  "safety": {
+    "worstSeverity": 2,
+    "source": "composer",
+    "categories": {
+      "Violence": 2
+    }
+  },
+  "calibration": {
+    "version": "1.0.0",
+    "status": "calibrated",
+    "engineId": "gpt-image-2"
+  }
+}

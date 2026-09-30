@@ -1,0 +1,13 @@
+# Lexicons for the Slop copy checks SLP-T05 (evaluative adjectives) and SLP-T06 (register pronoun
+# sets) of feature 007. Curated seed, not a validated corpus; matched case-insensitively on word
+# boundaries. Facts are counted from the brief (numbers, sizes, ingredients, places, hours).
+version: "0.1.0"
+adjectives:
+  id: [enak, lezat, nikmat, mantap, mantul, terbaik, sempurna, istimewa, spesial, luar biasa,
+       berkualitas, premium, eksklusif, sempurna, menakjubkan, fantastis, keren, cantik, indah,
+       mewah, unik, praktis, sehat, segar, lembut, renyah, gurih, favorit, andalan, top]
+  en: [delicious, amazing, perfect, best, premium, exclusive, awesome, fantastic, stunning,
+       beautiful, luxurious, unique, incredible, exceptional, great, tasty, fresh, healthy]
+registers:
+  formal: [anda]
+  casual: [kamu, kak, kakak, gan, sis, bestie]

@@ -5,7 +5,8 @@
  * and the frozen library contracts `contracts/library/**\/*.json` (feature 003,
  * FR-053), the brand contracts `contracts/brand/**\/*.json` (feature 004) and
  * the image contracts `contracts/images/**\/*.json` (feature 005) and the
- * campaign contracts `contracts/campaign/**\/*.json` (feature 006) by default
+ * campaign contracts `contracts/campaign/**\/*.json` (feature 006) and the
+ * guardian contracts `contracts/guardian/**\/*.json` (feature 007) by default
  * (examples skipped), or the files and directories given as arguments. A
  * missing directory counts as zero files.
  */
@@ -20,9 +21,14 @@ const DEFAULT_ROOTS = [
   "contracts/brand",
   "contracts/images",
   "contracts/campaign",
+  "contracts/guardian",
 ];
 /** Example payloads are data, not schemas; skipped when walking a default root. */
-const SKIPPED_DIRS = new Set(["contracts/images/examples", "contracts/campaign/examples"]);
+const SKIPPED_DIRS = new Set([
+  "contracts/images/examples",
+  "contracts/campaign/examples",
+  "contracts/guardian/examples",
+]);
 
 function pointerSegment(key) {
   return String(key).replace(/~/g, "~0").replace(/\//g, "~1");

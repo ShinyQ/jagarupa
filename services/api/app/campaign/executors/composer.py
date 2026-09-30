@@ -14,7 +14,7 @@ from agent_framework import Executor, WorkflowContext, handler
 from app.campaign import hooks
 from app.campaign.events import CampaignEmitter, ProgressEvent
 from app.campaign.executors.common import out, step
-from app.campaign.executors.state import CampaignState, Composed, CopyDone
+from app.campaign.executors.state import CampaignState, Composed, CopyDone, Recompose
 from app.campaign.hooks.base import ComposeResult, ComposeRun
 from app.campaign.telemetry import campaign_span
 
@@ -93,6 +93,16 @@ class ComposerExecutor(Executor):
 
     @handler
     async def run(self, msg: CopyDone, ctx: WorkflowContext[Composed, ProgressEvent]) -> None:
+        await self._compose(ctx)
+
+    @handler
+    async def recompose(
+        self, msg: Recompose, ctx: WorkflowContext[Composed, ProgressEvent]
+    ) -> None:
+        """007 re-compose edge (FR-046): the final gate's post findings, once per run."""
+        await self._compose(ctx)
+
+    async def _compose(self, ctx: WorkflowContext[Composed, ProgressEvent]) -> None:
         state = self.state
         if state.stopped():
             return

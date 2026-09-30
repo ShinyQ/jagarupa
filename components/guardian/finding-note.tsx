@@ -1,0 +1,176 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
+import { CircleAlert, Info, OctagonX, TriangleAlert } from "lucide-react";
+
+import type { GuardianFinding, GuardianSeverity } from "@/lib/types/guardian";
+import { cn } from "@/lib/utils";
+
+import type { DisplayFinding } from "./guardian-model";
+
+type Translator = ReturnType<typeof useTranslations>;
+
+export const SEVERITY_ICON: Record<GuardianSeverity, typeof Info> = {
+  BLOCKER: OctagonX,
+  MAJOR: TriangleAlert,
+  MINOR: CircleAlert,
+  INFO: Info,
+};
+
+/** Outline and tag tokens per severity; always paired with an icon and text (never color only). */
+export const SEVERITY_STYLE: Record<GuardianSeverity, { border: string; tag: string; text: string }> = {
+  BLOCKER: {
+    border: "border-status-danger-strong",
+    tag: "bg-status-danger-strong text-white",
+    text: "text-status-danger-fg",
+  },
+  MAJOR: {
+    border: "border-status-danger-strong",
+    tag: "bg-status-danger-strong text-white",
+    text: "text-status-danger-fg",
+  },
+  MINOR: {
+    border: "border-status-warning-strong",
+    tag: "bg-status-warning-strong text-white",
+    text: "text-status-warning-fg",
+  },
+  INFO: {
+    border: "border-neutral-fg3",
+    tag: "bg-neutral-fg3 text-neutral-bg1",
+    text: "text-neutral-fg2",
+  },
+};
+
+const FINDING_ID = /^[A-Za-z][A-Za-z0-9_-]{1,40}$/;
+const MESSAGE_KEY = /^[a-z][a-zA-Z0-9_.-]{2,127}$/;
+
+function isMessage(t: Translator, key: string): boolean {
+  if (!MESSAGE_KEY.test(key) || !t.has(key)) return false;
+  try {
+    return typeof t.raw(key) === "string";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Seller copy for Guardian findings (FR-054): the finding's message key, then
+ * `guardian.rules.<ruleId>.seller`, then the 006 `findings.<ruleId>` note,
+ * then a generic note. Model evidence text and fix hints are never shown.
+ * Numbers are rounded; the ICU message formats them for the active locale.
+ */
+export function useGuardianText() {
+  const t = useTranslations();
+
+  function params(finding: GuardianFinding): Record<string, string | number> {
+    const out: Record<string, string | number> = {};
+    for (const [key, value] of Object.entries(finding.params ?? {})) {
+      if (typeof value === "number") {
+        out[key] = Math.round(value * 100) / 100;
+      } else if (typeof value === "boolean") {
+        out[key] = String(value);
+      } else if (key === "gate" && isMessage(t, `guardian.gateKinds.${value}`)) {
+        out[key] = t(`guardian.gateKinds.${value}`);
+      } else {
+        out[key] = value.slice(0, 40);
+      }
+    }
+    return out;
+  }
+
+  function note(finding: GuardianFinding): string {
+    const byRule = FINDING_ID.test(finding.ruleId) ? finding.ruleId : null;
+    const candidates = [
+      finding.messageKey,
+      byRule ? `guardian.rules.${byRule}.seller` : null,
+      byRule ? `findings.${byRule}` : null,
+    ];
+    const values = params(finding);
+    for (const key of candidates) {
+      if (!key || !isMessage(t, key)) continue;
+      try {
+        return t(key, values);
+      } catch {
+        // Missing ICU argument: try the next key.
+      }
+    }
+    return t("findings.generic");
+  }
+
+  function severity(value: GuardianSeverity): string {
+    return t(`guardian.detail.severity.${value}`);
+  }
+
+  return { t, note, severity };
+}
+
+/**
+ * One numbered note (FR-053, US5 scenario 1): number tag, severity icon and
+ * text, the friendly explanation. Pressing it highlights the matching
+ * red-pen outline; notes without a region say so.
+ */
+export function FindingNote({
+  item,
+  active,
+  onSelect,
+}: {
+  item: DisplayFinding;
+  active: boolean;
+  onSelect?: (n: number) => void;
+}) {
+  const { t, note, severity } = useGuardianText();
+  const { finding, n } = item;
+  const Icon = SEVERITY_ICON[finding.severity];
+  const style = SEVERITY_STYLE[finding.severity];
+  const hasRegion = item.region !== null;
+  const blocker = finding.severity === "BLOCKER";
+
+  const body = (
+    <>
+      <span
+        aria-hidden
+        className={cn(
+          "mt-0.5 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-[2px] px-1 font-mono text-caption font-semibold",
+          style.tag,
+        )}
+      >
+        {n}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
+        <span className="text-body text-neutral-fg1">{note(finding)}</span>
+        <span className="flex flex-wrap items-center gap-x-2 text-caption">
+          <span className={cn("inline-flex items-center gap-1 font-semibold", style.text)}>
+            <Icon aria-hidden strokeWidth={1.5} className="size-3.5" />
+            {severity(finding.severity)}
+          </span>
+          {!hasRegion ? <span className="text-neutral-fg3">{t("guardian.report.noRegion")}</span> : null}
+        </span>
+      </span>
+    </>
+  );
+
+  const frame = cn(
+    "flex w-full items-start gap-2 rounded-sm border bg-card px-2.5 py-2",
+    blocker ? "border-status-danger-strong" : "border-neutral-stroke2",
+    active && "border-primary bg-brand-subtle",
+  );
+
+  if (!hasRegion || !onSelect) {
+    return <div className={frame}>{body}</div>;
+  }
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      aria-label={`${t("guardian.report.highlight", { n })}: ${note(finding)} (${severity(finding.severity)})`}
+      onClick={() => onSelect(n)}
+      className={cn(
+        frame,
+        "min-h-11 cursor-pointer outline-hidden focus-ring hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-150 ease-fluent motion-reduce:transition-none",
+      )}
+    >
+      {body}
+    </button>
+  );
+}

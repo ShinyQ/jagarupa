@@ -12,18 +12,33 @@ from pydantic import ValidationError
 from app.campaign import hooks
 from app.campaign.events import CampaignEmitter, ProgressEvent
 from app.campaign.executors.common import out, step
-from app.campaign.executors.state import CampaignState, Composed, FinalChecked
+from app.campaign.executors.guardian import phase_steps
+from app.campaign.executors.state import CampaignState, Composed, FinalChecked, Recompose
 from app.campaign.models import GuardianVerdict
 from app.campaign.telemetry import campaign_span
 
 logger = logging.getLogger(__name__)
 
 
-async def run_final_gate(state: CampaignState, wctx: WorkflowContext) -> None:
+def final_route(verdict: GuardianVerdict, recompose_count: int) -> str:
+    """FR-046: one re-compose when post findings are open, none is routed regenerate and no
+    BLOCKER is routed none; otherwise finish."""
+    findings = verdict.findings
+    post = any(f.fix == "post" for f in findings)
+    regenerate = any(f.fix == "regenerate" for f in findings)
+    blocker_none = any(f.severity == "BLOCKER" and f.fix == "none" for f in findings)
+    if verdict.verdict != "pass" and post and not regenerate and not blocker_none:
+        if recompose_count == 0:
+            return "composer_recompose"
+    return "finish"
+
+
+async def run_final_gate(state: CampaignState, wctx: WorkflowContext) -> bool:
+    """Returns True when the final verdict asks for one re-compose (007, FR-046)."""
     composed = state.compose
     if composed is None or not composed.asset_ids:
         await step(wctx, state, "final_gate", "skipped", reason_code="nothing_composed")
-        return
+        return False
     await step(wctx, state, "final_gate", "started")
     try:
         with campaign_span(
@@ -37,15 +52,30 @@ async def run_final_gate(state: CampaignState, wctx: WorkflowContext) -> None:
         logger.exception("final gate hook failed for run %s", state.run_id)
         state.missing.append("final_gate")
         await step(wctx, state, "final_gate", "failed", reason_code="hook_failed")
-        return
+        return False
     state.final_verdict = verdict
+    route = final_route(verdict, state.recompose_count)
+    await phase_steps(wctx, state, "final_gate", verdict)
     if state.chosen_id:
         for finding in verdict.findings:
             await out(
-                wctx, state, CampaignEmitter.finding_event(state.chosen_id, "final", 0, finding)
+                wctx,
+                state,
+                CampaignEmitter.finding_event(
+                    state.chosen_id, "final", 0, finding, channel_id=verdict.channelId
+                ),
             )
-        await out(wctx, state, CampaignEmitter.verdict_event(state.chosen_id, "final", 0, verdict))
+        await out(
+            wctx,
+            state,
+            CampaignEmitter.verdict_event(state.chosen_id, "final", 0, verdict, route),
+        )
     await step(wctx, state, "final_gate", "completed", params={"verdict": verdict.verdict})
+    if route == "composer_recompose":
+        state.recompose_count += 1
+        state.post_fixes = [f for f in verdict.findings if f.fix == "post"]
+        return True
+    return False
 
 
 class FinalGateExecutor(Executor):
@@ -54,10 +84,16 @@ class FinalGateExecutor(Executor):
         self.state = state
 
     @handler
-    async def run(self, msg: Composed, ctx: WorkflowContext[FinalChecked, ProgressEvent]) -> None:
+    async def run(
+        self, msg: Composed, ctx: WorkflowContext[FinalChecked | Recompose, ProgressEvent]
+    ) -> None:
         state = self.state
         if state.stopped():
             return
-        await run_final_gate(state, ctx)
-        if not state.stopped():
+        recompose = await run_final_gate(state, ctx)
+        if state.stopped():
+            return
+        if recompose:
+            await ctx.send_message(Recompose(attempt=state.recompose_count + 1))
+        else:
             await ctx.send_message(FinalChecked())

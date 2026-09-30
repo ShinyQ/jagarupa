@@ -1,0 +1,44 @@
+# Guardian thresholds (feature 007, data-model section 7). Validated at startup against
+# contracts/guardian/guardian-calibration.v1.schema.json. Resolution order: engine override >
+# check value > definition default. While `status: uncalibrated`, non-gate code checks are capped
+# at MINOR. Day-1 calibration (scripts/calibrate_guardian.py) proposes a new version; a human
+# reviews it and commits it here with `status: calibrated`.
+version: "0.1.0"
+status: uncalibrated
+judge:
+  borderlineMargin: 8
+ocr:
+  minConfidence: 0.5
+  minLength: 2
+  strayRatio: 0.85
+  disclaimerRatio: 0.97
+checks:
+  SLP-C01: {relMax: 1.25, absMax: 82}
+  SLP-C02: {maxClipShare: 0.06}
+  SLP-C03: {maxShare: 0.35}
+  SLP-C04: {minLapVar: 40}
+  SLP-C05: {maxRing: 8, maxLce: 22}
+  SLP-C06: {minSigma: 1.0}
+  SLP-C07: {maxWords: 0}
+  SLP-C08: {cosineMax: 0.92, phashMin: 10}
+  SLP-C09: {phashMax: 8, ssimMinComposited: 0.9, ssimMinRendered: 0.8, deltaEMax: 4, deltaEMaxFinal: 6, cosineMin: 0.85, labelRatioMin: 0.9}
+  SLP-C10: {centerDistMax: 0.05, centeredShareMax: 0.5}
+  SLP-C11: {edgeMax: 0.04, lumStdMax: 18}
+  SLP-C12: {shadowDeltaMin: 5, labOffsetMax: 8}
+  BRD-PAL-01: {deltaE: 12, minShare: 0.2}
+  BRD-PAL-02: {defaultDeltaE: 20, defaultMaxAreaPct: 1}
+  GRD-LAY-01: {minFontPx: 16}
+  GRD-LAY-02: {minContrast: 4.5}
+  GRD-LAY-03: {safeMargin: 0.03}
+  GRD-LAY-04: {maxMismatches: 0}
+  SLP-T05: {factsMin: 2, adjPerFactMax: 1.5}
+  SLP-T06: {maxRegisters: 1}
+  SLP-T07: {naturalMin: 4}
+  SLP-T08: {jaccardMax: 0.35}
+  SLP-V01: {scoreMin: 4}
+  SLP-V03: {scoreMin: 4}
+  SLP-V04: {scoreMin: 4}
+  SLP-V05: {scoreMin: 4}
+  SLP-V06: {scoreMin: 4}
+  SLP-V10: {scoreMin: 4}
+engines: {}

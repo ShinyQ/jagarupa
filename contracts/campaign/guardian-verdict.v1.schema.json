@@ -185,7 +185,405 @@
                 "imperfections"
               ]
             }
+          },
+          "checkId": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          },
+          "gate": {
+            "type": "string",
+            "enum": [
+              "brand",
+              "slop",
+              "safety",
+              "channel"
+            ]
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "code",
+              "text",
+              "vision"
+            ]
+          },
+          "criterionId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,40}$"
+          },
+          "needsReview": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "fixed_in_post",
+              "resolved"
+            ]
           }
+        }
+      }
+    },
+    "rawScore": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Weighted brand score before gating; score is 0 when a hard gate failed with a non-post route"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "in_loop",
+        "final"
+      ]
+    },
+    "loop": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2
+    },
+    "channelId": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "criteria": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "$ref": "#/$defs/criterionScore"
+      }
+    },
+    "hardGates": {
+      "type": "array",
+      "maxItems": 80,
+      "items": {
+        "$ref": "#/$defs/gateResult"
+      }
+    },
+    "slop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "score",
+        "band"
+      ],
+      "properties": {
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "band": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "refine",
+            "fail"
+          ]
+        },
+        "definitionVersion": {
+          "type": "string",
+          "maxLength": 20
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "worstSeverity",
+        "source"
+      ],
+      "properties": {
+        "worstSeverity": {
+          "type": "integer",
+          "enum": [
+            0,
+            2,
+            4,
+            6
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "generation",
+            "composer",
+            "guardian",
+            "builtin_filter"
+          ]
+        },
+        "categories": {
+          "type": "object",
+          "maxProperties": 4,
+          "additionalProperties": {
+            "type": "integer",
+            "enum": [
+              0,
+              2,
+              4,
+              6
+            ]
+          }
+        }
+      }
+    },
+    "judges": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/judgeInfo"
+      }
+    },
+    "phases": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/phaseInfo"
+      }
+    },
+    "calibration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "status"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "uncalibrated",
+            "calibrated"
+          ]
+        },
+        "engineId": {
+          "type": "string",
+          "maxLength": 60
+        }
+      }
+    },
+    "previousVerdictId": {
+      "type": "string",
+      "pattern": "^gv-[0-9A-Za-z_-]{10,160}$"
+    },
+    "verdictId": {
+      "type": "string",
+      "pattern": "^gv-[0-9A-Za-z_-]{10,160}$"
+    },
+    "resolvedRuleIds": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+      }
+    }
+  },
+  "$defs": {
+    "criterionScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criterionId",
+        "rubric",
+        "applicable"
+      ],
+      "properties": {
+        "criterionId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{2,40}$"
+        },
+        "rubric": {
+          "type": "string",
+          "enum": [
+            "brand",
+            "slop"
+          ]
+        },
+        "applicable": {
+          "type": "boolean"
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "weightedPoints": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "minMet": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "code",
+            "first_pass",
+            "final",
+            "mixed"
+          ]
+        }
+      }
+    },
+    "gateResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gateId",
+        "result"
+      ],
+      "properties": {
+        "gateId": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "not_applicable",
+            "not_evaluated",
+            "delegated"
+          ]
+        },
+        "evaluator": {
+          "type": "string",
+          "enum": [
+            "code",
+            "rules_hook",
+            "vision",
+            "delegated"
+          ]
+        },
+        "checkIds": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          }
+        },
+        "owner": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "fix": {
+          "type": "string",
+          "enum": [
+            "post",
+            "regenerate",
+            "rewrite",
+            "none"
+          ]
+        }
+      }
+    },
+    "judgeInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "status"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "first_pass",
+            "final"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "repaired",
+            "fallback",
+            "failed",
+            "skipped"
+          ]
+        },
+        "deployment": {
+          "type": "string",
+          "enum": [
+            "chat",
+            "vision-judge",
+            "chat-fallback"
+          ]
+        },
+        "model": {
+          "type": "string",
+          "enum": [
+            "gpt-6-luna",
+            "gpt-6-sol"
+          ]
+        },
+        "modelVersion": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "effort": {
+          "type": "string",
+          "enum": [
+            "xhigh",
+            "high"
+          ]
+        },
+        "latencyMs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "phaseInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "status"
+      ],
+      "properties": {
+        "phase": {
+          "type": "string",
+          "enum": [
+            "code",
+            "text",
+            "vision_first",
+            "vision_final"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "done",
+            "skipped",
+            "short_circuit",
+            "failed",
+            "not_applicable"
+          ]
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     }

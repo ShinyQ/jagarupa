@@ -411,6 +411,8 @@ export type AgentStepData = {
   degraded?: boolean;
   durationMs?: number;
   reasonCode?: string;
+  /** Guardian evaluation phase (007 run-event patch), narrated as `guardian.phases.<phase>`. */
+  phase?: "code" | "text" | "vision_first" | "vision_final";
 };
 
 export type CandidateReadyData = {

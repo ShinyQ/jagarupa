@@ -47,6 +47,8 @@ from app.campaign.executors.state import (
     RefsDone,
     SpecsReady,
     finished,
+    is_final_checked,
+    is_recompose,
     needs_refine,
 )
 from app.campaign.profile import resolve_profile
@@ -138,7 +140,9 @@ def build_workflow(state: CampaignState, executors: dict[str, Any] | None = None
         .add_edge(e["guardian"], e["copywriter"], condition=finished)
         .add_edge(e["copywriter"], e["composer"])
         .add_edge(e["composer"], e["final_gate"])
-        .add_edge(e["final_gate"], e["save"])
+        .add_edge(e["final_gate"], e["save"], condition=is_final_checked)
+        # 007 (FR-046): one re-compose with the final gate's post findings, then the gate again.
+        .add_edge(e["final_gate"], e["composer"], condition=is_recompose)
         .build()
     )
 

@@ -1,0 +1,16 @@
+# Brand rubric criterion to Guardian evidence map (feature 007, data-model section 9 step 2).
+# The 004 rubric names criteria and methods; this file says which checks feed each criterion's
+# finding-derived score, whether the vision judge scores it and whether rules hook findings
+# (008 packs or the 006 default) count. Unknown criteria are scored by the vision judge when their
+# rubric method includes vision, otherwise they are not applicable (never an inflated score).
+version: "0.1.0"
+brand:
+  product_fidelity: {checks: [SLP-C09, SLP-C12, PROD-02], vision: true}
+  logo_integrity: {checks: [GRD-LAY-03], vision: true}
+  color_palette: {checks: [BRD-PAL-01, BRD-PAL-02], vision: false}
+  typography_legibility: {checks: [GRD-LAY-01, GRD-LAY-02], vision: false}
+  imagery_style: {checks: [], vision: true}
+  copy_and_tone: {checks: [GRD-LAY-04], vision: false, rules: true}
+  composition_channel_fit: {checks: [SLP-C11, GRD-LAY-03], vision: true}
+# Finding-derived criterion score by the worst open finding (FR-033).
+severity_scores: {none: 5, INFO: 5, MINOR: 3, MAJOR: 2, BLOCKER: 0}

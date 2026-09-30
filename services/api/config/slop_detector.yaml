@@ -1,0 +1,122 @@
+# Slop Detector definition (feature 007, doc 20 section 3, data-model section 6). Validated at
+# startup against contracts/guardian/slop-detector.v1.schema.json; 008 may later serve the same
+# document as pack global/slop-detector through a registered SlopDefinitionProvider.
+# Thresholds live in guardian_calibration.yaml (threshold_ref points to a check entry there).
+# SLP-T01 to SLP-T04 are 006 copy-stage checks; their findings are reused at the final stage.
+id: slop-detector
+version: "0.1.0"
+effective_date: "2026-09-30"
+scoring:
+  scale: {min: 0, max: 5}
+  formula: "sum(weight * score / 5)"
+  pass_threshold: 75
+  refine_band: [60, 74]
+  min_criterion_ratio: 0.6
+evaluation_order: [code, text, vision]
+criteria:
+  - id: texture_realism
+    weight: 20
+    method: [code, vision]
+    checks: [SLP-C04, SLP-C06, SLP-V01]
+    stages: [in_loop, final]
+    scoring_guide:
+      "5": "Real skin and material texture; natural noise floor"
+      "3": "Slightly smooth but acceptable after grain"
+      "0": "Waxy skin or plastic materials"
+  - id: color_and_grade
+    weight: 15
+    method: [code]
+    checks: [SLP-C01, SLP-C02, SLP-C03, SLP-C05]
+    stages: [in_loop, final]
+    scoring_guide:
+      "5": "Natural saturation, brand LUT look, no HDR halos"
+      "3": "One metric out of range, fixed in post"
+      "0": "Candy colors, teal-orange, or heavy HDR after post"
+  - id: light_and_physics
+    weight: 15
+    method: [vision, code]
+    checks: [SLP-V03, SLP-V04, SLP-C12]
+    stages: [in_loop, final]
+    scoring_guide:
+      "5": "One coherent light direction, grounded shadows, plausible depth of field"
+      "3": "Minor inconsistency a viewer would not notice"
+      "0": "Floating product, conflicting shadows, cutout bokeh"
+  - id: composition_and_variety
+    weight: 15
+    method: [code, vision]
+    checks: [SLP-C08, SLP-C10, SLP-C11]
+    stages: [in_loop, final]
+    scoring_guide:
+      "5": "Intentional, varied composition; clean text zone"
+      "3": "Centered or similar to recent outputs but usable"
+      "0": "Near duplicate or cluttered text zone"
+  - id: local_authenticity
+    weight: 15
+    method: [vision]
+    checks: [SLP-V05, SLP-V06, SLP-V08]
+    stages: [in_loop, final]
+    scoring_guide:
+      "5": "Clearly Indonesian, candid, ordinary, believable"
+      "3": "Generic but not wrong"
+      "0": "Western default setting or staged stock vibe"
+  - id: product_and_artifacts
+    weight: 10
+    method: [code, vision]
+    checks: [SLP-C07, SLP-C09, SLP-V02, SLP-V09, SLP-V10]
+    stages: [in_loop, final]
+    scoring_guide:
+      "5": "Product identical to library asset, no artifacts"
+      "3": "Tiny artifact outside focus area"
+      "0": "Hard gate failure"
+  - id: copy_voice
+    weight: 10
+    method: [text]
+    checks: [SLP-T05, SLP-T06, SLP-T07, SLP-T08]
+    stages: [final]
+    scoring_guide:
+      "5": "Specific, natural register, sounds like the seller"
+      "3": "Correct but generic or slightly stiff"
+      "0": "Cliches, translationese, or emoji spam"
+checks:
+  # code: image
+  - {id: SLP-C01, method: code, stages: [in_loop, final], check: "colorfulness (Hasler and Suesstrunk) of the photo area", metric: "M = sqrt(sd_rg^2 + sd_yb^2) + 0.3*sqrt(mu_rg^2 + mu_yb^2)", threshold_ref: SLP-C01, severity: MAJOR, fix: post, target_agent: composer, fix_hint_key: guardian.hints.SLP-C01}
+  - {id: SLP-C02, method: code, stages: [in_loop, final], check: "saturation clipping", metric: "share of pixels with HSV S > 0.85 and V > 0.5", threshold_ref: SLP-C02, severity: MAJOR, fix: post, target_agent: composer, fix_hint_key: guardian.hints.SLP-C02}
+  - {id: SLP-C03, method: code, stages: [in_loop, final], check: "teal-orange split grade", metric: "shadow teal share and highlight orange share", threshold_ref: SLP-C03, severity: MINOR, fix: post, target_agent: composer, fix_hint_key: guardian.hints.SLP-C03}
+  - {id: SLP-C04, method: code, stages: [in_loop], conditions: [people_present], check: "skin texture proxy (trigger for SLP-V01, never a gate)", metric: "variance of Laplacian on face patches normalized by face height", threshold_ref: SLP-C04, severity: MINOR, fix: regenerate, target_agent: art_director, fix_hint_key: guardian.hints.SLP-C04}
+  - {id: SLP-C05, method: code, stages: [in_loop, final], check: "HDR and halo proxy", metric: "local contrast energy with a 25 px Gaussian and edge overshoot rings", threshold_ref: SLP-C05, severity: MINOR, fix: post, target_agent: composer, fix_hint_key: guardian.hints.SLP-C05}
+  - {id: SLP-C06, method: code, stages: [final], check: "noise floor (too clean) after post", metric: "Immerkaer noise sigma on flat regions", threshold_ref: SLP-C06, severity: MINOR, fix: post, target_agent: composer, fix_hint_key: guardian.hints.SLP-C06}
+  - {id: SLP-C07, method: code, stages: [in_loop, final], check: "OCR stray text: base image has no words; composed asset has no tokens outside the approved copy", metric: "Read 4.0 words with confidence and length thresholds outside the product region", threshold_ref: SLP-C07, severity: BLOCKER, fix: regenerate, target_agent: art_director, fix_hint_key: guardian.hints.SLP-C07, gates: [SLP-G01, REG-AI-03]}
+  - {id: SLP-C08, method: code, stages: [in_loop], check: "sameness against the brand's last 30 outputs", metric: "embedding cosine and pHash Hamming distance", threshold_ref: SLP-C08, severity: MINOR, fix: regenerate, target_agent: art_director, fix_hint_key: guardian.hints.SLP-C08}
+  - {id: SLP-C09, method: code, stages: [in_loop, final], conditions: [product_present], check: "product fidelity against the library cutout", metric: "pHash, masked SSIM, mean CIEDE2000, embedding cosine, label OCR ratio", threshold_ref: SLP-C09, severity: BLOCKER, fix: post, target_agent: composer, fix_hint_key: guardian.hints.SLP-C09, gates: [SLP-G02, PROD-01]}
+  - {id: SLP-C10, method: code, stages: [in_loop], check: "dead-center composition", metric: "subject centroid distance from center over diagonal and recent centered share", threshold_ref: SLP-C10, severity: MINOR, fix: regenerate, target_agent: art_director, fix_hint_key: guardian.hints.SLP-C10}
+  - {id: SLP-C11, method: code, stages: [in_loop], check: "clutter in the reserved text zone", metric: "Canny edge density and luminance std in the negative-space zone", threshold_ref: SLP-C11, severity: MAJOR, fix: regenerate, target_agent: art_director, fix_hint_key: guardian.hints.SLP-C11}
+  - {id: SLP-C12, method: code, stages: [in_loop, final], conditions: [product_present], check: "composite grounding of the re-pasted product", metric: "contact shadow depth and LAB mean offset object vs scene", threshold_ref: SLP-C12, severity: MAJOR, fix: post, target_agent: composer, fix_hint_key: guardian.hints.SLP-C12}
+  # code: brand palette (rubric color_palette criterion)
+  - {id: BRD-PAL-01, method: code, stages: [in_loop, final], check: "share of pixels within CIEDE2000 of the rubric palette", metric: "palette share on a 256 px downscale", threshold_ref: BRD-PAL-01, severity: MINOR, fix: post, target_agent: composer, fix_hint_key: guardian.hints.BRD-PAL-01}
+  - {id: BRD-PAL-02, method: code, stages: [in_loop, final], check: "forbidden color areas from the rubric", metric: "area share within the forbidden color delta E", threshold_ref: BRD-PAL-02, severity: MAJOR, fix: post, target_agent: composer, fix_hint_key: guardian.hints.BRD-PAL-02}
+  # code: layout (final stage, from the composed-asset layout record)
+  - {id: GRD-LAY-01, method: code, stages: [final], conditions: [layout_present], check: "disclaimer text at least the channel minimum px", metric: "fontPx of disclaimer layout boxes", threshold_ref: GRD-LAY-01, severity: BLOCKER, fix: post, target_agent: composer, fix_hint_key: guardian.hints.GRD-LAY-01}
+  - {id: GRD-LAY-02, method: code, stages: [final], conditions: [layout_present], check: "text contrast at least 4.5:1", metric: "contrast of text layout boxes", threshold_ref: GRD-LAY-02, severity: MAJOR, fix: post, target_agent: composer, fix_hint_key: guardian.hints.GRD-LAY-02}
+  - {id: GRD-LAY-03, method: code, stages: [final], conditions: [layout_present], check: "logo box present and inside safe margins", metric: "logo box position against the safe margin", threshold_ref: GRD-LAY-03, severity: MAJOR, fix: post, target_agent: composer, fix_hint_key: guardian.hints.GRD-LAY-03}
+  - {id: GRD-LAY-04, method: code, stages: [final], conditions: [layout_present], check: "prices and discounts in OCR equal the brief numbers", metric: "numbers in OCR tokens vs brief price and promo numbers", threshold_ref: GRD-LAY-04, severity: BLOCKER, fix: post, target_agent: composer, fix_hint_key: guardian.hints.GRD-LAY-04}
+  # text
+  - {id: SLP-T05, method: text, stages: [final], conditions: [copy_present], check: "specificity: concrete facts vs evaluative adjectives", metric: "facts from the brief found and adjectives per fact", threshold_ref: SLP-T05, severity: MAJOR, fix: rewrite, target_agent: copywriter, fix_hint_key: guardian.hints.SLP-T05}
+  - {id: SLP-T06, method: text, stages: [final], conditions: [copy_present], check: "register consistency (Anda vs kamu or kak, no mixing)", metric: "pronoun sets found", threshold_ref: SLP-T06, severity: MAJOR, fix: rewrite, target_agent: copywriter, fix_hint_key: guardian.hints.SLP-T06}
+  - {id: SLP-T07, method: text, stages: [final], conditions: [copy_present], check: "translationese judgment inside the vision call (native Indonesian reader)", metric: "naturalness 1 to 5", threshold_ref: SLP-T07, severity: MAJOR, fix: rewrite, target_agent: copywriter, fix_hint_key: guardian.hints.SLP-T07}
+  - {id: SLP-T08, method: text, stages: [final], conditions: [copy_present], check: "variant repetition", metric: "max 3-gram Jaccard between variants and the last 10 captions", threshold_ref: SLP-T08, severity: MINOR, fix: rewrite, target_agent: copywriter, fix_hint_key: guardian.hints.SLP-T08}
+  # vision
+  - {id: SLP-V01, method: vision, stages: [in_loop, final], check: "skin and material realism: pores, fabric weave, wood grain, food texture; no waxy or glossy CGI look", threshold_ref: SLP-V01, severity: MAJOR, fix: regenerate, target_agent: art_director, fix_hint_key: guardian.hints.SLP-V01}
+  - {id: SLP-V02, method: vision, stages: [in_loop], conditions: [people_present], check: "anatomy: finger count, grips, limbs, eyes, teeth; no errors on visible people", severity: BLOCKER, fix: regenerate, target_agent: art_director, fix_hint_key: guardian.hints.SLP-V02, gates: [SLP-G03]}
+  - {id: SLP-V03, method: vision, stages: [in_loop, final], check: "lighting physics: single coherent key light, shadows match direction, reflections plausible", threshold_ref: SLP-V03, severity: MAJOR, fix: regenerate, target_agent: art_director, fix_hint_key: guardian.hints.SLP-V03}
+  - {id: SLP-V04, method: vision, stages: [in_loop], check: "depth of field plausible: no cutout halos, blur increases with distance", threshold_ref: SLP-V04, severity: MINOR, fix: regenerate, target_agent: art_director, fix_hint_key: guardian.hints.SLP-V04}
+  - {id: SLP-V05, method: vision, stages: [in_loop], check: "Indonesian context: setting, props, architecture, weather and cast plausible for the brief; no Western default cues", threshold_ref: SLP-V05, severity: MAJOR, fix: regenerate, target_agent: art_director, fix_hint_key: guardian.hints.SLP-V05}
+  - {id: SLP-V06, method: vision, stages: [in_loop], conditions: [people_present], check: "cast realism: ordinary, varied Indonesian faces and bodies; no resemblance to public figures", threshold_ref: SLP-V06, severity: MAJOR, fix: regenerate, target_agent: art_director, fix_hint_key: guardian.hints.SLP-V06}
+  - {id: SLP-V07, method: vision, stages: [in_loop], applies: false, check: "within-batch sameness (not applicable: pick 1 of N is the variety control)", severity: MINOR, fix: regenerate, target_agent: art_director}
+  - {id: SLP-V08, method: vision, stages: [in_loop], check: "stock staging: everyone smiling at camera, thumbs up, spotless set, generic handshake", severity: MINOR, fix: regenerate, target_agent: art_director, fix_hint_key: guardian.hints.SLP-V08}
+  - {id: SLP-V09, method: vision, stages: [in_loop, final], check: "AI decoration cliches: glowing particles, light rays, lens flare, floating product, splash explosions", severity: MINOR, fix: regenerate, target_agent: art_director, fix_hint_key: guardian.hints.SLP-V09}
+  - {id: SLP-V10, method: vision, stages: [in_loop, final], check: "overall: would a local photographer or the seller plausibly have shot this?", threshold_ref: SLP-V10, severity: MAJOR, fix: regenerate, target_agent: art_director, fix_hint_key: guardian.hints.SLP-V10}
+hard_gates:
+  - {id: SLP-G01, method: code, checks: [SLP-C07], fix: regenerate, links: [REG-AI-03]}
+  - {id: SLP-G02, method: code+vision, checks: [SLP-C09], fix: post, links: [PROD-01]}
+  - {id: SLP-G03, method: vision, checks: [SLP-V02], fix: regenerate}
+banned_phrases_ref: config/brand/banned_phrases.yaml

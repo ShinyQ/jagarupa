@@ -9,6 +9,7 @@ from . import (
     credits,
     engines,
     generations,
+    guardian,
     identity,
     library,
     listing_pack,
@@ -33,5 +34,6 @@ for module in (
     campaign_library,
     listing_pack,
     channel_packs,
+    guardian,
 ):
     router.include_router(module.router)
