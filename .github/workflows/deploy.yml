@@ -433,6 +433,8 @@ jobs:
         id: health_live
         env:
           SERVICE_WEB_URI: ${{ steps.web.outputs.uri }}
+          # Second seller tenant for the tenancy checks (T050); skipped with a notice when unset.
+          JR_LIVE_TENANT_B: ${{ vars.JR_LIVE_TENANT_B }}
         run: |
           if [ ! -f services/api/scripts/health_live_check.py ]; then
             echo "services/api/scripts/health_live_check.py not present; brand health live check skipped." | tee -a "$GITHUB_STEP_SUMMARY"
