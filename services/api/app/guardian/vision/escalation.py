@@ -1,6 +1,6 @@
 """Escalation policy (T016, T044, data-model section 10, research R9).
 
-Fixed borderline policy at both stages: no escalation mode, profile value or tier is read. The
+Fixed borderline policy at both stages: no escalation mode or profile value is read. The
 final judge (`vision-judge`, Sol at JUDGE_REASONING_EFFORT) runs only when the first pass is
 borderline on the brand or slop score, or when a vision-decided hard gate failed. A code
 short-circuit (a regenerate gate failed in the code phase) skips every vision phase.

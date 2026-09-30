@@ -2860,6 +2860,9 @@
       },
       "REG-AI-03": {
         "seller": "Ada teks atau tanda buatan AI di gambar yang bisa bikin pembeli salah paham."
+      },
+      "generic": {
+        "seller": "Ada yang perlu dicek lagi di bagian ini."
       }
     },
     "gateKinds": {

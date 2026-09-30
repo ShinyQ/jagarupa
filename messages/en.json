@@ -2860,6 +2860,9 @@
       },
       "REG-AI-03": {
         "seller": "There is AI made text or marks in the image that could mislead buyers."
+      },
+      "generic": {
+        "seller": "Something here needs another check."
       }
     },
     "gateKinds": {

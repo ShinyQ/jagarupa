@@ -113,3 +113,82 @@ async def test_runaway_guard_fails_the_run(campaign_env, monkeypatch):
     assert run["outcome"]["code"] == "INTERNAL_ERROR"
     terminal = run_events(campaign_env, run_id)[-1]
     assert terminal["type"] == "run.failed"
+
+
+def post_verdict(kind: str, *fixes: str, severity: str = "MAJOR") -> GuardianVerdict:
+    return GuardianVerdict(
+        schemaVersion=1,
+        verdict=kind,
+        judge="first_pass",
+        score=70,
+        findings=[
+            Finding(
+                ruleId="SLP-C02",
+                severity=severity,
+                fix=fix,
+                targetAgent="composer",
+                messageKey="guardian.rules.SLP-C02.seller",
+            )
+            for fix in fixes
+        ],
+    )
+
+
+def test_final_route_truth_table():
+    """007 (FR-046): one re-compose only for open post findings without regenerate or a BLOCKER
+    routed none; never a second time."""
+    from app.campaign.executors.final_gate import final_route
+
+    assert final_route(post_verdict("refine", "post"), 0) == "composer_recompose"
+    assert final_route(post_verdict("refine", "post"), 1) == "finish"
+    assert final_route(post_verdict("pass", "post"), 0) == "finish"
+    assert final_route(post_verdict("fail", "post", "regenerate"), 0) == "finish"
+    assert final_route(post_verdict("fail", "none", severity="BLOCKER"), 0) == "finish"
+    assert final_route(post_verdict("refine", "rewrite"), 0) == "finish"
+
+
+async def test_recompose_edge_runs_once_and_refine_post_can_pass(campaign_env):
+    """In-loop `refine` with post findings only ends the loop without consuming one (FR-037);
+    the final gate asks for one re-compose, then passes: the outcome is `passed`."""
+    from app.campaign import hooks
+    from app.campaign.hooks.base import ComposeResult
+
+    calls = {"compose": 0, "final": 0, "post_fixes": []}
+
+    class Guardian:
+        async def evaluate(self, ctx, candidate, brief, brand, stage, loop):
+            return post_verdict("refine", "post")
+
+    class Composer:
+        async def compose(self, ctx, candidate, copy, brand, channels, post_fixes):
+            calls["compose"] += 1
+            calls["post_fixes"].append([f.ruleId for f in post_fixes])
+            return ComposeResult(composition="done", asset_ids=["a-01JAGARUPAASSET00001"])
+
+    class Final:
+        async def evaluate(self, ctx, composed, brand):
+            calls["final"] += 1
+            if calls["final"] == 1:
+                return post_verdict("refine", "post")
+            return GuardianVerdict(schemaVersion=1, verdict="pass", judge="final", findings=[])
+
+    hooks.register("guardian", Guardian())
+    hooks.register("composer", Composer())
+    hooks.register("final_gate", Final())
+    run_id = await start_campaign(campaign_env)
+    gate = await wait_gate(campaign_env, run_id)
+    gate.submit(gate.candidate_ids[0], "u-alpha")
+    run = await wait_terminal(campaign_env.env, TENANT_A, run_id, timeout=60)
+    assert run["state"] == "succeeded", run
+    assert calls["compose"] == 2 and calls["final"] == 2
+    assert calls["post_fixes"][1] == ["SLP-C02"]
+    events = run_events(campaign_env, run_id)
+    routes = [
+        e["data"].get("route")
+        for e in events
+        if e["type"] == "guardian.verdict" and e["data"]["stage"] == "final"
+    ]
+    assert routes == ["composer_recompose", "finish"]
+    assert "loop.iteration" not in [e["type"] for e in events]
+    result = events[-1]["data"]["result"]
+    assert result["outcome"] == "passed" and result["loopsUsed"] == 0

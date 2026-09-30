@@ -89,9 +89,7 @@ async def test_real_in_loop_verdicts_and_report(genv):
     assert verdicts and verdicts[0]["judge"] in ("first_pass", "final")
     assert verdicts[0]["calibrationStatus"] == "uncalibrated"
     phases = [
-        e["data"]["phase"]
-        for e in events
-        if e["type"] == "agent.step" and e["data"].get("phase")
+        e["data"]["phase"] for e in events if e["type"] == "agent.step" and e["data"].get("phase")
     ]
     assert phases[:2] == ["code", "text"] and "vision_first" in phases
     assert "tenantId" not in str(events)

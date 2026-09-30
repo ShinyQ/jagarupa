@@ -137,9 +137,7 @@ class FakeJudgeChat:
     """`StructuredChat` double: returns the scripted judgment per deployment and records calls
     (deployment, effort) for model policy assertions."""
 
-    def __init__(
-        self, by_deployment: dict[str, dict[str, Any] | Exception] | None = None
-    ) -> None:
+    def __init__(self, by_deployment: dict[str, dict[str, Any] | Exception] | None = None) -> None:
         self.by_deployment = by_deployment or {}
         self.calls: list[tuple[str, str]] = []
 

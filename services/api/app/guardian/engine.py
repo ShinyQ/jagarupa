@@ -53,6 +53,8 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 MAX_EDGE = 1536
+# Rule ids supplied by others (for example a disclaimer's pack rule) without a Guardian message.
+GENERIC_MESSAGE = "guardian.rules.generic.seller"
 MAX_FINDINGS = 50
 SEVERITY_RANK = {"INFO": 0, "MINOR": 1, "MAJOR": 2, "BLOCKER": 3}
 # Code checks that decide a hard gate: never capped while uncalibrated.
@@ -215,7 +217,12 @@ class GuardianEngine:
             severity=sev,  # type: ignore[arg-type]
             fix=route,  # type: ignore[arg-type]
             targetAgent=agent,  # type: ignore[arg-type]
-            messageKey=message_key or self.deps.messages.key(rule_id),
+            messageKey=message_key
+            or (
+                self.deps.messages.key(rule_id)
+                if rule_id in self.deps.messages.rules
+                else GENERIC_MESSAGE
+            ),
             params=clean_params,
             region=list(box) if box else None,
             evidence=(evidence or None) and evidence[:300],
