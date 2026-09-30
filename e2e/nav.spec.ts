@@ -6,6 +6,7 @@ import { expect, test } from "@playwright/test";
  */
 const ROUTES = [
   "/app",
+  "/app/library",
   "/app/runs",
   "/app/account",
   "/app/settings",
@@ -34,7 +35,9 @@ test("bottom navigation on a phone viewport", async ({ page }) => {
   const nav = page.getByRole("navigation", {
     name: /navigasi utama|main navigation/i,
   });
-  await expect(nav.getByRole("link")).toHaveCount(3);
+  await expect(nav.getByRole("link")).toHaveCount(4);
+  await nav.getByRole("link", { name: /pustaka|library/i }).click();
+  await expect(page).toHaveURL(/\/app\/library$/);
   await nav.getByRole("link", { name: /proses|runs/i }).click();
   await expect(page).toHaveURL(/\/app\/runs$/);
 });

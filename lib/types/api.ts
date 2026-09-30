@@ -1,4 +1,4 @@
-/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md). */
+/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003 additions. */
 export const API_ERROR_CODES = [
   "UNAUTHENTICATED",
   "NO_ACCESS",
@@ -16,6 +16,17 @@ export const API_ERROR_CODES = [
   "RUN_HISTORY_EXPIRED",
   "SYSTEM_RESTART",
   "INTERNAL_ERROR",
+  // 003 smart asset library (specs/003-smart-asset-library/contracts/error-codes.md)
+  "LIBRARY_BATCH_TOO_LARGE",
+  "LIBRARY_FILE_TOO_LARGE",
+  "LIBRARY_UNSUPPORTED_TYPE",
+  "LIBRARY_CAP_REACHED",
+  "LIBRARY_HASH_MISMATCH",
+  "LIBRARY_BATCH_STATE",
+  "LIBRARY_CONFLICT",
+  "LIBRARY_INVALID_OPERATION",
+  "LIBRARY_ASSET_UNAVAILABLE",
+  "SEARCH_UNAVAILABLE",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

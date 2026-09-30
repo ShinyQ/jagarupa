@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "images": [
+    {
+      "file": "sambal-bawang-01.jpg",
+      "slot": "photo",
+      "band": "good",
+      "tips": [],
+      "sku": "sambal-bawang",
+      "productName": "Sambal Bawang",
+      "duplicateOf": null,
+      "cutoutOk": true
+    },
+    {
+      "file": "sambal-bawang-01-copy.jpg",
+      "slot": "photo",
+      "band": "good",
+      "tips": [],
+      "sku": "sambal-bawang",
+      "productName": "Sambal Bawang",
+      "duplicateOf": "sambal-bawang-01.jpg",
+      "cutoutOk": true
+    },
+    {
+      "file": "keripik-blurry.jpg",
+      "slot": "photo",
+      "band": "poor",
+      "tips": ["RT-BLUR"],
+      "sku": "keripik-pedas",
+      "productName": "Keripik Pedas",
+      "duplicateOf": null,
+      "cutoutOk": false
+    },
+    {
+      "file": "logo.png",
+      "slot": "logo",
+      "band": "good",
+      "tips": [],
+      "sku": null,
+      "productName": null,
+      "duplicateOf": null
+    }
+  ]
+}

@@ -72,6 +72,7 @@ class Settings(BaseSettings):
     aoai_deployment_vision_judge: str = "vision-judge"
     aoai_deployment_chat_fallback: str = "chat-fallback"
     aoai_deployment_kb_model: str = "kb-model"
+    aoai_deployment_embed: str = "embed"
     chat_reasoning_effort: str = "xhigh"
     judge_reasoning_effort: str = "high"
     fallback_reasoning_effort: str = "high"
@@ -82,12 +83,26 @@ class Settings(BaseSettings):
     run_stream_ping_seconds: int = Field(default=15, ge=1, le=60)
     g1_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
 
+    # Smart Asset Library (feature 003); endpoints come from 002 provisioning outputs.
+    azure_openai_endpoint: str = ""
+    azure_openai_api_version: str = "2025-04-01-preview"
+    azure_content_safety_endpoint: str = ""
+    azure_vision_endpoint: str = ""
+    azure_search_endpoint: str = ""
+    azure_search_index: str = "assets-idx"
+    azure_storage_account_name: str = ""
+    cosmos_container_assets: str = "assets"
+    segmenter_model: str = ""
+    u2net_home: str = ""
+    library_reconciler_enabled: bool = True
+
     # Observability
     applicationinsights_connection_string: str = ""
 
     # Configuration data
     platform_config_path: Path = SERVICE_ROOT / "config" / "platform.yaml"
     image_engines_path: Path = SERVICE_ROOT / "config" / "image_engines.yaml"
+    library_config_path: Path = SERVICE_ROOT / "config" / "library.yaml"
 
     @field_validator("chat_reasoning_effort")
     @classmethod

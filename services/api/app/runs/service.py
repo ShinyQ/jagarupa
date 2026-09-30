@@ -66,10 +66,23 @@ class RunService:
     # Admission -----------------------------------------------------------------------------
 
     async def admit(self, ctx: TenantContext, request: CreateRunRequest) -> RunAccepted:
-        with span("jr.run.admit", tenant=ctx.tenant_id, run_kind=request.kind) as current:
-            ctx.require("runs.start")
-            kind = get_kind(request.kind)
-            data = kind.validate_input(request.input)
+        return await self.start(ctx, request.kind, request.input)
+
+    async def start(
+        self,
+        ctx: TenantContext,
+        kind_name: str,
+        raw_input: Any,
+        *,
+        permission: str = "runs.start",
+        run_id: str | None = None,
+    ) -> RunAccepted:
+        """Admit a run of any registered kind. Feature services (library ingest) call this with
+        their own permission and may pre-allocate `run_id` to link records before execution."""
+        with span("jr.run.admit", tenant=ctx.tenant_id, run_kind=kind_name) as current:
+            ctx.require(permission)  # type: ignore[arg-type]
+            kind = get_kind(kind_name)
+            data = kind.validate_input(raw_input)
 
             decision = await run_gate(
                 self.gate,
@@ -101,7 +114,7 @@ class RunService:
 
             plan = self.platform.plan(ctx.tenant.plan)
             estimate = kind.estimate_credits(data, self.platform)
-            run_id = f"r-{ulid()}"
+            run_id = run_id or f"r-{ulid()}"
             ticket = Ticket(
                 run_id=run_id,
                 tenant_id=ctx.tenant_id,
@@ -215,7 +228,7 @@ class RunService:
                 sp.set_attribute("jagarupa.outcome", "succeeded")
             settlement = await self.ledger.settle(ctx, run.id, reserved, result.actual_credits)
             await self._finish(
-                active, run, "succeeded", None, None, settlement, result=result.result
+                active, run, "succeeded", result.reason, None, settlement, result=result.result
             )
         except asyncio.CancelledError:
             # api shutdown: restart recovery ends the run (research R9).

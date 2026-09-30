@@ -50,6 +50,7 @@ export const RUN_EVENT_TYPES = [
   "run.succeeded",
   "run.failed",
   "run.cancelled",
+  "library.asset_processed",
 ] as const;
 
 export type RunEventType = (typeof RUN_EVENT_TYPES)[number];

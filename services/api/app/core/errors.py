@@ -27,6 +27,16 @@ ERROR_STATUS: dict[str, int] = {
     "ENGINE_NOT_ALLOWED": 422,
     "RUN_NOT_CANCELLABLE": 409,
     "RUN_HISTORY_EXPIRED": 410,
+    "LIBRARY_BATCH_TOO_LARGE": 422,
+    "LIBRARY_FILE_TOO_LARGE": 413,
+    "LIBRARY_UNSUPPORTED_TYPE": 415,
+    "LIBRARY_CAP_REACHED": 409,
+    "LIBRARY_HASH_MISMATCH": 422,
+    "LIBRARY_BATCH_STATE": 409,
+    "LIBRARY_CONFLICT": 412,
+    "LIBRARY_INVALID_OPERATION": 422,
+    "LIBRARY_ASSET_UNAVAILABLE": 409,
+    "SEARCH_UNAVAILABLE": 503,
     "INTERNAL_ERROR": 500,
 }
 
@@ -50,6 +60,16 @@ _DEFAULT_MESSAGES = {
     "ENGINE_NOT_ALLOWED": "Image engine not allowed.",
     "RUN_NOT_CANCELLABLE": "The run already ended.",
     "RUN_HISTORY_EXPIRED": "The run history has expired.",
+    "LIBRARY_BATCH_TOO_LARGE": "Too many files in one upload batch.",
+    "LIBRARY_FILE_TOO_LARGE": "The file is larger than allowed.",
+    "LIBRARY_UNSUPPORTED_TYPE": "Unsupported file type.",
+    "LIBRARY_CAP_REACHED": "The library limit has been reached.",
+    "LIBRARY_HASH_MISMATCH": "The uploaded file does not match its declared hash.",
+    "LIBRARY_BATCH_STATE": "The upload batch is no longer open.",
+    "LIBRARY_CONFLICT": "The item was changed by someone else; reload and try again.",
+    "LIBRARY_INVALID_OPERATION": "This operation is not allowed for the selected items.",
+    "LIBRARY_ASSET_UNAVAILABLE": "The asset is not available for this operation.",
+    "SEARCH_UNAVAILABLE": "Search is temporarily unavailable.",
     "INTERNAL_ERROR": "Unexpected error.",
 }
 

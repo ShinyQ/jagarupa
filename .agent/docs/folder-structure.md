@@ -86,3 +86,11 @@ jagarupa/
 | Caller token verification | `services/api/app/core/caller_auth.py` |
 | Run admission and execution | `services/api/app/runs/service.py` |
 | Plans and prices | `services/api/config/platform.yaml` |
+
+## Feature 003 additions
+
+- `app/(seller)/app/library/` (grid, `upload/`, `[assetId]/`, `products/[skuId]/`), `app/api/v1/library/batches/[batchId]/files/[assetId]/route.ts` (streamed PUT proxy)
+- `components/library/`, `lib/actions/library/`, `lib/library/` (downscale, hash, upload queue), `lib/hooks/use-library-upload.ts`
+- `contracts/library/` (LibraryAsset v1, verbalization v1, index field set, examples)
+- `services/api/app/library/`, `services/api/app/runs/kinds/library_ingest.py`, `services/api/config/library.yaml`, `services/api/seed/library/`, `services/api/scripts/{seed_demo_library,reindex_library,calibrate_library,fetch_segmenter_models}.py`
+- `infra/hooks/postprovision.d/31-library-index.py` (additive index fields) and `60-seed-library.py` (demo library seed)

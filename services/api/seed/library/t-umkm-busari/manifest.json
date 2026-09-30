@@ -1,0 +1,5 @@
+{
+  "$comment": "Demo starter library for t-umkm-busari (FR-055, research R17). Every image must be fictional and consented. List files relative to this folder; slot is photo or logo; consent presets granted or declined for photos that show people. Image files are added by the follow-up issue for demo photos.",
+  "tenantId": "t-umkm-busari",
+  "files": []
+}

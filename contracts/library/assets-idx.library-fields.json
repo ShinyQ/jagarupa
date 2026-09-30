@@ -1,0 +1,32 @@
+{
+  "$comment": "Fields owned by 003 for documents with kind 'library' in the shared index assets-idx (002 FR-022). Merge additively into infra/data/search/assets-idx.json; fields that 002 already defines with the same name and type are reused (tenantId, textVector, imageVector). If 002 uses different vector field names, 'mapsTo' records the actual name and the query builder uses it. Removing or retyping a field requires --recreate-index plus scripts/reindex_library.py.",
+  "index": "assets-idx",
+  "apiVersion": "2026-04-01",
+  "fields": [
+    {"name": "id", "type": "Edm.String", "key": true, "filterable": true},
+    {"name": "tenantId", "type": "Edm.String", "filterable": true, "facetable": false, "retrievable": false, "ownedBy": "002"},
+    {"name": "kind", "type": "Edm.String", "filterable": true, "facetable": true, "values": ["library", "final"]},
+    {"name": "status", "type": "Edm.String", "filterable": true},
+    {"name": "isPrimary", "type": "Edm.Boolean", "filterable": true},
+    {"name": "category", "type": "Edm.String", "filterable": true, "facetable": true},
+    {"name": "skuClusterId", "type": "Edm.String", "filterable": true, "facetable": true},
+    {"name": "productName", "type": "Edm.String", "searchable": true, "analyzer": "id.microsoft"},
+    {"name": "variant", "type": "Edm.String", "searchable": true, "filterable": true},
+    {"name": "captionId", "type": "Edm.String", "searchable": true, "analyzer": "id.microsoft"},
+    {"name": "captionEn", "type": "Edm.String", "searchable": true, "analyzer": "en.microsoft"},
+    {"name": "ocrText", "type": "Edm.String", "searchable": true, "analyzer": "standard.lucene"},
+    {"name": "tags", "type": "Collection(Edm.String)", "searchable": true, "filterable": true, "facetable": true},
+    {"name": "dominantColors", "type": "Collection(Edm.String)", "filterable": true},
+    {"name": "qualityScore", "type": "Edm.Int32", "filterable": true, "sortable": true},
+    {"name": "qualityBand", "type": "Edm.String", "filterable": true, "facetable": true},
+    {"name": "peopleCount", "type": "Edm.Int32", "filterable": true},
+    {"name": "consentStatus", "type": "Edm.String", "filterable": true, "facetable": true},
+    {"name": "safetyStatus", "type": "Edm.String", "filterable": true},
+    {"name": "cutoutStatus", "type": "Edm.String", "filterable": true, "facetable": true},
+    {"name": "createdAt", "type": "Edm.DateTimeOffset", "filterable": true, "sortable": true},
+    {"name": "textVector", "type": "Collection(Edm.Single)", "dimensions": 3072, "vectorSearchProfile": "text-profile", "retrievable": false, "ownedBy": "002", "mapsTo": "textVector"},
+    {"name": "imageVector", "type": "Collection(Edm.Single)", "dimensions": 1024, "vectorSearchProfile": "image-profile", "retrievable": true, "ownedBy": "002", "mapsTo": "imageVector"}
+  ],
+  "semantic": {"name": "sem", "titleField": "productName", "contentFields": ["captionId", "captionEn", "ocrText"], "keywordsFields": ["tags"]},
+  "forbidden": ["image bytes", "blob paths", "SAS or URLs", "uploader identity", "people names", "phone numbers", "addresses"]
+}

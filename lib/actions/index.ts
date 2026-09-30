@@ -1,6 +1,6 @@
 /**
  * Shared action infrastructure. Domain actions live in vertical slices:
- * `lib/actions/{auth,tenancy,runs,credits,preferences}/`.
+ * `lib/actions/{auth,tenancy,runs,credits,preferences,library}/`.
  */
 export {
   type ActionErrorCode,

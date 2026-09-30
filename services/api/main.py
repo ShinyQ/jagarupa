@@ -32,6 +32,8 @@ def create_app(services: Services | None = None, settings: Settings | None = Non
         current: Services = app.state.services
         app.state.caller_verifier = current.caller_verifier
         await recover_interrupted_runs(current.runs, current.tenants)
+        if owned and settings.library_reconciler_enabled and current.library_reconciler:
+            current.library_reconciler.start()
         logger.info("JagaRupa api started (env=%s)", settings.app_env)
         try:
             yield

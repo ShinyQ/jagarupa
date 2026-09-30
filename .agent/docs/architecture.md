@@ -108,3 +108,17 @@ Demo login (on unless `DEMO_LOGIN_ENABLED` is `false` or `0`) signs in `u-demo` 
 ## 7. Contracts and CI
 
 Frozen contracts live in `contracts/` (OpenAPI snapshot, run event schema v1 with examples, MCP schemas). CI checks them on every PR without Azure; see [development.md](development.md) and `contracts/README.md`.
+
+## 8. Smart Asset Library (feature 003)
+
+```
+Phone -> Server Action createLibraryBatch -> api POST /library/batches (caps, hash dedupe)
+      -> XHR PUT per file -> BFF app/api/v1/library/batches/[batchId]/files/[assetId] (stream) -> api PUT (Blob originals)
+      -> Server Action commitLibraryBatch -> run kind library_ingest (0 credits, fair queue, SSE events)
+```
+
+- Ingest is one Agent Framework workflow per run: `prepare` fans out to one executor per asset (normalize, Content Safety screen before any model call, code metrics, `chat` verbalization with `chat-fallback`, Vision image vector, `embed` text vector, rembg cutout for product and packaging, quality and retake tips, dedupe), fans in to `cluster` (SKU products), then `index` (push to `assets-idx`, `kind: library`) and `finalize`. Each asset emits `library.asset_processed`; batch steps emit `run.progress` (`library.*`).
+- Records in Cosmos `assets` are the source of truth; index writes follow inline and fall back to `indexState: stale`, repaired by the in-process `LibraryReconciler` (60 s) or `scripts/reindex_library.py`.
+- Every search, filter and similarity query is built by `LibrarySearchQuery(ctx)`, which always injects `tenantId eq '<id>' and kind eq 'library'`. Images are shown only through 15 minute per-blob read links, never for quarantined or deleted assets.
+- Composition-eligible (for 004, 006, 011): `status ready`, primary, safety `pass`, consent `not_applicable` or `granted` (`LibraryService.find_similar(..., composition_eligible=True)`).
+- Rules as data in `services/api/config/library.yaml` (caps, categories, quality weights and bands, tips, thresholds, concurrency, segmenter).

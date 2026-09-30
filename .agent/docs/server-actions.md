@@ -13,6 +13,7 @@ Server Actions are the default interface for seller page reads and mutations. Th
 | `runs` | `runs.actions.ts`, `runs.types.ts` | `startSelfTestRun`, `getRun`, `listRuns`, `cancelRun`; run and event types, `RUN_ID_PATTERN` |
 | `credits` | `credits.actions.ts`, `credits.types.ts` | `getCredits` |
 | `preferences` | `preferences.actions.ts` | `setLocaleAction` (writes the `jr_locale` cookie) |
+| `library` (003) | `batches.actions.ts`, `assets.actions.ts`, `skus.actions.ts`, `similar.actions.ts`, `limits.actions.ts`, `library.service.ts`, `library.types.ts` | `createLibraryBatch`, `commitLibraryBatch`, `reingestLibraryAsset`, `listLibraryAssets`, `getLibraryAsset`, `updateLibraryAsset` / `deleteLibraryAsset` / `setLibraryAssetConsent` / `confirmLibraryAssetSafety` (`If-Match`), `overrideLibraryDuplicate`, `listSkuClusters`, `mergeSkuClusters`, `updateSkuCluster`, `splitSkuCluster`, `findSimilarLibraryAssets`, `getLibraryLimits`; id regexes checked before any path is built |
 
 Pattern: `{domain}.actions.ts` holds `"use server"` functions wrapped in `withActionResult()`; a `{domain}.service.ts` holds orchestration when needed; `{domain}.types.ts` holds contracts (aligned with `lib/api-client/generated/schema.d.ts`). A repository file exists only when the slice owns persistence (the session cookie). `lib/actions/index.ts` re-exports the shared infrastructure only.
 
@@ -42,7 +43,7 @@ export interface ActionErrorPayload {
 ## 3. Server Action vs BFF Route
 
 - **Server Action**: RSC and form reads and mutations (everything on `/app`).
-- **BFF Route Handler**: only when a URL is required: the run SSE proxy `app/api/v1/runs/[id]/events` (consumed by `EventSource`), Entra start/callback, demo sign-in, logout and `app/api/v1/health`. Use `proxyToBackend()`; keep handlers thin.
+- **BFF Route Handler**: only when a URL is required: the run SSE proxy `app/api/v1/runs/[id]/events` (consumed by `EventSource`), the library file upload `app/api/v1/library/batches/[batchId]/files/[assetId]` (XHR `PUT` with progress, streamed with `proxyToBackend(..., { requestMode: "stream" })`), Entra start/callback, demo sign-in, logout and `app/api/v1/health`. Use `proxyToBackend()`; keep handlers thin.
 
 ```mermaid
 flowchart LR

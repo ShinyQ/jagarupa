@@ -2,7 +2,9 @@
 /**
  * i18n gate (FR-058, SC-006):
  *  - messages/id.json and messages/en.json have the same keys
- *  - every error code in the error-codes contract exists under `errors.*`
+ *  - every error code in the error-codes contracts exists under `errors.*`
+ *  - every library category and retake tip id in services/api/config/library.yaml
+ *    has `library.category.<id>` and `library.tip.<ID>.{title,body}` (feature 003)
  *  - no em dash (U+2014) in any message
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -10,8 +12,10 @@ import { existsSync, readFileSync } from "node:fs";
 const EM_DASH = String.fromCharCode(0x2014);
 const CODE_SOURCES = [
   "specs/001-platform-foundation/contracts/error-codes.md",
+  "specs/003-smart-asset-library/contracts/error-codes.md",
   "contracts/error-codes.md",
 ];
+const LIBRARY_CONFIG = "services/api/config/library.yaml";
 
 const problems = [];
 
@@ -73,11 +77,56 @@ for (const code of codes) {
   }
 }
 
+/**
+ * Tiny YAML reader for the two lists we need: the `categories:` block list and
+ * the retake tip `- {id: RT-...}` entries. Not a general YAML parser.
+ */
+function readLibraryConfig(path) {
+  const categories = [];
+  const tips = [];
+  let inCategories = false;
+  for (const raw of readFileSync(path, "utf8").split("\n")) {
+    const line = raw.replace(/\s+#.*$/, "");
+    if (/^categories:\s*$/.test(line)) {
+      inCategories = true;
+      continue;
+    }
+    if (inCategories) {
+      const item = /^\s+-\s+([a-z_]+)\s*$/.exec(line);
+      if (item) {
+        categories.push(item[1]);
+        continue;
+      }
+      if (line.trim() !== "") inCategories = false;
+    }
+    const tip = /^\s+-\s*\{\s*id:\s*(RT-[A-Z0-9-]+)/.exec(line);
+    if (tip) tips.push(tip[1]);
+  }
+  return { categories, tips };
+}
+
+let libraryCounts = "";
+if (existsSync(LIBRARY_CONFIG)) {
+  const { categories, tips } = readLibraryConfig(LIBRARY_CONFIG);
+  if (categories.length === 0) problems.push(`no categories found in ${LIBRARY_CONFIG}`);
+  if (tips.length === 0) problems.push(`no retake tip ids found in ${LIBRARY_CONFIG}`);
+  const required = [
+    ...categories.map((id) => `library.category.${id}`),
+    ...tips.flatMap((id) => [`library.tip.${id}.title`, `library.tip.${id}.body`]),
+  ];
+  for (const key of required) {
+    for (const [name, map] of Object.entries(flat)) {
+      if (!map.has(key)) problems.push(`${name}.json is missing ${key}`);
+    }
+  }
+  libraryCounts = `, ${categories.length} library categories, ${tips.length} retake tips`;
+}
+
 if (problems.length > 0) {
   console.error(`i18n check failed (${problems.length}):`);
   for (const p of problems) console.error(`  - ${p}`);
   process.exit(1);
 }
 console.log(
-  `i18n check passed: ${flat.id.size} keys per locale, ${codes.size} error codes covered.`,
+  `i18n check passed: ${flat.id.size} keys per locale, ${codes.size} error codes covered${libraryCounts}.`,
 );

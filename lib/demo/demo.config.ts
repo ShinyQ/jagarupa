@@ -44,6 +44,46 @@ const WRITE_ALLOWLIST: Array<{ method: string; pattern: RegExp }> = [
   { method: "POST", pattern: /^\/api\/v1\/runs$/ },
   { method: "POST", pattern: /^\/api\/v1\/runs\/[^/]+\/cancel$/ },
   { method: "POST", pattern: /^\/api\/v1\/audit\/demo-refusal$/ },
+  // 003 smart asset library (research R13, FR-048). DELETE stays refused.
+  { method: "POST", pattern: /^\/api\/v1\/library\/batches$/ },
+  {
+    method: "PUT",
+    pattern: /^\/api\/v1\/library\/batches\/lb-[0-9A-Za-z]{10,40}\/files\/la-[0-9A-Za-z]{10,40}$/,
+  },
+  {
+    method: "POST",
+    pattern: /^\/api\/v1\/library\/batches\/lb-[0-9A-Za-z]{10,40}\/commit$/,
+  },
+  {
+    method: "POST",
+    pattern: /^\/api\/v1\/library\/assets\/la-[0-9A-Za-z]{10,40}\/reingest$/,
+  },
+  {
+    method: "PATCH",
+    pattern: /^\/api\/v1\/library\/assets\/la-[0-9A-Za-z]{10,40}$/,
+  },
+  {
+    method: "PUT",
+    pattern: /^\/api\/v1\/library\/assets\/la-[0-9A-Za-z]{10,40}\/consent$/,
+  },
+  {
+    method: "POST",
+    pattern:
+      /^\/api\/v1\/library\/assets\/la-[0-9A-Za-z]{10,40}\/duplicate-override$/,
+  },
+  {
+    method: "POST",
+    pattern: /^\/api\/v1\/library\/assets\/la-[0-9A-Za-z]{10,40}\/safety-confirm$/,
+  },
+  { method: "POST", pattern: /^\/api\/v1\/library\/skus\/merge$/ },
+  {
+    method: "POST",
+    pattern: /^\/api\/v1\/library\/skus\/sku-[0-9A-Za-z]{10,40}\/split$/,
+  },
+  {
+    method: "PATCH",
+    pattern: /^\/api\/v1\/library\/skus\/sku-[0-9A-Za-z]{10,40}$/,
+  },
 ];
 
 /** True when a demo session is permitted to issue this request. */

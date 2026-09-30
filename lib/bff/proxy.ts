@@ -8,8 +8,15 @@ import { DemoReadOnlyError } from "@/lib/demo/demo.config";
 import type { ApiErrorEnvelope } from "@/lib/types/api";
 
 const DEFAULT_TIMEOUT_MS = 10_000;
+const NULL_BODY_STATUSES = new Set([204, 205, 304]);
 
 export type ProxyResponseMode = "json" | "empty" | "stream";
+
+/**
+ * - `buffered` (default): forward `init.body` as given
+ * - `stream`: forward the incoming `request.body` unbuffered (`duplex: "half"`)
+ */
+export type ProxyRequestMode = "buffered" | "stream";
 
 export type ProxyInit = {
   /** Api method. Defaults to the incoming request method. */
@@ -26,6 +33,8 @@ export type ProxyInit = {
    * - `stream`: pass the api body through unbuffered (SSE), forwarding `Last-Event-ID`
    */
   responseMode?: ProxyResponseMode;
+  /** How the request body is forwarded. Defaults to `buffered`. */
+  requestMode?: ProxyRequestMode;
   /** Label used in error logs. Defaults to the path. */
   label?: string;
 };
@@ -70,8 +79,11 @@ export async function proxyToBackend(
     headers: extraHeaders,
     timeoutMs = DEFAULT_TIMEOUT_MS,
     responseMode = "json",
+    requestMode = "buffered",
     label = backendPath,
   } = init;
+
+  const streamBody = requestMode === "stream" ? req.body : null;
 
   const headers: Record<string, string> = { ...extraHeaders };
   if (responseMode === "stream") {
@@ -90,7 +102,11 @@ export async function proxyToBackend(
         demo: user.demo,
       },
       headers,
-      ...(body !== undefined ? { body } : {}),
+      ...(streamBody
+        ? { body: streamBody, duplex: "half" as const }
+        : body !== undefined
+          ? { body }
+          : {}),
       signal: AbortSignal.any([req.signal, AbortSignal.timeout(timeoutMs)]),
     });
 
@@ -118,6 +134,9 @@ export async function proxyToBackend(
       });
     }
 
+    if (NULL_BODY_STATUSES.has(backendRes.status)) {
+      return new Response(null, { status: backendRes.status });
+    }
     const text = await backendRes.text().catch(() => "");
     return new Response(text, {
       status: backendRes.status,
