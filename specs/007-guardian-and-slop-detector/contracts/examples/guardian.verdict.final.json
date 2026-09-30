@@ -22,7 +22,7 @@
     },
     "route": "composer_recompose",
     "hardGateFailures": [
-      "REG-OJK-01"
+      "AI-01"
     ],
     "calibrationStatus": "calibrated",
     "channelId": "instagram_feed_4x5",

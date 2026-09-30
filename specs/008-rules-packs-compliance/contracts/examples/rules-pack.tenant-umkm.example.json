@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "packId": "tenant/t-umkm-busari",
+  "version": 1,
+  "layer": "tenant",
+  "kind": "rules",
+  "binding": {
+    "tenantId": "t-umkm-busari"
+  },
+  "title": {
+    "id": "Keripik Bu Sari: aturan tambahan",
+    "en": "Keripik Bu Sari: extra rules"
+  },
+  "verified": false,
+  "checked": "2026-09-29",
+  "effectiveFrom": "2026-09-30",
+  "changeNote": "Seed for the fictional UMKM demo tenant: tighten-only extensions.",
+  "sources": [
+    {
+      "id": "house-busari",
+      "citation": "Aturan toko Keripik Bu Sari (fiktif, data demo)",
+      "status": "house_rule"
+    }
+  ],
+  "rules": [],
+  "ruleExtensions": [
+    {
+      "ruleId": "EPI-01",
+      "addTerms": [
+        "paling pedas se-Indonesia",
+        "juara nasional"
+      ],
+      "note": "Extra superlatives the seller wants to avoid."
+    },
+    {
+      "ruleId": "EPI-02",
+      "raiseSeverityTo": "BLOCKER",
+      "note": "The seller never runs free giveaways."
+    }
+  ]
+}

@@ -2,14 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jagarupa.dev/contracts/brand/resolved-brand.v1.schema.json",
   "title": "Resolved Brand v1 {profile, rubric, rules_packs}",
-  "description": "Tier-agnostic object consumed by every later feature (006, 008, 011) and produced for enterprise by 012. profile follows brand-kit-version.v1 $defs/profile for source auto_brand_kit; 012 may populate optional parts only. rubric follows rubric.v1. No tenant ids. Flat: no anyOf, oneOf or allOf.",
+  "description": "Object consumed by every later feature (006, 008, 011). profile follows brand-kit-version.v1 $defs/profile (source auto_brand_kit). rubric follows rubric.v1. No tier field, no tenant ids. Flat: no anyOf, oneOf or allOf.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schemaVersion",
     "brandId",
     "kitVersion",
-    "tier",
     "source",
     "profile",
     "rubric",
@@ -29,23 +28,15 @@
       "type": "integer",
       "minimum": 1
     },
-    "tier": {
-      "type": "string",
-      "enum": [
-        "umkm",
-        "enterprise"
-      ]
-    },
     "source": {
       "type": "string",
       "enum": [
-        "auto_brand_kit",
-        "brand_book_pdf"
+        "auto_brand_kit"
       ]
     },
     "profile": {
       "type": "object",
-      "description": "brand-kit-version.v1 $defs/profile (auto_brand_kit) or the 012 enterprise profile"
+      "description": "brand-kit-version.v1 $defs/profile"
     },
     "rubric": {
       "type": "object",
@@ -78,7 +69,6 @@
             "type": "string",
             "enum": [
               "global",
-              "tier",
               "category",
               "channel",
               "brand"

@@ -11,7 +11,6 @@
     "type",
     "brandId",
     "version",
-    "tier",
     "source",
     "profile",
     "rubric",
@@ -46,18 +45,10 @@
       "type": "integer",
       "minimum": 1
     },
-    "tier": {
-      "type": "string",
-      "enum": [
-        "umkm",
-        "enterprise"
-      ]
-    },
     "source": {
       "type": "string",
       "enum": [
-        "auto_brand_kit",
-        "brand_book_pdf"
+        "auto_brand_kit"
       ]
     },
     "profile": {
@@ -987,7 +978,7 @@
               "type": "string",
               "enum": [
                 "santai_umkm",
-                "formal_bank",
+                "formal_baku",
                 "gaul_muda"
               ]
             },
@@ -1476,7 +1467,6 @@
           "type": "string",
           "enum": [
             "global",
-            "tier",
             "category",
             "channel",
             "brand"

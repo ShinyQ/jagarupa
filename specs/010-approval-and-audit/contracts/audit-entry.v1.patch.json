@@ -30,22 +30,14 @@
   ],
   "actionsAdded": [
     "approval.created",
-    "approval.submitted",
-    "approval.resubmitted",
-    "approval.approved",
-    "approval.signed_off",
-    "approval.sent_back",
-    "approval.rejected",
     "approval.withdrawn",
     "approval.seller_approved",
     "approval.seller_revised",
     "approval.cleared",
-    "approval.self_review_refused",
-    "approval.comment_added",
     "asset.audit_sealed",
     "audit.exported",
     "audit.verified",
-    "demo.persona_switched",
+    "audit.ops_accessed",
     "chain.genesis",
     "chain.checkpoint"
   ]

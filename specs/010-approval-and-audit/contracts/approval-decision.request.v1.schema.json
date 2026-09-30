@@ -14,11 +14,6 @@
     "action": {
       "type": "string",
       "enum": [
-        "resubmit",
-        "approve",
-        "sign_off",
-        "send_back",
-        "reject",
         "withdraw",
         "seller_approve",
         "seller_revise"
@@ -34,7 +29,8 @@
     },
     "comment": {
       "type": "string",
-      "maxLength": 1000
+      "maxLength": 200,
+      "description": "Optional note for withdraw (up to 200 characters)"
     },
     "reasonChips": {
       "type": "array",

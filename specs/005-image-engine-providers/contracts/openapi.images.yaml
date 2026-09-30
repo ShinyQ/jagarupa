@@ -10,7 +10,7 @@ paths:
   /api/v1/image-engines:
     get:
       operationId: listImageEngines
-      summary: Engines offered for the active tenant's tier with allowed/default flags, badges, availability, parity status and the estimate for the tier default render plan (extends 001).
+      summary: Engines offered to the active tenant with allowed/default flags, badges, availability, parity status and the estimate for the default render plan (extends 001).
       parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
       responses:
         "200": { description: Catalog, content: { application/json: { schema: { $ref: "#/components/schemas/ImageEngineList" } } } }
@@ -59,7 +59,7 @@ paths:
   /api/v1/tenant/settings:
     patch:
       operationId: updateTenantSettings
-      summary: 001 operation; TenantSettingsPatch gains imageAutoFallback. Owner (UMKM) or admin (enterprise) only; audited; refused for demo sessions.
+      summary: 001 operation; TenantSettingsPatch gains imageAutoFallback. Tenant owner only; audited; refused for demo sessions.
       parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
       requestBody:
         required: true
@@ -110,10 +110,10 @@ components:
         id: { $ref: "#/components/schemas/EngineId" }
         labelKey: { type: string, description: "i18n key, for example images.engine.standar" }
         speedBadge: { type: string, enum: [fast, standard, slow] }
-        capabilityBadges: { type: array, items: { type: string, enum: [edit_precise, product_reference, multi_reference, mask, native_story_size, text_rendering, preview, experimental, premium] } }
+        capabilityBadges: { type: array, items: { type: string, enum: [edit_precise, product_reference, multi_reference, mask, native_story_size, text_rendering, preview, experimental] } }
         maxReferenceImages: { type: integer, minimum: 0 }
         preview: { type: boolean }
-        parityStatus: { type: string, enum: [measured, unmeasured, experimental] }
+        parityStatus: { type: string, enum: [measured, unmeasured] }
         allowed: { type: boolean }
         isDefault: { type: boolean }
         availability: { type: string, enum: [available, not_deployed, no_quota] }
@@ -193,7 +193,7 @@ components:
         fallbackFrom: { type: [string, "null"] }
         stage: { type: string, enum: [draft, refine, final, probe] }
         operation: { type: string, enum: [generate, edit] }
-        quality: { type: string, enum: [low, medium, high, fixed] }
+        quality: { type: string, enum: [low, medium, fixed] }
         target: { type: object, additionalProperties: false, required: [width, height], properties: { width: { type: integer }, height: { type: integer } } }
         status: { type: string, enum: [pending, succeeded, discarded, failed] }
         safetyAction: { type: string, enum: [pass, needs_review, discarded, not_required] }

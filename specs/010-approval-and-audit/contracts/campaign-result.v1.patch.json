@@ -3,11 +3,8 @@
   "approvalEnum": [
     "pending_approval",
     "not_applicable",
-    "in_review",
-    "awaiting_signoff",
     "changes_requested",
     "approved",
-    "rejected",
     "withdrawn"
   ],
   "properties": {

@@ -1,6 +1,6 @@
 # Quickstart: validating 008 Rules Packs and Compliance Engine
 
-Real Azure `dev` only (no mock mode). Prerequisites: features 001 to 007 merged and deployed with `azd up` to `RG-RnD-JagaRupa`; `az login` as an operator with Cosmos data contributor and Cognitive Services user on `ai-jr-eus2-*`; `uv` and `bun` installed.
+Real Azure `dev` only (no mock mode). Prerequisites: features 001 to 007 merged and deployed with `azd up` to `RG-RnD-JagaRupa`; `az login` as an operator with Cosmos data contributor, Cognitive Services user on `ai-jr-eus2-*`, Foundry Project Manager on `proj-jr-dev`, Search Service Contributor plus Search Index Data Contributor on `srch-jr-*` and Storage Blob Data Contributor on the storage account; `uv` and `bun` installed.
 
 ## 1. Contract and pack validation (PR, no Azure)
 
@@ -10,7 +10,7 @@ uv run pytest tests/contract/test_rules_contracts.py tests/rules -q
 cd ../.. && bun run typecheck && bun run lint
 ```
 
-Expected: every YAML under `services/api/rules_packs/` validates against [rules-pack.v1](contracts/rules-pack.v1.schema.json) and [rules-evaluators.v1](contracts/rules-evaluators.v1.schema.json); catalog test matches [pack-catalog.md](contracts/pack-catalog.md) (30 UMKM and 34 bank rules); tighten-only, id registry, message parity, blocklist file, flat-schema and no-tier-branch lints pass; fixture suites (must-refuse, benign, bank disclaimers, halal dates) pass; cross-tenant suite passes.
+Expected: every YAML under `services/api/rules_packs/` validates against [rules-pack.v1](contracts/rules-pack.v1.schema.json) and [rules-evaluators.v1](contracts/rules-evaluators.v1.schema.json); catalog test matches [pack-catalog.md](contracts/pack-catalog.md) (30 UMKM rules, 1 disclaimer template, playbook tags); tighten-only, id registry, message parity, blocklist file, flat-schema and no-tier lints pass; fixture suites (must-refuse, benign, UL-01 and registration text, halal dates) pass; playbook parser tests on recorded fixtures pass; cross-tenant suite passes.
 
 ## 2. Publish packs to `dev`
 
@@ -30,18 +30,16 @@ Expected: new versions listed with fingerprints; `_meta.publishSeq` increases; b
 4. Claim "paling renyah": MINOR `EPI-01` warning only.
 5. Benign claims from `services/api/tests/rules/fixtures/benign_umkm.yaml`: no BLOCKER.
 
-## 4. Bank flow (demo login, switch to `t-bank-nusantara-prima`)
+## 4. In-run checks and confirmations (demo login, `t-umkm-busari`)
 
-1. Brief Tabungan Prima Muda, rate 5.5% p.a., prize tumbler, terms URL `https://bnprima.example/prima-muda`, copy key message "Tabungan paling aman, gratis tumbler, dijamin untung!": BLOCKER `REG-CLM-01`, `REG-CLM-02`, `REG-CLM-03`.
-2. Fix the message and start the run. The run timeline shows `rules.resolved` with `reg/ojk-id@1`, `reg/lps-id@1`, `tenant/t-bank-nusantara-prima@1`.
-3. Copy step: the copy document lists LF-01 (with "PT Bank Nusantara Prima Tbk berizin dan diawasi oleh Otoritas Jasa Keuangan ..."), LF-02, LF-03 (rate above the pack's LPS guarantee rate), LF-04, LF-08 as exact strings.
-4. Guardian report (007): enterprise hard gates show results; none `not_evaluated` because of missing rules evaluators (channel gates may remain `not_evaluated` until 009).
-5. As Marketing, confirm an open MAJOR (for example `REG-TC-03` if the prize quantity was left empty); status `pending_countersign`. As Compliance, countersign; status `countersigned`. Try to confirm a BLOCKER: `RULE_NOT_OVERRIDABLE`.
+1. Start the keripik run for Instagram and Shopee. The run timeline shows `rules.resolved` with `global/umkm-id@1`, `reg/halal-id@1`, `reg/bpom-food-id@1`, `tenant/t-umkm-busari@1`.
+2. Copy step: the copy document lists `UL-01` "Dibuat dengan AI" for the Instagram asset only, a `registration_text` directive with the P-IRT number from the profile and, for the keripik, a `halal_mark` directive.
+3. Guardian report (007): UMKM hard gates show results; none `not_evaluated` because of missing rules evaluators (channel gates may remain `not_evaluated` until 009).
+4. Confirm an open MAJOR from the result view; status `final`. Try to confirm a BLOCKER: `RULE_NOT_OVERRIDABLE`.
 
 ## 5. Rules views
 
-- Console > "Aturan & Kepatuhan": packs and versions equal those in the `rules.resolved` event of a fresh run; lagging brand references flagged; no edit controls.
-- Seller app > "Aturan yang dicek": grouped plain-Bahasa list with the advice label.
+- Seller app > "Aturan yang dicek": grouped plain-Bahasa list with the advice label; packs and versions equal those in the `rules.resolved` event of a fresh run; no edit controls.
 
 ## 6. Halal date checks
 
@@ -58,3 +56,25 @@ cd services/api && uv run pytest tests/live/test_rules_live.py -q   # 3 copy che
 ```
 
 Playwright happy path (006, on merge to `main`): still 1 image run; additionally asserts the pre-check panel shows a BLOCKER for the must-refuse claim before correction.
+
+## 8. UMKM playbook and "Tanya aturan" (`dev`)
+
+```bash
+azd hooks run postprovision   # 002 creates playbooks, ks-playbooks, kb-umkm-playbook, jr-kb-playbook-mcp; 008 step 55_umkm_playbook.py uploads content, resyncs, creates jr-playbook-agent, runs probes
+uv run --project services/api python infra/tools/spike_s4_playbook.py --env dev   # S4: low and minimal retrieve, agent to KB MCP, probe set
+```
+
+Expected: knowledge source synchronized with 0 failed items; the probe report lists 6 probes with the expected rule id in the top 3 and 3 out-of-scope probes; the S4 report states which path works (`low`, or fallback `ga_minimal`) and which model the agent uses (`chat`, or fallback `kb-model`).
+
+1. Studio > "Tanya aturan": ask "Boleh nggak saya tulis 'sehat untuk jantung' di iklan keripik?". The answer streams in Bahasa within about 8 s, cites "Panduan JagaRupa: Klaim kesehatan pada makanan" with `BPOM-FOOD-01`, and shows "Saran, bukan kepastian hukum".
+2. On a `BPOM-FOOD-01` finding card, tap "Tanya aturan tentang ini": the panel opens with the rule as context and cites a section tagged `BPOM-FOOD-01`.
+3. Ask "Berapa bunga deposito yang boleh saya iklankan?": the answer says the playbook does not cover it; no rule is invented.
+4. Set `PLAYBOOK_AGENT_NAME` to a missing agent on the api (or disable the connection) and ask again: the answer arrives with "mode langsung".
+5. Run a copy check whose copy contains a paraphrased cure claim: the finding carries a playbook citation; `GET /api/v1/runs/{id}/rules` shows `playbookCitations`.
+6. Set `PLAYBOOK_ENABLED=false` and repeat the run: status `disabled` or `degraded`, timeline "Panduan aturan tidak tersedia", identical findings and verdict.
+7. Verify in Application Insights that `jr.playbook.ask` spans carry no question or answer text and that no Cosmos document contains the question.
+
+```bash
+cd services/api && uv run pytest tests/live/test_playbook_live.py -q   # probe set via the ask endpoint (SC-013), one guided copy check
+```
+

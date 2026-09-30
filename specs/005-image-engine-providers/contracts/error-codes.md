@@ -4,11 +4,11 @@ Envelope and rendering as in 001 (`errors.<CODE>` in `messages/{id,en}.json`). T
 
 | Code | HTTP | When | details |
 |---|---|---|---|
-| `ENGINE_NOT_ALLOWED` | 422 | (001, extended reasons) engine unknown, not offered for the tier, not allowed for the tenant, preview disabled, or hidden for the tier by parity | `{engine, reason: unknown_engine or not_offered or not_allowed or preview_disabled or parity_hidden or default_not_allowed}` |
+| `ENGINE_NOT_ALLOWED` | 422 | (001, extended reasons) engine unknown, not offered (not in the allowlist), not allowed for the tenant, preview disabled, or hidden by parity | `{engine, reason: unknown_engine or not_offered or not_allowed or preview_disabled or parity_hidden or default_not_allowed}` |
 | `ENGINE_UNAVAILABLE` | 422 | requested engine offered and allowed but not deployed or with zero quota | `{engine, availability}` |
 | `IMAGE_PLAN_INVALID` | 422 | render plan targets outside engine-independent limits (ratio above 3:1 after planning is allowed; sizes out of 64 to 4000) or too many targets | `{fields}` |
 | `PROBE_SCENE_UNKNOWN` | 422 | probe scene id not in the catalog or ratio not offered for the scene | `{sceneId}` |
-| `IMAGE_QUALITY_CEILING` | n/a (internal) | a caller asked for a quality above the tier policy; logged and the operation refused | `{stage, quality}` |
+| `IMAGE_QUALITY_CEILING` | n/a (internal) | a caller asked for a quality above the quality policy (`high` is never allowed); logged and the operation refused | `{stage, quality}` |
 | `IMAGE_QUOTA_EXHAUSTED` | terminal | an operation waited 180 s without an eligible or consented fallback | `{engine}` |
 | `IMAGE_SAFETY_UNAVAILABLE` | terminal | Content Safety failed twice for a required analysis (fail closed) | `{engine}` |
 | `IMAGE_ENGINE_ERROR` | terminal | engine failed after retries and no fallback served the operation | `{engine, status}` |

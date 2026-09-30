@@ -20,14 +20,7 @@
     "kind": {
       "type": "string",
       "enum": [
-        "ready_for_approval",
-        "submitted",
-        "resubmitted",
-        "sent_back",
-        "rejected",
-        "approved",
-        "awaiting_signoff",
-        "no_reviewer"
+        "ready_for_approval"
       ]
     },
     "approvalId": {

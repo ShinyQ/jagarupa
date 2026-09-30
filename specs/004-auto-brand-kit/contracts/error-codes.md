@@ -4,7 +4,6 @@ Same envelope as 001 (`{"error": {"code", "message", "details"}}`); web renders 
 
 | Code | HTTP | When | details |
 |---|---|---|---|
-| `BRANDKIT_TIER_DISABLED` | 403 | auto kit not enabled for the tenant tier (`tiers.yaml brandKit.autoEnabled`) | `{tier}` |
 | `BRANDKIT_INPUT_INELIGIBLE` | 422 | a selected asset is missing, of another tenant (reported as missing), not ready, not primary, not safety-passed, not composition-eligible, or the logo is not a logo; also a terminal run code if eligibility changed before the run started | `{assetIds: string[], reason}` |
 | `BRANDKIT_NOT_ENOUGH_PRODUCTS` | 422 | fewer than `minProducts` eligible products selected | `{min, selected}` |
 | `BRANDKIT_RUN_ACTIVE` | 409 | a kit run is already queued or running for the tenant | `{runId}` |
@@ -19,3 +18,5 @@ Same envelope as 001 (`{"error": {"code", "message", "details"}}`); web renders 
 | `BRANDKIT_VALIDATION_FAILED` | n/a | terminal run code: validator found an unfixable issue | `{codes}` |
 | `REGULATED_FORMAT_INVALID` | 422 | registration or certificate number format, expiry in the past, unknown product cluster, duplicate (product, type) | `{items: [{path, reason, expected}]}` |
 | `REGULATED_ATTESTATION_REQUIRED` | 422 | save without `attestation: true` | |
+
+Removed by descope (2026-09-30): `BRANDKIT_TIER_DISABLED` (no tier concept).

@@ -16,7 +16,6 @@ paths:
         - { $ref: "#/components/parameters/UserId" }
         - { $ref: "#/components/parameters/TenantId" }
         - { $ref: "#/components/parameters/RunId" }
-        - { name: audience, in: query, required: false, schema: { type: string, enum: [seller, console], default: seller }, description: Selects message keys (casual seller or formal console). }
       responses:
         "200": { description: Report, content: { application/json: { schema: { $ref: "#/components/schemas/GuardianReportRef" } } } }
         "404": { $ref: "#/components/responses/Error" }
@@ -30,7 +29,7 @@ paths:
         - { $ref: "#/components/parameters/TenantId" }
         - { $ref: "#/components/parameters/RunId" }
         - { name: verdictId, in: query, required: true, schema: { type: string, pattern: "^gv-[0-9A-Za-z_-]{10,160}$" } }
-        - { name: ref, in: query, required: true, schema: { type: string, maxLength: 512 }, description: evidenceRef, origRef, candRef or overviewRef from the report. }
+        - { name: ref, in: query, required: true, schema: { type: string, maxLength: 512 }, description: "evidenceRef, origRef, candRef or overviewRef from the report." }
       responses:
         "200": { description: Link, content: { application/json: { schema: { $ref: "#/components/schemas/ReadLink" } } } }
         "404": { $ref: "#/components/responses/Error" }

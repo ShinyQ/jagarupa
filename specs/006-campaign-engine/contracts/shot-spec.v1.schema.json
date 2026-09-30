@@ -75,7 +75,6 @@
           "type": "string",
           "enum": [
             "product",
-            "scene_only",
             "people_with_product",
             "people"
           ]

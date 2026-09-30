@@ -180,7 +180,6 @@
           "enum": [
             "low",
             "medium",
-            "high",
             "fixed"
           ]
         },

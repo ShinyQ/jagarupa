@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jagarupa.dev/contracts/guardian/guardian-report.v1.schema.json",
   "title": "Guardian report v1 (GET /api/v1/runs/{runId}/guardian)",
-  "description": "Projection of all Guardian verdicts of one run for the seller view and the console report. No tenant ids, no model free text beyond short evidence summaries, no URLs (evidence via the link operation). Flat.",
+  "description": "Projection of all Guardian verdicts of one run for the seller result view (red-pen overlay, fidelity slider and Detail toggle). No tenant ids, no model free text beyond short evidence summaries, no URLs (evidence via the link operation). Flat.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -92,7 +92,7 @@
           "loop": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 3
+            "maximum": 2
           },
           "attempt": {
             "type": "integer",

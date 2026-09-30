@@ -3,70 +3,55 @@
   "recordId": "aar-01JAAR000000000000001",
   "sealedAt": "2026-09-30T03:40:00Z",
   "tenant": {
-    "tenantId": "t-bank-nusantara-prima",
-    "name": "Bank Nusantara Prima",
-    "tier": "enterprise"
+    "tenantId": "t-umkm-busari",
+    "name": "Keripik Bu Sari"
   },
   "brand": {
-    "brandId": "b-bnp-main",
-    "name": "Bank Nusantara Prima",
-    "kitVersion": 3
+    "brandId": "b-busari-main",
+    "name": "Keripik Bu Sari",
+    "kitVersion": 2
   },
   "request": {
-    "approvalId": "ap-01JAPPROVAL0000000001",
+    "approvalId": "ap-01JAPPROVALBUSARI0001",
     "rounds": 1,
     "finalState": "approved",
     "policySteps": [
-      "submit",
-      "compliance_review"
+      "seller_decision"
     ],
     "workflowVersion": 1,
     "revisionOf": null
   },
   "decisions": [
     {
-      "action": "submit",
-      "actorId": "u-demo-rina",
-      "actorName": "Rina (Demo)",
-      "actorRole": "marketing",
-      "at": "2026-09-30T03:10:00Z",
-      "round": 1,
-      "comment": "Mohon ditinjau untuk peluncuran Senin.",
-      "reasonChips": [],
-      "note": null,
-      "demo": true
-    },
-    {
-      "action": "approve",
-      "actorId": "u-demo-sari",
-      "actorName": "Sari (Demo)",
-      "actorRole": "compliance",
+      "action": "seller_approve",
+      "actorId": "u-demo",
+      "actorName": "Bu Sari (Demo)",
+      "actorRole": "owner",
       "at": "2026-09-30T03:40:00Z",
       "round": 1,
-      "comment": "Sesuai POJK 22/2023, footer lengkap.",
+      "comment": null,
       "reasonChips": [],
       "note": null,
       "demo": true
     }
   ],
-  "comments": [],
   "run": {
-    "runId": "r-01JRUNBNP000000000001",
-    "resultId": "cr-01JRESULTBNP00000001",
+    "runId": "r-01JRUNBUSARI000000001",
+    "resultId": "cr-01JRESULTBUSARI0001",
     "candidateId": "cand-01JCAND0000000000001",
     "pickedCandidateId": "cand-01JCAND0000000000001",
-    "startedBy": "u-demo-rina",
+    "startedBy": "u-demo",
     "startedAt": "2026-09-30T02:58:00Z",
     "endedAt": "2026-09-30T03:04:30Z",
     "outcome": "passed",
     "loopsUsed": 1,
-    "loopCap": 3
+    "loopCap": 2
   },
   "brief": {
     "campaignBrief": {
       "schemaVersion": 1,
       "goal": "promo",
-      "product": "Tabungan Prima Muda"
+      "product": "Keripik Singkong Pedas"
     },
     "structuredBrief": {
       "schemaVersion": 1
@@ -75,8 +60,8 @@
   "libraryAssets": [
     {
       "assetId": "la-01JLIB00000000000001",
-      "role": "style_ref",
-      "category": "campaign_visual",
+      "role": "product",
+      "category": "product_photo",
       "contentHash": "2bb9eaf06f170742743e686076e1cc7e8ce43a9ef6c44cdd8b3487fea364fc5f",
       "consentAtUse": "not_applicable",
       "deleted": false
@@ -85,7 +70,12 @@
   "rules": {
     "packs": [
       {
-        "packId": "reg/ojk-id",
+        "packId": "umkm/marketplace-id",
+        "version": 1,
+        "verified": false
+      },
+      {
+        "packId": "umkm/bpom-food",
         "version": 1,
         "verified": false
       },
@@ -99,12 +89,12 @@
     "channelCatalogVersion": "2",
     "packGroups": [
       {
-        "groupId": "bank_social",
+        "groupId": "channel/meta",
         "version": "1"
       }
     ],
-    "rubricId": "rb-bnp",
-    "rubricVersion": 2,
+    "rubricId": "rb-umkm-default",
+    "rubricVersion": 1,
     "slopDefinitionVersion": "1",
     "calibrationVersion": "1"
   },
@@ -152,27 +142,27 @@
       "verdict": "pass",
       "judge": "final",
       "score": 90,
-      "passMark": 85,
+      "passMark": 75,
       "slopScore": 86,
       "slopBand": "pass",
       "gates": [
         {
-          "gateId": "REG-OJK-01",
+          "gateId": "CH-001",
           "status": "pass"
         },
         {
-          "gateId": "REG-HITL-01",
-          "status": "satisfied"
+          "gateId": "AI-01",
+          "status": "pass"
         }
       ],
       "findings": [
         {
-          "ruleId": "BRD-PAL-01",
+          "ruleId": "BPOM-FOOD-02",
           "severity": "MAJOR",
           "stage": "final",
-          "source": "guardian",
-          "messageKey": "guardian.BRD-PAL-01.title",
-          "evidence": "palette share 0.41 < 0.55",
+          "source": "rules",
+          "messageKey": "rules.BPOM-FOOD-02.title",
+          "evidence": "quote: \"tinggi protein\"",
           "verified": false,
           "fingerprint": "9f2c4b7a1d3e5f60"
         }
@@ -183,23 +173,20 @@
   "clearances": [
     {
       "confirmationId": "rc-01JCONF000000000002",
-      "kind": "waiver",
-      "ruleId": "BRD-PAL-01",
-      "packId": "global/brand-rubric",
+      "kind": "confirmation",
+      "ruleId": "BPOM-FOOD-02",
+      "packId": "umkm/bpom-food",
       "packVersion": 1,
       "severity": "MAJOR",
       "stage": "final",
       "fingerprint": "9f2c4b7a1d3e5f60",
-      "reasonId": "other",
-      "reasonText": "Warna kampanye khusus HUT bank sudah disetujui Brand.",
-      "confirmedBy": "u-demo-sari",
-      "confirmedByName": "Sari (Demo)",
-      "confirmedRole": "compliance",
-      "confirmedAt": "2026-09-30T03:35:00Z",
-      "status": "countersigned",
-      "countersignedBy": "u-demo-sari",
-      "countersignedByName": "Sari (Demo)",
-      "countersignedAt": "2026-09-30T03:35:00Z",
+      "reasonId": "approved_by_bpom",
+      "reasonText": null,
+      "confirmedBy": "u-demo",
+      "confirmedByName": "Bu Sari (Demo)",
+      "confirmedRole": "owner",
+      "confirmedAt": "2026-09-30T03:39:00Z",
+      "status": "final",
       "verified": false
     }
   ],
@@ -211,9 +198,9 @@
   },
   "asset": {
     "composedAssetId": "ca-01JCAIGFEED000000001",
-    "channelId": "ig_feed_1x1",
+    "channelId": "ig_feed_4x5",
     "width": 1080,
-    "height": 1080,
+    "height": 1350,
     "format": "jpg",
     "bytes": 412233,
     "contentHash": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
@@ -222,7 +209,7 @@
   },
   "provenance": {
     "rawGenerationRefs": [
-      "runs/r-01JRUNBNP000000000001/raw/g-01JGEN0000000000001.png"
+      "runs/r-01JRUNBUSARI000000001/raw/g-01JGEN0000000000001.png"
     ],
     "c2paManifestPresent": true,
     "iptcDigitalSourceType": "compositeSynthetic",
@@ -230,8 +217,7 @@
     "lineageRef": "ca-01JCAIGFEED000000001",
     "composedContentHash": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
     "fontsUsed": [
-      "plus-jakarta-sans",
-      "inter"
+      "plus-jakarta-sans"
     ],
     "logoVariant": "primary",
     "operations": [
@@ -241,14 +227,14 @@
     ]
   },
   "cost": {
-    "credits": 12,
-    "idr": 27500,
-    "usdEstimate": 1.68
+    "credits": 6,
+    "idr": 2300,
+    "usdEstimate": 0.14
   },
   "chain": {
     "seq": 1287,
     "prevHash": "84fd9bac333ad79154348296204fa7f8c537a96e08983e5f73b3f5aca8e8edf7",
     "hash": "06c604b332b386b6cce8355ccf27fffd3a98b7a7a5b9b3a550c039c6ebae38e4",
-    "retainUntil": "2036-09-30T03:40:00Z"
+    "retainUntil": "2031-09-30T03:40:00Z"
   }
 }

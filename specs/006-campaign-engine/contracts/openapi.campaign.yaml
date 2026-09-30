@@ -12,7 +12,7 @@ paths:
   /api/v1/campaigns/options:
     get:
       operationId: getCampaignOptions
-      summary: Brief form options for the active tenant (tier profile fields, goals, occasions, promo types, channels with generation mode, products with readiness, brand presets, regulated toggles per product, chips, N default, loop cap).
+      summary: Brief form options for the active tenant (campaign profile fields, goals, occasions, promo types, channels with generation mode, products with readiness, brand presets, regulated toggles per product, chips, N default, loop cap).
       parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
       responses:
         "200": { description: Options, content: { application/json: { schema: { $ref: "#/components/schemas/CampaignOptions" } } } }
@@ -110,7 +110,7 @@ paths:
         "200": { description: Replays, content: { application/json: { schema: { $ref: "#/components/schemas/ReplayList" } } } }
     post:
       operationId: pinCampaignReplay
-      summary: Pin a completed campaign run as a replay (owner or admin; at most 5 per tenant; refused for demo sessions).
+      summary: Pin a completed campaign run as a replay (tenant owner only; at most 5 per tenant; refused for demo sessions).
       parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
       requestBody:
         required: true
@@ -123,7 +123,7 @@ paths:
   /api/v1/campaigns/replays/{replayId}:
     delete:
       operationId: unpinCampaignReplay
-      summary: Unpin (owner or admin; refused for demo sessions).
+      summary: Unpin (tenant owner only; refused for demo sessions).
       parameters:
         - { $ref: "#/components/parameters/UserId" }
         - { $ref: "#/components/parameters/TenantId" }
@@ -195,13 +195,12 @@ components:
         goals: { type: array, items: { $ref: "#/components/schemas/OptionItem" } }
         occasions: { type: array, items: { $ref: "#/components/schemas/OptionItem" } }
         promoTypes: { type: array, items: { $ref: "#/components/schemas/OptionItem" } }
-        enterpriseProductTypes: { type: array, items: { $ref: "#/components/schemas/OptionItem" } }
         channels: { type: array, items: { $ref: "#/components/schemas/ChannelOption" } }
         products: { type: array, items: { $ref: "#/components/schemas/ProductOption" } }
         presets: { type: array, items: { $ref: "#/components/schemas/PresetOption" } }
         chips: { type: array, items: { $ref: "#/components/schemas/OptionItem" } }
         nDefault: { type: integer, enum: [1, 2, 4] }
-        loopCap: { type: integer, minimum: 1, maximum: 3 }
+        loopCap: { type: integer, minimum: 1, maximum: 2 }
         languages: { type: array, items: { type: string, enum: [id, en] } }
         brandReady: { type: boolean }
     CampaignEstimate:
@@ -211,7 +210,7 @@ components:
       properties:
         n: { type: integer, enum: [1, 2, 4] }
         nReason: { type: string, enum: [default, rate_budget, credits, engine_capability] }
-        loopCap: { type: integer, minimum: 1, maximum: 3 }
+        loopCap: { type: integer, minimum: 1, maximum: 2 }
         skipsGeneration: { type: boolean, description: True when every selected channel is cutout_on_white or real_photo_only }
         estimates: { type: array, items: { type: object, description: 005 CostEstimate } }
     PrecheckFinding:

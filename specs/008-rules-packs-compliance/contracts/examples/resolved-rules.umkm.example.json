@@ -8,7 +8,7 @@
     {"packId": "global/pdp-id", "version": 1, "layer": "global", "resolved": true, "verified": false, "fingerprint": "33cc44dd55ee66ff"},
     {"packId": "global/ai-disclosure", "version": 1, "layer": "global", "resolved": true, "verified": false, "fingerprint": "44dd55ee66ff7700"},
     {"packId": "global/slop-detector", "version": 1, "layer": "global", "resolved": true, "verified": false, "fingerprint": "55ee66ff77008811"},
-    {"packId": "tier/umkm", "version": 1, "layer": "tier", "resolved": true, "verified": false, "fingerprint": "66ff770088119922"},
+    {"packId": "global/umkm-id", "version": 1, "layer": "global", "resolved": true, "verified": false, "fingerprint": "66ff770088119922"},
     {"packId": "category/food-id", "version": 1, "layer": "category", "resolved": true, "verified": false, "fingerprint": "7700881199220033"},
     {"packId": "reg/halal-id", "version": 2, "layer": "category", "resolved": true, "verified": false, "fingerprint": "88119922003311aa", "referencedVersion": 1, "lagging": true},
     {"packId": "reg/bpom-food-id", "version": 1, "layer": "category", "resolved": true, "verified": false, "fingerprint": "9922003311aa22bb"},

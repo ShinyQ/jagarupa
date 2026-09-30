@@ -6,7 +6,7 @@
   "briefs": [
     "umkm-keripik-1x1",
     "umkm-keripik-9x16",
-    "bank-4x5"
+    "umkm-sambal-4x5"
   ],
   "defaultEngine": "gpt-image-2",
   "bar": {
@@ -46,7 +46,7 @@
       "slopPassRate": null,
       "fidelityPassRate": null,
       "status": "measured",
-      "hiddenForTiers": []
+      "hidden": false
     }
   ]
 }

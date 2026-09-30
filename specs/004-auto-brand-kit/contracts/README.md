@@ -1,11 +1,11 @@
 # Contracts: 004 Auto Brand Kit
 
-Frozen before implementation (constitution XIII). Implementation copies them into the repo-level `contracts/` directory checked by CI on every pull request without Azure. `rubric.v1` and `resolved-brand.v1` are shared with 012 (enterprise brand books) and consumed by 006, 008 and 011: changes are additive within v1.
+Frozen before implementation (constitution XIII). Implementation copies them into the repo-level `contracts/` directory checked by CI on every pull request without Azure. `rubric.v1` and `resolved-brand.v1` are consumed by 006, 007, 008 and 011 (no tier field; UMKM only): changes are additive within v1.
 
 | File | Repo location | CI check |
 |---|---|---|
 | [brand-kit-version.v1.schema.json](brand-kit-version.v1.schema.json) | `contracts/brand/brand-kit-version.v1.schema.json` | example validates; pydantic round-trip; flat lint (no `anyOf`, `oneOf`, `allOf`) |
-| [rubric.v1.schema.json](rubric.v1.schema.json) | `contracts/brand/rubric.v1.schema.json` | UMKM instance and enterprise fixture validate; weights sum 100 test; flat lint |
+| [rubric.v1.schema.json](rubric.v1.schema.json) | `contracts/brand/rubric.v1.schema.json` | UMKM instance validates (pass 75, loop cap 2); weights sum 100 test; flat lint |
 | [resolved-brand.v1.schema.json](resolved-brand.v1.schema.json) | `contracts/brand/resolved-brand.v1.schema.json` | example validates; `BrandService.resolve` output validates in the api contract test |
 | [photo-analysis.v1.schema.json](photo-analysis.v1.schema.json), [kit-synthesis.v1.schema.json](kit-synthesis.v1.schema.json) | `contracts/brand/` | strict structured-output compatibility (every property required or nullable, `additionalProperties: false`); enum parity with `config/brand/*.yaml`; flat lint |
 | [run-event.brandkit.patch.json](run-event.brandkit.patch.json) + [examples/brandkit.section_ready.json](examples/brandkit.section_ready.json) | merged into `contracts/events/run-event.v1.schema.json` and `contracts/events/examples/` | 001 event schema test |

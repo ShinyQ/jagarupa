@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "stage": "copy",
+  "rulesFingerprint": "9f2c4be07a1d55e3",
+  "packVersions": [
+    {"packId": "global/uupk-id", "version": 1},
+    {"packId": "global/epi-id", "version": 1},
+    {"packId": "global/pdp-id", "version": 1},
+    {"packId": "global/ai-disclosure", "version": 1},
+    {"packId": "global/umkm-id", "version": 1},
+    {"packId": "category/food-id", "version": 1},
+    {"packId": "reg/halal-id", "version": 1},
+    {"packId": "reg/bpom-food-id", "version": 1}
+  ],
+  "findings": [
+    {
+      "ruleId": "BPOM-FOOD-01",
+      "severity": "MAJOR",
+      "ruleSeverity": "BLOCKER",
+      "field": "copy.id.caption",
+      "messageKey": "rules.BPOM-FOOD-01",
+      "params": {"term": "bikin badan enteng dari penyakit"},
+      "checkType": "text",
+      "detector": "llm",
+      "evidence": {"quote": "bikin badan enteng dari penyakit", "start": 31, "end": 63},
+      "fixHintKey": "rules.BPOM-FOOD-01.fix",
+      "fixHint": "Remove health or cure claims for food; describe taste, texture or occasion instead.",
+      "fix": "rewrite",
+      "target": "copywriter",
+      "sourceCitations": ["Peraturan BPOM tentang label pangan olahan (klaim kesehatan)"],
+      "packId": "reg/bpom-food-id",
+      "packVersion": 1,
+      "verified": false,
+      "confirmable": true,
+      "confirmReasonIds": ["claim_approved_bpom"],
+      "fingerprint": "5d1e0a77c3b29f40",
+      "explanation": {
+        "seller": {
+          "id": "Makanan tidak boleh diiklankan bisa menyembuhkan atau mencegah penyakit. Ceritakan rasa atau momennya saja.",
+          "en": "Food must not be advertised as curing or preventing illness. Talk about taste or the moment instead."
+        }
+      },
+      "playbookCitations": [
+        {
+          "refId": "0",
+          "sourceFile": "umkm/klaim-pangan.md",
+          "section": "Klaim kesehatan pada makanan",
+          "ruleIds": ["BPOM-FOOD-01"],
+          "excerpt": "Hindari kata menyembuhkan, mengobati, mencegah penyakit atau bikin langsing untuk makanan. Contoh aman: renyah, gurih, cocok untuk kumpul keluarga.",
+          "playbookVersion": "pb-20260930-3fa1c2d4"
+        }
+      ]
+    }
+  ],
+  "requiredDisclaimers": [
+    {
+      "ruleId": "AI-01",
+      "disclaimerId": "UL-01",
+      "lang": "id",
+      "text": "Dibuat dengan AI",
+      "placement": "label",
+      "channels": ["instagram_feed_4x5"],
+      "ocrProfile": "exact_ws",
+      "packId": "global/ai-disclosure",
+      "packVersion": 1
+    }
+  ],
+  "directives": [
+    {
+      "type": "halal_mark",
+      "ruleId": "HAL-01",
+      "skuClusterId": "sku-01JAGARUPASKU000001",
+      "certId": "hc-01JAGARUPAHALAL0001",
+      "validUntil": "2027-03-31",
+      "assetRef": "halal_mark_official"
+    },
+    {
+      "type": "registration_text",
+      "ruleId": "BPOM-FOOD-03",
+      "skuClusterId": "sku-01JAGARUPASKU000001",
+      "text": "P-IRT No. 213320101234526"
+    },
+    {
+      "type": "ai_label",
+      "ruleId": "AI-01",
+      "channels": ["instagram_feed_4x5"]
+    }
+  ],
+  "ruleResults": [
+    {"ruleId": "BPOM-FOOD-01", "status": "fail"},
+    {"ruleId": "HAL-04", "status": "pass"},
+    {"ruleId": "EPI-02", "status": "pass"},
+    {"ruleId": "UUPK-01", "status": "pass"},
+    {"ruleId": "MKT-ALL-04", "status": "delegated", "owner": "007"},
+    {"ruleId": "MKT-SHP-02", "status": "delegated", "owner": "009"},
+    {"ruleId": "PDP-01", "status": "delegated", "owner": "003"}
+  ],
+  "visionRules": [
+    {
+      "ruleId": "HAL-02",
+      "severity": "BLOCKER",
+      "instruction": "Any halal mark in the image must be the official BPJPH mark, unaltered; flag any old MUI-style or redrawn halal logo.",
+      "stages": ["in_loop", "final"],
+      "referenceAsset": "halal_mark_official",
+      "fix": "post",
+      "messageKey": "rules.HAL-02",
+      "verified": false,
+      "packId": "reg/halal-id",
+      "packVersion": 1
+    },
+    {
+      "ruleId": "MKT-ALL-03",
+      "severity": "BLOCKER",
+      "instruction": "Flag any marketplace logo, badge or platform sticker (Shopee, Tokopedia, TikTok Shop, Star Seller, Mall) anywhere in the image.",
+      "stages": ["in_loop", "final"],
+      "referenceAsset": "none",
+      "fix": "post",
+      "messageKey": "rules.MKT-ALL-03",
+      "verified": false,
+      "packId": "global/umkm-id",
+      "packVersion": 1
+    }
+  ],
+  "generationConstraints": [
+    {"ruleId": "HAL-03", "text": "no halal logo or halal lettering"},
+    {"ruleId": "MKT-ALL-03", "text": "no marketplace logos, badges or stickers"},
+    {"ruleId": "EPI-03", "text": "no competitor brands or logos"}
+  ],
+  "bannedLists": [
+    {"lexiconId": "food_health_claims", "lang": "any", "ruleId": "BPOM-FOOD-01"},
+    {"lexiconId": "superlatives_umkm", "lang": "any", "ruleId": "EPI-01"}
+  ],
+  "llm": {"status": "ran", "deployment": "chat", "droppedFindings": 0},
+  "adviceLabel": true,
+  "playbook": {"status": "ok", "mode": "minimal", "playbookVersion": "pb-20260930-3fa1c2d4", "citationCount": 1, "droppedForSafety": 0}
+}

@@ -4,6 +4,7 @@
 
 - Spec-driven: every feature goes through GitHub Spec Kit (`/speckit.*` in `.github/agents` and `.github/prompts`); follow `.specify/memory/constitution.md` and the active `specs/NNN-*/` artifacts.
 - Names, regions, models, env vars: `docs/deployment/00-conventions.md` is the source of truth (prefix `jr`, RG `RG-RnD-JagaRupa`).
+- Scope: UMKM sellers only; banking / enterprise tier is hard-removed (constitution v2.0.0). Where research docs mention banks, OJK or tiers, the constitution wins.
 - Product and design decisions: `docs/research/99-synthesis.md`; flows: `docs/architecture/overall-flow.md`.
 - Never use em dashes in code, comments, docs, commits or UI copy.
 - Prefer the `rtk` wrapper for git.

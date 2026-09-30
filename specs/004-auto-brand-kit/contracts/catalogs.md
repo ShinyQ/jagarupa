@@ -38,7 +38,7 @@ LUT recipe fields and bounds: see `brand-kit-version.v1.schema.json` `$defs/prof
 | Id | Sapaan | Emoji max | Notes |
 |---|---|---|---|
 | `santai_umkm` | kak or kamu | 2 | UMKM default; particles "ya", "kok", "nih"; light code mixing |
-| `formal_bank` | Anda | 0 | baku; offered to UMKM who prefer formal |
+| `formal_baku` | Anda | 0 | baku; offered to sellers who prefer formal (renamed from `formal_bank` by the 2026-09-30 descope) |
 | `gaul_muda` | kamu | 3 | sets `tone.reviewFlag = true` |
 
 All registers: at most 1 exclamation mark, 0 em dashes, caption under 60 words, at least 2 concrete facts per caption (checked later by 006).
@@ -54,7 +54,7 @@ All registers: at most 1 exclamation mark, 0 em dashes, caption under 60 words, 
 | `kerajinan` | none | superlatives MINOR, origin claims MAJOR | `category/craft-id@1` |
 | `rumah_tangga`, `lainnya` | none | superlatives MINOR | `category/general-id@1` |
 
-Always: `global/uupk-id@1`, `global/epi-id@1`, `global/pdp-id@1`, `global/ai-disclosure@1`, `global/slop-detector@1`, `tier/umkm@1`. Channels: `shopee` and `tokopedia_tiktokshop` to `channel/marketplace-id@1`; `instagram` and `facebook` to `channel/meta@1`; `whatsapp` to `channel/whatsapp@1`; `food_delivery` to `channel/food-delivery-id@1`. All refs `resolved: false` until 008 publishes the pack. Prohibited categories (alcohol, tobacco, weapons, drugs, medical) are not in the list; `photo-analysis.prohibitedProduct != none` blocks the run (`guardrail.blocked`, stage G5, reason `category_prohibited`).
+Always: `global/uupk-id@1`, `global/epi-id@1`, `global/pdp-id@1`, `global/ai-disclosure@1`, `global/slop-detector@1` (no tier pack; resolution order global > category > tenant > brand). Channels: `shopee` and `tokopedia_tiktokshop` to `channel/marketplace-id@1`; `instagram` and `facebook` to `channel/meta@1`; `whatsapp` to `channel/whatsapp@1`; `food_delivery` to `channel/food-delivery-id@1`. All refs `resolved: false` until 008 publishes the pack. Prohibited categories (alcohol, tobacco, weapons, drugs, medical) are not in the list; `photo-analysis.prohibitedProduct != none` blocks the run (`guardrail.blocked`, stage G5, reason `category_prohibited`).
 
 ## UMKM rubric template (`rubric_templates/umkm-default.v1.yaml`)
 
@@ -78,4 +78,4 @@ Reminder window 30 days (`expiring`).
 
 ## Banned phrases (`banned_phrases.yaml`)
 
-Doc 20 section 3 `banned_phrases.en` and `.id` lists verbatim (severity MAJOR, group `slop`), plus tier template groups above. Seller voice samples exempt a phrase from the `slop` group only.
+Doc 20 section 3 `banned_phrases.en` and `.id` lists verbatim (severity MAJOR, group `slop`), plus the rubric template groups above. Seller voice samples exempt a phrase from the `slop` group only.

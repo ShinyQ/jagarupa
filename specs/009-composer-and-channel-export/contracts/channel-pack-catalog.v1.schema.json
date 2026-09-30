@@ -205,7 +205,6 @@
       "additionalProperties": false,
       "required": [
         "channelId",
-        "tiers",
         "labelKey",
         "ratio",
         "genRequest",
@@ -237,18 +236,6 @@
         "channelId": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9_]{2,40}$"
-        },
-        "tiers": {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "enum": [
-              "umkm",
-              "enterprise"
-            ]
-          }
         },
         "labelKey": {
           "type": "string",
@@ -329,8 +316,7 @@
             "channel/whatsapp",
             "channel/food-delivery-id",
             "channel/tiktok",
-            "channel/google-merchant",
-            "channel/enterprise-social"
+            "channel/google-merchant"
           ]
         },
         "platform": {
@@ -531,19 +517,6 @@
         "checkedAt": {
           "type": "string",
           "format": "date"
-        },
-        "allowedExceptions": {
-          "type": "array",
-          "maxItems": 2,
-          "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "enum": [
-              "url",
-              "qr_code"
-            ]
-          },
-          "description": "Removes items from defaults.prohibitedEverywhere for this pack; only enterprise-social packs may use it (catalog lint)."
         }
       }
     },

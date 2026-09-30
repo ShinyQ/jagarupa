@@ -4,7 +4,7 @@
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md; features 001 to 005 merged (tenancy, run lifecycle, envelope, SSE proxy, credits and fair queue, G1 hook, `LibraryService`, `BrandService`, `ImageService`, engine picker component, `dev` deployments and blocklists from 002).
 
-**Tests**: Mandatory per constitution XIII and II: contract tests (merged event schema and examples, campaign schemas, OpenAPI snapshot, flat lint, i18n parity) and the cross-tenant negative suite. Other tests are minimal and chosen for risk: workflow edge truth table, progress event per node, shot spec validator table, composite-back pixel test, copy checker, N reduction, no-tier-branch lint. Live checks run only against `dev` (manual dispatch and the merge happy path, 1 image run). No mock mode.
+**Tests**: Mandatory per constitution XIII and II: contract tests (merged event schema and examples, campaign schemas, OpenAPI snapshot, flat lint, i18n parity) and the cross-tenant negative suite. Other tests are minimal and chosen for risk: workflow edge truth table, progress event per node, shot spec validator table, composite-back pixel test, copy checker, N reduction, no tenant-type branch lint. Live checks run only against `dev` (manual dispatch and the merge happy path, 1 image run). No mock mode.
 
 **Organization**: Tasks are grouped by user story so each story can be implemented and demonstrated independently.
 
@@ -23,12 +23,12 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 
 **Purpose**: Frozen contracts, configuration, copy and error codes.
 
-- [ ] T001 [P] Copy frozen contracts into the repo: `contracts/campaign/{campaign-brief.v1,structured-brief.v1,shot-spec.v1,guardian-verdict.v1,campaign-result.v1,campaign-replay.v1}.schema.json` and `contracts/campaign/examples/{campaign-brief.umkm,campaign-brief.enterprise,shot-spec.example,guardian-verdict.example}.json` from `specs/006-campaign-engine/contracts/`
+- [ ] T001 [P] Copy frozen contracts into the repo: `contracts/campaign/{campaign-brief.v1,structured-brief.v1,shot-spec.v1,guardian-verdict.v1,campaign-result.v1,campaign-replay.v1}.schema.json` and `contracts/campaign/examples/{campaign-brief.umkm,shot-spec.example,guardian-verdict.example}.json` from `specs/006-campaign-engine/contracts/`
 - [ ] T002 [P] Apply `specs/006-campaign-engine/contracts/run-event.campaign.patch.json` to `contracts/events/run-event.v1.schema.json` (8 enum entries, 8 if/then blocks in order, `$defs`) and add `contracts/events/examples/{agent.step,candidate.ready,pick.requested,pick.received,guardian.finding,guardian.verdict,loop.iteration,copy.ready,run.succeeded.campaign,guardrail.blocked.g3}.json`
-- [ ] T003 [P] Create `services/api/config/campaign_profiles.yaml` (per tier values from spec Assumptions: `nDefault`, qualities, `judgeEscalation`, `productRequired`, `maxProducts`, `languages`, `copyLimits`, `pickTimeoutS: 600`, `activeDeadlineS: 600`, `draftDeadlineS: 180`, `briefFields` visible and required sets) and `services/api/config/brief_catalog.yaml` (goals, occasions, promo types, enterprise product types, field limits)
+- [ ] T003 [P] Create `services/api/config/campaign_profile.yaml` (single profile from spec Assumptions: `loopCap: 2`, `nDefault`, qualities, `productRequired`, `maxProducts`, `languages`, `copyLimits`, `pickTimeoutS: 600`, `activeDeadlineS: 600`, `draftDeadlineS: 180`, `briefFields` visible and required sets) and `services/api/config/brief_catalog.yaml` (goals, occasions, promo types, field limits)
 - [ ] T004 [P] Create `services/api/config/context_pack_id.yaml` (settings, props, light, negative list per category from doc 20 technique 4), `services/api/config/reason_chips.yaml` (chip ids, label keys, weight effects per research R14) and `services/api/config/banned_phrases_copy.yaml` (seed EN and ID lists from doc 20 section 3)
-- [ ] T005 [P] Create `services/api/config/channel_packs.yaml` with the seed fields from research R16 (`channelId`, `tiers`, `labelKey`, `ratio`, `genRequest`, `safeZone`, `generationMode`, `version`) using doc 09 values
-- [ ] T006 [P] Add i18n keys to `messages/id.json` and `messages/en.json`: `studio.*` (form labels, helper text, goals, occasions, promo types, enterprise fields, estimate bar, start, restore), `timeline.*` (agent step narration per agent and status, progress steps, waiting, reconnect, loop "Putaran {n} dari {cap}", engine switch, refunds, replay label "Putar ulang"), `contactSheet.*`, `chips.*`, `findings.*` placeholders, `copy.*`, `replays.*`, `errors.<CODE>` for every code in `specs/006-campaign-engine/contracts/error-codes.md`; Bahasa written natively, casual seller and formal console variants
+- [ ] T005 [P] Create `services/api/config/channel_packs.yaml` with the seed fields from research R16 (`channelId`, `labelKey`, `ratio`, `genRequest`, `safeZone`, `generationMode`, `version`) using doc 09 values
+- [ ] T006 [P] Add i18n keys to `messages/id.json` and `messages/en.json`: `studio.*` (form labels, helper text, goals, occasions, promo types, estimate bar, start, restore), `timeline.*` (agent step narration per agent and status, progress steps, waiting, reconnect, loop "Putaran {n} dari {cap}", engine switch, refunds, replay label "Putar ulang"), `contactSheet.*`, `chips.*`, `findings.*` placeholders, `copy.*`, `replays.*`, `errors.<CODE>` for every code in `specs/006-campaign-engine/contracts/error-codes.md`; Bahasa written natively, casual seller variants
 - [ ] T007 Add the error codes from `specs/006-campaign-engine/contracts/error-codes.md` to `services/api/app/core/errors.py`
 
 ---
@@ -40,7 +40,7 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 - [ ] T008 [P] Contract test `services/api/tests/contract/test_campaign_schemas.py`: all 006 schemas are valid 2020-12, examples validate, merged event schema (001 + 003 + 004 + 005 + 006 patches) accepts every example in `contracts/events/examples/` and rejects a wrong payload per new type, no `anyOf`, `oneOf`, `allOf`
 - [ ] T009 [P] Extend `scripts/lint-mcp-schemas.mjs` to lint `contracts/campaign/*.json` and `scripts/check-i18n.mjs` to require `errors.<CODE>` for every 006 code, `chips.*` for every chip in `reason_chips.yaml`, `timeline.agent.<agent>.<status>` for every agent and status in the event patch
 - [ ] T010 [P] Pydantic models in `services/api/app/campaign/models.py` (CampaignBrief, StructuredBrief, ShotSpec, ReferenceSet, Candidate, CompositeRecord, GuardianVerdict, Finding, CopyPack, CampaignResult, CampaignReplay) with a contract test in `services/api/tests/contract/test_campaign_models.py` asserting `model_json_schema()` compatibility with `contracts/campaign/*.json`
-- [ ] T011 [P] `services/api/app/campaign/profile.py`: build `CampaignProfile` from `campaign_profiles.yaml` plus the resolved rubric (`refine.max_loops` overrides `loopCap`); plus a lint test `services/api/tests/campaign/test_no_tier_branch.py` failing on `tier ==` or `tier in` comparisons under `services/api/app/campaign/`
+- [ ] T011 [P] `services/api/app/campaign/profile.py`: build `CampaignProfile` from `campaign_profile.yaml` plus the resolved rubric (`refine.max_loops` may lower `loopCap`, never above 2); plus a lint test `services/api/tests/campaign/test_no_tier_branch.py` failing on any `tier` identifier under `services/api/app/campaign/`
 - [ ] T012 [P] Hook protocols and defaults in `services/api/app/campaign/hooks/{base,brand_knowledge,rules,guardian,composer,final_gate,save_approval}.py` with `hooks.register(name, impl)`; defaults per contracts/README.md (Guardian `not_evaluated`, Composer pending, save stores `pending_approval`, rules uses `jr-brand-banned` plus seed lists, brand knowledge calls `BrandService.resolve` and `product_regulated`)
 - [ ] T013 [P] Event mapping in `services/api/app/campaign/events.py`: `CampaignProgress` item to event type and data (8 new types plus `run.progress` steps and non-terminal `guardrail.blocked` G3) via the 001 event writer; no prompts, free text or URLs
 - [ ] T014 [P] Agents in `services/api/app/campaign/agents.py`: `FoundryChatClient` for `chat` (effort from `CHAT_REASONING_EFFORT`) and `chat-fallback` (`FALLBACK_REASONING_EFFORT`), structured output, one repair turn on invalid output, fallback on 429, 5xx or 60 s timeout, `degraded` flag, text usage entries to `usage_ledger`; startup guard raising `MODEL_POLICY_VIOLATION` for Sol above `high`, any `max`, any Astra deployment
@@ -52,8 +52,8 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 - [ ] T020 [P] Cross-tenant negative suite `services/api/tests/tenancy/test_campaign_isolation.py`: tenant B cannot read options-derived product data, estimate or precheck with A's asset ids, get A's campaign detail, candidate links, pick, chips, pin or replay A's runs (all 404), and events of A's run are not streamable by B
 - [ ] T021 [P] Web types in `lib/types/campaign.ts` generated from the OpenAPI fragment and event schemas; Server Actions skeleton in `lib/actions/campaign/{options,estimate,precheck,start,detail,pick,chips,replays}.ts` via `internalFetch`; extend `lib/demo/demo.config.ts` allowlist with campaign start, cancel, pick, estimate, precheck and replay start (not pins, not chips)
 - [ ] T022 Thin routes in `services/api/app/api/v1/campaigns.py` for every path in `specs/006-campaign-engine/contracts/openapi.campaign.yaml` and extend `createRun` kinds; regenerate `contracts/openapi/api.snapshot.json` and make the 001 snapshot diff test pass
-- [ ] T023 [P] G3 middleware in `services/api/app/guardrails/tool_output.py` (schema validation, `text:shieldPrompt` documents chunked, delimiters, drop and continue, non-terminal `guardrail.blocked` G3, audit safety event) exposed as function middleware plus `screen_documents()` and used by the brand knowledge (T028), references (T029) and citations (T070) paths, per-agent tool allowlist, with `services/api/tests/campaign/test_g3_middleware.py` (attack fixture dropped, run continues)
-- [ ] T024 [P] Telemetry in `services/api/app/campaign/telemetry.py`: `jr.campaign.<node>` spans with `jagarupa.tenant`, `tier`, `run`, `engine`, `loop`, `verdict`, `cost`, deployment and effort attributes; `enable_instrumentation(enable_sensitive_data=False)`; redaction test asserting no brief text in span attributes
+- [ ] T023 [P] G3 middleware in `services/api/app/guardrails/tool_output.py` (schema validation, `text:shieldPrompt` documents chunked, delimiters, drop and continue, non-terminal `guardrail.blocked` G3, audit safety event) exposed as function middleware plus `screen_documents()` and used by the brand knowledge (T028, including optional UMKM playbook citations) and references (T029) paths, per-agent tool allowlist, with `services/api/tests/campaign/test_g3_middleware.py` (attack fixture dropped, run continues)
+- [ ] T024 [P] Telemetry in `services/api/app/campaign/telemetry.py`: `jr.campaign.<node>` spans with `jagarupa.tenant`, `run`, `engine`, `loop`, `verdict`, `cost`, deployment and effort attributes; `enable_instrumentation(enable_sensitive_data=False)`; redaction test asserting no brief text in span attributes
 
 **Checkpoint**: Contracts enforced, workflow skeleton streams valid events, isolation harness green.
 
@@ -65,16 +65,16 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 
 **Independent Test**: Quickstart section 3 on `dev` with the demo UMKM tenant.
 
-- [ ] T025 [P] [US1] Options endpoint logic in `services/api/app/campaign/options.py`: profile fields, catalogs, channels from `channel_packs.yaml` for the tier, products from `LibraryService` with cutout readiness and regulated toggles from `BrandService.product_regulated`, brand presets with default, chips, N default, loop cap
+- [ ] T025 [P] [US1] Options endpoint logic in `services/api/app/campaign/options.py`: profile fields, catalogs, channels from `channel_packs.yaml`, products from `LibraryService` with cutout readiness and regulated toggles from `BrandService.product_regulated`, brand presets with default, chips, N default, loop cap
 - [ ] T026 [P] [US1] Render plan and estimate in `services/api/app/campaign/plan.py`: masters per research R4, drafts N, final, refines up to cap, priced via `ImageService.estimate`; `skipsGeneration` when all channels are non-generative
 - [ ] T027 [P] [US1] Brief executor `services/api/app/campaign/executors/brief.py`: structured brief v1 from the form with the Brief agent, verbatim facts, risks list, `BRIEF_AGENT_FAILED` on final failure
-- [ ] T028 [P] [US1] Brand knowledge executor `services/api/app/campaign/executors/brand_knowledge.py`: call the hook, write the brand snapshot doc, emit agent steps
+- [ ] T028 [P] [US1] Brand knowledge executor `services/api/app/campaign/executors/brand_knowledge.py`: call the hook (UMKM kit from Cosmos; optional cited UMKM playbook guidance when 008 registers it), screen playbook citations with G3 (T023) before they reach the Art Director and Copywriter, write the brand snapshot doc, emit agent steps
 - [ ] T029 [P] [US1] References executor `services/api/app/campaign/executors/references.py`: product cutout first, up to 2 style references (approved assets else best on-brand library photos), store and prop photos when requested, exclusions per FR-023, truncation by engine max refs, recorded per candidate
 - [ ] T030 [P] [US1] Art Director executor `services/api/app/campaign/executors/art_director.py`: N shot specs via the agent with brand presets and rotation (default preset first), validated by `shot_spec.py`, prompt rendered by code
 - [ ] T031 [P] [US1] Shot spec validator and renderer in `services/api/app/campaign/shot_spec.py` (context pack, negative list, text requests, person names, preset membership, distinct specs for N, fixed-order template with constant constraint suffix, prompt hash) with `services/api/tests/campaign/test_shot_spec.py` table test
 - [ ] T032 [US1] Image executor `services/api/app/campaign/executors/image.py`: capability-aware path (edit with canvas and mask, edit with refs, generate) through `ImageService.render` only, stage `draft` for N candidates and `final` for refine, draft-stage deadline 3 minutes
 - [ ] T033 [US1] Composite-back in `services/api/app/campaign/composite.py` and executor `services/api/app/campaign/executors/composite.py` (canvas and mask build, paste original cutout, feathered alpha with eroded core, keep model shadow, Reinhard edge ring match capped, record parameters) with `services/api/tests/campaign/test_composite.py` asserting core product pixels equal the cutout
-- [ ] T034 [US1] Pick executor `services/api/app/campaign/executors/pick.py` plus pick endpoint logic: `pick.requested` with expiry, wait on the pick gate, accept once from `runs.start` members (`PICK_NOT_AWAITED` otherwise), auto-pick rule on expiry, skip when N = 1, `pick.received`
+- [ ] T034 [US1] Pick executor `services/api/app/campaign/executors/pick.py` plus pick endpoint logic: `pick.requested` with expiry, wait on the pick gate, accept once from a `runs.start` user of the tenant, the owner or a demo session (`PICK_NOT_AWAITED` otherwise), auto-pick rule on expiry, skip when N = 1, `pick.received`
 - [ ] T035 [US1] Refine-final executor `services/api/app/campaign/executors/refine_final.py`: final-quality render using the picked draft and product canvas as references, composite-back again, `candidate.ready` stage `final`
 - [ ] T036 [US1] Guardian, composer, final gate and save executors in `services/api/app/campaign/executors/{guardian,composer,final_gate,save}.py` calling hooks (defaults until 007, 009, 010), result doc and audit record per FR-058
 - [ ] T037 [US1] Copywriter executor minimal in `services/api/app/campaign/executors/copywriter.py`: Bahasa copy pack in the brand register with placeholders, `copy.ready`
@@ -112,7 +112,8 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 - [ ] T047 [P] [US3] Code contact shadow for generate-only scenes and edge color match cap in `services/api/app/campaign/composite.py` (shadow along the shot spec light direction, 30 to 50% opacity) with a case added to `services/api/tests/campaign/test_composite.py`
 - [ ] T048 [P] [US3] Non-generative channel routing in `services/api/app/campaign/plan.py` and `services/api/app/campaign/workflow.py`: `real_photo_only` and `cutout_on_white` outputs bypass image, pick and loop nodes and go to the Composer hook with the real photo or cutout; 0 image credits when all channels are non-generative
 - [ ] T049 [US3] Reference timeline rendering in `components/campaign/references-step.tsx` (thumbnails of used library assets with roles, "foto produk kamu", no logo) and snapshot rule for deleted assets between loops in `services/api/app/campaign/executors/references.py`
-- [ ] T050 [US3] Scene-only path for runs without a product (composite skipped with reason recorded) in `services/api/app/campaign/executors/composite.py`
+
+Removed by descope (2026-09-30): T050 (scene-only path for runs without a product).
 
 **Checkpoint**: Fidelity path complete across engine capabilities.
 
@@ -129,15 +130,15 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 - [ ] T053 [US4] Best candidate selection and exhaustion in `services/api/app/campaign/executors/guardian.py` (highest score, earliest on ties, unscored last, outcome `needs_review`), and `not_evaluated` handling (no loop, `needs_review`)
 - [ ] T054 [US4] Content-filter retry in `services/api/app/campaign/executors/image.py`: one sanitized retry counted as a loop, second block ends the candidate as blocked, `NO_CANDIDATES` when none remain
 - [ ] T055 [P] [US4] Findings overlay and loop indicator in `components/campaign/{finding-overlay,loop-indicator,findings-list}.tsx` (outlined regions, short Bahasa notes from `findings.<ruleId>` keys, severity labels, "Putaran n dari cap")
-- [ ] T056 [US4] Test `services/api/tests/campaign/test_loop_routing.py` with a registered test Guardian (regenerate always, post only, pass at loop 1, not_evaluated): loop counts, routes, outcomes and events match; cap from profile for UMKM and enterprise fixtures
+- [ ] T056 [US4] Test `services/api/tests/campaign/test_loop_routing.py` with a registered test Guardian (regenerate always, post only, pass at loop 1, not_evaluated): loop counts, routes, outcomes and events match; cap 2 from the profile fixture
 
-**Checkpoint**: Loop correct and honest for both tiers.
+**Checkpoint**: Loop correct and honest (cap 2).
 
 ---
 
 ## Phase 7: User Story 5 - Live timeline with reconnect, cancellation and failure refund (Priority: P2)
 
-**Goal**: Robust timeline on both surfaces, cancel and clear failures.
+**Goal**: Robust timeline on mobile and desktop layouts, cancel and clear failures.
 
 **Independent Test**: Quickstart section 4.
 
@@ -145,7 +146,7 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 - [ ] T058 [P] [US5] Reconnect and reload behavior in `components/campaign/run-timeline/connection-status.tsx` using `use-run-events` (dedupe by seq, "Menyambung ulang", rebuild from seq 0) and expired-events fallback to `getCampaignRun` summary
 - [ ] T059 [US5] Cancellation in `services/api/app/runs/kinds/campaign.py`: stop scheduling new model and image calls within 5 s, discard in-flight outputs, release pick gate, settle completed operations and refund the rest; `components/campaign/cancel-dialog.tsx`
 - [ ] T060 [US5] Failure handling in `services/api/app/runs/kinds/campaign.py`: coded terminal failures per FR-064, partial outcome per FR-065, deadline per FR-017 (`RUN_DEADLINE_EXCEEDED`), refund display "Kredit dikembalikan" in `components/campaign/result-view.tsx`
-- [ ] T061 [P] [US5] Console run page `app/(console)/console/studio/runs/[id]/page.tsx` two-pane layout (timeline left, candidate with findings and rule ids right) reusing renderers
+- [ ] T061 [P] [US5] Desktop two-pane layout for the seller run page `app/(seller)/app/studio/runs/[id]/page.tsx` (timeline left, candidate with findings and rule ids right) reusing renderers
 - [ ] T062 [US5] Test `services/api/tests/campaign/test_cancel_and_deadline.py`: cancel during draft stage and during pick wait (no further calls, correct ledger entries), deadline with and without a composited candidate
 
 **Checkpoint**: Timeline survives disconnects; cancel and failures reconcile credits.
@@ -180,17 +181,9 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 
 ---
 
-## Phase 10: User Story 8 - Enterprise marketer with the richer brief (Priority: P2)
+## Phase 10: User Story 8 (removed by descope 2026-09-30)
 
-**Goal**: Same engine on the console with enterprise fields and tier data.
-
-**Independent Test**: Quickstart section 5.
-
-- [ ] T069 [P] [US8] Enterprise brief form `app/(console)/console/studio/page.tsx` with `components/campaign/brief-form-enterprise.tsx` (fields from profile, optional product, EN on by default, formal copy)
-- [ ] T070 [US8] Citations pass-through: brand snapshot `citations` screened by G3 as documents and provided to Art Director and Copywriter; stored on the run in `services/api/app/campaign/executors/brand_knowledge.py`
-- [ ] T071 [US8] Role checks for Studio pages and actions (Compliance-only members view but cannot start, cancel or pick) in `lib/actions/campaign/*` and `services/api/app/api/v1/campaigns.py`, with a case in `services/api/tests/tenancy/test_campaign_isolation.py`
-
-**Checkpoint**: Act 2 of the demo runs on the same engine.
+Removed by descope (2026-09-30): T069 (enterprise brief form), T070 (enterprise citations pass-through; optional UMKM playbook citations are handled in T028), T071 (Compliance-only role checks).
 
 ---
 
@@ -200,9 +193,9 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 
 **Independent Test**: Quickstart section 6.
 
-- [ ] T072 [P] [US9] Pin and unpin in `services/api/app/campaign/replay.py`: copy events with offsets and result into `campaign_replay` chunks (limit 5, `REPLAY_PIN_LIMIT`, `REPLAY_SOURCE_INVALID`), pinned markers on referenced blobs, owner or admin only, refused for demo
+- [ ] T072 [P] [US9] Pin and unpin in `services/api/app/campaign/replay.py`: copy events with offsets and result into `campaign_replay` chunks (limit 5, `REPLAY_PIN_LIMIT`, `REPLAY_SOURCE_INVALID`), pinned markers on referenced blobs, tenant owner only, refused for demo
 - [ ] T073 [US9] Run kind `campaign_replay` in `services/api/app/runs/kinds/campaign_replay.py`: 0 credits, no hooks or model calls, re-emit events with compressed timing (at most 90 s), result `replay: true`, pick, chips and approval refused (`REPLAY_ACTION_UNAVAILABLE`)
-- [ ] T074 [P] [US9] Replays pages `app/(seller)/app/studio/replays/page.tsx` and `app/(console)/console/studio/replays/page.tsx` plus `components/campaign/replay-badge.tsx` ("Putar ulang" on timeline, sheet and result) and "Simpan sebagai putar ulang" on the result view
+- [ ] T074 [P] [US9] Replays page `app/(seller)/app/studio/replays/page.tsx` plus `components/campaign/replay-badge.tsx` ("Putar ulang" on timeline, sheet and result) and "Simpan sebagai putar ulang" on the result view
 - [ ] T075 [US9] Test `services/api/tests/campaign/test_replay.py`: pin limit, replay emits identical type sequence with schema-valid events, 0 ledger entries, no agent or image calls
 
 **Checkpoint**: Demo fallback ready.
@@ -211,7 +204,7 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 
 ## Phase 12: Polish and Cross-Cutting Concerns
 
-- [ ] T076 [P] Operator golden runner `services/api/scripts/golden_campaigns.py` (10 UMKM + 10 enterprise briefs including must-refuse in `services/api/config/golden_briefs.yaml`, JSON report)
+- [ ] T076 [P] Operator golden runner `services/api/scripts/golden_campaigns.py` (20 UMKM briefs including must-refuse in `services/api/config/golden_briefs.yaml`, JSON report)
 - [ ] T077 [P] Merge-only e2e `e2e/studio.spec.ts` against `dev`: demo login, fill brief, start one campaign run, pick, see result (quota-safe, 1 run); wire into the existing main and manual e2e workflow
 - [ ] T078 [P] Documentation: update `.agent/docs/architecture.md`, `.agent/docs/agents-and-tools.md` (workflow, hooks, events), `docs/architecture/overall-flow.md` note on pick stage in diagram 3, and `.agent/memory` session log
 - [ ] T079 Run quickstart sections 1 to 7 on `dev`, record results in `.agent/memory`, and run `scripts/check-no-em-dash.sh` plus `grep -rn $'\u2014' specs/ .specify/feature.json`
@@ -222,8 +215,8 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 
 - Setup (T001 to T007) before Foundational (T008 to T024).
 - Foundational blocks all stories. T017 needs T010, T012, T013; T018 needs T016, T017; T019 needs T011; T022 needs T021.
-- US1 (T025 to T041) is the MVP; US2 (T042 to T045), US3 (T046 to T050) and US4 (T051 to T056) are P1 and extend US1 executors; US3 and US4 can proceed in parallel after T032 to T036.
-- US5 to US8 depend on US1; US6 T064 feeds T030 rotation; US7 T067 extends T037.
+- US1 (T025 to T041) is the MVP; US2 (T042 to T045), US3 (T046 to T049) and US4 (T051 to T056) are P1 and extend US1 executors; US3 and US4 can proceed in parallel after T032 to T036.
+- US5 to US7 depend on US1 (US8 removed); US6 T064 feeds T030 rotation; US7 T067 extends T037.
 - US9 depends on US1 and US5 (events and result).
 - G3 middleware (T023) and telemetry (T024) are foundational because constitution X and XI apply to every run; the e2e (T077) lands after US1 and US5.
 
@@ -237,4 +230,4 @@ T025 options.py | T026 plan.py | T027 brief.py | T028 brand_knowledge.py | T029 
 
 1. MVP: Setup, Foundational, US1 (default hooks) and US2 (must-refuse), then demo on `dev`.
 2. Add US3 and US4 (fidelity paths, loop) once 007 publishes its first Guardian implementation, using the frozen verdict contract.
-3. Add US5 to US8, then US9 replay before the demo rehearsal; polish last.
+3. Add US5 to US7, then US9 replay before the demo rehearsal; polish last.

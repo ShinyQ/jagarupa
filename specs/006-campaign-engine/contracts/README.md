@@ -19,7 +19,7 @@ Rules (inherited from 001): no tenant ids in request bodies, queries, paths, eve
 
 Hook interfaces (stable signatures, Python protocols in `services/api/app/campaign/hooks/`):
 
-- `BrandKnowledgeHook.resolve(ctx, sku_cluster_id: str | None) -> BrandContext` (default: 004 `BrandService.resolve` + `product_regulated`; enterprise Foundry IQ implementation in 012 adds `citations`).
+- `BrandKnowledgeHook.resolve(ctx, sku_cluster_id: str | None) -> BrandContext` (default: 004 `BrandService.resolve` + `product_regulated` for the UMKM kit from Cosmos; when 008 registers UMKM playbook guidance from `kb-umkm-playbook`, it adds optional `playbookCitations`).
 - `RulesHook.precheck(ctx, brief, brand) -> list[PrecheckFinding]`, `RulesHook.copy_checks(ctx, copy, brief, brand) -> CopyRules` (required disclaimers as exact strings, banned phrase lists, findings) (default: `jr-brand-banned` + seed lists; 008).
 - `GuardianGate.evaluate(ctx, candidate, structured_brief, brand, stage, loop) -> GuardianVerdict` (default: `not_evaluated`; 007).
 - `ComposerHook.compose(ctx, candidate, copy, brand, channels, post_fixes) -> ComposeResult` (default: pending; 009).

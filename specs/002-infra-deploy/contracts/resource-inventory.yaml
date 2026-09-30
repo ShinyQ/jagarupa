@@ -11,7 +11,7 @@ resources:
   - {id: web, type: Microsoft.App/containerApps, name: ca-jr-web, location: locationApp, cpu: 0.5, memory: 1Gi, minReplicas: 1, ingress: external, serviceTag: web}
   - {id: api, type: Microsoft.App/containerApps, name: ca-jr-api, location: locationApp, cpu: 1.0, memory: 2Gi, minReplicas: 1, maxReplicas: 1, ingress: internal, revisionMode: Single, serviceTag: api}
   - {id: mcp, type: Microsoft.App/containerApps, name: ca-jr-mcp, location: locationApp, cpu: 0.5, memory: 1Gi, minReplicas: 1, ingress: external, allowInsecure: false, serviceTag: mcp}
-  - {id: st, type: Microsoft.Storage/storageAccounts, name: "stjr{env}{token}", location: locationApp, sku: Standard_ZRS, allowSharedKeyAccess: false, containers: [originals, library, assets, brandkits, brandbooks, raw-generations, cutouts]}
+  - {id: st, type: Microsoft.Storage/storageAccounts, name: "stjr{env}{token}", location: locationApp, sku: Standard_ZRS, allowSharedKeyAccess: false, containers: [originals, library, assets, brandkits, playbooks, raw-generations, cutouts]}
   - {id: cosmos, type: Microsoft.DocumentDB/databaseAccounts, name: "cosmos-jr-{env}", location: locationApp, capacityMode: Serverless, disableLocalAuth: true, database: jr}
   - {id: kv, type: Microsoft.KeyVault/vaults, name: "kv-jr-{env}-{token5}", location: locationApp, rbac: true, purgeProtection: false, secrets: [mcp-api-key, auth-session-secret]}
   - {id: idApi, type: Microsoft.ManagedIdentity/userAssignedIdentities, name: id-jr-api, location: locationApp}
@@ -43,6 +43,9 @@ forbidden:
   - "gpt-6-astra"
   - "listKeys("
   - "reasoning_effort: max"
+  - "gpt-image-2.5-sunburst"
+  - "IMAGE_MODELS_ALLOWED_ENTERPRISE"
+  - "brandbooks"
 guardrail: {policy: jr-guardrail, base: Microsoft.DefaultV2, blocklists: [jr-id-terms, jr-brand-banned]}
-searchObjects: {index: assets-idx, knowledgeSource: ks-brandbooks, knowledgeBase: kb-brand}
-foundryConnections: [jr-mcp, jr-kb-brand-mcp]
+searchObjects: {index: assets-idx, knowledgeSource: ks-playbooks, knowledgeBase: kb-umkm-playbook}
+foundryConnections: [jr-mcp, jr-kb-playbook-mcp]

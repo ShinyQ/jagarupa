@@ -1,10 +1,10 @@
 # UX and i18n Checklist: Smart Asset Library
 
-**Purpose**: Unit tests for the requirements of the seller PWA and console library experience: mobile-first flow, feedback during long work, correction flows, localization and accessibility.
+**Purpose**: Unit tests for the requirements of the seller PWA library experience: mobile-first flow, feedback during long work, correction flows, localization and accessibility.
 **Created**: 2026-09-30
 **Feature**: [spec.md](../spec.md)
 
-**Chosen focus and assumptions (autonomous run, no user input)**: depth = design review gate; audience = UI implementers and the demo owner; focus = UMKM hero flow on a mid-range Android over 4G, correction of AI output, Bahasa-first copy, anti AI-slop UI, accessibility. Enterprise console checked for parity only.
+**Chosen focus and assumptions (autonomous run, no user input)**: depth = design review gate; audience = UI implementers and the demo owner; focus = UMKM hero flow on a mid-range Android over 4G, correction of AI output, Bahasa-first copy, anti AI-slop UI, accessibility. (Enterprise console removed by the 2026-09-30 descope.)
 
 ## Mobile-First Upload Flow
 
@@ -39,8 +39,8 @@
 
 ## Visual Design and Accessibility
 
-- [x] CHK020 Are Fluent 2 pure-flat and anti AI-slop UI rules required for both surfaces? [Consistency, Spec §FR-030, Constitution VII]
+- [x] CHK020 Are Fluent 2 pure-flat and anti AI-slop UI rules required for the seller app? [Consistency, Spec §FR-030, Constitution VII]
 - [x] CHK021 Are accessibility requirements (keyboard, focus, touch targets, alt text, not color alone) specified? [Gap, fixed: Spec §FR-030]
 - [x] CHK022 Is an empty state defined for a new library? [Gap, fixed: Spec §FR-031]
 - [x] CHK023 Is grid loading required to avoid full-size images and to page? [Clarity, Spec §FR-031, US6-5]
-- [x] CHK024 Are console-specific interactions (drag and drop, read-only roles hide controls) specified? [Completeness, Spec §FR-001, US8-2]
+- [x] CHK024 Are desktop-viewport interactions (drag and drop, file picker, keyboard operation) specified? [Completeness, Spec §FR-001, §FR-030]

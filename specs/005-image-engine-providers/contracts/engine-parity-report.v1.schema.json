@@ -38,7 +38,7 @@
         "enum": [
           "umkm-keripik-1x1",
           "umkm-keripik-9x16",
-          "bank-4x5"
+          "umkm-sambal-4x5"
         ]
       }
     },
@@ -82,7 +82,7 @@
           "slopPassRate",
           "fidelityPassRate",
           "status",
-          "hiddenForTiers"
+          "hidden"
         ],
         "properties": {
           "engineId": {
@@ -167,7 +167,6 @@
                   "enum": [
                     "low",
                     "medium",
-                    "high",
                     "fixed"
                   ]
                 },
@@ -248,20 +247,13 @@
             "type": "string",
             "enum": [
               "measured",
-              "experimental",
+              "below_bar",
               "unmeasured"
             ]
           },
-          "hiddenForTiers": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "umkm",
-                "enterprise"
-              ]
-            },
-            "uniqueItems": true
+          "hidden": {
+            "type": "boolean",
+            "description": "true when the engine fails the bar; hidden engines are not offered to any tenant"
           }
         }
       }

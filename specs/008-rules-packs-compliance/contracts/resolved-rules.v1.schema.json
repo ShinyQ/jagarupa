@@ -51,7 +51,6 @@
             "type": "string",
             "enum": [
               "global",
-              "tier",
               "category",
               "channel",
               "tenant",
@@ -140,7 +139,6 @@
               "reference_lagging",
               "weakening_ignored",
               "reference_ignored",
-              "parameter_expired",
               "severity_conflict"
             ]
           },

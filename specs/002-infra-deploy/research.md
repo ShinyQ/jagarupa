@@ -1,6 +1,6 @@
 # Research: Infrastructure and Delivery (dev)
 
-Decisions that resolve the plan's technical unknowns. Sources: spec Clarifications (2026-09-30), constitution v1.0.0, `docs/deployment/00-conventions.md` (wins over other docs), deployment docs 01 to 11, research docs 13, 17, 18, 21, 22, and feature 001 (plan, research R1 to R18, data model).
+Decisions that resolve the plan's technical unknowns. Sources: spec Clarifications (2026-09-30, including the descope session), constitution v2.0.0, `docs/deployment/00-conventions.md` (wins over other docs), deployment docs 01 to 11, research docs 13, 17, 18, 21, 22, and feature 001 (plan, research R1 to R18, data model).
 
 ## R1. Bicep layout and scope
 
@@ -33,10 +33,10 @@ Decisions that resolve the plan's technical unknowns. Sources: spec Clarificatio
 - **Web sign-in with a federated credential**: `lib/auth/entra.ts` (001) obtains a client assertion by requesting a token for `api://AzureADTokenExchange` with `id-jr-web` and uses it instead of a client secret. Settings: `ENTRA_CLIENT_ID`, `ENTRA_TENANT_ID=organizations`, `ENTRA_REDIRECT_URI`, `ENTRA_ASSERTION_IDENTITY_CLIENT_ID` (= `id-jr-web` client id). Local development keeps a developer-owned secret in `.env.local` only if the developer registers a localhost-only app; the shared registration has no secret.
 - **Alternatives**: idempotent `az ad` script (less declarative); manual runbook (drift). Rejected by Clarification Q1.
 
-## R4. External ID deferred
+## R4. External ID removed
 
-- **Decision**: no CIAM tenant, registration or user flow in 002. `EXTERNAL_ID_*` settings are not set, and 001's sign-in page hides seller email and Google options when they are absent (001 must render providers conditionally; recorded as a cross-feature check in tasks). `SELLER_ALLOWLIST` is still provisioned. Follow-up written into `docs/deployment/05-deployment-runbook.md` ("Follow-up: External ID") listing tenant, registration (federated credential first, Key Vault secret fallback), user flow, Google federation, redirect URI.
-- **Rationale**: Clarification Q2.
+- **Decision**: no CIAM tenant, registration, user flow, Google federation or `EXTERNAL_ID_*` setting, now or later. `jr-web-dev` (Entra ID) is the sign-in for every user, sellers included, plus demo login. `SELLER_ALLOWLIST` holds the allowlisted Entra emails; 001 auto-creates the UMKM owner tenant on first sign-in. No follow-up is written to the runbook.
+- **Rationale**: descope Clarification (2026-09-30) supersedes Clarification Q2 (deferred).
 
 ## R5. Pipeline identity `sp-jr-gh-dev`
 
@@ -44,14 +44,14 @@ Decisions that resolve the plan's technical unknowns. Sources: spec Clarificatio
   1. `az ad app create --display-name sp-jr-gh-dev` (or reuse), `az ad sp create`.
   2. Federated credential `gh-env-dev`: issuer `https://token.actions.githubusercontent.com`, subject `repo:ShinyQ/jagarupa:environment:dev`, audience `api://AzureADTokenExchange`.
   3. Role assignments on `RG-RnD-JagaRupa`: Contributor; Role Based Access Control Administrator with an ABAC condition limiting assignable roles to the ids used by R2/R6 and principal types to ServicePrincipal; AcrPush is covered by Contributor on a non-ABAC registry, but AcrPush is also assigned at RG scope for clarity. Cognitive Services Usages Reader at subscription scope (read-only quota checks).
-  4. Writes GitHub environment `dev` (deployment branch `main` only) and variables via `gh` (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `JR_CI_PRINCIPAL_ID`, locations, flags, capacities, effort values, `JR_OWNER`, `JR_API_APP_ID`, `JR_WEB_APP_CLIENT_ID`, `JR_OPERATOR_OIDS`, `JR_FIRST_ADMIN_EMAIL`, `JR_SELLER_ALLOWLIST`, `JR_BUDGET_AMOUNT`).
+  4. Writes GitHub environment `dev` (deployment branch `main` only) and variables via `gh` (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `JR_CI_PRINCIPAL_ID`, locations, flags, capacities, effort values, `JR_OWNER`, `JR_API_APP_ID`, `JR_WEB_APP_CLIENT_ID`, `JR_OPERATOR_OIDS`, `JR_SELLER_ALLOWLIST`, `JR_BUDGET_AMOUNT`).
 - Bicep grants the pipeline principal (`ciPrincipalId`) the data roles post-provision needs (same as the Operator set, FR-025).
 - **Rationale**: Clarification Q3; not an ARM resource, so teardown never deletes it.
 - **Alternatives**: UAMI in the RG; `azd pipeline config` (subscription-wide Contributor + UAA).
 
 ## R6. Role matrix (resolved conflicts)
 
-- **Decision**: FR-025 is authoritative. Resolved doc conflicts: Search identity gets Blob Data Reader on container `brandbooks` (04) and both OpenAI User and Cognitive Services User on `ai-jr-eus2-*` (05 wins for the knowledge source vectorizer and verbalization); Foundry Project Manager is assigned on the account (04 D3) for the Operator and pipeline; blocklist item writes use Cognitive Services Contributor on `ai-jr-eus2-*` for Operator and pipeline (05 Step 7; ARM `raiBlocklistItems` is a control-plane write). Role definition ids from doc 04. All managed-identity assignments use `principalType: 'ServicePrincipal'` and are created before the container apps (AcrPull and Key Vault references resolve at app creation).
+- **Decision**: FR-025 is authoritative. Resolved doc conflicts: Search identity gets Blob Data Reader on container `playbooks` (04, renamed from `brandbooks` by the descope) and both OpenAI User and Cognitive Services User on `ai-jr-eus2-*` (05 wins for the knowledge source vectorizer and verbalization); Foundry Project Manager is assigned on the account (04 D3) for the Operator and pipeline; blocklist item writes use Cognitive Services Contributor on `ai-jr-eus2-*` for Operator and pipeline (05 Step 7; ARM `raiBlocklistItems` is a control-plane write). Role definition ids from doc 04. All managed-identity assignments use `principalType: 'ServicePrincipal'` and are created before the container apps (AcrPull and Key Vault references resolve at app creation).
 
 ## R7. Container apps, ingress and the api trust channel
 
@@ -72,7 +72,7 @@ Decisions that resolve the plan's technical unknowns. Sources: spec Clarificatio
 ## R10. Post-provision hook and extension point
 
 - **Decision**: `infra/hooks/postprovision.sh` calls `python -m jrhooks.postprovision`, which runs ordered steps from `jrhooks/steps/` and then any `infra/hooks/postprovision.d/NN-*.py` modules exposing `run(ctx) -> StepResult` (FR-023). Core steps: `00_wait_rbac` (probe each data plane with backoff up to 10 minutes), `10_blocklists`, `20_search_index`, `30_knowledge` (KS then KB, preview API `2026-08-01-preview`, fallback GA `2026-04-01` without model), `40_connections` (ARM `2025-10-01-preview`), `90_seed`, `99_summary`. Each step is idempotent (PUT with full definition, or compare-then-write) and returns pass, warn or fail; the hook exits non-zero if any fail after running the rest.
-- Definitions are data files: `infra/data/search/assets-idx.json`, `infra/data/search/ks-brandbooks.json`, `infra/data/search/kb-brand.json`, `infra/data/foundry/connections.json`, templated with provisioning outputs. `--recreate-index` required to delete and recreate the index.
+- Definitions are data files: `infra/data/search/assets-idx.json`, `infra/data/search/ks-playbooks.json`, `infra/data/search/kb-umkm-playbook.json`, `infra/data/foundry/connections.json`, templated with provisioning outputs. `--recreate-index` required to delete and recreate the index. Foundry IQ holds only the single shared UMKM playbook (`ks-playbooks` over container `playbooks`, `kb-umkm-playbook` on `kb-model`, connection `jr-kb-playbook-mcp`); no per-tenant knowledge objects. Feature 008 registers `postprovision.d/` steps that upload playbook documents and create the prompt agent `jr-playbook-agent`.
 
 ## R11. Blocklist sync
 
@@ -81,7 +81,7 @@ Decisions that resolve the plan's technical unknowns. Sources: spec Clarificatio
 
 ## R12. Model deployments and engine settings
 
-- **Decision**: `models.bicep` takes `textDeployments` (fixed list from 00) and `imageEngines` (array of `{name, engineId, model, version, format, capacity, rpm, account, enabled, preview}`), filtered by flags. Outputs are computed with Bicep lambdas: `IMAGE_MODELS_ENABLED` (engine ids), `IMAGE_DEPLOYMENTS` (JSON map engine id -> deployment), `IMAGE_ENDPOINTS` (JSON map by provider: aoai `https://<eus2>.openai.azure.com/openai/v1/`, bfl the account `endpoint` output, mai `https://<eus>.services.ai.azure.com`), `IMAGE_RATE_LIMITS_RPM`, and the filtered `IMAGE_MODEL_FALLBACK_ORDER`. Engine ids: `gpt-image-2`, `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst`, `flux-2-pro`, `flux-1-kontext-pro`, `gpt-image-1-mini`, `gpt-image-1.5`, `mai-image-2.6-flash`. `image-mini` RPM 5.
+- **Decision**: `models.bicep` takes `textDeployments` (fixed list from 00) and `imageEngines` (array of `{name, engineId, model, version, format, capacity, rpm, account, enabled, preview}`), filtered by flags. Outputs are computed with Bicep lambdas: `IMAGE_MODELS_ENABLED` (engine ids), `IMAGE_DEPLOYMENTS` (JSON map engine id -> deployment), `IMAGE_ENDPOINTS` (JSON map by provider: aoai `https://<eus2>.openai.azure.com/openai/v1/`, bfl the account `endpoint` output, mai `https://<eus>.services.ai.azure.com`), `IMAGE_RATE_LIMITS_RPM`, and the filtered `IMAGE_MODEL_FALLBACK_ORDER`. Engine ids: `gpt-image-2`, `gpt-image-2.5-flare`, `flux-2-pro`, `flux-1-kontext-pro`, `gpt-image-1-mini`, `gpt-image-1.5`, `mai-image-2.6-flash`. `image-mini` RPM 5. One engine allowlist (`IMAGE_MODELS_ALLOWED_UMKM`, filtered to enabled engines); no enterprise allowlist and no `image-sunburst` (descope).
 - Effort params use `@allowed`: `chatReasoningEffort` in {`xhigh`} for dev (Luna always `xhigh`), `judgeReasoningEffort` and `fallbackReasoningEffort` in {`low`,`medium`,`high`}; the api validator (001 R16) is the second layer.
 - Every deployment `raiPolicyName: 'jr-guardrail'`, `dependsOn` guardrail, `versionUpgradeOption: 'OnceNewDefaultVersionAvailable'`. If attaching fails for a format (FLUX, MAI), the per-engine `raiPolicyOverride` param falls back to `Microsoft.DefaultV2`, and post-provision reports it; FLUX outputs always go through Content Safety image analysis in the api (later feature).
 
@@ -110,7 +110,7 @@ Decisions that resolve the plan's technical unknowns. Sources: spec Clarificatio
 
 ## R17. Playwright happy path against dev
 
-- **Decision**: `e2e/dev/happy-path.spec.ts` with project `dev` in `playwright.config.ts` (001 T093 adapts existing specs; 002 adds the `dev` project, `E2E_BASE_URL`, and the quota guard). Flow: open `/login`, demo login, assert Bahasa seller home for Bu Sari, switch to Nusantara Prima and back, start a self-test run (`durationSeconds=10`), wait for `run.succeeded` in the timeline. Quota guard fixture `e2e/fixtures/quota-guard.ts` counts requests to image-run kinds (`POST /api/v1/runs` with a kind listed in `E2E_IMAGE_RUN_KINDS`) and aborts the test before a second one (`E2E_MAX_IMAGE_RUNS=1`); `retries: 0` for image specs. Report and traces uploaded as `playwright-dev-report`. Tests tag nothing in data beyond using demo tenants (demo writes are limited by 001 policy).
+- **Decision**: `e2e/dev/happy-path.spec.ts` with project `dev` in `playwright.config.ts` (001 T093 adapts existing specs; 002 adds the `dev` project, `E2E_BASE_URL`, and the quota guard). Flow: open `/login`, demo login, assert Bahasa seller home for Bu Sari, start a self-test run (`durationSeconds=10`), wait for `run.succeeded` in the timeline. Quota guard fixture `e2e/fixtures/quota-guard.ts` counts requests to image-run kinds (`POST /api/v1/runs` with a kind listed in `E2E_IMAGE_RUN_KINDS`) and aborts the test before a second one (`E2E_MAX_IMAGE_RUNS=1`); `retries: 0` for image specs. Report and traces uploaded as `playwright-dev-report`. Tests tag nothing in data beyond using the demo tenant (demo writes are limited by 001 policy).
 
 ## R18. Observability
 

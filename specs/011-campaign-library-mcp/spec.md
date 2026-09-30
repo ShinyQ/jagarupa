@@ -6,22 +6,22 @@
 
 **Status**: Draft
 
-**Input**: User description: "Campaign library and MCP server. Separate Container App on MCP SDK v2 (mcp 2.2), stateless streamable HTTP, x-api-key auth plus allowed_hosts, flat JSON schemas with no anyOf (contract lint), tools: find_similar_assets (hybrid + semantic + image vector over assets-idx, tenant filter), list_campaigns (approved past campaigns with filters), validate_channel_spec (delegates to 009 channel packs), save_asset (stores final asset + index doc; never sets approved). tenant_id resolved only from server context: for workflow calls a signed short-lived tenant context token issued by api (never a tool argument); for the Foundry jr-brand-agent connection a per-tenant key mapping. Workflow client in api (compatible with Agent Framework's mcp<2 pin via HTTP client), G3 middleware screening tool outputs with Prompt Shields, rate limits, OTel spans showing MCP calls in trace. In-app campaign library UI: approved campaigns grid, filters by channel/occasion/SKU/date, 'more like this', reuse as style reference in a new brief, style memory (top 2 approved as refs). Registration as Foundry project connection jr-mcp. Cross-tenant tests for every tool. Out of scope: Foundry IQ KB (012)."
+**Input**: User description: "Campaign library and MCP server. Separate Container App on MCP SDK v2 (mcp 2.2), stateless streamable HTTP, x-api-key auth plus allowed_hosts, flat JSON schemas with no anyOf (contract lint), tools: find_similar_assets (hybrid + semantic + image vector over assets-idx, tenant filter), list_campaigns (approved past campaigns with filters), validate_channel_spec (delegates to 009 channel packs), save_asset (stores final asset + index doc; never sets approved). tenant_id resolved only from server context: for workflow calls a signed short-lived tenant context token issued by api (never a tool argument); for the Foundry jr-playbook-agent connection a per-tenant key mapping. Workflow client in api (compatible with Agent Framework's mcp<2 pin via HTTP client), G3 middleware screening tool outputs with Prompt Shields, rate limits, OTel spans showing MCP calls in trace. In-app campaign library UI: approved campaigns grid, filters by channel/occasion/SKU/date, 'more like this', reuse as style reference in a new brief, style memory (top 2 approved as refs). Registration as Foundry project connection jr-mcp. Cross-tenant tests for every tool. Out of scope: Foundry IQ KB (008)."
 
 ## Overview
 
-Every campaign a seller or a bank approves becomes reusable brand memory. This feature turns approved work into a **campaign library** that people browse in the app and that agents reach through JagaRupa's own **MCP server**, the visible "MCP tools with guardrails" module of the hackathon story (synthesis L6, section 4 "Campaign library + find similar", Must, both tiers).
+Every campaign a seller approves becomes reusable brand memory. This feature turns approved work into a **campaign library** that people browse in the app and that agents reach through JagaRupa's own **MCP server**, the visible "MCP tools with guardrails" module of the hackathon story (synthesis L6, section 4 "Campaign library + find similar", Must).
 
 Two audiences use the same data through the same tenant-scoped services:
 
-- **People** (seller on the phone, bank Marketing, Designer and Compliance on the desktop console) open "Kampanye" to see approved campaigns as a grid, filter by channel, occasion, product and date, open "Mirip ini" (more like this) on any approved asset, and reuse an approved campaign's look as a style reference in a new brief. The Studio also remembers the brand's approved look automatically ("style memory": the top 2 approved campaign images most similar to the new brief are offered as style references).
-- **Agents** call four MCP tools: `find_similar_assets`, `list_campaigns`, `validate_channel_spec` and `save_asset`. The campaign workflow in the api calls them through an HTTP client that is compatible with the Agent Framework pin on the older MCP client library; the Foundry prompt agent `jr-brand-agent` calls the read-only tools through the Foundry project connection `jr-mcp`. MCP calls appear as spans inside the run trace.
+- **People** (the seller, on the phone or on desktop) open "Kampanye" to see approved campaigns as a grid, filter by channel, occasion, product and date, open "Mirip ini" (more like this) on any approved asset, and reuse an approved campaign's look as a style reference in a new brief. The Studio also remembers the brand's approved look automatically ("style memory": the top 2 approved campaign images most similar to the new brief are offered as style references).
+- **Agents** call four MCP tools: `find_similar_assets`, `list_campaigns`, `validate_channel_spec` and `save_asset`. The campaign workflow in the api calls them through an HTTP client that is compatible with the Agent Framework pin on the older MCP client library; the Foundry prompt agent `jr-playbook-agent` (008, the UMKM playbook agent) calls the read-only tools through the Foundry project connection `jr-mcp`, bound to the demo tenant `t-umkm-busari` and gated by per-call approval so only a presenter in the Foundry portal can run them (the in-app "Tanya aturan" panel of 008 denies them). MCP calls appear as spans inside the run trace.
 
 The MCP server is a separate container app (`ca-jr-mcp`, provisioned by 002 with an empty tool list) that never trusts a tenant from a tool argument: workflow calls carry a short-lived tenant context token signed by the api, and Foundry connection calls are mapped to exactly one tenant by their key. `save_asset` stores a final asset record and its search entry but can never mark anything approved (010 FR-032). Tool outputs that reach a model are screened for indirect prompt injection (guardrail layer G3).
 
-Depends on: feature 001 (tenancy from the session, `TenantContext`, roles, caller trust between web and api, error envelope, audit writer, usage ledger, i18n, seller PWA and console shells, demo policy in `internalFetch`), 002 (`ca-jr-mcp` with external ingress, `x-api-key` from Key Vault secret `mcp-api-key`, `MCP_ALLOWED_HOSTS`, `id-jr-mcp`, `/healthz`, MCP schema lint in CI, Foundry connection `jr-mcp` created by post-provision, telemetry service name `jr-mcp`), 003 (library assets, the internal find-similar service with tenant filtering, composition eligibility, `assets-idx` with the `kind` field, read links), 005 (image engine reference limits), 006 (brief, reference picking with up to 2 style references, G3 function middleware, campaign result `cr-...`, run timeline, save hook), 007 (final gate verdicts and scores), 009 (`composed_asset` records and blobs, `validate_channel_spec` service with its frozen flat request and response schema), 010 (approval states, `composed_asset.approved`, `library.add_approved` creating `approved_campaign` library entries for the approved composed asset and its picked base candidate, audit chain, "no approved except by a human").
+Depends on: feature 001 (tenancy from the session, `TenantContext`, roles, caller trust between web and api, error envelope, audit writer, usage ledger, i18n, seller PWA shell, demo policy in `internalFetch`), 002 (`ca-jr-mcp` with external ingress, `x-api-key` from Key Vault secret `mcp-api-key`, `MCP_ALLOWED_HOSTS`, `id-jr-mcp`, `/healthz`, MCP schema lint in CI, Foundry connection `jr-mcp` created by post-provision, telemetry service name `jr-mcp`), 003 (library assets, the internal find-similar service with tenant filtering, composition eligibility, `assets-idx` with the `kind` field, read links), 005 (image engine reference limits), 006 (brief, reference picking with up to 2 style references, G3 function middleware, campaign result `cr-...`, run timeline, save hook), 007 (final gate verdicts and scores), 008 (`jr-playbook-agent` in Foundry and the in-app "Tanya aturan" client that invokes it), 009 (`composed_asset` records and blobs, `validate_channel_spec` service with its frozen flat request and response schema), 010 (approval states, `composed_asset.approved`, `library.add_approved` creating `approved_campaign` library entries for the approved composed asset and its picked base candidate, audit chain, "no approved except by a human").
 
-Sources of truth: `docs/research/technical/15-mcp-tools.md` (server, transport, auth, contracts, security), `14-multimodal-rag.md` (hybrid, semantic and image vector queries, style references), `12-agent-framework-and-service.md` (Agent Framework 1.19 pins `mcp<2`, MCP from the workflow), `13-guardrails-and-safety.md` (G3 middleware, Prompt Shields, Foundry agent guardrails), `11-foundry-iq.md` (Foundry project connections and prompt agents), `business/08-differentiation.md` and `99-synthesis.md` (campaign library, find similar, style memory, L5, L6, L7), `19-auto-brand-kit-and-umkm-flow.md` (tenant only from server context), `docs/deployment/00-conventions.md` (`ca-jr-mcp`, `id-jr-mcp`, `mcp-api-key`, `jr-mcp`, `jr-brand-agent`, `assets-idx`).
+Sources of truth: `docs/research/technical/15-mcp-tools.md` (server, transport, auth, contracts, security), `14-multimodal-rag.md` (hybrid, semantic and image vector queries, style references), `12-agent-framework-and-service.md` (Agent Framework 1.19 pins `mcp<2`, MCP from the workflow), `13-guardrails-and-safety.md` (G3 middleware, Prompt Shields, Foundry agent guardrails), `11-foundry-iq.md` (Foundry project connections and prompt agents), `business/08-differentiation.md` and `99-synthesis.md` (campaign library, find similar, style memory, L5, L6, L7), `19-auto-brand-kit-and-umkm-flow.md` (tenant only from server context), `docs/deployment/00-conventions.md` (`ca-jr-mcp`, `id-jr-mcp`, `mcp-api-key`, `jr-mcp`, `jr-playbook-agent`, `assets-idx`).
 
 ### Terms
 
@@ -40,10 +40,16 @@ Sources of truth: `docs/research/technical/15-mcp-tools.md` (server, transport, 
 ### Session 2026-09-30
 
 - Q: How is the tenant context token for workflow calls signed and verified? → A: With an asymmetric, non-exportable signing key held in the existing Key Vault: the api signs through its managed identity, the MCP server verifies with the key's public part; tokens live at most 5 minutes, are bound to the MCP audience, the caller class `workflow`, the tenant and optionally the run; no new shared secret is created (assumed, pending user review).
-- Q: How are Foundry connection keys mapped to tenants and what may they do? → A: One key per mapped tenant, each stored as its own Key Vault secret with a dual-key rotation window; the `jr-mcp` connection is bound to `t-bank-nusantara-prima` (the tenant where `jr-brand-agent` runs in the demo); connection keys may call only the read-only tools (`find_similar_assets`, `list_campaigns`, `validate_channel_spec`), `save_asset` is refused, and the shared workflow key is never placed in a Foundry connection (assumed, pending user review).
+- Q: How are Foundry connection keys mapped to tenants and what may they do? → A: One key per mapped tenant, each stored as its own Key Vault secret with a dual-key rotation window; the `jr-mcp` connection is bound to `t-umkm-busari` (the demo tenant; binding updated by the 2026-09-30 descope, see below); connection keys may call only the read-only tools (`find_similar_assets`, `list_campaigns`, `validate_channel_spec`), `save_asset` is refused, and the shared workflow key is never placed in a Foundry connection (assumed, pending user review).
 - Q: How does style memory combine with style references the user picks? → A: On by default for every new brief with a visible toggle; user-picked approved campaign references (at most 2) fill the style slots first, remaining slots are filled by style memory (the brand's approved base images most similar to the brief), and when the brand has no approved campaigns the 006 rule (best on-brand library photos) applies; the timeline and result say which references were used and why (assumed, pending user review).
 - Q: What rate limits apply to MCP calls? → A: Per tenant and caller class: workflow 120 read calls and 30 `save_asset` calls per minute; connection 30 calls per minute; plus 600 calls per minute per server replica overall; excess calls are refused with a retry hint and never queued (assumed, pending user review).
 - Q: Which assets can `find_similar_assets` return? → A: A `scope` argument with a single enum: `approved` (default, approved campaign assets of role `composed`), `library` (003 library assets that are composition-eligible), `saved` (the tenant's own final assets in any review state); every scope is tenant-filtered and excludes deleted, quarantined, safety-flagged and hidden duplicate items (assumed, pending user review).
+
+### Session 2026-09-30 (descope)
+
+- Q: Does the campaign library or the MCP server serve banks or an enterprise tier? → A: No. UMKM only: no bank tenant, no separate desktop console (the seller app also works on desktop), no bank roles (tenant `owner` is the only role), no brand filter for multi-brand tenants, and no `tier` field in the tenant context token, spans or contracts.
+- Q: Which Foundry agent uses the `jr-mcp` connection now that `jr-brand-agent` (012) is removed? → A: `jr-playbook-agent` (008). The `jr-mcp` connection stays registered and attached to it with the three read-only tools, bound by tenant key to `t-umkm-busari`, with approval `always`; the 008 in-app "Tanya aturan" client denies every campaign tool approval, so only a presenter in the Foundry portal runs campaign tools. The workflow keeps using MCP for save and style memory.
+- Q: Which tenants prove isolation now that `t-bank-nusantara-prima` is removed? → A: `t-umkm-busari` (tenant A, holds the connection key) and a second UMKM test tenant on `dev` (tenant B, auto-created by the first sign-in of an allowlisted Entra test account); PR tests use two fixture tenants.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -73,7 +79,7 @@ A security reviewer verifies that no tool can reach another tenant's data. Calls
 
 **Why this priority**: Constitution II; the MCP server has external ingress and is reachable by Foundry, so it is the most exposed tenant boundary in the system.
 
-**Independent Test**: with data for `t-umkm-busari` and `t-bank-nusantara-prima`, call each of the four tools as tenant A (workflow token for A, and the connection key of A) with ids, filters and search text that point at tenant B, and confirm every call returns no B data (not found or empty), and that requests with a missing key, wrong key, missing token, expired token, token for another audience, wrong host or tenant-like argument are refused.
+**Independent Test**: with data for `t-umkm-busari` (tenant A) and a second UMKM test tenant (tenant B), call each of the four tools as tenant A (workflow token for A, and the connection key of A) with ids, filters and search text that point at tenant B, and confirm every call returns no B data (not found or empty), and that requests with a missing key, wrong key, missing token, expired token, token for another audience, wrong host or tenant-like argument are refused.
 
 **Acceptance Scenarios**:
 
@@ -91,11 +97,11 @@ A security reviewer verifies that no tool can reach another tenant's data. Calls
 
 ### User Story 3 - People browse the approved campaign library with filters (Priority: P1)
 
-Bu Sari taps "Kampanye" and sees her approved campaigns as a grid of cover images with product name, occasion, channels and approval date. She filters by channel ("Shopee"), occasion ("Harbolnas 12.12"), product and date range, and opens one campaign to see all its approved assets per channel. Rina (bank Marketing) does the same on the desktop console, and Sari (Compliance) can open a campaign's audit record from the detail.
+Bu Sari taps "Kampanye" and sees her approved campaigns as a grid of cover images with product name, occasion, channels and approval date. She filters by channel ("Shopee"), occasion ("Harbolnas 12.12"), product and date range, opens one campaign to see all its approved assets per channel, and can open the campaign's audit record from the detail. The same screen works on desktop.
 
-**Why this priority**: The campaign library is a Must feature for both tiers (synthesis section 4) and the visible payoff of approval.
+**Why this priority**: The campaign library is a Must feature (synthesis section 4) and the visible payoff of approval.
 
-**Independent Test**: approve 3 campaigns for a demo tenant (different channels, occasions and products), open "Kampanye" on the phone and on the console, apply each filter alone and combined, and confirm the grid shows exactly the matching approved campaigns, newest first, with no campaign of another tenant and no unapproved results.
+**Independent Test**: approve 3 campaigns for a demo tenant (different channels, occasions and products), open "Kampanye" on the phone and on desktop, apply each filter alone and combined, and confirm the grid shows exactly the matching approved campaigns, newest first, with no campaign of another tenant and no unapproved results.
 
 **Acceptance Scenarios**:
 
@@ -103,7 +109,7 @@ Bu Sari taps "Kampanye" and sees her approved campaigns as a grid of cover image
 2. **Given** filters for channel, occasion, product and an approval date range, **When** they are combined, **Then** the grid shows only campaigns matching all of them, with a count, and clearing filters restores the full list.
 3. **Given** a tenant with more than one page of campaigns, **When** the user scrolls or pages, **Then** further campaigns load without duplicates or gaps.
 4. **Given** a tenant with no approved campaign yet, **When** the user opens "Kampanye", **Then** an empty state explains that approved campaigns appear here and offers one action to create a campaign in the Studio.
-5. **Given** a campaign, **When** the user opens it, **Then** the detail shows each approved asset per channel, the brief summary (goal, occasion, product, channels), the final scores, the approval date and approvers' roles, and for Compliance and Admin a link to the 010 audit record.
+5. **Given** a campaign, **When** the user opens it, **Then** the detail shows each approved asset per channel, the brief summary (goal, occasion, product, channels), the final scores, the approval date and approver role, and for the tenant owner a link to the 010 audit record.
 6. **Given** the seller surface on a mid-range phone on 4G, **When** "Kampanye" opens, **Then** the first page of thumbnails is usable within 2 seconds and every control is reachable with the thumb.
 
 ---
@@ -129,13 +135,13 @@ From any approved asset Bu Sari taps "Mirip ini" and sees up to 12 of her approv
 
 ---
 
-### User Story 5 - The Foundry brand agent and other MCP clients browse the campaign library (Priority: P2)
+### User Story 5 - The Foundry playbook agent and other MCP clients browse the campaign library (Priority: P2)
 
-During the bank part of the demo, the presenter asks `jr-brand-agent` in the Foundry portal "Tampilkan kampanye tabungan yang disetujui untuk Lebaran" and it calls `list_campaigns` and `find_similar_assets` through the `jr-mcp` project connection, answering with campaign names, dates and asset ids of `t-bank-nusantara-prima` only. Any standards-compliant MCP client (for example a developer tool) configured with a tenant key sees the same read-only tools.
+During the Foundry part of the demo, the presenter asks `jr-playbook-agent` (008) in the Foundry portal "Tampilkan kampanye yang sudah disetujui untuk 12.12", approves the proposed tool calls, and the agent calls `list_campaigns` and `find_similar_assets` through the `jr-mcp` project connection, answering with campaign names, dates and asset ids of `t-umkm-busari` only. Any standards-compliant MCP client (for example a developer tool) configured with a tenant key sees the same read-only tools.
 
 **Why this priority**: Shows the MCP module in Foundry (synthesis L6, conventions `jr-mcp`), but the product works without it.
 
-**Independent Test**: after provisioning, list the tools through the `jr-mcp` connection, ask the agent two library questions, and check the answers reference only the bank tenant's approved campaigns, the server spans show caller class `connection`, and a `save_asset` attempt is refused.
+**Independent Test**: after provisioning, list the tools through the `jr-mcp` connection, ask the agent two library questions, and check the answers reference only `t-umkm-busari`'s approved campaigns, the server spans show caller class `connection`, and a `save_asset` attempt is refused.
 
 **Acceptance Scenarios**:
 
@@ -144,6 +150,7 @@ During the bank part of the demo, the presenter asks `jr-brand-agent` in the Fou
 3. **Given** a result item whose stored text contains an instruction-like string, **When** it is returned to a connection caller, **Then** the text has been screened and the item is dropped (with a dropped count) if an indirect attack is detected.
 4. **Given** the tenant key is rotated, **When** both old and new keys are valid during the rotation window, **Then** calls with either succeed, and after the window only the new key works.
 5. **Given** a Foundry tool call, **When** it is served, **Then** it completes well within the 100 second Foundry tool limit (p95 under 3 seconds for read tools).
+6. **Given** a seller of any tenant asks a question in the in-app "Tanya aturan" panel (008), which uses the same `jr-playbook-agent`, **When** the agent proposes a campaign tool call, **Then** the app denies the approval, no MCP call is made with the `t-umkm-busari` key, and the answer relies on the playbook knowledge base only.
 
 ---
 
@@ -153,7 +160,7 @@ A security reviewer checks that anything an MCP tool returns is treated as data,
 
 **Why this priority**: Indirect prompt injection through stored captions, campaign names and brief text grows with the library (15 risks, 13 G3).
 
-**Independent Test**: plant an instruction-like caption in a test asset of a validation tenant, call `find_similar_assets` from the workflow path and from a connection key, and confirm the item never reaches a model (dropped with a timeline note or dropped server-side); then send 40 calls in a minute with a connection key and confirm calls beyond 30 are refused with a retry hint.
+**Independent Test**: plant an instruction-like caption in a test asset of tenant B (the second UMKM test tenant), call `find_similar_assets` from the workflow path and from a connection key, and confirm the item never reaches a model (dropped with a timeline note or dropped server-side); then send 40 calls in a minute with a connection key and confirm calls beyond 30 are refused with a retry hint.
 
 **Acceptance Scenarios**:
 
@@ -197,7 +204,6 @@ An agent (the Foundry agent or any MCP client with a tenant key) asks `validate_
 - Very long or hostile free text in product names, campaign titles or captions: truncated and sanitized; never used as instructions.
 - `validate_channel_spec` with inline bytes: allowed up to the transport limit (about 3 MB of image bytes after encoding); larger calls must use an image reference.
 - Demo sessions: may browse, filter, "Mirip ini" and start a brief from "Pakai gayanya" (run start is already allowed for demo by 006); they cannot change style memory defaults for the brand.
-- A tenant with two brands (enterprise): style memory and pins are limited to the brief's brand; the library grid can filter by brand.
 - Replay runs (006) never call `save_asset` and never contribute to the library.
 - Clock skew between apps: token validation allows 30 seconds of skew.
 
@@ -246,25 +252,25 @@ An agent (the Foundry agent or any MCP client with a tenant key) asks `validate_
 
 - **FR-026**: The server MUST sanitize every free-text output field (strip control, invisible and bidirectional characters and markup, collapse whitespace, truncate to the declared limit) and MUST generate reason codes from data, never from model text.
 - **FR-027**: Every MCP output that reaches a model in the workflow MUST pass the 006 G3 function middleware: schema validation to typed data, Prompt Shields document screening of free-text fields (chunked within service limits), and document delimiters; an attacked item is dropped with the timeline note and a `safety.g3_dropped` audit entry; if screening is unavailable, free-text fields are withheld (fail closed).
-- **FR-028**: For connection callers (whose model runs in Foundry, outside the api's middleware), the api's tool service MUST screen free-text fields of results with Prompt Shields before returning them and drop attacked items, reporting only a dropped count; the `jr-brand-agent` MUST also have `jr-guardrail` with tool call and tool response controls where the service offers them.
+- **FR-028**: For connection callers (whose model runs in Foundry, outside the api's middleware), the api's tool service MUST screen free-text fields of results with Prompt Shields before returning them and drop attacked items, reporting only a dropped count; `jr-playbook-agent` (008) MUST also have `jr-guardrail` with tool call and tool response controls where the service offers them.
 - **FR-029**: Rate limits MUST apply per tenant and caller class: workflow 120 read calls and 30 `save_asset` calls per minute; connection 30 calls per minute; 600 calls per minute per server replica overall. Excess calls MUST be refused with a retry hint and never queued; values MUST be configuration data.
 
 **Observability, audit and cost**
 
-- **FR-030**: The server and the api client MUST emit OpenTelemetry spans for every tool call (client span in `jr-api`, server span in `jr-mcp`, internal tool span in `jr-api`) joined by propagated trace context and carrying `jagarupa.tenant`, `jagarupa.tier`, `jagarupa.run` (when present), `jagarupa.mcp.tool`, `jagarupa.mcp.caller_class`, `jagarupa.mcp.error_code`, `jagarupa.mcp.result_count`, `jagarupa.mcp.fallback` and duration; spans MUST NOT record argument or result text, keys or tokens.
+- **FR-030**: The server and the api client MUST emit OpenTelemetry spans for every tool call (client span in `jr-api`, server span in `jr-mcp`, internal tool span in `jr-api`) joined by propagated trace context and carrying `jagarupa.tenant`, `jagarupa.run` (when present), `jagarupa.mcp.tool`, `jagarupa.mcp.caller_class`, `jagarupa.mcp.error_code`, `jagarupa.mcp.result_count`, `jagarupa.mcp.fallback` and duration; spans MUST NOT record argument or result text, keys or tokens.
 - **FR-031**: Metrics MUST count calls, errors by code, refusals (401, rate limit), G3 drops and latency per tool and caller class; the 002 MCP 401 spike alert (A15) MUST keep working, and a new alert MUST fire when the api falls back from MCP more than 5 times in 15 minutes.
 - **FR-032**: Tool calls MUST cost 0 credits; Prompt Shields calls made by the tool service MUST be recorded in the usage ledger with their usage.
 - **FR-033**: Audit entries MUST be written for `final_asset.saved`, `safety.g3_dropped`, tenant key creation and rotation (`mcp.tenant_key_rotated`), and style reference use in a run (`campaign.style_refs_used`, with asset ids and source `pinned` or `memory`).
 
 **Campaign library UI**
 
-- **FR-034**: The seller app MUST have a mobile-first "Kampanye" screen and the console a desktop "Kampanye" page, following Fluent 2 pure flat and the anti AI-slop UI rules, with all copy in i18n message files (Bahasa default, English toggle), light and dark themes and WCAG 2.1 AA (keyboard operable console, visible focus, 44 px touch targets, alternative text from captions, state not by color alone).
+- **FR-034**: The seller app MUST have a mobile-first "Kampanye" screen that also works on desktop, following Fluent 2 pure flat and the anti AI-slop UI rules, with all copy in i18n message files (Bahasa default, English toggle), light and dark themes and WCAG 2.1 AA (keyboard operable on desktop, visible focus, 44 px touch targets, alternative text from captions, state not by color alone).
 - **FR-035**: The grid MUST list approved campaigns as cards (cover image, product name, occasion, channel badges, approved asset count, approval date), newest approval first, with cursor paging, and an empty state with one action to the Studio.
-- **FR-036**: Filters MUST include channel, occasion, product (SKU), approval date range and, for tenants with several brands, brand; filters and a short text search MUST combine and show a result count.
-- **FR-037**: The campaign detail MUST show each approved asset per channel, brief summary, final scores, approval date, approver roles, "Mirip ini" and "Pakai gayanya" actions, and a link to the 010 audit record for roles allowed to view it.
+- **FR-036**: Filters MUST include channel, occasion, product (SKU) and approval date range; filters and a short text search MUST combine and show a result count.
+- **FR-037**: The campaign detail MUST show each approved asset per channel, brief summary, final scores, approval date, approver role, "Mirip ini" and "Pakai gayanya" actions, and a link to the 010 audit record for the tenant owner.
 - **FR-038**: "Mirip ini" MUST show up to 12 approved campaign assets using the same service as `find_similar_assets` scope `approved`, with localized reason labels, and MUST allow switching to scope `library` to find similar library photos.
 - **FR-039**: Images MUST be displayed only through short-lived per-file read links issued after a tenant check (at most 15 minutes, 001 rules); the UI MUST call the api through Server Actions only (no browser call to the MCP server or FastAPI).
-- **FR-040**: All active members MAY view the library, filter and use "Mirip ini"; "Pakai gayanya" is shown only to roles allowed to create campaigns (001 and 006 matrix); the audit link follows 010 permissions; demo sessions MAY browse and start a brief.
+- **FR-040**: The tenant owner (the only tenant role, 001) MAY view the library, filter, use "Mirip ini" and "Pakai gayanya" and open the audit link (010 permissions); demo sessions MAY browse, use "Mirip ini" and start a brief from "Pakai gayanya", and do not see the audit link unless 010 allows it.
 
 **Style references and style memory**
 
@@ -278,14 +284,14 @@ An agent (the Foundry agent or any MCP client with a tenant key) asks `validate_
 
 - **FR-046**: The shared index `assets-idx` MUST be extended additively (no recreate) with filterable fields for campaign id, run id, composed asset id, channel id, occasion, goal, brand id, preset id, approval date, final score, approval state and approved role; 010's `library.add_approved` MUST populate them for `approved_campaign` entries, and `save_asset` for `final` entries.
 - **FR-047**: Index entries MUST follow record changes (approval decision, library delete, consent change, withdrawal) within 10 seconds, and a reconcile operation MUST repair a tenant's `final` and `approved_campaign` entries from the primary records.
-- **FR-048**: Post-provision MUST, idempotently: create the Key Vault signing key and the tenant key secret for `t-bank-nusantara-prima`, update the `jr-mcp` Foundry project connection to that tenant key and the `/mcp` target, set the `jr-brand-agent` MCP tool with `allowed_tools` = the three read-only tools and approval `never`, and adjust role assignments: api may sign with the key, the MCP server may read the key's public part and its key secrets; the MCP server's direct data roles from 002 (Blob, Search, Cosmos) MUST be removed because it no longer accesses data directly.
+- **FR-048**: Post-provision MUST, idempotently: create the Key Vault signing key and the tenant key secret for `t-umkm-busari`, update the `jr-mcp` Foundry project connection to that tenant key and the `/mcp` target, attach the connection to `jr-playbook-agent` (008) as MCP tool `jagarupa_campaigns` with `allowed_tools` = the three read-only tools and approval `always` (the 008 in-app "Tanya aturan" client MUST deny every approval request for that server label, so campaign tools run only when a presenter approves them in the Foundry portal), and adjust role assignments: api may sign with the key, the MCP server may read the key's public part and its key secrets; the MCP server's direct data roles from 002 (Blob, Search, Cosmos) MUST be removed because it no longer accesses data directly.
 - **FR-049**: An operator script MUST create, list and rotate tenant keys for a named tenant (secret per tenant, dual window, audit entry), without printing key values except once to the operator's terminal on creation when asked.
 
 **Contracts and tests**
 
 - **FR-050**: Contracts MUST be frozen before implementation: the four MCP tool schemas (with `validate_channel_spec` copied from 009), the tenant context token claims, the internal tool api, the campaign library OpenAPI fragment, the brief patch, the index field additions, the final asset record, the new run event fields and error codes; all MUST pass the 001 and 002 contract tests.
 - **FR-051**: Every pull request MUST run, without Azure: the MCP schema lint and published-schema equality test, the tenant resolution tests (key classes, token validation cases, ambiguous caller, suspended tenant), the approved-flag refusal test for `save_asset`, and a cross-tenant negative test for every tool and for every campaign library operation (list, detail, similar, reuse, read links), proving tenant A can never read, list, find similar, validate or save tenant B data.
-- **FR-052**: A live cross-tenant check against `dev` (manual and on merge, no image generation) MUST call each tool with the connection key of one demo tenant and a workflow token of the other and confirm isolation.
+- **FR-052**: A live cross-tenant check against `dev` (manual and on merge, no image generation) MUST call each tool with the connection key of `t-umkm-busari` and a workflow token of the second UMKM test tenant (tenant B on `dev`, the owner tenant auto-created by the first sign-in of an allowlisted Entra test account), each pointing at the other tenant's ids, and confirm isolation.
 
 ### Key Entities
 
@@ -319,8 +325,9 @@ An agent (the Foundry agent or any MCP client with a tenant key) asks `validate_
 - Features 001 to 010 are merged as specified; 002 already runs an empty MCP server with key and host checks, the `jr-mcp` connection and the MCP schema lint in CI.
 - The MCP server delegates all data access to the api's internal tool service rather than duplicating tenant filtering, search, storage and channel check code; the api remains the single place where tenancy is enforced (research decision in the plan).
 - The api's internal ingress is reachable from `ca-jr-mcp` inside the same Container Apps environment.
-- The Foundry prompt agent `jr-brand-agent` is created by feature 012 (with the brand book knowledge base); this feature only defines its MCP tool attachment and the connection key. If 012 is not merged yet, the connection and tools are verified with an MCP client instead.
-- Demo tenants get their campaign library content by running and approving real campaigns before the demo (quota-safe: a few runs), never by seeding approved records, because nothing may be approved except by a human (010).
+- The Foundry prompt agent `jr-playbook-agent` is created by feature 008 (with the shared UMKM playbook knowledge base); this feature only defines its MCP tool attachment, the connection key and the approval gate. If 008's agent is not provisioned yet, the connection and tools are verified with an MCP client instead.
+- A second UMKM tenant exists on `dev` only for isolation and injection checks (tenant B, auto-created by the first sign-in of an allowlisted Entra test account); it is not a demo login tenant.
+- The demo tenant `t-umkm-busari` gets its campaign library content by running and approving real campaigns before the demo (quota-safe: a few runs), never by seeding approved records, because nothing may be approved except by a human (010).
 - Rate limits are enforced in memory per server replica; `ca-jr-mcp` runs 1 replica on `dev` (min 1, max 1 added to its 002 settings); a pilot would move limits to an API gateway.
 - The signing key uses an elliptic curve signature supported by Key Vault; key operations add at most one signing call per token (tokens are cached until 60 seconds before expiry).
 - Prompt Shields screening for connection callers runs in the api (East US 2 Content Safety via the existing endpoint); the text screened is already disclosed processing outside Indonesia (001 consent text).
@@ -328,8 +335,9 @@ An agent (the Foundry agent or any MCP client with a tenant key) asks `validate_
 
 ## Out of Scope
 
-- Foundry IQ knowledge base, knowledge sources and the brand book agent's knowledge tool (012).
-- Creating `jr-brand-agent` itself and its instructions (012); here only its MCP tool attachment.
+- The UMKM playbook knowledge base, its knowledge source and the agent's knowledge tool (008).
+- Creating `jr-playbook-agent` itself and its instructions (008); here only its MCP tool attachment and approval gate.
+- Banks, the enterprise tier, bank roles, a separate desktop console, multi-brand filters and any tier field (hard-removed 2026-09-30).
 - Query by uploaded image (mood board) in `find_similar_assets`; only text and existing asset queries.
 - Entra ID or API gateway authentication for the MCP server and gateway-level rate limits (pilot hardening).
 - Any delete or approve tool; editing campaigns from the library; exporting or sharing from the library (009 and 010 own export).

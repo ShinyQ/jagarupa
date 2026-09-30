@@ -6,15 +6,15 @@
 
 **Status**: Draft
 
-**Input**: User description: "Brand Guardian and Slop Detector. Two stages: in-loop Guardian on the base (composited) image and final gate on the composed asset (final gate reuses the same engine with composed-asset checks; typeset text verified by OCR diff). Check order code > text > vision: deterministic code checks (palette CIEDE2000 vs kit, saturation, OCR gibberish/stray text via Azure Vision Read, product fidelity pHash/SSIM/delta E/embedding cosine vs original cutout, sameness, composition/negative space, anatomy heuristics), text checks (claims, banned phrases, required disclaimers via rules engine interface from 008), vision first pass with chat=gpt-6-luna xhigh returning structured JSON (brand book section 12 shape, 0 to 100, findings with rule id, bbox evidence, severity, fix hint, fix: post|regenerate), final verdict with vision-judge=gpt-6-sol high when borderline (UMKM, within 8 points) or always (enterprise). Slop Detector as separate gate (pass 75, refine band 60 to 74, hard gates base-image text, product fidelity, anatomy), slop score. Content Safety verdict mapping (0 pass, 2 needs_review, 4+ BLOCKER). Verdict aggregation, fix-in-post routing to Composer without consuming a loop, fix hints to Art Director, best-candidate with flagged violations. UI: red-pen annotations on image (bbox), friendly Bahasa explanations for UMKM, fidelity before/after slider, rule-by-rule report for enterprise. Thresholds as data (calibration YAML), calibration procedure on day 1, GuardianVerdict + slop_findings contract frozen. Out of scope: rules pack content (008), Composer rendering (009)."
+**Input**: User description: "Brand Guardian and Slop Detector. Two stages: in-loop Guardian on the base (composited) image and final gate on the composed asset (final gate reuses the same engine with composed-asset checks; typeset text verified by OCR diff). Check order code > text > vision: deterministic code checks (palette CIEDE2000 vs kit, saturation, OCR gibberish/stray text via Azure Vision Read, product fidelity pHash/SSIM/delta E/embedding cosine vs original cutout, sameness, composition/negative space, anatomy heuristics), text checks (claims, banned phrases, required disclaimers via rules engine interface from 008), vision first pass with chat=gpt-6-luna xhigh returning structured JSON (brand book section 12 shape, 0 to 100, findings with rule id, bbox evidence, severity, fix hint, fix: post|regenerate), final verdict with vision-judge=gpt-6-sol high when borderline (within 8 points). Slop Detector as separate gate (pass 75, refine band 60 to 74, hard gates base-image text, product fidelity, anatomy), slop score. Content Safety verdict mapping (0 pass, 2 needs_review, 4+ BLOCKER). Verdict aggregation, fix-in-post routing to Composer without consuming a loop, fix hints to Art Director, best-candidate with flagged violations. UI: red-pen annotations on image (bbox), friendly Bahasa explanations for UMKM, fidelity before/after slider. Thresholds as data (calibration YAML), calibration procedure on day 1, GuardianVerdict + slop_findings contract frozen. Out of scope: rules pack content (008), Composer rendering (009)."
 
 ## Overview
 
-The Brand Guardian is the explainable judge that decides whether a campaign candidate is on brand, real, safe and not "AI slop". It plugs into the two gate hooks frozen by feature 006 (the in-loop Guardian gate on the composited base image and the final gate on the composed asset) and returns the frozen Guardian verdict v1 contract, extended additively here with the Slop Detector fields. It checks every candidate cheapest first: deterministic code checks, then text checks, then a vision first pass on `chat` (`gpt-6-luna`, effort `xhigh`), and only when needed a final verdict on `vision-judge` (`gpt-6-sol`, effort `high`). The Slop Detector is a separate gate with its own score, pass mark and three hard gates. Findings carry rule ids, evidence regions and fix routes so that cheap issues are fixed in post by the Composer without spending a loop, and real problems go back to the Art Director with precise hints. Sellers see red-pen marks and plain Bahasa explanations; enterprise reviewers see a rule-by-rule report.
+The Brand Guardian is the explainable judge that decides whether a campaign candidate is on brand, real, safe and not "AI slop". It plugs into the two gate hooks frozen by feature 006 (the in-loop Guardian gate on the composited base image and the final gate on the composed asset) and returns the frozen Guardian verdict v1 contract, extended additively here with the Slop Detector fields. It checks every candidate cheapest first: deterministic code checks, then text checks, then a vision first pass on `chat` (`gpt-6-luna`, effort `xhigh`), and only when needed a final verdict on `vision-judge` (`gpt-6-sol`, effort `high`). The Slop Detector is a separate gate with its own score, pass mark and three hard gates. Findings carry rule ids, evidence regions and fix routes so that cheap issues are fixed in post by the Composer without spending a loop, and real problems go back to the Art Director with precise hints. Sellers see red-pen marks and plain Bahasa explanations, with a Detail toggle for rule ids and scores.
 
-Depends on: feature 001 (tenancy from the session, roles, run lifecycle, event envelope v1 and resumable SSE, usage ledger, audit entries, tenant-scoped storage paths and short-lived per-file read links, i18n, seller PWA and console shells, demo policy), feature 002 (`chat`, `vision-judge`, `chat-fallback` deployments in `ai-jr-eus2-*`, Vision resource `ai-jr-eus-*` in East US for Read OCR and multimodal embeddings, Content Safety endpoint, app settings `GUARDIAN_FIRST_PASS_DEPLOYMENT`, `JUDGE_ESCALATION_MODE`, `JUDGE_BORDERLINE_MARGIN`, `JUDGE_REASONING_EFFORT`, `CHAT_REASONING_EFFORT`, `AZURE_VISION_ENDPOINT`, `AZURE_CONTENT_SAFETY_ENDPOINT`), feature 003 (LibraryAsset v1: cutouts, perceptual hash, image embedding, text read from product labels), feature 004 (resolved Brand `{profile, rubric, rules_packs}`, rubric v1 in brand book section 12 shape, palette, style presets with grade recipes, register presets, banned terms), feature 005 (generation records with engine, safety result and provenance; mandatory image Content Safety for engines without a verified built-in filter) and feature 006 (Guardian gate hook and final gate hook, Guardian verdict v1, candidate and composite records, shot spec v1, loop edge with per-tier cap, `fix: post` routing, best-candidate selection, `guardian.finding` and `guardian.verdict` events, copy-stage checks, rules hook and Composer hook interfaces).
+Depends on: feature 001 (tenancy from the session, roles, run lifecycle, event envelope v1 and resumable SSE, usage ledger, audit entries, tenant-scoped storage paths and short-lived per-file read links, i18n, seller PWA shell, demo policy), feature 002 (`chat`, `vision-judge`, `chat-fallback` deployments in `ai-jr-eus2-*`, Vision resource `ai-jr-eus-*` in East US for Read OCR and multimodal embeddings, Content Safety endpoint, app settings `GUARDIAN_FIRST_PASS_DEPLOYMENT`, `JUDGE_BORDERLINE_MARGIN`, `JUDGE_REASONING_EFFORT`, `CHAT_REASONING_EFFORT`, `AZURE_VISION_ENDPOINT`, `AZURE_CONTENT_SAFETY_ENDPOINT`), feature 003 (LibraryAsset v1: cutouts, perceptual hash, image embedding, text read from product labels), feature 004 (resolved Brand `{profile, rubric, rules_packs}`, UMKM rubric v1 in brand book section 12 shape with pass 75, palette, style presets with grade recipes, register presets, banned terms), feature 005 (generation records with engine, safety result and provenance; mandatory image Content Safety for engines without a verified built-in filter) and feature 006 (Guardian gate hook and final gate hook, Guardian verdict v1, candidate and composite records, shot spec v1, loop edge with loop cap 2, `fix: post` routing, best-candidate selection, `guardian.finding` and `guardian.verdict` events, copy-stage checks, rules hook and Composer hook interfaces).
 
-Sources of truth: `docs/research/technical/20-anti-ai-slop.md` section 3 (Slop Detector rubric, checks, hard gates, fix routing, banned phrases, notes on code checks) and sections 4 and 5 (evaluation, UI guidance), `docs/research/assets/brand-book-spec.md` section 12 (rubric shape, 8 criteria, 22 hard gates, pass 80, output schema), `docs/research/technical/19-auto-brand-kit-and-umkm-flow.md` sections 1.6 and 2.5 (UMKM rubric, PROD-01 and PROD-02, fidelity thresholds), `13-guardrails-and-safety.md` (G4 to G7, Content Safety image analysis, brand guardrails in code, handling blocks), `22-model-selection.md` (two-stage Guardian, `JUDGE_ESCALATION_MODE`, `JUDGE_BORDERLINE_MARGIN` 8, effort ceilings, costs), `16-eval-and-observability.md` (judge agreement, independent judge, telemetry), `21-region-placement.md` (Read OCR and embeddings in East US), `docs/architecture/overall-flow.md` diagram 4, `docs/research/99-synthesis.md` (C6, C12, C13, C14, C16, L7, L8, L9, L14), `docs/deployment/00-conventions.md`, constitution v1.0.0.
+Sources of truth: `docs/research/technical/20-anti-ai-slop.md` section 3 (Slop Detector rubric, checks, hard gates, fix routing, banned phrases, notes on code checks) and sections 4 and 5 (evaluation, UI guidance), `docs/research/assets/brand-book-spec.md` section 12 (rubric shape and output schema only; the bank rubric content is not used), `docs/research/technical/19-auto-brand-kit-and-umkm-flow.md` sections 1.6 and 2.5 (UMKM rubric, PROD-01 and PROD-02, fidelity thresholds), `13-guardrails-and-safety.md` (G4 to G7, Content Safety image analysis, brand guardrails in code, handling blocks), `22-model-selection.md` (two-stage Guardian, borderline escalation, `JUDGE_BORDERLINE_MARGIN` 8, effort ceilings, UMKM costs), `16-eval-and-observability.md` (judge agreement, independent judge, telemetry), `21-region-placement.md` (Read OCR and embeddings in East US), `docs/architecture/overall-flow.md` diagram 4, `docs/research/99-synthesis.md` (C6, C12, C13, C14, C16, L7, L8, L9, L14), `docs/deployment/00-conventions.md`, constitution v2.0.0 (UMKM only, no tier).
 
 ### Terms
 
@@ -24,7 +24,7 @@ Sources of truth: `docs/research/technical/20-anti-ai-slop.md` section 3 (Slop D
 - **Brand score**: the brand rubric score, `sum(weight * score / 5)` over applicable criteria, 0 to 100 (brand book section 12).
 - **Slop score**: the Slop Detector score on the same formula over the slop criteria, 0 to 100 (higher is less sloppy); separate gate: at least 75 passes, 60 to 74 refine, below 60 fail.
 - **First pass**: the vision judgment on `chat` (`gpt-6-luna`, effort `xhigh`) that runs on every evaluation not stopped by a code hard gate.
-- **Final judge**: the vision judgment on `vision-judge` (`gpt-6-sol`, effort `high`), run when the escalation policy requires it.
+- **Final judge**: the vision judgment on `vision-judge` (`gpt-6-sol`, effort `high`), run only when the first pass is borderline.
 - **Borderline**: a first-pass result whose brand score or slop score lies within `JUDGE_BORDERLINE_MARGIN` (8 points) of its pass mark, or that fails a vision-decided hard gate.
 - **Fix route**: `post` (deterministic Composer fix, never consumes a loop), `regenerate` (back to the Art Director, consumes a loop), `rewrite` (Copywriter), `none` (flag only, human review).
 - **Calibration file**: the versioned thresholds for every code check and the judge margin, with per-image-engine overrides and a status (`uncalibrated` or `calibrated`).
@@ -38,7 +38,15 @@ Sources of truth: `docs/research/technical/20-anti-ai-slop.md` section 3 (Slop D
 - Q: What happens when the final gate on a composed asset finds only issues that are fixable in post? → A: At most one re-compose cycle per run: when the final gate returns no regenerate-worthy or unfixable failure and at least one `post` finding, the engine calls the Composer hook once more with those fixes and re-runs the final gate; the image is never regenerated at the final stage and no loop is consumed; if the second final gate still does not pass, the result is returned with its findings flagged and outcome `needs_review` (assumed, pending user review).
 - Q: Who runs image Content Safety analysis on candidates and composed assets? → A: The Guardian maps the safety results it receives (the 005 generation safety result for base images, the 009 composed-asset analysis for final assets) and runs image Content Safety analysis itself only when a required result is missing (a candidate from an engine without a verified built-in filter, or any composed asset), failing closed if the analysis is unavailable (assumed, pending user review).
 - Q: What does the Guardian return when a vision judge cannot produce a valid judgment? → A: One repair retry on invalid structured output, then one retry on `chat-fallback` (`gpt-6-sol`, effort `high`) for deployment errors or a 60-second timeout; if the vision stage still has no valid judgment the Guardian returns `refine` (never `pass`) with the code and text findings plus INFO finding `GRD-JUDGE-01` (fix `none`), judge `code_only` (or `first_pass` when only the final judge failed), so no loop is consumed and the run ends `needs_review` (assumed, pending user review).
-- Q: At what scope are calibrated thresholds set and who may change them? → A: One platform calibration file versioned in the repository with optional per-image-engine overrides applied by the engine that served the candidate; tenants and brands cannot change calibrated thresholds (they own only rubric pass marks, weights, criteria and gates through 004 and 012); while the file status is `uncalibrated`, non-hard-gate code checks report at most MINOR and hard gates keep their initial values (assumed, pending user review).
+- Q: At what scope are calibrated thresholds set and who may change them? → A: One platform calibration file versioned in the repository with optional per-image-engine overrides applied by the engine that served the candidate; tenants and brands cannot change calibrated thresholds (they own only rubric pass marks, weights, criteria and gates through 004); while the file status is `uncalibrated`, non-hard-gate code checks report at most MINOR and hard gates keep their initial values (assumed, pending user review).
+
+### Session 2026-09-30 (descope)
+
+- Q: Is the always-on enterprise final judge (`JUDGE_ESCALATION_MODE` `always` / `enterprise=always`) kept? → A: No. Banking and enterprise are hard-removed and there is no tier concept; the final judge runs only when the first pass is borderline (margin 8, `JUDGE_BORDERLINE_MARGIN`); the Guardian reads no escalation mode and no tier profile value.
+- Q: Which rubric does the Guardian score at runtime? → A: Only the resolved UMKM rubric from 004 (template pass 75, loop cap 2) plus the Slop Detector (pass 75); the bank brand book rubric (8 criteria, 22 hard gates, pass 80) is not a runtime rubric; brand book section 12 remains only the output shape reference.
+- Q: Is the enterprise rule-by-rule Guardian report on the console (US6) kept? → A: No. The report is served only to the seller result view, where the Detail toggle reveals rule ids, scores, gates, judges and versions; no console audience, no Marketing, Designer, Compliance or Admin roles.
+- Q: Are enterprise legal gates (OJK footer OCR, `REG-OJK-*`, LF-01 to LF-10, T&C QR, `REG-AUD-01`, `REG-HITL-01`, `REG-PDP-01`) evaluated? → A: No. The final-gate OCR diff verifies the UMKM required disclaimers supplied by the 008 rules hook (for example the `AI-01` "Dibuat dengan AI" label); no bank rule ids, bank legal footers or rules tied to the deleted spec 012.
+- Q: Does any Guardian data, setting, metric or span carry a tier? → A: No. Tier fields, tier attributes (`jagarupa.tier`), per-tier cost targets and tier-based behavior are removed; policy is fixed: loop cap 2, Guardian pass 75 (UMKM rubric), Slop pass 75, borderline escalation only.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -62,7 +70,7 @@ Bu Sari's picked candidate (her real "Keripik Pedas Level 5" jar composited into
 
 ### User Story 2 - Slop Detector gates "AI look" separately and fixes cheap issues in post (Priority: P1)
 
-Alongside the brand rubric, the Slop Detector scores texture realism, color and grade, light and physics, composition and variety, local authenticity, product and artifacts, and (at the final gate) copy voice. Its three hard gates are text in the base image, product fidelity and anatomy errors. Findings such as candy saturation, teal-orange grading or a missing noise floor are marked `fix: post` and go to the Composer as deterministic fixes (brand grade, saturation pull-back, grain) without using one of the tier's loops; waxy skin, a Western kitchen, a floating product or a cluttered headline zone go back to the Art Director with a concrete hint.
+Alongside the brand rubric, the Slop Detector scores texture realism, color and grade, light and physics, composition and variety, local authenticity, product and artifacts, and (at the final gate) copy voice. Its three hard gates are text in the base image, product fidelity and anatomy errors. Findings such as candy saturation, teal-orange grading or a missing noise floor are marked `fix: post` and go to the Composer as deterministic fixes (brand grade, saturation pull-back, grain) without using one of the two loops; waxy skin, a Western kitchen, a floating product or a cluttered headline zone go back to the Art Director with a concrete hint.
 
 **Why this priority**: Anti-slop by construction is a constitution principle (VII) and a core differentiator; fix-in-post is the main cost and latency lever (doc 20 technique 28).
 
@@ -78,28 +86,27 @@ Alongside the brand rubric, the Slop Detector scores texture realism, color and 
 
 ---
 
-### User Story 3 - Two-stage judging with borderline escalation (UMKM) and always-on final verdict (enterprise) (Priority: P1)
+### User Story 3 - Two-stage judging with borderline escalation (Priority: P1)
 
-Every evaluation that is not stopped by a code hard gate gets a vision first pass on Luna at `xhigh`. For UMKM tenants the Sol `high` final judge runs only when the first pass is borderline (within 8 points of the brand pass mark or of the slop pass mark, or a vision-decided hard gate fails). For enterprise tenants the final judge runs whenever the first pass would end the loop (pass, post-only, or last allowed loop) and at the final gate. The final judge decides the vision criteria; code results are never overridden by a model.
+Every evaluation that is not stopped by a code hard gate gets a vision first pass on Luna at `xhigh`. The Sol `high` final judge runs only when the first pass is borderline (within 8 points of the brand pass mark or of the slop pass mark, or a vision-decided hard gate fails). The final judge decides the vision criteria; code results are never overridden by a model.
 
-**Why this priority**: The two-stage design is mandatory to keep the UMKM run near USD 0.14 while giving the bank tier its stronger verdict (doc 22, constitution IX).
+**Why this priority**: The two-stage design is mandatory to keep the run near USD 0.14 while still giving close calls a stronger verdict (doc 22, constitution V and IX).
 
-**Independent Test**: Run the Guardian on 10 prepared base images on `dev` with a UMKM and an enterprise profile; verify that for UMKM the final judge ran exactly on the borderline cases and for enterprise on every loop-ending evaluation, that each verdict records both judgments and the model deployments and efforts used, and that no call used Astra, `max` effort or Sol above `high`.
+**Independent Test**: Run the Guardian on 10 prepared base images on `dev`; verify that the final judge ran exactly on the borderline cases, that each verdict records both judgments and the model deployments and efforts used, and that no call used Astra, `max` effort or Sol above `high`.
 
 **Acceptance Scenarios**:
 
-1. **Given** a UMKM candidate with a first-pass brand score of 82 against pass 75 and slop score 88, **When** escalation is evaluated, **Then** it is not borderline, the final judge does not run, and the verdict has judge `first_pass`.
-2. **Given** a UMKM candidate with a first-pass brand score of 70 against pass 75, **When** escalation is evaluated, **Then** it is borderline, the final judge runs on `vision-judge`, its vision criterion scores replace the first-pass ones, and the verdict has judge `final` and `borderline: true`.
-3. **Given** an enterprise candidate whose first pass passes, **When** escalation is evaluated, **Then** the final judge runs even though the result is not borderline.
-4. **Given** an enterprise candidate whose first pass clearly fails with regenerate findings and loops remaining, **When** escalation is evaluated, **Then** the final judge is not called (the candidate is regenerated anyway), keeping the enterprise cost to about one final judgment per run plus the final gate.
-5. **Given** the final judge disagrees with the first pass on pass or fail, **When** the verdict is stored, **Then** both judgments are kept for agreement statistics and the final judge's result decides.
-6. **Given** the first pass returns invalid structured output twice and the fallback also fails, **When** the Guardian aggregates, **Then** the verdict is `refine` with judge `code_only`, the code and text findings, and INFO finding `GRD-JUDGE-01`; it is never `pass`.
+1. **Given** a candidate with a first-pass brand score of 82 against pass 75 and slop score 88, **When** escalation is evaluated, **Then** it is not borderline, the final judge does not run, and the verdict has judge `first_pass`.
+2. **Given** a candidate with a first-pass brand score of 70 against pass 75, **When** escalation is evaluated, **Then** it is borderline, the final judge runs on `vision-judge`, its vision criterion scores replace the first-pass ones, and the verdict has judge `final` and `borderline: true`.
+3. **Given** a candidate whose first pass clearly passes or clearly fails (outside the margin, no vision-decided gate failure), **When** escalation is evaluated, **Then** the final judge is not called, whether the evaluation is in-loop or at the final gate.
+4. **Given** the final judge disagrees with the first pass on pass or fail, **When** the verdict is stored, **Then** both judgments are kept for agreement statistics and the final judge's result decides.
+5. **Given** the first pass returns invalid structured output twice and the fallback also fails, **When** the Guardian aggregates, **Then** the verdict is `refine` with judge `code_only`, the code and text findings, and INFO finding `GRD-JUDGE-01`; it is never `pass`.
 
 ---
 
 ### User Story 4 - Final gate on composed assets verifies typeset text and safety (Priority: P2)
 
-After the Composer (009) typesets the headline, price, disclaimers, logo and halal mark onto each channel asset, the final gate re-uses the same engine with composed-asset checks: Read OCR on each asset is diffed against the approved copy and the exact required disclaimer strings; grade, saturation, noise floor and halo checks run after post-processing; product fidelity is re-verified structurally; the full rubric (legal and claims, logo integrity, typography and contrast, channel fit) is scored; and the composed asset's Content Safety result is mapped. Post-fixable issues get one re-compose cycle.
+After the Composer (009) typesets the headline, price, disclaimers, logo and halal mark onto each channel asset, the final gate re-uses the same engine with composed-asset checks: Read OCR on each asset is diffed against the approved copy and the exact required disclaimer strings; grade, saturation, noise floor and halo checks run after post-processing; product fidelity is re-verified structurally; the full UMKM rubric (logo integrity, typography and contrast, composition and channel fit, copy and tone) is scored with claims and disclaimer findings from the rules hook; and the composed asset's Content Safety result is mapped. Post-fixable issues get one re-compose cycle.
 
 **Why this priority**: The composed asset is what the seller exports; OCR diff is the proof that exact text was typeset correctly (constitution VI). It depends on the Composer (009) for real assets, so it follows the in-loop stage.
 
@@ -108,7 +115,7 @@ After the Composer (009) typesets the headline, price, disclaimers, logo and hal
 **Acceptance Scenarios**:
 
 1. **Given** a composed Instagram asset whose OCR tokens all match the approved headline, price and footer (fuzzy ratio at least 0.85 per token run), **When** the final gate runs, **Then** `SLP-C07` passes for the composed variant and no stray-text finding is raised.
-2. **Given** a composed bank asset where the OJK footer line is cut off at the bottom, **When** OCR diff runs, **Then** the required disclaimer string supplied by the rules hook is not found exactly, the corresponding hard gate (for example `REG-OJK-01`) fails as a BLOCKER with the footer box as region, fix `post` and target `composer`.
+2. **Given** a composed Instagram asset where the required "Dibuat dengan AI" label line is cut off at the bottom, **When** OCR diff runs, **Then** the required disclaimer string supplied by the rules hook is not found exactly, the rule id attached to it (for example `AI-01`) fails as a BLOCKER with the footer box as region, fix `post` and target `composer`.
 3. **Given** a composed asset whose Content Safety worst severity is 2, **When** the verdict is aggregated, **Then** finding `REG-SAFE-01` is MAJOR with fix `none` and a `needsReview` flag, the verdict cannot be `pass`, and the run outcome is `needs_review`.
 4. **Given** a composed asset with Content Safety severity 4 or above, **When** the verdict is aggregated, **Then** `REG-SAFE-01` is a BLOCKER, the verdict is `fail`, and the asset is never offered for export.
 5. **Given** a final gate that returns only post findings, **When** the engine handles it, **Then** the Composer hook is called once more with those fixes, the final gate re-runs, and a second post-only or failing result ends the run with findings flagged and outcome `needs_review` without a third compose.
@@ -134,20 +141,9 @@ On her phone Bu Sari opens the result. Each finding appears as a red-pen outline
 
 ---
 
-### User Story 6 - Enterprise reviewers read a rule-by-rule Guardian report (Priority: P2)
+### User Story 6 (removed by descope 2026-09-30)
 
-A Marketing or Compliance member at Bank Nusantara Prima opens the run on the desktop console and sees the Guardian report: for each candidate and stage, the brand score with every criterion (score 0 to 5, weight, weighted points, minimum met), the slop score with its criteria, all hard gates with pass, fail, delegated or not evaluated, every finding with rule id, severity, method, evidence (region, OCR quote or metric), fix route, target and status (open, fixed in post, resolved in a later loop), the judges and deployments used, and the rubric, pack and calibration versions. The report is the input for their approval (010).
-
-**Why this priority**: Compliance review for regulated brands needs rule-level evidence (brand book section 12, constitution X), but it builds on the verdicts of US1 to US4.
-
-**Independent Test**: Sign in as an enterprise Compliance member on `dev`, open a run with at least one loop, and verify the report lists every verdict of the run in order with all criteria and gates, and that a member of another tenant gets not found.
-
-**Acceptance Scenarios**:
-
-1. **Given** a run with an in-loop fail, a loop, an in-loop pass and a final gate, **When** the report opens, **Then** four verdicts are listed in order with stage, loop, judge, scores and routes.
-2. **Given** a hard gate that is a process gate (for example human approval before publish), **When** the report renders, **Then** it is shown as "delegated" to the owning feature, not as passed.
-3. **Given** a finding with an evidence image (OCR crop, fidelity pair), **When** the reviewer opens it, **Then** the evidence loads through a short-lived per-file read link after an ownership check.
-4. **Given** the enterprise console, **When** the reviewer switches a finding list filter (severity, method, gate), **Then** the list updates without reloading the run.
+The enterprise rule-by-rule console report was removed with the banking and enterprise scope. Rule-level detail for the seller lives behind the "Detail" toggle of US5. The story number is kept so references stay traceable.
 
 ---
 
@@ -170,14 +166,14 @@ An operator runs the calibration procedure on `dev`: about 30 consented real UMK
 
 ### Edge Cases
 
-- Read OCR (East US) unavailable or times out: retry once; if still unavailable, `SLP-C07` is not decided in code, the vision judge is asked explicitly for visible text, finding `GRD-OCR-01` (INFO) is added, the verdict cannot be `pass` when the gate is a hard gate for the tier, and the run ends `needs_review` if no later evaluation succeeds.
+- Read OCR (East US) unavailable or times out: retry once; if still unavailable, `SLP-C07` is not decided in code, the vision judge is asked explicitly for visible text, finding `GRD-OCR-01` (INFO) is added, the verdict cannot be `pass` while `SLP-G01` is undecided, and the run ends `needs_review` if no later evaluation succeeds.
 - Multimodal embeddings unavailable: sameness and fidelity fall back to perceptual hash, structure and color metrics only; the report marks the embedding metrics as missing.
-- Candidate without a product (enterprise scene-only brief): fidelity checks and `SLP-G02` / `PROD-01` / `PROD-02` are `not_applicable`, and their criteria weights are renormalized away.
+- Candidate without a product (a scene-only brief, where the profile allows it): fidelity checks and `SLP-G02` / `PROD-01` / `PROD-02` are `not_applicable`, and their criteria weights are renormalized away.
 - No people visible: anatomy checks (`SLP-V02`, `SLP-C04` skin proxy) are `not_applicable`; the code people detector only decides whether the vision anatomy check is asked, never passes or fails anatomy itself.
 - Product label legitimately contains text: OCR words inside the product region placed by composite-back are excluded from `SLP-C07` and compared against the library label text for fidelity instead.
 - Brand with fewer than 3 prior outputs: sameness compares with what exists; with none, `SLP-C08` is `not_applicable`.
-- The resolved rubric contains a hard gate with no registered evaluator for its method (for example a pack not yet published by 008): the gate is reported `not_evaluated`, INFO finding `GRD-GATE-01` is added, and the verdict cannot be `pass`.
-- Process gates (asset record saved before approval, human approval before publish, consent records for people photos) are reported `delegated` to the owning features and do not block the Guardian verdict.
+- The resolved rubric contains a hard gate with no registered evaluator for its method (for example a category gate whose pack is not yet published by 008): the gate is reported `not_evaluated`, INFO finding `GRD-GATE-01` is added, and the verdict cannot be `pass`.
+- Process gates owned by other features (for example consent tags for people photos, 003; seller approval before export, 010) are reported `delegated` to the owning features and do not block the Guardian verdict.
 - Vision judge returns a region outside the image or with zero area: the region is clamped to the image or dropped; the finding stays.
 - Vision judge hallucinates a finding for a check that code already decided (for example claims stray text where OCR found none): code wins for code-decided checks; the disagreement is recorded as a judge warning for calibration.
 - Content Safety result missing for a candidate from an engine without a verified built-in filter: the Guardian runs image analysis before any other check; unavailable means fail closed with `IMAGE_SAFETY_UNAVAILABLE` semantics (no verdict other than `fail`).
@@ -232,7 +228,7 @@ An operator runs the calibration procedure on `dev`: about 30 consented real UMK
 - **FR-025**: The first pass MUST call the deployment named by `GUARDIAN_FIRST_PASS_DEPLOYMENT` (`chat`, `gpt-6-luna`) at effort `xhigh` with a strict structured output: per applicable vision criterion a score 0 to 5 with a short note, and findings with rule id (from the supplied catalog only), severity, normalized region, evidence summary, fix route (only among the routes the rule allows), and fix hint; brand and slop vision checks MUST be judged in one call per stage.
 - **FR-026**: The vision prompt MUST include the rubric criteria and scoring guides, the applicable hard gate and check texts, the code metrics summary and OCR boxes, the shot spec and (for fidelity) the original cutout; it MUST NOT include the logo as an image to regenerate, user free text beyond the structured brief, or other tenants' data; images MUST be downscaled to at most 1536 px long edge.
 - **FR-027**: The final judge MUST call `vision-judge` (`gpt-6-sol`) at `JUDGE_REASONING_EFFORT` (`high`, the ceiling) with the same structured output and a distinct instruction; it MUST NOT see the first-pass scores; its vision criterion scores and vision findings MUST replace the first-pass ones for the verdict, and both judgments MUST be stored.
-- **FR-028**: Escalation MUST follow the tier profile value `judgeEscalation` resolved from `JUDGE_ESCALATION_MODE`: `borderline` runs the final judge only when the first-pass brand score or slop score is within `JUDGE_BORDERLINE_MARGIN` (8) of its pass mark or a vision-decided hard gate fails; `always` runs it whenever the first-pass outcome would end the loop (pass, post-only verdict, or the last allowed loop) and on every final-gate evaluation that is not short-circuited by a code hard gate; the engine MUST NOT branch on tier.
+- **FR-028**: Escalation MUST be borderline only, at both stages: the final judge runs only when the first-pass brand score or slop score is within `JUDGE_BORDERLINE_MARGIN` (8, overridable by the calibration file) of its pass mark or a vision-decided hard gate fails; no escalation mode setting or profile value is read and there is no always-on mode.
 - **FR-029**: Invalid structured output MUST get one repair retry; deployment errors, throttling after the 005-style backoff, or a 60-second timeout MUST retry once on `chat-fallback` (`gpt-6-sol`, `high`); if no valid judgment results, the Guardian MUST return `refine` with finding `GRD-JUDGE-01` (INFO, fix `none`) and never `pass`.
 - **FR-030**: The api MUST refuse to start if any Guardian deployment is configured with `max` effort, Sol above `high`, or an Astra model.
 - **FR-031**: Model usage of every Guardian call (deployment, effort, input, output and reasoning tokens, cost) MUST be recorded in the usage ledger for the run.
@@ -258,12 +254,12 @@ An operator runs the calibration procedure on `dev`: about 30 consented real UMK
 
 - **FR-043**: The final gate MUST evaluate each composed channel asset separately and return one verdict per asset; the run-level final verdict MUST be the worst of the asset verdicts.
 - **FR-044**: The final gate MUST consume the composed-asset input contract frozen here (asset reference, channel id, size, approved copy strings, required disclaimer strings with rule ids, layout boxes by role, logo box, product placement, grade recipe applied, safety result) that the Composer (009) supplies.
-- **FR-045**: The final gate MUST score the full rubric (including legal and claims, logo integrity, typography and legibility, composition and channel fit, copy and tone) and the full Slop Detector (including copy voice), evaluating code gates from the layout record (for example legal text minimum size and contrast at least 4.5:1, numbers matching the brief via OCR) and channel checks through the rules hook.
+- **FR-045**: The final gate MUST score the full UMKM rubric (including logo integrity, typography and legibility, composition and channel fit, copy and tone) and the full Slop Detector (including copy voice), evaluating code gates from the layout record (for example disclaimer text minimum size and contrast at least 4.5:1, prices and discounts matching the brief via OCR) and claims and channel checks through the rules hook.
 - **FR-046**: When the final gate has at least one open `post` finding, no open finding routed `regenerate` and no open BLOCKER routed `none`, the engine MUST call the Composer hook once more with those fixes and re-run the final gate (route `composer_recompose`); at most one re-compose per run; no image regeneration at the final stage.
 
 **Hard gates as data**
 
-- **FR-047**: Hard gates MUST be the union of the resolved rubric's hard gates, the Slop Detector gates `SLP-G01` to `SLP-G03`, and `REG-SAFE-01`; a gate evaluator catalog (data) MUST map each gate id to its evaluator: a code check, the rules hook, the vision judge, or `delegated` to another feature (for example `REG-AUD-01`, `REG-HITL-01`, `REG-PDP-01`).
+- **FR-047**: Hard gates MUST be the union of the resolved rubric's hard gates, the Slop Detector gates `SLP-G01` to `SLP-G03`, and `REG-SAFE-01`; a gate evaluator catalog (data) MUST map each gate id to its evaluator: a code check, the rules hook, the vision judge, or `delegated` to another feature (for example consent tags for people photos to 003, seller approval before export to 010).
 - **FR-048**: A gate with no available evaluator for its stage MUST be reported `not_evaluated` with finding `GRD-GATE-01` and MUST prevent a `pass`.
 - **FR-049**: Gates and checks MUST declare applicable stages and conditions (product present, people present, channel type) as data; not applicable gates MUST be reported `not_applicable`.
 
@@ -276,18 +272,16 @@ An operator runs the calibration procedure on `dev`: about 30 consented real UMK
 **Seller UI (UMKM, mobile-first)**
 
 - **FR-053**: The seller result view MUST draw each finding with a region as a numbered red-pen outline on the image (scaled to any viewport), list findings grouped as fixed automatically (`post`, applied), made again (`regenerate`, resolved in a later loop) and to check (open or `needsReview`), and link each note to its outline.
-- **FR-054**: Each finding MUST show a friendly explanation from i18n message files per rule id and audience (casual Bahasa for sellers, formal for the console), with parameters; model free text and fix hints MUST never be shown raw.
+- **FR-054**: Each finding MUST show a friendly explanation from i18n message files per rule id (casual Bahasa for sellers, with an English variant), with parameters; model free text and fix hints MUST never be shown raw.
 - **FR-055**: The seller view MUST offer a before/after slider comparing the original cutout crop with the result product crop, with the plain-language fidelity outcome.
-- **FR-056**: Rule ids, scores, judges and versions MUST be hidden by default on the seller view and available behind a "Detail" toggle.
+- **FR-056**: Rule ids, scores (per criterion for brand and slop), hard gate results (including `delegated` and `not_evaluated`), judges and rubric, pack and calibration versions MUST be hidden by default on the seller view and available behind a "Detail" toggle.
 - **FR-057**: BLOCKER findings on a returned candidate MUST remain visible and MUST NOT be dismissible in this feature.
 - **FR-075**: Red-pen notes, finding lists and the fidelity slider MUST be operable by keyboard and screen reader (each outline has an accessible name with its number and explanation; the slider exposes its value), severity MUST be conveyed by icon shape and text in addition to color, and numeric parameters (percent, delta E, scores) MUST be formatted per locale.
 - **FR-076**: Evidence crops MUST be stored as JPEG or PNG of at most 200 KB each (overview at most 400 KB) and loaded lazily; the seller view MUST show a clear state while the report loads, when no verdict exists yet (`GUARDIAN_REPORT_UNAVAILABLE`), and when evidence links fail.
 
-**Enterprise report (console, desktop-first)**
+**Report access**
 
-- **FR-058**: The console MUST show a rule-by-rule Guardian report per run: every verdict in order with stage, loop, judge, verdict and route; per criterion raw score, weight, weighted points and minimum met for brand and slop; every hard gate with its result; every finding with rule id, severity, method, gate, evidence, fix route, target, status; judges with deployment, model version and effort; rubric, pack and calibration versions.
-- **FR-059**: The report MUST support filtering findings by severity, method, gate and status, and MUST open evidence through per-file read links.
-- **FR-060**: The report MUST be readable by every role that may view runs in the tenant (UMKM owner; enterprise marketing, designer, compliance, admin) and by demo sessions; it MUST return not found for runs of other tenants.
+- **FR-060**: The report MUST be readable by the tenant owner and by demo sessions (demo tenant only); it MUST return not found for runs of other tenants.
 - **FR-061**: The report MUST be fetched through a Server Action backed by an api operation; no new BFF Route Handler.
 
 **Calibration**
@@ -305,15 +299,17 @@ An operator runs the calibration procedure on `dev`: about 30 consented real UMK
 
 **Observability and audit**
 
-- **FR-069**: Every evaluation MUST emit OTel spans (`jr.guardian.evaluate`, child spans per phase and per external call) with `jagarupa.*` attributes: tenant, tier, run, candidate, stage, loop, engine, verdict, score, slop score, judge, borderline, escalated, hard gate failures, calibration version, cost and latency; no image bytes, prompts or copy text in telemetry.
+- **FR-069**: Every evaluation MUST emit OTel spans (`jr.guardian.evaluate`, child spans per phase and per external call) with `jagarupa.*` attributes: tenant, run, candidate, stage, loop, engine, verdict, score, slop score, judge, borderline, escalated, hard gate failures, calibration version, cost and latency; no image bytes, prompts or copy text in telemetry.
 - **FR-070**: The run's audit record MUST include every verdict's findings with rule ids, gates, judges and deployments, rubric, pack and calibration versions (feeding the 006 audit record).
-- **FR-071**: The system MUST emit metrics for the brand health dashboard: slop score and brand score per loop, first-pass pass rate, escalation rate, first-pass versus final agreement, top rule ids, post-fix versus regenerate share, product fidelity pass rate, per engine and tier.
+- **FR-071**: The system MUST emit metrics for the brand health dashboard: slop score and brand score per loop, first-pass pass rate, escalation rate, first-pass versus final agreement, top rule ids, post-fix versus regenerate share, product fidelity pass rate, per engine.
 
 **Tenancy and contracts**
 
 - **FR-072**: All Guardian data MUST be tenant-scoped with the tenant taken only from the session context passed by 006; the sameness history MUST only compare within the same tenant and brand; a cross-tenant negative test MUST cover report read, evidence links and sameness history.
 - **FR-073**: The extended verdict schema, composed-asset input, vision judgment structured output, calibration file, Slop Detector definition, gate evaluator catalog, report response, event additions and error codes MUST be frozen as flat JSON Schemas (no `anyOf`, `oneOf`, `allOf`) and checked by contract tests on every pull request without Azure.
-- **FR-074**: All seller and console copy for this feature MUST live in `messages/{id,en}.json` from the first commit, with an i18n parity check requiring a seller and a console message for every rule id in the Slop Detector definition and the Guardian catalog.
+- **FR-074**: All seller copy for this feature MUST live in `messages/{id,en}.json` from the first commit, with an i18n parity check requiring a seller message in both languages for every rule id in the Slop Detector definition and the Guardian catalog.
+
+Removed by descope (2026-09-30): FR-058, FR-059 (enterprise rule-by-rule console report and its filters).
 
 ### Key Entities
 
@@ -327,7 +323,7 @@ An operator runs the calibration procedure on `dev`: about 30 consented real UMK
 - **Calibration report**: metric distributions, proposed thresholds, error rates, kappa per gate, first-pass versus final agreement.
 - **Output fingerprint**: per brand, the last 30 output perceptual hashes and image embeddings with candidate references (tenant-scoped).
 - **Composed asset input**: what the final gate consumes from the Composer: asset reference, channel, size, approved copy strings, required disclaimers with rule ids, layout boxes, logo box, product placement, grade recipe, safety result.
-- **Guardian report**: per run, the ordered verdicts with evidence links for the seller view and the console report.
+- **Guardian report**: per run, the ordered verdicts with evidence links for the seller result view and its Detail toggle.
 
 ## Success Criteria *(mandatory)*
 
@@ -337,27 +333,28 @@ An operator runs the calibration procedure on `dev`: about 30 consented real UMK
 - **SC-002**: On the day-1 labeled set, stray text in base images (`SLP-G01`) and warped or recolored products (`SLP-G02`) are caught in at least 95% of seeded cases, with at most 10% false fails on genuine composites and real photos.
 - **SC-003**: Cohen's kappa between Guardian and human labels is at least 0.6 on each Slop hard gate, and in-loop pass or fail agrees with the independent judge on at least 80% of golden-set runs.
 - **SC-004**: 0 loops are consumed by findings whose only fix route is `post`, and at least half of all non-passing findings on the golden set are resolved in post.
-- **SC-005**: Average Guardian model cost per UMKM run is at most about USD 0.025 (first pass plus borderline escalation), and per enterprise run at most about USD 0.10, as recorded in the usage ledger.
+- **SC-005**: Average Guardian model cost per UMKM run is at most about USD 0.025 (first pass plus borderline escalation), as recorded in the usage ledger.
 - **SC-006**: An in-loop evaluation returns within 30 seconds at p50 and 60 seconds at p95 for UMKM (90 seconds at p95 when the final judge runs); code checks alone complete in under 3 seconds at p95.
 - **SC-007**: In a hallway test with 5 sellers, at least 4 can say in their own words what was wrong and what the app fixed from the result view alone, without seeing rule ids.
-- **SC-008**: Enterprise reviewers can find the evidence for any finding in the report in under 30 seconds.
 - **SC-009**: 0 cross-tenant reads of reports, evidence or sameness history in the negative test suite.
 - **SC-010**: Every threshold change after calibration takes effect without a code change, and 100% of verdicts record the calibration version.
+
+Removed by descope (2026-09-30): SC-008 (enterprise reviewer evidence lookup).
 
 ## Assumptions
 
 - The 006 engine, hooks, contracts and events are merged; this feature registers implementations and adds optional fields and one route value, never changing existing fields.
 - The 006 finished edge treats a `refine` verdict without `regenerate` findings as ending the loop without consuming one; 006 forwards `post` findings on every route to the Copywriter (FR-036, FR-037 make this explicit).
 - The re-compose cycle at the final stage is added as one additive conditional edge in the 006 workflow (final gate to Composer hook, then final gate), guarded to at most one cycle.
-- Rules pack content (claims, banned phrases beyond the Slop lists, disclaimers, channel CH-xxx checks) comes from the 006 rules hook, implemented by 008; until 008 is merged the default hook (seed lists, no disclaimers) is used and enterprise legal gates without evaluators report `not_evaluated`.
+- Rules pack content (claims, banned phrases beyond the Slop lists, disclaimers, channel CH-xxx checks) comes from the 006 rules hook, implemented by 008; until 008 is merged the default hook (seed lists, no disclaimers) is used and category gates without evaluators report `not_evaluated`.
 - Composer rendering is 009; until it is merged the final gate returns `not_evaluated` (006 default behavior), and the final gate is developed against composed assets that satisfy the composed-asset input contract.
 - The Slop Detector definition is authored in this feature from doc 20 section 3 and served through a provider interface; 008 later publishes the same content as pack `global/slop-detector`.
 - Rule ids for Slop checks and gates (`SLP-*`), Guardian internal findings (`GRD-*`) and palette findings (`BRD-PAL-*`) are owned here; product and regulatory ids (`PROD-*`, `REG-*`, `HAL-*`, `CH-*`) come from rubrics and packs.
 - Copy-stage checks `SLP-T01` to `SLP-T04` (banned phrases, em dash, emoji, exclamation) are already reported by 006 copy checks; this feature adds `SLP-T05` to `SLP-T08`.
 - Image embeddings use Azure Vision multimodal embeddings 4.0 in East US (C16); OCR uses Read 4.0 in East US; both retire 2028-09-25, which is beyond the hackathon and pilot.
 - Local person, face and hand presence detection runs in the api container on CPU (for example OpenCV YuNet for faces and a lightweight hand detector); it never identifies people.
-- Constitution V and doc 22 describe the Sol verdict as the "final verdict": in `always` mode it runs on every evaluation whose outcome ends the loop (pass, post-only, none-only, last loop) and on every final-gate evaluation; an intermediate in-loop rejection that sends the candidate back for regeneration is not a final verdict, which matches the doc 22 cost model of about one Sol call per enterprise run plus the final gate.
-- Tier values used here (`judgeEscalation`, pass marks, loop caps) come from the resolved profile and rubric; `JUDGE_ESCALATION_MODE` defaults are `umkm=borderline`, `enterprise=always`.
+- Constitution V describes the Sol verdict as the "final verdict" only when borderline; clear passes and clear failures are decided by the first pass, which matches the doc 22 UMKM cost model (Sol on about 30% of runs).
+- Pass marks and the loop cap come from the resolved UMKM rubric (004: pass 75, `refine.max_loops` 2); there is no tier value and no escalation mode setting.
 - Evidence and verdict retention follows the run's candidate retention from 006; the output fingerprint history is kept for the last 30 outputs per brand.
 - The independent eval judge endpoint and golden-set dashboards belong to the eval and observability work; this feature supplies verdict data, metrics and the calibration procedure.
 
@@ -366,7 +363,7 @@ An operator runs the calibration procedure on `dev`: about 30 consented real UMK
 - Rules pack content, claim lexicons, disclaimer texts, channel packs and pack resolution (008).
 - Composer rendering, grade, grain, LUT, crops, typesetting and composed-asset production (009); this feature only consumes composed assets and requests fixes.
 - Human approval, waivers or overrides of findings, export and sharing (010).
-- MCP tools (011) and enterprise brand book ingestion and rubric authoring (012).
+- MCP tools (011). Brand book PDF ingestion, rubric authoring and every bank or enterprise rubric, gate and report are hard-removed (constitution v2.0.0), not deferred.
 - The independent evaluation endpoint, blind A/B/C study and brand health dashboard UI (eval and observability work); this feature emits their data.
 - Custom Content Safety categories for competitor logos (preview; the vision judge covers the risk).
-- Changing tier loop caps, pass marks or escalation modes per tenant beyond the resolved profile and rubric.
+- Changing loop caps, pass marks or the escalation policy per tenant beyond the resolved rubric.

@@ -1,6 +1,6 @@
 # JagaRupa
 
-Agentic, on-brand campaign image studio for Indonesian UMKM sellers (hero tier) and the banks that serve them (enterprise tier), built on Microsoft Foundry for the Microsoft Agentic AI Hackathon.
+Agentic, on-brand campaign image studio for Indonesian UMKM sellers, built on Microsoft Foundry for the Microsoft Agentic AI Hackathon. Banking / enterprise scope was removed on 2026-09-30 (constitution v2.0.0).
 
 > **Status (2026-09-30):** repository bootstrapped from the MII Template Dashboard. Features are being specified with GitHub Spec Kit (`specs/NNN-*`). Template modules not needed by JagaRupa are removed in feature `001-platform-foundation`.
 

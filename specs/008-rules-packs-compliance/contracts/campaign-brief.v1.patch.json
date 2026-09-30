@@ -1,5 +1,5 @@
 {
-  "$comment": "Additive patch to contracts/campaign/campaign-brief.v1.schema.json (006). Apply: (1) add property majorConfirmations; (2) append 'deposito' to properties.enterprise.properties.productType.enum; (3) add the enterprise properties below (all optional). confirmedMajorRuleIds stays accepted for compatibility; admission requires a majorConfirmations entry (with reason) for every open MAJOR pre-check finding. Flat: no anyOf, oneOf or allOf.",
+  "$comment": "Additive patch to contracts/campaign/campaign-brief.v1.schema.json (006). Apply: add property majorConfirmations. confirmedMajorRuleIds stays accepted for compatibility; admission requires a majorConfirmations entry (with reason) for every open MAJOR pre-check finding. Flat: no anyOf, oneOf or allOf.",
   "properties": {
     "majorConfirmations": {
       "type": "array",
@@ -32,83 +32,6 @@
           }
         }
       }
-    }
-  },
-  "enterpriseProductTypeEnumAdditions": [
-    "deposito"
-  ],
-  "enterpriseProperties": {
-    "hasConditions": {
-      "type": "boolean",
-      "description": "Any condition, effort or cost applies (activates LF-02 and the conditional 'gratis' rule)."
-    },
-    "reward": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "type"
-      ],
-      "properties": {
-        "type": {
-          "type": "string",
-          "enum": [
-            "none",
-            "prize",
-            "cashback"
-          ]
-        },
-        "prizeType": {
-          "type": "string",
-          "maxLength": 60
-        },
-        "quantity": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1000000
-        },
-        "cashbackValue": {
-          "type": "string",
-          "maxLength": 40,
-          "description": "Typed value such as 'Rp50.000' or '10%'; rendered verbatim."
-        },
-        "minTransactionIdr": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "capIdr": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "startDate": {
-          "type": "string",
-          "format": "date"
-        },
-        "endDate": {
-          "type": "string",
-          "format": "date"
-        }
-      }
-    },
-    "rankingClaim": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "source",
-        "period"
-      ],
-      "properties": {
-        "source": {
-          "type": "string",
-          "maxLength": 120
-        },
-        "period": {
-          "type": "string",
-          "maxLength": 60
-        }
-      }
-    },
-    "showsPastPerformance": {
-      "type": "boolean"
     }
   }
 }

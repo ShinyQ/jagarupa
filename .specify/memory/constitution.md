@@ -1,38 +1,29 @@
 <!--
 Sync Impact Report
-- Version change: template (unversioned) -> 1.0.0
-- Principles defined (all new):
-  I. BFF Boundary and Thin Proxies
-  II. Tenancy From the Token
-  III. Rules as Data, Code Before Models
-  IV. Real Product Fidelity (Composite-Back)
-  V. Brand Guardian Order: Code, Then Text, Then Vision
-  VI. Exact Text Is Typeset, Never Generated
-  VII. Anti AI-Slop by Construction
-  VIII. Channel Packs Are the Output Contract
-  IX. Model and Cost Ceilings
-  X. Observability and Auditability
-  XI. Security and Privacy (UU PDP)
-  XII. Bahasa First, i18n From Day One
-  XIII. Frozen Contracts, Minimal Tests, Real Azure
-  XIV. Writing Style: No Em Dashes
-- Added sections: Platform and Technology Constraints; Development Workflow and Quality Gates;
-  Governance
-- Removed sections: none (template placeholders replaced)
-- Templates:
-  - .specify/templates/plan-template.md: Constitution Check is derived from this file (no edit needed) ✅
-  - .specify/templates/spec-template.md: no mandatory section change ✅
-  - .specify/templates/tasks-template.md: tests note updated for mandatory contract tests ✅
-  - .github/agents/speckit.*.agent.md: generic, no agent-specific references to fix ✅
-  - README.md / AGENTS.md: already point to this file ✅
+- Version change: 1.0.0 -> 2.0.0 (MAJOR: banking / enterprise tier hard-removed by user decision
+  2026-09-30; tier concept removed; principles redefined)
+- Modified principles:
+  II. Tenancy From the Token (auth sources: Entra ID + demo only; no enterprise containers)
+  III. Rules as Data, Code Before Models (no tier level; no OJK/LPS packs)
+  V. Brand Guardian Order (single policy: loop cap 2, borderline escalation only; seller approval)
+  VI. Exact Text Is Typeset (no OJK footer / bank logos)
+  IX. Model and Cost Ceilings (UMKM-only quality and cost targets; Foundry IQ playbook only)
+  X. Observability (no tier attribute; golden set 20 UMKM briefs)
+  XI. Security and Privacy (single demo tenant)
+  XII. Bahasa First (seller surfaces only)
+- Added sections: Product Scope (UMKM only)
+- Removed sections: none
+- Templates: plan/spec/tasks templates need no change ✅; specs 001 to 011 and 013 descoped in the
+  same PR; spec 012-enterprise-brand-book deleted ✅
 - Deferred TODOs: none
 -->
 
 # JagaRupa Constitution
 
 JagaRupa is an agentic, on-brand campaign image studio on Microsoft Foundry for Indonesian UMKM
-sellers (primary, self-serve PWA) and banks / enterprises (secondary, desktop console). One engine
-serves both tiers; tier differences are data, never code branches. Sources of truth:
+sellers only. Banking / enterprise features were hard-removed on 2026-09-30 and there is no tier
+concept. Where research docs mention banks, OJK or an enterprise tier, this constitution wins.
+Sources of truth:
 `docs/research/99-synthesis.md` (product and design decisions), `docs/architecture/overall-flow.md`
 (flows), `docs/deployment/00-conventions.md` (names, regions, models, env vars).
 
@@ -55,29 +46,29 @@ Rationale: one enforcement point for auth, demo policy and tenancy; survives the
 
 ### II. Tenancy From the Token
 
-- `tenantId` MUST be derived only from the verified session token (Entra ID, Entra External ID,
-  or demo login). It MUST NOT be accepted from request bodies, query strings, headers set by the
+- `tenantId` MUST be derived only from the verified session token (Microsoft Entra ID or demo
+  login). It MUST NOT be accepted from request bodies, query strings, headers set by the
   browser, tool arguments or MCP arguments.
 - Every data access MUST be tenant-scoped server-side: Cosmos partition keys start with
-  `/tenantId`, Blob paths are prefixed per UMKM tenant (container per enterprise tenant), Search
+  `/tenantId`, Blob paths are prefixed per tenant, Search
   queries inject a `tenant_id` filter, SAS tokens are per blob and short-lived.
 - Every feature touching tenant data MUST ship a cross-tenant negative test (tenant A cannot read,
   list, find-similar or export tenant B data).
 - Quota fairness is per tenant: credits reserved at admission and settled at the end, plus a
   weighted fair queue in front of image quota.
 
-Rationale: two tiers and many sellers on one engine without leaks or quota starvation.
+Rationale: many sellers on one engine without leaks or quota starvation.
 
 ### III. Rules as Data, Code Before Models
 
-- Compliance and brand rules (OJK, LPS, BPOM, BPJPH halal, UU PK, EPI, PDP, marketplace, AI
+- Compliance and brand rules (BPOM, BPJPH halal, UU PK, EPI, PDP, marketplace, AI
   disclosure, brand rubric, Slop Detector, channel packs) MUST be versioned YAML "packs" resolved
-  global > tier > category > tenant > brand, each rule with a stable id (e.g. `REG-OJK-02`,
+  global > category > tenant > brand, each rule with a stable id (e.g. `BPOM-FOOD-01`,
   `HAL-01`, `CH-xxx`), severity and fix hint. Changing rule wording MUST NOT require a code change.
 - Unverified rules MUST carry `verified: false` and output MUST say "advice, not legal clearance".
 - BLOCKER findings MUST NOT be overridable. MAJOR findings require a recorded confirmation.
-- Tier differences (loop caps, pass marks, quality, escalation mode, packs) MUST be data resolved
-  into one `{profile, rubric, rules_packs}` object; the engine MUST NOT branch on tier.
+- Per-brand differences (rubric weights, packs, presets) MUST be data resolved into one
+  `{profile, rubric, rules_packs}` object; there is no tier field anywhere.
 
 Rationale: auditable, changeable without deploys, explainable findings.
 
@@ -99,27 +90,26 @@ Rationale: "yours and safe"; invented products are the core failure of generic t
 - Every candidate MUST be checked cheapest first: deterministic code checks (palette CIEDE2000,
   OCR, fidelity, channel specs) > text checks (claims, banned phrases, required disclaimers) >
   vision first pass (`chat` = `gpt-6-luna`, `xhigh`) > final verdict (`vision-judge` =
-  `gpt-6-sol`, `high`) only when borderline (UMKM, margin 8 points) or always (enterprise).
-- Guardian output MUST follow the brand book section 12 shape on a 0 to 100 scale, cite rule ids
+  `gpt-6-sol`, `high`) only when borderline (margin 8 points).
+- Guardian output MUST follow the brand book section 12 rubric shape (UMKM template, pass 75) on a 0 to 100 scale, cite rule ids
   with evidence, and give fix hints. The Slop Detector is a separate gate (pass 75).
-- Two stages: in-loop Guardian on the base image, final gate on the composed asset. Loop caps are
-  per tier (UMKM 2, enterprise 3); `fix: post` findings MUST NOT consume a loop. When loops run out,
+- Two stages: in-loop Guardian on the base image, final gate on the composed asset. The loop cap is
+  2; `fix: post` findings MUST NOT consume a loop. When loops run out,
   return the best candidate with violations flagged, never a silent pass.
 - Content Safety: severity 0 passes, 2 flags `needs_review`, 4 or above is a BLOCKER. Engines
   without a built-in filter (FLUX) MUST pass Content Safety image analysis on every output before
   storage or display.
-- Human approval (seller, or Marketing plus Compliance) is always required before export; nothing
+- Human approval by the seller is always required before export; nothing
   auto-publishes.
 
 Rationale: reliable, explainable, cost-bounded verdicts.
 
 ### VI. Exact Text Is Typeset, Never Generated
 
-- Legal text, OJK footer ("berizin dan diawasi oleh Otoritas Jasa Keuangan"), prices, registration
+- Legal text and disclaimers, prices, registration
   numbers, logos and the halal mark MUST be rendered by the Composer in code, never drawn by an
   image model. Base images MUST be text-free (hard gate).
-- The halal mark MUST appear only when a valid certificate is on file for that product. No OJK or
-  LPS logos.
+- The halal mark MUST appear only when a valid certificate is on file for that product.
 - The logo MUST never be sent to an image model as a reference.
 
 ### VII. Anti AI-Slop by Construction
@@ -144,22 +134,21 @@ Rationale: reliable, explainable, cost-bounded verdicts.
 - Text and vision models are GPT-6 only: `chat` = `gpt-6-luna` at `xhigh`; `vision-judge` and
   `chat-fallback` = `gpt-6-sol` at `high`. `gpt-6-astra` and `max` effort MUST NOT be used; the
   api MUST reject configured effort above `high` for Sol. Exception: `kb-model` = `gpt-5.6-luna`
-  for Foundry IQ.
+  for the single Foundry IQ UMKM playbook knowledge base.
 - The image engine is user-selectable behind the `ImageProvider` abstraction (default
   `gpt-image-2`, tenant default and allowlist, preview engines behind
   `IMAGE_ALLOW_PREVIEW_MODELS`). Engine switches MUST be visible (`image.engine_switched`).
-- UMKM quality `low` drafts / `medium` final, never `high`; enterprise `medium` loops / `high`
-  final. Every run MUST show an IDR cost estimate before start and record actual usage in the
-  `usage_ledger`. Targets: UMKM about USD 0.14 per run, enterprise hero at most about USD 1.7.
+- Image quality `low` drafts / `medium` final, never `high`. Every run MUST show an IDR cost estimate before start and record actual usage in the
+  `usage_ledger`. Target: about USD 0.14 per run (2-loop cap, borderline escalation).
 - Per-engine rate limiters and fallback order MUST protect quota (about 5 image requests/min).
 
 ### X. Observability and Auditability
 
 - Every run MUST emit OTel GenAI spans to Application Insights with `jagarupa.*` attributes
-  (tenant, tier, run, engine, loop, verdict, cost, latency).
+  (tenant, run, engine, loop, verdict, cost, latency).
 - Every final asset MUST have an audit record: brief, library assets used, rules and pack versions
   checked, model and engine versions, Guardian findings, approver, C2PA lineage.
-- Golden-set evals (10 UMKM + 10 enterprise briefs incl. must-refuse) are the quality bar;
+- Golden-set evals (20 UMKM briefs incl. must-refuse) are the quality bar;
   must-refuse MUST be 100%.
 
 ### XI. Security and Privacy (UU PDP)
@@ -172,16 +161,15 @@ Rationale: reliable, explainable, cost-bounded verdicts.
 - Originals, outputs, Cosmos records and logs stay in Indonesia Central; processing that leaves
   Indonesia (East US 2, East US, Sweden Central) MUST be disclosed in consent text. No real people
   without consent; people photos carry consent tags. No customer data in demo.
-- Demo login is a judge fallback only (fixed demo tenants `t-umkm-busari`,
-  `t-bank-nusantara-prima`), disabled by flag for pilot; demo sessions are read-mostly as enforced
+- Demo login is a judge fallback only (fixed demo tenant `t-umkm-busari`), disabled by flag for pilot; demo sessions are read-mostly as enforced
   centrally in `internalFetch`.
 
 ### XII. Bahasa First, i18n From Day One
 
 - Bahasa Indonesia is the default UI and output language, with an English toggle. All UI copy
   MUST live in i18n message files from the first commit of a feature; no hard-coded strings.
-- UMKM surfaces are mobile-first PWA (3 taps, results under about 1 minute on 4G); the enterprise
-  console is desktop-first. Both use the template Fluent 2 pure-flat design system.
+- The seller app is a mobile-first PWA (3 taps, results under about 1 minute on 4G) that also
+  works on desktop, using the template Fluent 2 pure-flat design system.
 
 ### XIII. Frozen Contracts, Minimal Tests, Real Azure
 
@@ -197,6 +185,14 @@ Rationale: reliable, explainable, cost-bounded verdicts.
 
 - Em dashes MUST NOT appear in code, comments, docs, commit messages, specs or UI copy.
 
+## Product Scope (UMKM only)
+
+- In scope: Indonesian UMKM sellers (hero demo Bu Sari, F&B sambal + keripik, 11.11 / 12.12 promo).
+- Out of scope (hard-removed 2026-09-30): banks, enterprise tier, Nusantara Prima tenant, OJK/LPS
+  rules, bank legal footers, co-brand bank composer, multi-step Marketing/Compliance approval,
+  enterprise brand book PDF ingestion and per-tenant knowledge bases, rubric editor, B2B2C bundle.
+  Reintroducing any of these requires a MAJOR constitution amendment.
+
 ## Platform and Technology Constraints
 
 - Frontend: Next.js 16 App Router, React 19, Tailwind CSS v4, Radix / shadcn primitives, bun.
@@ -205,11 +201,12 @@ Rationale: reliable, explainable, cost-bounded verdicts.
 - Hosting: Azure Container Apps (`ca-jr-web`, `ca-jr-api` internal ingress, `ca-jr-mcp`) via `azd`
   and resource-group-scope Bicep (AVM) into the existing `RG-RnD-JagaRupa` on subscription
   `IUR-AI-ML-9K`, single environment `dev`. Placement: app and data Indonesia Central; Foundry and
-  models East US 2; Vision East US; AI Search and Foundry IQ Sweden Central. Names use prefix `jr`
+  models East US 2; Vision East US; AI Search and Foundry IQ (UMKM playbook KB only) Sweden Central. Names use prefix `jr`
   per `docs/deployment/00-conventions.md`.
 - Data: Cosmos DB NoSQL serverless (hierarchical keys starting at `/tenantId`, `events` by
   `/runId` with TTL), Blob Storage, AI Search Basic, Key Vault, Application Insights.
-- Auth: Entra ID (bank staff), Entra External ID email OTP or Google (UMKM), demo login fallback.
+- Auth: Microsoft Entra ID (workforce) for all users plus demo login fallback; first sign-in of an
+  allowlisted user creates their UMKM owner tenant. No External ID, no Google sign-in.
 - Features inherited from the MII template that JagaRupa does not need (chat playground,
   examples, items/hello, App Service infra) are removed within features 001 and 002.
 
@@ -234,4 +231,4 @@ Rationale: reliable, explainable, cost-bounded verdicts.
   expanded guidance, PATCH for clarifications.
 - Every `/speckit.analyze` treats a constitution conflict as CRITICAL. Reviews verify compliance.
 
-**Version**: 1.0.0 | **Ratified**: 2026-09-30 | **Last Amended**: 2026-09-30
+**Version**: 2.0.0 | **Ratified**: 2026-09-30 | **Last Amended**: 2026-09-30

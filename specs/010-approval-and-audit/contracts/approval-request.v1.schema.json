@@ -2,14 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jagarupa.dev/contracts/approval/approval-request.v1.schema.json",
   "title": "Approval request view v1",
-  "description": "GET /api/v1/runs/{runId}/approval and /api/v1/approvals/{approvalId}. State, eligible and excluded assets, open items, allowed actions for the caller (separation of duties applied), history. No tenant ids. Comments are tenant business data returned only to tenant members. Flat.",
+  "description": "GET /api/v1/runs/{runId}/approval and /api/v1/approvals/{approvalId}. State, eligible and excluded assets, open items, allowed actions for the owner, history. No tenant ids. Reasons and notes are tenant business data returned only within the tenant. Flat.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schemaVersion",
     "state",
     "runId",
-    "tier",
     "round",
     "allowedActions",
     "eligibleAssets",
@@ -33,11 +32,8 @@
       "type": "string",
       "enum": [
         "pending_approval",
-        "in_review",
-        "awaiting_signoff",
         "changes_requested",
         "approved",
-        "rejected",
         "withdrawn",
         "not_applicable"
       ]
@@ -66,13 +62,6 @@
       "type": "string",
       "maxLength": 60
     },
-    "tier": {
-      "type": "string",
-      "enum": [
-        "umkm",
-        "enterprise"
-      ]
-    },
     "titleKey": {
       "type": "string",
       "maxLength": 128
@@ -95,27 +84,9 @@
       "type": "string",
       "maxLength": 80
     },
-    "requireMarketingSignoff": {
-      "type": "boolean"
-    },
-    "submittedBy": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "maxLength": 80
-      },
-      "maxItems": 20
-    },
     "runStartedBy": {
       "type": "string",
       "maxLength": 80
-    },
-    "submittedAt": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "format": "date-time"
     },
     "createdAt": {
       "type": "string",
@@ -127,13 +98,6 @@
         "null"
       ],
       "format": "date-time"
-    },
-    "waitingWorkingDays": {
-      "type": "number",
-      "minimum": 0
-    },
-    "overdue": {
-      "type": "boolean"
     },
     "revisionOf": {
       "type": [
@@ -155,20 +119,11 @@
       "items": {
         "type": "string",
         "enum": [
-          "submit",
-          "resubmit",
-          "approve",
-          "sign_off",
-          "send_back",
-          "reject",
           "withdraw",
           "seller_approve",
           "seller_revise",
           "superseded",
-          "waive",
-          "countersign",
-          "confirm",
-          "comment"
+          "confirm"
         ]
       }
     },
@@ -178,9 +133,6 @@
         "null"
       ],
       "enum": [
-        "self_review",
-        "no_other_reviewer",
-        "role_missing",
         "open_items",
         "no_eligible_assets",
         "stale",
@@ -284,13 +236,6 @@
         "$ref": "#/$defs/decision"
       }
     },
-    "comments": {
-      "type": "array",
-      "maxItems": 500,
-      "items": {
-        "$ref": "#/$defs/comment"
-      }
-    },
     "libraryIndexing": {
       "type": "string",
       "enum": [
@@ -336,12 +281,6 @@
         "action": {
           "type": "string",
           "enum": [
-            "submit",
-            "resubmit",
-            "approve",
-            "sign_off",
-            "send_back",
-            "reject",
             "withdraw",
             "seller_approve",
             "seller_revise",
@@ -352,11 +291,8 @@
           "type": "string",
           "enum": [
             "pending_approval",
-            "in_review",
-            "awaiting_signoff",
             "changes_requested",
             "approved",
-            "rejected",
             "withdrawn"
           ]
         },
@@ -364,11 +300,8 @@
           "type": "string",
           "enum": [
             "pending_approval",
-            "in_review",
-            "awaiting_signoff",
             "changes_requested",
             "approved",
-            "rejected",
             "withdrawn"
           ]
         },
@@ -388,10 +321,6 @@
           "type": "string",
           "enum": [
             "owner",
-            "marketing",
-            "designer",
-            "compliance",
-            "admin",
             "system"
           ]
         },
@@ -404,7 +333,7 @@
             "string",
             "null"
           ],
-          "maxLength": 1000
+          "maxLength": 200
         },
         "reasonChips": {
           "type": "array",
@@ -452,78 +381,6 @@
         }
       }
     },
-    "comment": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "commentId",
-        "round",
-        "authorId",
-        "authorName",
-        "authorRole",
-        "at",
-        "targetKind",
-        "text"
-      ],
-      "properties": {
-        "commentId": {
-          "type": "string",
-          "pattern": "^cm-[0-9A-Za-z]{10,40}$"
-        },
-        "round": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "authorId": {
-          "type": "string",
-          "maxLength": 80
-        },
-        "authorName": {
-          "type": "string",
-          "maxLength": 120
-        },
-        "authorRole": {
-          "type": "string",
-          "enum": [
-            "owner",
-            "marketing",
-            "designer",
-            "compliance",
-            "admin",
-            "system"
-          ]
-        },
-        "at": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "targetKind": {
-          "type": "string",
-          "enum": [
-            "request",
-            "asset",
-            "finding"
-          ]
-        },
-        "composedAssetId": {
-          "type": "string",
-          "pattern": "^ca-[0-9A-Za-z]{10,40}$"
-        },
-        "ruleId": {
-          "type": "string",
-          "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
-        },
-        "findingFingerprint": {
-          "type": "string",
-          "pattern": "^[a-f0-9]{16,64}$"
-        },
-        "text": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 1000
-        }
-      }
-    },
     "openItem": {
       "type": "object",
       "additionalProperties": false,
@@ -536,7 +393,6 @@
           "type": "string",
           "enum": [
             "major_unconfirmed",
-            "pending_countersign",
             "safety_review"
           ]
         },

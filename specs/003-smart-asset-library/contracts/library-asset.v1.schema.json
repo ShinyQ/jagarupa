@@ -185,7 +185,7 @@
     "deletedBy": {"type": ["string", "null"], "maxLength": 80}
   },
   "$defs": {
-    "category": {"type": "string", "enum": ["product", "packaging", "logo", "store_front", "store_interior", "staff", "owner", "prop", "background", "lifestyle", "menu", "campaign_visual", "other"]},
+    "category": {"type": "string", "enum": ["product", "packaging", "logo", "store_front", "store_interior", "staff", "owner", "prop", "background", "lifestyle", "menu", "other"]},
     "fileRefNullable": {
       "type": ["object", "null"],
       "additionalProperties": false,

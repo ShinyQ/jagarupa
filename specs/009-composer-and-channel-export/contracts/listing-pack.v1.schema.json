@@ -27,7 +27,7 @@
       "enum": [
         "pending_approval",
         "approved",
-        "rejected",
+        "withdrawn",
         "changes_requested",
         "not_available"
       ]
@@ -167,7 +167,7 @@
             "type": "string",
             "enum": [
               "awaiting_approval",
-              "approval_rejected",
+              "approval_withdrawn",
               "open_blocker",
               "missing"
             ]

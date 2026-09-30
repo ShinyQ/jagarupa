@@ -46,7 +46,6 @@
         "aud",
         "cls",
         "tid",
-        "tier",
         "iat",
         "nbf",
         "exp",
@@ -74,13 +73,6 @@
         "tid": {
           "type": "string",
           "pattern": "^t-[a-z0-9-]{3,60}$"
-        },
-        "tier": {
-          "type": "string",
-          "enum": [
-            "umkm",
-            "enterprise"
-          ]
         },
         "run": {
           "type": "string",

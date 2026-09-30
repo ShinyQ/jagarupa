@@ -33,3 +33,4 @@
 
 - Validation iteration 1: all items pass. The spec names SHA-256 and JSON/PDF formats because the feature description requires a hash chain and PDF/JSON export; they are user-facing evidence formats, not implementation choices. Rule ids, state names and error codes are reused vocabulary from features 001 and 006 to 009.
 - Five clarifications were answered autonomously and are tagged "(assumed, pending user review)" in the spec and listed in `specs/ASSUMED-DECISIONS.md`.
+- Descope 2026-09-30 (user decision): banking and enterprise hard-removed; approval is seller confirm only (User Stories 2, 4, 5, 7, 8 and 15 FRs removed); the sign-off and demo persona clarifications are moot and retention is 5 years for all; re-validated, all items still pass.

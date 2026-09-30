@@ -1,7 +1,6 @@
 {
-  "action": "approve",
+  "action": "seller_approve",
   "etag": "\"0a00b1c2-0000-0d00-0000-66fa00000000\"",
   "round": 1,
-  "comment": "Sesuai POJK 22/2023, footer lengkap.",
   "acknowledgeSafetyReview": []
 }

@@ -40,8 +40,7 @@
             "type": "string",
             "enum": [
               "standard",
-              "bank_footer_strip",
-              "cobrand",
+              "footer_strip",
               "outlet_card"
             ]
           },
@@ -76,7 +75,6 @@
                     "ai_label",
                     "logo",
                     "halal_mark",
-                    "partner_mark",
                     "product"
                   ]
                 },

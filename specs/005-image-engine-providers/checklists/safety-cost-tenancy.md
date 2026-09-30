@@ -23,15 +23,15 @@ Chosen focus and assumptions (autonomous run, no user questions): audience is th
 ## Quota, cost and credits
 
 - [x] CHK012 Is the per-engine pacing requirement measurable (rolling 60 s window, concurrency default)? [Measurability, Spec §FR-034, SC-004]
-- [x] CHK013 Is weighted fairness across tenants tied to the same tier weights as the 001 fair queue? [Consistency, Spec §FR-035]
+- [x] CHK013 Is weighted fairness across tenants tied to the same equal tenant weights as the 001 fair queue? [Consistency, Spec §FR-035]
 - [x] CHK014 Are 429 handling, retry count, jitter and the 45 s wait budget specified, and is waiting excluded from refine loops? [Clarity, Spec §FR-036, §FR-037, Clarifications]
 - [x] CHK015 Are fallback eligibility rules complete (platform switch, consent, allowlist, availability, preview gate, capabilities, remaining reservation)? [Completeness, Spec §FR-039, §FR-040]
 - [x] CHK016 Is the no-consent path bounded in time with a defined terminal code and refund? [Edge Case, Spec §FR-042]
-- [x] CHK017 Is the quality ceiling per tier stated as data and enforced by refusal (never `high` for UMKM)? [Consistency, Spec §FR-021, §FR-022, Constitution III, IX]
+- [x] CHK017 Is the single quality ceiling stated as data and enforced by refusal (never `high`)? [Consistency, Spec §FR-021, §FR-022, Constitution III, IX]
 - [x] CHK018 Is it clear which figure users see (typical IDR) versus what is reserved (maximum credits)? [Clarity, Spec §FR-016, §FR-018]
 - [x] CHK019 Are settlement rules defined for discarded outputs, fallbacks priced by the serving engine, and caps at the reservation? [Completeness, Spec §FR-020]
 - [x] CHK020 Is the FX rate and price source configuration with a replacement path from measured parity prices? [Completeness, Spec §FR-017, §FR-060]
-- [x] CHK021 Are cost targets (UMKM about USD 0.14 per run, enterprise hero about USD 1.7) traceable to a measurable criterion? [Measurability, SC-008]
+- [x] CHK021 Are cost targets (about USD 0.14 per run) traceable to a measurable criterion? [Measurability, SC-008]
 - [x] CHK022 Is behavior defined when the configured rate exceeds real quota or capacity is zero? [Edge Case, Spec Edge Cases, §FR-037]
 
 ## Provenance and auditability
@@ -47,7 +47,7 @@ Chosen focus and assumptions (autonomous run, no user questions): audience is th
 - [x] CHK028 Is it specified that no engine, estimate, settings or generation operation accepts a tenant identifier from the request? [Clarity, Spec §FR-010]
 - [x] CHK029 Do cross-tenant negative tests cover generations, raw and working images, usage entries, estimates and engine operations? [Coverage, Spec §FR-063]
 - [x] CHK030 Are image reads restricted to short-lived per-file links after a tenant check? [Completeness, Spec §FR-053]
-- [x] CHK031 Is the storage location per tier (UMKM prefix, enterprise container) specified for raw generations? [Clarity, Spec §FR-050]
+- [x] CHK031 Is the per-tenant storage prefix specified for raw generations? [Clarity, Spec §FR-050]
 - [x] CHK032 Is processing outside Indonesia (East US 2, East US for MAI) covered by the existing disclosure and named for MAI? [Assumption, Plan Constitution Check XI]
 - [x] CHK033 Are demo sessions' allowed and refused actions for this feature explicit? [Completeness, Spec US5 AS6, §FR-058]
 - [x] CHK034 Is retention of raw generations and partial frames stated? [Completeness, Spec Assumptions]

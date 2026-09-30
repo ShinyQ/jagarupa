@@ -16,7 +16,7 @@ description: "Task list for 003 smart-asset-library"
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: Can run in parallel (different files, no dependencies)
-- **[Story]**: US1 to US8 from spec.md
+- **[Story]**: US1 to US7 from spec.md (US8 removed by descope 2026-09-30)
 
 ---
 
@@ -27,7 +27,7 @@ description: "Task list for 003 smart-asset-library"
 - [ ] T001 Add api dependencies with uv in `services/api/pyproject.toml`: `pillow-heif`, `imagehash`, `piexif`, `rembg[cpu]` (with `onnxruntime`), `azure-search-documents>=11.6`, `azure-ai-contentsafety`, `rapidfuzz`; pin `numpy`; run `uv lock`
 - [ ] T002 [P] Copy frozen contracts into the repo: `contracts/library/library-asset.v1.schema.json`, `contracts/library/verbalization.v1.schema.json`, `contracts/library/examples/library-asset.ready.json` from `specs/003-smart-asset-library/contracts/`
 - [ ] T003 [P] Apply `contracts/run-event.library.patch.json` to `contracts/events/run-event.v1.schema.json` (enum entry, one if/then block, `$defs.libraryAssetProcessed`) and add `contracts/events/examples/library.asset_processed.json` and `run.progress.library.json`
-- [ ] T004 [P] Create `services/api/config/library.yaml` (categories, quality weights and bands, sub-score tip triggers, retake tip catalog ids from `contracts/retake-tips.md`, duplicate, cluster and cutout thresholds, concurrency, segmenter model) and extend `services/api/config/tiers.yaml` (`runKindPrices.library_ingest: 0`, per-tier `library` caps per data-model)
+- [ ] T004 [P] Create `services/api/config/library.yaml` (categories, quality weights and bands, sub-score tip triggers, retake tip catalog ids from `contracts/retake-tips.md`, duplicate, cluster and cutout thresholds, concurrency, segmenter model, `caps` block per data-model, one set with no tier) and add `runKindPrices.library_ingest: 0` to the 001 pricing config `config/platform.yaml`
 - [ ] T005 [P] Add i18n keys to `messages/id.json` and `messages/en.json`: `library.*` (nav, screens, categories, bands, tips title/body for all 11 ids, consent question and attestation `library.consent.attest.v1`, cross-border notice, progress `library.progress.*`, empty state) and `errors.LIBRARY_*`, `errors.SEARCH_UNAVAILABLE`; Bahasa written natively
 - [ ] T006 [P] Segmenter weights in `services/api/Dockerfile`: download `birefnet-general-lite` and `isnet-general-use` ONNX files at build with pinned sha256 into `/opt/models`, set `U2NET_HOME=/opt/models`, no runtime download
 
@@ -45,7 +45,7 @@ description: "Task list for 003 smart-asset-library"
 - [ ] T012 [P] Storage `services/api/app/library/storage.py` (paths via 001 `tenancy.blob_paths.resolve` for `originals`, `library`, `cutouts`; `put`, `delete_prefix`, `read_links(ctx, asset)` via 001 `issue_read_sas` 15 min, refusing quarantined or deleted assets)
 - [ ] T013 [P] Search `services/api/app/library/search/query_builder.py` (constructor requires `TenantContext`; validates tenant id regex; always emits `tenantId eq '<id>' and kind eq 'library'`; user-search, composition-eligible and similar variants; escaping of filter values) and `search/client.py` (`azure-search-documents` with managed identity, push upsert, delete, key lookup of `imageVector`, hybrid semantic query, vector query; retries; maps `SEARCH_UNAVAILABLE`)
 - [ ] T014 [P] Query builder test `services/api/tests/library/test_query_builder.py`: no way to build without context, tenant filter present in every variant, quotes in tenant or filter values cannot break out
-- [ ] T015 [P] Permissions `services/api/app/library/permissions.py` (`library.read` all active roles, `library.write` owner, marketing, designer) registered in the 001 permission map; limits `services/api/app/library/limits.py` (caps from `tiers.yaml`, returns `LIBRARY_CAP_REACHED` details)
+- [ ] T015 [P] Permissions `services/api/app/library/permissions.py` (`library.read` and `library.write` = `owner`, the only tenant role) registered in the 001 permission map; limits `services/api/app/library/limits.py` (caps from `library.yaml`, returns `LIBRARY_CAP_REACHED` details)
 - [ ] T016 [P] Error codes in `services/api/app/core/errors.py` per `contracts/error-codes.md`
 - [ ] T017 Register run kind `library_ingest` in `services/api/app/runs/kinds/library_ingest.py` (input validation, 0-credit estimate, usage summary fields, terminal reason `all_processed` or `partial`) wired to an empty Agent Framework workflow skeleton in `services/api/app/library/pipeline/workflow.py` (prepare, per-asset fan-out, cluster, index, finalize executors; workflow events mapped to `library.asset_processed` and `run.progress`)
 - [ ] T018 [P] Demo policy: add the library allowlist entries from research R13 to `lib/demo/demo.config.ts` (DELETE excluded) and mirror the rule in the api demo guard
@@ -53,7 +53,7 @@ description: "Task list for 003 smart-asset-library"
 - [ ] T020 Cross-tenant harness `services/api/tests/library/conftest.py` (two tenants A and B, repository, blob and search doubles as fixtures only, api client with 001 caller token fixture; `@pytest.mark.live` variant uses real `dev` and two test tenants)
 - [ ] T021 Api routes skeleton `services/api/app/api/v1/library.py` with all operations from `contracts/openapi.library.yaml` (thin, calling `LibraryService`), then regenerate `contracts/openapi/api.snapshot.json` with `scripts/export_openapi.py` and make the 001 snapshot test pass
 - [ ] T022 [P] Web Server Action shells `lib/actions/library/{batches,assets,skus,similar,limits}.ts` using `internalFetch` and the 001 `ActionResult` envelope, with types generated by `openapi-typescript`
-- [ ] T023 [P] Telemetry helpers `services/api/app/library/telemetry.py` (span names `jagarupa.library.*`, attributes tenant, tier, run, assets, step, deployment, usage)
+- [ ] T023 [P] Telemetry helpers `services/api/app/library/telemetry.py` (span names `jagarupa.library.*`, attributes tenant, run, assets, step, deployment, usage)
 
 **Checkpoint**: contract tests, lint and typecheck green; `/api/v1/library/*` exists in the snapshot; the index extension step runs on `dev`.
 
@@ -65,7 +65,7 @@ description: "Task list for 003 smart-asset-library"
 
 **Independent Test**: quickstart section 3 steps 1 to 4 (upload 20 photos plus logo, live progress with reconnect, categories and thumbnails, HEIC and GPS handling, unsupported file, cap refusal).
 
-- [ ] T024 [US1] Batch service in `services/api/app/library/service.py`: `create_batch` (role, caps, size and type checks, tenant-scoped sha256 lookup returning `exists`, create `uploaded` records and `library_batch`), `put_file` (re-hash received bytes, `LIBRARY_HASH_MISMATCH`, content sniff, strip GPS and camera serial EXIF with `piexif`, then write to `originals`), `commit_batch` (missing files to `failed/upload_incomplete`, admission of `library_ingest`, returns `202 {runId}`), `reingest(ctx, asset_id)` (single-asset run for `failed` assets, FR-024)
+- [ ] T024 [US1] Batch service in `services/api/app/library/service.py`: `create_batch` (permission, caps, size and type checks, tenant-scoped sha256 lookup returning `exists`, create `uploaded` records and `library_batch`), `put_file` (re-hash received bytes, `LIBRARY_HASH_MISMATCH`, content sniff, strip GPS and camera serial EXIF with `piexif`, then write to `originals`), `commit_batch` (missing files to `failed/upload_incomplete`, admission of `library_ingest`, returns `202 {runId}`), `reingest(ctx, asset_id)` (single-asset run for `failed` assets, FR-024)
 - [ ] T025 [P] [US1] BFF Route Handler `app/api/v1/library/batches/[batchId]/files/[assetId]/route.ts` (PUT, `proxyToBackend` request stream mode, `dynamic = "force-dynamic"`, same-origin check, no buffering, 60 s timeout)
 - [ ] T026 [P] [US1] Client helpers `lib/library/downscale.ts` (createImageBitmap with orientation, OffscreenCanvas fallback canvas, 2048 px, JPEG 0.88 or PNG with alpha, HEIC passthrough at most 10 MB), `lib/library/hash.ts` (SHA-256), `lib/library/upload-queue.ts` (XHR PUT with progress, 2 parallel, 3 retries with backoff)
 - [ ] T027 [US1] Hook `lib/hooks/use-library-upload.ts` (select, downscale, declare batch via Server Action, upload queue, commit, then subscribe to `use-run-events` for the run; leave-page guard)
@@ -76,8 +76,8 @@ description: "Task list for 003 smart-asset-library"
 - [ ] T032 [P] [US1] Pipeline step `pipeline/embed.py` (Vision `retrieval:vectorizeImage` 2024-02-01 model 2023-04-15 with Entra token, `embed` text vector over name, variant, captions, tags, category label; image failure sets `pending`)
 - [ ] T033 [US1] Pipeline step `pipeline/index.py` (build `kind: library` documents per data-model, upsert primaries, remove non-primaries, set `indexState`) and complete `pipeline/workflow.py` for US1 steps with bounded concurrency, per-asset `library.asset_processed` events and `jagarupa.library.*` spans with usage per step (T023)
 - [ ] T034 [US1] Seller screens `app/(seller)/app/library/page.tsx` (grid by category with counts, badges, paging, empty state, FAB "Tambah foto") and `app/(seller)/app/library/upload/page.tsx` (Ambil foto, Pilih dari galeri, logo slot, per-file bars, cross-border notice, live ingest timeline with batch counter, "Proses ulang" on failed cards calling `reingest`)
-- [ ] T035 [P] [US1] Components `components/library/{asset-card,asset-grid,upload-panel,ingest-timeline,library-empty-state}.tsx` (Fluent 2 pure flat, focus-ring, 44 px targets, alt text from caption, i18n only)
-- [ ] T036 [P] [US1] Add "Pustaka" to the seller bottom nav and console menu in `lib/nav/`
+- [ ] T035 [P] [US1] Components `components/library/{asset-card,asset-grid,upload-panel,ingest-timeline,library-empty-state}.tsx` (upload panel accepts drag and drop on desktop viewports, Fluent 2 pure flat, focus-ring, 44 px targets, alt text from caption, i18n only)
+- [ ] T036 [P] [US1] Add "Pustaka" to the seller bottom nav in `lib/nav/`
 - [ ] T037 [US1] Cross-tenant tests part 1 in `services/api/tests/library/test_cross_tenant.py`: batch put and commit with another tenant's batch or asset id return 404; list returns only own assets; sha256 `exists` never matches another tenant's file
 
 **Checkpoint**: US1 independently demoable on `dev`.
@@ -151,6 +151,7 @@ description: "Task list for 003 smart-asset-library"
 - [ ] T060 [P] [US6] Seller detail `app/(seller)/app/library/[assetId]/page.tsx` (image, captions, text read, colors, scores, tips, product, duplicates, people, tags, history, edit sheet, delete with confirmation) and `components/library/filter-sheet.tsx`, search field on the grid
 - [ ] T061 [US6] Safety confirm operation for severity-2 assets (`safety-confirm`, audit `library.safety_confirmed`) and its button in the detail view
 - [ ] T062 [US6] Cross-tenant tests part 3: get, patch, delete, consent, safety confirm, reingest and read links with another tenant's asset id return 404; search results never contain other-tenant ids (live variant queries the real index)
+- [ ] T067 [US6] Permission and demo test `services/api/tests/library/test_permissions.py`: every write operation requires `library.write` (owner); a demo session delete is refused with `DEMO_READ_ONLY` while demo uploads, edits, consent and product operations succeed (FR-047, FR-048)
 
 ---
 
@@ -166,21 +167,15 @@ description: "Task list for 003 smart-asset-library"
 
 ---
 
-## Phase 10: User Story 8 - Enterprise console library (Priority: P3)
+## Phase 10: User Story 8 (removed)
 
-**Goal**: Same library for campaign assets in the desktop console with role restrictions.
-
-**Independent Test**: quickstart section 4.
-
-- [ ] T066 [P] [US8] Console pages `app/(console)/console/library/{page.tsx,[assetId]/page.tsx,products/[skuId]/page.tsx}` reusing `components/library/*` (drag and drop upload panel, grid or table toggle via `DataTableShell` and `PaginationBar`, side-panel detail, keyboard operable)
-- [ ] T067 [US8] Role gating: `canEdit` in views, write controls hidden for `admin` and `compliance`, api returns `ROLE_FORBIDDEN`; test `services/api/tests/library/test_roles.py` for each write operation plus demo-session delete refused with `DEMO_READ_ONLY` (FR-048)
-- [ ] T068 [US8] Enterprise blob layout check: assets of `t-bank-nusantara-prima` land in container `ent-t-bank-nusantara-prima` under `<purpose>/library/<assetId>/` (live assertion in the cross-tenant live suite)
+Removed by descope (2026-09-30): T066 (console pages) and T068 (enterprise blob layout check); T067 rewritten as the owner-only permission and demo test in Phase 8.
 
 ---
 
 ## Phase 11: Polish and Cross-Cutting Concerns
 
-- [ ] T069 [P] Seed data: fictional, consented images and `manifest.json` in `services/api/seed/library/{t-umkm-busari,t-bank-nusantara-prima,validation}/`; `services/api/scripts/seed_demo_library.py` (idempotent via seeded count) and post-provision step `infra/hooks/postprovision.d/60_seed_library.py`
+- [ ] T069 [P] Seed data: fictional, consented images and `manifest.json` in `services/api/seed/library/{t-umkm-busari,validation}/`; `services/api/scripts/seed_demo_library.py` (idempotent via seeded count) and post-provision step `infra/hooks/postprovision.d/60_seed_library.py`
 - [ ] T070 [P] E2E `e2e/library.spec.ts` (demo login Bu Sari, upload 3 validation photos, wait for 3 `library.asset_processed`, open detail, "Mirip ini"; no image-engine call) added to the 002 main/manual Playwright project
 - [ ] T071 [P] Docs: `.agent/docs/` (architecture: library slice and ingest workflow; backend: library api; folder structure) and `docs/architecture/overall-flow.md` diagram 2 note on the library ingest steps; no em dashes
 - [ ] T072 Run quickstart sections 1 to 7 on `dev`; run the SC-002 hallway test (5 non-technical users on phones) and record measured SC-001 to SC-008 and SC-012 values in `specs/003-smart-asset-library/quickstart.md` results section; tune `config/library.yaml` if a target is missed
@@ -195,7 +190,7 @@ description: "Task list for 003 smart-asset-library"
 - US2, US3, US4, US5 can proceed in parallel after US1 (different pipeline steps and components; `service.py` edits are sequential within a developer or split by function).
 - US6 depends on US1; its delete and reconciler are needed before US2's "Ganti foto lama" is completed (T040 uses T058).
 - US7 depends on US1 (vectors in the index) and US5 (composition-eligible filter).
-- US8 depends on US1 to US3 components.
+- T067 depends on T024, T045, T052 and T058 (all write operations exist).
 - Cross-tenant tests: T037, T047, T062, T065 grow one suite (`test_cross_tenant.py`); all must be green before merge.
 - Polish after the stories it documents or tests.
 
@@ -212,7 +207,7 @@ T018 demo allowlist | T022 Server Action shells | T023 telemetry
 1. MVP: Phases 1 to 3 (upload, ingest with categories and quality score, grid, live progress, isolation part 1). Demo "dump the gallery" works.
 2. Add US2 and US3 (photo coach, products and duplicates): completes the demo storyline.
 3. Add US4, US5, US6, US7 (cutouts, consent, search and edit, find similar): unlocks features 004, 006 and 011.
-4. Add US8 (console) and polish.
+4. Polish.
 
 ## Notes
 

@@ -16,9 +16,6 @@
   "checked": "2026-09-29",
   "effectiveFrom": "2026-09-30",
   "selection": {
-    "tiers": [
-      "umkm"
-    ],
     "categories": [
       "makanan_olahan",
       "minuman",
@@ -114,10 +111,6 @@
         "seller": {
           "id": "Logo halal cuma boleh tampil kalau sertifikat halal produk ini sudah tercatat dan masih berlaku.",
           "en": "The halal mark can only appear when a valid halal certificate for this product is on file."
-        },
-        "console": {
-          "id": "Logo halal hanya dapat ditampilkan apabila sertifikat halal yang berlaku untuk produk ini telah tercatat.",
-          "en": "The halal mark may be displayed only when a valid halal certificate for this product is on file."
         }
       },
       "fixHint": {
@@ -176,10 +169,6 @@
         "seller": {
           "id": "Pakai logo halal resmi yang disediakan, jangan diubah warna atau bentuknya.",
           "en": "Use the official halal mark provided, without changing its color or shape."
-        },
-        "console": {
-          "id": "Hanya logo halal nasional BPJPH resmi tanpa perubahan yang diperbolehkan.",
-          "en": "Only the official, unaltered BPJPH national halal mark is permitted."
         }
       },
       "fixHint": {
@@ -213,10 +202,6 @@
         "seller": {
           "id": "Logo halal ditambahkan otomatis oleh JagaRupa, bukan digambar AI.",
           "en": "The halal mark is added by JagaRupa, never drawn by AI."
-        },
-        "console": {
-          "id": "Logo halal disusun oleh Composer dari berkas resmi; model gambar tidak boleh menggambarnya.",
-          "en": "The halal mark is composited by the Composer from the official file; the image model must not draw it."
         }
       },
       "fixHint": {
@@ -263,10 +248,6 @@
         "seller": {
           "id": "Kata \"{term}\" belum boleh dipakai karena sertifikat halal produk ini belum tercatat.",
           "en": "\"{term}\" cannot be used yet because no halal certificate is on file for this product."
-        },
-        "console": {
-          "id": "Klaim \"{term}\" memerlukan sertifikat halal yang berlaku untuk produk ini.",
-          "en": "The claim \"{term}\" requires a valid halal certificate for this product."
         }
       },
       "fixHint": {
@@ -308,10 +289,6 @@
         "seller": {
           "id": "Mulai 18 Oktober 2026 produk ini wajib bersertifikat halal. Sudah daftar? Pilih alasannya ya.",
           "en": "From 18 October 2026 this product must be halal certified. Already applied? Pick a reason."
-        },
-        "console": {
-          "id": "Sejak 18 Oktober 2026 kategori produk ini wajib bersertifikat halal; sertifikat yang berlaku belum tercatat.",
-          "en": "Since 18 October 2026 this product category requires halal certification; no valid certificate is on file."
         }
       },
       "fixHint": {

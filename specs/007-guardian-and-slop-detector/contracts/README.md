@@ -11,7 +11,7 @@ Frozen before implementation (constitution XIII). Implementation copies them int
 | [guardian-report.v1.schema.json](guardian-report.v1.schema.json) | `contracts/guardian/` | report projection of a fixture run validates |
 | [guardian-calibration.v1.schema.json](guardian-calibration.v1.schema.json) + example | `contracts/guardian/`; instance `services/api/config/guardian_calibration.yaml` | YAML instance validates; every threshold key referenced by a check exists |
 | [slop-detector.v1.schema.json](slop-detector.v1.schema.json) | `contracts/guardian/`; instance `services/api/config/slop_detector.yaml` | instance validates; weights sum to 100; every gate check exists; every rule id has messages |
-| [guardian-gates.v1.schema.json](guardian-gates.v1.schema.json) | `contracts/guardian/`; instance `services/api/config/guardian_gates.yaml` | instance validates; every gate in the UMKM template (004) and the enterprise fixture rubric has an entry |
+| [guardian-gates.v1.schema.json](guardian-gates.v1.schema.json) | `contracts/guardian/`; instance `services/api/config/guardian_gates.yaml` | instance validates; every gate in the UMKM template rubric (004) and its category gates has an entry |
 | [openapi.guardian.yaml](openapi.guardian.yaml) | surface of `contracts/openapi/api.snapshot.json` | 001 snapshot diff |
 | [error-codes.md](error-codes.md) | `services/api/app/core/errors.py` + `messages/*.json` | i18n parity for `errors.*` |
 | MCP tool schemas | none in 007 (011 may expose read-only Guardian summaries later) | n/a |

@@ -6,8 +6,8 @@ Envelope and rendering as 001 (`errors.<CODE>` in `messages/{id,en}.json`). Reus
 |---|---|---|---|
 | `CLAIM_BLOCKED` | 422 | rules pre-check found a BLOCKER in claims or promo fields | `{findings: [{ruleId, field, messageKey}]}` |
 | `CLAIM_CONFIRMATION_REQUIRED` | 422 | MAJOR claim findings not listed in `confirmedMajorRuleIds` | `{ruleIds}` |
-| `PRODUCT_NOT_READY` | 422 | product required by the tier profile is missing, or its cutout is not ready for generative channels | `{skuClusterId, reason}` |
-| `PRODUCT_NOT_ALLOWED` | 422 | product given but tier profile allows none, or more than `maxProducts` | |
+| `PRODUCT_NOT_READY` | 422 | the required product is missing, or its cutout is not ready for generative channels | `{skuClusterId, reason}` |
+| `PRODUCT_NOT_ALLOWED` | 422 | more than one product given (`maxProducts` is 1) | |
 | `REGULATED_DISPLAY_INVALID` | 422 | halal display without a valid certificate, or registration type not on file | `{field}` |
 | `ESTIMATE_UNAVAILABLE` | 503 | no cost estimate could be computed (run cannot start) | |
 | `PICK_NOT_AWAITED` | 409 | pick sent when the run is not awaiting one, or a second pick | `{state}` |

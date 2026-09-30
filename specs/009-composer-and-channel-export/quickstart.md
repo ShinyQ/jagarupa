@@ -1,6 +1,6 @@
 # Quickstart: validate Composer and Channel Export (009)
 
-Validation guide only; implementation lives in tasks. There is no mock mode: live checks run against the real `dev` environment (RG `RG-RnD-JagaRupa`) with demo tenants `t-umkm-busari` and `t-bank-nusantara-prima`.
+Validation guide only; implementation lives in tasks. There is no mock mode: live checks run against the real `dev` environment (RG `RG-RnD-JagaRupa`) with the demo tenant `t-umkm-busari`.
 
 ## Prerequisites
 
@@ -16,7 +16,7 @@ uv run pytest tests/contract -k "channel or composer or listing or validate or p
 node scripts/lint-mcp-schemas.mjs
 ```
 
-Expected: `channel_packs.yaml` validates against [contracts/channel-pack-catalog.v1.schema.json](contracts/channel-pack-catalog.v1.schema.json); 006 seed rows unchanged; 39 packs in 7 groups; 27 CH checks; composed-asset-input example validates against the 007 schema; event examples 001 to 009 validate; MCP schema has no combinators.
+Expected: `channel_packs.yaml` validates against [contracts/channel-pack-catalog.v1.schema.json](contracts/channel-pack-catalog.v1.schema.json); 006 seed rows unchanged; 33 packs in 6 groups; 27 CH checks; composed-asset-input example validates against the 007 schema; event examples 001 to 009 validate; MCP schema has no combinators.
 
 ## 2. Deterministic Composer golden suite (PR, no Azure)
 
@@ -50,17 +50,17 @@ Expected: composing the seeded candidate for `ig_feed_4x5`, `wa_status_9x16`, `s
 4. After approval (010, or set the result approval to `approved` in the dev seed for a smoke check): "Unduh semua" downloads a ZIP with `<channelId>.jpg`, `caption_id.txt` and `README_upload.txt`; "Bagikan ke WhatsApp" opens the share sheet with files on Android Chrome; on desktop the files download and a `wa.me` link opens with the caption.
 5. "Cara upload" on `shopee_main` shows numbered steps.
 
-## 6. Bank flow (desktop, `dev`)
+## 6. Bank flow (removed)
 
-Sign in as a Marketing member of `t-bank-nusantara-prima`; compose the seeded bank candidate for `social_feed_1x1`, `social_story_9x16` and `web_hero_banner`. Expected: LF-01 and LF-08 verbatim in the footer strip in Inter at no less than 22, 26 and 18 px; contrast at least 4.5:1; one bank logo; no regulator logos. Mark a library logo and product as partner assets with permission, run a co-brand brief: one primary bank logo and one partner mark. Remove the permission: the brief is refused with `COBRAND_PERMISSION_MISSING`.
+Removed by descope (2026-09-30): no bank tenant, legal footers or co-brand layouts.
 
 ## 7. Cross-tenant negative tests (PR, no Azure)
 
 ```bash
-uv run pytest tests/tenancy -k "listing_pack or composed or channel_validate or partner"
+uv run pytest tests/tenancy -k "listing_pack or composed or channel_validate"
 ```
 
-Expected: tenant A gets 404 for tenant B's listing pack, asset links, ZIP, composed asset ids in validation, image refs and partner assets.
+Expected: tenant A gets 404 for tenant B's listing pack, asset links, ZIP, composed asset ids in validation and image refs (two fixture tenants).
 
 ## 8. End-to-end (merge to `main` or manual dispatch only)
 

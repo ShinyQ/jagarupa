@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jagarupa.dev/contracts/brand/rubric.v1.schema.json",
-  "title": "Brand Guardian rubric v1 (brand book section 12 shape, tier agnostic)",
-  "description": "Shared by UMKM auto brand kits (004) and enterprise brand books (012). Keys use the snake_case of brand-book-spec.md section 12. Tier differences are values only. Flat: no anyOf, oneOf or allOf.",
+  "title": "Brand Guardian rubric v1 (brand book section 12 shape, UMKM)",
+  "description": "Rubric instantiated by the UMKM auto brand kit (004) and consumed by 006, 007, 008 and 011. Keys use the snake_case of brand-book-spec.md section 12. No tier field (single UMKM product, fixed policy: pass 75, loop cap 2). Flat: no anyOf, oneOf or allOf.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,7 +10,6 @@
     "version",
     "brand",
     "effective_date",
-    "tier",
     "template",
     "scoring",
     "refine",
@@ -37,13 +36,6 @@
     "effective_date": {
       "type": "string",
       "format": "date"
-    },
-    "tier": {
-      "type": "string",
-      "enum": [
-        "umkm",
-        "enterprise"
-      ]
     },
     "template": {
       "type": "object",
@@ -93,9 +85,7 @@
           "const": "sum(weight * score / 5)"
         },
         "pass_threshold": {
-          "type": "integer",
-          "minimum": 50,
-          "maximum": 100
+          "const": 75
         },
         "min_criterion_ratio": {
           "type": "number",
@@ -116,13 +106,12 @@
         "max_loops": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 3
+          "maximum": 2
         },
         "on_exhaustion": {
           "type": "string",
           "enum": [
-            "return_best_with_notes",
-            "escalate_to_human"
+            "return_best_with_notes"
           ]
         },
         "feedback_targets": {
@@ -245,10 +234,9 @@
         "source": {
           "type": "string",
           "enum": [
-            "tier_template",
+            "template",
             "category",
-            "channel",
-            "brand_book"
+            "channel"
           ]
         }
       }

@@ -44,8 +44,7 @@
       "additionalProperties": false,
       "required": [
         "tenantId",
-        "name",
-        "tier"
+        "name"
       ],
       "properties": {
         "tenantId": {
@@ -55,13 +54,6 @@
         "name": {
           "type": "string",
           "maxLength": 120
-        },
-        "tier": {
-          "type": "string",
-          "enum": [
-            "umkm",
-            "enterprise"
-          ]
         }
       }
     },
@@ -117,10 +109,7 @@
           "items": {
             "type": "string",
             "enum": [
-              "seller_decision",
-              "submit",
-              "compliance_review",
-              "marketing_signoff"
+              "seller_decision"
             ]
           }
         },
@@ -168,10 +157,6 @@
             "type": "string",
             "enum": [
               "owner",
-              "marketing",
-              "designer",
-              "compliance",
-              "admin",
               "system"
             ]
           },
@@ -207,71 +192,6 @@
           },
           "demo": {
             "type": "boolean"
-          }
-        }
-      }
-    },
-    "comments": {
-      "type": "array",
-      "maxItems": 500,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "authorId",
-          "authorName",
-          "authorRole",
-          "at",
-          "round",
-          "targetKind",
-          "text"
-        ],
-        "properties": {
-          "authorId": {
-            "type": "string",
-            "maxLength": 80
-          },
-          "authorName": {
-            "type": "string",
-            "maxLength": 120
-          },
-          "authorRole": {
-            "type": "string",
-            "enum": [
-              "owner",
-              "marketing",
-              "designer",
-              "compliance",
-              "admin",
-              "system"
-            ]
-          },
-          "at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "round": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "targetKind": {
-            "type": "string",
-            "enum": [
-              "request",
-              "asset",
-              "finding"
-            ]
-          },
-          "ruleId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "maxLength": 40
-          },
-          "text": {
-            "type": "string",
-            "maxLength": 1000
           }
         }
       }
@@ -919,8 +839,7 @@
           "kind": {
             "type": "string",
             "enum": [
-              "confirmation",
-              "waiver"
+              "confirmation"
             ]
           },
           "ruleId": {
@@ -974,10 +893,6 @@
             "type": "string",
             "enum": [
               "owner",
-              "marketing",
-              "designer",
-              "compliance",
-              "admin",
               "system"
             ]
           },
@@ -988,30 +903,8 @@
           "status": {
             "type": "string",
             "enum": [
-              "final",
-              "countersigned"
+              "final"
             ]
-          },
-          "countersignedBy": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "maxLength": 80
-          },
-          "countersignedByName": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "maxLength": 120
-          },
-          "countersignedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
           },
           "verified": {
             "type": "boolean"

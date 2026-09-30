@@ -16,7 +16,7 @@ Set by provisioning from outputs (FR-031); never edited by hand. `kv:` = Key Vau
 | `ENTRA_TENANT_ID` | `organizations` |
 | `ENTRA_REDIRECT_URI` | `https://ca-jr-web.<defaultDomain>/api/auth/callback/azure-ad` |
 | `ENTRA_ASSERTION_IDENTITY_CLIENT_ID` | `id-jr-web` client id (federated credential, no secret) |
-| `EXTERNAL_ID_*` | absent (deferred; UI hides seller options) |
+| `EXTERNAL_ID_*` | never set (External ID and Google sign-in removed; Entra ID serves all users) |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING`, `OTEL_SERVICE_NAME=jr-web`, `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=dev` | telemetry |
 | `NODE_ENV` | `production` |
 
@@ -29,11 +29,11 @@ Set by provisioning from outputs (FR-031); never edited by hand. `kv:` = Key Vau
 | Tenancy and runs (001) | `SELLER_ALLOWLIST`, `DEMO_LOGIN_ENABLED`, `RUN_GLOBAL_CONCURRENCY=2`, `RUN_STREAM_MAX_SECONDS=200`, `RUN_REGISTRY=memory` |
 | Endpoints | `AZURE_AI_ENDPOINT`, `AZURE_OPENAI_ENDPOINT`, `AZURE_AI_PROJECT_ENDPOINT`, `AZURE_CONTENT_SAFETY_ENDPOINT` (= AI endpoint), `AZURE_VISION_ENDPOINT` |
 | Deployments | `AOAI_DEPLOYMENT_CHAT=chat`, `AOAI_DEPLOYMENT_VISION_JUDGE=vision-judge`, `AOAI_DEPLOYMENT_CHAT_FALLBACK=chat-fallback`, `AOAI_DEPLOYMENT_KB_MODEL=kb-model`, `AOAI_DEPLOYMENT_EMBED=embed` |
-| Effort | `CHAT_REASONING_EFFORT=xhigh`, `JUDGE_REASONING_EFFORT=high`, `FALLBACK_REASONING_EFFORT=high`, `GUARDIAN_FIRST_PASS_DEPLOYMENT=chat`, `JUDGE_ESCALATION_MODE=umkm=borderline,enterprise=always`, `JUDGE_BORDERLINE_MARGIN=8` |
-| Image engines | `IMAGE_MODELS_ENABLED`, `IMAGE_MODEL_DEFAULT=gpt-image-2`, `IMAGE_MODELS_ALLOWED_UMKM=gpt-image-2,gpt-image-2.5-flare,flux-2-pro` (filtered to enabled), `IMAGE_MODELS_ALLOWED_ENTERPRISE=*`, `IMAGE_MODEL_FALLBACK_ORDER` (filtered), `IMAGE_ALLOW_PREVIEW_MODELS=false`, `IMAGE_AUTO_FALLBACK=true`, `IMAGE_DEPLOYMENTS` (JSON), `IMAGE_ENDPOINTS` (JSON), `IMAGE_RATE_LIMITS_RPM` |
+| Effort | `CHAT_REASONING_EFFORT=xhigh`, `JUDGE_REASONING_EFFORT=high`, `FALLBACK_REASONING_EFFORT=high`, `GUARDIAN_FIRST_PASS_DEPLOYMENT=chat`, `JUDGE_BORDERLINE_MARGIN=8` |
+| Image engines | `IMAGE_MODELS_ENABLED`, `IMAGE_MODEL_DEFAULT=gpt-image-2`, `IMAGE_MODELS_ALLOWED_UMKM=gpt-image-2,gpt-image-2.5-flare,flux-2-pro` (the single allowlist, filtered to enabled), `IMAGE_MODEL_FALLBACK_ORDER` (filtered), `IMAGE_ALLOW_PREVIEW_MODELS=false`, `IMAGE_AUTO_FALLBACK=true`, `IMAGE_DEPLOYMENTS` (JSON), `IMAGE_ENDPOINTS` (JSON), `IMAGE_RATE_LIMITS_RPM` |
 | Safety | `GUARDRAIL_POLICY=jr-guardrail`, `CONTENT_SAFETY_BLOCKLISTS=jr-id-terms,jr-brand-banned` |
-| Search | `AZURE_SEARCH_ENDPOINT`, `AZURE_SEARCH_INDEX=assets-idx`, `AZURE_SEARCH_KNOWLEDGE_BASE=kb-brand`, `AZURE_SEARCH_KNOWLEDGE_SOURCE=ks-brandbooks`, `AZURE_SEARCH_API_VERSION=2026-04-01` |
-| Data | `AZURE_COSMOS_ENDPOINT`, `AZURE_COSMOS_DATABASE=jr`, `AZURE_COSMOS_EVENTS_CONTAINER=events`, `AZURE_STORAGE_BLOB_ENDPOINT`, `STORAGE_CONTAINERS=originals,library,assets,brandkits,brandbooks,raw-generations,cutouts` |
+| Search | `AZURE_SEARCH_ENDPOINT`, `AZURE_SEARCH_INDEX=assets-idx`, `AZURE_SEARCH_KNOWLEDGE_BASE=kb-umkm-playbook`, `AZURE_SEARCH_KNOWLEDGE_SOURCE=ks-playbooks`, `AZURE_SEARCH_API_VERSION=2026-04-01` |
+| Data | `AZURE_COSMOS_ENDPOINT`, `AZURE_COSMOS_DATABASE=jr`, `AZURE_COSMOS_EVENTS_CONTAINER=events`, `AZURE_STORAGE_BLOB_ENDPOINT`, `STORAGE_CONTAINERS=originals,library,assets,brandkits,playbooks,raw-generations,cutouts` |
 | MCP | `MCP_SERVER_URL=https://ca-jr-mcp.<defaultDomain>/mcp`, `MCP_API_KEY`=kv:`mcp-api-key` |
 | Telemetry | `APPLICATIONINSIGHTS_CONNECTION_STRING`, `OTEL_SERVICE_NAME=jr-api`, `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=dev`, `ENABLE_INSTRUMENTATION=true`, `ENABLE_SENSITIVE_DATA=true`, `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental` |
 

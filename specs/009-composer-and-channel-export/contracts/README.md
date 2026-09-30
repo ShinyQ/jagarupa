@@ -1,6 +1,6 @@
 # Contracts: 009 Composer and Channel Export
 
-Frozen before implementation (constitution XIII). Implementation copies them into the repo-level `contracts/` directory checked by CI on every pull request without Azure. Changes to 003, 006, 007 and 008 contracts are additive within v1. All JSON Schemas are flat (no schema combinators); nullable fields use type arrays.
+Frozen before implementation (constitution XIII). Implementation copies them into the repo-level `contracts/` directory checked by CI on every pull request without Azure. Changes to 006, 007 and 008 contracts are additive within v1. All JSON Schemas are flat (no schema combinators); nullable fields use type arrays.
 
 | File | Repo location | CI check |
 |---|---|---|
@@ -11,11 +11,9 @@ Frozen before implementation (constitution XIII). Implementation copies them int
 | [composed-asset.v1.schema.json](composed-asset.v1.schema.json) | `contracts/composer/` | stored records in the golden suite validate |
 | [examples/composed-asset-input.ig_feed_4x5.json](examples/composed-asset-input.ig_feed_4x5.json) | `contracts/guardian/examples/` | validates against 007 `composed-asset-input.v1`; every Composer golden output projection validates |
 | [post-fix-ops.v1.schema.json](post-fix-ops.v1.schema.json) | `contracts/composer/`; instance `services/api/config/post_fix_ops.yaml` | instance validates; every rule id exists in the rule registry (007 SLP and GRD ids, 008 packs, CH, CMP) |
-| [composer-layouts.v1.schema.json](composer-layouts.v1.schema.json) | `contracts/composer/`; instance `services/api/config/composer_layouts.yaml` | instance validates; every `layoutClass` used by a pack has a `standard` template; `bank_footer_strip` exists for enterprise classes |
+| [composer-layouts.v1.schema.json](composer-layouts.v1.schema.json) | `contracts/composer/`; instance `services/api/config/composer_layouts.yaml` | instance validates; every `layoutClass` used by a pack has a `standard` template |
 | [listing-pack.v1.schema.json](listing-pack.v1.schema.json) + example | `contracts/composer/` | example and api responses in tests validate |
 | [run-event.composer.patch.json](run-event.composer.patch.json) + [examples/composer.asset_ready.json](examples/composer.asset_ready.json), [examples/composer.completed.json](examples/composer.completed.json) | merged into `contracts/events/run-event.v1.schema.json` (after 008) and `contracts/events/examples/` | all event examples 001 to 009 validate |
-| [campaign-brief.v1.patch.json](campaign-brief.v1.patch.json) | merged into `contracts/campaign/campaign-brief.v1.schema.json` | 006 and 008 brief examples still validate; co-brand brief example validates |
-| [library-asset.v1.patch.json](library-asset.v1.patch.json) | merged into `contracts/library/library-asset.v1.schema.json` (003) | 003 examples still validate |
 | [openapi.composer.yaml](openapi.composer.yaml) | surface of `contracts/openapi/api.snapshot.json` | 001 snapshot diff |
 | [error-codes.md](error-codes.md) | `services/api/app/core/errors.py` + `messages/*.json` | i18n parity for `errors.*` |
 
@@ -26,7 +24,7 @@ Rules (inherited from 001 and 006 to 008): no tenant ids in request bodies, quer
 - `ComposerHook.compose(ctx, candidate, copy, brand, channels, post_fixes) -> ComposeResult` (006 signature) implemented by `ComposerHookImpl`, registered at api startup. `ComposeResult = {composed: list[composed-asset-input.v1], missing: [{channelId, reason}], catalogVersion}`; `candidate` may be null when every selected channel is `cutout_on_white` or `real_photo_only`.
 - `RulesHook.channel_checks(ctx, composed, brand, ocr=None) -> list[RuleResult]` (008): additive optional `ocr` (Read lines with boxes from the 007 final gate); 008 delegates to `ChannelPackProviderImpl.channel_checks`. The provider also implements `resolve_group(ref) -> {groupId, version, resolved}` used by 008 resolution for `channel/*` references.
 - 007 final gate: passes its OCR lines to `channel_checks` and maps `delegated` CH results with `visionInstruction` into its vision judge prompt; `guardian_gates.yaml` gains CH-001 to CH-027 entries (source `rules_hook`).
-- Layout role mapping to 007 `composed-asset-input.v1`: `registration` maps to `other`, `ai_label` maps to `disclaimer`, and `partner_mark` maps to `other` so that REG-OJK-04 ("exactly one approved logo") counts only the tenant logo.
-- 006 additive: run doc `composer` block; brief `enterprise.partnerId` (optional); admission check `COBRAND_PERMISSION_MISSING`.
-- 003 additive: LibraryAsset `partner` object (enterprise only).
+- Layout role mapping to 007 `composed-asset-input.v1`: `registration` maps to `other`, and `ai_label` maps to `disclaimer`.
+- 006 additive: run doc `composer` block.
+- Removed by descope (2026-09-30): the co-brand patches `campaign-brief.v1.patch.json` (006 brief `enterprise.partnerId`) and `library-asset.v1.patch.json` (003 LibraryAsset `partner`), the partner permission operations and `COBRAND_PERMISSION_MISSING`.
 - MCP: 011 registers `validate_channel_spec` with [mcp/validate_channel_spec.json](mcp/validate_channel_spec.json) and calls `POST /api/v1/channel-packs/validate` with the tenant from its server context.

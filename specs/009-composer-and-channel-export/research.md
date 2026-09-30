@@ -10,7 +10,7 @@ All decisions below resolve the Technical Context of [plan.md](plan.md). No NEED
 
 ## R2. Channel ids and pack groups
 
-- **Decision**: 006 ids are canonical (`^[a-z][a-z0-9_]{2,40}$`). New ids follow doc 09 placements with underscores (see [contracts/channel-pack-catalog.md](contracts/channel-pack-catalog.md)); each pack records `specRef` (doc 09 id, for example `tts.main`). `tokopedia_main` and `tiktokshop_main` stay separate selectable ids sharing values. Groups: `channel/marketplace-id` (Shopee, Tokopedia, TikTok Shop, Lazada, Blibli), `channel/meta` (Instagram, Facebook, Meta catalog), `channel/whatsapp`, `channel/food-delivery-id`, `channel/tiktok`, `channel/google-merchant`, `channel/enterprise-social` (006 enterprise seeds plus brand book formats), each `version: 1`. The 004 refs (`channel/marketplace-id@1`, `channel/meta@1`, `channel/whatsapp@1`, `channel/food-delivery-id@1`) therefore resolve.
+- **Decision**: 006 ids are canonical (`^[a-z][a-z0-9_]{2,40}$`). New ids follow doc 09 placements with underscores (see [contracts/channel-pack-catalog.md](contracts/channel-pack-catalog.md)); each pack records `specRef` (doc 09 id, for example `tts.main`). `tokopedia_main` and `tiktokshop_main` stay separate selectable ids sharing values. Groups: `channel/marketplace-id` (Shopee, Tokopedia, TikTok Shop, Lazada, Blibli), `channel/meta` (Instagram, Facebook, Meta catalog), `channel/whatsapp`, `channel/food-delivery-id`, `channel/tiktok`, `channel/google-merchant`, each `version: 1` (the former `channel/enterprise-social` group was removed by the 2026-09-30 descope). The 004 refs (`channel/marketplace-id@1`, `channel/meta@1`, `channel/whatsapp@1`, `channel/food-delivery-id@1`) therefore resolve.
 - **Rationale**: 004 catalogs and 008 FR-015 pass `channel/*` refs to a provider; 006 brief pattern forbids dots.
 - **Alternatives**: Doc 09 dotted ids (break 006 brief schema); one group `channel/id-umkm` (breaks 004 refs).
 
@@ -46,27 +46,26 @@ All decisions below resolve the Technical Context of [plan.md](plan.md). No NEED
 
 ## R8. Layout templates as data
 
-- **Decision**: `config/composer_layouts.yaml` (versioned) defines templates per aspect class (`square`, `portrait`, `story`, `landscape`, `banner`) and variant (`standard`, `bank_footer_strip`, `cobrand`, `outlet_card`): role slots as fractions of the safe area, alignment, order, template font sizes relative to canvas width, plate rules, footer strip height 10 to 14% for enterprise social, AI label right-aligned in the strip. Negative space from the shot spec (`zone`) biases the headline slot. The effective safe zone per side is `max(pack.safeZone, brand.layout.marginPx)`; brand margins come from the resolved rubric/profile (enterprise brand book: 5% of the shorter side) or 5% default.
+- **Decision**: `config/composer_layouts.yaml` (versioned) defines templates per aspect class (`square`, `portrait`, `story`, `landscape`, `banner`) and variant (`standard`, `footer_strip`, `outlet_card`): role slots as fractions of the safe area, alignment, order, template font sizes relative to canvas width, plate rules, footer strip height 10 to 14% when disclaimers need a strip, AI label right-aligned in the strip. Negative space from the shot spec (`zone`) biases the headline slot. The effective safe zone per side is `max(pack.safeZone, brand.layout.marginPx)`; brand margins come from the resolved profile or 5% of the shorter side by default.
 - **Rationale**: Brand book sections 7 and 8; FR-019 to FR-021; rules as data.
 - **Alternatives**: Hard-coded layouts per channel (32 variants in code).
 
 ## R9. Contrast measurement and remediation
 
 - **Decision**: WCAG 2.x relative luminance; per text box compute the text color luminance and the background luminance at the 5th and 95th percentiles of the rendered photo pixels under the box (dilated by 4 px) and take the worst ratio. Thresholds from `config/composer.yaml`: 4.5 for legal, disclaimer and body; 3.0 for headline at least 24 px at 1080 width. Remediation order: approved pair from the brand palette (004 `approvedPairs`, brand book 3.5), flat plate (palette color, 1X padding, corner radius 0 to 4 px, opacity 100%), move to footer strip. Measured ratio stored in the layout record (`contrast`).
-- **Rationale**: FR-023; 007 REG-OJK-05 code gate reads layout contrast; pure flat design (no scrim gradients).
+- **Rationale**: FR-023; the 007 final gate contrast check reads layout contrast; pure flat design (no scrim gradients).
 - **Alternatives**: Mean background luminance (misses busy areas); semi-transparent scrims (look like AI templates, fail contrast on highlights).
 
 ## R10. Logo and halal mark placement
 
-- **Decision**: Logo variant chosen by background luminance of the target corner (light: primary full color; dark: `on_dark`/reversed; mono only when the brand requires). Size = clamp(template percent of canvas width, brand min px, brand max percent); UMKM default 18 to 24% of width, enterprise from brand book (22 to 30% social). Clear space 1X where X = 12% of logo height when the brand does not define it (enterprise: cap height). Busy check: Laplacian variance and luminance std in the logo box above thresholds triggers the plate. Halal mark: official 008 platform asset `assets/platform/marks/halal-bpjph.png`, scaled to at least 64 px short side (UMKM default 9% of width), placed in the corner diagonal to the logo or next to the product, never on overlay-free packs; certificate validity re-checked on the composition date via `BrandService.product_regulated`.
+- **Decision**: Logo variant chosen by background luminance of the target corner (light: primary full color; dark: `on_dark`/reversed; mono only when the brand requires). Size = clamp(template percent of canvas width, brand min px, brand max percent); default 18 to 24% of width. Clear space 1X where X = 12% of logo height when the brand does not define it. Busy check: Laplacian variance and luminance std in the logo box above thresholds triggers the plate. Halal mark: official 008 platform asset `assets/platform/marks/halal-bpjph.png`, scaled to at least 64 px short side (UMKM default 9% of width), placed in the corner diagonal to the logo or next to the product, never on overlay-free packs; certificate validity re-checked on the composition date via `BrandService.product_regulated`.
 - **Rationale**: Brand book section 2; 008 FR-040 and FR-061; constitution VI.
 - **Alternatives**: Vision-guided placement (cost, nondeterministic).
 
-## R11. Co-brand and partner assets
+## R11. Co-brand and partner assets (removed)
 
-- **Decision**: Additive fields on the 003 LibraryAsset: `partner {partnerId, name, role: logo|product, permission {grantedBy (member id), grantedAt, evidenceAssetId?}}` set through `PUT /api/v1/library/assets/{assetId}/partner` (enterprise roles `marketing`, `admin`), plus an additive optional brief field `enterprise.partnerId` (006 brief patch). Planning refuses co-brand without permission (`COBRAND_PERMISSION_MISSING`) before any image call through the 006 rules pre-check hook extension point (admission check registered by 009). The `cobrand` template places the tenant logo top-left (primary), the partner logo at 60% of the primary logo height with its own clear space, the joining label `composer.cobrand.with` ("bersama") and the partner product via composite-back.
-- **Rationale**: Clarification Q1 (same-tenant partner assets); constitution II; synthesis demo moment.
-- **Alternatives**: Cross-tenant grant from the merchant tenant (needs consent flow and cross-tenant reads, rejected).
+- **Decision**: Removed by descope (2026-09-30). There are no co-brand bank + merchant layouts, no partner brand assets, no additive `partner` field on the 003 LibraryAsset and no `enterprise.partnerId` brief field.
+- **Rationale**: Constitution v2.0.0 Product Scope (UMKM only).
 
 ## R12. Encoding and quality search
 
@@ -76,7 +75,7 @@ All decisions below resolve the Technical Context of [plan.md](plan.md). No NEED
 
 ## R13. Metadata: strip and provenance
 
-- **Decision**: Files are written from pixel data only (no EXIF copied), which removes GPS, camera and owner fields by construction. For files with generated pixels, write XMP (Pillow `xmp=` save argument for JPEG APP1 and PNG iTXt) with `Iptc4xmpExt:DigitalSourceType` = `http://cv.iptc.org/newscodes/digitalsourcetype/compositeSynthetic` (or `trainedAlgorithmicMedia` when the file is 100% generated, for example enterprise scene without product), `dc:description` "AI generated image composed by JagaRupa", and `xmpMM:DerivedFrom` with the lineage id (no URLs, no tenant ids). The raw generation keeps its C2PA manifest in `raw-generations` (005). Read-back uses Pillow `getxmp()` (requires `defusedxml`, added) and `getexif()` to assert absence of GPS and camera tags.
+- **Decision**: Files are written from pixel data only (no EXIF copied), which removes GPS, camera and owner fields by construction. For files with generated pixels, write XMP (Pillow `xmp=` save argument for JPEG APP1 and PNG iTXt) with `Iptc4xmpExt:DigitalSourceType` = `http://cv.iptc.org/newscodes/digitalsourcetype/compositeSynthetic` (or `trainedAlgorithmicMedia` when the file is 100% generated, for example a scene without a product), `dc:description` "AI generated image composed by JagaRupa", and `xmpMM:DerivedFrom` with the lineage id (no URLs, no tenant ids). The raw generation keeps its C2PA manifest in `raw-generations` (005). Read-back uses Pillow `getxmp()` (requires `defusedxml`, added) and `getexif()` to assert absence of GPS and camera tags.
 - **Rationale**: Clarification Q3; doc 10 options 1 and 2; Google IPTC requirement (doc 09 section 6).
 - **Alternatives**: exiftool binary (system dependency); c2pa-python re-sign (pilot, needs certificate).
 
@@ -100,7 +99,7 @@ All decisions below resolve the Technical Context of [plan.md](plan.md). No NEED
 
 ## R17. Post-fix catalog
 
-- **Decision**: `config/post_fix_ops.yaml` (versioned) maps rule ids to operations with parameters and stage (`master` or `channel`): `saturation_pullback` (SLP-C01, SLP-C02), `regrade` (SLP-C03), `reduce_sharpen` (SLP-C05), `add_grain` (SLP-C06), `repaste_cutout` (SLP-C09, SLP-G02, PROD-01, MKT-ALL-04), `relayout_footer` (REG-OJK-01, REG-OJK-05, REG-CLM-05, REG-TC-01, REG-AI-01, AI-01, CMP-CON-01), `replace_logo` (REG-OJK-04, BRD-UMKM-01), `reencode` (CH-003), `strip_overlays` (CH-005, CH-006, MKT-SHP-01, MKT-TTS-01), `rewhiten_background` (CH-007, MKT-SHP-03), `rescale_product` (CH-008), `relayout` (CH-014, CH-015, CH-016, MKT-ALL-01), `rewrite_metadata` (CH-018, REG-AI-02). Unknown ids give INFO `CMP-FIX-01`.
+- **Decision**: `config/post_fix_ops.yaml` (versioned) maps rule ids to operations with parameters and stage (`master` or `channel`): `saturation_pullback` (SLP-C01, SLP-C02), `regrade` (SLP-C03), `reduce_sharpen` (SLP-C05), `add_grain` (SLP-C06), `repaste_cutout` (SLP-C09, SLP-G02, PROD-01, MKT-ALL-04), `relayout_footer` (AI-01, CMP-CON-01, CMP-TXT-02), `replace_logo` (BRD-UMKM-01), `reencode` (CH-003), `strip_overlays` (CH-005, CH-006, MKT-SHP-01, MKT-TTS-01), `rewhiten_background` (CH-007, MKT-SHP-03), `rescale_product` (CH-008), `relayout` (CH-014, CH-015, CH-016, MKT-ALL-01), `rewrite_metadata` (CH-018). Unknown ids give INFO `CMP-FIX-01`.
 - **Rationale**: 007 routes `post` findings with rule ids only; doc 20 technique 28.
 - **Alternatives**: Fix operations in the finding payload (007 contract has no op field; would couple Guardian to Composer internals).
 
@@ -112,7 +111,7 @@ All decisions below resolve the Technical Context of [plan.md](plan.md). No NEED
 
 ## R19. Approval gating
 
-- **Decision**: `ExportGate.status(ctx, runId) -> {approval: pending_approval|approved|rejected|changes_requested|not_available}` read from the 006 result `approval` field written by the 010 save and approval hook; download and share purposes require `approved` and asset status `composed` with no open BLOCKER in the latest final verdict. Until 010 lands, the default approval is `pending_approval`, so exports stay locked.
+- **Decision**: `ExportGate.status(ctx, runId) -> {approval: pending_approval|approved|changes_requested|withdrawn|not_available}` read from the 006 result `approval` field written by the 010 save and approval hook; download and share purposes require `approved` and asset status `composed` with no open BLOCKER in the latest final verdict. Until 010 lands, the default approval is `pending_approval`, so exports stay locked.
 - **Rationale**: Clarification Q2; constitution V.
 - **Alternatives**: Own approve action (duplicates 010).
 
@@ -130,6 +129,6 @@ All decisions below resolve the Technical Context of [plan.md](plan.md). No NEED
 
 ## R22. Testing strategy
 
-- **Decision**: PR without Azure: contract tests (catalog schema and cross-field lint, 006 seed preservation, composed-asset-input validation of Composer output fixtures, validate-channel-spec schemas, MCP schema no-`anyOf` lint, event patch merge, OpenAPI snapshot), a small deterministic Composer golden test on fixture images (exact sizes, caps, safe zones, contrast, metadata read-back, zero overlays on overlay-free packs; pixel hash stability), CH evaluator fixtures, cross-tenant tests (listing pack, links, ZIP, validation with foreign refs, partner assets). Real Azure (`dev`): live test composing from one existing candidate (no new image call) with Content Safety; the 006 Playwright happy path extended to open the listing pack (still 1 image run).
+- **Decision**: PR without Azure: contract tests (catalog schema and cross-field lint, 006 seed preservation, composed-asset-input validation of Composer output fixtures, validate-channel-spec schemas, MCP schema no-`anyOf` lint, event patch merge, OpenAPI snapshot), a small deterministic Composer golden test on fixture images (exact sizes, caps, safe zones, contrast, metadata read-back, zero overlays on overlay-free packs; pixel hash stability), CH evaluator fixtures, cross-tenant tests (listing pack, links, ZIP, validation with foreign refs). Real Azure (`dev`): live test composing from one existing candidate (no new image call) with Content Safety; the 006 Playwright happy path extended to open the listing pack (still 1 image run).
 - **Rationale**: Constitution XIII (minimal tests, contract tests on every PR, no mock mode).
 - **Alternatives**: Broad unit suites (not required).

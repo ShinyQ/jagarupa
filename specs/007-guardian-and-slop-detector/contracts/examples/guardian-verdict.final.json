@@ -6,7 +6,7 @@
   "slopScore": 81,
   "judge": "final",
   "borderline": false,
-  "rubricId": "bnp-brand-guardian",
+  "rubricId": "umkm-b-keripik-busari",
   "rubricVersion": "1.0.0",
   "stage": "final",
   "loop": 1,
@@ -14,12 +14,12 @@
   "channelId": "instagram_feed_4x5",
   "findings": [
     {
-      "ruleId": "REG-OJK-01",
+      "ruleId": "AI-01",
       "checkId": "SLP-C07",
       "severity": "BLOCKER",
       "fix": "post",
       "targetAgent": "composer",
-      "messageKey": "guardian.rules.disclaimerMissing.console",
+      "messageKey": "guardian.rules.disclaimerMissing.seller",
       "params": {
         "role": "footer"
       },
@@ -40,7 +40,7 @@
       "severity": "MAJOR",
       "fix": "none",
       "targetAgent": "none",
-      "messageKey": "guardian.rules.REG-SAFE-01.review.console",
+      "messageKey": "guardian.rules.REG-SAFE-01.review.seller",
       "params": {
         "category": "Violence",
         "severity": 2
@@ -53,19 +53,13 @@
   ],
   "hardGates": [
     {
-      "gateId": "REG-OJK-01",
+      "gateId": "AI-01",
       "result": "fail",
       "evaluator": "code",
       "checkIds": [
         "SLP-C07"
       ],
       "fix": "post"
-    },
-    {
-      "gateId": "REG-HITL-01",
-      "result": "delegated",
-      "evaluator": "delegated",
-      "owner": "010"
     }
   ],
   "slop": {

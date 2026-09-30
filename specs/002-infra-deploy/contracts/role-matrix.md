@@ -25,7 +25,7 @@ Role ids from `docs/deployment/04-identity-rbac-config-secrets.md`. Names `guid(
 | M7 | id-jr-mcp | AcrPull | crjr* |
 | W1 | id-jr-web | AcrPull | crjr* |
 | W2 | id-jr-web | Key Vault Secrets User | secret auth-session-secret |
-| S1 | Search system identity | Storage Blob Data Reader | container brandbooks |
+| S1 | Search system identity | Storage Blob Data Reader | container playbooks |
 | S2 | Search system identity | Cognitive Services OpenAI User | ai-jr-eus2-* |
 | S3 | Search system identity | Cognitive Services User | ai-jr-eus2-* |
 | P1 | Project system identity | Search Index Data Reader | srch-jr-* |

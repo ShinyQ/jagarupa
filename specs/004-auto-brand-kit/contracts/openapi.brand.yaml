@@ -6,8 +6,7 @@ info:
     Additive fragment merged into the 001 api surface. Same security and headers as 001
     (webCaller token plus server-built X-JR-User-Id, X-JR-Tenant-Id, X-JR-Demo, X-Request-Id).
     Tenant is never accepted in bodies, queries or paths; other-tenant ids return 404 NOT_FOUND.
-    Read permission brand.read: all active roles. Write permission brand.write: UMKM owner (enterprise
-    marketing, designer, admin only where tiers.yaml enables the auto kit). Demo sessions: kit runs, draft
+    Read and write permission (brand.read, brand.write): owner (the only tenant role). Demo sessions: kit runs, draft
     edits, confirm, discard and rollback allowed; PUT /brand/regulated refused (DEMO_READ_ONLY).
     Kit runs start through the 001 createRun operation with kind brand_kit (see BrandKitRunInput).
     Errors: 001 error-codes.md plus error-codes.md here.
@@ -228,7 +227,7 @@ components:
         eligibleProductCount: { type: integer }
         minProducts: { type: integer }
         canStart: { type: boolean }
-        blockedReason: { type: [string, "null"], enum: [not_enough_products, run_active, cap_reached, tier_disabled, null] }
+        blockedReason: { type: [string, "null"], enum: [not_enough_products, run_active, cap_reached, null] }
     KitDraft:
       type: object
       required: [draftId, brandId, basedOnVersion, profile, rubric, rulesPacks, fontPairings, sections, warnings, links]
@@ -261,7 +260,7 @@ components:
           type: object
           additionalProperties: false
           properties:
-            register: { type: string, enum: [santai_umkm, formal_bank, gaul_muda] }
+            register: { type: string, enum: [santai_umkm, formal_baku, gaul_muda] }
             sapaan: { type: string, enum: [kak, kamu, Anda] }
             emojiMax: { type: integer, minimum: 0, maximum: 3 }
             principles: { type: array, minItems: 3, maxItems: 3, items: { type: string, maxLength: 40 } }

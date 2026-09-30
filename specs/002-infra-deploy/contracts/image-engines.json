@@ -2,7 +2,6 @@
   "engines": [
     {"engineId": "gpt-image-2", "deployment": "image-gpt2", "model": "gpt-image-2", "version": "2026-04-21", "format": "OpenAI", "account": "eus2", "capacity": "JR_IMAGE_GPT2_CAPACITY", "rpm": 5, "flag": "always", "preview": false, "endpointKind": "aoai"},
     {"engineId": "gpt-image-2.5-flare", "deployment": "image-flare", "model": "gpt-image-2.5-flare", "version": "2026-09-09", "format": "OpenAI", "account": "eus2", "capacity": 5, "rpm": 5, "flag": "JR_DEPLOY_IMAGE_FLARE", "preview": false, "endpointKind": "aoai"},
-    {"engineId": "gpt-image-2.5-sunburst", "deployment": "image-sunburst", "model": "gpt-image-2.5-sunburst", "version": "2026-09-09", "format": "OpenAI", "account": "eus2", "capacity": 5, "rpm": 5, "flag": "JR_DEPLOY_IMAGE_SUNBURST", "preview": false, "endpointKind": "aoai"},
     {"engineId": "flux-2-pro", "deployment": "image-flux", "model": "FLUX.2-pro", "version": "1", "format": "Black Forest Labs", "account": "eus2", "capacity": 1, "rpm": 15, "flag": "JR_DEPLOY_IMAGE_FLUX", "preview": false, "endpointKind": "bfl"},
     {"engineId": "flux-1-kontext-pro", "deployment": "image-kontext", "model": "FLUX.1-Kontext-pro", "version": "1", "format": "Black Forest Labs", "account": "eus2", "capacity": 1, "rpm": 6, "flag": "JR_DEPLOY_IMAGE_KONTEXT", "preview": false, "endpointKind": "bfl"},
     {"engineId": "gpt-image-1-mini", "deployment": "image-mini", "model": "gpt-image-1-mini", "version": "2025-10-06", "format": "OpenAI", "account": "eus2", "capacity": 5, "rpm": 5, "flag": "JR_DEPLOY_IMAGE_MINI", "preview": false, "endpointKind": "aoai"},
@@ -10,6 +9,5 @@
     {"engineId": "mai-image-2.6-flash", "deployment": "image-mai", "model": "MAI-Image-2.6-Flash", "version": "2026-07-31", "format": "Microsoft", "account": "eus", "capacity": 1, "rpm": 6, "flag": "JR_DEPLOY_IMAGE_MAI", "preview": true, "endpointKind": "mai"}
   ],
   "fallbackOrder": ["gpt-image-2", "gpt-image-2.5-flare", "flux-2-pro", "mai-image-2.6-flash"],
-  "allowedUmkm": ["gpt-image-2", "gpt-image-2.5-flare", "flux-2-pro"],
-  "allowedEnterprise": "*"
+  "allowedUmkm": ["gpt-image-2", "gpt-image-2.5-flare", "flux-2-pro"]
 }

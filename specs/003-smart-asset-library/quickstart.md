@@ -30,9 +30,9 @@ Expected summary lines: `31_library_index pass (fields added: n)` and `60_seed_l
 5. Search "sambal botol merah": relevant assets first. Open a product photo > "Mirip ini": another angle of the same product in the top 5.
 6. Merge two products, split one photo out, mark a hidden duplicate "bukan duplikat", set consent "Ya, sudah setuju". Try delete: refused with the demo read-only message.
 
-## 4. Enterprise (console)
+## 4. Desktop viewport
 
-Switch tenant to Nusantara Prima, open `/console/library`, drag and drop 5 campaign visuals: categorized `campaign_visual`, same live progress. Sign in (Entra) as a Compliance-only member: no write controls; a direct PATCH through the Server Action returns `ROLE_FORBIDDEN`.
+Open the same `/app/library` on a desktop browser as Bu Sari, drag and drop 5 photos onto the upload panel: same live progress and categories. (The enterprise console section was removed by the 2026-09-30 descope.)
 
 ## 5. Isolation and privacy checks (live)
 

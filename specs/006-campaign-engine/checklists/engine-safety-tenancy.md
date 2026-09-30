@@ -27,7 +27,7 @@ Chosen focus (autonomous, no user input): security, tenancy, safety guardrails (
 
 ## Requirement Consistency
 
-- [ ] CHK014 Do loop caps in the spec (UMKM 2, enterprise 3) match the rubric source (004 `refine.max_loops`) and the tier profile assumptions without a tier code branch? [Consistency, Spec §FR-015, Assumptions]
+- [ ] CHK014 Does the loop cap in the spec (2) match the rubric source (004 `refine.max_loops`) and the single campaign profile assumptions without any tier field or branch? [Consistency, Spec §FR-015, Assumptions]
 - [ ] CHK015 Are Content Safety thresholds for images consistent with constitution V and delegated to 005 without redefinition? [Consistency, Spec §FR-032, Dependencies]
 - [ ] CHK016 Is the model policy (Luna `xhigh`, Sol `high` ceiling, no Astra, no `max`) stated identically wherever agents are specified? [Consistency, Spec §FR-018, §FR-025, §FR-052, §FR-071]
 - [ ] CHK017 Are event additions consistent with the 001 additive rule (no field removals, no combinators, no tenant ids)? [Consistency, Spec §FR-059, contracts/README.md]

@@ -10,7 +10,7 @@ Chosen focus (autonomous, no user input): verdict correctness and no silent pass
 
 - [ ] CHK001 Are all phases (code, text, vision first pass, final judge) and their order specified, including when each is skipped? [Completeness, Spec §FR-007, §FR-008]
 - [ ] CHK002 Is every Slop check (C01 to C12, T05 to T08, V01 to V10) assigned stages, conditions, severity, fix route and target agent in data? [Completeness, Spec §FR-019, §FR-049, §FR-067]
-- [ ] CHK003 Is an evaluator defined for every hard gate of the UMKM template and the 22 enterprise gates, including delegated process gates? [Completeness, Spec §FR-047, Data Model §8]
+- [ ] CHK003 Is an evaluator defined for every hard gate of the UMKM template rubric and its category gates, including delegated process gates? [Completeness, Spec §FR-047, Data Model §8]
 - [ ] CHK004 Are failure behaviors specified for OCR, embeddings, Content Safety and both vision judges being unavailable? [Completeness, Spec §FR-029, §FR-042, Edge Cases]
 - [ ] CHK005 Are the additive verdict fields enumerated completely and marked optional so 006 stays compatible? [Completeness, Spec §FR-002, contracts/guardian-verdict.v1.patch.json]
 - [ ] CHK006 Are usage ledger and audit contents specified for every Guardian call and verdict? [Completeness, Spec §FR-031, §FR-070]
@@ -18,7 +18,6 @@ Chosen focus (autonomous, no user input): verdict correctness and no silent pass
 ## Requirement Clarity
 
 - [ ] CHK007 Is "borderline" defined with explicit inputs (brand and slop distances, margin source, vision gate failures)? [Clarity, Spec §FR-028, Data Model §10]
-- [ ] CHK008 Is "loop-ending evaluation" for `always` mode unambiguous (pass, post-only, none-only, last loop, final stage)? [Clarity, Spec §FR-028]
 - [ ] CHK009 Is the gated `score` versus `rawScore` rule stated so ranking by 006 is deterministic? [Clarity, Spec §FR-004, Data Model §9 rule 7]
 - [ ] CHK010 Is weight renormalization over applicable criteria defined, including the case where no brand criterion applies in-loop? [Clarity, Spec §FR-032, Research R2]
 - [ ] CHK011 Are OCR stray-text and disclaimer tolerances expressed as numeric thresholds from the calibration file? [Clarity, Spec §FR-012, §FR-023, Data Model §7]
@@ -35,7 +34,7 @@ Chosen focus (autonomous, no user input): verdict correctness and no silent pass
 
 - [ ] CHK017 Can SC-002 (95% catch rate, at most 10% false fails) be measured on a defined labeled set? [Measurability, Spec §SC-002, §FR-064]
 - [ ] CHK018 Is the kappa target tied to specific gates and a specific label set? [Measurability, Spec §SC-003]
-- [ ] CHK019 Are cost targets per tier stated with the ledger as the measurement source? [Measurability, Spec §SC-005]
+- [ ] CHK019 Is the per-run judging cost target stated with the ledger as the measurement source? [Measurability, Spec §SC-005]
 
 ## Scenario and Edge Case Coverage
 
@@ -58,3 +57,5 @@ Chosen focus (autonomous, no user input): verdict correctness and no silent pass
 - [ ] CHK030 Is it specified who may change thresholds and how (reviewed file change, no tenant control)? [Governance, Clarifications Q5, Spec §FR-062]
 - [ ] CHK031 Is the uncalibrated behavior (non-gate checks capped at MINOR) specified and visible in the report? [Governance, Spec §FR-063]
 - [ ] CHK032 Is the per-engine override precedence documented? [Clarity, Data Model §7]
+
+Removed by descope (2026-09-30): CHK008 (`always` escalation mode).

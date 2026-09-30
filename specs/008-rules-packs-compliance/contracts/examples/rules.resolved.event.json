@@ -13,7 +13,7 @@
       {"packId": "global/pdp-id", "version": 1, "resolved": true},
       {"packId": "global/ai-disclosure", "version": 1, "resolved": true},
       {"packId": "global/slop-detector", "version": 1, "resolved": true},
-      {"packId": "tier/umkm", "version": 1, "resolved": true},
+      {"packId": "global/umkm-id", "version": 1, "resolved": true},
       {"packId": "category/food-id", "version": 1, "resolved": true},
       {"packId": "reg/halal-id", "version": 1, "resolved": true},
       {"packId": "reg/bpom-food-id", "version": 1, "resolved": true},

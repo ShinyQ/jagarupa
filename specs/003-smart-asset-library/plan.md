@@ -6,7 +6,7 @@
 
 ## Summary
 
-Give both tiers a self-organizing library of the tenant's own photos. Uploads are declared as a batch (caps, types, sizes and content-hash dedupe checked before any bytes move), then each file is streamed through one BFF Route Handler to the api, stored in Indonesia Central (`originals`, `library`, `cutouts`, tenant paths per 001) and processed by run kind `library_ingest` (0 credits) on the 001 run lifecycle with resumable progress events. A new Agent Framework workflow per run fans out per asset: normalize (orientation, HEIC, GPS strip, working copy, thumbnail), Content Safety screen, code metrics (blur, exposure, resolution, pHash, dominant colors), `gpt-6-luna` `xhigh` verbalization with a strict 08 section 2.1 schema (fallback `gpt-6-sol` `high`), Azure Vision 4.0 image vector (East US), `text-embedding-3-large` text vector, duplicate grouping, rembg BiRefNet CPU cutouts; fan-in to SKU clustering and push indexing into the shared `assets-idx` (Sweden Central, additive fields, `tenantId` filter always injected by a context-bound query builder). The seller PWA and the console get a library grid (category or product), filters, hybrid semantic search, detail with tag editing, consent attestation, retake tips and "Foto ulang", merge and split of products, duplicate overrides, delete with purge, and "Mirip ini". The `LibraryAsset` v1 record, the verbalization schema, the progress event and the api surface are frozen contracts; a stable `find_similar` service function is ready for 004, 006 and 011. Decisions: [research.md](research.md).
+Give UMKM sellers (the only product; banking / enterprise hard-removed 2026-09-30) a self-organizing library of the tenant's own photos. Uploads are declared as a batch (caps, types, sizes and content-hash dedupe checked before any bytes move), then each file is streamed through one BFF Route Handler to the api, stored in Indonesia Central (`originals`, `library`, `cutouts`, tenant paths per 001) and processed by run kind `library_ingest` (0 credits) on the 001 run lifecycle with resumable progress events. A new Agent Framework workflow per run fans out per asset: normalize (orientation, HEIC, GPS strip, working copy, thumbnail), Content Safety screen, code metrics (blur, exposure, resolution, pHash, dominant colors), `gpt-6-luna` `xhigh` verbalization with a strict 08 section 2.1 schema (fallback `gpt-6-sol` `high`), Azure Vision 4.0 image vector (East US), `text-embedding-3-large` text vector, duplicate grouping, rembg BiRefNet CPU cutouts; fan-in to SKU clustering and push indexing into the shared `assets-idx` (Sweden Central, additive fields, `tenantId` filter always injected by a context-bound query builder). The seller PWA (mobile-first, also usable on desktop with drag and drop) gets a library grid (category or product), filters, hybrid semantic search, detail with tag editing, consent attestation, retake tips and "Foto ulang", merge and split of products, duplicate overrides, delete with purge, and "Mirip ini". The `LibraryAsset` v1 record, the verbalization schema, the progress event and the api surface are frozen contracts; a stable `find_similar` service function is ready for 004, 006 and 011. Decisions: [research.md](research.md).
 
 ## Technical Context
 
@@ -14,11 +14,11 @@ Give both tiers a self-organizing library of the tenant's own photos. Uploads ar
 
 **Primary Dependencies**: Api (new): `pillow-heif`, `imagehash`, `numpy` (existing transitively, pinned), `piexif`, `rembg[cpu]` with `onnxruntime`, `azure-search-documents` (>= 11.6, vector and semantic queries), `azure-ai-contentsafety`, `rapidfuzz` (name similarity); existing: FastAPI, `agent-framework-core`, `openai` (Azure, Entra token provider), `azure-identity`, `azure-cosmos`, `azure-storage-blob`, `httpx` (Vision REST), `pydantic`, `azure-monitor-opentelemetry`. Web: existing `next-intl`, Radix/shadcn primitives, `components/ui`, `components/data/*`, `lib/bff/proxy.ts`, `lib/hooks/use-run-events.ts`; no new web dependency (downscale with `createImageBitmap` and `OffscreenCanvas`, hashing with `crypto.subtle`).
 
-**Storage**: Cosmos `jr/assets` (HPK `/tenantId`, `/id`): `library_asset`, `sku_cluster`, `library_batch` docs; 001 `runs`, `events`, `audit`, `usage_ledger` reused. Blob `stjrdev{token}` containers `originals`, `library`, `cutouts` (UMKM prefix `<tenantId>/library/<assetId>/`, enterprise container `ent-<tenantId>` prefix `<purpose>/library/<assetId>/`). AI Search `assets-idx` (Sweden Central) extended additively for `kind: library`.
+**Storage**: Cosmos `jr/assets` (HPK `/tenantId`, `/id`): `library_asset`, `sku_cluster`, `library_batch` docs; 001 `runs`, `events`, `audit`, `usage_ledger` reused. Blob `stjrdev{token}` containers `originals`, `library`, `cutouts` (prefix `<tenantId>/library/<assetId>/`). AI Search `assets-idx` (Sweden Central) extended additively for `kind: library`.
 
 **Testing**: PR (no Azure): pytest contract tests (OpenAPI snapshot, event schema and examples, `library-asset.v1` and `verbalization.v1` examples and pydantic round-trip, index field contract, flat-schema lint, i18n parity), query builder tenant-filter test, cross-tenant api suite with repository/blob/search doubles (fixtures only, 001 precedent). Live (main/manual): `@pytest.mark.live` cross-tenant suite on `dev`, Playwright happy path extended with a 3-photo upload (no image-engine call).
 
-**Target Platform**: `ca-jr-api` (1 vCPU / 2 GiB, 1 replica, internal ingress) and `ca-jr-web` on Azure Container Apps (Indonesia Central); Foundry `ai-jr-eus2-*` (East US 2: `chat`, `chat-fallback`, `embed`, Content Safety); Vision `ai-jr-eus-*` (East US); Search `srch-jr-dev-*` (Sweden Central). Mid-range Android Chrome and iOS Safari for the PWA; desktop Chromium/Edge for the console.
+**Target Platform**: `ca-jr-api` (1 vCPU / 2 GiB, 1 replica, internal ingress) and `ca-jr-web` on Azure Container Apps (Indonesia Central); Foundry `ai-jr-eus2-*` (East US 2: `chat`, `chat-fallback`, `embed`, Content Safety); Vision `ai-jr-eus-*` (East US); Search `srch-jr-dev-*` (Sweden Central). Mid-range Android Chrome and iOS Safari for the PWA; desktop Chromium/Edge for the same PWA on wide viewports.
 
 **Project Type**: Web application (Next.js at repo root, FastAPI in `services/api`).
 
@@ -26,7 +26,7 @@ Give both tiers a self-organizing library of the tenant's own photos. Uploads ar
 
 **Constraints**: browser never talks to FastAPI or writes to Blob; tenant only from the session; `chat` at `xhigh`, Sol at most `high`; images to models at most 1536 px; no face recognition; no pixels, paths or personal data in the index; api memory 2 GiB (segmenter weights at most about 250 MB loaded once); PWA first-load JS budget 200 KB; Bahasa default with English toggle; Fluent 2 pure flat; no em dashes.
 
-**Scale/Scope**: hackathon: 2 demo tenants plus a handful of pilot testers; up to 300 assets per UMKM tenant, 5000 per enterprise tenant; batches up to 30 files; 8 user stories, 55 FRs, 4 new pages per surface (grid, upload, detail, product), about 17 api operations.
+**Scale/Scope**: hackathon: 1 demo tenant (`t-umkm-busari`) plus a handful of pilot testers; up to 300 assets per tenant; batches up to 30 files; 7 active user stories (US8 removed by descope), 55 FRs active (none removed), 71 active tasks (T066 and T068 removed), 4 new pages (grid, upload, detail, product), about 17 api operations.
 
 ## Constitution Check
 
@@ -36,16 +36,16 @@ Give both tiers a self-organizing library of the tenant's own photos. Uploads ar
 |---|---|---|---|
 | I | BFF Boundary and Thin Proxies | Batch creation, commit, list, detail, edits, consent, products, duplicates, similar and delete are Server Actions in `lib/actions/library/` calling `internalFetch`. The only new Route Handler is the file `PUT` (a URL is required for a streamed body with upload progress), a transport-only `proxyToBackend` stream. Ingest is a background run returning `202 {runId}`; progress uses the existing `app/api/v1/runs/[id]/events` SSE. No credentials in client code. Images are displayed through per-blob read links (see Complexity Tracking). | Pass (justified interpretation) |
 | II | Tenancy From the Token | No tenant in bodies, queries, paths or events; api `TenantContext` from 001. Cosmos pk `/tenantId` first; blob paths via the 001 helper; read links per blob, 15 min, after tenant check; `LibrarySearchQuery` can only be built from a `TenantContext` and always injects `tenantId` plus `kind`; tenant ids regex-validated before interpolation. Cross-tenant negative tests for every operation incl. search, find similar and read links (FR-050). Ingest goes through admission and the weighted fair queue; 0-credit reserve and settle entries per 001. | Pass |
-| III | Rules as Data, Code Before Models | Categories, quality weights and bands, retake tips, duplicate, cluster and cutout thresholds and tier caps are versioned YAML (`config/library.yaml`, `config/tiers.yaml`); tier differences are data only (caps, labels, roles); no tier branch in the pipeline. Code metrics run before model calls. | Pass |
+| III | Rules as Data, Code Before Models | Categories, quality weights and bands, retake tips, duplicate, cluster and cutout thresholds and library caps are versioned YAML (`config/library.yaml`; the 0-credit price in the 001 pricing config `config/platform.yaml`); there is no tier field or branch anywhere. Code metrics run before model calls. | Pass |
 | IV | Real Product Fidelity (Composite-Back) | Cutouts are produced by rembg BiRefNet from the seller's original pixels plus alpha (no regenerated pixels), stored in `cutouts` with bbox and ratio for later composite-back and fidelity checks; no reliance on model transparency. | Pass |
 | V | Brand Guardian Order | No Guardian verdicts here. Ingest follows the same order: deterministic code checks first, one Luna `xhigh` call per asset, Sol only as fallback. Content Safety thresholds exactly as V (0 pass, 2 flag `needs_review`, 4+ quarantine). | Pass |
 | VI | Exact Text Is Typeset | No text rendering; the logo is stored and never sent to an image model (only to the vision describer for categorization, which is not an image model reference). | Pass |
 | VII | Anti AI-Slop by Construction | This feature is the library-first foundation; UI uses real library photos, Fluent 2 pure flat, no gradients, sparkle icons or emoji icons; retake tips written natively in Bahasa. | Pass |
 | VIII | Channel Packs | Not touched (no export). Working copies keep full-quality pixels for later channel packs; GPS and camera serial EXIF are removed at ingest (stricter than VIII, which applies at export). | N/A |
-| IX | Model and Cost Ceilings | `chat` = `gpt-6-luna` `xhigh`; fallback `chat-fallback` = `gpt-6-sol` `high`; no Astra, no `max`; `embed` for text vectors; no image engine calls. Ingest is 0 credits by explicit decision (clarification) with tier caps; usage recorded on the run and in telemetry; about USD 0.003 per photo estimated. | Pass |
-| X | Observability and Auditability | Spans `jagarupa.library.*` with tenant, tier, run, asset counts, step latencies, deployment and usage; model and segmenter versions stored on each asset for the later audit record; audit entries for delete, consent, quarantine, safety confirm, merge, split, duplicate overrides. | Pass |
+| IX | Model and Cost Ceilings | `chat` = `gpt-6-luna` `xhigh`; fallback `chat-fallback` = `gpt-6-sol` `high`; no Astra, no `max`; `embed` for text vectors; no image engine calls. Ingest is 0 credits by explicit decision (clarification) with library caps; usage recorded on the run and in telemetry; about USD 0.003 per photo estimated. | Pass |
+| X | Observability and Auditability | Spans `jagarupa.library.*` with tenant, run, asset counts, step latencies, deployment and usage; model and segmenter versions stored on each asset for the later audit record; audit entries for delete, consent, quarantine, safety confirm, merge, split, duplicate overrides. | Pass |
 | XI | Security and Privacy (UU PDP) | Managed identity for Cosmos, Blob, Search, Foundry, Vision, Content Safety; no new secrets. Content Safety image screen before any other model call (G4 layer). Originals, working copies, cutouts and records stay in Indonesia Central; pixels to East US 2 and East US for processing and derived text and vectors in Sweden Central are disclosed on the upload screen and in the 001 notice. People consent tags gate composition eligibility; no face recognition or face embeddings; phone and email patterns redacted from descriptions. Demo sessions: explicit allowlist additions, delete refused, demo seed data fictional and consented. | Pass |
-| XII | Bahasa First, i18n | All copy (categories, bands, tips, consent attestation, errors, progress) in `messages/{id,en}.json` from the first commit; Bahasa source text written natively; seller surface mobile-first (upload in 3 taps), console desktop-first. | Pass |
+| XII | Bahasa First, i18n | All copy (categories, bands, tips, consent attestation, errors, progress) in `messages/{id,en}.json` from the first commit; Bahasa source text written natively; seller app mobile-first (upload in 3 taps), responsive on desktop. | Pass |
 | XIII | Frozen Contracts, Minimal Tests, Real Azure | Contracts frozen in Phase 1 (LibraryAsset v1, verbalization v1, event addition, OpenAPI fragment, index fields, error codes, tip catalog) before parallel implementation; PR runs contract, flat lint, i18n parity, query builder and cross-tenant tests without Azure; live suite and e2e on `dev` only on main/manual; no mock mode (doubles are test fixtures only). | Pass |
 | XIV | No Em Dashes | Checked by `scripts/check-no-em-dash.sh` (001) and the pre-commit grep on specs. | Pass |
 
@@ -84,22 +84,19 @@ app/
 │   ├── upload/page.tsx                  # camera, gallery, logo slot, progress, live timeline
 │   ├── [assetId]/page.tsx               # detail, edit sheet, consent, retake, Mirip ini
 │   └── products/[skuId]/page.tsx        # rename, cover, merge, split
-├── (console)/console/library/
-│   ├── page.tsx                         # desktop grid/table, drag and drop upload panel
-│   ├── [assetId]/page.tsx
-│   └── products/[skuId]/page.tsx
 └── api/v1/library/batches/[batchId]/files/[assetId]/route.ts   # streamed PUT proxy (only Route Handler)
 
 components/library/                      # asset-card, asset-grid, filter-sheet, upload-panel,
                                          # ingest-timeline, quality-badge, retake-tips, consent-card,
                                          # cutout-preview, similar-strip, product-merge-dialog,
                                          # product-split-dialog, duplicate-group, library-empty-state
+                                         # (upload-panel includes desktop drag and drop)
 lib/
 ├── actions/library/                     # batches, assets, skus, similar, limits (Server Actions)
 ├── library/{downscale,hash,upload-queue}.ts
 ├── hooks/use-library-upload.ts
 ├── demo/demo.config.ts                  # allowlist additions (R13)
-└── nav/                                 # "Pustaka" entries (seller bottom nav, console menu)
+└── nav/                                 # "Pustaka" entry (seller bottom nav)
 messages/{id,en}.json                    # library.*, errors.LIBRARY_*
 
 contracts/
@@ -116,16 +113,16 @@ services/api/
 │   │   ├── repository.py                # Cosmos, tenant-first, ETags
 │   │   ├── storage.py                   # blob paths via tenancy.blob_paths, read links
 │   │   ├── service.py                   # batches, edits, consent, products, duplicates, delete, find_similar
-│   │   ├── permissions.py               # library.read / library.write
-│   │   ├── limits.py                    # tier caps
+│   │   ├── permissions.py               # library.read / library.write (owner)
+│   │   ├── limits.py                    # library caps
 │   │   ├── reconciler.py                # stale index, purge, expiry, vector retries
 │   │   ├── pipeline/{normalize,safety,metrics,verbalize,embed,dedupe,segment,cluster,index}.py
 │   │   ├── pipeline/workflow.py         # Agent Framework workflow builder (fan-out, fan-in)
 │   │   └── search/{query_builder,client}.py
 │   ├── runs/kinds/library_ingest.py
 │   └── core/errors.py                   # + LIBRARY_* codes
-├── config/{library.yaml,tiers.yaml}
-├── seed/library/{t-umkm-busari,t-bank-nusantara-prima,validation}/
+├── config/library.yaml                  # + caps; library_ingest price 0 in the 001 pricing config `config/platform.yaml`
+├── seed/library/{t-umkm-busari,validation}/
 ├── scripts/{seed_demo_library.py,reindex_library.py}
 └── tests/{contract,library}/
 
@@ -136,7 +133,7 @@ services/api/Dockerfile                  # + segmenter weights (pinned sha256), 
 e2e/library.spec.ts                      # 3-photo upload on dev (main/manual)
 ```
 
-**Structure Decision**: Follow 001's vertical slices: a new `library` slice in the api (routes thin, logic in `app/library`), a run kind for ingest, Server Actions in `lib/actions/library`, shared UI in `components/library` used by both surfaces' route groups. Contracts go to the repo-level `contracts/` directory so CI and later features share one copy. Infra changes are data only (index fields, post-provision extension steps, Dockerfile layer); no Bicep change is needed because 002 already provisions containers, roles and endpoints.
+**Structure Decision**: Follow 001's vertical slices: a new `library` slice in the api (routes thin, logic in `app/library`), a run kind for ingest, Server Actions in `lib/actions/library`, shared UI in `components/library` used by the seller route group. Contracts go to the repo-level `contracts/` directory so CI and later features share one copy. Infra changes are data only (index fields, post-provision extension steps, Dockerfile layer); no Bicep change is needed because 002 already provisions containers, roles and endpoints.
 
 ## Complexity Tracking
 
