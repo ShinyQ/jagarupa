@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Audit entry v1 patch (013): additive actions",
+  "description": "Merged into the 001 audit_entry action enum and after-shapes. No text, no metric values.",
+  "actionsAdded": [
+    "rules.precheck_refused",
+    "health.exported",
+    "health.ops_viewed",
+    "health.ops_refused"
+  ],
+  "$defs": {
+    "RulesPrecheckRefusedAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ruleIds",
+        "severities",
+        "packVersions",
+        "stage"
+      ],
+      "properties": {
+        "ruleIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          },
+          "minItems": 1
+        },
+        "severities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "BLOCKER"
+            ]
+          }
+        },
+        "packVersions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_./-]+@[0-9]+$"
+          }
+        },
+        "stage": {
+          "const": "precheck"
+        }
+      }
+    },
+    "HealthExportedAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "scope",
+        "query"
+      ],
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "csv",
+            "xlsx",
+            "pdf"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "tenant",
+            "platform"
+          ]
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "HealthOpsViewedAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section",
+        "query"
+      ],
+      "properties": {
+        "section": {
+          "type": "string",
+          "enum": [
+            "overview",
+            "tenants"
+          ]
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "boolean",
+              "integer",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "HealthOpsRefusedAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": [
+            "not_allowlisted",
+            "demo_session",
+            "missing_flag"
+          ]
+        }
+      }
+    }
+  }
+}

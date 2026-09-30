@@ -1,0 +1,225 @@
+openapi: 3.1.0
+info:
+  title: JagaRupa api, brand health dashboard surface (013)
+  version: 0.13.0
+  description: >
+    Additive fragment merged into contracts/openapi/api.snapshot.json. Paths are api paths behind the web tier.
+    Server Actions (lib/actions/health/) call every operation through internalFetch; no BFF Route Handler is needed
+    (no streaming, no URL consumer). Tenant and person come only from the verified caller context (001 X-JR-* headers);
+    no tenant id in queries, bodies or tenant responses. Brand, run, rule and occurrence ids of other tenants are
+    indistinguishable from not found. Operator operations (/api/v1/ops/*) additionally require X-JR-Platform-Ops set by
+    the web tier from the signed session and the caller's user id on the api copy of PLATFORM_OPS_ALLOWLIST.
+    All operations are GET and read-only (export and operator views write audit entries only), so demo sessions may
+    call the tenant operations; demo sessions never carry the platform ops flag. Flat schemas (no anyOf, oneOf, allOf).
+    Response schemas are defined in health-snapshot.v1.schema.json and eval-summary.v1.schema.json.
+paths:
+  /api/v1/brand-health:
+    get:
+      operationId: getTenantHealth
+      summary: Summary metrics, daily series, slop bands, fidelity, refusals, safety, cost, credits, latency and value for the tenant and query.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { $ref: "#/components/parameters/BrandId" }
+        - { $ref: "#/components/parameters/IncludeSubBrands" }
+        - { $ref: "#/components/parameters/ChannelId" }
+        - { $ref: "#/components/parameters/EngineId" }
+        - { $ref: "#/components/parameters/Refresh" }
+      responses:
+        "200": { description: Snapshot, content: { application/json: { schema: { $ref: "health-snapshot.v1.schema.json#/$defs/TenantHealthSnapshot" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-health/options:
+    get:
+      operationId: getHealthFilterOptions
+      summary: Filter options from the tenant's own brands (with sub-brands), channels used, allowed engines, period presets.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Options, content: { application/json: { schema: { $ref: "health-snapshot.v1.schema.json#/$defs/HealthFilterOptions" } } } }
+  /api/v1/brand-health/engines:
+    get:
+      operationId: getHealthEngines
+      summary: Per image engine breakdown for the tenant and query.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { $ref: "#/components/parameters/BrandId" }
+        - { $ref: "#/components/parameters/IncludeSubBrands" }
+        - { $ref: "#/components/parameters/ChannelId" }
+      responses:
+        "200": { description: Engine rows, content: { application/json: { schema: { $ref: "health-snapshot.v1.schema.json#/$defs/EngineBreakdown" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-health/rules:
+    get:
+      operationId: listHealthRules
+      summary: Top violated rules for the tenant and query, ordered by occurrences then severity.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { $ref: "#/components/parameters/BrandId" }
+        - { $ref: "#/components/parameters/IncludeSubBrands" }
+        - { $ref: "#/components/parameters/ChannelId" }
+        - { $ref: "#/components/parameters/EngineId" }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200": { description: Rule rows, content: { application/json: { schema: { $ref: "health-snapshot.v1.schema.json#/$defs/RulePage" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-health/rules/{ruleId}/occurrences:
+    get:
+      operationId: listHealthRuleOccurrences
+      summary: Occurrences of one rule for the tenant and query with links to run, composed asset, approval and audit record.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { $ref: "#/components/parameters/RuleId" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { $ref: "#/components/parameters/BrandId" }
+        - { $ref: "#/components/parameters/IncludeSubBrands" }
+        - { $ref: "#/components/parameters/ChannelId" }
+        - { $ref: "#/components/parameters/EngineId" }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200": { description: Occurrences, content: { application/json: { schema: { $ref: "health-snapshot.v1.schema.json#/$defs/OccurrencePage" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-health/approvals:
+    get:
+      operationId: getHealthApprovals
+      summary: Enterprise only. Approvals by state, turnaround, overdue, first-time-right, revision reasons, confirmations and waivers.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { $ref: "#/components/parameters/BrandId" }
+        - { $ref: "#/components/parameters/IncludeSubBrands" }
+        - { $ref: "#/components/parameters/ChannelId" }
+      responses:
+        "200": { description: Approval health, content: { application/json: { schema: { $ref: "health-snapshot.v1.schema.json#/$defs/ApprovalHealth" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-health/card:
+    get:
+      operationId: getSellerHealthCard
+      summary: Seller home card (credits, assets made, final compliance, money saved estimate) for this month or the last 30 days.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: period, in: query, required: false, schema: { type: string, enum: [month, 30d], default: month } }
+      responses:
+        "200": { description: Card, content: { application/json: { schema: { $ref: "health-snapshot.v1.schema.json#/$defs/SellerHealthCard" } } } }
+  /api/v1/brand-health/eval:
+    get:
+      operationId: getHealthEval
+      summary: Enterprise and operator. Latest valid eval summary (016) with targets and history of up to 5 dataset versions.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Eval tile, content: { application/json: { schema: { $ref: "health-snapshot.v1.schema.json#/$defs/EvalTile" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-health/export:
+    get:
+      operationId: getHealthExportDataset
+      summary: Sheet data for the current query (summary, trends, engines, rules, approvals, cost); writes audit health.exported. The web builds the file with lib/export-utils.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { name: format, in: query, required: true, schema: { type: string, enum: [csv, xlsx, pdf] } }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { $ref: "#/components/parameters/BrandId" }
+        - { $ref: "#/components/parameters/IncludeSubBrands" }
+        - { $ref: "#/components/parameters/ChannelId" }
+        - { $ref: "#/components/parameters/EngineId" }
+      responses:
+        "200": { description: Export dataset, content: { application/json: { schema: { $ref: "health-snapshot.v1.schema.json#/$defs/ExportDataset" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/ops/brand-health:
+    get:
+      operationId: getOperatorHealth
+      summary: Platform operators only. Platform and per tier metrics, budget status, engine quota usage, eval tile. Aggregates only. Audited.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/PlatformOps" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { $ref: "#/components/parameters/Tier" }
+        - { $ref: "#/components/parameters/EngineId" }
+        - { $ref: "#/components/parameters/Refresh" }
+      responses:
+        "200": { description: Operator snapshot, content: { application/json: { schema: { $ref: "health-snapshot.v1.schema.json#/$defs/OperatorHealthSnapshot" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/ops/brand-health/tenants:
+    get:
+      operationId: listOperatorTenantHealth
+      summary: Platform operators only. Aggregate row per tenant, sortable and paginated. Audited.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/PlatformOps" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { $ref: "#/components/parameters/Tier" }
+        - { name: sort, in: query, required: false, schema: { type: string, enum: [mtdUsd, runs, finalCompliance, safetyEvents, lastActivityAt], default: mtdUsd } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200": { description: Tenant rows, content: { application/json: { schema: { $ref: "health-snapshot.v1.schema.json#/$defs/OperatorTenantPage" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/v1/ops/brand-health/export:
+    get:
+      operationId: getOperatorHealthExportDataset
+      summary: Platform operators only. Sheet data for the operator view (platform, tiers, tenants, engines, budget). Audited as health.exported with scope platform.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/PlatformOps" }
+        - { name: format, in: query, required: true, schema: { type: string, enum: [csv, xlsx, pdf] } }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { $ref: "#/components/parameters/Tier" }
+      responses:
+        "200": { description: Export dataset, content: { application/json: { schema: { $ref: "health-snapshot.v1.schema.json#/$defs/ExportDataset" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+components:
+  parameters:
+    UserId: { name: X-JR-User-Id, in: header, required: true, schema: { type: string } }
+    TenantId: { name: X-JR-Tenant-Id, in: header, required: true, schema: { type: string }, description: Set by the web tier from the signed session only }
+    PlatformOps: { name: X-JR-Platform-Ops, in: header, required: true, schema: { type: string, enum: ["1"] }, description: Set by the web tier only when the signed session carries platformOps; the api re-checks the allowlist }
+    From: { name: from, in: query, required: false, schema: { type: string, format: date }, description: Inclusive Asia/Jakarta day; default today minus 29 days }
+    To: { name: to, in: query, required: false, schema: { type: string, format: date }, description: Inclusive Asia/Jakarta day; default today; span at most 90 days }
+    BrandId: { name: brandId, in: query, required: false, schema: { type: string, pattern: "^b-[0-9A-Za-z]{10,40}$" } }
+    IncludeSubBrands: { name: includeSubBrands, in: query, required: false, schema: { type: boolean, default: true } }
+    ChannelId: { name: channelId, in: query, required: false, schema: { type: string, pattern: "^[a-z0-9_]{2,40}$" } }
+    EngineId: { name: engineId, in: query, required: false, schema: { type: string, pattern: "^[A-Za-z0-9._-]{2,60}$" } }
+    Tier: { name: tier, in: query, required: false, schema: { type: string, enum: [all, umkm, enterprise], default: all } }
+    RuleId: { name: ruleId, in: path, required: true, schema: { type: string, pattern: "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$" } }
+    Page: { name: page, in: query, required: false, schema: { type: integer, minimum: 1, default: 1 } }
+    PageSize: { name: pageSize, in: query, required: false, schema: { type: integer, enum: [20, 50, 100], default: 20 } }
+    Refresh: { name: refresh, in: query, required: false, schema: { type: boolean, default: false }, description: Bypass the cache if the last compute for this key is older than 30 s }
+  responses:
+    Error:
+      description: Error (001 envelope)
+      content: { application/json: { schema: { $ref: "#/components/schemas/ErrorEnvelope" } } }
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { type: object }
