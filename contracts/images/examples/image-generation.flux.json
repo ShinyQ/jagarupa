@@ -1,0 +1,98 @@
+{
+  "id": "g-01JC7ZM1A2B3C4D5E6F7G8H9J1",
+  "type": "image_generation",
+  "v": 1,
+  "tenantId": "t-umkm-busari",
+  "runId": "r-01JC7ZK4Q2W8X9V3N5M6P7R8S9",
+  "operation": "generate",
+  "stage": "probe",
+  "engineId": "flux-2-pro",
+  "provider": "bfl",
+  "model": "FLUX.2-pro",
+  "modelVersion": "1",
+  "deployment": "image-flux",
+  "resource": "eus2",
+  "region": "eastus2",
+  "quality": "fixed",
+  "target": {
+    "width": 1080,
+    "height": 1920,
+    "ratio": "9:16"
+  },
+  "requested": {
+    "width": 1088,
+    "height": 1920
+  },
+  "delivered": {
+    "width": 1088,
+    "height": 1920
+  },
+  "sizeMismatch": false,
+  "fit": {
+    "method": "crop",
+    "upscalePct": 0,
+    "soft": false
+  },
+  "references": {
+    "count": 0,
+    "roles": [],
+    "dropped": 0
+  },
+  "masked": false,
+  "fallbackFrom": null,
+  "attempts": 1,
+  "waitMs": 1200,
+  "renderMs": 18400,
+  "safety": {
+    "required": true,
+    "action": "pass",
+    "worst": 0,
+    "categories": {
+      "Hate": 0,
+      "SelfHarm": 0,
+      "Sexual": 0,
+      "Violence": 0
+    },
+    "source": "content_safety"
+  },
+  "provenance": {
+    "v": 1,
+    "generationId": "g-01JC7ZM1A2B3C4D5E6F7G8H9J1",
+    "engineId": "flux-2-pro",
+    "provider": "bfl",
+    "model": "FLUX.2-pro",
+    "modelVersion": "1",
+    "deployment": "image-flux",
+    "region": "eastus2",
+    "operation": "generate",
+    "fallbackFrom": null,
+    "c2paManifestPresent": true,
+    "digitalSourceType": "trainedAlgorithmicMedia",
+    "safetyAction": "pass",
+    "rawRef": "raw-generations/runs/r-01JC7ZK4Q2W8X9V3N5M6P7R8S9/g-01JC7ZM1A2B3C4D5E6F7G8H9J1.png",
+    "createdAt": "2026-09-30T08:15:20Z"
+  },
+  "raw": {
+    "container": "raw-generations",
+    "blob": "t-umkm-busari/runs/r-01JC7ZK4Q2W8X9V3N5M6P7R8S9/g-01JC7ZM1A2B3C4D5E6F7G8H9J1.png"
+  },
+  "working": {
+    "container": "raw-generations",
+    "blob": "t-umkm-busari/runs/r-01JC7ZK4Q2W8X9V3N5M6P7R8S9/g-01JC7ZM1A2B3C4D5E6F7G8H9J1.fit.png"
+  },
+  "partials": 0,
+  "usage": {
+    "inputTextTokens": null,
+    "inputImageTokens": null,
+    "outputTokens": null,
+    "megapixels": 2.09,
+    "images": 1,
+    "source": "computed"
+  },
+  "costUsd": 0.0472,
+  "credits": 1.5,
+  "status": "succeeded",
+  "error": null,
+  "createdAt": "2026-09-30T08:15:00Z",
+  "endedAt": "2026-09-30T08:15:20Z"
+}

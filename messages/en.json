@@ -61,7 +61,8 @@
       "settings": "Settings",
       "switchLanguage": "Switch language to {language}",
       "close": "Close",
-      "resultsLabel": "Results"
+      "resultsLabel": "Results",
+      "engines": "Image engines"
     }
   },
   "auth": {
@@ -120,7 +121,9 @@
       "plan": "Plan",
       "preferences": "Preferences on this device",
       "settingsLink": "Shop settings",
-      "settingsHint": "Image engines and default shop language"
+      "settingsHint": "Default shop language",
+      "enginesLink": "Image engines",
+      "enginesHint": "Choose and try your shop's image engines"
     },
     "shell": {
       "loadErrorTitle": "Your shop could not be loaded",
@@ -147,7 +150,8 @@
       "self_test": "Self-test",
       "unknown": "Run",
       "library_ingest": "Library processing",
-      "brand_kit": "Brand kit"
+      "brand_kit": "Brand kit",
+      "image_probe": "Image engine test"
     },
     "selfTest": {
       "tick": "Step {n} of {total}"
@@ -616,18 +620,15 @@
     },
     "settings": {
       "title": "Shop settings",
-      "description": "Choose the image engines and default language of your shop.",
-      "defaultEngine": "Default image engine",
-      "defaultEngineHint": "Used when you do not pick another engine.",
-      "allowedEngines": "Allowed image engines",
-      "allowedEnginesHint": "Choose at least one.",
-      "preview": "Preview",
+      "description": "Set your shop's default language. Image engines have their own page.",
       "locale": "Default shop language",
       "localeHint": "Used on devices that have not picked a language.",
       "saved": "Settings saved.",
       "demoNotice": "Demo mode: settings are view only. Changes will not be saved.",
       "noPermission": "Only the shop owner can change settings.",
-      "loadError": "Settings could not be loaded."
+      "loadError": "Settings could not be loaded.",
+      "enginesLink": "Image engines",
+      "enginesHint": "Default engine, allowed engines and automatic switching"
     }
   },
   "engines": {
@@ -648,7 +649,7 @@
     "G1_UNAVAILABLE": "The safety check is unavailable right now. Please try again shortly.",
     "INSUFFICIENT_CREDITS": "You do not have enough credits for this run.",
     "QUEUE_FULL": "Your shop queue is full. Wait for running work to finish first.",
-    "ENGINE_NOT_ALLOWED": "The default image engine must be in the allowed list.",
+    "ENGINE_NOT_ALLOWED": "This image engine cannot be used.",
     "RUN_NOT_CANCELLABLE": "This run has already finished, so it cannot be cancelled.",
     "RUN_HISTORY_EXPIRED": "The history of this run is older than 7 days and is no longer kept.",
     "SYSTEM_RESTART": "The run stopped because the system restarted. Your credits were refunded.",
@@ -687,8 +688,25 @@
       "LIBRARY_CAP_REACHED_active": "Your library holds {current} of at most {limit} photos. Delete unused photos to make room.",
       "LIBRARY_CAP_REACHED_ingest30d": "{current} of {limit} photos were processed in the last 30 days. Try again in a few days.",
       "BRANDKIT_NOT_ENOUGH_PRODUCTS": "Needs at least {min}, {selected} selected.",
-      "BRANDKIT_CAP_REACHED": "The limit is {limit} per 24 hours."
-    }
+      "BRANDKIT_CAP_REACHED": "The limit is {limit} per 24 hours.",
+      "ENGINE_NOT_ALLOWED_unknown_engine": "This engine is unknown.",
+      "ENGINE_NOT_ALLOWED_not_offered": "This engine is not offered on JagaRupa yet.",
+      "ENGINE_NOT_ALLOWED_not_allowed": "This engine is not allowed in your shop settings.",
+      "ENGINE_NOT_ALLOWED_preview_disabled": "Preview engines are turned off.",
+      "ENGINE_NOT_ALLOWED_parity_hidden": "This engine is hidden for now because its quality does not meet the standard yet.",
+      "ENGINE_NOT_ALLOWED_default_not_allowed": "The default engine must be in the allowed list.",
+      "ENGINE_UNAVAILABLE_not_deployed": "The engine is not set up yet.",
+      "ENGINE_UNAVAILABLE_no_quota": "The engine is out of quota for now."
+    },
+    "ENGINE_UNAVAILABLE": "This image engine is not available right now. Pick another engine.",
+    "IMAGE_PLAN_INVALID": "The requested image size cannot be made. Try another size.",
+    "PROBE_SCENE_UNKNOWN": "This test background is not available. Pick another one.",
+    "IMAGE_QUALITY_CEILING": "The requested image quality is above the limit. The request was cancelled.",
+    "IMAGE_QUOTA_EXHAUSTED": "The image engine was busy for too long and no other engine could take over. Your credits were refunded, try again later.",
+    "IMAGE_SAFETY_UNAVAILABLE": "The image safety check had a problem, so the image is not shown. Your credits were refunded.",
+    "IMAGE_ENGINE_ERROR": "The image engine has a problem. Your credits were refunded, try again in a moment.",
+    "image_output_blocked": "The generated image did not pass the safety check, so it is not shown.",
+    "image_prompt_blocked": "The image request did not pass the safety check."
   },
   "brand": {
     "title": "Brand",
@@ -1166,6 +1184,154 @@
       "logo_closer": "Move closer so the logo fills the frame",
       "logo_no_screenshot": "Use the original logo file or a photo, not a screenshot",
       "logo_plain_background": "Place the logo on a plain background"
+    }
+  },
+  "images": {
+    "engine": {
+      "standar": "Standard",
+      "cepat": "Fast",
+      "gayaAlternatif": "Alternative style",
+      "editKonsisten": "Consistent edit",
+      "hemat": "Economy",
+      "klasik": "Classic",
+      "eksperimental": "Experimental"
+    },
+    "speed": {
+      "fast": "Fast",
+      "standard": "Medium",
+      "slow": "Slower"
+    },
+    "speedLabel": "Speed: {speed}",
+    "badge": {
+      "edit_precise": "Precise edit",
+      "product_reference": "Uses product photo",
+      "multi_reference": "Several reference photos",
+      "mask": "Partial edit",
+      "native_story_size": "Fits Story size",
+      "text_rendering": "Clean text",
+      "preview": "Preview",
+      "experimental": "Experimental",
+      "approximate": "Estimate"
+    },
+    "badgesLabel": "Capabilities: {badges}",
+    "tooltip": {
+      "compositeInCode": "This engine does not edit your product photo. JagaRupa creates the background first, then places your real product photo on top, so the product stays exactly the same.",
+      "maiRegion": "Images for this engine are processed in a Microsoft data center in East US (United States).",
+      "open": "About the {engine} engine"
+    },
+    "estimate": {
+      "label": "Estimated cost",
+      "approximate": "estimate",
+      "approximateHint": "This engine's cost is not fully measured yet, so the number is an estimate.",
+      "loading": "Calculating cost...",
+      "unavailable": "The cost cannot be calculated yet. Try again in a moment.",
+      "credits": "{count, plural, one {# credit} other {# credits}}",
+      "summary": "{idr} or {credits}"
+    },
+    "fallback": {
+      "label": "Switch engine automatically",
+      "hint": "If your chosen engine is busy, JagaRupa moves to another engine you allowed. The cost may differ a little.",
+      "switched": "Engine switched to {to} because {from} {reason}.",
+      "reason": {
+        "throttled": "is busy",
+        "unavailable": "is not available",
+        "capacity_zero": "has no quota yet"
+      },
+      "newEstimate": "New estimated cost: {idr} or {credits}.",
+      "noEngine": "No image engine is available right now. Try again later or check the image engine settings."
+    },
+    "progress": {
+      "rendering": "{engine} is creating the image..."
+    },
+    "waiting": {
+      "title": "The engine is busy",
+      "engine": "Waiting for a turn on the {engine} engine, position {position} in the queue"
+    },
+    "safety": {
+      "needs_review": "Needs review",
+      "needs_reviewHint": "Check this image before you use or download it.",
+      "pass": "Passed the safety check",
+      "not_required": "Engine built-in safety check",
+      "discarded": "Discarded by the safety check"
+    },
+    "generated": {
+      "event": "{stage} image ready from {engine}",
+      "stage": {
+        "draft": "Draft",
+        "refine": "Refined",
+        "final": "Final",
+        "probe": "Test"
+      },
+      "partial": "Preview image {n} from {engine}",
+      "alt": "Image made by the {engine} engine",
+      "partialAlt": "Preview image {n}",
+      "loadingImage": "Loading image...",
+      "imageUnavailable": "Image no longer available",
+      "cost": "Cost {idr}"
+    },
+    "probe": {
+      "scene": {
+        "mejaKayuPagi": "Wooden table in the morning",
+        "kainBatikPolos": "Plain batik-style fabric",
+        "dapurBersih": "Clean kitchen"
+      },
+      "ratio": {
+        "square": "1:1 square",
+        "portrait": "4:5 feed",
+        "story": "9:16 Story"
+      },
+      "open": "Try engine",
+      "openFor": "Try the {engine} engine",
+      "start": "Start test",
+      "starting": "Starting...",
+      "title": "Try the {engine} engine",
+      "description": "Creates one sample image from a ready-made background, with no text and no people. Uses credits like a normal run.",
+      "sceneLabel": "Background",
+      "ratioLabel": "Size",
+      "running": "Creating the sample image...",
+      "result": "Test result",
+      "cost": "Cost",
+      "costValue": "{idr} ({credits})",
+      "safety": "Safety check",
+      "viewRun": "View run details",
+      "close": "Close",
+      "failed": "The test did not succeed.",
+      "loadError": "Backgrounds could not be loaded.",
+      "noEngine": "Pick an available engine first."
+    },
+    "settings": {
+      "title": "Image engines",
+      "description": "Choose which image engines your shop may use and the default one.",
+      "linkHint": "Default engine, allowed engines and automatic switching",
+      "defaultLabel": "Default engine",
+      "defaultHint": "Used automatically every time you create images. Must be an allowed engine that is available.",
+      "allowedLabel": "Allowed engines",
+      "allowedHint": "Choose at least one.",
+      "isDefault": "Default",
+      "availability": {
+        "available": "Available",
+        "not_deployed": "Not set up yet",
+        "no_quota": "Out of quota for now"
+      },
+      "parity": {
+        "unmeasured": "Quality not measured yet"
+      },
+      "notice": {
+        "engine_default_unavailable": "Your default engine is not available right now, so the Standard engine is used for now. Pick another default if you like.",
+        "engine_allowed_unavailable": "Some engines you allowed are not available right now. They are skipped until they are available again."
+      },
+      "ownerOnly": "Only the shop owner can change image engines.",
+      "demoNotice": "Demo mode: engine settings are view only. You can still try engines.",
+      "saved": "Engine settings saved.",
+      "loadError": "Image engines could not be loaded.",
+      "tryTitle": "Try an engine",
+      "tryHint": "Pick an engine, then create one sample image to see the result and the cost."
+    },
+    "picker": {
+      "label": "Image engine",
+      "hint": "Your shop's default engine is already picked. Change it for a different look or cost.",
+      "optionDescription": "{speed}. {badges}. {estimate}",
+      "startBlocked": "Wait for the estimated cost to appear before starting."
     }
   }
 }

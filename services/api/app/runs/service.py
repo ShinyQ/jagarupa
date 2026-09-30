@@ -62,6 +62,8 @@ class RunService:
         self.settings = settings
         self.sleep = sleep
         self.registry = RunRegistry()
+        # Feature 005 image engine layer; wired by `Services` after construction.
+        self.images: Any = None
 
     # Admission -----------------------------------------------------------------------------
 
@@ -86,6 +88,17 @@ class RunService:
             before_admit = getattr(kind, "before_admit", None)
             if before_admit is not None:
                 await before_admit(ctx, data)
+            image_block, image_credits = None, 0
+            if getattr(kind, "produces_images", False):
+                # Engine resolution and image pricing before any reservation (FR-009).
+                if self.images is None:
+                    raise JrError(
+                        "ENGINE_UNAVAILABLE", details={"engine": "", "availability": "not_deployed"}
+                    )
+                requested, allow_fallback, render_plan = kind.image_request(data)  # type: ignore[attr-defined]
+                image_block, image_credits = self.images.admit(
+                    ctx, requested, allow_fallback, render_plan
+                )
 
             decision = await run_gate(
                 self.gate,
@@ -116,7 +129,7 @@ class RunService:
                 )
 
             plan = self.platform.plan(ctx.tenant.plan)
-            estimate = kind.estimate_credits(data, self.platform)
+            estimate = kind.estimate_credits(data, self.platform) + image_credits
             run_id = run_id or f"r-{ulid()}"
             ticket = Ticket(
                 run_id=run_id,
@@ -140,6 +153,7 @@ class RunService:
                 gate=decision.as_doc(),
                 credits=RunCredits(estimated=estimate, reserved=estimate),
                 reserveEntryId=entry_id,
+                image=image_block,
                 createdAt=iso(),
             )
             active = ActiveRun(
@@ -221,6 +235,7 @@ class RunService:
                             cancelled=lambda: active.cancel_requested,
                             reserved=reserved,
                             sleep=self.sleep,
+                            image=run.image,
                         ),
                         data,
                     )

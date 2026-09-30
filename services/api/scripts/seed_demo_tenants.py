@@ -1,5 +1,6 @@
 """Idempotently seed the demo tenant `t-umkm-busari` (Bu Sari, plan `demo`, 200 credits) and the
-demo identity `u-demo` with one owner membership (FR-008, FR-023). No customer data.
+demo identity `u-demo` with one owner membership (FR-008, FR-023). No customer data. New tenant
+settings use the 002 engine ids and `imageAutoFallback: true` (feature 005).
 
 Usage: `uv run python -m scripts.seed_demo_tenants`
 """
@@ -24,6 +25,13 @@ async def seed() -> int:
         )
         state = "created" if created else "already present"
         print(f"{DEMO_TENANT_ID}: {state}; {resolved.user_id} -> {resolved.active_tenant_id}")
+        tenant = await services.tenants.system_get_tenant(DEMO_TENANT_ID)
+        if tenant is not None:
+            print(
+                f"engines: default={tenant.settings.image_engine_default} "
+                f"allowed={','.join(tenant.settings.image_engines_allowed)} "
+                f"autoFallback={tenant.settings.image_auto_fallback}"
+            )
     finally:
         await services.close()
     return 0

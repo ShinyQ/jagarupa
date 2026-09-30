@@ -1,0 +1,12 @@
+# Reviewed S11 parity report summary (FR-060, research R14). Operators update this file in a PR
+# after reviewing `scripts.engine_parity` output. `below_bar` engines are hidden for every tenant.
+reportId: none
+measuredAt: null
+engines:
+  gpt-image-2: {status: unmeasured, hidden: false}
+  gpt-image-2.5-flare: {status: unmeasured, hidden: false}
+  flux-2-pro: {status: unmeasured, hidden: false}
+  flux-1-kontext-pro: {status: unmeasured, hidden: false}
+  gpt-image-1-mini: {status: unmeasured, hidden: false}
+  gpt-image-1.5: {status: unmeasured, hidden: false}
+  mai-image-2.6-flash: {status: unmeasured, hidden: false}

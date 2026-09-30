@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { type ReactNode, useState, useTransition } from "react";
 
 import { useLocale, useTranslations } from "next-intl";
 
 import { CircleStop, Hourglass } from "lucide-react";
 
+import { EngineSwitchedEvent } from "@/components/images/timeline/engine-switched";
+import { ImageGeneratedEvent } from "@/components/images/timeline/image-generated";
+import { ImagePartialEvent } from "@/components/images/timeline/image-partial";
+import { useEngineText } from "@/components/images/use-engine-text";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -26,6 +30,12 @@ import { localizeError } from "@/lib/i18n/error-message";
 import { formatTime } from "@/lib/i18n/format";
 import { isLocale } from "@/lib/i18n/locale";
 import { useRunEvents } from "@/lib/hooks/use-run-events";
+import {
+  ENGINE_LABEL_KEYS,
+  type EngineSwitchedData,
+  type ImageGeneratedData,
+  type ImagePartialData,
+} from "@/lib/types/images";
 
 import { runKindKey } from "./run-kind-label";
 import { RunStatusBadge } from "./run-status-badge";
@@ -35,6 +45,9 @@ const STATE_BY_EVENT: Partial<Record<RunEvent["type"], RunState>> = {
   "status.waiting_quota": "queued",
   "run.started": "running",
   "run.progress": "running",
+  "image.partial": "running",
+  "image.generated": "running",
+  "image.engine_switched": "running",
   "guardrail.blocked": "blocked",
   "run.succeeded": "succeeded",
   "run.failed": "failed",
@@ -47,6 +60,12 @@ function deriveState(initial: RunState, events: RunEvent[]): RunState {
     if (event.type === "run.failed" || event.type === "run.cancelled") {
       const data = event.data as Partial<TerminalData>;
       state = data.state ?? STATE_BY_EVENT[event.type] ?? state;
+    } else if (
+      event.type === "status.waiting_quota" &&
+      ((event.data as { resource?: string }).resource ?? "runs") !== "runs"
+    ) {
+      // Waiting for an image engine happens while the run is already running (005).
+      continue;
     } else {
       state = STATE_BY_EVENT[event.type] ?? state;
     }
@@ -66,6 +85,7 @@ export function RunTimeline({
   const t = useTranslations("runs");
   const te = useTranslations("errors");
   const tRoot = useTranslations();
+  const { engineLabel } = useEngineText();
   const rawLocale = useLocale();
   const locale = isLocale(rawLocale) ? rawLocale : "id";
   const { events, lastSeq, status, errorCode } = useRunEvents(run.runId);
@@ -91,6 +111,16 @@ export function RunTimeline({
       e.type === "run.cancelled",
   );
   const terminalData = terminalEvent?.data as TerminalData | undefined;
+  const generatedIds = new Set(
+    events
+      .filter((e) => e.type === "image.generated")
+      .map((e) => String(e.data.generationId ?? "")),
+  );
+
+  /** Engine id of a `status.waiting_quota` resource, when it names an image engine (005). */
+  function waitingEngine(data: WaitingQuotaData): string | null {
+    return data.resource && ENGINE_LABEL_KEYS[data.resource] ? data.resource : null;
+  }
 
   function codeText(code: string | undefined) {
     return code && te.has(code) ? te(code) : null;
@@ -107,16 +137,23 @@ export function RunTimeline({
       case "run.progress": {
         const data = event.data as unknown as ProgressData;
         if (data.messageKey && tRoot.has(data.messageKey)) {
-          return tRoot(
-            data.messageKey,
-            data.params as Record<string, string | number>,
-          );
+          const params = { ...(data.params ?? {}) } as Record<string, string | number>;
+          if (typeof params.engine === "string") {
+            params.engine = engineLabel(params.engine);
+          }
+          return tRoot(data.messageKey, params);
         }
         return t("detail.progressFallback");
       }
       case "status.waiting_quota": {
         const data = event.data as unknown as WaitingQuotaData;
-        return t("events.waitingQuota", { position: data.position });
+        const engine = waitingEngine(data);
+        return engine
+          ? tRoot("images.waiting.engine", {
+              engine: engineLabel(engine),
+              position: data.position,
+            })
+          : t("events.waitingQuota", { position: data.position });
       }
       case "guardrail.blocked": {
         const data = event.data as unknown as GuardrailBlockedData;
@@ -147,6 +184,30 @@ export function RunTimeline({
       }
       default:
         return t("detail.progressFallback");
+    }
+  }
+
+  function renderEvent(event: RunEvent): ReactNode {
+    switch (event.type) {
+      case "image.partial": {
+        const data = event.data as unknown as ImagePartialData;
+        return (
+          <ImagePartialEvent
+            data={data}
+            showImage={!generatedIds.has(data.generationId)}
+          />
+        );
+      }
+      case "image.generated":
+        return (
+          <ImageGeneratedEvent data={event.data as unknown as ImageGeneratedData} />
+        );
+      case "image.engine_switched":
+        return (
+          <EngineSwitchedEvent data={event.data as unknown as EngineSwitchedData} />
+        );
+      default:
+        return describe(event);
     }
   }
 
@@ -209,9 +270,18 @@ export function RunTimeline({
             className="mt-3"
             intent="warning"
             icon={<Hourglass />}
-            title={t("detail.waitingQuota")}
+            title={
+              waitingEngine(waiting)
+                ? tRoot("images.waiting.title")
+                : t("detail.waitingQuota")
+            }
           >
-            {t("detail.waitingPosition", { position: waiting.position })}
+            {waitingEngine(waiting)
+              ? tRoot("images.waiting.engine", {
+                  engine: engineLabel(waitingEngine(waiting) ?? ""),
+                  position: waiting.position,
+                })
+              : t("detail.waitingPosition", { position: waiting.position })}
           </MessageBar>
         ) : null}
         {terminalData?.credits ? (
@@ -262,9 +332,9 @@ export function RunTimeline({
                 <span className="w-10 shrink-0 pt-0.5 text-right font-mono text-caption text-neutral-fg3 tabular-nums">
                   {`#${event.seq}`}
                 </span>
-                <span className="min-w-0 flex-1 text-body text-neutral-fg1">
-                  {describe(event)}
-                </span>
+                <div className="min-w-0 flex-1 text-body text-neutral-fg1">
+                  {renderEvent(event)}
+                </div>
                 <time
                   dateTime={event.ts}
                   className="shrink-0 pt-0.5 font-mono text-caption text-neutral-fg3 tabular-nums"

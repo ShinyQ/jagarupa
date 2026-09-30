@@ -25,6 +25,9 @@ ERROR_STATUS: dict[str, int] = {
     "INSUFFICIENT_CREDITS": 402,
     "QUEUE_FULL": 429,
     "ENGINE_NOT_ALLOWED": 422,
+    "ENGINE_UNAVAILABLE": 422,
+    "IMAGE_PLAN_INVALID": 422,
+    "PROBE_SCENE_UNKNOWN": 422,
     "RUN_NOT_CANCELLABLE": 409,
     "RUN_HISTORY_EXPIRED": 410,
     "LIBRARY_BATCH_TOO_LARGE": 422,
@@ -53,7 +56,16 @@ ERROR_STATUS: dict[str, int] = {
 }
 
 # Terminal-event codes that never appear as HTTP errors.
-EVENT_ONLY_CODES = {"SYSTEM_RESTART", "BRANDKIT_SYNTHESIS_FAILED", "BRANDKIT_VALIDATION_FAILED"}
+EVENT_ONLY_CODES = {
+    "SYSTEM_RESTART",
+    "BRANDKIT_SYNTHESIS_FAILED",
+    "BRANDKIT_VALIDATION_FAILED",
+    # 005 image engines: terminal run codes and the internal quality ceiling refusal.
+    "IMAGE_QUALITY_CEILING",
+    "IMAGE_QUOTA_EXHAUSTED",
+    "IMAGE_SAFETY_UNAVAILABLE",
+    "IMAGE_ENGINE_ERROR",
+}
 
 ALL_CODES = set(ERROR_STATUS) | EVENT_ONLY_CODES
 
@@ -70,6 +82,9 @@ _DEFAULT_MESSAGES = {
     "INSUFFICIENT_CREDITS": "Not enough credits for this run.",
     "QUEUE_FULL": "Too many queued runs for this tenant.",
     "ENGINE_NOT_ALLOWED": "Image engine not allowed.",
+    "ENGINE_UNAVAILABLE": "The image engine is offered but not deployed or has no quota.",
+    "IMAGE_PLAN_INVALID": "The render plan is invalid.",
+    "PROBE_SCENE_UNKNOWN": "Unknown probe scene or ratio.",
     "RUN_NOT_CANCELLABLE": "The run already ended.",
     "RUN_HISTORY_EXPIRED": "The run history has expired.",
     "LIBRARY_BATCH_TOO_LARGE": "Too many files in one upload batch.",

@@ -94,6 +94,9 @@ const WRITE_ALLOWLIST: Array<{ method: string; pattern: RegExp }> = [
     method: "POST",
     pattern: /^\/api\/v1\/brand\/kit\/versions\/[1-9][0-9]{0,5}\/rollback$/,
   },
+  // 005 image engines (read-like estimate). Probe runs go through POST
+  // /api/v1/runs above; PATCH /api/v1/tenant/settings stays refused.
+  { method: "POST", pattern: /^\/api\/v1\/image-engines\/estimate$/ },
 ];
 
 /** True when a demo session is permitted to issue this request. */

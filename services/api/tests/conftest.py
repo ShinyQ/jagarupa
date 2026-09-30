@@ -18,12 +18,17 @@ from app.tenancy.models import Membership, Tenant
 from main import create_app
 from tests.doubles import (
     FakeCallerVerifier,
+    FakeContentSafety,
     MemAuditRepository,
     MemEventRepository,
+    MemGenerationRepository,
+    MemImageBlobStore,
     MemLedgerRepository,
     MemRunRepository,
     MemTenantRepository,
+    MemUsageRepository,
     MemUserRepository,
+    ScriptedAdapter,
 )
 
 TENANT_A = "t-umkm-alpha"
@@ -41,6 +46,10 @@ def pytest_collection_modifyitems(config, items):  # noqa: ARG001
             item.add_marker(skip)
 
 
+async def _no_token() -> str:
+    return "test-token"
+
+
 async def fast_sleep(_: float) -> None:
     await asyncio.sleep(0)
 
@@ -52,6 +61,9 @@ def make_settings(**overrides) -> Settings:
         "run_global_concurrency": 2,
         "run_stream_max_seconds": 5,
         "run_stream_ping_seconds": 15,
+        # Image engines at a test-friendly pace (the limiter itself is tested with a clock).
+        "image_rate_limits_rpm": '{"gpt-image-2":1000,"gpt-image-2.5-flare":1000,'
+        '"flux-2-pro":1000,"mai-image-2.6-flash":1000}',
     }
     base.update(overrides)
     return Settings(_env_file=None, **base)
@@ -86,6 +98,16 @@ async def build_env(settings: Settings | None = None, gate=None, **extra_service
     }
     kwargs = dict(
         settings=settings, caller_verifier=FakeCallerVerifier(), sleep=fast_sleep, **repos
+    )
+    kwargs.update(
+        image_generations=MemGenerationRepository(),
+        image_usage=MemUsageRepository(),
+        image_blobs=MemImageBlobStore(),
+        content_safety=FakeContentSafety(),
+        image_registry_options={
+            "adapters": {k: ScriptedAdapter for k in ("aoai", "bfl", "mai")},
+            "token": _no_token,
+        },
     )
     if gate is not None:
         kwargs["gate"] = gate

@@ -59,13 +59,22 @@ class Settings(BaseSettings):
     seller_allowlist: str = ""
     demo_login_enabled: bool = True
 
-    # Image engines (constitution IX)
-    image_models_enabled: str = "gpt-image-2,gpt-image-2.5-flare,FLUX.2-pro,MAI-Image-2.6-Flash"
+    # Image engines (constitution IX, feature 005). Engine ids follow the 002 engine list; the
+    # catalog also accepts model-name aliases (for example `FLUX.2-pro`).
+    image_models_enabled: str = "gpt-image-2,gpt-image-2.5-flare,flux-2-pro,mai-image-2.6-flash"
     image_model_default: str = "gpt-image-2"
-    # The only engine allowlist (conventions, descope 2026-09-30); seeds new tenant settings.
-    image_models_allowed_umkm: str = "gpt-image-2,gpt-image-2.5-flare,FLUX.2-pro"
+    # The only engine allowlist (conventions, descope 2026-09-30); `*` = every enabled engine.
+    image_models_allowed_umkm: str = "gpt-image-2,gpt-image-2.5-flare,flux-2-pro"
+    image_model_fallback_order: str = (
+        "gpt-image-2,gpt-image-2.5-flare,flux-2-pro,mai-image-2.6-flash"
+    )
     image_allow_preview_models: bool = False
+    image_auto_fallback: bool = True
+    # JSON maps from 002 azd outputs (or `id=value,...`): engine -> deployment, endpoint, rpm.
     image_deployments: str = ""
+    image_endpoints: str = ""
+    image_rate_limits_rpm: str = ""
+    content_safety_blocklists: str = "jr-id-terms,jr-brand-banned"
 
     # Text model deployments and reasoning effort ceilings (FR-061, research R16)
     aoai_deployment_chat: str = "chat"
@@ -104,6 +113,9 @@ class Settings(BaseSettings):
     # Configuration data
     platform_config_path: Path = SERVICE_ROOT / "config" / "platform.yaml"
     image_engines_path: Path = SERVICE_ROOT / "config" / "image_engines.yaml"
+    image_pricing_path: Path = SERVICE_ROOT / "config" / "image_pricing.yaml"
+    image_parity_path: Path = SERVICE_ROOT / "config" / "image_parity.yaml"
+    image_probe_scenes_path: Path = SERVICE_ROOT / "config" / "image_probe_scenes.yaml"
     library_config_path: Path = SERVICE_ROOT / "config" / "library.yaml"
 
     @field_validator("chat_reasoning_effort")
@@ -163,6 +175,10 @@ class Settings(BaseSettings):
     @property
     def allowed_image_models_umkm(self) -> list[str]:
         return _csv(self.image_models_allowed_umkm)
+
+    @property
+    def content_safety_blocklist_names(self) -> list[str]:
+        return _csv(self.content_safety_blocklists)
 
     def require_runtime(self) -> None:
         """Fail fast when settings needed to serve real traffic are missing (FR-060)."""

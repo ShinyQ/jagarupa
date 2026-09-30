@@ -50,14 +50,18 @@ def test_engine_ids_match_001_catalog():
     catalog_001 = REPO_ROOT / "services" / "api" / "config" / "image_engines.yaml"
     if not catalog_001.exists():
         pytest.skip("001 image engine catalog not present")
-    ids_001 = {e["id"] for e in yaml.safe_load(catalog_001.read_text())["engines"]}
+    # The api catalog (005) uses lowercase engine ids and accepts the model-name ids of this
+    # contract as `aliases`, so every api engine must be known here by id or alias.
+    api_engines = yaml.safe_load(catalog_001.read_text())["engines"]
+    names_001 = {n for e in api_engines for n in [e["id"], *e.get("aliases", [])]}
     engines = json.loads((CONTRACTS_DIR / "image-engines.json").read_text())
     ids_002 = {e["engineId"] for e in engines["engines"]}
-    assert ids_001 <= ids_002, f"002 catalog lacks {ids_001 - ids_002}"
+    missing = [e["id"] for e in api_engines if not ({e["id"], *e.get("aliases", [])} & ids_002)]
+    assert not missing, f"002 catalog lacks {missing}"
     default_on = {e["engineId"] for e in engines["engines"] if e["flag"] == "always"}
-    assert default_on <= ids_001
-    assert set(engines["allowedUmkm"]) <= ids_001
-    assert set(engines["fallbackOrder"]) <= ids_001
+    assert default_on <= names_001
+    assert set(engines["allowedUmkm"]) <= names_001
+    assert set(engines["fallbackOrder"]) <= names_001
 
 
 def test_postprovision_schema_validates_samples():

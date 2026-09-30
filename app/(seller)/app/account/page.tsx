@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
-import { ChevronRight, LogOut, Settings } from "lucide-react";
+import { ChevronRight, LogOut } from "lucide-react";
 
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { PageContainer } from "@/components/layout/page-container";
@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { signOutAction } from "@/lib/actions/auth/auth.actions";
 import { readSession } from "@/lib/actions/auth/auth.repository";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
+import { SETTINGS_MENU } from "@/lib/nav/seller-menu";
 
 export async function generateMetadata() {
   const t = await getTranslations("seller.account");
@@ -74,31 +75,33 @@ export default async function AccountPage() {
           </div>
         </Card>
 
-        <Card interactive className="p-0">
-          <Link
-            href="/app/settings"
-            className="flex min-h-14 items-center gap-3 rounded-lg px-4 py-3 outline-hidden focus-ring"
-          >
-            <Settings
-              aria-hidden
-              strokeWidth={1.5}
-              className="size-5 shrink-0 text-brand-foreground"
-            />
-            <span className="min-w-0 flex-1">
-              <span className="block text-body font-semibold text-neutral-fg1">
-                {t("settingsLink")}
+        {SETTINGS_MENU.map((item) => (
+          <Card key={item.id} interactive className="p-0">
+            <Link
+              href={item.href}
+              className="flex min-h-14 items-center gap-3 rounded-lg px-4 py-3 outline-hidden focus-ring"
+            >
+              <item.icon
+                aria-hidden
+                strokeWidth={1.5}
+                className="size-5 shrink-0 text-brand-foreground"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block text-body font-semibold text-neutral-fg1">
+                  {t(item.labelKey)}
+                </span>
+                <span className="block text-caption text-neutral-fg3">
+                  {t(item.hintKey)}
+                </span>
               </span>
-              <span className="block text-caption text-neutral-fg3">
-                {t("settingsHint")}
-              </span>
-            </span>
-            <ChevronRight
-              aria-hidden
-              strokeWidth={1.5}
-              className="size-4 shrink-0 text-neutral-fg3"
-            />
-          </Link>
-        </Card>
+              <ChevronRight
+                aria-hidden
+                strokeWidth={1.5}
+                className="size-4 shrink-0 text-neutral-fg3"
+              />
+            </Link>
+          </Card>
+        ))}
 
         <form action={signOutAction}>
           <Button

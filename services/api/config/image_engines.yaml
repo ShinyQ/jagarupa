@@ -1,20 +1,273 @@
-# Platform image engine catalog: one catalog for every tenant (no tier field).
-# Filtered at runtime by IMAGE_MODELS_ENABLED; preview engines need IMAGE_ALLOW_PREVIEW_MODELS=true.
-# labelKey is an i18n key in messages/{id,en}.json.
+# Platform image engine catalog (feature 005, research R3, data-model.md). One catalog for every
+# tenant (no tier field). Ids match the 002 engine list; `aliases` accept the model-name ids that
+# 002 app settings may carry (for example `FLUX.2-pro`) and 001 tenant settings stored earlier.
+# Runtime filters: IMAGE_MODELS_ENABLED (deployed), IMAGE_MODELS_ALLOWED_UMKM (offering, `*` = all
+# enabled), IMAGE_ALLOW_PREVIEW_MODELS (preview gate), config/image_parity.yaml (hidden).
+# labelKey, speed and capability badges are i18n keys under `images.*` in messages/{id,en}.json.
+# capabilities follow contracts/images/image-capabilities.v1 (doc 22 section 3.2).
 engines:
   - id: gpt-image-2
-    labelKey: engines.gpt-image-2
+    aliases: []
+    provider: aoai
+    endpointKind: aoai
+    resource: eus2
+    region: eastus2
+    model: gpt-image-2
+    version: "2026-04-21"
+    deploymentDefault: image-gpt2
     preview: false
-    default: true
+    labelKey: images.engine.standar
+    speedBadge: standard
+    capabilityBadges: [edit_precise, product_reference, multi_reference, mask]
+    offeredByDefault: true
+    creditMultiplier: 1.0
+    rpmDefault: 5
+    concurrency: 2
+    qualityMap: {low: low, medium: medium}
+    builtinFilter: {status: "yes", verifiedAt: "2026-09-29", evidence: "Azure OpenAI built-in filter plus jr-guardrail (doc 22 section 3.2)"}
+    requestStyle: {partialImages: 2, outputFormat: png}
+    capabilities:
+      generate: true
+      edit: true
+      mask: true
+      maxReferenceImages: 16
+      transparentBackground: unverified
+      sizeMode: multiple_of_16
+      fixedSizes: []
+      minEdge: 16
+      minPixels: 655360
+      maxPixels: 8294400
+      maxAspect: 3.0
+      maxLongEdge: 3840
+      qualityLevels: [low, medium, high]
+      streamingPartials: true
+      maxPartialImages: 3
+      c2pa: "yes"
+
   - id: gpt-image-2.5-flare
-    labelKey: engines.gpt-image-2_5-flare
+    aliases: []
+    provider: aoai
+    endpointKind: aoai
+    resource: eus2
+    region: eastus2
+    model: gpt-image-2.5-flare
+    version: "2026-09-08"
+    deploymentDefault: image-flare
     preview: false
-    default: false
-  - id: FLUX.2-pro
-    labelKey: engines.FLUX_2-pro
+    labelKey: images.engine.cepat
+    speedBadge: fast
+    capabilityBadges: [edit_precise, product_reference, multi_reference, mask]
+    offeredByDefault: true
+    creditMultiplier: 1.0
+    rpmDefault: 5
+    concurrency: 2
+    qualityMap: {low: low, medium: medium}
+    builtinFilter: {status: "yes", verifiedAt: "2026-09-29", evidence: "Azure OpenAI built-in filter plus jr-guardrail"}
+    requestStyle: {partialImages: 0, outputFormat: png}
+    capabilities:
+      generate: true
+      edit: true
+      mask: true
+      maxReferenceImages: 16
+      transparentBackground: unverified
+      sizeMode: multiple_of_16
+      fixedSizes: []
+      minEdge: 16
+      minPixels: 655360
+      maxPixels: 8294400
+      maxAspect: 3.0
+      maxLongEdge: 3840
+      qualityLevels: [low, medium, high]
+      streamingPartials: false
+      maxPartialImages: 0
+      c2pa: unverified
+
+  - id: flux-2-pro
+    aliases: [FLUX.2-pro]
+    provider: bfl
+    endpointKind: bfl
+    resource: eus2
+    region: eastus2
+    model: FLUX.2-pro
+    version: "1"
+    deploymentDefault: image-flux
     preview: false
-    default: false
-  - id: MAI-Image-2.6-Flash
-    labelKey: engines.MAI-Image-2_6-Flash
+    labelKey: images.engine.gayaAlternatif
+    speedBadge: slow
+    capabilityBadges: [product_reference, multi_reference]
+    offeredByDefault: true
+    creditMultiplier: 1.5
+    rpmDefault: 15
+    concurrency: 2
+    qualityMap: {low: fixed, medium: fixed}
+    builtinFilter: {status: "no", verifiedAt: "2026-09-29", evidence: "Foundry provides no built-in content filtering for FLUX models (FLUX how-to)"}
+    requestStyle: {route: "providers/blackforestlabs/v1/flux-2-pro", apiVersion: preview, outputFormat: png, pollSeconds: 1}
+    capabilities:
+      generate: true
+      edit: true
+      mask: false
+      maxReferenceImages: 8
+      transparentBackground: "no"
+      sizeMode: multiple_of_16
+      fixedSizes: []
+      minEdge: 64
+      minPixels: 0
+      maxPixels: 4194304
+      maxAspect: 3.0
+      maxLongEdge: 2560
+      qualityLevels: [fixed]
+      streamingPartials: false
+      maxPartialImages: 0
+      c2pa: "yes"
+
+  - id: flux-1-kontext-pro
+    aliases: [FLUX.1-Kontext-pro]
+    provider: bfl
+    endpointKind: bfl
+    resource: eus2
+    region: eastus2
+    model: FLUX.1-Kontext-pro
+    version: "1"
+    deploymentDefault: image-kontext
+    preview: false
+    labelKey: images.engine.editKonsisten
+    speedBadge: standard
+    capabilityBadges: [product_reference]
+    offeredByDefault: false
+    creditMultiplier: 1.5
+    rpmDefault: 6
+    concurrency: 2
+    qualityMap: {low: fixed, medium: fixed}
+    builtinFilter: {status: "no", verifiedAt: "2026-09-29", evidence: "Foundry provides no built-in content filtering for FLUX models"}
+    requestStyle: {route: "providers/blackforestlabs/v1/flux-kontext-pro", apiVersion: preview, outputFormat: png, pollSeconds: 1}
+    capabilities:
+      generate: true
+      edit: true
+      mask: false
+      maxReferenceImages: 1
+      transparentBackground: "no"
+      sizeMode: pixel_budget
+      fixedSizes: []
+      minEdge: 256
+      minPixels: 0
+      maxPixels: 1048576
+      maxAspect: 3.0
+      maxLongEdge: 1568
+      qualityLevels: [fixed]
+      streamingPartials: false
+      maxPartialImages: 0
+      c2pa: "yes"
+
+  - id: gpt-image-1-mini
+    aliases: []
+    provider: aoai
+    endpointKind: aoai
+    resource: eus2
+    region: eastus2
+    model: gpt-image-1-mini
+    version: "2025-10-06"
+    deploymentDefault: image-mini
+    preview: false
+    labelKey: images.engine.hemat
+    speedBadge: fast
+    capabilityBadges: [product_reference, multi_reference, mask]
+    offeredByDefault: true
+    creditMultiplier: 0.5
+    rpmDefault: 5
+    concurrency: 2
+    qualityMap: {low: low, medium: medium}
+    builtinFilter: {status: "yes", verifiedAt: "2026-09-29", evidence: "Azure OpenAI built-in filter"}
+    requestStyle: {partialImages: 0, outputFormat: png}
+    capabilities:
+      generate: true
+      edit: true
+      mask: true
+      maxReferenceImages: 16
+      transparentBackground: unverified
+      sizeMode: fixed
+      fixedSizes: [{width: 1024, height: 1024}, {width: 1024, height: 1536}, {width: 1536, height: 1024}]
+      minEdge: 1024
+      minPixels: 0
+      maxPixels: 1572864
+      maxAspect: 1.5
+      maxLongEdge: 1536
+      qualityLevels: [low, medium, high]
+      streamingPartials: false
+      maxPartialImages: 0
+      c2pa: "yes"
+
+  - id: gpt-image-1.5
+    aliases: []
+    provider: aoai
+    endpointKind: aoai
+    resource: eus2
+    region: eastus2
+    model: gpt-image-1.5
+    version: "2025-12-16"
+    deploymentDefault: image-gpt15
+    preview: false
+    labelKey: images.engine.klasik
+    speedBadge: standard
+    capabilityBadges: [edit_precise, product_reference, multi_reference, mask]
+    offeredByDefault: false
+    creditMultiplier: 1.0
+    rpmDefault: 5
+    concurrency: 2
+    qualityMap: {low: low, medium: medium}
+    builtinFilter: {status: "yes", verifiedAt: "2026-09-29", evidence: "Azure OpenAI built-in filter"}
+    requestStyle: {partialImages: 0, outputFormat: png}
+    capabilities:
+      generate: true
+      edit: true
+      mask: true
+      maxReferenceImages: 16
+      transparentBackground: unverified
+      sizeMode: fixed
+      fixedSizes: [{width: 1024, height: 1024}, {width: 1024, height: 1536}, {width: 1536, height: 1024}]
+      minEdge: 1024
+      minPixels: 0
+      maxPixels: 1572864
+      maxAspect: 1.5
+      maxLongEdge: 1536
+      qualityLevels: [low, medium, high]
+      streamingPartials: false
+      maxPartialImages: 0
+      c2pa: "yes"
+
+  - id: mai-image-2.6-flash
+    aliases: [MAI-Image-2.6-Flash]
+    provider: mai
+    endpointKind: mai
+    resource: eus
+    region: eastus
+    model: MAI-Image-2.6-Flash
+    version: "2026-07-31"
+    deploymentDefault: image-mai
     preview: true
-    default: false
+    labelKey: images.engine.eksperimental
+    speedBadge: fast
+    capabilityBadges: [product_reference, native_story_size, text_rendering, preview]
+    offeredByDefault: false
+    creditMultiplier: 1.0
+    rpmDefault: 6
+    concurrency: 2
+    qualityMap: {low: fixed, medium: fixed}
+    builtinFilter: {status: unverified, verifiedAt: null, evidence: null}
+    requestStyle: {generatePath: "mai/v1/images/generations", editPath: "mai/v1/images/edits", outputFormat: png}
+    capabilities:
+      generate: true
+      edit: true
+      mask: false
+      maxReferenceImages: 5
+      transparentBackground: "no"
+      sizeMode: pixel_budget
+      fixedSizes: []
+      minEdge: 768
+      minPixels: 0
+      maxPixels: 2359296
+      maxAspect: 3.0
+      maxLongEdge: 2048
+      qualityLevels: [fixed]
+      streamingPartials: false
+      maxPartialImages: 0
+      c2pa: unverified

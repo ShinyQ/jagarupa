@@ -566,6 +566,51 @@
         "title": "ConsentRequest",
         "type": "object"
       },
+      "CostEstimateOut": {
+        "additionalProperties": false,
+        "properties": {
+          "approximate": {
+            "title": "Approximate",
+            "type": "boolean"
+          },
+          "credits": {
+            "description": "Maximum plan (refines at the iteration cap)",
+            "minimum": 0.0,
+            "title": "Credits",
+            "type": "integer"
+          },
+          "engineId": {
+            "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$",
+            "title": "Engineid",
+            "type": "string"
+          },
+          "idr": {
+            "description": "Typical plan (expected refines), rounded up to Rp10",
+            "minimum": 0.0,
+            "title": "Idr",
+            "type": "integer"
+          },
+          "priceTableVersion": {
+            "title": "Pricetableversion",
+            "type": "string"
+          },
+          "usd": {
+            "minimum": 0.0,
+            "title": "Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "engineId",
+          "credits",
+          "idr",
+          "usd",
+          "approximate",
+          "priceTableVersion"
+        ],
+        "title": "CostEstimateOut",
+        "type": "object"
+      },
       "CreateBatchFile": {
         "additionalProperties": false,
         "properties": {
@@ -658,6 +703,9 @@
               },
               {
                 "$ref": "#/components/schemas/BrandKitRunInput"
+              },
+              {
+                "$ref": "#/components/schemas/ImageProbeInput"
               }
             ],
             "title": "Input"
@@ -666,7 +714,8 @@
             "description": "Later features extend the enum",
             "enum": [
               "self_test",
-              "brand_kit"
+              "brand_kit",
+              "image_probe"
             ],
             "title": "Kind",
             "type": "string"
@@ -870,6 +919,28 @@
         "title": "DuplicateOverrideRequest",
         "type": "object"
       },
+      "EstimateList": {
+        "additionalProperties": false,
+        "properties": {
+          "fxIdrPerUsd": {
+            "title": "Fxidrperusd",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CostEstimateOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "fxIdrPerUsd"
+        ],
+        "title": "EstimateList",
+        "type": "object"
+      },
       "FontItem": {
         "properties": {
           "classification": {
@@ -894,6 +965,152 @@
           "classification"
         ],
         "title": "FontItem",
+        "type": "object"
+      },
+      "GenerationList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GenerationSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "GenerationList",
+        "type": "object"
+      },
+      "GenerationSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "c2paManifestPresent": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "C2Pamanifestpresent"
+          },
+          "costIdr": {
+            "minimum": 0.0,
+            "title": "Costidr",
+            "type": "integer"
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "engineId": {
+            "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$",
+            "title": "Engineid",
+            "type": "string"
+          },
+          "fallbackFrom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallbackfrom"
+          },
+          "generationId": {
+            "pattern": "^g-[0-9A-Za-z]{10,40}$",
+            "title": "Generationid",
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "generate",
+              "edit"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "quality": {
+            "enum": [
+              "low",
+              "medium",
+              "fixed"
+            ],
+            "title": "Quality",
+            "type": "string"
+          },
+          "safetyAction": {
+            "enum": [
+              "pass",
+              "needs_review",
+              "discarded",
+              "not_required"
+            ],
+            "title": "Safetyaction",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "draft",
+              "refine",
+              "final",
+              "probe"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "succeeded",
+              "discarded",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/GenerationTarget"
+          }
+        },
+        "required": [
+          "generationId",
+          "engineId",
+          "stage",
+          "operation",
+          "quality",
+          "target",
+          "status",
+          "safetyAction",
+          "costIdr",
+          "createdAt"
+        ],
+        "title": "GenerationSummary",
+        "type": "object"
+      },
+      "GenerationTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "width",
+          "height"
+        ],
+        "title": "GenerationTarget",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -1229,12 +1446,43 @@
         "type": "object"
       },
       "ImageEngine": {
+        "additionalProperties": false,
         "properties": {
           "allowed": {
             "title": "Allowed",
             "type": "boolean"
           },
+          "availability": {
+            "enum": [
+              "available",
+              "not_deployed",
+              "no_quota"
+            ],
+            "title": "Availability",
+            "type": "string"
+          },
+          "capabilityBadges": {
+            "items": {
+              "enum": [
+                "edit_precise",
+                "product_reference",
+                "multi_reference",
+                "mask",
+                "native_story_size",
+                "text_rendering",
+                "preview",
+                "experimental"
+              ],
+              "type": "string"
+            },
+            "title": "Capabilitybadges",
+            "type": "array"
+          },
+          "estimate": {
+            "$ref": "#/components/schemas/CostEstimateOut"
+          },
           "id": {
+            "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$",
             "title": "Id",
             "type": "string"
           },
@@ -1246,35 +1494,147 @@
             "title": "Labelkey",
             "type": "string"
           },
+          "maxReferenceImages": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxreferenceimages"
+          },
+          "parityStatus": {
+            "enum": [
+              "measured",
+              "unmeasured"
+            ],
+            "title": "Paritystatus",
+            "type": "string"
+          },
           "preview": {
             "title": "Preview",
             "type": "boolean"
+          },
+          "speedBadge": {
+            "enum": [
+              "fast",
+              "standard",
+              "slow"
+            ],
+            "title": "Speedbadge",
+            "type": "string"
           }
         },
         "required": [
           "id",
           "labelKey",
+          "speedBadge",
+          "capabilityBadges",
           "preview",
+          "parityStatus",
           "allowed",
-          "isDefault"
+          "isDefault",
+          "availability",
+          "estimate"
         ],
         "title": "ImageEngine",
         "type": "object"
       },
       "ImageEngineList": {
+        "additionalProperties": false,
         "properties": {
+          "autoFallback": {
+            "description": "Tenant setting imageAutoFallback (effective)",
+            "title": "Autofallback",
+            "type": "boolean"
+          },
+          "autoFallbackPlatform": {
+            "description": "IMAGE_AUTO_FALLBACK",
+            "title": "Autofallbackplatform",
+            "type": "boolean"
+          },
+          "effectiveDefault": {
+            "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$",
+            "title": "Effectivedefault",
+            "type": "string"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/ImageEngine"
             },
             "title": "Items",
             "type": "array"
+          },
+          "settingsNotice": {
+            "anyOf": [
+              {
+                "enum": [
+                  "engine_default_unavailable",
+                  "engine_allowed_unavailable"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settingsnotice"
           }
         },
         "required": [
-          "items"
+          "items",
+          "effectiveDefault",
+          "autoFallback",
+          "autoFallbackPlatform",
+          "settingsNotice"
         ],
         "title": "ImageEngineList",
+        "type": "object"
+      },
+      "ImageProbeInput": {
+        "additionalProperties": false,
+        "description": "Run kind `image_probe` (feature 005, FR-057): fixed scene catalog, no free prompt.",
+        "properties": {
+          "allowFallback": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowfallback"
+          },
+          "engineId": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{2,40}$",
+            "title": "Engineid",
+            "type": "string"
+          },
+          "ratio": {
+            "enum": [
+              "1:1",
+              "4:5",
+              "9:16"
+            ],
+            "title": "Ratio",
+            "type": "string"
+          },
+          "sceneId": {
+            "pattern": "^[a-z0-9-]{3,40}$",
+            "title": "Sceneid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "engineId",
+          "sceneId",
+          "ratio"
+        ],
+        "title": "ImageProbeInput",
         "type": "object"
       },
       "IngestAccepted": {
@@ -1600,7 +1960,7 @@
           },
           "links": {
             "additionalProperties": {
-              "$ref": "#/components/schemas/ReadLink"
+              "$ref": "#/components/schemas/app__brand__models__ReadLink"
             },
             "title": "Links",
             "type": "object"
@@ -1840,7 +2200,7 @@
           },
           "links": {
             "additionalProperties": {
-              "$ref": "#/components/schemas/ReadLink"
+              "$ref": "#/components/schemas/app__brand__models__ReadLink"
             },
             "title": "Links",
             "type": "object"
@@ -2522,6 +2882,56 @@
         "title": "PresetsPatch",
         "type": "object"
       },
+      "ProbeScene": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9-]{3,40}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "labelKey": {
+            "title": "Labelkey",
+            "type": "string"
+          },
+          "ratios": {
+            "items": {
+              "enum": [
+                "1:1",
+                "4:5",
+                "9:16"
+              ],
+              "type": "string"
+            },
+            "title": "Ratios",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "labelKey",
+          "ratios"
+        ],
+        "title": "ProbeScene",
+        "type": "object"
+      },
+      "ProbeSceneList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProbeScene"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ProbeSceneList",
+        "type": "object"
+      },
       "ProductRegulated": {
         "properties": {
           "halal": {
@@ -2555,24 +2965,6 @@
           "halal"
         ],
         "title": "ProductRegulated",
-        "type": "object"
-      },
-      "ReadLink": {
-        "properties": {
-          "expiresAt": {
-            "title": "Expiresat",
-            "type": "string"
-          },
-          "url": {
-            "title": "Url",
-            "type": "string"
-          }
-        },
-        "required": [
-          "url",
-          "expiresAt"
-        ],
-        "title": "ReadLink",
         "type": "object"
       },
       "ReadLinks": {
@@ -2905,6 +3297,101 @@
           "status"
         ],
         "title": "Reminder",
+        "type": "object"
+      },
+      "RenderPlanInput": {
+        "additionalProperties": false,
+        "properties": {
+          "draftsPerTarget": {
+            "default": 2,
+            "maximum": 4.0,
+            "minimum": 0.0,
+            "title": "Draftspertarget",
+            "type": "integer"
+          },
+          "finalsPerTarget": {
+            "default": 1,
+            "maximum": 4.0,
+            "minimum": 0.0,
+            "title": "Finalspertarget",
+            "type": "integer"
+          },
+          "referenceImages": {
+            "default": 0,
+            "maximum": 16.0,
+            "minimum": 0.0,
+            "title": "Referenceimages",
+            "type": "integer"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/RenderTargetIn"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Targets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "targets"
+        ],
+        "title": "RenderPlanInput",
+        "type": "object"
+      },
+      "RenderTargetIn": {
+        "additionalProperties": false,
+        "properties": {
+          "genHeight": {
+            "anyOf": [
+              {
+                "maximum": 4000.0,
+                "minimum": 64.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Genheight"
+          },
+          "genWidth": {
+            "anyOf": [
+              {
+                "maximum": 4000.0,
+                "minimum": 64.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Genwidth"
+          },
+          "height": {
+            "maximum": 4000.0,
+            "minimum": 64.0,
+            "title": "Height",
+            "type": "integer"
+          },
+          "ratio": {
+            "pattern": "^[0-9]+(\\.[0-9]+)?:[0-9]+(\\.[0-9]+)?$",
+            "title": "Ratio",
+            "type": "string"
+          },
+          "width": {
+            "maximum": 4000.0,
+            "minimum": 64.0,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ratio",
+          "width",
+          "height"
+        ],
+        "title": "RenderTargetIn",
         "type": "object"
       },
       "RunAccepted": {
@@ -3351,6 +3838,12 @@
       },
       "TenantSettingsOut": {
         "properties": {
+          "imageAutoFallback": {
+            "default": true,
+            "description": "Fallback consent; unset means the platform default (on)",
+            "title": "Imageautofallback",
+            "type": "boolean"
+          },
           "imageEngineDefault": {
             "title": "Imageenginedefault",
             "type": "string"
@@ -3384,6 +3877,17 @@
         "additionalProperties": false,
         "minProperties": 1,
         "properties": {
+          "imageAutoFallback": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imageautofallback"
+          },
           "imageEngineDefault": {
             "anyOf": [
               {
@@ -3696,6 +4200,43 @@
           "code"
         ],
         "title": "Warning_",
+        "type": "object"
+      },
+      "app__api__v1__schemas__ReadLink": {
+        "additionalProperties": false,
+        "properties": {
+          "expiresAt": {
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ],
+        "title": "ReadLink",
+        "type": "object"
+      },
+      "app__brand__models__ReadLink": {
+        "properties": {
+          "expiresAt": {
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ],
+        "title": "ReadLink",
         "type": "object"
       }
     },
@@ -5206,7 +5747,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReadLink"
+                  "$ref": "#/components/schemas/app__brand__models__ReadLink"
                 }
               }
             },
@@ -5902,6 +6443,166 @@
         ]
       }
     },
+    "/api/v1/generations/{generationId}/link": {
+      "get": {
+        "operationId": "getGenerationLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "generationId",
+            "required": true,
+            "schema": {
+              "pattern": "^g-[0-9A-Za-z]{10,40}$",
+              "title": "Generationid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "variant",
+            "required": false,
+            "schema": {
+              "default": "fit",
+              "enum": [
+                "fit",
+                "raw",
+                "partial"
+              ],
+              "title": "Variant",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "index",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Index"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__api__v1__schemas__ReadLink"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Per-blob read link (15 minutes) for the raw, fitted or partial image after a tenant check; discarded generations have none.",
+        "tags": [
+          "images"
+        ]
+      }
+    },
     "/api/v1/identity/resolve": {
       "post": {
         "operationId": "resolveIdentity",
@@ -6114,9 +6815,230 @@
             "webCaller": []
           }
         ],
-        "summary": "Platform engine catalog (one for every tenant), with allowed/default flags for the active tenant.",
+        "summary": "Engines offered to the active tenant with allowed/default flags, badges, availability, parity status and the estimate for the default render plan.",
         "tags": [
-          "tenancy"
+          "images"
+        ]
+      }
+    },
+    "/api/v1/image-engines/estimate": {
+      "post": {
+        "operationId": "estimateRenderPlan",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenderPlanInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Price a render plan for every offered engine (read-like; on the demo allowlist).",
+        "tags": [
+          "images"
+        ]
+      }
+    },
+    "/api/v1/image-engines/probe-scenes": {
+      "get": {
+        "operationId": "listProbeScenes",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProbeSceneList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Fixed, text-free and people-free probe scenes for the engine probe run kind.",
+        "tags": [
+          "images"
         ]
       }
     },
@@ -9778,6 +10700,133 @@
         "summary": "Resumable SSE. Replays events with seq > Last-Event-ID, then live; ping every 15 s; closes at about 200 s (retry 1000) or after the terminal event.",
         "tags": [
           "runs"
+        ]
+      }
+    },
+    "/api/v1/runs/{runId}/generations": {
+      "get": {
+        "operationId": "listRunGenerations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "runId",
+            "required": true,
+            "schema": {
+              "pattern": "^r-[0-9A-Za-z]{10,40}$",
+              "title": "Runid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Generation summaries of a run owned by the active tenant (other tenants get 404).",
+        "tags": [
+          "images"
         ]
       }
     },

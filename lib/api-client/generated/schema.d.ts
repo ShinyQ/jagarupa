@@ -229,6 +229,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/generations/{generationId}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Per-blob read link (15 minutes) for the raw, fitted or partial image after a tenant check; discarded generations have none. */
+        get: operations["getGenerationLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/identity/resolve": {
         parameters: {
             query?: never;
@@ -253,8 +270,42 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Platform engine catalog (one for every tenant), with allowed/default flags for the active tenant. */
+        /** Engines offered to the active tenant with allowed/default flags, badges, availability, parity status and the estimate for the default render plan. */
         get: operations["listImageEngines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/image-engines/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Price a render plan for every offered engine (read-like; on the demo allowlist). */
+        post: operations["estimateRenderPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/image-engines/probe-scenes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fixed, text-free and people-free probe scenes for the engine probe run kind. */
+        get: operations["listProbeScenes"];
         put?: never;
         post?: never;
         delete?: never;
@@ -606,6 +657,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{runId}/generations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Generation summaries of a run owned by the active tenant (other tenants get 404). */
+        get: operations["listRunGenerations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenant": {
         parameters: {
             query?: never;
@@ -830,6 +898,27 @@ export interface components {
              */
             consent: "granted" | "declined";
         };
+        /** CostEstimateOut */
+        CostEstimateOut: {
+            /** Approximate */
+            approximate: boolean;
+            /**
+             * Credits
+             * @description Maximum plan (refines at the iteration cap)
+             */
+            credits: number;
+            /** Engineid */
+            engineId: string;
+            /**
+             * Idr
+             * @description Typical plan (expected refines), rounded up to Rp10
+             */
+            idr: number;
+            /** Pricetableversion */
+            priceTableVersion: string;
+            /** Usd */
+            usd: number;
+        };
         /** CreateBatchFile */
         CreateBatchFile: {
             /** Bytes */
@@ -871,13 +960,13 @@ export interface components {
          */
         CreateRunRequest: {
             /** Input */
-            input: components["schemas"]["SelfTestInput"] | components["schemas"]["BrandKitRunInput"];
+            input: components["schemas"]["SelfTestInput"] | components["schemas"]["BrandKitRunInput"] | components["schemas"]["ImageProbeInput"];
             /**
              * Kind
              * @description Later features extend the enum
              * @enum {string}
              */
-            kind: "self_test" | "brand_kit";
+            kind: "self_test" | "brand_kit" | "image_probe";
         };
         /** CreditEntry */
         CreditEntry: {
@@ -948,6 +1037,13 @@ export interface components {
              */
             action: "not_duplicate" | "make_primary";
         };
+        /** EstimateList */
+        EstimateList: {
+            /** Fxidrperusd */
+            fxIdrPerUsd: number;
+            /** Items */
+            items: components["schemas"]["CostEstimateOut"][];
+        };
         /** FontItem */
         FontItem: {
             /** Classification */
@@ -956,6 +1052,59 @@ export interface components {
             family: string;
             /** Weights */
             weights: number[];
+        };
+        /** GenerationList */
+        GenerationList: {
+            /** Items */
+            items: components["schemas"]["GenerationSummary"][];
+        };
+        /** GenerationSummary */
+        GenerationSummary: {
+            /** C2Pamanifestpresent */
+            c2paManifestPresent?: boolean | null;
+            /** Costidr */
+            costIdr: number;
+            /** Createdat */
+            createdAt: string;
+            /** Engineid */
+            engineId: string;
+            /** Fallbackfrom */
+            fallbackFrom?: string | null;
+            /** Generationid */
+            generationId: string;
+            /**
+             * Operation
+             * @enum {string}
+             */
+            operation: "generate" | "edit";
+            /**
+             * Quality
+             * @enum {string}
+             */
+            quality: "low" | "medium" | "fixed";
+            /**
+             * Safetyaction
+             * @enum {string}
+             */
+            safetyAction: "pass" | "needs_review" | "discarded" | "not_required";
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "draft" | "refine" | "final" | "probe";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "succeeded" | "discarded" | "failed";
+            target: components["schemas"]["GenerationTarget"];
+        };
+        /** GenerationTarget */
+        GenerationTarget: {
+            /** Height */
+            height: number;
+            /** Width */
+            width: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1074,19 +1223,70 @@ export interface components {
         ImageEngine: {
             /** Allowed */
             allowed: boolean;
+            /**
+             * Availability
+             * @enum {string}
+             */
+            availability: "available" | "not_deployed" | "no_quota";
+            /** Capabilitybadges */
+            capabilityBadges: ("edit_precise" | "product_reference" | "multi_reference" | "mask" | "native_story_size" | "text_rendering" | "preview" | "experimental")[];
+            estimate: components["schemas"]["CostEstimateOut"];
             /** Id */
             id: string;
             /** Isdefault */
             isDefault: boolean;
             /** Labelkey */
             labelKey: string;
+            /** Maxreferenceimages */
+            maxReferenceImages?: number | null;
+            /**
+             * Paritystatus
+             * @enum {string}
+             */
+            parityStatus: "measured" | "unmeasured";
             /** Preview */
             preview: boolean;
+            /**
+             * Speedbadge
+             * @enum {string}
+             */
+            speedBadge: "fast" | "standard" | "slow";
         };
         /** ImageEngineList */
         ImageEngineList: {
+            /**
+             * Autofallback
+             * @description Tenant setting imageAutoFallback (effective)
+             */
+            autoFallback: boolean;
+            /**
+             * Autofallbackplatform
+             * @description IMAGE_AUTO_FALLBACK
+             */
+            autoFallbackPlatform: boolean;
+            /** Effectivedefault */
+            effectiveDefault: string;
             /** Items */
             items: components["schemas"]["ImageEngine"][];
+            /** Settingsnotice */
+            settingsNotice: ("engine_default_unavailable" | "engine_allowed_unavailable") | null;
+        };
+        /**
+         * ImageProbeInput
+         * @description Run kind `image_probe` (feature 005, FR-057): fixed scene catalog, no free prompt.
+         */
+        ImageProbeInput: {
+            /** Allowfallback */
+            allowFallback?: boolean | null;
+            /** Engineid */
+            engineId: string;
+            /**
+             * Ratio
+             * @enum {string}
+             */
+            ratio: "1:1" | "4:5" | "9:16";
+            /** Sceneid */
+            sceneId: string;
         };
         /** IngestAccepted */
         IngestAccepted: {
@@ -1149,7 +1349,7 @@ export interface components {
             }[];
             /** Links */
             links?: {
-                [key: string]: components["schemas"]["ReadLink"];
+                [key: string]: components["schemas"]["app__brand__models__ReadLink"];
             };
             /** Profile */
             profile: {
@@ -1239,7 +1439,7 @@ export interface components {
             };
             /** Links */
             links?: {
-                [key: string]: components["schemas"]["ReadLink"];
+                [key: string]: components["schemas"]["app__brand__models__ReadLink"];
             };
             /** Version */
             version: number;
@@ -1458,6 +1658,20 @@ export interface components {
             /** Selected */
             selected?: string[] | null;
         };
+        /** ProbeScene */
+        ProbeScene: {
+            /** Id */
+            id: string;
+            /** Labelkey */
+            labelKey: string;
+            /** Ratios */
+            ratios: ("1:1" | "4:5" | "9:16")[];
+        };
+        /** ProbeSceneList */
+        ProbeSceneList: {
+            /** Items */
+            items: components["schemas"]["ProbeScene"][];
+        };
         /** ProductRegulated */
         ProductRegulated: {
             halal: components["schemas"]["HalalStatus"];
@@ -1467,13 +1681,6 @@ export interface components {
             registrations?: components["schemas"]["RegistrationView"][];
             /** Skuclusterid */
             skuClusterId: string;
-        };
-        /** ReadLink */
-        ReadLink: {
-            /** Expiresat */
-            expiresAt: string;
-            /** Url */
-            url: string;
         };
         /** ReadLinks */
         ReadLinks: {
@@ -1585,6 +1792,39 @@ export interface components {
              * @enum {string}
              */
             status: "expiring" | "expired";
+        };
+        /** RenderPlanInput */
+        RenderPlanInput: {
+            /**
+             * Draftspertarget
+             * @default 2
+             */
+            draftsPerTarget: number;
+            /**
+             * Finalspertarget
+             * @default 1
+             */
+            finalsPerTarget: number;
+            /**
+             * Referenceimages
+             * @default 0
+             */
+            referenceImages: number;
+            /** Targets */
+            targets: components["schemas"]["RenderTargetIn"][];
+        };
+        /** RenderTargetIn */
+        RenderTargetIn: {
+            /** Genheight */
+            genHeight?: number | null;
+            /** Genwidth */
+            genWidth?: number | null;
+            /** Height */
+            height: number;
+            /** Ratio */
+            ratio: string;
+            /** Width */
+            width: number;
         };
         /** RunAccepted */
         RunAccepted: {
@@ -1763,6 +2003,12 @@ export interface components {
         };
         /** TenantSettingsOut */
         TenantSettingsOut: {
+            /**
+             * Imageautofallback
+             * @description Fallback consent; unset means the platform default (on)
+             * @default true
+             */
+            imageAutoFallback: boolean;
             /** Imageenginedefault */
             imageEngineDefault: string;
             /** Imageenginesallowed */
@@ -1775,6 +2021,8 @@ export interface components {
         };
         /** TenantSettingsPatch */
         TenantSettingsPatch: {
+            /** Imageautofallback */
+            imageAutoFallback?: boolean | null;
             /** Imageenginedefault */
             imageEngineDefault?: string | null;
             /** Imageenginesallowed */
@@ -1844,6 +2092,20 @@ export interface components {
             };
             /** Section */
             section?: string | null;
+        };
+        /** ReadLink */
+        app__api__v1__schemas__ReadLink: {
+            /** Expiresat */
+            expiresAt: string;
+            /** Url */
+            url: string;
+        };
+        /** ReadLink */
+        app__brand__models__ReadLink: {
+            /** Expiresat */
+            expiresAt: string;
+            /** Url */
+            url: string;
         };
     };
     responses: never;
@@ -2527,7 +2789,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReadLink"];
+                    "application/json": components["schemas"]["app__brand__models__ReadLink"];
                 };
             };
             /** @description Error */
@@ -2854,6 +3116,63 @@ export interface operations {
             };
         };
     };
+    getGenerationLink: {
+        parameters: {
+            query?: {
+                variant?: "fit" | "raw" | "partial";
+                index?: number | null;
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                generationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__api__v1__schemas__ReadLink"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     resolveIdentity: {
         parameters: {
             query?: never;
@@ -2915,6 +3234,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImageEngineList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    estimateRenderPlan: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenderPlanInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateList"];
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    listProbeScenes: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProbeSceneList"];
                 };
             };
             /** @description Validation Error */
@@ -4681,6 +5082,60 @@ export interface operations {
             };
             /** @description Error */
             410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listRunGenerations: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationList"];
+                };
+            };
+            /** @description Error */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

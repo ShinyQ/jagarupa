@@ -1,0 +1,22 @@
+# Engine probe scenes (FR-057): fixed, text-free and people-free. No free prompt box (VII).
+scenes:
+  - id: meja-kayu-pagi
+    labelKey: images.probe.scene.mejaKayuPagi
+    ratios: ["1:1", "4:5", "9:16"]
+    prompt: >-
+      Product photography backdrop: an empty light oak wooden table near a window, soft morning
+      daylight from the left, shallow depth of field, calm neutral tones, empty space in the
+      center for a product, photorealistic.
+  - id: kain-batik-polos
+    labelKey: images.probe.scene.kainBatikPolos
+    ratios: ["1:1", "4:5", "9:16"]
+    prompt: >-
+      Flat lay backdrop of plain cotton fabric with a subtle batik-inspired texture in warm brown
+      and cream, soft even studio light, gentle folds, empty center area, photorealistic.
+  - id: dapur-bersih
+    labelKey: images.probe.scene.dapurBersih
+    ratios: ["1:1", "4:5", "9:16"]
+    prompt: >-
+      A clean, empty kitchen counter with white tiles and a light stone surface, bright natural
+      light, a few green leaves out of focus in the background, empty space in the foreground for
+      a product, photorealistic.

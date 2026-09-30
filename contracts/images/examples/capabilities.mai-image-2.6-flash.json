@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "engineId": "mai-image-2.6-flash",
+  "provider": "mai",
+  "deployment": "image-mai",
+  "resource": "eus",
+  "region": "eastus",
+  "preview": true,
+  "generate": true,
+  "edit": true,
+  "mask": false,
+  "maxReferenceImages": 5,
+  "transparentBackground": "no",
+  "sizeMode": "pixel_budget",
+  "fixedSizes": [],
+  "minEdge": 768,
+  "minPixels": 0,
+  "maxPixels": 2359296,
+  "maxAspect": 3.0,
+  "maxLongEdge": 2048,
+  "qualityLevels": [
+    "fixed"
+  ],
+  "streamingPartials": false,
+  "maxPartialImages": 0,
+  "builtinContentFilter": "unverified",
+  "c2pa": "unverified",
+  "rpm": 6
+}

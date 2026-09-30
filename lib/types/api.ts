@@ -1,4 +1,4 @@
-/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003 and 004 additions. */
+/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003, 004 and 005 additions. */
 export const API_ERROR_CODES = [
   "UNAUTHENTICATED",
   "NO_ACCESS",
@@ -42,6 +42,14 @@ export const API_ERROR_CODES = [
   "BRANDKIT_VALIDATION_FAILED",
   "REGULATED_FORMAT_INVALID",
   "REGULATED_ATTESTATION_REQUIRED",
+  // 005 image engine providers (specs/005-image-engine-providers/contracts/error-codes.md)
+  "ENGINE_UNAVAILABLE",
+  "IMAGE_PLAN_INVALID",
+  "PROBE_SCENE_UNKNOWN",
+  "IMAGE_QUALITY_CEILING",
+  "IMAGE_QUOTA_EXHAUSTED",
+  "IMAGE_SAFETY_UNAVAILABLE",
+  "IMAGE_ENGINE_ERROR",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

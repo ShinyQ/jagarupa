@@ -52,6 +52,10 @@ export const RUN_EVENT_TYPES = [
   "run.cancelled",
   "library.asset_processed",
   "brandkit.section_ready",
+  // 005 image engine providers (run-event.images.patch.json)
+  "image.engine_switched",
+  "image.partial",
+  "image.generated",
 ] as const;
 
 export type RunEventType = (typeof RUN_EVENT_TYPES)[number];

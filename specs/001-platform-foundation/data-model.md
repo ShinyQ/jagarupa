@@ -116,5 +116,5 @@ Embedded in `run.gate`; for refused admissions recorded only in traces and, when
 ## Configuration data (not in Cosmos)
 
 - `services/api/config/platform.yaml`: per plan (`free`, `demo`) `weight`, `maxActiveRuns`, `maxQueuedRuns`, `grantCredits`; `runKindPrices`. No tier keys.
-- `services/api/config/image_engines.yaml`: one catalog for every tenant, engines `{id, label_key, preview, default}`: `gpt-image-2` (default), `gpt-image-2.5-flare`, `FLUX.2-pro`, `MAI-Image-2.6-Flash` (preview). One allowlist (`IMAGE_MODELS_ENABLED`); there is no enterprise allowlist.
+- `services/api/config/image_engines.yaml`: one catalog for every tenant. Feature 005 rewrote it with the 002 engine ids `gpt-image-2` (default), `gpt-image-2.5-flare`, `flux-2-pro`, `flux-1-kontext-pro`, `gpt-image-1-mini`, `gpt-image-1.5`, `mai-image-2.6-flash` (preview); model-name aliases (`FLUX.2-pro`, `MAI-Image-2.6-Flash`) stored by 001 or sent by 002 app settings are normalized. One allowlist (`IMAGE_MODELS_ALLOWED_UMKM`); there is no enterprise allowlist. Tenant settings gain `imageAutoFallback` (default `true`), see `specs/005-image-engine-providers/data-model.md`.
 - `SELLER_ALLOWLIST` app setting (R4).

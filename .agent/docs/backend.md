@@ -1,6 +1,6 @@
 # Api Service (FastAPI)
 
-Last updated: 2026-09-30 (feature 003 library slice)
+Last updated: 2026-09-30 (feature 005 images slice)
 
 `services/api/` is the internal JagaRupa api. Browsers never reach it; the Next.js web tier calls it through `internalFetch` with a verified caller token. See also `services/api/README.md`.
 
@@ -11,7 +11,7 @@ Last updated: 2026-09-30 (feature 003 library slice)
 | `main.py` | `create_app()`: lifespan (telemetry, `Services.from_cosmos`, restart recovery), request-id middleware, error handlers, `/health` and `/api/v1` routers. `/docs` only outside production. |
 | `app/services.py` | Composition root: Cosmos repositories plus tenancy, credits, queue, gate and run services. Tests pass in-process doubles of the same repository protocols; there is no runtime mock mode. |
 | `app/core/` | `config.py` (pydantic settings and model guardrails), `caller_auth.py` (web caller token verification), `errors.py` (stable error codes and envelope), `ids.py`, `telemetry.py` (OTel spans with `jagarupa.*` attributes only) |
-| `app/tenancy/` | `context.py` (`TenantContext` dependency, demo write allowlist), `models.py`, `repository.py`, `service.py` (identity resolve, allowlist provisioning, demo seeding, settings), `allowlist.py`, `audit.py`, `blob_paths.py`, `engines.py` (image engine catalog) |
+| `app/tenancy/` | `context.py` (`TenantContext` dependency, demo write allowlist), `models.py`, `repository.py`, `service.py` (identity resolve, allowlist provisioning, demo seeding, settings), `allowlist.py`, `audit.py`, `blob_paths.py` |
 | `app/runs/` | `models.py`, `service.py` (admission, execution, cancel), `events.py` (event store), `sse.py`, `registry.py` (in-process job registry), `recovery.py`, `repository.py`, `kinds/` (`base.py` protocol, `self_test.py`) |
 | `app/credits/` | `ledger.py` (grant, reserve, settle, refund, adjust), `repository.py`, `pricing.py` (plan and price config) |
 | `app/queue/fair_queue.py` | Weighted fair queue across tenants |
@@ -19,11 +19,14 @@ Last updated: 2026-09-30 (feature 003 library slice)
 | `app/runs/kinds/library_ingest.py` | Run kind `library_ingest` (0 credits) wrapping the ingest workflow |
 | `app/brand/` | Auto Brand Kit (feature 004): `models.py`, `schemas.py` (frozen `contracts/brand` validators, vendored copy in `contracts/`), `catalogs.py` (`config/brand/*.yaml`), `repository.py` (Cosmos `brands`), `storage.py` (Blob `brandkits`, 15 min read links), `service.py` (status, suggestions, drafts and edits, confirm, versions, rollback, `resolve`, regulated, auto-start), `color.py` / `palette.py` / `logo.py` / `lut.py` (code-first kit), `rubric.py`, `validator.py`, `regulated.py`, `brandbook.py` + `templates/`, `ai.py` + `prompting.py` + `prompts/` (two structured calls), `pipeline/` (Agent Framework kit workflow), `reconciler.py` (5 min) |
 | `app/runs/kinds/brand_kit.py` | Run kind `brand_kit` (0 credits) with admission hooks (eligibility, 1 active, 24 h cap, draft replace) |
+| `app/images/` | Image engine layer (feature 005): `capabilities.py` (value objects), `catalog.py` (offering, availability, parity, settings validation), `pricing.py`, `quality.py`, `sizing.py`, `limiter.py`, `fallback.py`, `safety.py`, `provenance.py`, `repository.py` (`image_generation` in `runs`), `usage.py` (`image_usage` in `usage_ledger`), `storage.py` (`raw-generations`), `telemetry.py`, `scenes.py`, `service.py` (`ImageService`), `providers/` (`base`, `safe`, `registry`, `aoai`, `bfl`, `mai`) |
+| `app/runs/kinds/image_probe.py` | Run kind `image_probe` (base 0 + image credits of a one-draft plan) |
 | `app/guardrails/input_gate.py` | G1 input gate protocol and default allow-all gate (fail closed) |
+| `app/guardrails/image_safety.py` | Shared Content Safety client (image and text with blocklists), used by 003 ingest and 005 images |
 | `app/db/cosmos.py` | One async Cosmos client (keyless), container specs |
 | `config/platform.yaml` | Plans (`free`, `demo`: weight, `maxActiveRuns`, `maxQueuedRuns`, `grantCredits`) and `runKindPrices` |
-| `config/image_engines.yaml` | Image engine catalog |
-| `scripts/` | `export_openapi.py`, `seed_demo_tenants.py`, `sync_cosmos.py` |
+| `config/image_engines.yaml`, `image_pricing.yaml`, `image_parity.yaml`, `image_probe_scenes.yaml` | Image engine catalog, seeded prices, reviewed parity summary, probe scenes; `platform.yaml` `images` holds the quality policy |
+| `scripts/` | `export_openapi.py`, `seed_demo_tenants.py`, `sync_cosmos.py`, `engine_parity.py`, `engine_burst.py` |
 | `tests/` | `contract`, `tenancy`, `runs`, `credits`, `queue` suites; `doubles.py` and `conftest.py` |
 
 ## 2. Api Surface
@@ -36,11 +39,15 @@ All `/api/v1/*` routes require the caller token and `X-JR-*` headers (see [authe
 | `POST /api/v1/identity/resolve` | `resolveIdentity` | Sign-in only: upsert user, provision allowlisted seller, return active tenant |
 | `GET /api/v1/me` | `getMe` | User, active tenant, roles, permissions, demo flag |
 | `GET /api/v1/tenant` | `getTenant` | Active tenant and settings |
-| `PATCH /api/v1/tenant/settings` | `updateTenantSettings` | `imageEngineDefault`, `imageEnginesAllowed`, `locale` (owner, audited) |
-| `GET /api/v1/image-engines` | `listImageEngines` | Platform catalog with allowed and default flags for the active tenant |
+| `PATCH /api/v1/tenant/settings` | `updateTenantSettings` | `imageEngineDefault`, `imageEnginesAllowed`, `imageAutoFallback`, `locale` (owner, audited, catalog and parity aware) |
+| `GET /api/v1/image-engines` | `listImageEngines` | Offered engines with badges, availability, parity status, allowed/default flags and the default-plan estimate; `effectiveDefault`, `autoFallback`, `settingsNotice` |
+| `POST /api/v1/image-engines/estimate` | `estimateRenderPlan` | Credits, IDR and USD per offered engine for a render plan (demo allowed) |
+| `GET /api/v1/image-engines/probe-scenes` | `listProbeScenes` | Fixed probe scenes |
+| `GET /api/v1/runs/{runId}/generations` | `listRunGenerations` | Generation summaries (404 for other tenants) |
+| `GET /api/v1/generations/{generationId}/link` | `getGenerationLink` | 15 min read link (`fit`, `raw`, `partial`) |
 | `GET /api/v1/credits` | `getCredits` | Balance and recent entries of the active tenant |
 | `GET /api/v1/runs` | `listRuns` | Recent runs of the active tenant |
-| `POST /api/v1/runs` | `createRun` | `202 {runId}`; kind `self_test` for now |
+| `POST /api/v1/runs` | `createRun` | `202 {runId}`; kinds `self_test`, `brand_kit`, `image_probe` |
 | `GET /api/v1/runs/{runId}` | `getRun` | 404 for other tenants |
 | `POST /api/v1/runs/{runId}/cancel` | `cancelRun` | `RUN_NOT_CANCELLABLE` once ended |
 | `GET /api/v1/runs/{runId}/events` | `streamRunEvents` | Resumable SSE (`Last-Event-ID`) |

@@ -1,9 +1,11 @@
 import {
   House,
+  ImageIcon,
   Images,
   ListChecks,
   type LucideIcon,
   Palette,
+  Settings,
   UserRound,
 } from "lucide-react";
 
@@ -43,3 +45,33 @@ export function isSellerNavActive(pathname: string, item: SellerNavItem) {
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 }
+
+export const SHOP_SETTINGS_HREF = "/app/settings";
+export const ENGINE_SETTINGS_HREF = "/app/settings/engines";
+
+export type SettingsNavItem = {
+  id: "shop" | "engines";
+  href: string;
+  /** Keys under `seller.account`. */
+  labelKey: "settingsLink" | "enginesLink";
+  hintKey: "settingsHint" | "enginesHint";
+  icon: LucideIcon;
+};
+
+/** Settings pages opened from Akun (the bottom nav stays at 5 items). */
+export const SETTINGS_MENU: readonly SettingsNavItem[] = [
+  {
+    id: "shop",
+    href: SHOP_SETTINGS_HREF,
+    labelKey: "settingsLink",
+    hintKey: "settingsHint",
+    icon: Settings,
+  },
+  {
+    id: "engines",
+    href: ENGINE_SETTINGS_HREF,
+    labelKey: "enginesLink",
+    hintKey: "enginesHint",
+    icon: ImageIcon,
+  },
+];

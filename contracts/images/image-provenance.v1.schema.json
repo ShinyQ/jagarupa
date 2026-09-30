@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/images/image-provenance.v1.schema.json",
+  "title": "ImageProvenance v1",
+  "description": "Per-generation provenance summary copied onto asset records by later features (006, 009). No tenant id, no URLs, no prompt text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "generationId",
+    "engineId",
+    "provider",
+    "model",
+    "modelVersion",
+    "deployment",
+    "region",
+    "operation",
+    "c2paManifestPresent",
+    "digitalSourceType",
+    "safetyAction",
+    "rawRef",
+    "createdAt"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "generationId": {
+      "type": "string",
+      "pattern": "^g-[0-9A-Za-z]{10,40}$"
+    },
+    "engineId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$"
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "aoai",
+        "bfl",
+        "mai"
+      ]
+    },
+    "model": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "modelVersion": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "deployment": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "region": {
+      "type": "string",
+      "enum": [
+        "eastus2",
+        "eastus"
+      ]
+    },
+    "operation": {
+      "type": "string",
+      "enum": [
+        "generate",
+        "edit"
+      ]
+    },
+    "fallbackFrom": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 41
+    },
+    "c2paManifestPresent": {
+      "type": "boolean"
+    },
+    "digitalSourceType": {
+      "const": "trainedAlgorithmicMedia"
+    },
+    "safetyAction": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "needs_review",
+        "not_required"
+      ]
+    },
+    "rawRef": {
+      "type": "string",
+      "maxLength": 512,
+      "description": "Blob path relative to the tenant storage root (raw-generations/...)"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

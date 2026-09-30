@@ -22,6 +22,9 @@ EVENT_TYPES: tuple[str, ...] = (
     "run.cancelled",
     "library.asset_processed",
     "brandkit.section_ready",
+    "image.engine_switched",
+    "image.partial",
+    "image.generated",
 )
 TERMINAL_EVENT_TYPES: frozenset[str] = frozenset({"run.succeeded", "run.failed", "run.cancelled"})
 TERMINAL_EVENT_FOR_STATE = {
@@ -42,21 +45,38 @@ class SelfTestInput(BaseModel):
     )
 
 
+class ImageProbeInput(BaseModel):
+    """Run kind `image_probe` (feature 005, FR-057): fixed scene catalog, no free prompt."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    engineId: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9.-]{2,40}$")
+    sceneId: str = Field(pattern=r"^[a-z0-9-]{3,40}$")
+    ratio: Literal["1:1", "4:5", "9:16"]
+    allowFallback: bool | None = None
+
+
 class CreateRunRequest(BaseModel):
     """Tenant never appears here (FR-016); unknown fields are rejected. The input model is chosen
     by `kind` (004 adds `brand_kit` with `BrandKitRunInput`)."""
 
     model_config = ConfigDict(extra="forbid")
 
-    kind: Literal["self_test", "brand_kit"] = Field(description="Later features extend the enum")
-    input: SelfTestInput | BrandKitRunInput
+    kind: Literal["self_test", "brand_kit", "image_probe"] = Field(
+        description="Later features extend the enum"
+    )
+    input: SelfTestInput | BrandKitRunInput | ImageProbeInput
 
     @model_validator(mode="before")
     @classmethod
     def _input_by_kind(cls, data: Any) -> Any:
         if not isinstance(data, dict):
             return data
-        models = {"self_test": SelfTestInput, "brand_kit": BrandKitRunInput}
+        models = {
+            "self_test": SelfTestInput,
+            "brand_kit": BrandKitRunInput,
+            "image_probe": ImageProbeInput,
+        }
         model = models.get(data.get("kind"))
         raw = data.get("input", {} if data.get("kind") == "self_test" else None)
         if model is None or isinstance(raw, BaseModel):
@@ -122,6 +142,7 @@ class Run(BaseModel):
     lastSeq: int = 0
     outcome: RunOutcome | None = None
     cancelRequested: bool = False
+    image: dict[str, Any] | None = None
     createdAt: str
     startedAt: str | None = None
     endedAt: str | None = None
