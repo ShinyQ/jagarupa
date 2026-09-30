@@ -239,3 +239,9 @@ T025 options.py | T026 plan.py | T027 brief.py | T028 brand_knowledge.py | T029 
 - [x] T080 Validate shot spec placement against the product cutout's camera angle in `services/api/app/campaign/shot_spec.py` (derive the cutout angle from the 003 asset record or verbalization tags, pass it from `services/api/app/campaign/executors/art_director.py`, reject incompatible `camera.angle` and `subject.placement` combinations with a coded violation and one repair) and add rows to `services/api/tests/campaign/test_shot_spec.py` per FR-026 (partial)
 - [x] T081 Attach the G3 `function_middleware` with an explicit per-agent tool allowlist (Brief, Art Director, Copywriter; empty unless a tool is registered) to every agent built in `services/api/app/campaign/agents.py` and `services/api/app/services.py`, with a test that an Art Director call to a copy tool is refused, per FR-049 (partial)
 - [x] T082 Source the campaign run per-tenant concurrency from `services/api/config/campaign_profile.yaml` (new `maxActiveRuns` field on `CampaignProfile` in `services/api/app/campaign/profile.py`) and apply it at enqueue in `services/api/app/campaign/admission.py` instead of relying only on the tenant plan's `max_active_runs`, per FR-012 (partial)
+
+---
+
+## Phase 14: Convergence
+
+- [x] T083 Write the in-file AI provenance marker (IPTC `DigitalSourceType = trainedAlgorithmicMedia` XMP, reusing `app.images.provenance.encode_working_copy` or its `XMP_PACKET`) on every composited candidate PNG produced by `composite_back` in `services/api/app/campaign/composite.py` (today `_png` re-encodes without it, so the marker 005 put on the raw generation is stripped and only the blob metadata `aigenerated` remains), and add a case to `services/api/tests/campaign/test_composite.py` asserting the output PNG carries the XMP packet, per FR-036 (partial)

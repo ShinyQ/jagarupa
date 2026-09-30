@@ -237,6 +237,34 @@ def to_png(data: bytes, size: tuple[int, int] | None = None) -> bytes:
         return buf.getvalue()
 
 
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+
+def with_ai_marker(png: bytes) -> bytes:
+    """Insert the 005 IPTC `DigitalSourceType = trainedAlgorithmicMedia` XMP (iTXt
+    `XML:com.adobe.xmp`) into a PNG without re-encoding: pixels stay byte-identical (T083,
+    FR-036). A PNG that already carries XMP is returned unchanged."""
+    import struct
+    import zlib
+
+    from app.images.provenance import XMP_PACKET
+
+    if not png.startswith(PNG_SIGNATURE):
+        raise ValueError("candidate is not a PNG")
+    if b"XML:com.adobe.xmp" in png:
+        return png
+    body = b"XML:com.adobe.xmp\x00\x00\x00\x00\x00" + XMP_PACKET.encode("utf-8")
+    chunk = (
+        struct.pack(">I", len(body))
+        + b"iTXt"
+        + body
+        + struct.pack(">I", zlib.crc32(b"iTXt" + body) & 0xFFFFFFFF)
+    )
+    # After IHDR (signature 8 bytes + IHDR chunk 25 bytes), before any image data.
+    ihdr_end = 8 + 4 + 4 + struct.unpack(">I", png[8:12])[0] + 4
+    return png[:ihdr_end] + chunk + png[ihdr_end:]
+
+
 async def composite_and_store(
     state: CampaignState,
     wctx: WorkflowContext,
@@ -269,7 +297,7 @@ async def composite_and_store(
         }
     )
     ref = await state.deps.storage.put_candidate(
-        state.ctx, state.run_id, gen.candidate_id, data, "image/png"
+        state.ctx, state.run_id, gen.candidate_id, with_ai_marker(data), "image/png"
     )
     candidate = Candidate(
         id=gen.candidate_id,

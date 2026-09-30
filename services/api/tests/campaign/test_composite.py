@@ -172,3 +172,23 @@ def test_composite_back_is_fast() -> None:
     start = time.perf_counter()
     cp.composite_back(scene, cutout, box, code_shadow=True, light_source="hard_sun")
     assert time.perf_counter() - start < 1.0
+
+
+def test_ai_provenance_marker_keeps_pixels() -> None:
+    """T083: the stored candidate carries the IPTC trainedAlgorithmicMedia XMP and the core
+    product pixels are still exactly the cutout's."""
+    from app.campaign.executors.common import with_ai_marker
+    from app.images.provenance import DIGITAL_SOURCE_TYPE
+
+    cutout = make_cutout()
+    out, _ = cp.composite_back(make_scene(), cutout, (500, 900, 400, 560))
+    marked = with_ai_marker(out)
+    assert DIGITAL_SOURCE_TYPE.encode() in marked and DIGITAL_SOURCE_TYPE.encode() not in out
+    assert with_ai_marker(marked) == marked
+    with Image.open(io.BytesIO(marked)) as img:
+        img.load()
+        assert DIGITAL_SOURCE_TYPE in (img.info.get("XML:com.adobe.xmp") or "")
+    assert np.array_equal(decode(marked), decode(out))
+    src = np.asarray(Image.open(io.BytesIO(cutout)).convert("RGB"))
+    core = core_mask(cutout, 3)
+    assert np.array_equal(decode(marked)[900 : 900 + 560, 500 : 500 + 400][core], src[core])

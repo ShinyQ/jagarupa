@@ -265,3 +265,18 @@ async def test_audit_record_fr058(campaign_env):
     assert cost["credits"] == run["credits"]["actual"] > 0 and cost["estimateIdr"] > 0
     flat = json.dumps(rec)
     assert key_message not in flat and "pedas level 5" not in flat
+
+
+async def test_stored_candidates_carry_ai_marker(campaign_env):
+    from app.images.provenance import DIGITAL_SOURCE_TYPE
+
+    cenv = campaign_env
+    run_id = await start_campaign(cenv)
+    gate = await wait_gate(cenv, run_id)
+    gate.submit(gate.candidate_ids[0], "u-alpha")
+    await wait_terminal(cenv.env, TENANT_A, run_id, timeout=30)
+    candidates = cenv.repo.of(TENANT_A, "campaign_candidate")
+    assert candidates
+    for cand in candidates:
+        data = await cenv.storage.read(cenv.ctx(), cand["workingRef"])
+        assert DIGITAL_SOURCE_TYPE.encode() in data
