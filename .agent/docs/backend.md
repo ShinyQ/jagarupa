@@ -17,6 +17,8 @@ Last updated: 2026-09-30 (feature 003 library slice)
 | `app/queue/fair_queue.py` | Weighted fair queue across tenants |
 | `app/library/` | Smart Asset Library (feature 003): `models.py` (LibraryAsset v1, views), `ports.py` (repository, blob, search and AI protocols, `LibraryDeps`), `config.py` (`config/library.yaml`), `repository.py` (Cosmos `assets`), `storage.py` (Blob via `blob_paths`, 15 min read links), `search/` (`query_builder.py` tenant-bound filters, `client.py` AI Search, `documents.py`), `service.py` (batches, edits, consent, products, duplicates, delete, `find_similar`), `reconciler.py` (60 s loop: stale index, purges, batch expiry, vector retries), `ai/` (Content Safety, `chat` verbalizer with `chat-fallback`, Vision vectors, `embed`, rembg segmenter), `pipeline/` (Agent Framework ingest workflow: normalize, safety, metrics, verbalize, embed, segment, quality, dedupe, cluster, index) |
 | `app/runs/kinds/library_ingest.py` | Run kind `library_ingest` (0 credits) wrapping the ingest workflow |
+| `app/brand/` | Auto Brand Kit (feature 004): `models.py`, `schemas.py` (frozen `contracts/brand` validators, vendored copy in `contracts/`), `catalogs.py` (`config/brand/*.yaml`), `repository.py` (Cosmos `brands`), `storage.py` (Blob `brandkits`, 15 min read links), `service.py` (status, suggestions, drafts and edits, confirm, versions, rollback, `resolve`, regulated, auto-start), `color.py` / `palette.py` / `logo.py` / `lut.py` (code-first kit), `rubric.py`, `validator.py`, `regulated.py`, `brandbook.py` + `templates/`, `ai.py` + `prompting.py` + `prompts/` (two structured calls), `pipeline/` (Agent Framework kit workflow), `reconciler.py` (5 min) |
+| `app/runs/kinds/brand_kit.py` | Run kind `brand_kit` (0 credits) with admission hooks (eligibility, 1 active, 24 h cap, draft replace) |
 | `app/guardrails/input_gate.py` | G1 input gate protocol and default allow-all gate (fail closed) |
 | `app/db/cosmos.py` | One async Cosmos client (keyless), container specs |
 | `config/platform.yaml` | Plans (`free`, `demo`: weight, `maxActiveRuns`, `maxQueuedRuns`, `grantCredits`) and `runKindPrices` |
@@ -54,6 +56,8 @@ All `/api/v1/*` routes require the caller token and `X-JR-*` headers (see [authe
 
 Error envelope: `{ "error": { "code", "message", "details" } }`. Codes and statuses (`app/core/errors.py`, `specs/001-platform-foundation/contracts/error-codes.md`): `UNAUTHENTICATED` 401, `NO_ACCESS` / `TENANT_FORBIDDEN` / `ROLE_FORBIDDEN` / `DEMO_READ_ONLY` 403, `NOT_FOUND` 404, `VALIDATION_ERROR` / `INPUT_BLOCKED` / `ENGINE_NOT_ALLOWED` 422, `INSUFFICIENT_CREDITS` 402, `QUEUE_FULL` 429, `RUN_NOT_CANCELLABLE` 409, `RUN_HISTORY_EXPIRED` 410, `G1_UNAVAILABLE` 503, `INTERNAL_ERROR` 500.
 
+Feature 004 adds `GET /api/v1/brand`, `GET /brand/catalog`, `GET /brand/kit/suggestions`, `GET|POST|PATCH|DELETE /brand/kit/draft`, `POST /brand/kit/draft/confirm`, `GET /brand/kit/versions`, `GET /brand/kit/versions/{n}`, `POST /brand/kit/versions/{n}/rollback`, `GET /brand/kit/versions/{n}/brandbook`, `GET /brand/resolved`, `GET|PUT /brand/regulated` (see `specs/004-auto-brand-kit/contracts/openapi.brand.yaml`). Kit runs use `POST /api/v1/runs` with `kind: brand_kit`.
+
 ## 3. Cosmos DB Layout
 
 Database `jr` (serverless, local auth disabled, keyless access via `AZURE_COSMOS_ENDPOINT`):
@@ -69,6 +73,8 @@ Database `jr` (serverless, local auth disabled, keyless access via `AZURE_COSMOS
 | `assets` | `/tenantId,/id` | `library_asset`, `sku_cluster`, `library_batch` docs (feature 003) |
 
 Containers are provisioned by feature 002 (Bicep). `scripts/sync_cosmos.py` checks names, partition keys and TTL and creates missing containers only with control-plane rights. The template containers (chat, threads, thread files, agents, `chat_usage`, `user_directory`) are gone.
+
+Feature 004: container `brands` (HPK `/tenantId,/id`) holds `brand` (one per tenant, id derived from the tenant), `brand_kit_version` (`bkv-<brandId>-<n>`, immutable), `brand_kit_draft` (`bkd-<ulid>`) and `brand_regulated` (`reg-<brandId>`). Kit files live in Blob `brandkits` under `<tenantId>/brandkits/<brandId>/{drafts/<draftId>,v<n>}/`.
 
 ## 4. Run Lifecycle, Credits, Queue
 

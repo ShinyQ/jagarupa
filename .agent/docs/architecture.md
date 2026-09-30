@@ -122,3 +122,20 @@ Phone -> Server Action createLibraryBatch -> api POST /library/batches (caps, ha
 - Every search, filter and similarity query is built by `LibrarySearchQuery(ctx)`, which always injects `tenantId eq '<id>' and kind eq 'library'`. Images are shown only through 15 minute per-blob read links, never for quarantined or deleted assets.
 - Composition-eligible (for 004, 006, 011): `status ready`, primary, safety `pass`, consent `not_applicable` or `granted` (`LibraryService.find_similar(..., composition_eligible=True)`).
 - Rules as data in `services/api/config/library.yaml` (caps, categories, quality weights and bands, tips, thresholds, concurrency, segmenter).
+
+## 9. Auto Brand Kit (feature 004)
+
+```
+Setup screen -> Server Action startBrandKitRun -> api POST /runs {kind: brand_kit} (0 credits, 1 active, 5 per 24 h)
+      -> workflow prepare -> [logo_clean | palette | photo_analyst] -> kit_synthesizer -> kit_validator -> render
+      -> draft (Cosmos brands) filled live: brandkit.section_ready events -> kit card refetches via Server Action
+Seller edits (PATCH draft, If-Match) -> confirm -> immutable brand_kit_version n + brandbook.{id,en}.md (Blob brandkits)
+Later features -> BrandService.resolve(ctx, version=None) -> Resolved Brand {profile, rubric, rules_packs}
+```
+
+- Exactly two logical model calls per kit (photo analysis, kit synthesis) on `chat` (Luna, `CHAT_REASONING_EFFORT`) with one repair retry and fallback to `chat-fallback`; strict structured outputs reference colors only by candidate index or derived key and fonts and presets only by enum, so hex values, fonts and LUT numbers are decided in code (`app/brand/validator.py`). The logo is cleaned in code (003 segmenter) and never sent to an image model.
+- Palette, contrast and LUT math are shared modules for 006: `app/brand/color.py` (CIEDE2000, WCAG), `app/brand/lut.py` (recipe to 17 point LUT, grain, vignette, sharpen).
+- The UMKM rubric is instantiated from `config/brand/rubric_templates/umkm-default.v1.yaml` (pass 75, loop cap 2, no tier field) with category gates and rules pack refs (`resolved: false` until 008).
+- One brand per tenant (`brand_id_for(tenantId)`); versions are create-only, rollback is a new version; a `BrandReconciler` (5 min) repairs lagging pointers, stale run pointers and orphan draft folders.
+- Auto-start: the first successful `library_ingest` run admits a `brand_kit` run and reports `followUpRunId` in its result.
+- Regulated profile (halal certificates, PIRT/BPOM) is revised separately from kit versions, format checked from `config/brand/regulated.yaml` (advice, not legal clearance) and refused for demo sessions.

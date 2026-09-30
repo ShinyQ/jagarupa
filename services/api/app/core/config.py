@@ -92,6 +92,8 @@ class Settings(BaseSettings):
     azure_search_index: str = "assets-idx"
     azure_storage_account_name: str = ""
     cosmos_container_assets: str = "assets"
+    cosmos_container_brands: str = "brands"
+    brand_reconciler_enabled: bool = True
     segmenter_model: str = ""
     u2net_home: str = ""
     library_reconciler_enabled: bool = True

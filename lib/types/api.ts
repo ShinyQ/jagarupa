@@ -1,4 +1,4 @@
-/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003 additions. */
+/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003 and 004 additions. */
 export const API_ERROR_CODES = [
   "UNAUTHENTICATED",
   "NO_ACCESS",
@@ -27,6 +27,21 @@ export const API_ERROR_CODES = [
   "LIBRARY_INVALID_OPERATION",
   "LIBRARY_ASSET_UNAVAILABLE",
   "SEARCH_UNAVAILABLE",
+  // 004 auto brand kit (specs/004-auto-brand-kit/contracts/error-codes.md)
+  "BRANDKIT_INPUT_INELIGIBLE",
+  "BRANDKIT_NOT_ENOUGH_PRODUCTS",
+  "BRANDKIT_RUN_ACTIVE",
+  "BRANDKIT_CAP_REACHED",
+  "BRANDKIT_DRAFT_EXISTS",
+  "BRANDKIT_CONFLICT",
+  "BRANDKIT_BLOCKED_TERMS",
+  "BRANDKIT_EDIT_INVALID",
+  "BRANDKIT_ALREADY_ACTIVE",
+  "BRAND_KIT_NONE",
+  "BRANDKIT_SYNTHESIS_FAILED",
+  "BRANDKIT_VALIDATION_FAILED",
+  "REGULATED_FORMAT_INVALID",
+  "REGULATED_ATTESTATION_REQUIRED",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

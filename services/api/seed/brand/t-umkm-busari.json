@@ -1,0 +1,17 @@
+{
+  "$comment": "Fictional demo data for t-umkm-busari (004 T058). Regulated numbers are invented and must never be presented as real registrations.",
+  "businessName": "Keripik Bu Sari",
+  "answers": {
+    "category": "makanan_olahan",
+    "targetBuyer": "Ibu muda dan pekerja kantoran di Jabodetabek",
+    "toneWords": ["hangat", "jujur", "seru"],
+    "halal": "sudah_halal",
+    "registration": "pirt",
+    "channels": ["shopee", "instagram", "whatsapp"]
+  },
+  "expectedPalette": ["#B3261E", "#F2E3C6", "#3C7A3B"],
+  "regulated": {
+    "halalCertificate": {"number": "ID32110000123456", "issuer": "BPJPH", "issuedAt": "2025-01-15", "expiresAt": "2029-01-15", "products": 1},
+    "registration": {"type": "PIRT", "number": "P-IRT No. 213320101234526", "productIndex": 1}
+  }
+}

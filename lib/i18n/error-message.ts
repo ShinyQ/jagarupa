@@ -79,6 +79,17 @@ export function localizeError(
   }
   const library = libraryDetail(t, error);
   if (library) return `${base} ${library}`;
+  if (error.code === "BRANDKIT_NOT_ENOUGH_PRODUCTS") {
+    const min = numberDetail(error.details, "min");
+    const selected = numberDetail(error.details, "selected");
+    if (min !== null && selected !== null) {
+      return `${base} ${t("detail.BRANDKIT_NOT_ENOUGH_PRODUCTS", { min, selected })}`;
+    }
+  }
+  if (error.code === "BRANDKIT_CAP_REACHED") {
+    const limit = numberDetail(error.details, "limit");
+    if (limit !== null) return `${base} ${t("detail.BRANDKIT_CAP_REACHED", { limit })}`;
+  }
   if (error.code === "QUEUE_FULL") {
     const max = numberDetail(error.details, "maxQueuedRuns");
     if (max !== null) return `${base} ${t("detail.QUEUE_FULL", { max })}`;

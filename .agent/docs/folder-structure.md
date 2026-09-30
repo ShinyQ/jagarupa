@@ -94,3 +94,11 @@ jagarupa/
 - `contracts/library/` (LibraryAsset v1, verbalization v1, index field set, examples)
 - `services/api/app/library/`, `services/api/app/runs/kinds/library_ingest.py`, `services/api/config/library.yaml`, `services/api/seed/library/`, `services/api/scripts/{seed_demo_library,reindex_library,calibrate_library,fetch_segmenter_models}.py`
 - `infra/hooks/postprovision.d/31-library-index.py` (additive index fields) and `60-seed-library.py` (demo library seed)
+
+## Feature 004 additions
+
+- `app/(seller)/app/brand/` (kit card, `setup/`, `review/`, `history/`, `regulated/`), `components/brand/`, `lib/actions/brand/`, `lib/brand/` (lazy `next/font/local` fonts, contrast), `public/fonts/` (10 OFL families, WOFF2)
+- `contracts/brand/` (brand-kit-version, rubric, resolved-brand, photo-analysis, kit-synthesis v1 + examples); `brandkit.section_ready` in `contracts/events/`
+- `services/api/app/brand/` (models, repository, storage, service, color, palette, logo, lut, rubric, validator, regulated, brandbook + templates, prompts, pipeline/, reconciler), `services/api/app/runs/kinds/brand_kit.py`, `services/api/app/api/v1/brand.py`
+- `services/api/config/brand/*.yaml` (fonts, presets, registers, context pack, category and channel packs, rubric template, rule ids, banned phrases, regulated formats, tips, limits, warnings), `services/api/assets/fonts/` (static TTF + `fonts.yaml`)
+- `services/api/seed/brand/`, `services/api/scripts/seed_demo_brand.py`, `infra/hooks/postprovision.d/61-seed-brand.py`

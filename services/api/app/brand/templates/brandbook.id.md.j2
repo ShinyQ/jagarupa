@@ -1,0 +1,80 @@
+# Buku Merek {{ p.name }}
+
+Versi {{ version }} | Berlaku sejak {{ effective_date }} | Dibuat oleh JagaRupa Auto Brand Kit
+
+## 1. Cerita dan tagline
+
+**{{ p.tagline.id }}**
+
+Kategori: {{ p.category }}. Untuk: {{ p.targetBuyer.id }}.
+{% if p.toneWords %}Kata kunci rasa merek: {{ p.toneWords | join(", ") }}.{% endif %}
+
+## 2. Logo
+
+{% if p.logo.source == "wordmark" %}Belum ada logo; merek memakai wordmark nama toko dengan huruf {{ p.typography.headline.family }}.{% else %}Logo asli dibersihkan dalam kode (tidak pernah dibuat ulang oleh AI). Varian: utama (latar transparan), di atas warna gelap, putih polos, hitam polos.{% endif %}
+{% if p.logo.quality.status == "needs_retake" %}Catatan: foto logo sebaiknya diambil ulang agar lebih tajam.{% endif %}
+
+## 3. Warna
+
+| Warna | Peran | Hex |
+|---|---|---|
+{% for c in p.palette.colors %}| {{ c.nameId }} | {{ c.role }} | {{ c.hex }} |
+{% endfor %}
+Pasangan teks dan latar yang lolos kontras (minimal 4,5:1):
+{% for pair in p.palette.approvedPairs[:8] %}
+- {{ names[pair.text] }} di atas {{ names[pair.background] }} ({{ "%.1f" | format(pair.ratio) }}:1)
+{%- endfor %}
+
+## 4. Huruf
+
+- Judul: {{ p.typography.headline.family }} {{ p.typography.headline.weight }}
+- Isi: {{ p.typography.body.family }} {{ p.typography.body.weight }}
+- Keterangan kecil: {{ p.typography.legal.family }} {{ p.typography.legal.weight }}
+
+## 5. Gaya foto
+
+- Cahaya: {{ p.photography.lighting.id }}
+- Sudut: {{ p.photography.angle.id }}
+- Warna dan grading: {{ p.photography.grade.id }}
+- Latar: {{ p.photography.backgrounds | map(attribute="id") | join(", ") }}
+{% if p.photography.props %}- Properti: {{ p.photography.props | map(attribute="id") | join(", ") }}{% endif %}
+
+Pustaka adegan:
+{% for s in p.photography.sceneLibrary %}
+- {{ s.id }}
+{%- endfor %}
+
+Preset gaya foto:
+{% for s in p.stylePresets %}
+- {{ s.presetId }}{% if s.default %} (utama){% endif %}
+{%- endfor %}
+
+## 6. Nada bicara
+
+Register: {{ p.tone.register }}, sapaan "{{ p.tone.sapaan }}", maksimal {{ p.tone.emojiMax }} emoji dan {{ p.tone.exclamationMax }} tanda seru, caption di bawah {{ p.tone.captionMaxWords }} kata.
+
+Prinsip: {{ p.tone.principles | map(attribute="id") | join(", ") }}.
+
+Contoh caption:
+{% for s in p.tone.samples %}
+- {{ s.id }}
+{%- endfor %}
+
+## 11. Lakukan dan hindari
+
+Lakukan:
+{% for d in p.do %}
+- {{ d.id }}
+{%- endfor %}
+
+Hindari:
+{% for d in p.dont %}
+- {{ d.id }}
+{%- endfor %}
+
+## 12. Rubrik Brand Guardian
+
+Lulus 75 dari 100, maksimal 2 putaran perbaikan.
+
+```yaml
+{{ rubric_yaml }}```

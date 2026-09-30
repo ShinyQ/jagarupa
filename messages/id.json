@@ -29,7 +29,8 @@
       "home": "Beranda",
       "runs": "Proses",
       "account": "Akun",
-      "library": "Pustaka"
+      "library": "Pustaka",
+      "brand": "Merek"
     },
     "notFound": {
       "code": "Error 404",
@@ -145,7 +146,8 @@
     "kind": {
       "self_test": "Proses uji",
       "unknown": "Proses",
-      "library_ingest": "Proses pustaka"
+      "library_ingest": "Proses pustaka",
+      "brand_kit": "Brand Kit"
     },
     "selfTest": {
       "tick": "Langkah {n} dari {total}"
@@ -189,7 +191,8 @@
       "blocked": "Diblokir oleh pemeriksaan keamanan {stage}",
       "succeeded": "Proses selesai",
       "failed": "Proses gagal",
-      "cancelled": "Proses dibatalkan"
+      "cancelled": "Proses dibatalkan",
+      "brandSectionReady": "Bagian {section} siap"
     }
   },
   "library": {
@@ -407,7 +410,9 @@
       "reprocessing": "Memproses ulang...",
       "openRun": "Lihat detail proses",
       "quarantined": "Foto ini disembunyikan karena nggak lolos pemeriksaan keamanan konten.",
-      "duplicateOf": "Mirip foto yang sudah ada, disimpan sebagai duplikat."
+      "duplicateOf": "Mirip foto yang sudah ada, disimpan sebagai duplikat.",
+      "brandKitStarted": "Foto produk sudah cukup, jadi Brand Kit kamu langsung dibuat. Gratis.",
+      "openBrandKit": "Lihat Brand Kit"
     },
     "detail": {
       "title": "Detail foto",
@@ -658,6 +663,20 @@
     "LIBRARY_INVALID_OPERATION": "Perubahan ini nggak bisa dilakukan untuk pilihan kamu.",
     "LIBRARY_ASSET_UNAVAILABLE": "Foto ini belum bisa dipakai untuk aksi ini.",
     "SEARCH_UNAVAILABLE": "Pencarian lagi nggak bisa dipakai sebentar. Pustaka tetap bisa dilihat.",
+    "BRANDKIT_INPUT_INELIGIBLE": "Ada foto yang belum bisa dipakai untuk Brand Kit. Pilih foto lain ya.",
+    "BRANDKIT_NOT_ENOUGH_PRODUCTS": "Foto produknya kurang. Pilih minimal 3 foto produk.",
+    "BRANDKIT_RUN_ACTIVE": "Brand Kit lagi dibuat. Tunggu sampai selesai ya.",
+    "BRANDKIT_CAP_REACHED": "Jatah buat Brand Kit dalam 24 jam sudah habis. Coba lagi nanti ya.",
+    "BRANDKIT_DRAFT_EXISTS": "Masih ada draf Brand Kit. Buka atau buang draf itu dulu.",
+    "BRANDKIT_CONFLICT": "Data ini baru diubah di tempat lain. Muat ulang dulu ya.",
+    "BRANDKIT_BLOCKED_TERMS": "Masih ada kata terlarang. Ganti dulu sebelum memakai Brand Kit.",
+    "BRANDKIT_EDIT_INVALID": "Perubahan ini belum sesuai aturan Brand Kit.",
+    "BRANDKIT_ALREADY_ACTIVE": "Versi ini sudah aktif.",
+    "BRAND_KIT_NONE": "Belum ada Brand Kit yang aktif.",
+    "BRANDKIT_SYNTHESIS_FAILED": "Brand Kit belum berhasil disusun. Coba lagi sebentar lagi ya.",
+    "BRANDKIT_VALIDATION_FAILED": "Hasil Brand Kit nggak lolos pemeriksaan. Coba lagi dengan foto lain.",
+    "REGULATED_FORMAT_INVALID": "Ada nomor atau tanggal yang formatnya belum sesuai.",
+    "REGULATED_ATTESTATION_REQUIRED": "Setujui pernyataan dulu sebelum menyimpan.",
     "detail": {
       "INSUFFICIENT_CREDITS": "Tersedia {available}, butuh {required}.",
       "QUEUE_FULL": "Maksimal {max} proses antre sekaligus.",
@@ -666,7 +685,487 @@
       "LIBRARY_FILE_TOO_LARGE_GENERIC": "Maksimal {maxMb} MB per foto.",
       "LIBRARY_UNSUPPORTED_TYPE": "File: {fileName}.",
       "LIBRARY_CAP_REACHED_active": "Pustaka berisi {current} dari maksimal {limit} foto. Hapus foto yang nggak dipakai supaya ada tempat.",
-      "LIBRARY_CAP_REACHED_ingest30d": "Sudah {current} dari {limit} foto diproses dalam 30 hari terakhir. Coba lagi beberapa hari lagi."
+      "LIBRARY_CAP_REACHED_ingest30d": "Sudah {current} dari {limit} foto diproses dalam 30 hari terakhir. Coba lagi beberapa hari lagi.",
+      "BRANDKIT_NOT_ENOUGH_PRODUCTS": "Butuh minimal {min}, baru {selected} yang dipilih.",
+      "BRANDKIT_CAP_REACHED": "Batasnya {limit} kali per 24 jam."
+    }
+  },
+  "brand": {
+    "title": "Merek",
+    "description": "Brand Kit toko kamu: logo, warna, huruf, gaya bicara dan gaya foto.",
+    "back": "Merek",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "saving": "Menyimpan...",
+    "close": "Tutup",
+    "section": {
+      "logo": "Logo",
+      "palette": "Warna",
+      "typography": "Huruf",
+      "tone": "Gaya bicara",
+      "photography": "Gaya foto",
+      "presets": "Preset foto",
+      "do_dont": "Boleh dan jangan",
+      "rubric": "Aturan"
+    },
+    "page": {
+      "emptyTitle": "Belum ada Brand Kit",
+      "emptyBody": "Pilih logo dan beberapa foto produk, nanti JagaRupa susun warna, huruf dan gaya foto toko kamu. Gratis.",
+      "emptyAction": "Buat Brand Kit",
+      "draftBanner": "Ada draf Brand Kit yang belum kamu pakai.",
+      "draftWarnings": "{count, plural, other {# catatan}} perlu dicek.",
+      "openDraft": "Lihat draf",
+      "runningBanner": "Brand Kit lagi dibuat. Bagian yang sudah jadi langsung muncul.",
+      "openRun": "Lihat progres",
+      "activeVersion": "Versi {version} aktif",
+      "edit": "Ubah",
+      "editing": "Membuka draf...",
+      "regenerate": "Buat ulang",
+      "history": "Riwayat versi",
+      "regulated": "Halal dan izin edar",
+      "brandbook": "Buku merek",
+      "brandbookHint": "Unduh panduan merek versi {version}.",
+      "brandbookId": "Unduh (Bahasa Indonesia)",
+      "brandbookEn": "Unduh (English)",
+      "brandbookLoading": "Menyiapkan tautan...",
+      "loadError": "Brand Kit belum bisa dimuat.",
+      "runsLeft": "Sisa {count, plural, other {# kali}} buat Brand Kit dalam 24 jam."
+    },
+    "reminder": {
+      "expiring": "Sertifikat halal habis {date}. Yuk perpanjang.",
+      "expired": "Sertifikat halal sudah habis sejak {date}. Logo halal nggak dipakai dulu.",
+      "open": "Perbarui"
+    },
+    "setup": {
+      "title": "Buat Brand Kit",
+      "description": "Pilih logo dan foto produk. Sisanya JagaRupa yang susun, kamu tinggal cek.",
+      "logoTitle": "Logo",
+      "logoHint": "Kami pilihkan logo terbaik dari pustaka kamu.",
+      "noLogo": "Belum punya logo",
+      "noLogoHint": "Nama toko kamu dijadikan logo tulisan.",
+      "noLogoCandidates": "Belum ada logo di pustaka. Kamu tetap bisa lanjut dengan logo tulisan.",
+      "pickLogo": "Pilih logo {n}",
+      "productsTitle": "Foto produk",
+      "productsHint": "Pilih {min} sampai {max} foto. Satu foto per produk paling bagus.",
+      "productsCount": "{count} dari {max} dipilih",
+      "productFallback": "Foto produk",
+      "pickProduct": "Pilih {name}",
+      "needMore": "Butuh {n} foto produk lagi",
+      "uploadMore": "Tambah foto produk",
+      "businessName": "Nama toko",
+      "questionsTitle": "Pertanyaan singkat",
+      "questionsHint": "Sudah kami isi dari pustaka kamu. Ubah kalau kurang pas.",
+      "free": "Gratis",
+      "freeHint": "0 kredit",
+      "start": "Buat Brand Kit",
+      "starting": "Memulai...",
+      "replaceDraft": "Ganti draf lama dengan hasil baru",
+      "replaceDraftHint": "Masih ada draf yang belum dipakai. Centang ini untuk menggantinya.",
+      "runActive": "Brand Kit lagi dibuat. Tunggu sampai selesai ya.",
+      "capReached": "Jatah buat Brand Kit dalam 24 jam sudah habis. Coba lagi nanti ya.",
+      "selected": "Dipilih",
+      "loadError": "Pilihan foto belum bisa dimuat."
+    },
+    "question": {
+      "category": "Jualan apa?",
+      "targetBuyer": "Siapa pembeli utamamu?",
+      "targetBuyerPlaceholder": "Misalnya: ibu rumah tangga di sekitar Bandung",
+      "toneWords": "Gaya bicara toko, maksimal 3 kata",
+      "toneWordsPlaceholder": "Misalnya: hangat, jujur, sederhana",
+      "toneWordsHint": "Pisahkan dengan koma.",
+      "toneWordsTooMany": "Maksimal 3 kata, masing-masing paling panjang 24 huruf.",
+      "halal": "Status halal",
+      "registration": "Izin edar",
+      "channels": "Jualan di mana saja?",
+      "choose": "Pilih"
+    },
+    "category": {
+      "makanan_olahan": "Makanan olahan",
+      "minuman": "Minuman",
+      "katering": "Katering dan makanan siap saji",
+      "kosmetik": "Kosmetik dan perawatan",
+      "fashion_batik": "Fashion dan batik",
+      "kerajinan": "Kerajinan dan suvenir",
+      "rumah_tangga": "Rumah tangga",
+      "lainnya": "Lainnya"
+    },
+    "channel": {
+      "shopee": "Shopee",
+      "tokopedia_tiktokshop": "Tokopedia atau TikTok Shop",
+      "instagram": "Instagram",
+      "whatsapp": "WhatsApp",
+      "facebook": "Facebook",
+      "food_delivery": "GoFood, GrabFood, ShopeeFood"
+    },
+    "halal": {
+      "sudah_halal": "Sudah halal",
+      "sedang_proses": "Sedang proses",
+      "belum": "Belum",
+      "tidak_perlu": "Tidak perlu",
+      "unknown": "Belum tahu"
+    },
+    "registration": {
+      "pirt": "PIRT",
+      "bpom": "BPOM",
+      "none": "Belum ada",
+      "unknown": "Belum tahu"
+    },
+    "preset": {
+      "pagi_di_warung": {
+        "label": "Pagi di Warung",
+        "description": "Cahaya jendela pagi, suasana warung yang jujur."
+      },
+      "flatlay_pasar": {
+        "label": "Flatlay Pasar",
+        "description": "Difoto dari atas dengan cahaya mendung yang lembut."
+      },
+      "teras_golden_hour": {
+        "label": "Teras Sore",
+        "description": "Suasana teras dengan cahaya sore keemasan dari belakang."
+      },
+      "hp_jujur": {
+        "label": "HP Jujur",
+        "description": "Paling natural, seperti difoto pakai HP tanpa banyak polesan."
+      },
+      "kertas_polos": {
+        "label": "Kertas Polos",
+        "description": "Katalog bersih di atas kertas polos warna merek."
+      },
+      "etalase_toko": {
+        "label": "Etalase Toko",
+        "description": "Produk di rak atau etalase, sejajar mata."
+      },
+      "kain_batik_alas": {
+        "label": "Alas Kain Batik",
+        "description": "Produk di atas lipatan batik atau tenun, cahaya siang yang lembut."
+      }
+    },
+    "register": {
+      "santai_umkm": {
+        "label": "Santai",
+        "description": "Akrab dan hangat, sapa pembeli dengan kak atau kamu."
+      },
+      "formal_baku": {
+        "label": "Formal",
+        "description": "Bahasa baku dan sopan, sapa pembeli dengan Anda."
+      },
+      "gaul_muda": {
+        "label": "Gaul",
+        "description": "Gaya anak muda. Perlu dicek ulang sebelum dipakai."
+      }
+    },
+    "sapaan": {
+      "label": "Sapaan",
+      "kak": "kak",
+      "kamu": "kamu",
+      "Anda": "Anda"
+    },
+    "disclosure": {
+      "title": "Sebelum mulai",
+      "body": "Foto kamu diproses layanan AI di East US 2, di luar Indonesia. Foto asli, catatan Brand Kit dan file tetap disimpan di Indonesia Central.",
+      "ack": "Saya mengerti"
+    },
+    "review": {
+      "title": "Draf Brand Kit",
+      "description": "Cek tiap bagian. Semua bisa diubah sebelum dipakai.",
+      "live": "Tersambung",
+      "reconnecting": "Menyambung ulang...",
+      "waiting": "Menunggu giliran...",
+      "done": "Brand Kit siap dicek.",
+      "failed": "Brand Kit belum berhasil dibuat.",
+      "blocked": "Produk ini termasuk kategori yang nggak bisa dibuatkan Brand Kit.",
+      "retry": "Coba lagi",
+      "noDraft": "Belum ada draf. Mulai buat Brand Kit dulu ya.",
+      "confirm": "Pakai Brand Kit ini",
+      "confirming": "Menyimpan...",
+      "confirmBlocked": "Ganti kata terlarang dulu sebelum memakai Brand Kit ini.",
+      "confirmed": "Brand Kit versi {version} sudah aktif.",
+      "discard": "Buang draf",
+      "discardTitle": "Buang draf ini?",
+      "discardBody": "Perubahan di draf ini hilang. Brand Kit yang aktif tetap aman.",
+      "discardConfirm": "Buang",
+      "conflict": "Draf ini baru diubah di tempat lain. Muat ulang untuk lihat versi terbaru.",
+      "refresh": "Muat ulang",
+      "saved": "Perubahan tersimpan.",
+      "warningsTitle": "Catatan",
+      "pending": "Lagi disiapkan",
+      "edit": "Ubah",
+      "loadError": "Draf belum bisa dimuat."
+    },
+    "diff": {
+      "changed": "Berubah",
+      "changedHint": "Beda dari versi yang aktif",
+      "kept": "Dari versi lama",
+      "keepOld": "Pakai yang lama"
+    },
+    "logo": {
+      "alt": "Logo {name}",
+      "variants": "Varian logo",
+      "variant": {
+        "primary": "Utama",
+        "onDark": "Di latar gelap",
+        "monoWhite": "Putih",
+        "monoBlack": "Hitam"
+      },
+      "wordmark": "Logo tulisan",
+      "wordmarkHint": "Dibuat dari nama toko dengan huruf judul.",
+      "needsRetake": "Logo kurang jelas. Coba foto ulang:",
+      "retake": "Foto ulang logo",
+      "useWordmark": "Pakai logo tulisan saja"
+    },
+    "palette": {
+      "role": {
+        "primary": "Utama",
+        "secondary": "Pendukung",
+        "accent": "Aksen",
+        "neutral": "Netral"
+      },
+      "provenance": {
+        "extracted": "Dari foto",
+        "derived": "Turunan",
+        "seller": "Pilihan kamu"
+      },
+      "change": "Ganti",
+      "swap": "Ganti warna {name}",
+      "swapTitle": "Ganti warna {role}",
+      "swapDescription": "Pilih dari warna logo dan produk, atau pakai warna sendiri.",
+      "candidates": "Warna dari logo dan produk",
+      "candidate": "Warna {hex}",
+      "custom": "Warna sendiri",
+      "customPicker": "Pilih warna",
+      "customHex": "Kode warna",
+      "customHint": "Format #RRGGBB, misalnya #037EC5.",
+      "customInvalid": "Kode warna harus format #RRGGBB.",
+      "name": "Nama warna (opsional)",
+      "apply": "Pakai warna ini",
+      "pairs": "Pasangan teks yang mudah dibaca",
+      "pairSample": "Aa",
+      "pairLabel": "Teks {text} di atas {background}"
+    },
+    "contrast": {
+      "ratio": "Kontras {ratio}:1",
+      "pass": "Mudah dibaca",
+      "fail": "Kurang terbaca",
+      "failHint": "Kontras di bawah 4,5:1, jadi pasangan ini nggak dipakai untuk teks.",
+      "against": "Di atas {name}"
+    },
+    "typography": {
+      "headline": "Judul",
+      "body": "Isi",
+      "legal": "Keterangan kecil",
+      "choose": "Pilih pasangan huruf",
+      "option": "Pilihan {n}",
+      "current": "Dipakai",
+      "use": "Pakai pilihan {n}",
+      "bodySample": "Dibuat tiap pagi dengan bahan pilihan.",
+      "legalSample": "Harga dapat berubah sewaktu-waktu.",
+      "font": "{family} {weight}"
+    },
+    "tone": {
+      "tagline": "Tagline",
+      "register": "Gaya",
+      "emoji": "Emoji maksimal {count}",
+      "emojiLabel": "Emoji maksimal",
+      "principles": "Prinsip",
+      "principle": "Prinsip {n}",
+      "samples": "Contoh caption",
+      "voiceSamples": "Contoh caption kamu (opsional)",
+      "voiceSamplesHint": "Satu caption per baris, maksimal 10.",
+      "reviewFlag": "Gaya gaul perlu dicek ulang sebelum dipakai.",
+      "rules": "Maksimal {exclamation} tanda seru, tanpa tanda pisah panjang, di bawah {words} kata.",
+      "editTitle": "Ubah gaya bicara",
+      "editDescription": "Atur gaya, sapaan, emoji, prinsip dan tagline."
+    },
+    "photo": {
+      "lighting": "Cahaya",
+      "backgrounds": "Latar",
+      "props": "Properti",
+      "angle": "Sudut",
+      "grade": "Warna foto",
+      "scenes": "Ide suasana"
+    },
+    "presets": {
+      "hint": "Pilih 4 sampai 6 preset. Satu jadi pilihan utama.",
+      "default": "Utama",
+      "setDefault": "Jadikan utama",
+      "natural": "Paling natural",
+      "count": "{count} dari 6 dipilih",
+      "min": "Minimal 4 preset.",
+      "max": "Maksimal 6 preset.",
+      "preview": "Pratinjau {name}",
+      "noPreview": "Pratinjau belum ada",
+      "use": "Pakai {name}",
+      "edit": "Atur preset",
+      "done": "Selesai"
+    },
+    "doDont": {
+      "do": "Boleh",
+      "dont": "Jangan",
+      "editTitle": "Ubah boleh dan jangan",
+      "item": "Poin {n}",
+      "banned": "Kata terlarang tambahan",
+      "bannedHint": "Pisahkan dengan koma. Kata ini nggak akan dipakai di caption.",
+      "required": "Semua poin wajib diisi."
+    },
+    "blocker": {
+      "title": "Ada kata terlarang",
+      "term": "“{term}” nggak boleh dipakai. Ganti dulu sebelum memakai Brand Kit."
+    },
+    "rules": {
+      "title": "Aturan penilaian",
+      "pass": "Gambar lulus kalau nilainya minimal {pass} dari 100.",
+      "loops": "Maksimal {loops} putaran perbaikan otomatis.",
+      "gates": "Wajib dipenuhi",
+      "gate": {
+        "PROD_01": "Produk tampil sesuai foto aslinya",
+        "PROD_02": "Tiap produk muncul tepat satu kali",
+        "HAL_01": "Logo halal hanya kalau sertifikatnya masih berlaku",
+        "REG_SAFE_01": "Lolos pemeriksaan keamanan konten",
+        "REG_AI_03": "Tanpa tulisan atau logo palsu buatan AI",
+        "CH_MAIN_01": "Sesuai aturan foto utama marketplace",
+        "BPOM_FOOD_01": "Tanpa klaim kesehatan untuk makanan dan minuman",
+        "BPOM_COS_01": "Tanpa klaim medis untuk kosmetik"
+      },
+      "gateFallback": "Pemeriksaan {id}",
+      "packs": "Paket aturan",
+      "packPending": "Belum aktif",
+      "packActive": "Aktif"
+    },
+    "warning": {
+      "palette": {
+        "derived": "Beberapa warna diturunkan dari warna utama supaya teks tetap terbaca.",
+        "custom_low_contrast": "Warna pilihanmu kontrasnya rendah, jadi nggak dipakai untuk teks."
+      },
+      "logo": {
+        "needs_retake": "Logo kurang jelas. Foto ulang supaya hasilnya lebih rapi.",
+        "wordmark": "Pakai logo tulisan dari nama toko."
+      },
+      "category": {
+        "mismatch": "Foto produk kelihatannya beda dengan kategori yang kamu pilih. Cek lagi kategorinya."
+      },
+      "text": {
+        "banned_removed": "Ada kata terlarang di hasil otomatis dan sudah kami hapus.",
+        "banned_seller": "Ada kata terlarang di tulisanmu. Cek tanda di bagiannya."
+      },
+      "product": {
+        "missing": "Ada foto produk yang sudah dihapus atau nggak bisa dipakai lagi."
+      },
+      "tone": {
+        "review_flag": "Gaya gaul perlu dicek ulang sebelum dipakai."
+      },
+      "presets": {
+        "hp_jujur_added": "Preset HP Jujur selalu kami sertakan karena paling natural."
+      },
+      "regulated": {
+        "legacy_mui": "Nomor sertifikat pakai format MUI lama. Masih diterima, tapi sebaiknya perbarui ke SIHALAL."
+      }
+    },
+    "regulated": {
+      "title": "Halal dan izin edar",
+      "description": "Catat sertifikat halal dan nomor izin edar produk kamu.",
+      "advice": "Ini saran, bukan jaminan hukum. JagaRupa tidak memeriksa nomor ke BPJPH atau BPOM.",
+      "attest": {
+        "v1": "Saya menyatakan data halal dan izin edar ini benar dan milik usaha saya."
+      },
+      "attestTitle": "Konfirmasi data",
+      "attestConfirm": "Ya, simpan",
+      "certificates": "Sertifikat halal",
+      "noCertificates": "Belum ada sertifikat halal.",
+      "addCertificate": "Tambah sertifikat",
+      "removeCertificate": "Hapus sertifikat",
+      "certTitle": "Sertifikat {n}",
+      "certNumber": "Nomor sertifikat",
+      "certNumberHint": "Format SIHALAL: ID diikuti 13 sampai 17 angka.",
+      "issuer": "Penerbit",
+      "issuerBPJPH": "BPJPH",
+      "issuerMUI": "MUI (format lama)",
+      "issuedAt": "Tanggal terbit (opsional)",
+      "expiresAt": "Berlaku sampai",
+      "expiresHint": "Harus setelah hari ini.",
+      "products": "Produk yang tercakup",
+      "noProducts": "Belum ada produk di pustaka.",
+      "photo": "Foto sertifikat (opsional)",
+      "photoPick": "Pilih dari pustaka",
+      "photoNone": "Tanpa foto",
+      "photoAlt": "Foto sertifikat",
+      "photoEmpty": "Belum ada foto di pustaka.",
+      "status": {
+        "valid": "Berlaku",
+        "expiring": "Segera habis",
+        "expired": "Sudah habis",
+        "none": "Belum ada"
+      },
+      "registrations": "Izin edar per produk",
+      "noRegistrations": "Belum ada izin edar.",
+      "addRegistration": "Tambah izin edar",
+      "removeRegistration": "Hapus izin edar",
+      "product": "Produk",
+      "selectProduct": "Pilih produk",
+      "type": {
+        "label": "Jenis",
+        "PIRT": "P-IRT",
+        "BPOM_MD": "BPOM MD",
+        "BPOM_ML": "BPOM ML",
+        "BPOM_NA": "BPOM NA"
+      },
+      "number": "Nomor",
+      "hint": {
+        "PIRT": "15 angka, misalnya P-IRT No. 213320101234526.",
+        "BPOM_MD": "MD diikuti 12 angka.",
+        "BPOM_ML": "ML diikuti 12 angka.",
+        "BPOM_NA": "NA diikuti 11 angka."
+      },
+      "save": "Simpan",
+      "saving": "Menyimpan...",
+      "saved": "Tersimpan. Revisi {revision}.",
+      "revision": "Revisi {revision}",
+      "attestedAt": "Terakhir dikonfirmasi {date}",
+      "demo": "Mode demo cuma bisa melihat data halal dan izin edar.",
+      "formatIssue": "Format belum sesuai. Contoh: {expected}",
+      "formatIssueGeneric": "Format belum sesuai.",
+      "productStatus": "Status per produk",
+      "loadError": "Data halal dan izin edar belum bisa dimuat."
+    },
+    "history": {
+      "title": "Riwayat versi",
+      "description": "Semua versi Brand Kit yang pernah kamu pakai, yang terbaru di atas.",
+      "empty": "Belum ada versi yang dipakai.",
+      "version": "Versi {version}",
+      "active": "Aktif",
+      "confirmedBy": "Dipakai oleh {name} pada {date}",
+      "origin": {
+        "generated": "Dibuat otomatis",
+        "edited": "Hasil ubahan",
+        "rollback": "Kembali ke versi {version}",
+        "seed": "Contoh awal"
+      },
+      "view": "Lihat",
+      "rollback": "Pakai versi ini lagi",
+      "rollbackTitle": "Kembali ke versi {version}?",
+      "rollbackBody": "Isi versi {version} disalin jadi versi baru dan langsung aktif. Versi lain tetap tersimpan.",
+      "rollbackConfirm": "Ya, pakai lagi",
+      "rolledBack": "Versi {version} sekarang aktif.",
+      "paletteLabel": "Warna versi {version}",
+      "viewing": "Kamu sedang melihat versi {version}.",
+      "backToActive": "Kembali ke versi aktif",
+      "loadError": "Riwayat belum bisa dimuat."
+    }
+  },
+  "brandkit": {
+    "progress": {
+      "prepare": "Menyiapkan foto kamu",
+      "logo": "Merapikan logo",
+      "palette": "Mengambil warna dari logo dan produk",
+      "photos": "Membaca gaya foto produk kamu",
+      "synthesize": "Menyusun Brand Kit",
+      "validate": "Mengecek aturan dan kontras warna",
+      "render": "Membuat pratinjau dan buku merek"
+    },
+    "tip": {
+      "logo_front_light": "Foto logo dari depan, cahaya terang",
+      "logo_closer": "Dekatkan kamera supaya logo memenuhi bingkai",
+      "logo_no_screenshot": "Pakai file logo asli atau foto, bukan tangkapan layar",
+      "logo_plain_background": "Taruh logo di latar polos"
     }
   }
 }

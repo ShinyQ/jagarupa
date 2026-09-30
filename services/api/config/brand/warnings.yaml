@@ -1,0 +1,14 @@
+# Warning codes carried by drafts, versions and resolve (research R6); labels brand.warning.<code>.
+version: 1
+warnings:
+  - palette.derived
+  - palette.custom_low_contrast
+  - logo.needs_retake
+  - logo.wordmark
+  - category.mismatch
+  - text.banned_removed
+  - text.banned_seller
+  - product.missing
+  - tone.review_flag
+  - presets.hp_jujur_added
+  - regulated.legacy_mui

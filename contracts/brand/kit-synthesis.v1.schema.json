@@ -1,0 +1,522 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/brand/kit-synthesis.v1.schema.json",
+  "title": "kit_synthesizer structured output v1 (chat = gpt-6-luna, xhigh)",
+  "description": "Strict structured output. Colors are referenced by candidate index or derived key only; fonts and presets by enum id; the model cannot emit hex values. Bahasa (id) is the source text; en is rendered from it in the same call. Flat: no anyOf, oneOf or allOf.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "colors",
+    "dropCandidates",
+    "fontPairings",
+    "chosenPairing",
+    "tone",
+    "photography",
+    "presets",
+    "do",
+    "dont",
+    "tagline"
+  ],
+  "properties": {
+    "colors": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ref",
+          "role",
+          "nameId",
+          "nameEn"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^(c[0-7]|neutral_dark|neutral_light|derived_tint|derived_accent)$"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "secondary",
+              "accent",
+              "neutral"
+            ]
+          },
+          "nameId": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    "dropCandidates": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ref",
+          "reason"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "pattern": "^c[0-7]$"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "price_sticker",
+              "background",
+              "packaging_noise",
+              "skin",
+              "other"
+            ]
+          }
+        }
+      }
+    },
+    "fontPairings": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "headline",
+          "headlineWeight",
+          "body",
+          "bodyWeight",
+          "legal"
+        ],
+        "properties": {
+          "headline": {
+            "type": "string",
+            "enum": [
+              "Plus Jakarta Sans",
+              "Poppins",
+              "Inter",
+              "Nunito",
+              "Montserrat",
+              "Baloo 2",
+              "Lora",
+              "Playfair Display",
+              "DM Serif Display",
+              "Caveat"
+            ]
+          },
+          "headlineWeight": {
+            "type": "integer",
+            "enum": [
+              600,
+              700,
+              800
+            ]
+          },
+          "body": {
+            "type": "string",
+            "enum": [
+              "Plus Jakarta Sans",
+              "Poppins",
+              "Inter",
+              "Nunito",
+              "Montserrat",
+              "Baloo 2",
+              "Lora",
+              "Playfair Display",
+              "DM Serif Display",
+              "Caveat"
+            ]
+          },
+          "bodyWeight": {
+            "type": "integer",
+            "enum": [
+              400,
+              500,
+              600
+            ]
+          },
+          "legal": {
+            "type": "string",
+            "enum": [
+              "Plus Jakarta Sans",
+              "Poppins",
+              "Inter",
+              "Nunito",
+              "Montserrat",
+              "Baloo 2",
+              "Lora",
+              "Playfair Display",
+              "DM Serif Display",
+              "Caveat"
+            ]
+          }
+        }
+      }
+    },
+    "chosenPairing": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "tone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "principles",
+        "register",
+        "sapaan",
+        "emojiMax",
+        "samples"
+      ],
+      "properties": {
+        "principles": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "en"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            }
+          }
+        },
+        "register": {
+          "type": "string",
+          "enum": [
+            "santai_umkm",
+            "formal_baku",
+            "gaul_muda"
+          ]
+        },
+        "sapaan": {
+          "type": "string",
+          "enum": [
+            "kak",
+            "kamu",
+            "Anda"
+          ]
+        },
+        "emojiMax": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "samples": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "en"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              }
+            }
+          }
+        }
+      }
+    },
+    "photography": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lighting",
+        "backgrounds",
+        "props",
+        "angle",
+        "grade",
+        "sceneLibrary"
+      ],
+      "properties": {
+        "lighting": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "en"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        },
+        "backgrounds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "en"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              }
+            }
+          }
+        },
+        "props": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "en"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              }
+            }
+          }
+        },
+        "angle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "en"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        },
+        "grade": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "en"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        },
+        "sceneLibrary": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "en"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          }
+        }
+      }
+    },
+    "presets": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "presetId",
+          "default",
+          "temperatureDelta",
+          "saturationDelta",
+          "grainDelta"
+        ],
+        "properties": {
+          "presetId": {
+            "type": "string",
+            "enum": [
+              "pagi_di_warung",
+              "flatlay_pasar",
+              "teras_golden_hour",
+              "hp_jujur",
+              "kertas_polos",
+              "etalase_toko",
+              "kain_batik_alas"
+            ]
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "temperatureDelta": {
+            "type": "integer",
+            "minimum": -300,
+            "maximum": 300
+          },
+          "saturationDelta": {
+            "type": "number",
+            "minimum": -0.15,
+            "maximum": 0.05
+          },
+          "grainDelta": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "do": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "en"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        }
+      }
+    },
+    "dont": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "en"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        }
+      }
+    },
+    "tagline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      }
+    }
+  }
+}

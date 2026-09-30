@@ -21,6 +21,197 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/brand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Brand */
+        get: operations["getBrand"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Catalog */
+        get: operations["getBrandCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand/kit/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Draft */
+        get: operations["getKitDraft"];
+        put?: never;
+        /** Create Draft */
+        post: operations["createKitDraftFromActive"];
+        /** Discard Draft */
+        delete: operations["discardKitDraft"];
+        options?: never;
+        head?: never;
+        /** Update Draft */
+        patch: operations["updateKitDraft"];
+        trace?: never;
+    };
+    "/api/v1/brand/kit/draft/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Draft */
+        post: operations["confirmKitDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand/kit/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Suggestions */
+        get: operations["getKitSuggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand/kit/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Versions */
+        get: operations["listKitVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand/kit/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Version */
+        get: operations["getKitVersion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand/kit/versions/{version}/brandbook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Brandbook Link */
+        get: operations["getBrandbookLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand/kit/versions/{version}/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rollback */
+        post: operations["rollbackKitVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand/regulated": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Regulated */
+        get: operations["getRegulatedProfile"];
+        /** Put Regulated */
+        put: operations["putRegulatedProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand/resolved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resolved Brand {profile, rubric, rules_packs} (resolved-brand.v1). */
+        get: operations["getResolvedBrand"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/credits": {
         parameters: {
             query?: never;
@@ -515,6 +706,117 @@ export interface components {
             /** Items */
             items: components["schemas"]["BatchItemResult"][];
         };
+        /** Blocker */
+        Blocker: {
+            /** Code */
+            code: string;
+            /** Section */
+            section: string;
+            /** Term */
+            term: string;
+        };
+        /** BrandCatalogView */
+        BrandCatalogView: {
+            /** Categories */
+            categories: components["schemas"]["CatalogItem"][];
+            /** Channels */
+            channels: components["schemas"]["CatalogItem"][];
+            /** Fonts */
+            fonts: components["schemas"]["FontItem"][];
+            /** Halalanswers */
+            halalAnswers: components["schemas"]["CatalogItem"][];
+            /** Presets */
+            presets: components["schemas"]["PresetItem"][];
+            /** Registers */
+            registers: components["schemas"]["RegisterItem"][];
+            /** Registrationanswers */
+            registrationAnswers: components["schemas"]["CatalogItem"][];
+            /** Version */
+            version: number;
+        };
+        /**
+         * BrandKitRunInput
+         * @description Public input of `POST /api/v1/runs` with `kind: brand_kit` (openapi.brand.yaml).
+         */
+        BrandKitRunInput: {
+            answers?: components["schemas"]["KitAnswers"] | null;
+            /** Businessname */
+            businessName?: string | null;
+            /** Logoassetid */
+            logoAssetId?: string | null;
+            /** Nologo */
+            noLogo: boolean;
+            /** Productassetids */
+            productAssetIds: string[];
+            /**
+             * Replacedraft
+             * @default false
+             */
+            replaceDraft: boolean;
+        };
+        /** BrandStatus */
+        BrandStatus: {
+            /** Activekitrunid */
+            activeKitRunId: string | null;
+            /** Activeversion */
+            activeVersion: number | null;
+            /** Autokitenabled */
+            autoKitEnabled: boolean;
+            /** Brandid */
+            brandId: string | null;
+            draft: components["schemas"]["DraftSummary"] | null;
+            /** Kitrunsremaining24H */
+            kitRunsRemaining24h: number;
+            /** Kitrunsresetat */
+            kitRunsResetAt?: string | null;
+            /** Latestversion */
+            latestVersion: number;
+            /** Name */
+            name: string;
+            /** Regulatedreminders */
+            regulatedReminders?: components["schemas"]["Reminder"][];
+            /** Regulatedrevision */
+            regulatedRevision: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "none" | "draft_only" | "active";
+        };
+        /** CandidateLogo */
+        CandidateLogo: {
+            /** Assetid */
+            assetId: string;
+            /** Thumburl */
+            thumbUrl?: string | null;
+        };
+        /** CandidateProduct */
+        CandidateProduct: {
+            /** Assetid */
+            assetId: string;
+            /** Productname */
+            productName?: string | null;
+            /** Qualityscore */
+            qualityScore?: number | null;
+            /** Skuclusterid */
+            skuClusterId?: string | null;
+            /** Thumburl */
+            thumbUrl?: string | null;
+        };
+        /** Candidates */
+        Candidates: {
+            /** Logos */
+            logos?: components["schemas"]["CandidateLogo"][];
+            /** Products */
+            products?: components["schemas"]["CandidateProduct"][];
+        };
+        /** CatalogItem */
+        CatalogItem: {
+            /** Id */
+            id: string;
+            /** Labelkey */
+            labelKey: string;
+        };
         /** ConsentRequest */
         ConsentRequest: {
             /**
@@ -564,16 +866,18 @@ export interface components {
         };
         /**
          * CreateRunRequest
-         * @description Tenant never appears here (FR-016); unknown fields are rejected.
+         * @description Tenant never appears here (FR-016); unknown fields are rejected. The input model is chosen
+         *     by `kind` (004 adds `brand_kit` with `BrandKitRunInput`).
          */
         CreateRunRequest: {
-            input: components["schemas"]["SelfTestInput"];
+            /** Input */
+            input: components["schemas"]["SelfTestInput"] | components["schemas"]["BrandKitRunInput"];
             /**
              * Kind
              * @description Later features extend the enum
-             * @constant
+             * @enum {string}
              */
-            kind: "self_test";
+            kind: "self_test" | "brand_kit";
         };
         /** CreditEntry */
         CreditEntry: {
@@ -613,6 +917,20 @@ export interface components {
             /** Path */
             path: string;
         };
+        /** DraftSummary */
+        DraftSummary: {
+            /** Basedonversion */
+            basedOnVersion?: number | null;
+            /** Draftid */
+            draftId: string;
+            /** Runid */
+            runId?: string | null;
+            /**
+             * Warningcount
+             * @default 0
+             */
+            warningCount: number;
+        };
         /** DuplicateGroup */
         DuplicateGroup: {
             /** Groupid */
@@ -630,10 +948,83 @@ export interface components {
              */
             action: "not_duplicate" | "make_primary";
         };
+        /** FontItem */
+        FontItem: {
+            /** Classification */
+            classification: string;
+            /** Family */
+            family: string;
+            /** Weights */
+            weights: number[];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HalalCertificateIn */
+        HalalCertificateIn: {
+            /** Certid */
+            certId?: string | null;
+            /** Expiresat */
+            expiresAt: string;
+            /** Issuedat */
+            issuedAt?: string | null;
+            /**
+             * Issuer
+             * @enum {string}
+             */
+            issuer: "BPJPH" | "MUI_legacy";
+            /** Number */
+            number: string;
+            /** Photoassetid */
+            photoAssetId?: string | null;
+            /** Skuclusterids */
+            skuClusterIds: string[];
+            /**
+             * Status
+             * @description Read only; ignored on write
+             */
+            status?: string | null;
+        };
+        /** HalalCertificateView */
+        HalalCertificateView: {
+            /** Certid */
+            certId: string;
+            /** Expiresat */
+            expiresAt: string;
+            /** Issuedat */
+            issuedAt?: string | null;
+            /**
+             * Issuer
+             * @enum {string}
+             */
+            issuer: "BPJPH" | "MUI_legacy";
+            /** Number */
+            number: string;
+            /** Photoassetid */
+            photoAssetId?: string | null;
+            /** Skuclusterids */
+            skuClusterIds: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "valid" | "expiring" | "expired";
+        };
+        /** HalalStatus */
+        HalalStatus: {
+            /** Certnumber */
+            certNumber?: string | null;
+            /** Expiresat */
+            expiresAt?: string | null;
+            /** Issuer */
+            issuer?: ("BPJPH" | "MUI_legacy") | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "valid" | "expiring" | "expired" | "none";
         };
         /** Health */
         Health: {
@@ -705,6 +1096,153 @@ export interface components {
             batchId: string;
             /** Runid */
             runId: string;
+        };
+        /** KitAnswers */
+        KitAnswers: {
+            /** Category */
+            category?: ("makanan_olahan" | "minuman" | "katering" | "kosmetik" | "fashion_batik" | "kerajinan" | "rumah_tangga" | "lainnya") | null;
+            /** Channels */
+            channels?: ("shopee" | "tokopedia_tiktokshop" | "instagram" | "whatsapp" | "facebook" | "food_delivery")[] | null;
+            /** Halal */
+            halal?: ("sudah_halal" | "sedang_proses" | "belum" | "tidak_perlu" | "unknown") | null;
+            /** Registration */
+            registration?: ("pirt" | "bpom" | "none" | "unknown") | null;
+            /** Targetbuyer */
+            targetBuyer?: string | null;
+            /** Tonewords */
+            toneWords?: string[] | null;
+        };
+        /** KitDraftPatch */
+        KitDraftPatch: {
+            /** Custombannedterms */
+            customBannedTerms?: string[] | null;
+            /** Do */
+            do?: string[] | null;
+            /** Dont */
+            dont?: string[] | null;
+            /** Fontpairingindex */
+            fontPairingIndex?: number | null;
+            /** Keepfromactive */
+            keepFromActive?: ("logo" | "palette" | "typography" | "tone" | "photography" | "presets" | "do_dont")[] | null;
+            /** Name */
+            name?: string | null;
+            palette?: components["schemas"]["PalettePatch"] | null;
+            presets?: components["schemas"]["PresetsPatch"] | null;
+            tagline?: components["schemas"]["TaglinePatch"] | null;
+            tone?: components["schemas"]["TonePatch"] | null;
+        };
+        /** KitDraftView */
+        KitDraftView: {
+            /** Basedonversion */
+            basedOnVersion: number | null;
+            /** Blockers */
+            blockers?: components["schemas"]["Blocker"][];
+            /** Brandid */
+            brandId: string;
+            /** Draftid */
+            draftId: string;
+            /** Etag */
+            etag: string;
+            /** Fontpairings */
+            fontPairings: {
+                [key: string]: unknown;
+            }[];
+            /** Links */
+            links?: {
+                [key: string]: components["schemas"]["ReadLink"];
+            };
+            /** Profile */
+            profile: {
+                [key: string]: unknown;
+            };
+            /** Rubric */
+            rubric: {
+                [key: string]: unknown;
+            };
+            /** Rulespacks */
+            rulesPacks: {
+                [key: string]: unknown;
+            }[];
+            /** Runid */
+            runId?: string | null;
+            /** Sections */
+            sections: {
+                [key: string]: components["schemas"]["SectionState"];
+            };
+            /**
+             * Selectedpairing
+             * @default 0
+             */
+            selectedPairing: number;
+            /** Warnings */
+            warnings: components["schemas"]["Warning_"][];
+        };
+        /** KitSuggestions */
+        KitSuggestions: {
+            /** Activekitrunid */
+            activeKitRunId?: string | null;
+            answers: components["schemas"]["KitAnswers"];
+            /** Blockedreason */
+            blockedReason?: ("not_enough_products" | "run_active" | "cap_reached") | null;
+            /**
+             * Businessname
+             * @default
+             */
+            businessName: string;
+            /** Canstart */
+            canStart: boolean;
+            candidates?: components["schemas"]["Candidates"];
+            /**
+             * Draftexists
+             * @default false
+             */
+            draftExists: boolean;
+            /** Eligibleproductcount */
+            eligibleProductCount: number;
+            /** Logoassetid */
+            logoAssetId: string | null;
+            /** Maxproducts */
+            maxProducts: number;
+            /** Minproducts */
+            minProducts: number;
+            /** Productassetids */
+            productAssetIds: string[];
+        };
+        /** KitVersionList */
+        KitVersionList: {
+            /** Items */
+            items: components["schemas"]["KitVersionSummary"][];
+        };
+        /** KitVersionSummary */
+        KitVersionSummary: {
+            /** Active */
+            active: boolean;
+            /** Confirmedat */
+            confirmedAt: string;
+            /** Confirmedby */
+            confirmedBy: string;
+            /** Confirmedbyname */
+            confirmedByName?: string | null;
+            origin: components["schemas"]["OriginView"];
+            /** Palettehex */
+            paletteHex?: string[];
+            /** Version */
+            version: number;
+        };
+        /** KitVersionView */
+        KitVersionView: {
+            /** Active */
+            active: boolean;
+            /** Kit */
+            kit: {
+                [key: string]: unknown;
+            };
+            /** Links */
+            links?: {
+                [key: string]: components["schemas"]["ReadLink"];
+            };
+            /** Version */
+            version: number;
         };
         /** LibraryAssetSummary */
         LibraryAssetSummary: {
@@ -856,7 +1394,7 @@ export interface components {
              * Permissions
              * @default []
              */
-            permissions: ("runs.start" | "runs.cancel" | "settings.update" | "library.read" | "library.write")[];
+            permissions: ("runs.start" | "runs.cancel" | "settings.update" | "library.read" | "library.write" | "brand.read" | "brand.write")[];
             /** Roles */
             roles: "owner"[];
             /** Userid */
@@ -868,6 +1406,74 @@ export interface components {
             sourceIds: string[];
             /** Targetid */
             targetId: string;
+        };
+        /** OriginView */
+        OriginView: {
+            /** Basedonversion */
+            basedOnVersion?: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "generated" | "edited" | "rollback" | "seed";
+            /** Rollbackof */
+            rollbackOf?: number | null;
+        };
+        /** PaletteAssign */
+        PaletteAssign: {
+            /** Candidateindex */
+            candidateIndex?: number | null;
+            /** Customhex */
+            customHex?: string | null;
+            /** Key */
+            key: string;
+            /** Nameid */
+            nameId?: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "primary" | "secondary" | "accent" | "neutral";
+        };
+        /** PalettePatch */
+        PalettePatch: {
+            /** Assign */
+            assign?: components["schemas"]["PaletteAssign"][];
+        };
+        /** PresetItem */
+        PresetItem: {
+            /** Categories */
+            categories?: string[];
+            /** Descriptionkey */
+            descriptionKey: string;
+            /** Id */
+            id: string;
+            /** Labelkey */
+            labelKey: string;
+        };
+        /** PresetsPatch */
+        PresetsPatch: {
+            /** Defaultpresetid */
+            defaultPresetId?: string | null;
+            /** Selected */
+            selected?: string[] | null;
+        };
+        /** ProductRegulated */
+        ProductRegulated: {
+            halal: components["schemas"]["HalalStatus"];
+            /** Name */
+            name?: string | null;
+            /** Registrations */
+            registrations?: components["schemas"]["RegistrationView"][];
+            /** Skuclusterid */
+            skuClusterId: string;
+        };
+        /** ReadLink */
+        ReadLink: {
+            /** Expiresat */
+            expiresAt: string;
+            /** Url */
+            url: string;
         };
         /** ReadLinks */
         ReadLinks: {
@@ -881,6 +1487,104 @@ export interface components {
             thumb?: string | null;
             /** Working */
             working?: string | null;
+        };
+        /** RegisterItem */
+        RegisterItem: {
+            /** Emojimax */
+            emojiMax: number;
+            /** Id */
+            id: string;
+            /** Labelkey */
+            labelKey: string;
+            /** Sapaan */
+            sapaan: string[];
+        };
+        /** RegistrationIn */
+        RegistrationIn: {
+            /** Number */
+            number: string;
+            /** Skuclusterid */
+            skuClusterId: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "PIRT" | "BPOM_MD" | "BPOM_ML" | "BPOM_NA";
+        };
+        /** RegistrationOut */
+        RegistrationOut: {
+            /** Number */
+            number: string;
+            /** Skuclusterid */
+            skuClusterId: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "PIRT" | "BPOM_MD" | "BPOM_ML" | "BPOM_NA";
+        };
+        /** RegistrationView */
+        RegistrationView: {
+            /** Number */
+            number: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "PIRT" | "BPOM_MD" | "BPOM_ML" | "BPOM_NA";
+        };
+        /** RegulatedProfilePut */
+        RegulatedProfilePut: {
+            /** Attestation */
+            attestation: boolean;
+            /** Halalcertificates */
+            halalCertificates: components["schemas"]["HalalCertificateIn"][];
+            /** Registrations */
+            registrations: components["schemas"]["RegistrationIn"][];
+        };
+        /** RegulatedProfileView */
+        RegulatedProfileView: {
+            /** Attestedat */
+            attestedAt?: string | null;
+            /** Attestedby */
+            attestedBy?: string | null;
+            /** Etag */
+            etag: string;
+            /** Halalcertificates */
+            halalCertificates: components["schemas"]["HalalCertificateView"][];
+            /** Products */
+            products: components["schemas"]["ProductRegulated"][];
+            /** Registrations */
+            registrations: components["schemas"]["RegistrationOut"][];
+            /** Revision */
+            revision: number;
+            /**
+             * Verified
+             * @default false
+             * @constant
+             */
+            verified: false;
+            /** Warnings */
+            warnings?: components["schemas"]["RegulatedWarning"][];
+        };
+        /** RegulatedWarning */
+        RegulatedWarning: {
+            /** Code */
+            code: string;
+            /** Path */
+            path: string;
+        };
+        /** Reminder */
+        Reminder: {
+            /** Certid */
+            certId: string;
+            /** Expiresat */
+            expiresAt: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "expiring" | "expired";
         };
         /** RunAccepted */
         RunAccepted: {
@@ -949,6 +1653,26 @@ export interface components {
              */
             state: "queued" | "running" | "succeeded" | "failed" | "blocked" | "cancelled";
         };
+        /** SectionState */
+        SectionState: {
+            /**
+             * Changedfromactive
+             * @default false
+             */
+            changedFromActive: boolean;
+            /**
+             * Provenance
+             * @default generated
+             * @enum {string}
+             */
+            provenance: "generated" | "seller" | "kept_from_active";
+            /**
+             * Status
+             * @default ready
+             * @enum {string}
+             */
+            status: "pending" | "ready" | "warning";
+        };
         /** SelfTestInput */
         SelfTestInput: {
             /**
@@ -1012,6 +1736,11 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** TaglinePatch */
+        TaglinePatch: {
+            /** Id */
+            id: string;
+        };
         /** TenantOut */
         TenantOut: {
             /** Demo */
@@ -1053,6 +1782,19 @@ export interface components {
             /** Locale */
             locale?: ("id" | "en") | null;
         };
+        /** TonePatch */
+        TonePatch: {
+            /** Emojimax */
+            emojiMax?: number | null;
+            /** Principles */
+            principles?: string[] | null;
+            /** Register */
+            register?: ("santai_umkm" | "formal_baku" | "gaul_muda") | null;
+            /** Sapaan */
+            sapaan?: ("kak" | "kamu" | "Anda") | null;
+            /** Voicesamples */
+            voiceSamples?: string[] | null;
+        };
         /**
          * UpdateAssetRequest
          * @description Only fields present in the body are applied (`model_fields_set`).
@@ -1092,6 +1834,17 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** Warning_ */
+        Warning_: {
+            /** Code */
+            code: string;
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            };
+            /** Section */
+            section?: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -1126,6 +1879,934 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getBrand: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getBrandCatalog: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandCatalogView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getKitDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitDraftView"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createKitDraftFromActive: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitDraftView"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discardKitDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-Match"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    updateKitDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-Match"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KitDraftPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitDraftView"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    confirmKitDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-Match"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitVersionSummary"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getKitSuggestions: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitSuggestions"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listKitVersions: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitVersionList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getKitVersion: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitVersionView"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getBrandbookLink: {
+        parameters: {
+            query?: {
+                lang?: "id" | "en";
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadLink"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rollbackKitVersion: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitVersionSummary"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getRegulatedProfile: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegulatedProfileView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    putRegulatedProfile: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-Match"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegulatedProfilePut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegulatedProfileView"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getResolvedBrand: {
+        parameters: {
+            query?: {
+                version?: number | null;
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
             };
             /** @description Validation Error */
             422: {

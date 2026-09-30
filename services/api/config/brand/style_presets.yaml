@@ -1,0 +1,79 @@
+# Style preset catalog (doc 20 section 2.2, catalogs.md). LUT recipes are defaults; the kit may tune
+# them within `bounds` (synthesis returns bounded deltas, code clamps).
+version: 1
+alwaysInclude: hp_jujur
+defaultByCategory:
+  makanan_olahan: pagi_di_warung
+  minuman: teras_golden_hour
+  katering: pagi_di_warung
+  kosmetik: etalase_toko
+  fashion_batik: kain_batik_alas
+  kerajinan: kain_batik_alas
+  rumah_tangga: etalase_toko
+  lainnya: kertas_polos
+bounds:
+  temperatureK: [-800, 800]
+  tint: [-20, 20]
+  saturation: [0.7, 1.1]
+  contrast: [0.85, 1.15]
+  blackLift: [0.0, 0.08]
+  grainSigma: [0.0, 4.0]
+  vignettePct: [0, 15]
+  sharpenPercent: [0, 80]
+presets:
+  - id: pagi_di_warung
+    look: honest morning warung, 50 mm, 45 degrees, window light
+    lens: 50mm
+    light: soft morning window light from the side
+    surfaces: [wooden table, banana leaf, enamel plate]
+    negative: [studio seamless, neon, heavy bokeh]
+    categories: [makanan_olahan, minuman, katering]
+    lut: {base: warm_natural, temperatureK: 300, tint: 0, saturation: 0.95, contrast: 1.0, blackLift: 0.02, grainSigma: 2.5, vignettePct: 10, sharpenPercent: 40}
+  - id: flatlay_pasar
+    look: market flat lay, top down, overcast
+    lens: 35mm
+    light: overcast daylight
+    surfaces: [bamboo tray, woven mat, newspaper]
+    negative: [hard flash, glossy reflections]
+    categories: [makanan_olahan, katering, kerajinan]
+    lut: {base: neutral_muted, temperatureK: 0, tint: 0, saturation: 0.9, contrast: 1.0, blackLift: 0.02, grainSigma: 2.0, vignettePct: 8, sharpenPercent: 40}
+  - id: teras_golden_hour
+    look: terrace lifestyle, golden hour backlight
+    lens: 85mm
+    light: warm low sun from behind
+    surfaces: [terrace tiles, plastic chair, potted plants]
+    negative: [studio light, cold tones]
+    categories: [minuman, fashion_batik, rumah_tangga]
+    lut: {base: warm_lifted, temperatureK: 500, tint: 2, saturation: 1.0, contrast: 0.95, blackLift: 0.04, grainSigma: 2.0, vignettePct: 12, sharpenPercent: 30}
+  - id: hp_jujur
+    look: authentic phone photo, minimal grade, visible noise
+    lens: phone wide
+    light: whatever is there, no flash
+    surfaces: [everyday home surfaces]
+    negative: [perfect symmetry, glossy CGI look]
+    categories: [makanan_olahan, minuman, katering, kosmetik, fashion_batik, kerajinan, rumah_tangga, lainnya]
+    lut: {base: minimal, temperatureK: 0, tint: 0, saturation: 1.0, contrast: 1.0, blackLift: 0.02, grainSigma: 3.5, vignettePct: 0, sharpenPercent: 40}
+  - id: kertas_polos
+    look: clean catalog on seamless paper in a brand color
+    lens: 50mm
+    light: soft diffused light, crisp shadow
+    surfaces: [plain paper in a brand color]
+    negative: [busy background, props clutter]
+    categories: [makanan_olahan, minuman, katering, kosmetik, fashion_batik, kerajinan, rumah_tangga, lainnya]
+    lut: {base: brand_paper, temperatureK: 100, tint: 0, saturation: 1.0, contrast: 1.0, blackLift: 0.02, grainSigma: 1.5, vignettePct: 0, sharpenPercent: 40}
+  - id: etalase_toko
+    look: shop shelf or display case, eye level, mixed light
+    lens: 35mm
+    light: mixed shop light
+    surfaces: [glass shelf, wooden rack]
+    negative: [empty sterile shelves]
+    categories: [kosmetik, rumah_tangga, kerajinan]
+    lut: {base: neutral_muted, temperatureK: -100, tint: 0, saturation: 0.95, contrast: 1.05, blackLift: 0.01, grainSigma: 1.5, vignettePct: 6, sharpenPercent: 40}
+  - id: kain_batik_alas
+    look: product on folded batik or woven cloth, soft daylight
+    lens: 50mm
+    light: soft daylight
+    surfaces: [folded batik cloth, woven tenun]
+    negative: [rice field cliche, heavy vignette]
+    categories: [fashion_batik, kerajinan]
+    lut: {base: warm_natural, temperatureK: 200, tint: 0, saturation: 0.95, contrast: 1.0, blackLift: 0.02, grainSigma: 2.0, vignettePct: 8, sharpenPercent: 35}

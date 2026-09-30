@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+
+from app.brand.models import BrandKitRunInput
 
 RunState = Literal["queued", "running", "succeeded", "failed", "blocked", "cancelled"]
 TERMINAL_STATES: frozenset[str] = frozenset({"succeeded", "failed", "blocked", "cancelled"})
@@ -19,6 +21,7 @@ EVENT_TYPES: tuple[str, ...] = (
     "run.failed",
     "run.cancelled",
     "library.asset_processed",
+    "brandkit.section_ready",
 )
 TERMINAL_EVENT_TYPES: frozenset[str] = frozenset({"run.succeeded", "run.failed", "run.cancelled"})
 TERMINAL_EVENT_FOR_STATE = {
@@ -40,12 +43,31 @@ class SelfTestInput(BaseModel):
 
 
 class CreateRunRequest(BaseModel):
-    """Tenant never appears here (FR-016); unknown fields are rejected."""
+    """Tenant never appears here (FR-016); unknown fields are rejected. The input model is chosen
+    by `kind` (004 adds `brand_kit` with `BrandKitRunInput`)."""
 
     model_config = ConfigDict(extra="forbid")
 
-    kind: Literal["self_test"] = Field(description="Later features extend the enum")
-    input: SelfTestInput
+    kind: Literal["self_test", "brand_kit"] = Field(description="Later features extend the enum")
+    input: SelfTestInput | BrandKitRunInput
+
+    @model_validator(mode="before")
+    @classmethod
+    def _input_by_kind(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+        models = {"self_test": SelfTestInput, "brand_kit": BrandKitRunInput}
+        model = models.get(data.get("kind"))
+        raw = data.get("input", {} if data.get("kind") == "self_test" else None)
+        if model is None or isinstance(raw, BaseModel):
+            return data
+        try:
+            parsed = model.model_validate(raw)
+        except ValidationError as exc:
+            first = exc.errors()[0]
+            where = ".".join(str(p) for p in first.get("loc", ())) or "input"
+            raise ValueError(f"input.{where}: {first.get('msg', 'invalid')}") from None
+        return {**data, "input": parsed}
 
 
 class RunAccepted(BaseModel):

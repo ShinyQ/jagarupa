@@ -7,7 +7,9 @@ export type Permission =
   | "runs.cancel"
   | "settings.update"
   | "library.read"
-  | "library.write";
+  | "library.write"
+  | "brand.read"
+  | "brand.write";
 
 export type TenantSettings = {
   imageEngineDefault: string;

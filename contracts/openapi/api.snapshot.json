@@ -158,6 +158,390 @@
         "title": "BatchView",
         "type": "object"
       },
+      "Blocker": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "section",
+          "term"
+        ],
+        "title": "Blocker",
+        "type": "object"
+      },
+      "BrandCatalogView": {
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogItem"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogItem"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "fonts": {
+            "items": {
+              "$ref": "#/components/schemas/FontItem"
+            },
+            "title": "Fonts",
+            "type": "array"
+          },
+          "halalAnswers": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogItem"
+            },
+            "title": "Halalanswers",
+            "type": "array"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/PresetItem"
+            },
+            "title": "Presets",
+            "type": "array"
+          },
+          "registers": {
+            "items": {
+              "$ref": "#/components/schemas/RegisterItem"
+            },
+            "title": "Registers",
+            "type": "array"
+          },
+          "registrationAnswers": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogItem"
+            },
+            "title": "Registrationanswers",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "categories",
+          "channels",
+          "fonts",
+          "presets",
+          "registers",
+          "halalAnswers",
+          "registrationAnswers"
+        ],
+        "title": "BrandCatalogView",
+        "type": "object"
+      },
+      "BrandKitRunInput": {
+        "additionalProperties": false,
+        "description": "Public input of `POST /api/v1/runs` with `kind: brand_kit` (openapi.brand.yaml).",
+        "properties": {
+          "answers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KitAnswers"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "businessName": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Businessname"
+          },
+          "logoAssetId": {
+            "anyOf": [
+              {
+                "pattern": "^la-[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logoassetid"
+          },
+          "noLogo": {
+            "title": "Nologo",
+            "type": "boolean"
+          },
+          "productAssetIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 3,
+            "title": "Productassetids",
+            "type": "array"
+          },
+          "replaceDraft": {
+            "default": false,
+            "title": "Replacedraft",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "noLogo",
+          "productAssetIds"
+        ],
+        "title": "BrandKitRunInput",
+        "type": "object"
+      },
+      "BrandStatus": {
+        "properties": {
+          "activeKitRunId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activekitrunid"
+          },
+          "activeVersion": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activeversion"
+          },
+          "autoKitEnabled": {
+            "title": "Autokitenabled",
+            "type": "boolean"
+          },
+          "brandId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brandid"
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kitRunsRemaining24h": {
+            "minimum": 0.0,
+            "title": "Kitrunsremaining24H",
+            "type": "integer"
+          },
+          "kitRunsResetAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kitrunsresetat"
+          },
+          "latestVersion": {
+            "title": "Latestversion",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "regulatedReminders": {
+            "items": {
+              "$ref": "#/components/schemas/Reminder"
+            },
+            "title": "Regulatedreminders",
+            "type": "array"
+          },
+          "regulatedRevision": {
+            "title": "Regulatedrevision",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "none",
+              "draft_only",
+              "active"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "brandId",
+          "name",
+          "status",
+          "activeVersion",
+          "latestVersion",
+          "draft",
+          "activeKitRunId",
+          "kitRunsRemaining24h",
+          "regulatedRevision",
+          "autoKitEnabled"
+        ],
+        "title": "BrandStatus",
+        "type": "object"
+      },
+      "CandidateLogo": {
+        "properties": {
+          "assetId": {
+            "title": "Assetid",
+            "type": "string"
+          },
+          "thumbUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumburl"
+          }
+        },
+        "required": [
+          "assetId"
+        ],
+        "title": "CandidateLogo",
+        "type": "object"
+      },
+      "CandidateProduct": {
+        "properties": {
+          "assetId": {
+            "title": "Assetid",
+            "type": "string"
+          },
+          "productName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Productname"
+          },
+          "qualityScore": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qualityscore"
+          },
+          "skuClusterId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skuclusterid"
+          },
+          "thumbUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumburl"
+          }
+        },
+        "required": [
+          "assetId"
+        ],
+        "title": "CandidateProduct",
+        "type": "object"
+      },
+      "Candidates": {
+        "properties": {
+          "logos": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateLogo"
+            },
+            "title": "Logos",
+            "type": "array"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateProduct"
+            },
+            "title": "Products",
+            "type": "array"
+          }
+        },
+        "title": "Candidates",
+        "type": "object"
+      },
+      "CatalogItem": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "labelKey": {
+            "title": "Labelkey",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "labelKey"
+        ],
+        "title": "CatalogItem",
+        "type": "object"
+      },
       "ConsentRequest": {
         "additionalProperties": false,
         "properties": {
@@ -265,14 +649,25 @@
       },
       "CreateRunRequest": {
         "additionalProperties": false,
-        "description": "Tenant never appears here (FR-016); unknown fields are rejected.",
+        "description": "Tenant never appears here (FR-016); unknown fields are rejected. The input model is chosen\nby `kind` (004 adds `brand_kit` with `BrandKitRunInput`).",
         "properties": {
           "input": {
-            "$ref": "#/components/schemas/SelfTestInput"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SelfTestInput"
+              },
+              {
+                "$ref": "#/components/schemas/BrandKitRunInput"
+              }
+            ],
+            "title": "Input"
           },
           "kind": {
-            "const": "self_test",
             "description": "Later features extend the enum",
+            "enum": [
+              "self_test",
+              "brand_kit"
+            ],
             "title": "Kind",
             "type": "string"
           }
@@ -385,6 +780,46 @@
         "title": "DemoRefusal",
         "type": "object"
       },
+      "DraftSummary": {
+        "properties": {
+          "basedOnVersion": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basedonversion"
+          },
+          "draftId": {
+            "title": "Draftid",
+            "type": "string"
+          },
+          "runId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runid"
+          },
+          "warningCount": {
+            "default": 0,
+            "title": "Warningcount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "draftId"
+        ],
+        "title": "DraftSummary",
+        "type": "object"
+      },
       "DuplicateGroup": {
         "properties": {
           "groupId": {
@@ -435,6 +870,32 @@
         "title": "DuplicateOverrideRequest",
         "type": "object"
       },
+      "FontItem": {
+        "properties": {
+          "classification": {
+            "title": "Classification",
+            "type": "string"
+          },
+          "family": {
+            "title": "Family",
+            "type": "string"
+          },
+          "weights": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Weights",
+            "type": "array"
+          }
+        },
+        "required": [
+          "family",
+          "weights",
+          "classification"
+        ],
+        "title": "FontItem",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -446,6 +907,221 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HalalCertificateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "certId": {
+            "anyOf": [
+              {
+                "pattern": "^hc-[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certid"
+          },
+          "expiresAt": {
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "issuedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuedat"
+          },
+          "issuer": {
+            "enum": [
+              "BPJPH",
+              "MUI_legacy"
+            ],
+            "title": "Issuer",
+            "type": "string"
+          },
+          "number": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Number",
+            "type": "string"
+          },
+          "photoAssetId": {
+            "anyOf": [
+              {
+                "pattern": "^la-[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photoassetid"
+          },
+          "skuClusterIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Skuclusterids",
+            "type": "array"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Read only; ignored on write",
+            "title": "Status"
+          }
+        },
+        "required": [
+          "number",
+          "issuer",
+          "expiresAt",
+          "skuClusterIds"
+        ],
+        "title": "HalalCertificateIn",
+        "type": "object"
+      },
+      "HalalCertificateView": {
+        "properties": {
+          "certId": {
+            "title": "Certid",
+            "type": "string"
+          },
+          "expiresAt": {
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "issuedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuedat"
+          },
+          "issuer": {
+            "enum": [
+              "BPJPH",
+              "MUI_legacy"
+            ],
+            "title": "Issuer",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "photoAssetId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photoassetid"
+          },
+          "skuClusterIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skuclusterids",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "valid",
+              "expiring",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "certId",
+          "number",
+          "issuer",
+          "expiresAt",
+          "skuClusterIds",
+          "status"
+        ],
+        "title": "HalalCertificateView",
+        "type": "object"
+      },
+      "HalalStatus": {
+        "properties": {
+          "certNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certnumber"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiresat"
+          },
+          "issuer": {
+            "anyOf": [
+              {
+                "enum": [
+                  "BPJPH",
+                  "MUI_legacy"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuer"
+          },
+          "status": {
+            "enum": [
+              "valid",
+              "expiring",
+              "expired",
+              "none"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "HalalStatus",
         "type": "object"
       },
       "Health": {
@@ -625,6 +1301,561 @@
           "assetIds"
         ],
         "title": "IngestAccepted",
+        "type": "object"
+      },
+      "KitAnswers": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "makanan_olahan",
+                  "minuman",
+                  "katering",
+                  "kosmetik",
+                  "fashion_batik",
+                  "kerajinan",
+                  "rumah_tangga",
+                  "lainnya"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "channels": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "shopee",
+                    "tokopedia_tiktokshop",
+                    "instagram",
+                    "whatsapp",
+                    "facebook",
+                    "food_delivery"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channels"
+          },
+          "halal": {
+            "anyOf": [
+              {
+                "enum": [
+                  "sudah_halal",
+                  "sedang_proses",
+                  "belum",
+                  "tidak_perlu",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Halal"
+          },
+          "registration": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pirt",
+                  "bpom",
+                  "none",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration"
+          },
+          "targetBuyer": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targetbuyer"
+          },
+          "toneWords": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tonewords"
+          }
+        },
+        "title": "KitAnswers",
+        "type": "object"
+      },
+      "KitDraftPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "customBannedTerms": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custombannedterms"
+          },
+          "do": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "minItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Do"
+          },
+          "dont": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "minItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dont"
+          },
+          "fontPairingIndex": {
+            "anyOf": [
+              {
+                "maximum": 2.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fontpairingindex"
+          },
+          "keepFromActive": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "logo",
+                    "palette",
+                    "typography",
+                    "tone",
+                    "photography",
+                    "presets",
+                    "do_dont"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keepfromactive"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "palette": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PalettePatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "presets": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PresetsPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tagline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaglinePatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TonePatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "KitDraftPatch",
+        "type": "object"
+      },
+      "KitDraftView": {
+        "properties": {
+          "basedOnVersion": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basedonversion"
+          },
+          "blockers": {
+            "items": {
+              "$ref": "#/components/schemas/Blocker"
+            },
+            "title": "Blockers",
+            "type": "array"
+          },
+          "brandId": {
+            "title": "Brandid",
+            "type": "string"
+          },
+          "draftId": {
+            "title": "Draftid",
+            "type": "string"
+          },
+          "etag": {
+            "title": "Etag",
+            "type": "string"
+          },
+          "fontPairings": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Fontpairings",
+            "type": "array"
+          },
+          "links": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ReadLink"
+            },
+            "title": "Links",
+            "type": "object"
+          },
+          "profile": {
+            "additionalProperties": true,
+            "title": "Profile",
+            "type": "object"
+          },
+          "rubric": {
+            "additionalProperties": true,
+            "title": "Rubric",
+            "type": "object"
+          },
+          "rulesPacks": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Rulespacks",
+            "type": "array"
+          },
+          "runId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runid"
+          },
+          "sections": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SectionState"
+            },
+            "title": "Sections",
+            "type": "object"
+          },
+          "selectedPairing": {
+            "default": 0,
+            "title": "Selectedpairing",
+            "type": "integer"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/Warning_"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "draftId",
+          "brandId",
+          "etag",
+          "basedOnVersion",
+          "profile",
+          "rubric",
+          "rulesPacks",
+          "fontPairings",
+          "sections",
+          "warnings"
+        ],
+        "title": "KitDraftView",
+        "type": "object"
+      },
+      "KitSuggestions": {
+        "properties": {
+          "activeKitRunId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activekitrunid"
+          },
+          "answers": {
+            "$ref": "#/components/schemas/KitAnswers"
+          },
+          "blockedReason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_enough_products",
+                  "run_active",
+                  "cap_reached"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blockedreason"
+          },
+          "businessName": {
+            "default": "",
+            "title": "Businessname",
+            "type": "string"
+          },
+          "canStart": {
+            "title": "Canstart",
+            "type": "boolean"
+          },
+          "candidates": {
+            "$ref": "#/components/schemas/Candidates"
+          },
+          "draftExists": {
+            "default": false,
+            "title": "Draftexists",
+            "type": "boolean"
+          },
+          "eligibleProductCount": {
+            "title": "Eligibleproductcount",
+            "type": "integer"
+          },
+          "logoAssetId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logoassetid"
+          },
+          "maxProducts": {
+            "title": "Maxproducts",
+            "type": "integer"
+          },
+          "minProducts": {
+            "title": "Minproducts",
+            "type": "integer"
+          },
+          "productAssetIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Productassetids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "logoAssetId",
+          "productAssetIds",
+          "answers",
+          "eligibleProductCount",
+          "minProducts",
+          "maxProducts",
+          "canStart"
+        ],
+        "title": "KitSuggestions",
+        "type": "object"
+      },
+      "KitVersionList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KitVersionSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "KitVersionList",
+        "type": "object"
+      },
+      "KitVersionSummary": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "confirmedAt": {
+            "title": "Confirmedat",
+            "type": "string"
+          },
+          "confirmedBy": {
+            "title": "Confirmedby",
+            "type": "string"
+          },
+          "confirmedByName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmedbyname"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/OriginView"
+          },
+          "paletteHex": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Palettehex",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "active",
+          "origin",
+          "confirmedBy",
+          "confirmedAt"
+        ],
+        "title": "KitVersionSummary",
+        "type": "object"
+      },
+      "KitVersionView": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "kit": {
+            "additionalProperties": true,
+            "title": "Kit",
+            "type": "object"
+          },
+          "links": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ReadLink"
+            },
+            "title": "Links",
+            "type": "object"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "active",
+          "kit"
+        ],
+        "title": "KitVersionView",
         "type": "object"
       },
       "LibraryAssetSummary": {
@@ -1051,7 +2282,9 @@
                 "runs.cancel",
                 "settings.update",
                 "library.read",
-                "library.write"
+                "library.write",
+                "brand.read",
+                "brand.write"
               ],
               "type": "string"
             },
@@ -1104,6 +2337,242 @@
           "sourceIds"
         ],
         "title": "MergeRequest",
+        "type": "object"
+      },
+      "OriginView": {
+        "properties": {
+          "basedOnVersion": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basedonversion"
+          },
+          "kind": {
+            "enum": [
+              "generated",
+              "edited",
+              "rollback",
+              "seed"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "rollbackOf": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rollbackof"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "OriginView",
+        "type": "object"
+      },
+      "PaletteAssign": {
+        "additionalProperties": false,
+        "properties": {
+          "candidateIndex": {
+            "anyOf": [
+              {
+                "maximum": 7.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidateindex"
+          },
+          "customHex": {
+            "anyOf": [
+              {
+                "pattern": "^#[0-9A-Fa-f]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customhex"
+          },
+          "key": {
+            "pattern": "^[a-z][a-z0-9_]{1,40}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "nameId": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nameid"
+          },
+          "role": {
+            "enum": [
+              "primary",
+              "secondary",
+              "accent",
+              "neutral"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "role"
+        ],
+        "title": "PaletteAssign",
+        "type": "object"
+      },
+      "PalettePatch": {
+        "additionalProperties": false,
+        "properties": {
+          "assign": {
+            "items": {
+              "$ref": "#/components/schemas/PaletteAssign"
+            },
+            "maxItems": 8,
+            "title": "Assign",
+            "type": "array"
+          }
+        },
+        "title": "PalettePatch",
+        "type": "object"
+      },
+      "PresetItem": {
+        "properties": {
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "descriptionKey": {
+            "title": "Descriptionkey",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "labelKey": {
+            "title": "Labelkey",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "labelKey",
+          "descriptionKey"
+        ],
+        "title": "PresetItem",
+        "type": "object"
+      },
+      "PresetsPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "defaultPresetId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Defaultpresetid"
+          },
+          "selected": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 6,
+                "minItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected"
+          }
+        },
+        "title": "PresetsPatch",
+        "type": "object"
+      },
+      "ProductRegulated": {
+        "properties": {
+          "halal": {
+            "$ref": "#/components/schemas/HalalStatus"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "registrations": {
+            "items": {
+              "$ref": "#/components/schemas/RegistrationView"
+            },
+            "title": "Registrations",
+            "type": "array"
+          },
+          "skuClusterId": {
+            "title": "Skuclusterid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "skuClusterId",
+          "halal"
+        ],
+        "title": "ProductRegulated",
+        "type": "object"
+      },
+      "ReadLink": {
+        "properties": {
+          "expiresAt": {
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ],
+        "title": "ReadLink",
         "type": "object"
       },
       "ReadLinks": {
@@ -1165,6 +2634,277 @@
           }
         },
         "title": "ReadLinks",
+        "type": "object"
+      },
+      "RegisterItem": {
+        "properties": {
+          "emojiMax": {
+            "title": "Emojimax",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "labelKey": {
+            "title": "Labelkey",
+            "type": "string"
+          },
+          "sapaan": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sapaan",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "labelKey",
+          "sapaan",
+          "emojiMax"
+        ],
+        "title": "RegisterItem",
+        "type": "object"
+      },
+      "RegistrationIn": {
+        "additionalProperties": false,
+        "properties": {
+          "number": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Number",
+            "type": "string"
+          },
+          "skuClusterId": {
+            "pattern": "^sku-[0-9A-Za-z]{10,40}$",
+            "title": "Skuclusterid",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "PIRT",
+              "BPOM_MD",
+              "BPOM_ML",
+              "BPOM_NA"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "skuClusterId",
+          "type",
+          "number"
+        ],
+        "title": "RegistrationIn",
+        "type": "object"
+      },
+      "RegistrationOut": {
+        "properties": {
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "skuClusterId": {
+            "title": "Skuclusterid",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "PIRT",
+              "BPOM_MD",
+              "BPOM_ML",
+              "BPOM_NA"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "skuClusterId",
+          "type",
+          "number"
+        ],
+        "title": "RegistrationOut",
+        "type": "object"
+      },
+      "RegistrationView": {
+        "properties": {
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "PIRT",
+              "BPOM_MD",
+              "BPOM_ML",
+              "BPOM_NA"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "number"
+        ],
+        "title": "RegistrationView",
+        "type": "object"
+      },
+      "RegulatedProfilePut": {
+        "additionalProperties": false,
+        "properties": {
+          "attestation": {
+            "title": "Attestation",
+            "type": "boolean"
+          },
+          "halalCertificates": {
+            "items": {
+              "$ref": "#/components/schemas/HalalCertificateIn"
+            },
+            "maxItems": 20,
+            "title": "Halalcertificates",
+            "type": "array"
+          },
+          "registrations": {
+            "items": {
+              "$ref": "#/components/schemas/RegistrationIn"
+            },
+            "maxItems": 100,
+            "title": "Registrations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "halalCertificates",
+          "registrations",
+          "attestation"
+        ],
+        "title": "RegulatedProfilePut",
+        "type": "object"
+      },
+      "RegulatedProfileView": {
+        "properties": {
+          "attestedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attestedat"
+          },
+          "attestedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attestedby"
+          },
+          "etag": {
+            "title": "Etag",
+            "type": "string"
+          },
+          "halalCertificates": {
+            "items": {
+              "$ref": "#/components/schemas/HalalCertificateView"
+            },
+            "title": "Halalcertificates",
+            "type": "array"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ProductRegulated"
+            },
+            "title": "Products",
+            "type": "array"
+          },
+          "registrations": {
+            "items": {
+              "$ref": "#/components/schemas/RegistrationOut"
+            },
+            "title": "Registrations",
+            "type": "array"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "verified": {
+            "const": false,
+            "default": false,
+            "title": "Verified",
+            "type": "boolean"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/RegulatedWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "etag",
+          "revision",
+          "halalCertificates",
+          "registrations",
+          "products"
+        ],
+        "title": "RegulatedProfileView",
+        "type": "object"
+      },
+      "RegulatedWarning": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "path"
+        ],
+        "title": "RegulatedWarning",
+        "type": "object"
+      },
+      "Reminder": {
+        "properties": {
+          "certId": {
+            "title": "Certid",
+            "type": "string"
+          },
+          "expiresAt": {
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "expiring",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "certId",
+          "expiresAt",
+          "status"
+        ],
+        "title": "Reminder",
         "type": "object"
       },
       "RunAccepted": {
@@ -1346,6 +3086,37 @@
         "title": "RunView",
         "type": "object"
       },
+      "SectionState": {
+        "properties": {
+          "changedFromActive": {
+            "default": false,
+            "title": "Changedfromactive",
+            "type": "boolean"
+          },
+          "provenance": {
+            "default": "generated",
+            "enum": [
+              "generated",
+              "seller",
+              "kept_from_active"
+            ],
+            "title": "Provenance",
+            "type": "string"
+          },
+          "status": {
+            "default": "ready",
+            "enum": [
+              "pending",
+              "ready",
+              "warning"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "SectionState",
+        "type": "object"
+      },
       "SelfTestInput": {
         "additionalProperties": false,
         "properties": {
@@ -1517,6 +3288,22 @@
         "title": "SplitRequest",
         "type": "object"
       },
+      "TaglinePatch": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "TaglinePatch",
+        "type": "object"
+      },
       "TenantOut": {
         "properties": {
           "demo": {
@@ -1640,6 +3427,89 @@
           }
         },
         "title": "TenantSettingsPatch",
+        "type": "object"
+      },
+      "TonePatch": {
+        "additionalProperties": false,
+        "properties": {
+          "emojiMax": {
+            "anyOf": [
+              {
+                "maximum": 3.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emojimax"
+          },
+          "principles": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Principles"
+          },
+          "register": {
+            "anyOf": [
+              {
+                "enum": [
+                  "santai_umkm",
+                  "formal_baku",
+                  "gaul_muda"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Register"
+          },
+          "sapaan": {
+            "anyOf": [
+              {
+                "enum": [
+                  "kak",
+                  "kamu",
+                  "Anda"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sapaan"
+          },
+          "voiceSamples": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voicesamples"
+          }
+        },
+        "title": "TonePatch",
         "type": "object"
       },
       "UpdateAssetRequest": {
@@ -1797,6 +3667,36 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "Warning_": {
+        "properties": {
+          "code": {
+            "pattern": "^[a-z]+\\.[a-z_]+$",
+            "title": "Code",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "Warning_",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -1918,6 +3818,1983 @@
         "summary": "Demo sessions only. Records a web-tier demo-policy refusal in the audit record of the active demo tenant. Never blocks.",
         "tags": [
           "audit"
+        ]
+      }
+    },
+    "/api/v1/brand": {
+      "get": {
+        "operationId": "getBrand",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Brand",
+        "tags": [
+          "brand"
+        ]
+      }
+    },
+    "/api/v1/brand/catalog": {
+      "get": {
+        "operationId": "getBrandCatalog",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandCatalogView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Catalog",
+        "tags": [
+          "brand"
+        ]
+      }
+    },
+    "/api/v1/brand/kit/draft": {
+      "delete": {
+        "operationId": "discardKitDraft",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Discard Draft",
+        "tags": [
+          "brand"
+        ]
+      },
+      "get": {
+        "operationId": "getKitDraft",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitDraftView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Draft",
+        "tags": [
+          "brand"
+        ]
+      },
+      "patch": {
+        "operationId": "updateKitDraft",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitDraftPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitDraftView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Update Draft",
+        "tags": [
+          "brand"
+        ]
+      },
+      "post": {
+        "operationId": "createKitDraftFromActive",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitDraftView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Create Draft",
+        "tags": [
+          "brand"
+        ]
+      }
+    },
+    "/api/v1/brand/kit/draft/confirm": {
+      "post": {
+        "operationId": "confirmKitDraft",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitVersionSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Confirm Draft",
+        "tags": [
+          "brand"
+        ]
+      }
+    },
+    "/api/v1/brand/kit/suggestions": {
+      "get": {
+        "operationId": "getKitSuggestions",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitSuggestions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Suggestions",
+        "tags": [
+          "brand"
+        ]
+      }
+    },
+    "/api/v1/brand/kit/versions": {
+      "get": {
+        "operationId": "listKitVersions",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitVersionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "List Versions",
+        "tags": [
+          "brand"
+        ]
+      }
+    },
+    "/api/v1/brand/kit/versions/{version}": {
+      "get": {
+        "operationId": "getKitVersion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "maximum": 999999,
+              "minimum": 1,
+              "title": "Version",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitVersionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Version",
+        "tags": [
+          "brand"
+        ]
+      }
+    },
+    "/api/v1/brand/kit/versions/{version}/brandbook": {
+      "get": {
+        "operationId": "getBrandbookLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "maximum": 999999,
+              "minimum": 1,
+              "title": "Version",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "id",
+              "enum": [
+                "id",
+                "en"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadLink"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Brandbook Link",
+        "tags": [
+          "brand"
+        ]
+      }
+    },
+    "/api/v1/brand/kit/versions/{version}/rollback": {
+      "post": {
+        "operationId": "rollbackKitVersion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "maximum": 999999,
+              "minimum": 1,
+              "title": "Version",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitVersionSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Rollback",
+        "tags": [
+          "brand"
+        ]
+      }
+    },
+    "/api/v1/brand/regulated": {
+      "get": {
+        "operationId": "getRegulatedProfile",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegulatedProfileView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Regulated",
+        "tags": [
+          "brand"
+        ]
+      },
+      "put": {
+        "operationId": "putRegulatedProfile",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegulatedProfilePut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegulatedProfileView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Put Regulated",
+        "tags": [
+          "brand"
+        ]
+      }
+    },
+    "/api/v1/brand/resolved": {
+      "get": {
+        "operationId": "getResolvedBrand",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Getresolvedbrand",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Resolved Brand {profile, rubric, rules_packs} (resolved-brand.v1).",
+        "tags": [
+          "brand"
         ]
       }
     },

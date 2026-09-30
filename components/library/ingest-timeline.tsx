@@ -18,7 +18,11 @@ import {
   LIBRARY_CATEGORIES,
   type LibraryCategory,
 } from "@/lib/actions/library/library.types";
-import type { ProgressData, TerminalData } from "@/lib/actions/runs/runs.types";
+import {
+  type ProgressData,
+  RUN_ID_PATTERN,
+  type TerminalData,
+} from "@/lib/actions/runs/runs.types";
 import type { RunStreamStatus } from "@/lib/hooks/use-run-events";
 import type { UploadItem } from "@/lib/hooks/use-library-upload";
 import { localizeError } from "@/lib/i18n/error-message";
@@ -106,6 +110,13 @@ export function IngestTimeline({
     if (failure) setError(failure);
   }
 
+  // 004: the first ingest may auto-start a brand kit run (FR-007).
+  const followUpRunId = terminal?.result?.followUpRunId;
+  const brandKitRunId =
+    typeof followUpRunId === "string" && RUN_ID_PATTERN.test(followUpRunId)
+      ? followUpRunId
+      : null;
+
   const summary = !terminal
     ? null
     : terminal.state === "succeeded" && failedCount === 0
@@ -152,6 +163,23 @@ export function IngestTimeline({
         {summary ? (
           <MessageBar className="mt-3" intent={summary.intent}>
             {summary.text}
+          </MessageBar>
+        ) : null}
+        {brandKitRunId ? (
+          <MessageBar
+            className="mt-3"
+            intent="info"
+            layout="multiline"
+            actions={
+              <Link
+                href={`/app/brand/review?run=${brandKitRunId}`}
+                className="inline-flex min-h-11 items-center rounded-sm px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
+              >
+                {t("timeline.openBrandKit")}
+              </Link>
+            }
+          >
+            {t("timeline.brandKitStarted")}
           </MessageBar>
         ) : null}
         {runId ? (

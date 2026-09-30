@@ -84,6 +84,16 @@ const WRITE_ALLOWLIST: Array<{ method: string; pattern: RegExp }> = [
     method: "PATCH",
     pattern: /^\/api\/v1\/library\/skus\/sku-[0-9A-Za-z]{10,40}$/,
   },
+  // 004 auto brand kit (research R15, FR-055). Kit runs go through POST
+  // /api/v1/runs above; PUT /api/v1/brand/regulated stays refused.
+  { method: "POST", pattern: /^\/api\/v1\/brand\/kit\/draft$/ },
+  { method: "PATCH", pattern: /^\/api\/v1\/brand\/kit\/draft$/ },
+  { method: "DELETE", pattern: /^\/api\/v1\/brand\/kit\/draft$/ },
+  { method: "POST", pattern: /^\/api\/v1\/brand\/kit\/draft\/confirm$/ },
+  {
+    method: "POST",
+    pattern: /^\/api\/v1\/brand\/kit\/versions\/[1-9][0-9]{0,5}\/rollback$/,
+  },
 ];
 
 /** True when a demo session is permitted to issue this request. */

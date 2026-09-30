@@ -16,3 +16,4 @@ plans:
 runKindPrices:
   self_test: 1
   library_ingest: 0
+  brand_kit: 0

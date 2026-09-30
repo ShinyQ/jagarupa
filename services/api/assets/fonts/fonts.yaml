@@ -1,0 +1,78 @@
+version: 1
+# OFL 1.1 fonts from github.com/google/fonts, static instances subset to Latin and Latin Extended.
+families:
+  - family: Plus Jakarta Sans
+    slug: plus-jakarta-sans
+    classification: geometric_sans
+    weights: [400, 500, 700, 800]
+    files:
+      400: {path: plus-jakarta-sans/PlusJakartaSans-400.ttf, sha256: e67ff489dcd5a7c34399668ec381e212987ba46818c884e6528ef26fd75f1518}
+      500: {path: plus-jakarta-sans/PlusJakartaSans-500.ttf, sha256: 31a586cabbfd0f08d2409d9ae5005e6f247e3fda46383b12d3fe148c90069c68}
+      700: {path: plus-jakarta-sans/PlusJakartaSans-700.ttf, sha256: c9df7eb31deaa370d9c4346e08032d189426d06a63d7f29d685369b64acf5f42}
+      800: {path: plus-jakarta-sans/PlusJakartaSans-800.ttf, sha256: b3b1b5df5cc29de99a6018d88566bd13c59181bcecddbee9aa8293931931799e}
+  - family: Poppins
+    slug: poppins
+    classification: geometric_sans
+    weights: [400, 600, 700]
+    files:
+      400: {path: poppins/Poppins-400.ttf, sha256: 4606c8b7ae472be04ed73e7c5ef2519fffec0bdbbb0f859b9ec2cf8e3a131cbb}
+      600: {path: poppins/Poppins-600.ttf, sha256: a8da3531f45526dcfa14f7f4846aa49189d18262efe2fe842e371a87c8491d55}
+      700: {path: poppins/Poppins-700.ttf, sha256: 678e31102cf8d782c3a9cc6f5afd12cf8b7c1ce12429ec26ffc833932c995faf}
+  - family: Inter
+    slug: inter
+    classification: humanist_sans
+    weights: [400, 600]
+    files:
+      400: {path: inter/Inter-400.ttf, sha256: 8d82f557fe37a3eca1ed160e08df1bd704edcbaff7ac56b826ecebf7c829ced1}
+      600: {path: inter/Inter-600.ttf, sha256: b36bed55c7d88f938b8763f55aecc9b355251c00cdaceb1cc2a1d4278f641ae6}
+  - family: Nunito
+    slug: nunito
+    classification: rounded
+    weights: [400, 600, 700]
+    files:
+      400: {path: nunito/Nunito-400.ttf, sha256: e2eadd642bd396b59047929b61149d6417344f08353e6ec88bcb4c6ae64b89eb}
+      600: {path: nunito/Nunito-600.ttf, sha256: 4a3dcdfc3f48f5dfd7f4458980a7cfd7b9e54ddc55f6e236df2e1f9d190afb7a}
+      700: {path: nunito/Nunito-700.ttf, sha256: d041220835abf435538fa48f146f016e71462bf202a4b2db796ae74b0abe1e24}
+  - family: Montserrat
+    slug: montserrat
+    classification: geometric_sans
+    weights: [400, 600, 700]
+    files:
+      400: {path: montserrat/Montserrat-400.ttf, sha256: 372490e7007d0f2a272cc58186ce186eb169590d4a951b9cd1938f5d489753b2}
+      600: {path: montserrat/Montserrat-600.ttf, sha256: 316b8aea208aaf4f5a85a8348459bed5db09c178aab862cf59dc3a89fd1b8695}
+      700: {path: montserrat/Montserrat-700.ttf, sha256: 9e52ef24d087e0d9253b03cdce4094f8bb1750688845c970151fa03b180169b3}
+  - family: Baloo 2
+    slug: baloo-2
+    classification: rounded
+    weights: [600, 700, 800]
+    files:
+      600: {path: baloo-2/Baloo2-600.ttf, sha256: 64b97e07abd1d3c3c5d97dac5ad4a2c88b891cdd713b3b7f582044dc0d8bbf20}
+      700: {path: baloo-2/Baloo2-700.ttf, sha256: cf68db0dba879937026107796c42624de47f6b65deb288882d147f5085b1cd83}
+      800: {path: baloo-2/Baloo2-800.ttf, sha256: 2c5cb310b1a9cfac733b7374853720fd12d68151d10da0382e6edff69dd9ebef}
+  - family: Lora
+    slug: lora
+    classification: serif
+    weights: [400, 600]
+    files:
+      400: {path: lora/Lora-400.ttf, sha256: 865992af90ba0bbb216ff015d480e51ad7142bcdce8d0110e6d6d49fb0f24fbf}
+      600: {path: lora/Lora-600.ttf, sha256: 565b6124da6f0b246aceec0beb92b72af580168db6a9a51f0bd81cd47e81c123}
+  - family: Playfair Display
+    slug: playfair-display
+    classification: serif
+    weights: [600, 700]
+    files:
+      600: {path: playfair-display/PlayfairDisplay-600.ttf, sha256: e05e51e1b0763789747ce9eed6e1c5537455afb90e6ae3c98be9b6e58a676004}
+      700: {path: playfair-display/PlayfairDisplay-700.ttf, sha256: ab34d4ff1a3eed0f166b94465dd0aa4ae1707f1cdd866ac5b7cbd2f7b85f14c0}
+  - family: DM Serif Display
+    slug: dm-serif-display
+    classification: serif
+    weights: [400]
+    files:
+      400: {path: dm-serif-display/DMSerifDisplay-400.ttf, sha256: 440b555015e98563b4b9b46a9abfbae5245f7a1eabd53ad648985b049f0429e4}
+  - family: Caveat
+    slug: caveat
+    classification: handwritten
+    weights: [600, 700]
+    files:
+      600: {path: caveat/Caveat-600.ttf, sha256: 711dddb781b6f5e94aa53f43b8ff43636ea6f749906bb380e3e50da634506a19}
+      700: {path: caveat/Caveat-700.ttf, sha256: 59a5fe87909f596b12bf36842bf260ac43ef0bc05d370f4388cf1ededf1d5d21}

@@ -44,6 +44,12 @@ DEMO_WRITE_ALLOWLIST: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("POST", re.compile(r"^/api/v1/library/skus/merge$")),
     ("POST", re.compile(rf"^/api/v1/library/skus/{_SKU}/split$")),
     ("PATCH", re.compile(rf"^/api/v1/library/skus/{_SKU}$")),
+    # 004 auto brand kit (research R15). PUT /api/v1/brand/regulated stays refused.
+    ("POST", re.compile(r"^/api/v1/brand/kit/draft$")),
+    ("PATCH", re.compile(r"^/api/v1/brand/kit/draft$")),
+    ("DELETE", re.compile(r"^/api/v1/brand/kit/draft$")),
+    ("POST", re.compile(r"^/api/v1/brand/kit/draft/confirm$")),
+    ("POST", re.compile(r"^/api/v1/brand/kit/versions/[1-9][0-9]{0,5}/rollback$")),
 )
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 

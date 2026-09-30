@@ -21,7 +21,7 @@ from app.credits.pricing import PlatformConfig
 from app.guardrails.input_gate import GateInput, InputGate, run_gate
 from app.queue.fair_queue import FairQueue, Ticket
 from app.runs.events import EventStore
-from app.runs.kinds.base import ExecutionContext, RunCancelled, Sleep, get_kind
+from app.runs.kinds.base import ExecutionContext, RunCancelled, RunFailed, Sleep, get_kind
 from app.runs.models import (
     TERMINAL_EVENT_FOR_STATE,
     CreateRunRequest,
@@ -83,6 +83,9 @@ class RunService:
             ctx.require(permission)  # type: ignore[arg-type]
             kind = get_kind(kind_name)
             data = kind.validate_input(raw_input)
+            before_admit = getattr(kind, "before_admit", None)
+            if before_admit is not None:
+                await before_admit(ctx, data)
 
             decision = await run_gate(
                 self.gate,
@@ -144,6 +147,9 @@ class RunService:
             )
             self.registry.add(active)
             try:
+                after_admit = getattr(kind, "after_admit", None)
+                if after_admit is not None:
+                    await after_admit(ctx, data, run_id)
                 await self.runs.create(ctx, run)
                 await self.events.append(
                     ctx,
@@ -218,6 +224,13 @@ class RunService:
                         ),
                         data,
                     )
+                except RunFailed as failed:
+                    sp.set_attribute("jagarupa.outcome", failed.state)
+                    settlement = await self.ledger.refund(ctx, run.id, reserved, failed.reason)
+                    await self._finish(
+                        active, run, failed.state, failed.reason, failed.code, settlement
+                    )
+                    return
                 except RunCancelled as cancelled:
                     sp.set_attribute("jagarupa.outcome", "cancelled")
                     settlement = await self.ledger.settle(

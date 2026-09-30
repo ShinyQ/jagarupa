@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from pydantic import BaseModel
@@ -17,6 +18,8 @@ class LibraryIngestKind:
 
     def __init__(self, deps: LibraryDeps) -> None:
         self.deps = deps
+        # 004 auto-start hook (research R17): returns the follow-up brand_kit run id, if any.
+        self.after_success: Callable[[Any, str], Awaitable[str | None]] | None = None
 
     def validate_input(self, raw: BaseModel | dict[str, Any]) -> LibraryIngestInput:
         if isinstance(raw, LibraryIngestInput):
@@ -35,4 +38,9 @@ class LibraryIngestKind:
         from app.library.pipeline.workflow import run_ingest
 
         assert isinstance(data, LibraryIngestInput)
-        return await run_ingest(self.deps, run, data)
+        result = await run_ingest(self.deps, run, data)
+        if self.after_success is not None and result.result.get("processed"):
+            follow_up = await self.after_success(run.ctx, run.run_id)
+            if follow_up:
+                result.result["followUpRunId"] = follow_up
+        return result

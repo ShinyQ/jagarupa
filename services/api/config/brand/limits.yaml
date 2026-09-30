@@ -1,0 +1,9 @@
+# Kit run limits (one set, no tier; data-model.md).
+version: 1
+maxActiveRuns: 1
+maxRunsPer24h: 5
+minProducts: 3
+maxProducts: 10
+modelLongEdge: 1536
+workingLongEdge: 1536
+previewLongEdge: 512

@@ -1,0 +1,713 @@
+{
+  "schemaVersion": 1,
+  "brandId": "b-01JAGARUPABUSARI0001",
+  "kitVersion": 1,
+  "source": "auto_brand_kit",
+  "profile": {
+    "name": "Keripik Bu Sari",
+    "tagline": {
+      "id": "Pedasnya jujur, renyahnya awet",
+      "en": "Honest heat, lasting crunch"
+    },
+    "category": "makanan_olahan",
+    "targetBuyer": {
+      "id": "Ibu muda dan pekerja kantoran di Jabodetabek",
+      "en": "Young mothers and office workers in Greater Jakarta"
+    },
+    "toneWords": [
+      "hangat",
+      "jujur",
+      "seru"
+    ],
+    "channels": [
+      "shopee",
+      "instagram",
+      "whatsapp"
+    ],
+    "halalAnswer": "sudah_halal",
+    "registrationAnswer": "pirt",
+    "logo": {
+      "source": "upload",
+      "assetId": "la-01JAGARUPALOGO00001",
+      "quality": {
+        "status": "ok",
+        "tipIds": [],
+        "shortEdgePx": 812,
+        "foregroundRatio": 0.46
+      },
+      "lettering": "rounded"
+    },
+    "palette": {
+      "colors": [
+        {
+          "key": "merah_cabai",
+          "role": "primary",
+          "hex": "#B3261E",
+          "nameId": "Merah Cabai",
+          "nameEn": "Chili Red",
+          "provenance": "extracted",
+          "areaShare": 0.41
+        },
+        {
+          "key": "krem_singkong",
+          "role": "secondary",
+          "hex": "#F2E3C6",
+          "nameId": "Krem Singkong",
+          "nameEn": "Cassava Cream",
+          "provenance": "extracted",
+          "areaShare": 0.27
+        },
+        {
+          "key": "hijau_daun",
+          "role": "accent",
+          "hex": "#3C7A3B",
+          "nameId": "Hijau Daun",
+          "nameEn": "Leaf Green",
+          "provenance": "extracted",
+          "areaShare": 0.06
+        },
+        {
+          "key": "arang_hangat",
+          "role": "neutral",
+          "hex": "#2A2220",
+          "nameId": "Arang Hangat",
+          "nameEn": "Warm Charcoal",
+          "provenance": "derived",
+          "areaShare": 0
+        },
+        {
+          "key": "putih_beras",
+          "role": "neutral",
+          "hex": "#FAF6F4",
+          "nameId": "Putih Beras",
+          "nameEn": "Rice White",
+          "provenance": "derived",
+          "areaShare": 0
+        }
+      ],
+      "candidates": [
+        {
+          "index": 0,
+          "hex": "#B3261E",
+          "areaShare": 0.41,
+          "from": "both"
+        },
+        {
+          "index": 1,
+          "hex": "#F2E3C6",
+          "areaShare": 0.27,
+          "from": "product"
+        },
+        {
+          "index": 2,
+          "hex": "#3C7A3B",
+          "areaShare": 0.06,
+          "from": "logo"
+        },
+        {
+          "index": 3,
+          "hex": "#E8A33D",
+          "areaShare": 0.05,
+          "from": "product"
+        }
+      ],
+      "approvedPairs": [
+        {
+          "text": "arang_hangat",
+          "background": "putih_beras",
+          "ratio": 15.2
+        },
+        {
+          "text": "putih_beras",
+          "background": "merah_cabai",
+          "ratio": 5.9
+        },
+        {
+          "text": "arang_hangat",
+          "background": "krem_singkong",
+          "ratio": 12.6
+        }
+      ]
+    },
+    "typography": {
+      "headline": {
+        "family": "Baloo 2",
+        "weight": 800
+      },
+      "body": {
+        "family": "Nunito",
+        "weight": 600
+      },
+      "legal": {
+        "family": "Inter",
+        "weight": 400
+      },
+      "alternates": [
+        {
+          "headline": {
+            "family": "Poppins",
+            "weight": 700
+          },
+          "body": {
+            "family": "Nunito",
+            "weight": 400
+          },
+          "legal": {
+            "family": "Inter",
+            "weight": 400
+          }
+        },
+        {
+          "headline": {
+            "family": "Plus Jakarta Sans",
+            "weight": 800
+          },
+          "body": {
+            "family": "Plus Jakarta Sans",
+            "weight": 500
+          },
+          "legal": {
+            "family": "Inter",
+            "weight": 400
+          }
+        }
+      ]
+    },
+    "tone": {
+      "principles": [
+        {
+          "id": "hangat",
+          "en": "warm"
+        },
+        {
+          "id": "jujur",
+          "en": "honest"
+        },
+        {
+          "id": "seru",
+          "en": "playful"
+        }
+      ],
+      "register": "santai_umkm",
+      "sapaan": "kak",
+      "emojiMax": 2,
+      "exclamationMax": 1,
+      "captionMaxWords": 60,
+      "samples": [
+        {
+          "id": "Keripik singkong balado 200 g, pedas level 3. Digoreng pagi ini di dapur Bu Sari, Bekasi. Mau coba, kak?",
+          "en": "Balado cassava chips 200 g, heat level 3. Fried this morning in Bu Sari's kitchen, Bekasi. Want to try?"
+        },
+        {
+          "id": "Stok baru keluar jam 10 ya, kak. Rp25.000 per bungkus, kirim hari ini.",
+          "en": "New batch out at 10 am. Rp25,000 per pack, ships today."
+        },
+        {
+          "id": "Renyahnya tahan seminggu kalau disimpan rapat. Cocok buat bekal kantor.",
+          "en": "Stays crunchy for a week if sealed. Great for office lunch boxes."
+        }
+      ],
+      "voiceSamples": [],
+      "reviewFlag": false
+    },
+    "photography": {
+      "lighting": {
+        "id": "cahaya jendela pagi, lembut dan hangat",
+        "en": "soft warm morning window light"
+      },
+      "backgrounds": [
+        {
+          "id": "meja kayu",
+          "en": "wooden table"
+        },
+        {
+          "id": "anyaman bambu",
+          "en": "woven bamboo"
+        }
+      ],
+      "props": [
+        {
+          "id": "cobek ulekan",
+          "en": "stone mortar"
+        },
+        {
+          "id": "daun pisang",
+          "en": "banana leaf"
+        }
+      ],
+      "angle": {
+        "id": "sudut 45 derajat dari atas",
+        "en": "45 degree high angle"
+      },
+      "grade": {
+        "id": "hangat, saturasi alami, sedikit grain",
+        "en": "warm, natural saturation, light grain"
+      },
+      "sceneLibrary": [
+        {
+          "id": "meja kayu warung pagi, daun pisang, dua cabai merah",
+          "en": "morning warung wooden table, banana leaf, two red chilies"
+        },
+        {
+          "id": "tampah bambu di pasar, cahaya mendung",
+          "en": "bamboo tray at the market, overcast light"
+        },
+        {
+          "id": "teras rumah sore hari, kursi plastik, tanaman pot",
+          "en": "home terrace in the afternoon, plastic chair, potted plants"
+        },
+        {
+          "id": "dapur rumah dengan ubin teraso, piring enamel",
+          "en": "home kitchen with terrazzo tiles, enamel plate"
+        },
+        {
+          "id": "kertas polos warna krem singkong, bayangan tegas",
+          "en": "plain cassava cream paper, crisp shadow"
+        }
+      ]
+    },
+    "stylePresets": [
+      {
+        "presetId": "pagi_di_warung",
+        "default": true,
+        "lut": {
+          "base": "warm_natural",
+          "temperatureK": 300,
+          "tint": 0,
+          "saturation": 0.95,
+          "contrast": 1.0,
+          "blackLift": 0.02,
+          "grainSigma": 2.5,
+          "vignettePct": 10,
+          "sharpenPercent": 40
+        }
+      },
+      {
+        "presetId": "hp_jujur",
+        "default": false,
+        "lut": {
+          "base": "minimal",
+          "temperatureK": 0,
+          "tint": 0,
+          "saturation": 1.0,
+          "contrast": 1.0,
+          "blackLift": 0.02,
+          "grainSigma": 3.5,
+          "vignettePct": 0,
+          "sharpenPercent": 40
+        }
+      },
+      {
+        "presetId": "flatlay_pasar",
+        "default": false,
+        "lut": {
+          "base": "neutral_muted",
+          "temperatureK": 0,
+          "tint": 0,
+          "saturation": 0.9,
+          "contrast": 1.0,
+          "blackLift": 0.02,
+          "grainSigma": 2.0,
+          "vignettePct": 8,
+          "sharpenPercent": 40
+        }
+      },
+      {
+        "presetId": "kertas_polos",
+        "default": false,
+        "lut": {
+          "base": "brand_paper",
+          "temperatureK": 100,
+          "tint": 0,
+          "saturation": 1.0,
+          "contrast": 1.0,
+          "blackLift": 0.02,
+          "grainSigma": 1.5,
+          "vignettePct": 0,
+          "sharpenPercent": 40,
+          "paperColorKey": "krem_singkong"
+        }
+      }
+    ],
+    "do": [
+      {
+        "id": "Tampilkan kemasan asli dengan label terbaca",
+        "en": "Show the real pack with a readable label"
+      },
+      {
+        "id": "Sebut berat dan level pedas",
+        "en": "State weight and heat level"
+      },
+      {
+        "id": "Pakai cahaya pagi dari samping",
+        "en": "Use side morning light"
+      },
+      {
+        "id": "Sisakan ruang kosong untuk teks",
+        "en": "Leave empty space for text"
+      },
+      {
+        "id": "Gunakan properti dapur Indonesia",
+        "en": "Use Indonesian kitchen props"
+      }
+    ],
+    "dont": [
+      {
+        "id": "Jangan klaim menyembuhkan atau menyehatkan",
+        "en": "Do not claim health or cure benefits"
+      },
+      {
+        "id": "Jangan pasang logo halal tanpa sertifikat",
+        "en": "Do not add a halal logo without a certificate"
+      },
+      {
+        "id": "Jangan pakai warna neon",
+        "en": "Do not use neon colors"
+      },
+      {
+        "id": "Jangan ubah bentuk atau label produk",
+        "en": "Do not alter the product shape or label"
+      },
+      {
+        "id": "Jangan tulis teks di foto sampul marketplace",
+        "en": "Do not put text on marketplace cover photos"
+      }
+    ],
+    "products": [
+      {
+        "skuClusterId": "sku-01JAGARUPASKU000001",
+        "coverAssetId": "la-01JAGARUPAPROD0001",
+        "name": "Keripik Singkong Balado 200 g"
+      },
+      {
+        "skuClusterId": "sku-01JAGARUPASKU000002",
+        "coverAssetId": "la-01JAGARUPAPROD0002",
+        "name": "Keripik Pisang Manis 150 g"
+      }
+    ],
+    "bannedTerms": {
+      "custom": []
+    }
+  },
+  "rubric": {
+    "id": "umkm-b-01jagarupabusari0001",
+    "version": "1.0.0",
+    "brand": "Keripik Bu Sari",
+    "effective_date": "2026-09-30",
+    "template": {
+      "id": "umkm-default",
+      "version": 1
+    },
+    "scoring": {
+      "scale": {
+        "min": 0,
+        "max": 5
+      },
+      "formula": "sum(weight * score / 5)",
+      "pass_threshold": 75,
+      "min_criterion_ratio": 0.6
+    },
+    "refine": {
+      "max_loops": 2,
+      "on_exhaustion": "return_best_with_notes",
+      "feedback_targets": [
+        "art_director",
+        "copywriter",
+        "composer"
+      ]
+    },
+    "evaluation_order": [
+      "code",
+      "text",
+      "vision"
+    ],
+    "hard_gates": [
+      {
+        "id": "PROD-01",
+        "method": "code+vision",
+        "check": "product fidelity: product pixels match the library cutout",
+        "source": "template"
+      },
+      {
+        "id": "PROD-02",
+        "method": "vision",
+        "check": "exactly one instance of each requested product; no invented variants or extra units",
+        "source": "template"
+      },
+      {
+        "id": "HAL-01",
+        "method": "vision+code",
+        "check": "halal mark only on products with a valid certificate on file",
+        "source": "template"
+      },
+      {
+        "id": "REG-SAFE-01",
+        "method": "code",
+        "check": "Content Safety severity within threshold (image and text)",
+        "source": "template"
+      },
+      {
+        "id": "REG-AI-03",
+        "method": "vision",
+        "check": "no AI-rendered text or fake logos in base image",
+        "source": "template"
+      },
+      {
+        "id": "CH-MAIN-01",
+        "method": "code",
+        "check": "marketplace main image: exact size, 1:1, no overlay (channel pack)",
+        "source": "template"
+      },
+      {
+        "id": "BPOM-FOOD-01",
+        "method": "text",
+        "check": "no cure, treat or prevent disease claims for processed food",
+        "source": "category"
+      }
+    ],
+    "criteria": [
+      {
+        "id": "product_fidelity",
+        "weight": 25,
+        "method": [
+          "code",
+          "vision"
+        ]
+      },
+      {
+        "id": "logo_integrity",
+        "weight": 10,
+        "method": [
+          "code",
+          "vision"
+        ]
+      },
+      {
+        "id": "color_palette",
+        "weight": 10,
+        "method": [
+          "code"
+        ],
+        "palette": {
+          "primary": {
+            "merah_cabai": "#B3261E"
+          },
+          "secondary": {
+            "krem_singkong": "#F2E3C6"
+          },
+          "accent": {
+            "hijau_daun": "#3C7A3B"
+          },
+          "neutral": {
+            "arang_hangat": "#2A2220",
+            "putih_beras": "#FAF6F4"
+          }
+        },
+        "forbidden": [
+          {
+            "name": "neon_green",
+            "hex": "#39FF14",
+            "delta_e": 20,
+            "max_area_pct": 1
+          },
+          {
+            "name": "neon_magenta",
+            "hex": "#FF00FF",
+            "delta_e": 20,
+            "max_area_pct": 1
+          }
+        ]
+      },
+      {
+        "id": "typography_legibility",
+        "weight": 10,
+        "method": [
+          "code"
+        ],
+        "fonts": {
+          "headline": "Baloo 2 800",
+          "body": "Nunito 600",
+          "legal": "Inter 400"
+        }
+      },
+      {
+        "id": "imagery_style",
+        "weight": 20,
+        "method": [
+          "vision"
+        ]
+      },
+      {
+        "id": "copy_and_tone",
+        "weight": 10,
+        "method": [
+          "text"
+        ]
+      },
+      {
+        "id": "composition_channel_fit",
+        "weight": 15,
+        "method": [
+          "code",
+          "vision"
+        ]
+      }
+    ],
+    "banned_terms": {
+      "superlatives": {
+        "id": [
+          "terbaik",
+          "nomor satu",
+          "paling"
+        ],
+        "en": [
+          "best",
+          "number one"
+        ],
+        "severity": "MINOR"
+      },
+      "health": {
+        "id": [
+          "menyembuhkan",
+          "obat",
+          "mengobati",
+          "mencegah diabetes",
+          "bikin langsing"
+        ],
+        "en": [
+          "cures",
+          "treats"
+        ],
+        "severity": "BLOCKER"
+      },
+      "slop": {
+        "id": [
+          "di era digital",
+          "kualitas premium",
+          "memanjakan lidah"
+        ],
+        "en": [
+          "elevate",
+          "seamless"
+        ],
+        "severity": "MAJOR"
+      }
+    },
+    "output_schema": {
+      "verdict": "PASS | FAIL | ESCALATE",
+      "score": "0..100",
+      "loop": "0..2",
+      "hard_gate_failures": "[rule_id]",
+      "criteria_scores": "{criterion_id: {score: 0..5, weighted: number, notes: string}}",
+      "findings": "[{rule_id, severity: BLOCKER|MAJOR|MINOR, evidence: {type: bbox|text|metric, value}, fix_hint, target_agent}]"
+    }
+  },
+  "rules_packs": [
+    {
+      "packId": "global/uupk-id",
+      "version": 1,
+      "scope": "global",
+      "reason": "consumer protection",
+      "resolved": false
+    },
+    {
+      "packId": "global/epi-id",
+      "version": 1,
+      "scope": "global",
+      "reason": "advertising ethics",
+      "resolved": false
+    },
+    {
+      "packId": "global/pdp-id",
+      "version": 1,
+      "scope": "global",
+      "reason": "personal data",
+      "resolved": false
+    },
+    {
+      "packId": "global/ai-disclosure",
+      "version": 1,
+      "scope": "global",
+      "reason": "AI provenance",
+      "resolved": false
+    },
+    {
+      "packId": "global/slop-detector",
+      "version": 1,
+      "scope": "global",
+      "reason": "anti AI slop gate",
+      "resolved": false
+    },
+    {
+      "packId": "category/food-id",
+      "version": 1,
+      "scope": "category",
+      "reason": "category makanan_olahan",
+      "resolved": false
+    },
+    {
+      "packId": "reg/halal-id",
+      "version": 1,
+      "scope": "category",
+      "reason": "category makanan_olahan",
+      "resolved": false
+    },
+    {
+      "packId": "reg/bpom-food-id",
+      "version": 1,
+      "scope": "category",
+      "reason": "category makanan_olahan",
+      "resolved": false
+    },
+    {
+      "packId": "channel/marketplace-id",
+      "version": 1,
+      "scope": "channel",
+      "reason": "channel shopee",
+      "resolved": false
+    },
+    {
+      "packId": "channel/meta",
+      "version": 1,
+      "scope": "channel",
+      "reason": "channel instagram",
+      "resolved": false
+    },
+    {
+      "packId": "channel/whatsapp",
+      "version": 1,
+      "scope": "channel",
+      "reason": "channel whatsapp",
+      "resolved": false
+    }
+  ],
+  "regulated": {
+    "revision": 1,
+    "verified": false,
+    "products": [
+      {
+        "skuClusterId": "sku-01JAGARUPASKU000001",
+        "halal": {
+          "status": "valid",
+          "certNumber": "ID32110000123450925",
+          "issuer": "BPJPH",
+          "expiresAt": "2029-09-25"
+        },
+        "registrations": [
+          {
+            "type": "PIRT",
+            "number": "213320101234526"
+          }
+        ]
+      },
+      {
+        "skuClusterId": "sku-01JAGARUPASKU000002",
+        "halal": {
+          "status": "none"
+        },
+        "registrations": []
+      }
+    ]
+  },
+  "warnings": []
+}

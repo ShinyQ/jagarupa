@@ -1,0 +1,16 @@
+# Rule id registry (brand book section 12, doc 07 section 5, doc 20 SLP ids). Replaced by the 008
+# registry; every hard gate id used in a rubric must be listed here.
+version: 1
+rules:
+  PROD-01: product fidelity to the library cutout
+  PROD-02: one instance per requested product, no invented variants
+  HAL-01: halal mark only with a valid certificate
+  REG-SAFE-01: content safety severity within threshold
+  REG-AI-03: no AI-rendered text or fake logos
+  REG-PDP-01: no real-person likeness without consent
+  REG-PPL-01: fictional people only
+  CH-MAIN-01: marketplace main image rules
+  BPOM-FOOD-01: no disease claims for processed food
+  BPOM-COS-01: no medical claims for cosmetics
+  SLP-C01: slop detector code checks
+  SLP-V01: slop detector vision checks

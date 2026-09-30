@@ -1,0 +1,33 @@
+# Regulated formats (catalogs.md). UNVERIFIED: advice, not legal clearance. Patterns are matched on
+# the uppercased, trimmed input.
+version: 1
+reminderDays: 30
+registrations:
+  PIRT:
+    pattern: '^(P-?IRT\s*(NO\.?)?\s*)?(\d{15})$'
+    group: 3
+    normalized: '{digits}'
+    expected: "P-IRT + 15 angka"
+  BPOM_MD:
+    pattern: '^(BPOM\s*(RI)?\s*)?MD\s*(\d{12})$'
+    group: 3
+    normalized: 'MD {digits}'
+    expected: "MD + 12 angka"
+  BPOM_ML:
+    pattern: '^(BPOM\s*(RI)?\s*)?ML\s*(\d{12})$'
+    group: 3
+    normalized: 'ML {digits}'
+    expected: "ML + 12 angka"
+  BPOM_NA:
+    pattern: '^(BPOM\s*(RI)?\s*)?NA\s*(\d{11})$'
+    group: 3
+    normalized: 'NA{digits}'
+    expected: "NA + 11 angka"
+halal:
+  BPJPH:
+    pattern: '^ID\d{13,17}$'
+    expected: "ID + 13 sampai 17 angka"
+  MUI_legacy:
+    pattern: '^[0-9]{8,20}$'
+    expected: "nomor sertifikat MUI"
+    warning: regulated.legacy_mui

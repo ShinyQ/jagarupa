@@ -1,0 +1,70 @@
+# Category mapping (catalogs.md): extra hard gates, banned term groups and rules pack refs per
+# category. Pack contents are feature 008; refs stay resolved false until then.
+version: 1
+globalPacks:
+  - {packId: global/uupk-id, version: 1, reason: consumer protection}
+  - {packId: global/epi-id, version: 1, reason: advertising ethics}
+  - {packId: global/pdp-id, version: 1, reason: personal data}
+  - {packId: global/ai-disclosure, version: 1, reason: AI provenance}
+  - {packId: global/slop-detector, version: 1, reason: anti AI slop gate}
+gates:
+  BPOM-FOOD-01: {method: text, check: "no cure, treat or prevent disease claims for processed food"}
+  BPOM-COS-01: {method: text, check: "no medical or drug claims for cosmetics (BPOM cosmetics advertising)"}
+# Suggest a category from library tags without a model call (research R2).
+tagHints:
+  makanan_olahan: [keripik, sambal, kue, roti, snack, camilan, kerupuk, rendang, abon, dodol, cokelat, kacang]
+  minuman: [kopi, teh, jamu, minuman, sirup, jus, susu, es]
+  katering: [nasi, katering, bento, tumpeng, lauk, menu]
+  kosmetik: [sabun, skincare, lipstik, serum, lotion, kosmetik, parfum, masker]
+  fashion_batik: [batik, baju, kain, kemeja, hijab, dress, tenun, sarung]
+  kerajinan: [anyaman, kerajinan, rotan, keramik, tas, gerabah, kayu ukir]
+  rumah_tangga: [lilin, pembersih, deterjen, lap, peralatan, rumah]
+categories:
+  makanan_olahan:
+    gates: [BPOM-FOOD-01]
+    banned: {superlatives: MINOR, health: BLOCKER}
+    packs:
+      - {packId: category/food-id, version: 1}
+      - {packId: reg/halal-id, version: 1}
+      - {packId: reg/bpom-food-id, version: 1}
+  katering:
+    gates: [BPOM-FOOD-01]
+    banned: {superlatives: MINOR, health: BLOCKER}
+    packs:
+      - {packId: category/food-id, version: 1}
+      - {packId: reg/halal-id, version: 1}
+      - {packId: reg/bpom-food-id, version: 1}
+  minuman:
+    gates: [BPOM-FOOD-01]
+    banned: {superlatives: MINOR, health: BLOCKER}
+    packs:
+      - {packId: category/beverage-id, version: 1}
+      - {packId: reg/halal-id, version: 1}
+      - {packId: reg/bpom-food-id, version: 1}
+  kosmetik:
+    gates: [BPOM-COS-01]
+    banned: {superlatives: MINOR, cosmetic_medical: BLOCKER}
+    packs:
+      - {packId: category/cosmetics-id, version: 1}
+      - {packId: reg/halal-id, version: 1}
+      - {packId: reg/bpom-cos-id, version: 1}
+  fashion_batik:
+    gates: []
+    banned: {superlatives: MINOR, origin_claims: MAJOR}
+    packs:
+      - {packId: category/fashion-id, version: 1}
+  kerajinan:
+    gates: []
+    banned: {superlatives: MINOR, origin_claims: MAJOR}
+    packs:
+      - {packId: category/craft-id, version: 1}
+  rumah_tangga:
+    gates: []
+    banned: {superlatives: MINOR}
+    packs:
+      - {packId: category/general-id, version: 1}
+  lainnya:
+    gates: []
+    banned: {superlatives: MINOR}
+    packs:
+      - {packId: category/general-id, version: 1}

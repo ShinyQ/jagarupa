@@ -12,6 +12,13 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any
 
+from app.brand.ai import BrandModel
+from app.brand.catalogs import catalogs as brand_catalogs
+from app.brand.ports import BrandDeps
+from app.brand.reconciler import BrandReconciler
+from app.brand.repository import BrandRepository
+from app.brand.service import BrandService
+from app.brand.storage import BrandBlobStore
 from app.core.caller_auth import CallerVerifier, EntraCallerVerifier
 from app.core.config import Settings
 from app.credits.ledger import CreditLedger
@@ -33,6 +40,7 @@ from app.queue.fair_queue import FairQueue
 from app.runs.events import EventStore
 from app.runs.kinds import self_test  # noqa: F401 - registers the self_test kind
 from app.runs.kinds.base import Sleep, register
+from app.runs.kinds.brand_kit import BrandKitKind
 from app.runs.kinds.library_ingest import LibraryIngestKind
 from app.runs.repository import (
     CosmosEventRepository,
@@ -71,6 +79,9 @@ class Services:
     library_blobs: LibraryBlobStore | None = None
     library_search: LibrarySearchIndex | None = None
     library_ai: AiClients | None = None
+    brand_repo: BrandRepository | None = None
+    brand_blobs: BrandBlobStore | None = None
+    brand_model: BrandModel | None = None
 
     def __post_init__(self) -> None:
         self.platform = PlatformConfig.load(self.settings.platform_config_path)
@@ -99,6 +110,9 @@ class Services:
             platform=self.platform,
             settings=self.settings,
         )
+        self.brand: BrandService | None = None
+        self.brand_deps: BrandDeps | None = None
+        self.brand_reconciler: BrandReconciler | None = None
         self.library_deps: LibraryDeps | None = None
         self.library: LibraryService | None = None
         self.library_reconciler: LibraryReconciler | None = None
@@ -119,11 +133,40 @@ class Services:
             )
             self.library = LibraryService(self.library_deps, self.runs)
             self.library_reconciler = LibraryReconciler(self.library_deps, self.tenants, self.runs)
-            register(LibraryIngestKind(self.library_deps))
+            ingest_kind = LibraryIngestKind(self.library_deps)
+            register(ingest_kind)
+            self._wire_brand(ingest_kind)
+
+    def _wire_brand(self, ingest_kind: LibraryIngestKind) -> None:
+        """Feature 004: the brand slice needs the library (inputs, segmenter) and a model."""
+        if (
+            self.brand_repo is None
+            or self.brand_blobs is None
+            or self.brand_model is None
+            or self.library_deps is None
+        ):
+            return
+        self.brand_deps = BrandDeps(
+            settings=self.settings,
+            catalogs=brand_catalogs(),
+            repo=self.brand_repo,
+            blobs=self.brand_blobs,
+            library=self.library_deps,
+            model=self.brand_model,
+            audit=self.audit,
+            users=self.users,
+        )
+        self.brand = BrandService(self.brand_deps, self.runs)
+        self.brand_reconciler = BrandReconciler(self.brand_deps, self.brand, self.tenants)
+        register(BrandKitKind(self.brand_deps, self.brand))
+        ingest_kind.after_success = self.brand.on_library_ingest_succeeded
 
     @classmethod
     def from_cosmos(cls, settings: Settings) -> Services:
         settings.require_runtime()
+        from app.brand.ai import build_brand_model
+        from app.brand.repository import CosmosBrandRepository
+        from app.brand.storage import AzureBrandBlobStore
         from app.library.ai import build_ai_clients
         from app.library.repository import CosmosLibraryRepository
         from app.library.search.client import AzureLibrarySearchIndex
@@ -144,13 +187,18 @@ class Services:
             library_blobs=BlobLibraryStore(settings),
             library_search=AzureLibrarySearchIndex(settings),
             library_ai=build_ai_clients(settings),
+            brand_repo=CosmosBrandRepository(db["brands"]),
+            brand_blobs=AzureBrandBlobStore(settings),
+            brand_model=build_brand_model(settings),
         )
 
     async def close(self) -> None:
         if self.library_reconciler is not None:
             await self.library_reconciler.stop()
+        if self.brand_reconciler is not None:
+            await self.brand_reconciler.stop()
         await self.runs.shutdown()
-        clients: list[Any] = [self.library_blobs, self.library_search]
+        clients: list[Any] = [self.library_blobs, self.library_search, self.brand_blobs]
         if self.library_ai is not None:
             clients.extend(vars(self.library_ai).values())
         for client in clients:

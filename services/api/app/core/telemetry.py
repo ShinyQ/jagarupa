@@ -38,6 +38,10 @@ ALLOWED_ATTRIBUTES = {
     "output_tokens",
     "reasoning_tokens",
     "fallback",
+    # Auto brand kit (feature 004): ids, versions and model settings, never kit text.
+    "kit_version",
+    "stage",
+    "effort",
 }
 
 _tracer = trace.get_tracer("jagarupa.api")

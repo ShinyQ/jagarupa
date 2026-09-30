@@ -138,6 +138,13 @@ export function RunTimeline({
         const extra = codeText(data.code);
         return extra ? `${base}. ${extra}` : base;
       }
+      case "brandkit.section_ready": {
+        const section = String(event.data.section ?? "");
+        const key = `brand.section.${section}`;
+        return t("events.brandSectionReady", {
+          section: tRoot.has(key) ? tRoot(key) : section,
+        });
+      }
       default:
         return t("detail.progressFallback");
     }
