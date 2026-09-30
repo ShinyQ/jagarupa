@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "id": "14",
+  "runId": "r-01JAGARUPARUN00006A",
+  "seq": 14,
+  "type": "candidate.ready",
+  "ts": "2026-10-12T03:15:14.000Z",
+  "data": {
+    "candidateId": "cand-01JAGARUPACAND00001",
+    "index": 0,
+    "loop": 0,
+    "stage": "draft",
+    "path": "edit_mask",
+    "generationId": "g-01JAGARUPAGEN000001",
+    "ref": "runs/r-01JAGARUPARUN00006A/candidates/cand-01JAGARUPACAND00001.jpg",
+    "presetId": "pagi_di_warung",
+    "composited": true,
+    "safety": "pass",
+    "referenceCount": 3
+  }
+}

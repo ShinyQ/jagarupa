@@ -25,11 +25,15 @@ type PlanEstimates = { key: string; items: CostEstimate[] | null };
  * Engine selector (FR-014, FR-015): one responsive radio card list (one
  * column on phones, two from `md`), pre-filled with the effective default,
  * only allowed and available engines, estimates refreshed 300 ms after the
- * render plan changes. Hosts read `canStart` from `onChange`.
+ * render plan changes. Hosts read `canStart` from `onChange`. Hosts that price
+ * their own plan (006 Studio: `POST /api/v1/campaigns/estimate`) pass
+ * `estimates` instead of `plan`.
  */
 export function EnginePicker({
   catalog,
   plan,
+  estimates,
+  estimatesLoading = false,
   onChange,
   disabled = false,
   className,
@@ -37,6 +41,9 @@ export function EnginePicker({
   catalog: ImageEngineList;
   /** Render plan to price; without it the catalog's default-plan estimates are shown. */
   plan?: RenderPlanInput | null;
+  /** Estimates priced by the host; `null` means none could be computed. Overrides `plan`. */
+  estimates?: CostEstimate[] | null;
+  estimatesLoading?: boolean;
   onChange?: (selection: EngineSelection) => void;
   disabled?: boolean;
   className?: string;
@@ -59,8 +66,11 @@ export function EnginePicker({
   const [allowFallback, setAllowFallback] = useState(catalog.autoFallback);
   const [planEstimates, setPlanEstimates] = useState<PlanEstimates | null>(null);
 
-  const planKey = plan ? JSON.stringify(plan) : null;
-  const loading = planKey !== null && planEstimates?.key !== planKey;
+  const external = estimates !== undefined;
+  const planKey = !external && plan ? JSON.stringify(plan) : null;
+  const loading = external
+    ? estimatesLoading
+    : planKey !== null && planEstimates?.key !== planKey;
 
   useEffect(() => {
     if (planKey === null) return;
@@ -77,6 +87,9 @@ export function EnginePicker({
   }, [planKey]);
 
   function estimateFor(id: string): CostEstimate | null {
+    if (external) {
+      return loading ? null : (estimates?.find((item) => item.engineId === id) ?? null);
+    }
     if (planKey === null) {
       return catalog.items.find((engine) => engine.id === id)?.estimate ?? null;
     }

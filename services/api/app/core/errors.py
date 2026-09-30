@@ -52,6 +52,20 @@ ERROR_STATUS: dict[str, int] = {
     "BRAND_KIT_NONE": 404,
     "REGULATED_FORMAT_INVALID": 422,
     "REGULATED_ATTESTATION_REQUIRED": 422,
+    # 006 campaign engine
+    "CLAIM_BLOCKED": 422,
+    "CLAIM_CONFIRMATION_REQUIRED": 422,
+    "PRODUCT_NOT_READY": 422,
+    "PRODUCT_NOT_ALLOWED": 422,
+    "REGULATED_DISPLAY_INVALID": 422,
+    "ESTIMATE_UNAVAILABLE": 503,
+    "PICK_NOT_AWAITED": 409,
+    "CANDIDATE_NOT_FOUND": 404,
+    "REPLAY_PIN_LIMIT": 409,
+    "REPLAY_SOURCE_INVALID": 409,
+    "REPLAY_ACTION_UNAVAILABLE": 409,
+    # Startup refusal (model policy guard); never returned to a seller request.
+    "MODEL_POLICY_VIOLATION": 500,
     "INTERNAL_ERROR": 500,
 }
 
@@ -65,7 +79,33 @@ EVENT_ONLY_CODES = {
     "IMAGE_QUOTA_EXHAUSTED",
     "IMAGE_SAFETY_UNAVAILABLE",
     "IMAGE_ENGINE_ERROR",
+    # 006 campaign engine terminal run codes.
+    "BRIEF_AGENT_FAILED",
+    "ART_DIRECTOR_FAILED",
+    "NO_CANDIDATES",
+    "RUN_DEADLINE_EXCEEDED",
 }
+
+CAMPAIGN_CODES = frozenset(
+    {
+        "CLAIM_BLOCKED",
+        "CLAIM_CONFIRMATION_REQUIRED",
+        "PRODUCT_NOT_READY",
+        "PRODUCT_NOT_ALLOWED",
+        "REGULATED_DISPLAY_INVALID",
+        "ESTIMATE_UNAVAILABLE",
+        "PICK_NOT_AWAITED",
+        "CANDIDATE_NOT_FOUND",
+        "REPLAY_PIN_LIMIT",
+        "REPLAY_SOURCE_INVALID",
+        "REPLAY_ACTION_UNAVAILABLE",
+        "BRIEF_AGENT_FAILED",
+        "ART_DIRECTOR_FAILED",
+        "NO_CANDIDATES",
+        "RUN_DEADLINE_EXCEEDED",
+        "MODEL_POLICY_VIOLATION",
+    }
+)
 
 ALL_CODES = set(ERROR_STATUS) | EVENT_ONLY_CODES
 
@@ -109,6 +149,18 @@ _DEFAULT_MESSAGES = {
     "BRAND_KIT_NONE": "The shop has no active brand kit yet.",
     "REGULATED_FORMAT_INVALID": "Some registration or certificate details are invalid.",
     "REGULATED_ATTESTATION_REQUIRED": "Confirm that the details are correct before saving.",
+    "CLAIM_BLOCKED": "A claim or promo detail is not allowed.",
+    "CLAIM_CONFIRMATION_REQUIRED": "Confirm the flagged claims before starting.",
+    "PRODUCT_NOT_READY": "The product photo or its cutout is not ready yet.",
+    "PRODUCT_NOT_ALLOWED": "Only one product can be used per campaign.",
+    "REGULATED_DISPLAY_INVALID": "Halal or registration display does not match the product data.",
+    "ESTIMATE_UNAVAILABLE": "The cost estimate is unavailable; the run cannot start.",
+    "PICK_NOT_AWAITED": "This run is not waiting for a pick.",
+    "CANDIDATE_NOT_FOUND": "Candidate not found.",
+    "REPLAY_PIN_LIMIT": "The pinned replay limit has been reached.",
+    "REPLAY_SOURCE_INVALID": "This run cannot be pinned as a replay.",
+    "REPLAY_ACTION_UNAVAILABLE": "This action is not available on a replay.",
+    "MODEL_POLICY_VIOLATION": "The configured model or reasoning effort breaks the model policy.",
     "INTERNAL_ERROR": "Unexpected error.",
 }
 

@@ -1,0 +1,14 @@
+# Reason chips (FR-050, FR-051, research R14). Multiplicative, bounded update of per-preset weights;
+# a multiplier of 1.0 leaves weights unchanged (logged for 007 calibration only). Renormalized with a
+# `floor` share per preset; the brand default preset starts boosted by `defaultBoost`.
+version: 1
+floor: 0.10
+defaultBoost: 1.5
+chips:
+  - {id: ini_bagus, labelKey: chips.ini_bagus, effect: {multiplier: 1.15}}
+  - {id: terlalu_ai, labelKey: chips.terlalu_ai, effect: {multiplier: 0.9}}
+  - {id: warna_norak, labelKey: chips.warna_norak, effect: {multiplier: 0.9}}
+  - {id: produknya_beda, labelKey: chips.produknya_beda, effect: {multiplier: 1.0}}
+  - {id: kurang_lokal, labelKey: chips.kurang_lokal, effect: {multiplier: 0.9}}
+  - {id: terlalu_ramai, labelKey: chips.terlalu_ramai, effect: {multiplier: 0.9}}
+  - {id: teks_tidak_natural, labelKey: chips.teks_tidak_natural, effect: {multiplier: 1.0}}

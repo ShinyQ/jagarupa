@@ -45,7 +45,9 @@ jobs:
       AZURE_RESOURCE_GROUP: RG-RnD-JagaRupa
       JR_IMAGE_TAG: ${{ github.sha }}
       E2E_MAX_IMAGE_RUNS: "1"
-      E2E_IMAGE_RUN_KINDS: ""
+      # 006: the Studio happy path spends exactly one campaign run (quota guard counts it).
+      E2E_IMAGE_RUN_KINDS: "campaign"
+      E2E_STUDIO: "1"
     steps:
       - name: Preflight (pipeline identity bootstrapped and granted?)
         id: preflight

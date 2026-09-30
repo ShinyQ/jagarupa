@@ -77,6 +77,8 @@ One category, one home. Do not reintroduce root-level `types/`, `hooks/`, or `co
 | Tenant context | `services/api/app/tenancy/context.py`, `services/api/app/core/caller_auth.py` |
 | Run lifecycle | `services/api/app/runs/` (`service`, `events`, `sse`, `recovery`, `kinds/self_test`) |
 | Credits ledger, fair queue, G1 gate | `services/api/app/credits/`, `services/api/app/queue/fair_queue.py`, `services/api/app/guardrails/input_gate.py` |
+| Campaign engine (006: workflow, executors, hooks, agents, G3) | `services/api/app/campaign/`, `services/api/app/guardrails/{input_gate,tool_output}.py`, `services/api/app/runs/kinds/{campaign,campaign_replay}.py` |
+| Studio (006) | `app/(seller)/app/studio/`, `components/campaign/`, `lib/actions/campaign/` |
 | Platform config (plans, prices, engines) | `services/api/config/{platform,image_engines}.yaml` |
 | Frozen contracts | `contracts/` (`openapi/`, `events/`, `mcp/`) |
 | CI, CD | `.github/workflows/ci.yml` (`ci-gate` is the single required check), `.github/workflows/deploy.yml` |

@@ -1,0 +1,57 @@
+# G1 name check (feature 006, FR-009, research R8). Curated seed of public figures and competitor
+# brands that must not appear in a seller brief (no real person endorsement, no comparative claims
+# against named brands). Matching is case-insensitive on word boundaries over every free-text brief
+# field. Capitalized name sequences not on these lists are only flagged for the rules hook.
+# Curated seed, not a validated corpus; 008 may extend it per tenant category.
+version: 1
+realPeople:
+  - Joko Widodo
+  - Jokowi
+  - Prabowo
+  - Prabowo Subianto
+  - Gibran Rakabuming
+  - Anies Baswedan
+  - Ganjar Pranowo
+  - Sri Mulyani
+  - Megawati
+  - Raffi Ahmad
+  - Nagita Slavina
+  - Deddy Corbuzier
+  - Atta Halilintar
+  - Aurel Hermansyah
+  - Ria Ricis
+  - Baim Wong
+  - Luna Maya
+  - Agnez Mo
+  - Isyana Sarasvati
+  - Raisa Andriana
+  - Iqbaal Ramadhan
+  - Fadil Jaidi
+  - Arief Muhammad
+  - Cristiano Ronaldo
+  - Lionel Messi
+  - Taylor Swift
+competitors:
+  - Indomie
+  - Mie Sedaap
+  - Sarimi
+  - Aqua
+  - Le Minerale
+  - Teh Botol Sosro
+  - Kapal Api
+  - Good Day
+  - Chitato
+  - Qtela
+  - Wardah
+  - Emina
+  - Scarlett Whitening
+  - Somethinc
+  - MS Glow
+  - Kopi Kenangan
+  - Janji Jiwa
+  - Fore Coffee
+  - Mixue
+  - Starbucks
+  - Chatime
+  - Richeese
+  - Geprek Bensu

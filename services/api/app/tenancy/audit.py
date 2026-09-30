@@ -36,6 +36,11 @@ AUDIT_ACTIONS = {
     "brand.autostart_triggered",
     "image.safety_flagged",
     "image.safety_discarded",
+    "campaign.run_completed",
+    "campaign.pick",
+    "campaign.replay_pinned",
+    "campaign.replay_unpinned",
+    "safety.g3_dropped",
 }
 
 

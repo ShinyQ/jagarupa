@@ -119,6 +119,8 @@ flowchart TD
     SV --> HA(["Human approval<br/>seller or Marketing + Compliance"])
 ```
 
+Feature 006 implementation note: after composite-back the engine renders N quota-aware drafts (default 4, low quality), emits `pick.requested` and waits up to 10 minutes for the seller's pick 1 of N (auto-pick of the default-preset candidate at expiry, skipped when N = 1); only the picked draft is refined at final quality and enters the Guardian loop (cap 2 for every tenant). Channels marked `real_photo_only` or `cutout_on_white` skip image, pick and loop.
+
 Every model call passes the `jr-guardrail` deployment filter (G2). Tool and MCP outputs pass G3 middleware (schema validation + Prompt Shields for indirect injection). Details: [13-guardrails-and-safety](../research/technical/13-guardrails-and-safety.md).
 
 ---

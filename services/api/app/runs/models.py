@@ -7,6 +7,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from app.brand.models import BrandKitRunInput
+from app.campaign.models import CampaignBrief, CampaignReplayInput
 
 RunState = Literal["queued", "running", "succeeded", "failed", "blocked", "cancelled"]
 TERMINAL_STATES: frozenset[str] = frozenset({"succeeded", "failed", "blocked", "cancelled"})
@@ -25,6 +26,14 @@ EVENT_TYPES: tuple[str, ...] = (
     "image.engine_switched",
     "image.partial",
     "image.generated",
+    "agent.step",
+    "candidate.ready",
+    "pick.requested",
+    "pick.received",
+    "guardian.finding",
+    "guardian.verdict",
+    "loop.iteration",
+    "copy.ready",
 )
 TERMINAL_EVENT_TYPES: frozenset[str] = frozenset({"run.succeeded", "run.failed", "run.cancelled"})
 TERMINAL_EVENT_FOR_STATE = {
@@ -58,14 +67,15 @@ class ImageProbeInput(BaseModel):
 
 class CreateRunRequest(BaseModel):
     """Tenant never appears here (FR-016); unknown fields are rejected. The input model is chosen
-    by `kind` (004 adds `brand_kit` with `BrandKitRunInput`)."""
+    by `kind` (004 adds `brand_kit` with `BrandKitRunInput`, 006 adds `campaign` with
+    `CampaignBrief` and `campaign_replay` with `CampaignReplayInput`)."""
 
     model_config = ConfigDict(extra="forbid")
 
-    kind: Literal["self_test", "brand_kit", "image_probe"] = Field(
+    kind: Literal["self_test", "brand_kit", "image_probe", "campaign", "campaign_replay"] = Field(
         description="Later features extend the enum"
     )
-    input: SelfTestInput | BrandKitRunInput | ImageProbeInput
+    input: SelfTestInput | BrandKitRunInput | ImageProbeInput | CampaignBrief | CampaignReplayInput
 
     @model_validator(mode="before")
     @classmethod
@@ -76,6 +86,8 @@ class CreateRunRequest(BaseModel):
             "self_test": SelfTestInput,
             "brand_kit": BrandKitRunInput,
             "image_probe": ImageProbeInput,
+            "campaign": CampaignBrief,
+            "campaign_replay": CampaignReplayInput,
         }
         model = models.get(data.get("kind"))
         raw = data.get("input", {} if data.get("kind") == "self_test" else None)
@@ -143,6 +155,9 @@ class Run(BaseModel):
     outcome: RunOutcome | None = None
     cancelRequested: bool = False
     image: dict[str, Any] | None = None
+    # Feature 006 campaign block (data-model section 1); mutated by the run kind and persisted
+    # with run updates and the terminal write, like `image`.
+    campaign: dict[str, Any] | None = None
     createdAt: str
     startedAt: str | None = None
     endedAt: str | None = None

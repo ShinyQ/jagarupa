@@ -27,14 +27,23 @@ class RunCancelled(Exception):
 
 
 class RunFailed(Exception):
-    """Raised by a kind to end the run with a stable failure code (credits are refunded).
-    `state="blocked"` is used when a guardrail stopped the run (`guardrail.blocked` emitted)."""
+    """Raised by a kind to end the run with a stable failure code. Unused credits are refunded:
+    `actual_credits` (operations already completed, for example image renders before a deadline)
+    is settled and the rest refunded. `state="blocked"` is used when a guardrail stopped the run
+    (`guardrail.blocked` emitted); safety blocks always refund in full."""
 
-    def __init__(self, code: str, reason: str = "kind_failed", state: str = "failed") -> None:
+    def __init__(
+        self,
+        code: str,
+        reason: str = "kind_failed",
+        state: str = "failed",
+        actual_credits: int = 0,
+    ) -> None:
         super().__init__(code)
         self.code = code
         self.reason = reason
         self.state = state
+        self.actual_credits = actual_credits
 
 
 @dataclass
@@ -55,6 +64,10 @@ class ExecutionContext:
     # Run document `image` block for image-producing kinds (feature 005); mutations are persisted
     # with the terminal write.
     image: dict[str, Any] | None = None
+    # Run document `campaign` block (feature 006), persisted like `image`; `save()` writes the run
+    # document now (for example the pick state) instead of waiting for the terminal write.
+    campaign: dict[str, Any] | None = None
+    save: Callable[[], Awaitable[None]] | None = None
 
 
 class RunKind(Protocol):
@@ -82,7 +95,9 @@ class ImageKindInput(BaseModel):
 
 class ImageKind(Protocol):
     """Kinds with `produces_images = True` implement `image_request`; admission resolves the
-    engine and adds the image credits to the base price before reserving (feature 005)."""
+    engine and adds the image credits to the base price before reserving (feature 005). A kind
+    may also implement `needs_images(data) -> bool` to skip engine resolution for one input
+    (006: briefs whose channels are all non-generative)."""
 
     produces_images: bool
 
@@ -97,6 +112,12 @@ class AdmissionHooks(Protocol):
     async def before_admit(self, ctx: TenantContext, data: BaseModel) -> None: ...
 
     async def after_admit(self, ctx: TenantContext, data: BaseModel, run_id: str) -> None: ...
+
+    def run_block(self, data: BaseModel) -> dict[str, Any] | None:
+        """Initial `campaign` block of the run document (feature 006)."""
+
+    def max_active_runs(self, data: BaseModel) -> int | None:
+        """Per-tenant active runs for this kind; admission uses min(this, plan)."""
 
 
 _REGISTRY: dict[str, RunKind] = {}

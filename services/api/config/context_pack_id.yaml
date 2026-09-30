@@ -1,0 +1,84 @@
+# Indonesian context pack for the Art Director (doc 20 technique 4, research R7).
+# Shot specs may only use setting and prop ids listed here; free text is checked against the negative
+# list. Everyday modern Indonesia, not stereotypes. `categories` are the 004 brand product categories
+# (config/brand/category_packs.yaml); `all` means every category. `text` is what the fixed prompt
+# template renders (English, engine-facing).
+version: 1
+
+categories: [makanan_olahan, minuman, katering, kosmetik, fashion_batik, kerajinan, rumah_tangga, lainnya]
+
+settings:
+  warung_counter: {text: "small warung counter with a worn wooden table", categories: [makanan_olahan, minuman, katering, lainnya]}
+  kios_pasar: {text: "stall in a traditional market (kios pasar) with bamboo tampah trays", categories: [makanan_olahan, katering, kerajinan, lainnya]}
+  teras_rumah: {text: "front terrace of a landed house (rumah tapak) with patterned tiles and a plastic chair", categories: [all]}
+  dapur_rumah: {text: "home kitchen with terrazzo tiles and a simple gas stove", categories: [makanan_olahan, minuman, katering, rumah_tangga]}
+  kamar_kos: {text: "tidy boarding room (kos) desk with everyday items", categories: [kosmetik, fashion_batik, minuman, rumah_tangga, lainnya]}
+  toko_kelontong: {text: "neighbourhood toko kelontong shelf without visible brands", categories: [makanan_olahan, minuman, rumah_tangga, lainnya]}
+  lapak_kaki_lima: {text: "street food cart (lapak kaki lima) in late afternoon", categories: [makanan_olahan, katering, minuman]}
+  ruang_tamu: {text: "living room with a lace table cloth and a wooden side table", categories: [all]}
+  meja_kerja: {text: "co-working desk with a laptop pushed aside", categories: [minuman, kosmetik, lainnya]}
+  meja_rias: {text: "simple vanity table by a window", categories: [kosmetik, fashion_batik]}
+  gantungan_baju: {text: "clothes rail against a plain painted wall in a small home boutique", categories: [fashion_batik]}
+  bengkel_kerajinan: {text: "small craft workshop bench with hand tools", categories: [kerajinan]}
+  meja_makan_keluarga: {text: "family dining table with rice and side dishes", categories: [makanan_olahan, katering, minuman]}
+  etalase_toko: {text: "glass display case in a small shop", categories: [kosmetik, rumah_tangga, kerajinan, makanan_olahan, lainnya]}
+
+props:
+  cobek_ulekan: {text: "cobek ulekan stone mortar with a little sambal", categories: [makanan_olahan, katering]}
+  daun_pisang: {text: "a piece of banana leaf (daun pisang)", categories: [makanan_olahan, katering, minuman]}
+  cabai_merah: {text: "two fresh red chilies", categories: [makanan_olahan, katering]}
+  piring_enamel: {text: "white enamel plate with a blue rim", categories: [makanan_olahan, katering]}
+  gelas_belimbing: {text: "ribbed belimbing drinking glass", categories: [minuman, makanan_olahan, katering]}
+  besek_bambu: {text: "woven bamboo besek box", categories: [makanan_olahan, katering, kerajinan]}
+  tampah_bambu: {text: "round bamboo tampah tray", categories: [makanan_olahan, kerajinan, katering]}
+  tikar_pandan: {text: "woven pandan mat", categories: [kerajinan, fashion_batik, makanan_olahan]}
+  rantang: {text: "stacked metal rantang food carrier", categories: [katering, makanan_olahan]}
+  termos_plastik: {text: "plastic thermos flask", categories: [minuman]}
+  toples_kaca: {text: "glass toples jar with a red lid", categories: [makanan_olahan]}
+  kain_batik_lipat: {text: "neatly folded batik cloth", categories: [fashion_batik, kerajinan]}
+  anyaman_pandan: {text: "small woven pandan basket", categories: [kerajinan, rumah_tangga]}
+  handuk_kecil: {text: "small folded hand towel", categories: [kosmetik, rumah_tangga]}
+  tanaman_pot: {text: "potted plant in a plastic pot", categories: [all]}
+  kursi_plastik: {text: "stackable plastic chair", categories: [all]}
+  motor_bebek: {text: "parked underbone motorbike softly out of focus", categories: [minuman, makanan_olahan, lainnya]}
+  kantong_kertas: {text: "plain brown paper bag", categories: [all]}
+  gantungan_kayu: {text: "wooden clothes hanger", categories: [fashion_batik]}
+  cermin_bulat: {text: "small round mirror", categories: [kosmetik]}
+
+# Keyed by the shot spec `lighting.source` enum.
+light:
+  window_left: {text: "soft window light from the left"}
+  window_right: {text: "soft window light from the right"}
+  overcast_daylight: {text: "overcast rainy season daylight"}
+  golden_hour_back: {text: "golden hour backlight"}
+  hard_sun: {text: "hard tropical noon sun with crisp shadows"}
+  mixed_daylight: {text: "mixed daylight and indoor light"}
+  warm_indoor: {text: "warm indoor lamp light"}
+
+# Case-insensitive word-boundary terms rejected in any shot spec free text (research R7).
+negative:
+  all:
+    - snow
+    - snowy
+    - fireplace
+    - maple
+    - scandi
+    - scandinavian
+    - european cafe
+    - parisian cafe
+    - suburban lawn
+    - picket fence
+    - western storefront
+    - christmas tree
+    - autumn leaves
+    - log cabin
+    - farmhouse kitchen
+  # Stereotype defaults (004 context pack negative list) and category extras.
+  makanan_olahan: [rice terraces, temple, wine glass]
+  minuman: [wine glass, beer, cocktail bar]
+  katering: [rice terraces, temple, wine glass]
+  kosmetik: [sterile white studio, lab coat]
+  fashion_batik: [traditional ceremony costume, runway]
+  kerajinan: [temple, museum display]
+  rumah_tangga: [sterile white studio]
+  lainnya: []

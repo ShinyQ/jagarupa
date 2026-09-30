@@ -46,7 +46,7 @@ Phase 0 decisions for [plan.md](plan.md). Every Technical Context unknown is res
 
 ## R8. G1 input gate implementation
 
-- **Decision**: Replace the 001 default gate: concatenate free-text fields with field markers; call Content Safety `text:shieldPrompt` (user prompt) and `text:analyze` with blocklists `jr-id-terms` and `jr-brand-banned` (`haltOnBlocklistHit`), severity policy 0 pass, 2 or more block for input; a name check from a curated public-figure and competitor list (YAML) plus capitalized-name heuristics flagged to the rules hook; timeout 3 s, fail closed. Reason codes: `prompt_attack`, `harm_<category>`, `blocklist_<list>`, `real_person`, `competitor`. Rules pre-check hook (008) runs after G1 in admission for claims.
+- **Decision**: Replace the 001 default gate: concatenate free-text fields with field markers; call Content Safety `text:shieldPrompt` (user prompt) and `text:analyze` with blocklists `jr-id-terms` and `jr-brand-banned` (`haltOnBlocklistHit`), severity policy 0 pass, 2 or more block for input; a name check from a curated public-figure and competitor list (YAML) plus capitalized-name heuristics flagged to the rules hook; timeout 3 s, fail closed. Reason codes: `prompt_attack`, `harm_<category>`, `blocklist_<list>`, `real_person`, `competitor`. The rules pre-check hook (008) runs in the kind admission checks for claims, before G1 (see FR-008 order), so a known BLOCKER claim is refused with its rule id before any Content Safety call.
 - **Rationale**: Doc 13 section 2 and 4; Bahasa not trained for harm models, so blocklists matter.
 - **Alternatives**: LLM classifier for G1 (slower, costlier, not deterministic).
 

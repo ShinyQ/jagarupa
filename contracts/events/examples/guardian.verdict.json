@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "id": "28",
+  "runId": "r-01JAGARUPARUN00006A",
+  "seq": 28,
+  "type": "guardian.verdict",
+  "ts": "2026-10-12T03:15:28.000Z",
+  "data": {
+    "candidateId": "cand-01JAGARUPACAND00005",
+    "stage": "in_loop",
+    "loop": 0,
+    "verdict": "refine",
+    "score": 71,
+    "slopScore": 78,
+    "judge": "final",
+    "borderline": true,
+    "counts": {
+      "blocker": 0,
+      "major": 1,
+      "minor": 1,
+      "info": 0
+    },
+    "route": "art_director"
+  }
+}

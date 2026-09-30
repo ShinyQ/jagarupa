@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from . import (
     audit,
     brand,
+    campaigns,
     credits,
     engines,
     generations,
@@ -25,5 +26,6 @@ for module in (
     runs,
     library,
     brand,
+    campaigns,
 ):
     router.include_router(module.router)

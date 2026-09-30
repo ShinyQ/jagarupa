@@ -1,0 +1,52 @@
+# Seed banned copy phrases (doc 20 section 3, SLP-T01), used by the Copywriter checks until the 008
+# slop-detector rules pack is installed. Case-insensitive, word-boundary match. Curated, not a
+# validated corpus; brand banned terms are added per run.
+version: 1
+en:
+  - elevate
+  - unleash
+  - unlock
+  - delve
+  - tapestry
+  - seamless
+  - game-changer
+  - game changer
+  - revolutionize
+  - in today's fast-paced world
+  - in today's digital age
+  - look no further
+  - take it to the next level
+  - embark on
+  - a testament to
+  - whether you're
+  - dive into
+  - next-level
+  - say goodbye to
+  - discover the magic
+  - crafted with love
+  - look and feel your best
+  - not just a
+  - the perfect blend
+id:
+  - di era digital
+  - di era modern
+  - tak hanya itu
+  - tidak hanya itu
+  - mari kita
+  - menyelami
+  - tidak dapat dipungkiri
+  - tak dapat dipungkiri
+  - krusial
+  - ke level berikutnya
+  - rasakan pengalaman
+  - solusi terbaik
+  - hadir untuk menjawab
+  - wujudkan impian
+  - dengan bangga mempersembahkan
+  - jangan lewatkan kesempatan emas
+  - dirancang khusus untuk anda
+  - perpaduan sempurna
+  - kualitas premium
+  - sensasi yang tak terlupakan
+  - memanjakan lidah
+  - temukan kesempurnaan

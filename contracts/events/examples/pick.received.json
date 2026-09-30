@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "id": "21",
+  "runId": "r-01JAGARUPARUN00006A",
+  "seq": 21,
+  "type": "pick.received",
+  "ts": "2026-10-12T03:15:21.000Z",
+  "data": {
+    "candidateId": "cand-01JAGARUPACAND00002",
+    "auto": false,
+    "chips": [
+      {
+        "candidateId": "cand-01JAGARUPACAND00002",
+        "chip": "ini_bagus"
+      },
+      {
+        "candidateId": "cand-01JAGARUPACAND00004",
+        "chip": "terlalu_ai"
+      }
+    ]
+  }
+}

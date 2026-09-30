@@ -1,4 +1,4 @@
-/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003, 004 and 005 additions. */
+/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003 to 006 additions. */
 export const API_ERROR_CODES = [
   "UNAUTHENTICATED",
   "NO_ACCESS",
@@ -50,6 +50,23 @@ export const API_ERROR_CODES = [
   "IMAGE_QUOTA_EXHAUSTED",
   "IMAGE_SAFETY_UNAVAILABLE",
   "IMAGE_ENGINE_ERROR",
+  // 006 campaign engine (specs/006-campaign-engine/contracts/error-codes.md)
+  "CLAIM_BLOCKED",
+  "CLAIM_CONFIRMATION_REQUIRED",
+  "PRODUCT_NOT_READY",
+  "PRODUCT_NOT_ALLOWED",
+  "REGULATED_DISPLAY_INVALID",
+  "ESTIMATE_UNAVAILABLE",
+  "PICK_NOT_AWAITED",
+  "CANDIDATE_NOT_FOUND",
+  "REPLAY_PIN_LIMIT",
+  "REPLAY_SOURCE_INVALID",
+  "REPLAY_ACTION_UNAVAILABLE",
+  "BRIEF_AGENT_FAILED",
+  "ART_DIRECTOR_FAILED",
+  "NO_CANDIDATES",
+  "RUN_DEADLINE_EXCEEDED",
+  "MODEL_POLICY_VIOLATION",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

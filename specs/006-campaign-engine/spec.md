@@ -217,7 +217,7 @@ The owner pins a good completed run as a replay. If the live demo fails (quota, 
 - The chat deployment is throttled or erroring: the agent call falls back to `chat-fallback` (Sol, effort high) and the run records `degraded`; if both fail, the step fails with a coded reason.
 - The vision-judge deployment is unavailable during the Guardian hook: handled by 007; the engine only sees the verdict.
 - Structured output from an agent is invalid: one repair retry, then fallback deployment, then the step fails; an invalid Guardian verdict counts as a failed attempt (007).
-- The api restarts mid-run: 001 recovery marks the run failed with `SYSTEM_RESTART`, refunds unused credits and appends a terminal event.
+- The api restarts mid-run: 001 recovery marks the run failed with `SYSTEM_RESTART`, refunds unused credits and appends a terminal event. This includes a run awaiting a pick: the in-process pick gate is lost on restart, so the run is failed and refunded rather than resumed.
 - The seller cancels while a single image call is in flight: that call's cost is settled if it completes; its output is discarded.
 - Events expired (older than 7 days) and the run was not pinned: the run page shows the stored result summary without the timeline (`RUN_HISTORY_EXPIRED`).
 - A demo session starts a live campaign: allowed per demo allowlist (runs start), subject to the demo tenant's credit grant; pins and reason chips are refused for demo sessions.
@@ -238,7 +238,7 @@ The owner pins a good completed run as a replay. If the live demo fails (quota, 
 
 **Admission and input gate**
 
-- **FR-008**: Admission MUST follow the 001 order (tenant context, permission `runs.start`, G1, credit reservation, queue) and additionally check, before the credit reservation: brand resolved (`BRAND_KIT_NONE` if none), product readiness (cutout ready for generative channels), engine resolution (005 `resolve_engine`) and a successful estimate; each refusal returns a coded, localized reason and creates no run.
+- **FR-008**: Admission MUST follow the 001 order (tenant context, permission `runs.start`, G1, credit reservation, queue) and additionally check, before the credit reservation: brand resolved (`BRAND_KIT_NONE` if none), product readiness (cutout ready for generative channels), engine resolution (005 `resolve_engine`) and a successful estimate; each refusal returns a coded, localized reason and creates no run. Order: tenant context, permission, brief validation, brand, product readiness and regulated display, rules pre-check (FR-010), engine resolution and estimate (the kind admission checks, deterministic and cheap), then G1, credit reservation and queue.
 - **FR-009**: The G1 input gate MUST screen every free-text brief field (Bahasa and, when entered, English) with prompt attack detection, text moderation, the `jr-id-terms` and `jr-brand-banned` blocklists and a real-person and competitor name check; it MUST fail closed (`G1_UNAVAILABLE`) and record its decision (allow or block, reason code, gate version) on the run.
 - **FR-010**: Admission MUST call the rules pre-check hook (008) on claims and promo fields; BLOCKER findings MUST refuse the run with rule id and fix hint; MAJOR findings MUST require an explicit recorded confirmation by the user before start. Until 008 provides packs, the default pre-check MUST at least block the golden must-refuse terms through `jr-brand-banned`. The Studio MUST also offer the same pre-check on demand while the form is filled, so findings appear next to the claims field before start.
 - **FR-011**: Refusals MUST be shown in Bahasa (English on toggle) with the field to change and a suggested fix, never with raw model or service output.
@@ -350,7 +350,7 @@ The owner pins a good completed run as a replay. If the live demo fails (quota, 
 
 **Tenancy, security and observability**
 
-- **FR-069**: All campaign data (runs, candidates, picks, chips, replays, audit) MUST be tenant-scoped with the tenant taken only from the session; every read, pick, link, pin and replay MUST verify ownership and return not-found for other tenants; a cross-tenant negative test suite MUST cover brief options, estimate, run detail, candidate links, pick, chips, pin and replay.
+- **FR-069**: All campaign data (runs, candidates, picks, chips, replays, audit) MUST be tenant-scoped with the tenant taken only from the session; every read, pick, link, pin and replay MUST verify ownership and return not-found for other tenants; a cross-tenant negative test suite MUST cover brief options, estimate, claims pre-check, run detail, candidate links, pick, chips, pin and replay.
 - **FR-070**: Every agent step, image step, hook call and loop MUST emit OTel GenAI spans with `jagarupa.tenant`, `jagarupa.run`, `jagarupa.engine`, `jagarupa.loop`, `jagarupa.verdict`, `jagarupa.cost` and latency attributes, and text calls MUST record deployment and reasoning effort; traces and logs MUST NOT contain free-text brief content, prompts or personal data.
 - **FR-071**: The engine MUST use only the deployments `chat` (Luna `xhigh`), `chat-fallback` (Sol `high`) and, through the 007 hook, `vision-judge` (Sol `high`); it MUST refuse to start if configured effort exceeds `high` for Sol and MUST never use `gpt-6-astra` or `max` effort.
 - **FR-072**: Demo sessions MUST be able to start and cancel campaign runs and replays and submit picks for the demo tenant `t-umkm-busari` (demo allowlist extended explicitly); pins and reason chip storage MUST be refused for demo sessions.
@@ -404,6 +404,7 @@ Removed by descope (2026-09-30): FR-003 (enterprise brief fields).
 - The UMKM playbook knowledge base (`kb-umkm-playbook`, Foundry IQ) is owned by 008; this engine consumes its cited guidance only optionally through the Brand Knowledge hook.
 - Voice brief (speech to text into the form) is a later enhancement; the form is typed or tapped.
 - The api runs as a single replica (001, 002), so pick waits and live fan-out are in-process with events persisted.
+- Candidates, raw generations and replays stay in Indonesia Central storage; brief text is processed outside Indonesia only by the East US 2 model deployments, which the 001 consent text already discloses.
 
 ## Out of Scope
 

@@ -89,7 +89,13 @@ class RunService:
             if before_admit is not None:
                 await before_admit(ctx, data)
             image_block, image_credits = None, 0
-            if getattr(kind, "produces_images", False):
+            needs_images = getattr(kind, "needs_images", None)
+            produces = (
+                needs_images(data)
+                if needs_images is not None
+                else getattr(kind, "produces_images", False)
+            )
+            if produces:
                 # Engine resolution and image pricing before any reservation (FR-009).
                 if self.images is None:
                     raise JrError(
@@ -122,20 +128,31 @@ class RunService:
                     after={
                         "reasonCode": decision.reason_code,
                         "gateVersion": decision.gate_version,
+                        "field": getattr(decision, "field", None),
                     },
                 )
-                raise JrError(
-                    "INPUT_BLOCKED", details={"reasonCode": decision.reason_code, "stage": "G1"}
-                )
+                details = {"reasonCode": decision.reason_code, "stage": "G1"}
+                if getattr(decision, "field", None):
+                    details["field"] = decision.field
+                raise JrError("INPUT_BLOCKED", details=details)
 
             plan = self.platform.plan(ctx.tenant.plan)
             estimate = kind.estimate_credits(data, self.platform) + image_credits
             run_id = run_id or f"r-{ulid()}"
+            run_block = getattr(kind, "run_block", None)
+            campaign_block = run_block(data) if run_block is not None else None
+            max_active = plan.max_active_runs
+            kind_cap = getattr(kind, "max_active_runs", None)
+            if kind_cap is not None:
+                # Kinds may lower (never raise) per-tenant concurrency (006 campaign profile).
+                cap = kind_cap(data)
+                if cap:
+                    max_active = max(1, min(max_active, int(cap)))
             ticket = Ticket(
                 run_id=run_id,
                 tenant_id=ctx.tenant_id,
                 weight=plan.weight,
-                max_active=plan.max_active_runs,
+                max_active=max_active,
             )
             self.queue.enqueue(ticket, plan.max_queued_runs)
             try:
@@ -154,6 +171,7 @@ class RunService:
                 credits=RunCredits(estimated=estimate, reserved=estimate),
                 reserveEntryId=entry_id,
                 image=image_block,
+                campaign=campaign_block,
                 createdAt=iso(),
             )
             active = ActiveRun(
@@ -225,6 +243,10 @@ class RunService:
             async def emit(event_type: str, payload: dict[str, Any]) -> dict[str, Any]:
                 return await self.events.append(ctx, run.id, event_type, payload)
 
+            async def save() -> None:
+                if not active.finalized:
+                    await self.runs.update(ctx, run)
+
             with span("jr.run.execute", tenant=ctx.tenant_id, run=run.id, run_kind=run.kind) as sp:
                 try:
                     result = await kind.execute(
@@ -236,12 +258,20 @@ class RunService:
                             reserved=reserved,
                             sleep=self.sleep,
                             image=run.image,
+                            campaign=run.campaign,
+                            save=save,
                         ),
                         data,
                     )
                 except RunFailed as failed:
                     sp.set_attribute("jagarupa.outcome", failed.state)
-                    settlement = await self.ledger.refund(ctx, run.id, reserved, failed.reason)
+                    if failed.state != "blocked" and failed.actual_credits > 0:
+                        # Completed operations are charged; the rest is refunded (006 FR-064).
+                        settlement = await self.ledger.settle(
+                            ctx, run.id, reserved, failed.actual_credits, failed.reason
+                        )
+                    else:
+                        settlement = await self.ledger.refund(ctx, run.id, reserved, failed.reason)
                     await self._finish(
                         active, run, failed.state, failed.reason, failed.code, settlement
                     )

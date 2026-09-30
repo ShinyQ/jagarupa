@@ -37,8 +37,10 @@ async def list_runs(
     operation_id="createRun",
     status_code=202,
     response_model=RunAccepted,
-    summary="Admission (tenant, permission, G1, credits, queue); returns 202 within 2 s.",
-    responses={k: ERRORS[k] for k in (402, 403, 422, 429, 503)},
+    summary="Admission (tenant, permission, G1, credits, queue); returns 202 within 2 s. Kinds "
+    "campaign (CampaignBrief v1) and campaign_replay (CampaignReplayInput) add brand, product, "
+    "engine, estimate and claims checks before the reservation.",
+    responses={k: ERRORS[k] for k in (402, 403, 404, 409, 422, 429, 503)},
 )
 async def create_run(body: CreateRunRequest, ctx: TenantCtx, services: ServicesDep) -> RunAccepted:
     return await services.runs.admit(ctx, body)

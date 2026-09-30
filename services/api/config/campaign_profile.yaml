@@ -1,0 +1,47 @@
+# Campaign profile (feature 006, spec Assumptions, data-model section 8). One profile for every
+# tenant: there is no tier field and no tenant-type branch (constitution III). The resolved brand
+# rubric `refine.max_loops` may lower `loopCap` for a run, never raise it above 2.
+profileVersion: 1
+loopCap: 2
+nDefault: 4
+draftQuality: low
+finalQuality: medium
+productRequired: true
+maxProducts: 1
+languages: [id, en]
+copyLimits:
+  captionWords: 60
+  exclamations: 1
+  hashtagsMax: 5
+pickTimeoutS: 600
+activeDeadlineS: 600
+draftDeadlineS: 180
+# Active campaign runs per tenant (FR-012); admission uses the lower of this and the plan's
+# maxActiveRuns.
+maxActiveRuns: 1
+# Field names match contracts/campaign/campaign-brief.v1.schema.json. `required` is a subset of
+# `visible`; `schemaVersion`, `confirmedMajorRuleIds` and `fromRunId` are set by the Studio itself.
+briefFields:
+  visible:
+    - productSkuClusterId
+    - productAssetId
+    - goal
+    - occasion
+    - promo
+    - priceIdr
+    - channels
+    - facts
+    - claims
+    - showHalalMark
+    - showRegistration
+    - useStorePhotos
+    - presetId
+    - languages
+    - keyMessage
+    - imageEngine
+    - allowFallback
+  required:
+    - productSkuClusterId
+    - goal
+    - channels
+    - languages

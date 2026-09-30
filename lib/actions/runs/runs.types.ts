@@ -56,6 +56,15 @@ export const RUN_EVENT_TYPES = [
   "image.engine_switched",
   "image.partial",
   "image.generated",
+  // 006 campaign engine (run-event.campaign.patch.json)
+  "agent.step",
+  "candidate.ready",
+  "pick.requested",
+  "pick.received",
+  "guardian.finding",
+  "guardian.verdict",
+  "loop.iteration",
+  "copy.ready",
 ] as const;
 
 export type RunEventType = (typeof RUN_EVENT_TYPES)[number];

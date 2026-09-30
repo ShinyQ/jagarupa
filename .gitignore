@@ -38,3 +38,4 @@ services/api/*.egg-info/
 .venv/
 .pytest_cache/
 .ruff_cache/
+__pycache__/

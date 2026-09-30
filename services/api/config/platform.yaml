@@ -18,6 +18,10 @@ runKindPrices:
   library_ingest: 0
   brand_kit: 0
   image_probe: 0
+  # Feature 006: image credits of the render plan are added at admission (005 estimate);
+  # replays are free.
+  campaign: 0
+  campaign_replay: 0
 
 # Image engine policy (feature 005, research R4): one policy for every tenant, never `high`.
 images:

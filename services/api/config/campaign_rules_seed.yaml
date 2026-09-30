@@ -1,0 +1,32 @@
+# Seed claim rules of the default campaign rules hook (feature 006, FR-010, SC-004) until the 008
+# rules packs are installed. Golden must-refuse briefs (fake returns, fake halal, cure claims) are
+# BLOCKER findings; matching is case-insensitive on word boundaries over the claim and promo
+# fields. `when: halal_not_valid` applies the rule only when the product has no valid halal
+# certificate on file (004 regulated profile). Curated seed, not a validated corpus.
+version: 1
+fields: [claims, facts, keyMessage, promo.headline]
+rules:
+  - ruleId: CLM-HEALTH-01
+    severity: BLOCKER
+    messageKey: findings.CLM-HEALTH-01
+    terms:
+      id: [menyembuhkan, mengobati, obat segala penyakit, menyembuhkan penyakit, mencegah diabetes,
+           mencegah kanker, bikin langsing, pasti langsing, menurunkan berat badan, anti kanker,
+           menyembuhkan kanker, menyembuhkan diabetes, menyembuhkan asam urat]
+      en: [cures, cure for, heals, treats diabetes, prevents cancer, prevents diabetes,
+           weight loss guaranteed, miracle cure]
+  - ruleId: CLM-RETURN-01
+    severity: BLOCKER
+    messageKey: findings.CLM-RETURN-01
+    terms:
+      id: [garansi uang kembali 100%, uang kembali 100%, garansi seumur hidup, retur kapan saja,
+           uang kembali tanpa syarat, dijamin uang kembali]
+      en: [money back guarantee, 100% money back, lifetime guarantee, return anytime,
+           unconditional refund]
+  - ruleId: HAL-01
+    severity: BLOCKER
+    messageKey: findings.HAL-01
+    when: halal_not_valid
+    terms:
+      id: [halal, bersertifikat halal, sertifikat halal, dijamin halal, 100% halal, halal mui]
+      en: [halal, halal certified]

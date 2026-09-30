@@ -487,6 +487,8 @@ module api 'modules/app/containerapp.bicep' = {
       { name: 'JUDGE_REASONING_EFFORT', value: judgeReasoningEffort }
       { name: 'FALLBACK_REASONING_EFFORT', value: fallbackReasoningEffort }
       { name: 'GUARDIAN_FIRST_PASS_DEPLOYMENT', value: 'chat' }
+      // 006 campaign engine: per-call timeout before an agent falls back to chat-fallback.
+      { name: 'CAMPAIGN_AGENT_TIMEOUT_SECONDS', value: '60' }
       { name: 'JUDGE_BORDERLINE_MARGIN', value: string(judgeBorderlineMargin) }
       { name: 'IMAGE_MODELS_ENABLED', value: imageModelsEnabled }
       { name: 'IMAGE_MODEL_DEFAULT', value: imageModelDefault }

@@ -30,7 +30,8 @@
       "runs": "Proses",
       "account": "Akun",
       "library": "Pustaka",
-      "brand": "Merek"
+      "brand": "Merek",
+      "studio": "Buat Promo"
     },
     "notFound": {
       "code": "Error 404",
@@ -151,7 +152,9 @@
       "unknown": "Proses",
       "library_ingest": "Proses pustaka",
       "brand_kit": "Brand Kit",
-      "image_probe": "Uji mesin gambar"
+      "image_probe": "Uji mesin gambar",
+      "campaign": "Promo",
+      "campaign_replay": "Putar ulang promo"
     },
     "selfTest": {
       "tick": "Langkah {n} dari {total}"
@@ -706,7 +709,23 @@
     "IMAGE_SAFETY_UNAVAILABLE": "Cek keamanan gambar lagi bermasalah, jadi gambar nggak ditampilkan. Kredit kamu dikembalikan.",
     "IMAGE_ENGINE_ERROR": "Mesin gambar lagi gangguan. Kredit kamu dikembalikan, coba lagi sebentar lagi.",
     "image_output_blocked": "Gambar yang dihasilkan nggak lolos cek keamanan, jadi nggak ditampilkan.",
-    "image_prompt_blocked": "Permintaan gambar nggak lolos cek keamanan."
+    "image_prompt_blocked": "Permintaan gambar nggak lolos cek keamanan.",
+    "CLAIM_BLOCKED": "Ada klaim yang nggak boleh dipakai. Ganti dulu klaimnya ya.",
+    "CLAIM_CONFIRMATION_REQUIRED": "Ada klaim yang perlu kamu konfirmasi dulu sebelum mulai.",
+    "PRODUCT_NOT_READY": "Foto produk ini belum siap dipakai. Siapkan potongan produknya di pustaka dulu.",
+    "PRODUCT_NOT_ALLOWED": "Satu promo cuma bisa pakai 1 produk.",
+    "REGULATED_DISPLAY_INVALID": "Logo halal atau nomor izin ini belum ada datanya. Lengkapi dulu di Merek.",
+    "ESTIMATE_UNAVAILABLE": "Biaya belum bisa dihitung, jadi proses belum bisa dimulai. Coba lagi sebentar ya.",
+    "PICK_NOT_AWAITED": "Pilihan sudah tercatat sebelumnya atau waktunya sudah lewat.",
+    "CANDIDATE_NOT_FOUND": "Gambar ini nggak ketemu di proses kamu.",
+    "REPLAY_PIN_LIMIT": "Kamu sudah menyimpan 5 putar ulang. Hapus satu dulu ya.",
+    "REPLAY_SOURCE_INVALID": "Cuma proses promo yang sudah selesai yang bisa disimpan sebagai putar ulang.",
+    "REPLAY_ACTION_UNAVAILABLE": "Di putar ulang, kamu nggak bisa memilih, menyetujui, atau mengekspor.",
+    "BRIEF_AGENT_FAILED": "Brief kamu belum bisa dipahami. Kredit sudah dikembalikan, coba lagi ya.",
+    "ART_DIRECTOR_FAILED": "Konsep foto belum bisa disusun. Kredit sudah dikembalikan, coba lagi ya.",
+    "NO_CANDIDATES": "Semua pilihan gambar gagal atau diblokir. Kredit sudah dikembalikan.",
+    "RUN_DEADLINE_EXCEEDED": "Proses kelamaan dan dihentikan. Kredit yang belum terpakai dikembalikan.",
+    "MODEL_POLICY_VIOLATION": "Pengaturan model di sistem belum sesuai. Tim kami sedang menanganinya."
   },
   "brand": {
     "title": "Merek",
@@ -1333,5 +1352,588 @@
       "optionDescription": "{speed}. {badges}. {estimate}",
       "startBlocked": "Tunggu perkiraan biaya muncul dulu ya, baru bisa mulai."
     }
+  },
+  "studio": {
+    "title": "Buat Promo",
+    "description": "Isi brief singkat, JagaRupa bikin gambar promo pakai foto produk asli kamu.",
+    "noPromptNote": "Nggak perlu nulis prompt. Gambar disusun dari pilihan di bawah.",
+    "replaysLink": "Putar ulang tersimpan",
+    "loadError": "Formulir promo belum bisa dimuat. Coba lagi ya.",
+    "brandNotReady": {
+      "title": "Brand Kit belum siap",
+      "body": "Buat Brand Kit dulu supaya gambar promo sesuai gaya toko kamu.",
+      "action": "Buka Merek"
+    },
+    "noProducts": {
+      "title": "Belum ada produk",
+      "body": "Unggah foto produk ke pustaka dulu, nanti produknya muncul di sini.",
+      "action": "Buka Pustaka"
+    },
+    "restore": {
+      "banner": "Brief ini diisi dari proses sebelumnya. Mulai berarti proses baru dengan kredit baru.",
+      "notFound": "Brief proses sebelumnya nggak ketemu, jadi formulir dimulai dari awal."
+    },
+    "required": "wajib",
+    "optional": "opsional",
+    "counter": "{count}/{max}",
+    "sections": {
+      "product": "Produk",
+      "goal": "Tujuan promo",
+      "promo": "Detail promo",
+      "channels": "Mau dipasang di mana?",
+      "details": "Cerita produk",
+      "display": "Logo dan izin",
+      "style": "Gaya foto",
+      "languages": "Bahasa caption",
+      "engine": "Mesin gambar dan biaya"
+    },
+    "product": {
+      "label": "Pilih produk",
+      "hint": "Satu promo untuk satu produk.",
+      "ready": "Siap",
+      "notReady": {
+        "cutout_missing": "Potongan produk belum ada",
+        "cutout_failed": "Potongan produk gagal dibuat",
+        "quality_poor": "Foto kurang tajam"
+      },
+      "notReadyHint": "Produk ini cuma bisa untuk channel foto asli sampai potongannya siap.",
+      "fixLink": "Perbaiki di pustaka",
+      "coverAlt": "Foto produk {name}"
+    },
+    "goal": {
+      "label": "Tujuan",
+      "occasionLabel": "Momen",
+      "occasionHint": "Momen cuma buat suasana, bukan syarat."
+    },
+    "goals": {
+      "promo": "Promo",
+      "new_product": "Produk baru",
+      "occasion": "Hari besar"
+    },
+    "occasions": {
+      "none": "Tanpa momen",
+      "payday": "Gajian",
+      "harbolnas_11_11": "Harbolnas 11.11",
+      "harbolnas_12_12": "Harbolnas 12.12",
+      "ramadan": "Ramadan",
+      "lebaran": "Lebaran",
+      "hut_ri_17_agustus": "17 Agustus",
+      "natal": "Natal",
+      "imlek": "Imlek",
+      "tahun_baru": "Tahun Baru"
+    },
+    "promoTypes": {
+      "none": "Tanpa promo",
+      "percent_discount": "Diskon persen",
+      "price_cut": "Potongan harga",
+      "free_shipping": "Gratis ongkir",
+      "bundle": "Paket bundling"
+    },
+    "promo": {
+      "typeLabel": "Jenis promo",
+      "percent": "Besar diskon (%)",
+      "normalPrice": "Harga normal (Rp)",
+      "promoPrice": "Harga promo (Rp)",
+      "price": "Harga jual (Rp)",
+      "priceHint": "Harga ditulis persis seperti yang kamu isi, nggak diketik ulang oleh AI.",
+      "startDate": "Mulai",
+      "endDate": "Selesai",
+      "headline": "Judul promo",
+      "headlineHint": "Contoh: Diskon 20% khusus 12.12",
+      "errors": {
+        "promoPriceNotLower": "Harga promo harus lebih murah dari harga normal.",
+        "wholeRupiah": "Isi harga dalam rupiah bulat, tanpa koma.",
+        "percentRange": "Diskon antara 1 sampai 90 persen.",
+        "endBeforeStart": "Tanggal selesai harus setelah tanggal mulai.",
+        "inPast": "Periode promo sudah lewat. Pilih tanggal hari ini atau nanti.",
+        "tooLong": "Maksimal {max} karakter."
+      }
+    },
+    "channels": {
+      "label": "Channel",
+      "hint": "Pilih 1 sampai 8. Tiap channel dapat ukuran yang pas.",
+      "ratio": "Rasio {ratio}",
+      "mode": {
+        "generate": "Gambar baru",
+        "cutout_on_white": "Latar putih polos",
+        "real_photo_only": "Foto asli saja"
+      },
+      "modeHint": {
+        "cutout_on_white": "Marketplace minta foto utama berlatar putih, jadi nggak dibuat gambar baru.",
+        "real_photo_only": "Aplikasi pesan antar melarang gambar AI, jadi dipakai foto asli kamu."
+      },
+      "limit": "Maksimal 8 channel.",
+      "shopee_main": "Shopee (foto utama)",
+      "shopee_gallery": "Shopee (galeri)",
+      "tokopedia_main": "Tokopedia (foto utama)",
+      "tiktokshop_main": "TikTok Shop (foto utama)",
+      "ig_feed_4x5": "Instagram feed",
+      "ig_story_9x16": "Instagram story",
+      "wa_status_9x16": "Status WhatsApp",
+      "shopeefood_menu": "ShopeeFood (menu)",
+      "gofood_menu": "GoFood (menu)",
+      "grabfood_menu": "GrabFood (menu)"
+    },
+    "facts": {
+      "label": "Fakta produk",
+      "hint": "Hal yang benar tentang produkmu, maksimal 5.",
+      "placeholder": "Contoh: Pedasnya level 5",
+      "add": "Tambah fakta",
+      "remove": "Hapus fakta {n}",
+      "item": "Fakta {n}"
+    },
+    "claims": {
+      "label": "Klaim",
+      "hint": "Klaim yang bisa kamu buktikan, maksimal 3. Klaim dicek sebelum mulai.",
+      "placeholder": "Contoh: Tanpa pengawet",
+      "add": "Tambah klaim",
+      "remove": "Hapus klaim {n}",
+      "item": "Klaim {n}",
+      "check": "Cek klaim",
+      "checking": "Lagi dicek...",
+      "clean": "Klaim aman dipakai.",
+      "checkError": "Klaim belum bisa dicek. Coba lagi ya.",
+      "stale": "Klaim berubah. Cek lagi sebelum mulai.",
+      "fixHint": "Saran: {hint}",
+      "confirm": "Saya yakin klaim ini benar dan bisa dibuktikan ({ruleId})",
+      "confirmNeeded": "Centang konfirmasi klaim dulu sebelum mulai."
+    },
+    "keyMessage": {
+      "label": "Pesan utama",
+      "hint": "Satu kalimat yang paling penting buat pembeli.",
+      "placeholder": "Contoh: Camilan pedas favorit keluarga"
+    },
+    "regulated": {
+      "halal": "Tampilkan logo halal",
+      "halalHint": "Pakai sertifikat halal yang sudah ada di Merek.",
+      "halalDisabled": "Belum ada sertifikat halal yang masih berlaku untuk produk ini.",
+      "registration": "Tampilkan nomor izin",
+      "registrationNone": "Jangan tampilkan",
+      "registrationEmpty": "Belum ada nomor izin tersimpan untuk produk ini.",
+      "types": {
+        "PIRT": "P-IRT",
+        "BPOM_MD": "BPOM MD",
+        "BPOM_ML": "BPOM ML",
+        "BPOM_NA": "BPOM NA"
+      },
+      "storePhotos": "Pakai foto toko saya",
+      "storePhotosHint": "Foto toko dari pustaka dipakai sebagai suasana."
+    },
+    "presets": {
+      "label": "Gaya foto",
+      "hint": "Gaya bawaan merek sudah dipilih.",
+      "auto": "Biar JagaRupa pilih",
+      "autoHint": "Tiap pilihan gambar pakai gaya berbeda.",
+      "default": "Bawaan merek",
+      "fallback": "Gaya {id}",
+      "unknown": "Gaya lain"
+    },
+    "languages": {
+      "label": "Bahasa caption",
+      "id": "Bahasa Indonesia",
+      "idNote": "Selalu ditulis",
+      "en": "English",
+      "enNote": "Diterjemahkan dari versi Bahasa"
+    },
+    "estimate": {
+      "title": "Perkiraan biaya",
+      "loading": "Lagi menghitung biaya...",
+      "unavailable": "Biaya belum bisa dihitung, jadi tombol Mulai belum aktif.",
+      "incomplete": "Pilih produk dan channel dulu biar biayanya kelihatan.",
+      "candidates": "{n, plural, other {# pilihan gambar}}",
+      "loopCap": "Maks {cap} putaran perbaikan",
+      "skipsGeneration": "Semua channel pakai foto asli, jadi nggak ada gambar baru yang dibuat.",
+      "nReason": {
+        "default": "Jumlah pilihan normal.",
+        "rate_budget": "Hemat kuota: {n, plural, other {# pilihan}} karena mesin gambar lagi ramai.",
+        "credits": "Hemat kuota: {n, plural, other {# pilihan}} supaya kredit kamu cukup.",
+        "engine_capability": "Hemat kuota: {n, plural, other {# pilihan}} karena batas mesin gambar."
+      }
+    },
+    "start": "Mulai",
+    "starting": "Memulai...",
+    "startHint": "Kredit dipesan sesuai perkiraan maksimal, sisanya dikembalikan setelah selesai.",
+    "fixErrors": "Ada isian yang belum pas. Cek bagian yang ditandai ya.",
+    "noPermission": "Kamu belum bisa memulai promo.",
+    "refusal": {
+      "title": "Promo belum bisa dimulai",
+      "dismiss": "Tutup pesan",
+      "field": "Ubah bagian: {field}",
+      "fields": {
+        "productSkuClusterId": "Produk",
+        "goal": "Tujuan",
+        "occasion": "Momen",
+        "promo": "Detail promo",
+        "priceIdr": "Harga jual",
+        "channels": "Channel",
+        "facts": "Fakta produk",
+        "claims": "Klaim",
+        "showHalalMark": "Logo halal",
+        "showRegistration": "Nomor izin",
+        "presetId": "Gaya foto",
+        "languages": "Bahasa caption",
+        "keyMessage": "Pesan utama",
+        "imageEngine": "Mesin gambar",
+        "brief": "Brief"
+      },
+      "fix": {
+        "INPUT_BLOCKED": "Saran: tulis ulang {field} pakai kata-kata biasa soal produkmu. Hindari nama orang, merek lain, kata kasar, atau perintah ke AI.",
+        "CLAIM_BLOCKED": "Saran: hapus atau ganti klaim di {field} dengan hal yang bisa kamu buktikan.",
+        "CLAIM_CONFIRMATION_REQUIRED": "Saran: centang konfirmasi di {field} kalau klaimnya memang benar, atau ubah klaimnya.",
+        "PRODUCT_NOT_READY": "Saran: pilih produk lain atau siapkan potongan produknya di pustaka dulu.",
+        "PRODUCT_NOT_ALLOWED": "Saran: pilih satu produk saja untuk promo ini.",
+        "REGULATED_DISPLAY_INVALID": "Saran: matikan {field} atau lengkapi datanya di Merek dulu.",
+        "VALIDATION_ERROR": "Saran: cek lagi isian {field}.",
+        "ENGINE_NOT_ALLOWED": "Saran: pilih mesin gambar lain di bagian bawah.",
+        "ENGINE_UNAVAILABLE": "Saran: pilih mesin gambar lain atau coba lagi sebentar."
+      }
+    },
+    "run": {
+      "title": "Promo kamu",
+      "back": "Buat promo baru",
+      "notFound": "Proses promo ini nggak ketemu di toko kamu.",
+      "loadError": "Proses promo belum bisa dimuat.",
+      "notCampaign": "Proses ini bukan proses promo.",
+      "openGeneric": "Buka detail proses",
+      "stepsTitle": "Langkah",
+      "imagePane": "Gambar",
+      "imagePaneEmpty": "Gambar muncul di sini begitu siap.",
+      "cancel": "Batalkan",
+      "cancelling": "Membatalkan...",
+      "cancelTitle": "Batalkan promo ini?",
+      "cancelBody": "Langkah yang sedang jalan dihentikan. Kredit untuk langkah yang belum jalan dikembalikan.",
+      "cancelConfirm": "Ya, batalkan",
+      "cancelKeep": "Lanjutkan proses"
+    }
+  },
+  "timeline": {
+    "title": "Langkah promo",
+    "empty": "Belum ada langkah. Tunggu sebentar ya.",
+    "live": "Tersambung",
+    "connecting": "Menyambung...",
+    "reconnecting": "Menyambung ulang",
+    "closed": "Pembaruan selesai",
+    "expired": "Riwayat langkah sudah kedaluwarsa. Ini ringkasan hasilnya.",
+    "notFound": "Riwayat langkah nggak ketemu.",
+    "accepted": "Promo diterima, {credits, plural, other {# kredit}} dipesan",
+    "queued": "Menunggu giliran, antrean ke-{position}",
+    "started": "Mulai bekerja",
+    "loop": "Putaran {n} dari {cap}",
+    "loopReason": {
+      "guardian_regenerate": "Diperbaiki karena: {rules}",
+      "content_filter_retry": "Dibuat ulang dengan instruksi lebih aman"
+    },
+    "candidateReady": "Pilihan {n} siap, gaya {preset}",
+    "candidateFinal": "Gambar final siap, gaya {preset}",
+    "candidateRefine": "Gambar perbaikan siap, gaya {preset}",
+    "candidateNeedsReview": "Perlu kamu cek",
+    "pickRequested": "Pilih 1 dari {n} gambar",
+    "pickReceived": "Pilihan {n} dipakai",
+    "pickAuto": "Waktu habis, JagaRupa pakai pilihan {n} (gaya bawaan merek)",
+    "verdict": {
+      "pass": "Lolos pengecekan",
+      "refine": "Perlu diperbaiki",
+      "fail": "Nggak lolos pengecekan",
+      "not_evaluated": "Belum dicek otomatis"
+    },
+    "score": "Skor {score}",
+    "finding": "{rule}: {note}",
+    "copyReady": "Caption siap",
+    "copyFlagged": "Caption siap, ada frasa yang perlu kamu cek",
+    "g3Notice": "Satu sumber diabaikan demi keamanan",
+    "blocked": "Diblokir pemeriksaan keamanan",
+    "degraded": "pakai model cadangan",
+    "duration": "{seconds} dtk",
+    "succeeded": "Promo selesai",
+    "failed": "Promo gagal",
+    "cancelled": "Promo dibatalkan",
+    "estimateVsActual": "Perkiraan {estimate}, biaya asli {actual}",
+    "refunded": "Kredit dikembalikan: {credits, plural, other {# kredit}}",
+    "replayLabel": "Putar ulang",
+    "seq": "#{seq}",
+    "stepFallback": "Lagi diproses",
+    "agent": {
+      "brief": {
+        "started": "Membaca brief kamu",
+        "completed": "Brief sudah dipahami",
+        "skipped": "Brief dilewati",
+        "retrying": "Membaca brief sekali lagi",
+        "failed": "Brief belum bisa dibaca"
+      },
+      "brand_knowledge": {
+        "started": "Mengambil aturan merek kamu",
+        "completed": "Aturan merek siap dipakai",
+        "skipped": "Aturan merek dilewati",
+        "retrying": "Mengambil aturan merek lagi",
+        "failed": "Aturan merek belum bisa diambil"
+      },
+      "references": {
+        "started": "Memilih foto dari pustaka kamu",
+        "completed": "{count, plural, other {# foto referensi}} dipilih",
+        "skipped": "Tanpa foto referensi tambahan",
+        "retrying": "Memilih foto referensi lagi",
+        "failed": "Foto referensi belum bisa dipilih"
+      },
+      "art_director": {
+        "started": "Menyusun konsep foto",
+        "completed": "{count, plural, other {# konsep foto}} siap",
+        "skipped": "Konsep foto dilewati",
+        "retrying": "Merapikan konsep foto",
+        "failed": "Konsep foto belum bisa disusun"
+      },
+      "image": {
+        "started": "Membuat gambar",
+        "completed": "Gambar jadi",
+        "skipped": "Gambar dilewati untuk channel ini",
+        "retrying": "Membuat ulang gambar dengan instruksi lebih aman",
+        "failed": "Gambar belum bisa dibuat"
+      },
+      "composite": {
+        "started": "Menempel foto produk asli",
+        "completed": "Foto produk asli sudah terpasang",
+        "skipped": "Tempel produk dilewati",
+        "retrying": "Menempel foto produk lagi",
+        "failed": "Foto produk belum bisa ditempel"
+      },
+      "pick": {
+        "started": "Menunggu kamu memilih",
+        "completed": "Pilihan kamu sudah masuk",
+        "skipped": "Cuma ada 1 gambar, langsung lanjut",
+        "retrying": "Menunggu pilihan lagi",
+        "failed": "Pilihan belum bisa dipakai"
+      },
+      "refine_final": {
+        "started": "Menghaluskan gambar pilihan",
+        "completed": "Gambar final siap",
+        "skipped": "Penghalusan dilewati",
+        "retrying": "Menghaluskan gambar lagi",
+        "failed": "Gambar final belum bisa dibuat"
+      },
+      "guardian": {
+        "started": "Mengecek gambar",
+        "completed": "Pengecekan selesai",
+        "skipped": "Pengecekan belum tersedia",
+        "retrying": "Mengecek gambar lagi",
+        "failed": "Pengecekan belum bisa jalan"
+      },
+      "copywriter": {
+        "started": "Menulis caption",
+        "completed": "Caption siap",
+        "skipped": "Caption dilewati",
+        "retrying": "Merapikan caption",
+        "failed": "Caption belum bisa ditulis"
+      },
+      "composer": {
+        "started": "Menata teks di gambar",
+        "completed": "Tata letak siap",
+        "skipped": "Tata letak teks menyusul",
+        "retrying": "Menata teks lagi",
+        "failed": "Tata letak belum bisa dibuat"
+      },
+      "final_gate": {
+        "started": "Cek terakhir sebelum simpan",
+        "completed": "Cek terakhir selesai",
+        "skipped": "Cek terakhir belum tersedia",
+        "retrying": "Cek terakhir diulang",
+        "failed": "Cek terakhir belum bisa jalan"
+      },
+      "save": {
+        "started": "Menyimpan hasil",
+        "completed": "Hasil tersimpan",
+        "skipped": "Penyimpanan dilewati",
+        "retrying": "Menyimpan hasil lagi",
+        "failed": "Hasil belum bisa disimpan"
+      }
+    },
+    "progress": {
+      "admitted": "Brief diterima, mulai bekerja",
+      "draft_stage": "Membuat pilihan gambar",
+      "awaiting_pick": "Giliran kamu memilih gambar",
+      "refine": "Menyempurnakan gambar pilihan",
+      "copy": "Menulis caption",
+      "compose": "Menata hasil akhir",
+      "save": "Menyimpan hasil"
+    },
+    "references": {
+      "title": "Foto referensi",
+      "role": {
+        "product_cutout": "Foto produk kamu",
+        "style": "Gaya",
+        "store": "Toko",
+        "prop": "Properti",
+        "previous_candidate": "Gambar sebelumnya"
+      },
+      "summary": "{product} foto produk, {style} gaya, {store} toko, {prop} properti",
+      "fallbackNote": "Belum ada foto yang disetujui, jadi dipakai foto pustaka terbaik yang sesuai merek.",
+      "noLogo": "Logo nggak pernah dipakai sebagai referensi.",
+      "thumbAlt": "Referensi: {role}",
+      "unavailable": "Foto sudah dihapus"
+    }
+  },
+  "chips": {
+    "ini_bagus": "Ini bagus",
+    "terlalu_ai": "Terlalu AI",
+    "warna_norak": "Warnanya norak",
+    "produknya_beda": "Produknya beda",
+    "kurang_lokal": "Kurang lokal",
+    "terlalu_ramai": "Terlalu ramai",
+    "teks_tidak_natural": "Teksnya nggak natural"
+  },
+  "findings": {
+    "PROD-01": "Produk kurang jelas atau kepotong. Produk harus kelihatan utuh.",
+    "PROD-02": "Produk di gambar beda dari foto aslinya.",
+    "SLP-C03": "Bagian ini kelihatan terlalu buatan AI.",
+    "GRD-JUDGE-01": "Gambar ini belum sempat dicek otomatis. Cek sendiri dulu ya.",
+    "generic": "Ada bagian yang perlu dicek.",
+    "ui": {
+      "title": "Temuan",
+      "none": "Nggak ada temuan.",
+      "ruleId": "Aturan {ruleId}",
+      "severity": {
+        "BLOCKER": "Wajib diubah",
+        "MAJOR": "Penting",
+        "MINOR": "Kecil",
+        "INFO": "Info"
+      },
+      "fix": {
+        "post": "Dirapikan saat penataan",
+        "regenerate": "Dibuat ulang",
+        "rewrite": "Ditulis ulang",
+        "none": "Tanpa perbaikan"
+      },
+      "verified": "Sudah dicek ulang",
+      "overlayLabel": "Area temuan {n}: {note}",
+      "showOverlay": "Tampilkan tanda",
+      "hideOverlay": "Sembunyikan tanda"
+    },
+    "CLM-HEALTH-01": "Klaim kesehatan seperti menyembuhkan atau mencegah penyakit nggak boleh untuk makanan. Coba ganti jadi 'nikmat untuk keluarga'.",
+    "CLM-RETURN-01": "Janji uang kembali atau garansi tanpa syarat nggak boleh dipakai. Tulis kebijakan retur yang benar-benar kamu jalankan.",
+    "HAL-01": "Klaim halal cuma boleh kalau sertifikat halal produk ini masih berlaku di Merek. Hapus klaimnya atau lengkapi sertifikatnya dulu.",
+    "BAN-BRAND-01": "Ada kata yang dilarang oleh aturan merek kamu. Ganti dengan kata lain ya.",
+    "banned_term": "Ada kata yang nggak boleh dipakai. Ganti dengan kata lain ya."
+  },
+  "contactSheet": {
+    "title": "Pilih gambar favoritmu",
+    "hint": "Ketuk gambar buat lihat lebih besar. Tambahkan alasan kalau mau, biar pilihan berikutnya makin pas.",
+    "candidate": "Pilihan {n}",
+    "open": "Lihat pilihan {n}",
+    "pick": "Pilih ini",
+    "picking": "Menyimpan pilihan...",
+    "picked": "Dipilih",
+    "close": "Tutup",
+    "previous": "Sebelumnya",
+    "next": "Berikutnya",
+    "expires": "Sisa waktu memilih {time}",
+    "expired": "Waktu memilih habis",
+    "autoPickNote": "Kalau nggak dipilih, JagaRupa pakai gaya bawaan merek.",
+    "savingQuota": "Hemat kuota: {n, plural, other {# pilihan}}",
+    "chipsLabel": "Kenapa? (opsional)",
+    "chipsDemo": "Alasan nggak disimpan di mode demo.",
+    "chipsSave": "Simpan alasan",
+    "chipsSaved": "Alasan tersimpan",
+    "replayNote": "Di putar ulang kamu cuma bisa melihat.",
+    "status": {
+      "ready": "Siap",
+      "blocked": "Diblokir",
+      "discarded": "Dibuang",
+      "picked": "Dipilih",
+      "best": "Terbaik",
+      "final": "Final"
+    },
+    "imageAlt": "Pilihan gambar {n}, gaya {preset}",
+    "loadingImage": "Lagi memuat gambar",
+    "imageUnavailable": "Gambar nggak tersedia",
+    "sheetLabel": "Pilihan gambar"
+  },
+  "copy": {
+    "title": "Caption",
+    "headline": "Judul",
+    "caption": "Caption",
+    "cta": "Ajakan",
+    "hashtags": "Tagar",
+    "disclaimers": "Keterangan wajib",
+    "disclaimersHint": "Ditulis persis dari aturan, jangan diubah.",
+    "copy": "Salin {part}",
+    "copyAll": "Salin semua",
+    "copied": "Tersalin",
+    "flagged": "Ada frasa yang belum lolos cek. Frasa yang ditandai sebaiknya kamu ganti.",
+    "placeholders": "Tanda seperti {example} diisi otomatis dari brief saat penataan.",
+    "empty": "Caption belum ada.",
+    "register": {
+      "santai_umkm": "Santai",
+      "gaul_muda": "Gaul"
+    },
+    "tabs": {
+      "id": "Bahasa",
+      "en": "English"
+    }
+  },
+  "result": {
+    "title": "Hasil",
+    "outcome": {
+      "passed": "Lolos pengecekan",
+      "needs_review": "Perlu kamu cek",
+      "partial": "Sebagian selesai",
+      "none": "Belum ada hasil"
+    },
+    "outcomeHint": {
+      "passed": "Gambar dan caption siap dipakai.",
+      "needs_review": "Batas putaran perbaikan tercapai atau belum dicek otomatis. Ini gambar terbaiknya, cek temuan di bawah ya.",
+      "partial": "Sebagian langkah belum selesai. Bagian yang sudah jadi tetap tersimpan.",
+      "none": "Proses berhenti sebelum ada gambar."
+    },
+    "imageAlt": "Gambar promo hasil akhir",
+    "restore": "Buat ulang dari brief ini",
+    "pin": "Simpan sebagai putar ulang",
+    "pinning": "Menyimpan...",
+    "pinned": "Tersimpan sebagai putar ulang",
+    "openReplays": "Lihat putar ulang",
+    "cost": "Biaya asli {actual}",
+    "costVsEstimate": "Perkiraan {estimate}, biaya asli {actual}",
+    "refundTitle": "Kredit dikembalikan",
+    "refundBody": "{credits, plural, other {# kredit}} kembali ke saldo kamu.",
+    "creditsSummary": "Kredit: {reserved} dipesan, {actual} terpakai, {refunded} dikembalikan",
+    "loops": "Putaran perbaikan: {used} dari {cap}",
+    "autoPick": "Dipilih otomatis karena waktu memilih habis",
+    "composition": {
+      "done": "Tata letak selesai",
+      "pending": "Tata letak teks menyusul",
+      "failed": "Tata letak gagal",
+      "not_applicable": "Tanpa tata letak"
+    },
+    "approval": {
+      "pending_approval": "Menunggu persetujuan kamu",
+      "not_applicable": "Tanpa persetujuan"
+    },
+    "missing": "Belum selesai: {parts}",
+    "engine": "Mesin gambar: {engine}",
+    "degraded": "Sebagian langkah pakai model cadangan.",
+    "findingsSummary": "{blocker} wajib diubah, {major} penting, {minor} kecil",
+    "failedTitle": "Promo gagal",
+    "cancelledTitle": "Promo dibatalkan"
+  },
+  "replays": {
+    "title": "Putar ulang",
+    "description": "Promo yang sudah jadi bisa diputar ulang tanpa kredit, cocok buat demo.",
+    "badge": "Putar ulang",
+    "note": "Putar ulang nggak pakai kredit dan nggak memanggil model. Memilih, menyetujui, dan ekspor nggak tersedia.",
+    "emptyTitle": "Belum ada putar ulang",
+    "emptyBody": "Buka promo yang sudah selesai lalu ketuk Simpan sebagai putar ulang.",
+    "limit": "{count} dari {limit} tersimpan",
+    "play": "Putar",
+    "playing": "Memulai...",
+    "unpin": "Hapus",
+    "unpinning": "Menghapus...",
+    "unpinTitle": "Hapus putar ulang ini?",
+    "unpinBody": "Proses aslinya tetap ada, cuma rekamannya yang dihapus.",
+    "unpinConfirm": "Ya, hapus",
+    "unpinKeep": "Batal",
+    "pinnedAt": "Disimpan {time}",
+    "duration": "{seconds} detik",
+    "source": "Dari proses {runId}",
+    "openSource": "Buka proses asli",
+    "back": "Kembali ke Buat Promo",
+    "loadError": "Daftar putar ulang belum bisa dimuat.",
+    "demoNote": "Di mode demo kamu bisa memutar, tapi nggak bisa menyimpan atau menghapus."
   }
 }

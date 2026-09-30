@@ -1,9 +1,46 @@
 # Agents & Tools Catalog
 
-Last updated: 2026-09-30
+Last updated: 2026-09-30 (feature 006)
 
-> **Removed in feature 001.** The inherited template chat agents (YAML agent registry, runtime agent CRUD, agent picker) and the backend tool registry were deleted by `specs/001-platform-foundation`. There are no agents or tools in the codebase today.
->
-> Microsoft Agent Framework workflows (the campaign engine) arrive with feature 006 (`specs/006-campaign-engine`); MCP tools follow the flat-schema rules in `contracts/README.md`. The `agent-framework-core` and `agent-framework-foundry` packages stay pinned in `services/api/pyproject.toml` for that work.
->
-> Long-running work today goes through the shared run lifecycle; see [architecture.md](architecture.md) and [backend.md](backend.md).
+The template chat agents were removed in feature 001. Feature 006 (`specs/006-campaign-engine`) adds the campaign engine: one Microsoft Agent Framework `WorkflowBuilder` graph per run, three structured-output agents on Foundry, and hook points that later features (007 to 010) fill without editing the workflow.
+
+## Campaign workflow (`services/api/app/campaign/workflow.py`)
+
+`brief` > `brand_knowledge` > `references` > `art_director` > `image` > `composite` > `pick` > `refine_final` > `guardian` >(loop)> `copywriter` > `composer` > `final_gate` > `save`
+
+- One executor per node in `app/campaign/executors/`; a new graph and a new `CampaignState` per run (`run_campaign`), `max_iterations=40` as the runaway guard.
+- Loop edges from `guardian` are mutually exclusive: `needs_refine` (a `regenerate` finding and loops left) to `art_director`, `finished` to `copywriter`. The cap (2) comes from the resolved `CampaignProfile` (rubric may lower it). Content-filter retries count as loops; quota waits and pick waits do not.
+- Non-generative channel sets (`real_photo_only`, `cutout_on_white`) route `references` straight to `copywriter` (0 image credits; admission skips engine resolution through `needs_images`).
+- Pick 1 of N: `pick` opens an in-process `PickGate` (10 min), releases the fair-queue slot while waiting and re-queues on resume; expiry auto-picks the default-preset candidate; N = 1 skips the pick.
+- Every node emits `agent.step` (`timeline.agent.<agent>.<status>`); the run kind maps progress to the frozen event types and ends with `data.result` = `campaign-result.v1`. Deadline: 10 min active time; `needs_review` with a candidate, else `RUN_DEADLINE_EXCEEDED`. Later-step failures end `partial`.
+
+## Agents (`app/campaign/agents.py`)
+
+| Role | Deployment | Effort | Output |
+|---|---|---|---|
+| Brief | `chat` (gpt-6-luna) | `CHAT_REASONING_EFFORT` (xhigh) | `StructuredBrief` v1 |
+| Art Director | `chat` | xhigh | `ShotSpec` v1 per candidate (validated in code, prompt rendered by code) |
+| Copywriter | `chat` | xhigh | `CopyPack` (ID native, EN derived) |
+
+Fallback to `chat-fallback` (gpt-6-sol, `FALLBACK_REASONING_EFFORT` at most high) on 429, 5xx or `CAMPAIGN_AGENT_TIMEOUT_SECONDS` (60); one repair turn on invalid output; `degraded` recorded; `text_usage` ledger entries per call. `check_model_policy(settings)` refuses startup with Sol above high, any `max` or any Astra deployment.
+
+## Shared components other features import
+
+| Component | Import | Interface |
+|---|---|---|
+| Structured agent (FoundryChatClient) | `app.campaign.agents` | `StructuredAgent.run(role, system, user_content, output: type[BaseModel], *, run_id, user) -> AgentResult` (`data`, `deployment`, `effort`, `degraded`, `usage`, `duration_ms`); raises `AgentFailed`; `StructuredChat` protocol for test doubles; `build_agents(settings)` |
+| Hook registry | `app.campaign.hooks` | `register(name, impl)`, `get(name)`, `unregister`, `reset`; names `brand_knowledge`, `rules`, `guardian`, `composer`, `final_gate`, `save_approval` |
+| Hook protocols | `app.campaign.hooks.base` | `BrandKnowledgeHook.resolve(ctx, sku_cluster_id) -> BrandContext`; `RulesHook.precheck(ctx, brief, brand) -> list[PrecheckFinding]`, `RulesHook.copy_checks(ctx, copy, brief, brand) -> CopyRules`; `GuardianGate.evaluate(ctx, candidate, structured_brief, brand, stage, loop) -> GuardianVerdict`; `ComposerHook.compose(ctx, candidate, copy, brand, channels, post_fixes) -> ComposeResult`; `FinalGate.evaluate(ctx, composed, brand) -> GuardianVerdict`; `SaveApprovalHook.save(ctx, result, audit) -> SaveResult` |
+| G1 input gate | `app.guardrails.input_gate` | `ContentSafetyGate` (Prompt Shields, text analysis with `jr-id-terms` and `jr-brand-banned`, name list `config/g1_names.yaml`, fail closed), `run_gate(gate, GateInput, timeout)` |
+| G3 tool-output guard | `app.guardrails.tool_output` | `ToolOutputGuard.screen_documents(ctx, run_id, docs, emit, *, category) -> kept docs`, `function_middleware(allowlist, *, ctx, run_id, emit)`, `delimit(docs)`, `validate_tool_output(model, raw)`; drops attacks, emits non-terminal `guardrail.blocked` (G3), audits `safety.g3_dropped` |
+| Content Safety image (005) | `app.guardrails.image_safety` | unchanged |
+| Events | `app.campaign.events` | `CampaignEmitter(emit)` with `agent_step`, `progress`, `candidate_ready`, `pick_requested`, `pick_received`, `finding`, `verdict`, `loop_iteration`, `copy_ready`, `g3_blocked` |
+| Pick gate | `app.campaign.pick_gate` | `PickGateRegistry.open/get/close`, `PickGate.submit(candidate_id, user_id, chips)`, `await wait(timeout_s, release=, reacquire=)` |
+| Code-first helpers | `app.campaign.{shot_spec,composite,copy_checks,plan,weights}` | shot spec validation and prompt rendering, composite-back (product core pixels equal the cutout), copy checks, render plan and `choose_n`, preset weights |
+| Studio timeline (web) | `components/campaign/run-timeline/` | renderer registry keyed by event type over `lib/hooks/use-run-events.ts`; `lib/types/campaign.ts` event and api types |
+
+Defaults until later features register: Guardian and FinalGate return `not_evaluated` (never a pass, outcome `needs_review`); Composer returns `composition: pending`; Save stores `campaign_result` with `pending_approval`; Rules blocks the seed must-refuse claims (`config/campaign_rules_seed.yaml`) and brand banned terms.
+
+## Tools
+
+No agent tools are exposed yet; `ToolOutputGuard.function_middleware` enforces per-agent allowlists when 011 adds MCP tools. MCP schemas stay flat (`contracts/README.md`).

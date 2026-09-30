@@ -1,0 +1,81 @@
+import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+
+import { ArrowLeft } from "lucide-react";
+
+import { CampaignRunView } from "@/components/campaign/run-view";
+import { PageContainer } from "@/components/layout/page-container";
+import { PageHeader } from "@/components/layout/page-header";
+import { ErrorState } from "@/components/ui/error-state";
+import { MessageBar } from "@/components/ui/message-bar";
+import { getCampaignRun } from "@/lib/actions/campaign/detail.actions";
+import { getRun } from "@/lib/actions/runs/runs.actions";
+import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
+import { STUDIO_HREF } from "@/lib/nav/seller-menu";
+import { CAMPAIGN_RUN_KINDS } from "@/lib/types/campaign";
+
+export async function generateMetadata() {
+  const t = await getTranslations("studio.run");
+  return { title: t("title") };
+}
+
+/** Seller campaign run: live timeline, contact sheet and result (T039, T061). */
+export default async function StudioRunPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const t = await getTranslations("studio.run");
+  const [ctx, run, detail] = await Promise.all([
+    getTenantContext(),
+    getRun(id),
+    getCampaignRun(id),
+  ]);
+
+  const back = (
+    <Link
+      href={STUDIO_HREF}
+      className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
+    >
+      <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
+      {t("back")}
+    </Link>
+  );
+
+  const isCampaign =
+    run.ok && (CAMPAIGN_RUN_KINDS as readonly string[]).includes(run.data.kind);
+  const permissions = ctx.ok ? ctx.data.permissions : [];
+  const demo = ctx.ok ? ctx.data.demo : false;
+
+  return (
+    <PageContainer size="xl" className="pb-24 md:pb-6">
+      <div className="pt-3">{back}</div>
+      <PageHeader title={t("title")} className="pt-1 md:pt-1" />
+      {!run.ok ? (
+        <ErrorState
+          title={run.error.code === "NOT_FOUND" ? t("notFound") : t("loadError")}
+          className="rounded-lg border border-neutral-stroke2 bg-card"
+        />
+      ) : !isCampaign ? (
+        <MessageBar intent="info">
+          {t("notCampaign")}{" "}
+          <Link
+            href={`/app/runs/${encodeURIComponent(run.data.runId)}`}
+            className="rounded-sm text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
+          >
+            {t("openGeneric")}
+          </Link>
+        </MessageBar>
+      ) : (
+        <CampaignRunView
+          run={run.data}
+          initialDetail={detail.ok ? detail.data : null}
+          canCancel={permissions.includes("runs.cancel")}
+          canPin={!demo && permissions.includes("runs.start")}
+          demo={demo}
+        />
+      )}
+    </PageContainer>
+  );
+}

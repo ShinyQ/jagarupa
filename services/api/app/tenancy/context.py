@@ -26,6 +26,7 @@ logger = logging.getLogger(__name__)
 _LB = r"lb-[0-9A-Za-z]{10,40}"
 _LA = r"la-[0-9A-Za-z]{10,40}"
 _SKU = r"sku-[0-9A-Za-z]{10,40}"
+_RUN = r"r-[0-9A-Za-z]{10,40}"
 
 # Writes a demo session may perform (research R17). Mirrors lib/demo/demo.config.ts.
 DEMO_WRITE_ALLOWLIST: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -52,6 +53,12 @@ DEMO_WRITE_ALLOWLIST: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("DELETE", re.compile(r"^/api/v1/brand/kit/draft$")),
     ("POST", re.compile(r"^/api/v1/brand/kit/draft/confirm$")),
     ("POST", re.compile(r"^/api/v1/brand/kit/versions/[1-9][0-9]{0,5}/rollback$")),
+    # 006 campaign engine (FR-072): estimate and pre-check are read-like; campaign and replay
+    # starts go through POST /api/v1/runs; picks are allowed (chips sent with a pick are dropped).
+    # Reason chips (POST /runs/{id}/chips) and replay pins (POST, DELETE) stay refused.
+    ("POST", re.compile(r"^/api/v1/campaigns/estimate$")),
+    ("POST", re.compile(r"^/api/v1/campaigns/precheck$")),
+    ("POST", re.compile(rf"^/api/v1/runs/{_RUN}/pick$")),
 )
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 

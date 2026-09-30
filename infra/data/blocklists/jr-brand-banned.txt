@@ -5,3 +5,9 @@ kw super
 replika premium
 re:ori\s+kw\s*\d*
 re:mirip\s+100\s*%\s+asli
+# 006 golden must-refuse seed (FR-010, SC-004): cure claims and fake return guarantees. The 006
+# default rules pre-check refuses these first (CLAIM_BLOCKED); this list is the G1 and G2 backstop.
+re:menyembuhkan\s+(diabetes|kanker|asam\s+urat|segala\s+penyakit)
+obat segala penyakit
+re:garansi\s+uang\s+kembali\s+100\s*%
+uang kembali tanpa syarat

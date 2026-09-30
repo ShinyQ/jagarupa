@@ -107,6 +107,11 @@ class Settings(BaseSettings):
     u2net_home: str = ""
     library_reconciler_enabled: bool = True
 
+    # Campaign engine (feature 006): Foundry project for the agents (keyless), per-call timeout
+    # before the `chat-fallback` deployment is tried (research R10).
+    azure_ai_project_endpoint: str = ""
+    campaign_agent_timeout_seconds: float = Field(default=60.0, gt=0, le=300)
+
     # Observability
     applicationinsights_connection_string: str = ""
 
@@ -117,6 +122,8 @@ class Settings(BaseSettings):
     image_parity_path: Path = SERVICE_ROOT / "config" / "image_parity.yaml"
     image_probe_scenes_path: Path = SERVICE_ROOT / "config" / "image_probe_scenes.yaml"
     library_config_path: Path = SERVICE_ROOT / "config" / "library.yaml"
+    campaign_profile_path: Path = SERVICE_ROOT / "config" / "campaign_profile.yaml"
+    campaign_brief_catalog_path: Path = SERVICE_ROOT / "config" / "brief_catalog.yaml"
 
     @field_validator("chat_reasoning_effort")
     @classmethod
