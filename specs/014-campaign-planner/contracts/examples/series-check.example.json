@@ -1,0 +1,22 @@
+{
+  "status": "kurang_seragam",
+  "target": 70,
+  "itemsIncluded": 3,
+  "score": 64,
+  "metrics": {
+    "presetMatch": 1.0,
+    "paletteSpreadDeltaE": 18.2,
+    "brightnessSpread": 11.5,
+    "contrastSpread": 4.1,
+    "embeddingAvailable": true
+  },
+  "nearDuplicates": [
+    {
+      "itemA": "pi-01JBITEM000000001",
+      "itemB": "pi-01JBITEM000000003",
+      "cosine": 0.94,
+      "phashDistance": 8
+    }
+  ],
+  "computedAt": "2026-12-03T04:00:00Z"
+}

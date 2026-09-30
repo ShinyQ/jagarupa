@@ -1,0 +1,25 @@
+{
+  "$comment": "Additive patch to contracts/campaign/campaign-brief.v1.schema.json (006, after 008, 010, 011). Apply: (1) append twin_9_9, twin_10_10, local_event to properties.occasion.enum; (2) add occasionLabel and candidateCount. Admission requires occasionLabel when occasion is local_event and screens it with G1 like other free-text fields; candidateCount is capped by the campaign profile nDefault and still reducible by 006 FR-038. Plan linkage is NOT a brief field (server-set on the run). Flat.",
+  "enumAdditions": {
+    "occasion": [
+      "twin_9_9",
+      "twin_10_10",
+      "local_event"
+    ]
+  },
+  "properties": {
+    "occasionLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "candidateCount": {
+      "type": "integer",
+      "enum": [
+        1,
+        2,
+        4
+      ]
+    }
+  }
+}
