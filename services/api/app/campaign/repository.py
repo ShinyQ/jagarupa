@@ -25,6 +25,9 @@ DOC_TYPES: frozenset[str] = frozenset(
         "campaign_result",
         "campaign_brand_snapshot",
         "campaign_replay",
+        # 009 composer
+        "composed_asset",
+        "listing_pack_export",
     }
 )
 PREFERENCE_TYPE = "preset_preference"

@@ -35,6 +35,9 @@ EVENT_TYPES: tuple[str, ...] = (
     "loop.iteration",
     "copy.ready",
     "campaign.style_refs_selected",
+    # 009 composer
+    "composer.asset_ready",
+    "composer.completed",
 )
 TERMINAL_EVENT_TYPES: frozenset[str] = frozenset({"run.succeeded", "run.failed", "run.cancelled"})
 TERMINAL_EVENT_FOR_STATE = {

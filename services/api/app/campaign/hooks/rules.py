@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Any
 import yaml
 
 from app.campaign.hooks.base import BrandContext, CopyRules
+from app.campaign.hooks.channel_provider import get_channel_pack_provider
 from app.campaign.models import CampaignBrief, Finding, PrecheckFinding
 
 if TYPE_CHECKING:
@@ -186,6 +187,19 @@ class DefaultRules:
                     )
                 )
         return CopyRules(disclaimers=[], banned=banned, findings=findings)
+
+    async def channel_checks(
+        self,
+        ctx: TenantContext,
+        composed: dict[str, Any],
+        brand: BrandContext | None,
+        ocr: list[dict[str, Any]] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Channel checks through the 009 provider slot; empty while no provider is installed."""
+        provider = get_channel_pack_provider()
+        if provider is None:
+            return []
+        return await provider.channel_checks(ctx, composed, brand, ocr=ocr)
 
 
 def _copy_texts(copy: Any) -> list[str]:

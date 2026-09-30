@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "id": "45",
+  "runId": "r-01J9ZK3Q7M8N2P4R6T8V0X2Y4A",
+  "seq": 45,
+  "type": "composer.completed",
+  "ts": "2026-10-02T03:14:12Z",
+  "data": {
+    "composed": 3,
+    "missing": 0,
+    "blocked": 0,
+    "catalogVersion": 1,
+    "attempt": 1
+  }
+}

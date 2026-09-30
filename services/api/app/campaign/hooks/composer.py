@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from app.campaign.hooks.base import ComposeResult
 
 if TYPE_CHECKING:
-    from app.campaign.hooks.base import BrandContext
+    from app.campaign.hooks.base import BrandContext, ComposeRun
     from app.campaign.models import Candidate, CopyPack, Finding
     from app.tenancy.context import TenantContext
 
@@ -22,6 +22,8 @@ class DefaultComposer:
         brand: BrandContext,
         channels: list[str],
         post_fixes: list[Finding],
+        *,
+        run: ComposeRun | None = None,
     ) -> ComposeResult:
-        del ctx, candidate, copy, brand, channels, post_fixes
+        del ctx, candidate, copy, brand, channels, post_fixes, run
         return ComposeResult(composition="pending")

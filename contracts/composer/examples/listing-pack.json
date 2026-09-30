@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "runId": "run_01JR8Z0000000000000000",
+  "approval": "pending_approval",
+  "composition": "done",
+  "catalogVersion": 1,
+  "cards": [
+    {
+      "channelId": "shopee_main",
+      "labelKey": "channels.label.shopee_main",
+      "composedAssetId": "ca-01JR8Z1Q2W3E4R5T7A",
+      "status": "composed",
+      "generationMode": "cutout_on_white",
+      "width": 1200,
+      "height": 1200,
+      "bytes": 388201,
+      "format": "jpg",
+      "fileName": "shopee_main.jpg",
+      "safeZone": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "platformCrops": [],
+      "packVerified": false,
+      "apiPublishable": true,
+      "exportable": false,
+      "lockReason": "awaiting_approval",
+      "checks": [
+        {
+          "ruleId": "CH-005",
+          "status": "pass",
+          "severity": "BLOCKER",
+          "messageKey": "channels.check.ch005.pass",
+          "verified": false
+        }
+      ],
+      "uploadGuideKey": "channels.upload.shopee_main",
+      "maxCount": 9
+    },
+    {
+      "channelId": "ig_feed_4x5",
+      "labelKey": "channels.label.ig_feed_4x5",
+      "composedAssetId": "ca-01JR8Z1Q2W3E4R5T6Y",
+      "status": "composed",
+      "generationMode": "generate",
+      "width": 1080,
+      "height": 1350,
+      "bytes": 612345,
+      "format": "jpg",
+      "fileName": "ig_feed_4x5.jpg",
+      "safeZone": {
+        "top": 68,
+        "bottom": 68,
+        "left": 88,
+        "right": 88
+      },
+      "platformCrops": [
+        "ig_grid_3x4"
+      ],
+      "packVerified": true,
+      "apiPublishable": true,
+      "exportable": false,
+      "lockReason": "awaiting_approval",
+      "checks": []
+    }
+  ],
+  "captions": [
+    {
+      "lang": "id",
+      "text": "Keripik pedas Bu Sari, Rp25.000 per bungkus 200 g. Pesan lewat chat ya kak.",
+      "hashtags": [
+        "keripikpedas"
+      ]
+    }
+  ],
+  "zipAvailable": false
+}

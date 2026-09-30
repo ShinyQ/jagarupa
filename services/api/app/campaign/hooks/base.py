@@ -118,6 +118,30 @@ class ComposeResult:
     asset_ids: list[str] = field(default_factory=list)
     assets: list[dict[str, Any]] = field(default_factory=list)
     post_fixes_applied: list[str] = field(default_factory=list)
+    # 009 additive: missing channels `{channelId, reason}`, per-channel status and catalog versions.
+    missing: list[dict[str, str]] = field(default_factory=list)
+    channels: list[dict[str, Any]] = field(default_factory=list)
+    catalog: dict[str, Any] = field(default_factory=dict)
+    post_fixes_not_applied: list[str] = field(default_factory=list)
+
+
+@dataclass
+class ComposeRun:
+    """Run context for the Composer (009 additive keyword of `ComposerHook.compose`): exact text
+    sources and references the hook cannot derive from the candidate alone. `emit(type, data)`
+    appends a run event (`composer.asset_ready`, `composer.completed`)."""
+
+    run_id: str
+    brief: Any = None
+    shot_spec: Any = None
+    cutout: bytes | None = None
+    product: dict[str, Any] = field(default_factory=dict)
+    disclaimers: list[dict[str, Any]] = field(default_factory=list)
+    directives: list[dict[str, Any]] = field(default_factory=list)
+    emit: Any = None
+    attempt: int = 1
+    catalog_snapshot: dict[str, Any] | None = None
+    only_channels: list[str] | None = None
 
 
 @dataclass
@@ -141,6 +165,17 @@ class RulesHook(Protocol):
         self, ctx: TenantContext, copy: CopyPack | dict[str, Any], brief: Any, brand: BrandContext
     ) -> CopyRules: ...
 
+    async def channel_checks(
+        self,
+        ctx: TenantContext,
+        composed: dict[str, Any],
+        brand: BrandContext | None,
+        ocr: list[dict[str, Any]] | None = None,
+    ) -> list[dict[str, Any]]:
+        """CH-001 to CH-027 results (`channel-check.v1` result dicts) for one composed asset,
+        delegated to the 009 channel pack provider; `ocr` lines are `{text, box}` from 007."""
+        ...
+
 
 class GuardianGate(Protocol):
     async def evaluate(
@@ -163,6 +198,8 @@ class ComposerHook(Protocol):
         brand: BrandContext,
         channels: list[str],
         post_fixes: list[Finding],
+        *,
+        run: ComposeRun | None = None,
     ) -> ComposeResult: ...
 
 

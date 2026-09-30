@@ -28,6 +28,7 @@ const CODE_SOURCES = [
   "specs/005-image-engine-providers/contracts/error-codes.md",
   "specs/006-campaign-engine/contracts/error-codes.md",
   "specs/011-campaign-library-mcp/contracts/error-codes.md",
+  "specs/009-composer-and-channel-export/contracts/error-codes.md",
   "contracts/error-codes.md",
 ];
 const LIBRARY_CONFIG = "services/api/config/library.yaml";

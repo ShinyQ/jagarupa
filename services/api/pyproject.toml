@@ -34,6 +34,8 @@ dependencies = [
     "jinja2>=3.1.6",
     "azure-keyvault-keys>=4.11.2",
     "azure-keyvault-secrets>=4.11.2",
+    "opencv-python-headless>=4.10",
+    "defusedxml>=0.7.1",
 ]
 
 [dependency-groups]

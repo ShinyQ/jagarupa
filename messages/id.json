@@ -740,7 +740,14 @@
     "RATE_LIMITED": "Permintaannya terlalu banyak. Tunggu sebentar lalu coba lagi.",
     "TIMEOUT": "Permintaannya kelamaan. Coba lagi ya.",
     "INTERNAL": "Ada kendala di sistem kami. Coba lagi sebentar lagi.",
-    "CHANNEL_CHECK_UNAVAILABLE": "Pengecekan channel lagi nggak bisa dipakai. Coba lagi sebentar lagi."
+    "CHANNEL_CHECK_UNAVAILABLE": "Pengecekan channel lagi nggak bisa dipakai. Coba lagi sebentar lagi.",
+    "EXPORT_LOCKED": "Unduh dan bagikan terbuka setelah disetujui.",
+    "EXPORT_NOTHING_EXPORTABLE": "Belum ada file yang bisa diunduh.",
+    "CHANNEL_UNKNOWN": "Channel tidak dikenal.",
+    "IMAGE_TOO_LARGE": "Gambar terlalu besar (maksimal 8 MB).",
+    "IMAGE_UNREADABLE": "Gambar tidak bisa dibaca. Pakai JPEG atau PNG.",
+    "SOURCE_ASSET_DELETED": "Foto sumber sudah dihapus, jadi tidak bisa disusun ulang.",
+    "COMPOSER_FAILED": "Penyusunan file channel gagal. Hasil lain tetap tersimpan."
   },
   "brand": {
     "title": "Merek",
@@ -1487,7 +1494,30 @@
       "wa_status_9x16": "Status WhatsApp",
       "shopeefood_menu": "ShopeeFood (menu)",
       "gofood_menu": "GoFood (menu)",
-      "grabfood_menu": "GrabFood (menu)"
+      "grabfood_menu": "GrabFood (menu)",
+      "shopee_gallery_3x4": "Shopee (galeri 3:4)",
+      "shopee_variant": "Shopee (varian)",
+      "shopee_banner": "Shopee (banner toko)",
+      "tts_gallery": "Tokopedia dan TikTok Shop (galeri)",
+      "tts_variant": "Tokopedia dan TikTok Shop (varian)",
+      "tts_description": "Tokopedia dan TikTok Shop (foto deskripsi)",
+      "tts_shop_banner": "Tokopedia dan TikTok Shop (banner toko)",
+      "lazada_main": "Lazada (foto utama)",
+      "lazada_gallery": "Lazada (galeri)",
+      "blibli_main": "Blibli (foto utama)",
+      "google_product": "Google Merchant (foto produk)",
+      "ig_feed_3x4": "Instagram feed 3:4 (unggah manual)",
+      "ig_feed_1x1": "Instagram feed persegi",
+      "ig_feed_191": "Instagram feed lanskap",
+      "meta_catalog": "Katalog Meta (Facebook dan Instagram Shop)",
+      "fb_feed_4x5": "Facebook feed",
+      "fb_link_191": "Facebook tautan dan Marketplace",
+      "fb_story_9x16": "Facebook story",
+      "wa_catalog": "Katalog WhatsApp Business",
+      "tiktok_vertical": "TikTok (vertikal)",
+      "shopeefood_outlet_card": "ShopeeFood (kartu outlet)",
+      "shopeefood_banner": "ShopeeFood (banner outlet)",
+      "grabfood_banner": "GrabFood (banner toko)"
     },
     "facts": {
       "label": "Fakta produk",
@@ -2109,6 +2139,590 @@
     "reuse": {
       "action": "Pakai gayanya",
       "hint": "Buka Studio dengan gaya gambar ini sebagai referensi."
+    }
+  },
+  "channels": {
+    "label": {
+      "shopee_main": "Shopee (foto utama)",
+      "shopee_gallery": "Shopee (galeri)",
+      "shopee_gallery_3x4": "Shopee (galeri 3:4)",
+      "shopee_variant": "Shopee (varian)",
+      "shopee_banner": "Shopee (banner toko)",
+      "tokopedia_main": "Tokopedia (foto utama)",
+      "tiktokshop_main": "TikTok Shop (foto utama)",
+      "tts_gallery": "Tokopedia dan TikTok Shop (galeri)",
+      "tts_variant": "Tokopedia dan TikTok Shop (varian)",
+      "tts_description": "Tokopedia dan TikTok Shop (foto deskripsi)",
+      "tts_shop_banner": "Tokopedia dan TikTok Shop (banner toko)",
+      "lazada_main": "Lazada (foto utama)",
+      "lazada_gallery": "Lazada (galeri)",
+      "blibli_main": "Blibli (foto utama)",
+      "google_product": "Google Merchant (foto produk)",
+      "ig_feed_4x5": "Instagram feed",
+      "ig_feed_3x4": "Instagram feed 3:4 (unggah manual)",
+      "ig_feed_1x1": "Instagram feed persegi",
+      "ig_feed_191": "Instagram feed lanskap",
+      "ig_story_9x16": "Instagram story",
+      "meta_catalog": "Katalog Meta (Facebook dan Instagram Shop)",
+      "fb_feed_4x5": "Facebook feed",
+      "fb_link_191": "Facebook tautan dan Marketplace",
+      "fb_story_9x16": "Facebook story",
+      "wa_catalog": "Katalog WhatsApp Business",
+      "wa_status_9x16": "Status WhatsApp",
+      "tiktok_vertical": "TikTok (vertikal)",
+      "shopeefood_menu": "ShopeeFood (menu)",
+      "shopeefood_outlet_card": "ShopeeFood (kartu outlet)",
+      "shopeefood_banner": "ShopeeFood (banner outlet)",
+      "gofood_menu": "GoFood (menu)",
+      "grabfood_menu": "GrabFood (menu)",
+      "grabfood_banner": "GrabFood (banner toko)"
+    },
+    "check": {
+      "ch001": {
+        "title": "Ukuran file sama persis dengan ukuran channel",
+        "seller": "Ukuran file belum pas dengan ukuran channel.",
+        "console": "CH-001: Output size equals the pack size exactly. Metode code, tingkat BLOCKER.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch002": {
+        "title": "Lebar minimum terpenuhi dan sumber tidak diperbesar lebih dari 1,25x",
+        "seller": "Foto sumber terlalu kecil untuk ukuran ini. Coba foto yang lebih besar.",
+        "console": "CH-002: Minimum width met and source not upscaled above 1.25x. Metode code, tingkat MAJOR.",
+        "fix": "Perlu foto atau data baru dari kamu."
+      },
+      "ch003": {
+        "title": "Ukuran file di bawah batas setelah kompresi",
+        "seller": "File terlalu besar untuk channel ini.",
+        "console": "CH-003: File size within the cap after quality search. Metode code, tingkat BLOCKER.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch004": {
+        "title": "Format diizinkan, ekstensi cocok, warna sRGB",
+        "seller": "Format file tidak diterima channel ini.",
+        "console": "CH-004: Format allowed, extension matches content, sRGB. Metode code, tingkat BLOCKER.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch005": {
+        "title": "Tidak ada teks di gambar selain label produk",
+        "seller": "Foto utama tidak boleh ada tulisan tambahan.",
+        "console": "CH-005: No text on the image outside the product label. Metode code_vision, tingkat BLOCKER.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch006": {
+        "title": "Tidak ada logo, watermark, stiker, lencana, bingkai tambahan",
+        "seller": "Foto utama tidak boleh ada logo, stiker, lencana atau bingkai tambahan.",
+        "console": "CH-006: No added logo, watermark, sticker, badge, border or frame. Metode code_vision, tingkat BLOCKER.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch007": {
+        "title": "Latar sesuai aturan channel",
+        "seller": "Latar belakang belum sesuai aturan channel (putih polos).",
+        "console": "CH-007: Background follows the pack rule. Metode code, tingkat MAJOR.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch008": {
+        "title": "Ukuran produk dalam gambar sesuai rentang",
+        "seller": "Ukuran produk di foto belum sesuai aturan channel.",
+        "console": "CH-008: Product fill within the pack range. Metode code, tingkat MAJOR.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch009": {
+        "title": "Tidak ada kolase atau panel ganda di foto utama",
+        "seller": "Foto utama tidak boleh berupa kolase.",
+        "console": "CH-009: No collage or multi-panel layout on main images. Metode vision, tingkat BLOCKER.",
+        "fix": "Gambar perlu dibuat ulang."
+      },
+      "ch010": {
+        "title": "Tidak ada info kontak di gambar",
+        "seller": "Nomor WA atau kontak di foto tidak boleh. Pembeli bisa chat lewat aplikasi.",
+        "console": "CH-010: No contact information in the image. Metode code, tingkat BLOCKER.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch011": {
+        "title": "Tidak ada kode QR atau barcode",
+        "seller": "Kode QR atau barcode tidak boleh ada di foto.",
+        "console": "CH-011: No QR code or barcode. Metode code, tingkat BLOCKER.",
+        "fix": "Perlu foto atau data baru dari kamu."
+      },
+      "ch012": {
+        "title": "Tidak ada nama atau logo platform lain",
+        "seller": "Nama atau logo platform lain tidak boleh ada di foto.",
+        "console": "CH-012: No other platform names or logos. Metode code_vision, tingkat BLOCKER.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch013": {
+        "title": "Tidak ada lencana platform palsu",
+        "seller": "Lencana seperti Star Seller atau Gratis Ongkir tidak boleh dibuat sendiri.",
+        "console": "CH-013: No fake platform badges. Metode code_vision, tingkat BLOCKER.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch014": {
+        "title": "Luas teks dalam batas channel",
+        "seller": "Teks terlalu banyak untuk channel ini.",
+        "console": "CH-014: Text area within the pack limit. Metode code, tingkat MAJOR.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch015": {
+        "title": "Semua teks dan logo di dalam area aman",
+        "seller": "Ada teks atau logo di luar area aman.",
+        "console": "CH-015: All overlays inside the safe zone. Metode code, tingkat MAJOR.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch016": {
+        "title": "Elemen penting tetap terlihat setelah dipotong platform",
+        "seller": "Ada elemen penting yang terpotong di tampilan platform.",
+        "console": "CH-016: Key elements survive platform crops. Metode code, tingkat MINOR.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch017": {
+        "title": "Google: tidak ada kata promosi di gambar",
+        "seller": "Google melarang kata promosi di foto produk.",
+        "console": "CH-017: Google: no promo wording in the image. Metode code, tingkat BLOCKER.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch018": {
+        "title": "Metadata asal AI tersedia",
+        "seller": "Penanda gambar AI belum ada di file.",
+        "console": "CH-018: AI provenance metadata present. Metode code, tingkat MAJOR.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch019": {
+        "title": "Tidak ada piksel buatan AI di channel ini",
+        "seller": "Channel ini hanya menerima foto asli tanpa AI.",
+        "console": "CH-019: No generated pixels on this channel. Metode code, tingkat BLOCKER.",
+        "fix": "Perlu foto atau data baru dari kamu."
+      },
+      "ch020": {
+        "title": "Packshot: piksel produk sama dengan foto asli",
+        "seller": "Produk di foto harus sama persis dengan foto aslinya.",
+        "console": "CH-020: Packshot: product pixels equal the real cutout. Metode code_vision, tingkat BLOCKER.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch021": {
+        "title": "Label AI TikTok Shop tersedia",
+        "seller": "TikTok Shop minta label AI untuk gambar buatan AI.",
+        "console": "CH-021: TikTok Shop AI disclosure present. Metode code, tingkat MAJOR.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "ch022": {
+        "title": "Foto menu: tanpa orang, hidangan utuh, tidak terlalu terang",
+        "seller": "Foto menu sebaiknya tanpa tangan atau orang, hidangan utuh dan tidak terlalu terang.",
+        "console": "CH-022: Food menu photo: no people, full dish, not over-exposed. Metode code_vision, tingkat MAJOR.",
+        "fix": "Perlu foto atau data baru dari kamu."
+      },
+      "ch023": {
+        "title": "Tidak ada panel sebelum dan sesudah",
+        "seller": "Panel sebelum dan sesudah tidak boleh dipakai.",
+        "console": "CH-023: No before and after or comparison panels. Metode vision, tingkat BLOCKER.",
+        "fix": "Gambar perlu dibuat ulang."
+      },
+      "ch024": {
+        "title": "Bahasa teks Indonesia atau Inggris",
+        "seller": "Teks di foto sebaiknya Bahasa Indonesia atau Inggris.",
+        "console": "CH-024: Text language is Bahasa Indonesia or English. Metode code, tingkat MINOR.",
+        "fix": "Tidak perlu tindakan."
+      },
+      "ch025": {
+        "title": "Jumlah foto listing dan duplikat",
+        "seller": "Jumlah foto listing atau duplikat perlu dicek.",
+        "console": "CH-025: Listing image count and duplicates. Metode code, tingkat MINOR.",
+        "fix": "Perlu foto atau data baru dari kamu."
+      },
+      "ch026": {
+        "title": "Foto varian sesuai atribut varian",
+        "seller": "Foto varian belum cocok dengan warna varian.",
+        "console": "CH-026: Variant image matches the variant attribute. Metode code_vision, tingkat MAJOR.",
+        "fix": "Perlu foto atau data baru dari kamu."
+      },
+      "ch027": {
+        "title": "Format feed Instagram bisa dipublikasikan lewat API",
+        "seller": "Format ini hanya bisa diunggah manual, tidak lewat API.",
+        "console": "CH-027: API publishable Instagram feed format. Metode code, tingkat BLOCKER.",
+        "fix": "Kami perbaiki otomatis saat menyusun ulang."
+      },
+      "status": {
+        "pass": "Lolos",
+        "fail": "Belum lolos",
+        "not_applicable": "Tidak berlaku",
+        "not_evaluated": "Belum dicek",
+        "delegated": "Dicek oleh Guardian"
+      }
+    },
+    "upload": {
+      "shopee_main": {
+        "title": "Upload foto utama Shopee",
+        "steps": {
+          "1": "Buka Shopee Seller Centre (web) atau aplikasi Shopee Seller.",
+          "2": "Masuk ke Produk > Produk Saya, lalu pilih Tambah Produk Baru atau ubah produk yang sudah ada.",
+          "3": "Di Foto Produk, taruh shopee_main.jpg di slot pertama (Foto Utama).",
+          "4": "Cek pratinjaunya: produk harus di tengah dengan latar putih polos.",
+          "5": "Simpan dan tampilkan produk."
+        }
+      },
+      "shopee_gallery": {
+        "title": "Upload foto galeri Shopee",
+        "steps": {
+          "1": "Buka Shopee Seller Centre > Produk > Produk Saya dan pilih produknya.",
+          "2": "Di Foto Produk, pilih slot kosong setelah foto utama.",
+          "3": "Upload shopee_gallery.jpg. Total foto produk maksimal 9.",
+          "4": "Atur urutan dengan menggeser foto kalau perlu.",
+          "5": "Simpan perubahan."
+        }
+      },
+      "shopee_gallery_3x4": {
+        "title": "Upload foto galeri 3:4 Shopee",
+        "steps": {
+          "1": "Buka Shopee Seller Centre > Produk > Produk Saya dan pilih produknya.",
+          "2": "Di Foto Produk, aktifkan pilihan foto rasio 3:4 kalau tersedia di toko kamu.",
+          "3": "Upload shopee_gallery_3x4.jpg di slot galeri.",
+          "4": "Pastikan semua foto produk pakai rasio yang sama supaya rapi.",
+          "5": "Simpan perubahan."
+        }
+      },
+      "shopee_variant": {
+        "title": "Upload foto varian Shopee",
+        "steps": {
+          "1": "Buka Shopee Seller Centre > Produk > Produk Saya dan pilih produknya.",
+          "2": "Di Informasi Penjualan, aktifkan Variasi lalu isi nama variasinya.",
+          "3": "Tambahkan foto di tiap pilihan variasi, pilih shopee_variant.jpg untuk variasi yang cocok.",
+          "4": "Simpan perubahan."
+        }
+      },
+      "shopee_banner": {
+        "title": "Upload banner toko Shopee",
+        "steps": {
+          "1": "Buka Shopee Seller Centre > Toko > Dekorasi Toko.",
+          "2": "Pilih template lalu tambahkan komponen Banner.",
+          "3": "Upload shopee_banner.jpg ke komponen banner.",
+          "4": "Cek pratinjau di tampilan HP, lalu Terbitkan."
+        }
+      },
+      "tokopedia_main": {
+        "title": "Upload foto utama Tokopedia",
+        "steps": {
+          "1": "Buka Seller Center Tokopedia dan TikTok Shop di seller-id.tokopedia.com atau aplikasi TikTok Shop Seller.",
+          "2": "Masuk ke Produk > Kelola Produk, lalu pilih Tambah Produk atau ubah produk yang sudah ada.",
+          "3": "Di Foto Produk, taruh tokopedia_main.jpg di slot pertama (Foto Utama).",
+          "4": "Pastikan produk terlihat jelas dan tidak ada tulisan promo di foto utama.",
+          "5": "Simpan produk."
+        }
+      },
+      "tiktokshop_main": {
+        "title": "Upload foto utama TikTok Shop",
+        "steps": {
+          "1": "Buka Seller Center Tokopedia dan TikTok Shop di seller-id.tokopedia.com atau aplikasi TikTok Shop Seller.",
+          "2": "Masuk ke Produk > Kelola Produk, lalu pilih Tambah Produk atau ubah produk yang sudah ada.",
+          "3": "Di Gambar Produk, taruh tiktokshop_main.jpg di slot pertama (gambar utama).",
+          "4": "Pastikan latarnya bersih tanpa bingkai, logo tambahan atau tulisan promo.",
+          "5": "Kirim produk untuk ditinjau."
+        }
+      },
+      "tts_gallery": {
+        "title": "Upload foto galeri Tokopedia dan TikTok Shop",
+        "steps": {
+          "1": "Buka Seller Center Tokopedia dan TikTok Shop di seller-id.tokopedia.com atau aplikasi TikTok Shop Seller.",
+          "2": "Masuk ke Produk > Kelola Produk dan pilih produknya.",
+          "3": "Di Gambar Produk, upload tts_gallery.jpg di slot setelah gambar utama. Total gambar maksimal 9.",
+          "4": "Simpan perubahan."
+        }
+      },
+      "tts_variant": {
+        "title": "Upload foto varian Tokopedia dan TikTok Shop",
+        "steps": {
+          "1": "Buka Seller Center Tokopedia dan TikTok Shop di seller-id.tokopedia.com atau aplikasi TikTok Shop Seller.",
+          "2": "Masuk ke Produk > Kelola Produk dan pilih produknya.",
+          "3": "Di Varian, aktifkan varian lalu tambahkan gambar pada varian pertama.",
+          "4": "Upload tts_variant.jpg untuk varian yang cocok.",
+          "5": "Simpan perubahan."
+        }
+      },
+      "tts_description": {
+        "title": "Upload foto deskripsi Tokopedia dan TikTok Shop",
+        "steps": {
+          "1": "Buka Seller Center Tokopedia dan TikTok Shop di seller-id.tokopedia.com atau aplikasi TikTok Shop Seller.",
+          "2": "Masuk ke Produk > Kelola Produk dan pilih produknya.",
+          "3": "Di Deskripsi Produk, pilih Tambah Gambar.",
+          "4": "Upload tts_description.jpg di bagian deskripsi yang cocok.",
+          "5": "Simpan perubahan."
+        }
+      },
+      "tts_shop_banner": {
+        "title": "Upload banner toko Tokopedia dan TikTok Shop",
+        "steps": {
+          "1": "Buka Seller Center Tokopedia dan TikTok Shop di seller-id.tokopedia.com atau aplikasi TikTok Shop Seller.",
+          "2": "Masuk ke Toko > Dekorasi Toko.",
+          "3": "Tambahkan komponen Banner lalu upload tts_shop_banner.jpg.",
+          "4": "Cek pratinjau lalu Terbitkan."
+        }
+      },
+      "lazada_main": {
+        "title": "Upload foto utama Lazada",
+        "steps": {
+          "1": "Buka Lazada Seller Center atau aplikasi Lazada Seller.",
+          "2": "Masuk ke Produk > Kelola Produk, lalu pilih Tambah Produk atau ubah produk yang sudah ada.",
+          "3": "Di Gambar Produk, taruh lazada_main.jpg di slot pertama.",
+          "4": "Pastikan latarnya putih dan produk memenuhi sebagian besar foto.",
+          "5": "Kirim produk."
+        }
+      },
+      "lazada_gallery": {
+        "title": "Upload foto galeri Lazada",
+        "steps": {
+          "1": "Buka Lazada Seller Center > Produk > Kelola Produk dan pilih produknya.",
+          "2": "Di Gambar Produk, upload lazada_gallery.jpg di slot setelah foto utama. Maksimal 8 foto.",
+          "3": "Simpan perubahan."
+        }
+      },
+      "blibli_main": {
+        "title": "Upload foto utama Blibli",
+        "steps": {
+          "1": "Buka Blibli Seller Center.",
+          "2": "Masuk ke Produk > Daftar Produk, lalu pilih Tambah Produk atau ubah produk yang sudah ada.",
+          "3": "Di Gambar Produk, taruh blibli_main.jpg di slot Gambar Utama.",
+          "4": "Pastikan latarnya putih polos tanpa tulisan.",
+          "5": "Simpan dan kirim untuk ditinjau."
+        }
+      },
+      "google_product": {
+        "title": "Upload foto produk Google Merchant Center",
+        "steps": {
+          "1": "Buka Google Merchant Center dan pilih akun toko kamu.",
+          "2": "Masuk ke Produk > Tambah produk (satu per satu) atau buka produk yang sudah ada.",
+          "3": "Di Gambar, upload google_product.jpg sebagai gambar utama.",
+          "4": "Pastikan tidak ada logo toko, tulisan promo atau watermark di gambar.",
+          "5": "Simpan, lalu tunggu status produk jadi Disetujui."
+        }
+      },
+      "meta_catalog": {
+        "title": "Upload ke katalog Meta (Commerce Manager)",
+        "steps": {
+          "1": "Buka Commerce Manager di business.facebook.com/commerce.",
+          "2": "Pilih katalog kamu, lalu masuk ke Item > Tambah item > Manual.",
+          "3": "Upload meta_catalog.jpg di bagian Gambar.",
+          "4": "Isi nama, harga dan tautan produk, lalu simpan.",
+          "5": "Produk muncul di Facebook dan Instagram Shop setelah ditinjau."
+        }
+      },
+      "wa_catalog": {
+        "title": "Upload ke katalog WhatsApp Business",
+        "steps": {
+          "1": "Buka aplikasi WhatsApp Business.",
+          "2": "Ketuk Alat bisnis > Katalog > Tambah item baru.",
+          "3": "Ketuk Tambah gambar lalu pilih wa_catalog.jpg dari galeri.",
+          "4": "Isi nama, harga dan deskripsi produk.",
+          "5": "Ketuk Simpan."
+        }
+      },
+      "shopeefood_menu": {
+        "title": "Upload foto menu ShopeeFood",
+        "steps": {
+          "1": "Buka aplikasi ShopeeFood Merchant (ShopeePay Merchant).",
+          "2": "Masuk ke Menu > pilih kategori lalu pilih menunya atau Tambah Menu.",
+          "3": "Ketuk foto menu lalu upload shopeefood_menu.jpg.",
+          "4": "Simpan. Foto baru tampil setelah ditinjau."
+        }
+      },
+      "shopeefood_outlet_card": {
+        "title": "Upload foto kartu outlet ShopeeFood",
+        "steps": {
+          "1": "Buka aplikasi ShopeeFood Merchant.",
+          "2": "Masuk ke Profil Toko > Foto Toko.",
+          "3": "Upload shopeefood_outlet_card.jpg sebagai foto kartu outlet.",
+          "4": "Simpan. Foto baru tampil setelah ditinjau."
+        }
+      },
+      "shopeefood_banner": {
+        "title": "Upload banner outlet ShopeeFood",
+        "steps": {
+          "1": "Buka aplikasi ShopeeFood Merchant.",
+          "2": "Masuk ke Profil Toko > Banner Toko.",
+          "3": "Upload shopeefood_banner.jpg.",
+          "4": "Simpan. Banner tampil setelah ditinjau."
+        }
+      },
+      "gofood_menu": {
+        "title": "Upload foto menu GoFood",
+        "steps": {
+          "1": "Buka aplikasi GoBiz.",
+          "2": "Ketuk Menu > pilih menunya atau Tambah menu.",
+          "3": "Ketuk foto menu lalu upload gofood_menu.jpg.",
+          "4": "Simpan. Foto baru tampil setelah ditinjau tim GoFood."
+        }
+      },
+      "grabfood_menu": {
+        "title": "Upload foto menu GrabFood",
+        "steps": {
+          "1": "Buka aplikasi GrabMerchant.",
+          "2": "Ketuk Menu > Ubah Menu, lalu pilih menunya atau Tambah Item.",
+          "3": "Ketuk foto item lalu upload grabfood_menu.jpg.",
+          "4": "Simpan. Foto baru tampil setelah ditinjau."
+        }
+      },
+      "grabfood_banner": {
+        "title": "Upload banner toko GrabFood",
+        "steps": {
+          "1": "Buka aplikasi GrabMerchant.",
+          "2": "Masuk ke Toko > Info Toko > Foto Sampul.",
+          "3": "Upload grabfood_banner.jpg.",
+          "4": "Simpan. Foto sampul tampil setelah ditinjau."
+        }
+      }
+    },
+    "retake": {
+      "cutout_missing": "Produknya belum bisa kami pisahkan dari latar. Foto ulang produk di latar polos dengan cahaya terang, lalu upload ke Pustaka.",
+      "source_too_small": "Foto aslinya terlalu kecil untuk ukuran ini. Upload foto dengan resolusi lebih besar, minimal sisi pendek 1200 px.",
+      "no_compatible_master": "Belum ada gambar yang cocok dengan bentuk channel ini. Coba buat ulang dengan channel ini dipilih dari awal.",
+      "source_asset_deleted": "Foto sumbernya sudah dihapus dari Pustaka. Upload lagi fotonya lalu buat ulang.",
+      "compose_failed": "File untuk channel ini gagal disusun. Coba buat ulang, kreditnya tidak terpakai untuk file ini.",
+      "dish_cropped": "Sebagian hidangan terpotong di tepi foto. Coba foto ulang dengan seluruh hidangan terlihat."
+    },
+    "advice": {
+      "label": "Saran, bukan kepastian hukum",
+      "unverified": "Spesifikasi belum diverifikasi di Seller Centre"
+    },
+    "crop": {
+      "ig_grid_3x4": "Potongan grid Instagram 3:4",
+      "reel_feed_1x1": "Potongan Reel di feed 1:1",
+      "meta_catalog_80": "Area tengah 80% katalog Meta",
+      "story_ui_meta": "Area tombol story Instagram dan Facebook",
+      "story_ui_tiktok": "Area tombol TikTok",
+      "story_ui_wa": "Area tombol status WhatsApp"
+    }
+  },
+  "listingPack": {
+    "entry": "Paket Listing",
+    "entryHint": "File per channel, caption dan cara upload",
+    "title": "Paket Listing",
+    "back": "Kembali ke hasil",
+    "intro": "Satu kartu per channel. Cek pratinjau dan area amannya sebelum upload.",
+    "loadError": "Paket listing gagal dimuat. Coba lagi sebentar ya.",
+    "notFound": "Run ini tidak ditemukan.",
+    "empty": "Belum ada file channel untuk run ini.",
+    "catalogVersion": "Katalog channel v{version}",
+    "composition": {
+      "done": "Semua file channel sudah disusun.",
+      "pending": "File per channel masih disusun. Muat ulang sebentar lagi ya.",
+      "failed": "Sebagian file channel gagal disusun.",
+      "not_applicable": "Run ini tidak punya file channel."
+    },
+    "approval": {
+      "pending_approval": "Menunggu persetujuan",
+      "approved": "Disetujui",
+      "withdrawn": "Persetujuan ditarik",
+      "changes_requested": "Perlu perubahan",
+      "not_available": "Belum bisa disetujui"
+    },
+    "lock": {
+      "awaiting_approval": "Menunggu persetujuan",
+      "approval_withdrawn": "Persetujuan ditarik",
+      "open_blocker": "Masih ada masalah berat yang harus diperbaiki",
+      "missing": "File belum ada"
+    },
+    "lockedNotice": "Pratinjau tetap bisa kamu lihat. Unduh dan bagikan terbuka setelah hasilnya disetujui.",
+    "status": {
+      "composed": "Siap",
+      "blocked": "Tertahan",
+      "missing": "Belum ada",
+      "pending": "Sedang disusun"
+    },
+    "card": {
+      "previewAlt": "Pratinjau {channel}",
+      "loadingPreview": "Memuat pratinjau...",
+      "previewUnavailable": "Pratinjau belum tersedia",
+      "download": "Unduh",
+      "downloadManual": "Unduh untuk upload manual",
+      "manualOnly": "Khusus upload manual. Ukuran 3:4 tidak bisa dipasang lewat API Instagram, jadi upload sendiri dari HP ya.",
+      "uploadGuide": "Cara upload",
+      "notExportable": "Tidak ikut diunduh atau dibagikan: {reason}",
+      "downloadFailed": "File gagal diunduh. Coba lagi ya."
+    },
+    "facts": {
+      "label": "Detail file",
+      "pixels": "{width} x {height} px",
+      "size": "{kb} KB",
+      "maxCount": "Maks. {count} foto di slot ini"
+    },
+    "checks": {
+      "title": "Pengecekan channel",
+      "allPass": "Semua cek lolos",
+      "issues": "{count, plural, other {# cek}} perlu perhatian",
+      "none": "Belum ada hasil cek",
+      "details": "Lihat kode aturan",
+      "severity": {
+        "BLOCKER": "Berat",
+        "MAJOR": "Penting",
+        "MINOR": "Ringan",
+        "INFO": "Info"
+      }
+    },
+    "safeZone": {
+      "toggle": "Tampilkan area aman",
+      "zone": "Area aman",
+      "hint": "Garis hanya tampil di pratinjau, filenya tidak berubah."
+    },
+    "captions": {
+      "title": "Caption",
+      "lang": {
+        "id": "Bahasa Indonesia",
+        "en": "English"
+      },
+      "copy": "Salin caption",
+      "copied": "Caption tersalin",
+      "empty": "Belum ada caption untuk run ini."
+    },
+    "export": {
+      "title": "Unduh dan bagikan",
+      "downloadAll": "Unduh semua (ZIP)",
+      "share": "Bagikan ke WhatsApp",
+      "preparing": "Menyiapkan file...",
+      "locked": "Terkunci: {reason}",
+      "fileCount": "{count, plural, other {# file}} siap dibagikan",
+      "shared": "Share sheet sudah dibuka.",
+      "fallback": "File sudah diunduh. Buka WhatsApp lalu lampirkan filenya ya.",
+      "openWhatsApp": "Buka WhatsApp",
+      "failed": "File gagal disiapkan. Coba lagi ya.",
+      "zipReady": "ZIP sudah diunduh."
+    },
+    "missing": {
+      "title": "File belum ada",
+      "reason": {
+        "cutout_missing": "Potongan produk belum ada",
+        "source_too_small": "Foto sumber terlalu kecil",
+        "no_compatible_master": "Belum ada gambar yang cocok",
+        "source_asset_deleted": "Foto sumber sudah dihapus",
+        "compose_failed": "Gagal disusun",
+        "generic": "File untuk channel ini belum bisa dibuat"
+      },
+      "tipTitle": "Tips foto ulang",
+      "genericTip": "Coba buat ulang dari brief ini atau pakai foto produk yang lebih jelas."
+    },
+    "guide": {
+      "title": "Cara upload ke {channel}",
+      "file": "File: {fileName}",
+      "close": "Tutup",
+      "unavailable": "Panduan untuk channel ini belum tersedia."
+    }
+  },
+  "composer": {
+    "assetReady": {
+      "composed": "File {channel} siap",
+      "blocked": "File {channel} tertahan pengecekan",
+      "missing": "File {channel} belum bisa dibuat"
+    },
+    "facts": "{width} x {height} px, {kb} KB",
+    "attempt": "Percobaan ke-{attempt}",
+    "completed": "File channel selesai: {composed} siap, {missing} belum ada, {blocked} tertahan",
+    "catalog": "Katalog channel v{version}",
+    "thumbAlt": "Pratinjau file {channel}",
+    "finding": {
+      "CMP-TXT-01": "Judul terlalu panjang untuk ukuran ini. Coba judul yang lebih singkat.",
+      "CMP-TXT-02": "Teks wajib tidak muat di area aman. File ini belum bisa diunduh.",
+      "CMP-TXT-03": "Beberapa huruf tidak ada di font merek dan dilewati.",
+      "CMP-CON-01": "Teks kurang kontras dengan latar.",
+      "CMP-LOGO-01": "Logo terlalu kecil untuk ukuran ini. Unggah logo beresolusi lebih tinggi.",
+      "CMP-HAL-01": "Logo halal tidak dipasang karena sertifikat tidak berlaku hari ini.",
+      "CMP-FIX-01": "Perbaikan otomatis untuk temuan ini belum tersedia.",
+      "CMP-META-01": "Metadata file belum lengkap. Kami susun ulang file ini."
     }
   }
 }

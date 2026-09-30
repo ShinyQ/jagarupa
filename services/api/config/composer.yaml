@@ -1,0 +1,83 @@
+# Composer configuration (feature 009, data-model section 3). Thresholds and sizes are data; the
+# Composer code reads them and never hard-codes them (constitution III).
+version: 1
+contrast:
+  legal: 4.5
+  body: 4.5
+  largeHeadline: 3.0
+  largeHeadlineMinPxAt1080: 24
+  percentile: 5
+  dilatePx: 4
+upscale:
+  max: 1.25
+  productMarginPct: 4
+quality:
+  search: [90, 60]
+  maxEncodes: 6
+  progressiveBelowKb: 1024
+brandMarginPctOfShortSide: 5
+grid:
+  columns: 12
+  outerMarginPctOfShortSide: 5
+  gutterPct: 1.5
+halal:
+  minShortPx: 64
+  widthPct: 9
+  platformRef: platform/marks/halal-bpjph.png
+logo:
+  widthPct: [18, 24]
+  minPx: 96
+  clearSpacePctOfHeight: 12
+  busy:
+    laplacianVariance: 350
+    luminanceStd: 42
+modeA:
+  shadowOpacity: 0.35
+  shadowRadiusPct: 3
+  fillDefaultPct: 80
+  offsetPct: 2
+  clearBorderPct: 6
+  background:
+    pure_white_ffffff: "#FFFFFF"
+    white_or_plain_neutral: "#FFFFFF"
+    match_main: "#FFFFFF"
+    any_non_distracting: "#FFFFFF"
+grade:
+  lutGrid: 33
+  sharpenRadius: 1.0
+  sharpenThreshold: 3
+  grainShadowBoost: 1.2
+  grainReferenceWidth: 1080
+realPhoto:
+  maxStraightenDeg: 5
+  targetMeanL: 62
+  maxClippedPct: 2
+threadPool: 2
+contentSafety:
+  retries: 1
+  maxEdgePx: 2048
+safetyMaxBytes: 4000000
+# Platform default AI label (AI-01) used only when feature 008 supplies no ai_label directive or
+# AI-01 disclaimer; placed on files with generated pixels only.
+aiLabel:
+  ruleId: AI-01
+  id: Dibuat dengan AI
+  en: Made with AI
+# Registration text formats (placeholders filled with the verbatim registered number).
+registrationFormats:
+  PIRT: "P-IRT No. {number}"
+  BPOM_MD: "BPOM RI MD {number}"
+  BPOM_ML: "BPOM RI ML {number}"
+  BPOM_NA: "BPOM NA {number}"
+# README_upload.txt in the listing pack ZIP (the full numbered guides live in the app).
+exportReadme:
+  id:
+    title: Paket listing JagaRupa
+    intro: Unggah tiap file ke channel yang namanya sama. Panduan langkah demi langkah ada di aplikasi (Paket Listing, Panduan unggah).
+    line: "{fileName}: {platform}, {placement}, {width}x{height} px"
+    caption: Caption ada di file caption_id.txt dan caption_en.txt.
+  en:
+    title: JagaRupa listing pack
+    intro: Upload each file to the channel with the same name. Step by step guides are in the app (Listing pack, Upload guide).
+    line: "{fileName}: {platform}, {placement}, {width}x{height} px"
+    caption: Captions are in caption_id.txt and caption_en.txt.

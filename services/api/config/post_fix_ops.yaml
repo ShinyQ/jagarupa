@@ -1,0 +1,18 @@
+# Post-fix catalog (feature 009, research R17, contracts/composer/post-fix-ops.v1.schema.json).
+# Maps Guardian rule ids with `fix: post` to deterministic Composer operations. Unknown rule ids are
+# reported as INFO CMP-FIX-01 and left open for the final gate. `master` ops run before any crop.
+version: 1
+ops:
+  - {ruleIds: [SLP-C01, SLP-C02], op: saturation_pullback, stage: master, params: {factor: 0.88}}
+  - {ruleIds: [SLP-C03], op: regrade, stage: channel}
+  - {ruleIds: [SLP-C05], op: reduce_sharpen, stage: channel, params: {factor: 0.5}}
+  - {ruleIds: [SLP-C06], op: add_grain, stage: channel, params: {sigmaBoost: 1.5}}
+  - {ruleIds: [SLP-C09, SLP-G02, PROD-01, MKT-ALL-04], op: repaste_cutout, stage: master, params: {featherPx: 1}}
+  - {ruleIds: [AI-01, CMP-CON-01, CMP-TXT-02], op: relayout_footer, stage: channel}
+  - {ruleIds: [BRD-UMKM-01], op: replace_logo, stage: channel}
+  - {ruleIds: [CH-003], op: reencode, stage: channel}
+  - {ruleIds: [CH-005, CH-006, MKT-SHP-01, MKT-TTS-01], op: strip_overlays, stage: channel}
+  - {ruleIds: [CH-007, MKT-SHP-03], op: rewhiten_background, stage: channel}
+  - {ruleIds: [CH-008], op: rescale_product, stage: channel}
+  - {ruleIds: [CH-014, CH-015, CH-016, MKT-ALL-01], op: relayout, stage: channel}
+  - {ruleIds: [CH-018], op: rewrite_metadata, stage: channel}

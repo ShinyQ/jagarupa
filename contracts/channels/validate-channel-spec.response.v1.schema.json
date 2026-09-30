@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/channels/validate-channel-spec.response.v1.schema.json",
+  "title": "validate_channel_spec response v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "channelId",
+    "catalogVersion",
+    "packVerified",
+    "summary",
+    "counts",
+    "results"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "channelId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{2,40}$"
+    },
+    "catalogVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "packVerified": {
+      "type": "boolean",
+      "description": "false means the output shows the advice label"
+    },
+    "summary": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail_blocker",
+        "fail_major",
+        "warnings"
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocker",
+        "major",
+        "minor",
+        "notEvaluated"
+      ],
+      "properties": {
+        "blocker": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "major": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "notEvaluated": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "format": {
+          "type": "string",
+          "maxLength": 10
+        }
+      }
+    },
+    "results": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "$ref": "#/$defs/result"
+      }
+    },
+    "adviceLabelKey": {
+      "type": "string",
+      "maxLength": 80
+    }
+  },
+  "$defs": {
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ruleId",
+        "status",
+        "severity",
+        "method",
+        "messageKey",
+        "verified"
+      ],
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "not_applicable",
+            "not_evaluated",
+            "delegated"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "BLOCKER",
+            "MAJOR",
+            "MINOR",
+            "INFO"
+          ]
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "code",
+            "vision",
+            "code_vision"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "lineage_unavailable",
+            "ocr_unavailable",
+            "vision_delegated",
+            "not_activated",
+            "input_missing"
+          ]
+        },
+        "fix": {
+          "type": "string",
+          "enum": [
+            "post",
+            "regenerate",
+            "input",
+            "none"
+          ]
+        },
+        "targetAgent": {
+          "type": "string",
+          "enum": [
+            "composer",
+            "art_director",
+            "user",
+            "none"
+          ]
+        },
+        "messageKey": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_.-]{2,127}$"
+        },
+        "params": {
+          "type": "object",
+          "maxProperties": 8,
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "expected": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "actual": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "region": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "description": "x, y, w, h normalized"
+        },
+        "visionInstruction": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Only when status is delegated; English instruction for the 007 vision judge"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "mapsTo": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          }
+        }
+      }
+    }
+  }
+}

@@ -67,7 +67,7 @@
       "maxItems": 20,
       "items": {
         "type": "string",
-        "pattern": "^a-[0-9A-Za-z]{10,40}$"
+        "pattern": "^c?a-[0-9A-Za-z]{10,40}$"
       }
     },
     "approval": {

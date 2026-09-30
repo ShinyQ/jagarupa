@@ -331,8 +331,9 @@ class CampaignResult(_Contract):
     loopCap: int = Field(ge=1, le=2)
     copyId: str | None = Field(default=None, pattern=COPY_ID_PATTERN)
     composition: Literal["done", "pending", "failed", "not_applicable"]
-    composedAssetIds: list[Annotated[str, Field(pattern=r"^a-[0-9A-Za-z]{10,40}$")]] | None = Field(
-        default=None, max_length=20
+    # 009 composed asset ids are `ca-<ulid>` (the 006 placeholder pattern was `a-`).
+    composedAssetIds: list[Annotated[str, Field(pattern=r"^c?a-[0-9A-Za-z]{10,40}$")]] | None = (
+        Field(default=None, max_length=20)
     )
     approval: Literal["pending_approval", "not_applicable"]
     missing: list[Literal["copy", "composition", "save", "final_gate"]] | None = Field(

@@ -112,7 +112,10 @@ def channel_packs() -> dict[str, ChannelPack]:
     """Channel packs keyed by channel id."""
     data = _load("channel_packs.yaml")
     out: dict[str, ChannelPack] = {}
-    for cid, raw in (data.get("channels") or {}).items():
+    # 009 turned the 006 `channels` map into the `packs` list of the full catalog; seed fields keep
+    # their names and values.
+    for raw in data.get("packs") or []:
+        cid = raw["channelId"]
         mode = raw["generationMode"]
         if mode not in GENERATION_MODES:
             raise ValueError(f"channel_packs.yaml: {cid} has unknown generationMode {mode}")
@@ -131,7 +134,7 @@ def channel_packs() -> dict[str, ChannelPack]:
             gen_request=gen,
             safe_zone={k: int(v) for k, v in (raw.get("safeZone") or {}).items()},
             generation_mode=mode,
-            version=int(raw.get("version", data.get("version", 1))),
+            version=int(raw.get("version", 1)),
             export=(int(export[0]), int(export[1])),
             text_zones=tuple(raw.get("textZones") or ()),
         )

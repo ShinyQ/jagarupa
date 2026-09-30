@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
-import { BookmarkPlus, RefreshCcw } from "lucide-react";
+import { BookmarkPlus, PackageOpen, RefreshCcw } from "lucide-react";
 
 import { useEngineText } from "@/components/images/use-engine-text";
 import { Badge, type BadgeColor } from "@/components/ui/badge";
@@ -15,7 +15,7 @@ import type { ActionErrorPayload } from "@/lib/actions/action-result";
 import { pinCampaignReplay } from "@/lib/actions/campaign/replays.actions";
 import { localizeError } from "@/lib/i18n/error-message";
 import { formatRupiah } from "@/lib/i18n/format";
-import { STUDIO_REPLAYS_HREF, studioRestoreHref } from "@/lib/nav/seller-menu";
+import { STUDIO_REPLAYS_HREF, studioRestoreHref, studioRunHref } from "@/lib/nav/seller-menu";
 import type { CopyPack, ResultOutcome } from "@/lib/types/campaign";
 
 import { CandidateImage } from "./candidate-image";
@@ -54,6 +54,7 @@ export function ResultView({
   canPin: boolean;
 }) {
   const t = useTranslations("result");
+  const tp = useTranslations("listingPack");
   const te = useTranslations("errors");
   const { errorText } = useCampaignText();
   const { engineLabel } = useEngineText();
@@ -150,6 +151,15 @@ export function ResultView({
         {model.styleRefs ? <StyleRefsSelected data={model.styleRefs} showTitle /> : null}
 
         <div className="flex flex-wrap gap-2">
+          {result && result.composition !== "not_applicable" ? (
+            <Link
+              href={`${studioRunHref(runId)}/pack`}
+              className={buttonVariants({ variant: "primary", className: "min-h-11" })}
+            >
+              <PackageOpen aria-hidden />
+              {tp("entry")}
+            </Link>
+          ) : null}
           <Link href={studioRestoreHref(runId)} className={buttonVariants({ variant: "outline", className: "min-h-11" })}>
             <RefreshCcw aria-hidden />
             {t("restore")}

@@ -67,6 +67,9 @@ export const RUN_EVENT_TYPES = [
   "copy.ready",
   // 011 campaign library (run-event.v1 campaignStyleRefsSelected)
   "campaign.style_refs_selected",
+  // 009 composer (run-event.composer.patch.json)
+  "composer.asset_ready",
+  "composer.completed",
 ] as const;
 
 export type RunEventType = (typeof RUN_EVENT_TYPES)[number];

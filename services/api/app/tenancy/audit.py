@@ -45,6 +45,11 @@ AUDIT_ACTIONS = {
     "final_asset.saved",
     "campaign.style_refs_used",
     "mcp.tenant_key_rotated",
+    # 009 composer and listing pack export
+    "composer.asset_composed",
+    "listing_pack.download",
+    "listing_pack.download_zip",
+    "listing_pack.share_started",
 }
 
 

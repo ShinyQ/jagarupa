@@ -102,24 +102,31 @@ def test_event_schema_is_valid_and_flat():
         assert f'"{word}"' not in text
 
 
+def _contiguous(seq: list, part: list) -> bool:
+    return any(seq[i : i + len(part)] == part for i in range(len(seq) - len(part) + 1))
+
+
 def test_patch_is_merged():
-    """Enum entries appended, `$defs` present and the if/then blocks nested as innermost
-    else-branches in patch order (after the 001 to 005 blocks)."""
+    """Enum entries appended, `$defs` present and the if/then blocks nested as else-branches in
+    patch order (after the 001 to 005 blocks). Later features (007 to 009) append their own blocks
+    after these and may add optional properties to a 006 definition (009 `agentStep.phase`)."""
     patch = _load(PATCH)
     schema = _load(EVENT_SCHEMA)
     enum = schema["properties"]["type"]["enum"]
-    # Later features (007+) append after 006, so the 006 block is contiguous, not necessarily last.
-    start = enum.index(patch["enumAdditions"][0])
-    assert enum[start : start + len(patch["enumAdditions"])] == patch["enumAdditions"]
+    assert _contiguous(enum, patch["enumAdditions"])
     for name, definition in patch["defs"].items():
-        assert schema["$defs"][name] == definition
+        merged = schema["$defs"][name]
+        assert {k: v for k, v in merged.items() if k != "properties"} == {
+            k: v for k, v in definition.items() if k != "properties"
+        }
+        for prop, value in (definition.get("properties") or {}).items():
+            assert merged["properties"][prop] == value
     chain, node = [], schema
     while "if" in node:
         chain.append((node["if"], node["then"]))
         node = node.get("else", {})
     assert node == {}
-    tail = chain[start : start + len(patch["ifThen"])]
-    assert [(b["if"], b["then"]) for b in patch["ifThen"]] == tail
+    assert _contiguous(chain, [(b["if"], b["then"]) for b in patch["ifThen"]])
     assert [c[0]["properties"]["type"]["const"] for c in chain] == enum
 
 

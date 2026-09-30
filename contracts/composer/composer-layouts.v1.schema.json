@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/composer/composer-layouts.v1.schema.json",
+  "title": "Composer layout templates v1 (services/api/config/composer_layouts.yaml)",
+  "description": "Slot boxes are fractions of the effective safe area. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "templates"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "templates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "layoutClass",
+          "variant",
+          "slots"
+        ],
+        "properties": {
+          "layoutClass": {
+            "type": "string",
+            "enum": [
+              "square",
+              "portrait",
+              "story",
+              "landscape",
+              "banner"
+            ]
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "footer_strip",
+              "outlet_card"
+            ]
+          },
+          "slots": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "role",
+                "box",
+                "align",
+                "fontRole",
+                "sizePctOfWidth",
+                "maxLines",
+                "optional"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "headline",
+                    "subhead",
+                    "price",
+                    "cta",
+                    "badge",
+                    "footer",
+                    "disclaimer",
+                    "registration",
+                    "ai_label",
+                    "logo",
+                    "halal_mark",
+                    "product"
+                  ]
+                },
+                "box": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "description": "x, y, w, h normalized"
+                },
+                "align": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "center",
+                    "end"
+                  ]
+                },
+                "fontRole": {
+                  "type": "string",
+                  "enum": [
+                    "headline",
+                    "body",
+                    "legal",
+                    "none"
+                  ]
+                },
+                "sizePctOfWidth": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 40
+                },
+                "maxLines": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 8
+                },
+                "optional": {
+                  "type": "boolean"
+                },
+                "dropPriority": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9
+                }
+              }
+            }
+          },
+          "footerStrip": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "heightPct",
+              "colorKey",
+              "textColorKey"
+            ],
+            "properties": {
+              "heightPct": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 40
+                }
+              },
+              "colorKey": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "textColorKey": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "aiLabelAlign": {
+                "type": "string",
+                "enum": [
+                  "start",
+                  "end"
+                ]
+              }
+            }
+          },
+          "plate": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "paddingX": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "radiusPx": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
