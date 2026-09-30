@@ -80,7 +80,13 @@ async def call_agent(
     with campaign_span(f"agent.{role}", state.ctx, run_id=state.run_id) as current:
         try:
             result = await deps.agents.run(
-                role, system, content, output, run_id=state.run_id, user=state.ctx.user_id or ""
+                role,
+                system,
+                content,
+                output,
+                run_id=state.run_id,
+                user=state.ctx.user_id or "",
+                middleware=[tool_guard(state, role)],
             )
         except AgentFailed as failed:
             await _usage(state, role, failed)
@@ -89,6 +95,18 @@ async def call_agent(
     state.record_agent(role, result)
     await _usage(state, role, result)
     return result
+
+
+def tool_guard(state: CampaignState, role: str) -> Any:
+    """G3 function middleware with the role's tool allowlist (FR-049); refuses any tool outside
+    it and screens tool results. Without a configured guard every tool is still refused."""
+    from app.campaign.agents import tool_allowlist
+    from app.guardrails.tool_output import ToolOutputGuard
+
+    guard = state.deps.g3 or ToolOutputGuard(None, None)
+    return guard.function_middleware(
+        tool_allowlist(role), ctx=state.ctx, run_id=state.run_id, emit=state.run.emit
+    )
 
 
 async def _usage(state: CampaignState, role: str, result: AgentResult | AgentFailed) -> None:

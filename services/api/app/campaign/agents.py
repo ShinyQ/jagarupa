@@ -36,6 +36,17 @@ TEXT_USAGE_TYPE = "text_usage"
 # USD per 1M tokens (input, output incl. reasoning); estimates for the usage ledger only.
 TOKEN_PRICES_USD = {"chat": (1.25, 10.0), "chat-fallback": (1.25, 10.0)}
 ROLES = ("brief", "art_director", "copywriter")
+# FR-049: tools each agent may call (G3 function middleware refuses everything else). No tool is
+# registered in 006, so every allowlist is empty and any tool call is refused.
+AGENT_TOOL_ALLOWLISTS: dict[str, frozenset[str]] = {
+    "brief": frozenset(),
+    "art_director": frozenset(),
+    "copywriter": frozenset(),
+}
+
+
+def tool_allowlist(role: str) -> set[str]:
+    return set(AGENT_TOOL_ALLOWLISTS.get(role, frozenset()))
 
 
 @dataclass
@@ -84,9 +95,11 @@ class StructuredChat(Protocol):
         output: type[BaseModel],
         *,
         user: str,
+        middleware: list[Any] | None = None,
     ) -> ChatReply:
-        """One model call. `messages` items are `{role, content}` where content is text or a
-        list of parts `{"type": "text", "text"}` / `{"type": "image", "data", "mime"}`."""
+        """One model call; `middleware` are Agent Framework function middleware (G3).
+        `messages` items are `{role, content}` where content is text or a list of parts
+        `{"type": "text", "text"}` / `{"type": "image", "data", "mime"}`."""
 
 
 class CampaignAgents(Protocol):
@@ -99,6 +112,7 @@ class CampaignAgents(Protocol):
         *,
         run_id: str,
         user: str,
+        middleware: list[Any] | None = None,
     ) -> AgentResult: ...
 
 
@@ -170,9 +184,12 @@ class StructuredAgent:
         output: type[BaseModel],
         user: str,
         usage: ChatUsage,
+        middleware: list[Any] | None = None,
     ) -> BaseModel:
         reply = await asyncio.wait_for(
-            self.chat.complete(deployment, effort, messages, output, user=user),
+            self.chat.complete(
+                deployment, effort, messages, output, user=user, middleware=middleware
+            ),
             timeout=self.timeout,
         )
         usage.calls += 1
@@ -193,6 +210,7 @@ class StructuredAgent:
         *,
         run_id: str,
         user: str,
+        middleware: list[Any] | None = None,
     ) -> AgentResult:
         del run_id  # correlation lives on the span; the model sees no run or tenant ids
         started = self.clock()
@@ -204,7 +222,9 @@ class StructuredAgent:
             messages = list(base)
             for attempt in range(2):
                 try:
-                    data = await self._once(deployment, effort, messages, output, user, usage)
+                    data = await self._once(
+                        deployment, effort, messages, output, user, usage, middleware
+                    )
                 except _Invalid as exc:
                     logger.warning("%s invalid output on %s (attempt %d)", role, label, attempt + 1)
                     reason = "invalid_output"
@@ -292,11 +312,13 @@ class FoundryStructuredChat:
         output: type[BaseModel],
         *,
         user: str,
+        middleware: list[Any] | None = None,
     ) -> ChatReply:
         del user  # pseudonymous user ids are not sent to the Responses API
         response = await self._client(deployment).get_response(
             self._messages(messages),
             options={"response_format": output, "reasoning": {"effort": effort}},
+            client_kwargs={"middleware": list(middleware)} if middleware else None,
         )
         raw = response.usage_details or {}
         usage = ChatUsage(

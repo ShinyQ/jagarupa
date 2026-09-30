@@ -93,6 +93,13 @@ class CampaignKind:
         except KeyError:
             return True
 
+    def max_active_runs(self, data: BaseModel) -> int:
+        """Per-tenant active campaign runs from the campaign profile (FR-012); the run service
+        takes the lower of this and the tenant plan."""
+        found = self._pending.get(id(data))
+        profile = found[0].profile if found is not None else None
+        return (profile or resolve_profile(None)).max_active_runs
+
     def run_block(self, data: BaseModel) -> dict[str, Any]:
         """Initial `campaign` block of the run document (data-model section 1)."""
         found = self._pending.get(id(data))

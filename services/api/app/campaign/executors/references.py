@@ -16,7 +16,7 @@ from typing import Any
 
 from agent_framework import Executor, WorkflowContext, handler
 
-from app.campaign import plan
+from app.campaign import plan, shot_spec
 from app.campaign.events import ProgressEvent
 from app.campaign.executors.common import guard, out, step
 from app.campaign.executors.state import BrandDone, CampaignState, RefsDone, StepFailed
@@ -72,10 +72,15 @@ async def _product(state: CampaignState) -> None:
     state.cutout = await library.blobs.get(ctx, chosen.cutout.file)
     with Image.open(io.BytesIO(state.cutout)) as img:
         state.cutout_wh = img.size
+    desc = chosen.description
     state.product = {
         "skuClusterId": sku,
         "assetId": chosen.id,
         "category": chosen.category,
+        # FR-026: camera angle of the product photo, from the 003 verbalization (None: unknown).
+        "angle": shot_spec.cutout_angle(
+            [desc.scene, desc.captionEn, desc.captionId, *desc.tags] if desc else []
+        ),
     }
     state.references.append(
         ReferenceItem(assetId=chosen.id, role="product_cutout", cutoutId=chosen.id)

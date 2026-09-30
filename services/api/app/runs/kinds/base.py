@@ -116,6 +116,9 @@ class AdmissionHooks(Protocol):
     def run_block(self, data: BaseModel) -> dict[str, Any] | None:
         """Initial `campaign` block of the run document (feature 006)."""
 
+    def max_active_runs(self, data: BaseModel) -> int | None:
+        """Per-tenant active runs for this kind; admission uses min(this, plan)."""
+
 
 _REGISTRY: dict[str, RunKind] = {}
 

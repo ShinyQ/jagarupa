@@ -141,11 +141,18 @@ class RunService:
             run_id = run_id or f"r-{ulid()}"
             run_block = getattr(kind, "run_block", None)
             campaign_block = run_block(data) if run_block is not None else None
+            max_active = plan.max_active_runs
+            kind_cap = getattr(kind, "max_active_runs", None)
+            if kind_cap is not None:
+                # Kinds may lower (never raise) per-tenant concurrency (006 campaign profile).
+                cap = kind_cap(data)
+                if cap:
+                    max_active = max(1, min(max_active, int(cap)))
             ticket = Ticket(
                 run_id=run_id,
                 tenant_id=ctx.tenant_id,
                 weight=plan.weight,
-                max_active=plan.max_active_runs,
+                max_active=max_active,
             )
             self.queue.enqueue(ticket, plan.max_queued_runs)
             try:

@@ -124,6 +124,30 @@ CASES: list[tuple[str, dict[str, Any], dict[str, Any], str]] = [
         "constraint_missing:no_text",
     ),
     ("schema version", mutate("schemaVersion", 2), {}, "schema_version"),
+    (
+        "top-down cutout, eye-level camera",
+        mutate("camera.angle", "eye_level"),
+        {"cutout_angle": "top_down"},
+        "cutout_angle_mismatch:top_down:eye_level",
+    ),
+    (
+        "front cutout, top-down camera",
+        mutate("camera.angle", "top_down"),
+        {"cutout_angle": "front"},
+        "cutout_angle_mismatch:front:top_down",
+    ),
+    (
+        "front cutout, flatlay composition",
+        mutate("composition", "top_down_flatlay"),
+        {"cutout_angle": "front"},
+        "cutout_angle_mismatch:front:top_down_flatlay",
+    ),
+    (
+        "top-down cutout, lower placement",
+        mutate("subject.placement", "lower_left"),
+        {"cutout_angle": "top_down"},
+        "cutout_placement_mismatch:top_down:lower_left",
+    ),
 ]
 
 
@@ -243,3 +267,21 @@ def test_rotate_presets_follows_weights() -> None:
     rng = random.Random(1)
     seconds = [ss.rotate_presets(PRESETS, "pagi_di_warung", weights, 2, rng)[1] for _ in range(400)]
     assert seconds.count("meja_makan_hangat") > 250
+
+
+@pytest.mark.parametrize("angle", ["high", "front", None])
+def test_compatible_or_unknown_cutout_angle_passes(angle: str | None) -> None:
+    assert ss.validate_shot_spec(base(), presets=PRESETS, risks=[], cutout_angle=angle) == []
+
+
+@pytest.mark.parametrize(
+    ("texts", "angle"),
+    [
+        (["Flat lay of chili jars", "sambal"], "top_down"),
+        (["Foto produk tampak depan di meja"], "front"),
+        (["Jar shot at a 45 degree angle"], "high"),
+        (["A jar of chili sauce.", None], None),
+    ],
+)
+def test_cutout_angle_from_record_text(texts: list[str | None], angle: str | None) -> None:
+    assert ss.cutout_angle(texts) == angle

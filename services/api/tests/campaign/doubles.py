@@ -135,8 +135,9 @@ class FakeChat:
         self.script = script or {}
         self.calls: list[tuple[str, str, str]] = []
 
-    async def complete(self, deployment, effort, messages, output, *, user):
+    async def complete(self, deployment, effort, messages, output, *, user, middleware=None):
         self.calls.append((deployment, effort, output.__name__))
+        self.middleware = middleware
         steps = self.script.get(output.__name__) or [{}]
         step = steps.pop(0) if len(steps) > 1 else steps[0]
         if isinstance(step, BaseException):
@@ -158,9 +159,13 @@ class FakeAgents:
         self.responders = responders or {}
         self.calls: list[str] = []
         self.degraded_roles: set[str] = set()
+        self.middleware: dict[str, list[Any]] = {}
 
-    async def run(self, role, system, user_content, output, *, run_id, user) -> AgentResult:
+    async def run(
+        self, role, system, user_content, output, *, run_id, user, middleware=None
+    ) -> AgentResult:
         self.calls.append(role)
+        self.middleware[role] = list(middleware or [])
         responder = self.responders.get(role)
         if responder is None:
             raise AgentFailed(role, ChatUsage(), "no_responder")
@@ -218,11 +223,15 @@ class BlockingAgents(FakeAgents):
         self.release = asyncio.Event()
         self.entered = asyncio.Event()
 
-    async def run(self, role, system, user_content, output, *, run_id, user) -> AgentResult:
+    async def run(
+        self, role, system, user_content, output, *, run_id, user, middleware=None
+    ) -> AgentResult:
         if role == self.block_role:
             self.entered.set()
             await self.release.wait()
-        return await super().run(role, system, user_content, output, run_id=run_id, user=user)
+        return await super().run(
+            role, system, user_content, output, run_id=run_id, user=user, middleware=middleware
+        )
 
 
 class JumpClock:

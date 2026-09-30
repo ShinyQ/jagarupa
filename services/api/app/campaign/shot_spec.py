@@ -111,6 +111,75 @@ def _has_fixed(constraints: list[str], keys: tuple[str, ...]) -> bool:
     return any(all(k in c.lower() for k in keys) for c in constraints)
 
 
+# Cutout camera angle (FR-026): the pasted product keeps the angle it was photographed at, so the
+# scene camera must match it. Values: `top_down`, `high`, `front`. Unknown angle: no check.
+CUTOUT_ANGLES: tuple[str, ...] = ("top_down", "high", "front")
+_ANGLE_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (
+        "top_down",
+        (
+            "top down",
+            "top-down",
+            "flat lay",
+            "flatlay",
+            "overhead",
+            "bird's eye",
+            "dari atas",
+            "tampak atas",
+        ),
+    ),
+    ("high", ("45 degree", "45-degree", "high angle", "three quarter", "dari serong")),
+    (
+        "front",
+        (
+            "front view",
+            "eye level",
+            "eye-level",
+            "straight on",
+            "tampak depan",
+            "dari depan",
+            "side view",
+            "tampak samping",
+        ),
+    ),
+)
+COMPATIBLE_CAMERA: dict[str, frozenset[str]] = {
+    "top_down": frozenset({"top_down", "high_45"}),
+    "high": frozenset({"high_45", "eye_level", "handheld_tilt"}),
+    "front": frozenset({"eye_level", "straight_on", "low_angle", "handheld_tilt", "high_45"}),
+}
+# Placements that put a front or high product on the "floor" of the frame read wrong from above.
+_TOP_DOWN_ONLY_COMPOSITIONS = frozenset({"top_down_flatlay"})
+
+
+def cutout_angle(texts: Iterable[str | None]) -> str | None:
+    """Camera angle of the product photo from 003 record text (verbalization scene, tags,
+    captions); None when no hint is present (the check is then skipped)."""
+    joined = " ".join(t.lower() for t in texts if t)
+    for angle, hints in _ANGLE_HINTS:
+        if any(h in joined for h in hints):
+            return angle
+    return None
+
+
+def _angle_violations(spec: dict[str, Any], angle: str) -> list[str]:
+    allowed = COMPATIBLE_CAMERA.get(angle)
+    if allowed is None:
+        return []
+    subject = spec.get("subject") or {}
+    if subject.get("type") == "people":
+        return []
+    out: list[str] = []
+    camera = (spec.get("camera") or {}).get("angle")
+    if camera not in allowed:
+        out.append(f"cutout_angle_mismatch:{angle}:{camera}")
+    if angle != "top_down" and spec.get("composition") in _TOP_DOWN_ONLY_COMPOSITIONS:
+        out.append(f"cutout_angle_mismatch:{angle}:{spec.get('composition')}")
+    if angle == "top_down" and str(subject.get("placement") or "").startswith("lower_"):
+        out.append(f"cutout_placement_mismatch:{angle}:{subject.get('placement')}")
+    return out
+
+
 def normalize_constraints(spec: dict[str, Any]) -> dict[str, Any]:
     """Return a copy with the fixed constraint items present (code-owned, FR-026)."""
     out = copy.deepcopy(spec)
@@ -132,8 +201,11 @@ def validate_shot_spec(
     safe_zone_ok: set[str] | None = None,
     previous: dict[str, Any] | None = None,
     targeted_fields: list[str] | None = None,
+    cutout_angle: str | None = None,
 ) -> list[str]:
-    """Semantic violations of one shot spec; empty means valid. Adds nothing to the spec."""
+    """Semantic violations of one shot spec; empty means valid. Adds nothing to the spec.
+    `cutout_angle` (see `cutout_angle()`) checks camera angle and placement against the product
+    photo; None skips that check."""
     violations: list[str] = []
     pack = context_pack()
 
@@ -192,6 +264,9 @@ def validate_shot_spec(
     for keys in _FIXED_KEYS:
         if not _has_fixed(constraints, keys):
             violations.append(f"constraint_missing:{keys[0].replace(' ', '_')}")
+
+    if cutout_angle is not None:
+        violations.extend(_angle_violations(spec, cutout_angle))
 
     if previous is not None:
         violations.extend(_refine_violations(spec, previous, targeted_fields or []))

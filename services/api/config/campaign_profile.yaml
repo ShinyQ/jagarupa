@@ -16,6 +16,9 @@ copyLimits:
 pickTimeoutS: 600
 activeDeadlineS: 600
 draftDeadlineS: 180
+# Active campaign runs per tenant (FR-012); admission uses the lower of this and the plan's
+# maxActiveRuns.
+maxActiveRuns: 1
 # Field names match contracts/campaign/campaign-brief.v1.schema.json. `required` is a subset of
 # `visible`; `schemaVersion`, `confirmedMajorRuleIds` and `fromRunId` are set by the Studio itself.
 briefFields:

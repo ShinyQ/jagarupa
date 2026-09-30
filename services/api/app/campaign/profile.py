@@ -57,6 +57,7 @@ class CampaignProfile:
     brief_fields_visible: tuple[str, ...]
     brief_fields_required: tuple[str, ...]
     profile_version: int
+    max_active_runs: int = 1
 
     def snapshot(self, *, n_chosen: int | None = None, n_reason: str | None = None) -> dict:
         """camelCase snapshot stored in the run doc `campaign.profile` (data-model section 1)."""
@@ -108,6 +109,8 @@ def _validate(config: dict[str, Any]) -> None:
         "draftDeadlineS",
     ):
         _positive_int(config, key)
+    if "maxActiveRuns" in config:
+        _positive_int(config, "maxActiveRuns")
     if not 1 <= _positive_int(config, "loopCap") <= LOOP_CAP_MAX:
         raise ValueError(f"campaign_profile.yaml: loopCap must be 1 to {LOOP_CAP_MAX}")
     if not 1 <= _positive_int(config, "nDefault") <= N_MAX:
@@ -197,6 +200,7 @@ def resolve_profile(
         brief_fields_visible=tuple(fields["visible"]),
         brief_fields_required=tuple(fields["required"]),
         profile_version=int(config["profileVersion"]),
+        max_active_runs=int(config.get("maxActiveRuns", 1)),
     )
 
 

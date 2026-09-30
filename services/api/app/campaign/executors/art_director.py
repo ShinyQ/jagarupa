@@ -74,6 +74,7 @@ def base_payload(state: CampaignState) -> dict[str, Any]:
             "constraints": sb.constraints or [],
         },
         "productAssetId": state.product.get("assetId"),
+        "productPhotoAngle": state.product.get("angle"),
         "presets": brand.preset_ids,
         "settings": vocab["settings"],
         "props": vocab["props"],
@@ -119,6 +120,7 @@ def violations(
         safe_zone_ok=allowed_zones(state),
         previous=previous,
         targeted_fields=targeted,
+        cutout_angle=state.product.get("angle"),
     )
     try:
         ShotSpec.model_validate(spec)
