@@ -17,8 +17,8 @@
 
 **Purpose**: Contracts, configuration and skeletons
 
-- [ ] T001 Copy frozen contracts into the repo tree: `contracts/health/{health-snapshot.v1,eval-summary.v1,health-config.v1}.schema.json` and `contracts/health/examples/*` from `specs/013-brand-health-dashboard/contracts/`
-- [ ] T002 Merge `specs/013-brand-health-dashboard/contracts/audit-entry.v1.patch.json` into `contracts/audit/audit-entry.v1.schema.json` (actions `rules.precheck_refused`, `health.exported`, `health.ops_viewed`, `health.ops_refused` and their `after` shapes)
+- [x] T001 Copy frozen contracts into the repo tree: `contracts/health/{health-snapshot.v1,eval-summary.v1,health-config.v1}.schema.json` and `contracts/health/examples/*` from `specs/013-brand-health-dashboard/contracts/`
+- [x] T002 Merge `specs/013-brand-health-dashboard/contracts/audit-entry.v1.patch.json` into `contracts/audit/audit-entry.v1.schema.json` (implemented as `contracts/health/audit-actions.v1.schema.json` plus `AUDIT_ACTIONS`, because 010 owns `contracts/audit/` and its entry schema keeps `action` a free string) (actions `rules.precheck_refused`, `health.exported`, `health.ops_viewed`, `health.ops_refused` and their `after` shapes)
 - [x] T003 Merge the 11 paths of `specs/013-brand-health-dashboard/contracts/openapi.health.yaml` into `contracts/openapi/api.snapshot.json` (regenerate from FastAPI after T020 and T073 and diff)
 - [x] T004 [P] Create `services/api/config/health_metrics.yaml` (definitionsVersion `health-1`, fidelity rule ids `SLP-C09`, `PROD-01`, `PROD-02`, `MKT-ALL-04`, `MKT-SHP-04`, safety and refusal sources, platform failure codes, smallN 5, period 7/30/90 max 90 `Asia/Jakarta`, cache 300/900/30/512, maxDocsPerQuery 20000, estimateOverrunPct 20, eval targets per FR-035)
 - [x] T005 [P] Create `services/api/config/value_model.yaml` (version `value-1`, `verified: false`, source note, `baselineIdrPerAsset` IDR 35,000)
@@ -203,9 +203,9 @@ Removed by descope (2026-09-30): T066, T067, T068, T069, T070 (approvals, turnar
 - [x] T087 [P] Live check `services/api/scripts/health_live_check.py` (values versus direct Cosmos queries for `t-umkm-busari` and a second test seller tenant, eval tile, seller card; measures cold and cached page timings against SC-002 and SC-003 and operator overview timing; no image runs) and add it to the manual `dev` workflow in `.github/workflows/` (api script done; the manual workflow is owned by the infra task)
 - [x] T088 [P] Extend the Playwright happy path with the seller card and one seller dashboard view at phone and desktop widths (no extra image run) in `e2e/`
 - [x] T089 [P] Docs: `docs/deployment/08-observability-and-operations.md` (workbook final, operator view), `docs/architecture/overall-flow.md` (dashboard node sources), `.agent/docs/{architecture,backend}.md` (health slice, operator scope), `.agent/docs/brand-guidelines.md` (health page composition example)
-- [ ] T090 i18n parity (`node scripts/check-i18n.mjs`), `bun run typecheck`, `bun run lint`, `uv run ruff check app`, em dash check over the diff
-- [ ] T091 Run `specs/013-brand-health-dashboard/quickstart.md` end to end on `dev` and record results in `.agent/memory/`
-- [ ] T092 Usability check for SC-005, SC-006 and SC-010 with 3 people on `dev` (buyer questions from the first screen, 2-click audit reach, operator top-3 cost and throttling) and record results in `.agent/memory/`
+- [x] T090 i18n parity (`node scripts/check-i18n.mjs`), `bun run typecheck`, `bun run lint`, `uv run ruff check app`, em dash check over the diff
+- [ ] T091 (needs-azure, #72) Run `specs/013-brand-health-dashboard/quickstart.md` end to end on `dev` and record results in `.agent/memory/`
+- [ ] T092 (needs-azure, #73) Usability check for SC-005, SC-006 and SC-010 with 3 people on `dev` (buyer questions from the first screen, 2-click audit reach, operator top-3 cost and throttling) and record results in `.agent/memory/`
 
 ---
 

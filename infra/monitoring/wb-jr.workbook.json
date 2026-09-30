@@ -254,6 +254,21 @@
       "customWidth": "25"
     },
     {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "customMetrics\n| where timestamp {TimeRange} and name == \"jr_rules_findings_total\"\n| extend severity = tostring(customDimensions[\"severity\"]), rule = tostring(customDimensions[\"ruleId\"])\n| summarize findings = sum(valueSum) by rule, severity\n| top 10 by findings desc",
+        "size": 0,
+        "title": "Top rule findings by rule and severity (008 jr_rules_findings_total, platform wide)",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "table"
+      },
+      "name": "r2-rules",
+      "customWidth": "50"
+    },
+    {
       "type": 1,
       "content": {
         "json": "### 3. Throttling, reasoning, image engines, safety and streaming"

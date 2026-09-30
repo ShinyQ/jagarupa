@@ -19,6 +19,8 @@ MODULE = REPO / "infra" / "modules" / "ops" / "workbook.bicep"
 
 PARAMETERS = {"TimeRange", "Tenant", "Engine"}
 ALLOWED_PREFIXES = ("jagarupa.", "image.", "gen_ai.")
+# 008 metric attributes of `jr_rules_findings_total` (ids and severities only, no text).
+ALLOWED_METRIC_KEYS = {"ruleId", "severity"}
 # Bicep replaces these before deployment (infra/modules/ops/workbook.bicep).
 TOKENS = {
     "__APPI_ID__",
@@ -110,7 +112,9 @@ def test_every_log_tile_is_bound_to_the_time_range():
 def test_custom_dimensions_are_namespaced(name, query):
     assert not CD_DOT.search(query), f'{name}: use customDimensions["key"]'
     for key in CD_BRACKET.findall(query):
-        assert key.startswith(ALLOWED_PREFIXES), f"{name}: customDimensions key {key!r}"
+        assert key.startswith(ALLOWED_PREFIXES) or key in ALLOWED_METRIC_KEYS, (
+            f"{name}: customDimensions key {key!r}"
+        )
         assert not any(part in key.lower() for part in FORBIDDEN_KEY_PARTS), (
             f"{name}: content key {key!r}"
         )
