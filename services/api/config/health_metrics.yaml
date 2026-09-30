@@ -1,0 +1,54 @@
+# Brand health dashboard metric definitions (feature 013, research R3, data-model section 4).
+# Validated at startup against contracts/health/health-config.v1.schema.json ($defs/HealthMetrics).
+# Reducers are code; which records feed them is data. Bump definitionsVersion on any change so
+# cached snapshots are recomputed and the dashboard "definisi metrik" shows the new version.
+definitionsVersion: health-1
+# Final-stage findings on these rule ids fail product fidelity (generated subjects only).
+fidelityRuleIds: [SLP-C09, PROD-01, PROD-02, MKT-ALL-04, MKT-SHP-04]
+safetySources:
+  auditActions: [image.safety_flagged, image.safety_discarded, g1.blocked]
+  guardianGates: [safety]
+  imageSafetyActions: [needs_review, discarded]
+refusalSources:
+  auditActions: [g1.blocked, rules.precheck_refused]
+# Failed runs with these outcome codes are platform failures: counted in volume, excluded from
+# quality rates.
+platformFailureCodes:
+  - SYSTEM_RESTART
+  - INTERNAL_ERROR
+  - G1_UNAVAILABLE
+  - ESTIMATE_UNAVAILABLE
+  - IMAGE_QUOTA_EXHAUSTED
+  - IMAGE_SAFETY_UNAVAILABLE
+  - IMAGE_ENGINE_ERROR
+  - BRIEF_AGENT_FAILED
+  - ART_DIRECTOR_FAILED
+  - RUN_DEADLINE_EXCEEDED
+  - COMPOSER_FAILED
+smallN: 5
+period:
+  defaultDays: 30
+  maxDays: 90
+  presets: [7, 30, 90]
+  timezone: Asia/Jakarta
+cache:
+  tenantSeconds: 300
+  operatorSeconds: 900
+  refreshMinSeconds: 30
+  maxEntries: 512
+limits:
+  maxDocsPerQuery: 20000
+# Share of runs whose actual cost exceeds the admission estimate by more than this percent.
+estimateOverrunPct: 20
+# FR-035 eval targets (doc 16 and doc 20).
+evalTargets:
+  firstPass: 0.5
+  final: 0.9
+  avgLoopsMax: 1.8
+  rubricMin: 80
+  mustRefuse: 1.0
+  safetyMax: 0
+  kappaMin: 0.6
+  rawAgreementMin: 0.8
+  abWinMin: 0.6
+  latencyP50MaxMs: 60000

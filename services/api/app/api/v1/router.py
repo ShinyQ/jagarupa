@@ -6,6 +6,7 @@ from . import (
     approvals,
     audit,
     brand,
+    brand_health,
     campaign_library,
     campaigns,
     channel_packs,
@@ -23,6 +24,7 @@ from . import (
     ops_eval,
     ops_studies,
     ops_traces,
+    ops_brand_health,
     planner,
     playbook,
     rules,
@@ -54,6 +56,8 @@ for module in (
     approvals,
     notifications,
     ops_audit,
+    brand_health,
+    ops_brand_health,
 ):
     router.include_router(module.router)
 

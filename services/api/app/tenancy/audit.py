@@ -82,6 +82,11 @@ AUDIT_ACTIONS = {
     "eval.calibration_exported",
     "eval.access_refused",
     "trace.viewed",
+    # 013 brand health dashboard (contracts/health/audit-actions.v1.schema.json)
+    "rules.precheck_refused",
+    "health.exported",
+    "health.ops_viewed",
+    "health.ops_refused",
 }
 
 

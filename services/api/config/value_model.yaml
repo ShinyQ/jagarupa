@@ -1,0 +1,9 @@
+# Money saved estimate for UMKM sellers (feature 013, research R12, FR-030, FR-031).
+# money saved = assets made x baselineIdrPerAsset - actual cost of the producing runs, floored at 0.
+# Always labelled "perkiraan" in the UI; the method text lives in messages/{id,en}.json.
+version: value-1
+sourceNote: >-
+  Baseline price of one simple product photo edit or design from a freelance marketplace for
+  Indonesian UMKM sellers (desk estimate, not yet verified with sellers).
+verified: false
+baselineIdrPerAsset: 35000

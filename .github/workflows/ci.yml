@@ -134,7 +134,7 @@ jobs:
         run: uv run python -m scripts.lint_telemetry_attributes
 
       - name: Telemetry attribute constants in sync with the registry
-        run: uv run python -m scripts.gen_telemetry_attributes --check
+        run: uv run python -m scripts.gen_telemetry_attributes --check tests/health
 
   mcp:
     name: Mcp (ruff, tests)

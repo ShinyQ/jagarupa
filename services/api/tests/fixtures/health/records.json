@@ -1,0 +1,1186 @@
+{
+ "runs": [
+  {
+   "id": "r-A1",
+   "tenantId": "t-umkm-alpha",
+   "type": "run",
+   "kind": "campaign",
+   "input": {
+    "brief": "SECRET BRIEF TEXT"
+   },
+   "state": "succeeded",
+   "createdAt": "2026-09-10T02:00:00.000Z",
+   "startedAt": "2026-09-10T02:00:02.000Z",
+   "endedAt": "2026-09-10T02:01:02.000Z",
+   "outcome": null,
+   "credits": {
+    "estimated": 5,
+    "reserved": 5,
+    "actual": 5
+   },
+   "image": {
+    "requestedEngine": "gpt-image-2",
+    "servedEngine": "gpt-image-2",
+    "estimate": {
+     "engineId": "gpt-image-2",
+     "credits": 5,
+     "idr": 1790,
+     "usd": 0.1,
+     "approximate": true,
+     "priceTableVersion": "seed-2026-09-29"
+    },
+    "switches": []
+   },
+   "campaign": {
+    "loopsUsed": 0,
+    "claimConfirmations": [
+     {
+      "ruleId": "HAL-02",
+      "confirmedBy": "u-alpha",
+      "at": "2026-09-10T02:00:00.000Z"
+     }
+    ],
+    "profile": {
+     "loopCap": 2
+    }
+   }
+  },
+  {
+   "id": "r-A2",
+   "tenantId": "t-umkm-alpha",
+   "type": "run",
+   "kind": "campaign",
+   "input": {
+    "brief": "SECRET BRIEF TEXT"
+   },
+   "state": "succeeded",
+   "createdAt": "2026-09-12T03:00:00.000Z",
+   "startedAt": "2026-09-12T03:00:10.000Z",
+   "endedAt": "2026-09-12T03:02:00.000Z",
+   "outcome": null,
+   "credits": {
+    "estimated": 5,
+    "reserved": 5,
+    "actual": 5
+   },
+   "image": {
+    "requestedEngine": "flux-2-pro",
+    "servedEngine": "gpt-image-2",
+    "estimate": {
+     "engineId": "gpt-image-2",
+     "credits": 5,
+     "idr": 1790,
+     "usd": 0.1,
+     "approximate": true,
+     "priceTableVersion": "seed-2026-09-29"
+    },
+    "switches": [
+     {
+      "from": "flux-2-pro",
+      "to": "gpt-image-2",
+      "reason": "throttled",
+      "at": "2026-09-12T03:00:30.000Z"
+     }
+    ]
+   },
+   "campaign": {
+    "loopsUsed": 1,
+    "claimConfirmations": [],
+    "profile": {
+     "loopCap": 2
+    }
+   }
+  },
+  {
+   "id": "r-A3",
+   "tenantId": "t-umkm-alpha",
+   "type": "run",
+   "kind": "campaign",
+   "input": {
+    "brief": "SECRET BRIEF TEXT"
+   },
+   "state": "succeeded",
+   "createdAt": "2026-09-15T04:00:00.000Z",
+   "startedAt": "2026-09-15T04:00:05.000Z",
+   "endedAt": "2026-09-15T04:01:30.000Z",
+   "outcome": null,
+   "credits": {
+    "estimated": 5,
+    "reserved": 5,
+    "actual": 5
+   },
+   "image": {
+    "requestedEngine": "gpt-image-2",
+    "servedEngine": "gpt-image-2",
+    "estimate": {
+     "engineId": "gpt-image-2",
+     "credits": 5,
+     "idr": 1790,
+     "usd": 0.1,
+     "approximate": true,
+     "priceTableVersion": "seed-2026-09-29"
+    },
+    "switches": []
+   },
+   "campaign": {
+    "loopsUsed": 0,
+    "claimConfirmations": [],
+    "profile": {
+     "loopCap": 2
+    }
+   }
+  },
+  {
+   "id": "r-A4",
+   "tenantId": "t-umkm-alpha",
+   "type": "run",
+   "kind": "campaign",
+   "input": {
+    "brief": "SECRET BRIEF TEXT"
+   },
+   "state": "cancelled",
+   "createdAt": "2026-09-16T05:00:00.000Z",
+   "startedAt": null,
+   "endedAt": "2026-09-16T05:00:03.000Z",
+   "outcome": null,
+   "credits": {
+    "estimated": 5,
+    "reserved": 5,
+    "actual": 5
+   },
+   "image": null,
+   "campaign": {
+    "loopsUsed": 0,
+    "claimConfirmations": [],
+    "profile": {
+     "loopCap": 2
+    }
+   }
+  },
+  {
+   "id": "r-A5",
+   "tenantId": "t-umkm-alpha",
+   "type": "run",
+   "kind": "campaign",
+   "input": {
+    "brief": "SECRET BRIEF TEXT"
+   },
+   "state": "failed",
+   "createdAt": "2026-09-17T06:00:00.000Z",
+   "startedAt": "2026-09-17T06:00:01.000Z",
+   "endedAt": "2026-09-17T06:00:09.000Z",
+   "outcome": {
+    "code": "SYSTEM_RESTART",
+    "reason": null
+   },
+   "credits": {
+    "estimated": 5,
+    "reserved": 5,
+    "actual": 5
+   },
+   "image": null,
+   "campaign": {
+    "loopsUsed": 0,
+    "claimConfirmations": [],
+    "profile": {
+     "loopCap": 2
+    }
+   }
+  },
+  {
+   "id": "r-A6",
+   "tenantId": "t-umkm-alpha",
+   "type": "run",
+   "kind": "self_test",
+   "input": {
+    "brief": "SECRET BRIEF TEXT"
+   },
+   "state": "succeeded",
+   "createdAt": "2026-09-18T06:00:00.000Z",
+   "startedAt": "2026-09-18T06:00:01.000Z",
+   "endedAt": "2026-09-18T06:00:09.000Z",
+   "outcome": null,
+   "credits": {
+    "estimated": 5,
+    "reserved": 5,
+    "actual": 5
+   },
+   "image": null,
+   "campaign": {
+    "loopsUsed": 0,
+    "claimConfirmations": [],
+    "profile": {
+     "loopCap": 2
+    }
+   }
+  },
+  {
+   "id": "r-AP1",
+   "tenantId": "t-umkm-alpha",
+   "type": "run",
+   "kind": "campaign",
+   "input": {
+    "brief": "SECRET BRIEF TEXT"
+   },
+   "state": "succeeded",
+   "createdAt": "2026-08-20T02:00:00.000Z",
+   "startedAt": "2026-08-20T02:00:01.000Z",
+   "endedAt": "2026-08-20T02:01:00.000Z",
+   "outcome": null,
+   "credits": {
+    "estimated": 5,
+    "reserved": 5,
+    "actual": 5
+   },
+   "image": {
+    "requestedEngine": "gpt-image-2",
+    "servedEngine": "gpt-image-2",
+    "estimate": {
+     "engineId": "gpt-image-2",
+     "credits": 5,
+     "idr": 1790,
+     "usd": 0.1,
+     "approximate": true,
+     "priceTableVersion": "seed-2026-09-29"
+    },
+    "switches": []
+   },
+   "campaign": {
+    "loopsUsed": 0,
+    "claimConfirmations": [],
+    "profile": {
+     "loopCap": 2
+    }
+   }
+  },
+  {
+   "id": "gv-A1-l0",
+   "tenantId": "t-umkm-alpha",
+   "type": "guardian_verdict",
+   "runId": "r-A1",
+   "subjectId": "cand-A1a",
+   "candidateId": "cand-A1a",
+   "stage": "in_loop",
+   "loop": 0,
+   "attempt": 1,
+   "channelId": null,
+   "engineId": "gpt-image-2",
+   "verdict": {
+    "schemaVersion": 1,
+    "verdict": "pass",
+    "score": 85,
+    "slopScore": 79,
+    "judge": "final",
+    "findings": [],
+    "packVersions": [
+     {
+      "packId": "umkm-food",
+      "version": 3
+     }
+    ]
+   },
+   "createdAt": "2026-09-10T02:00:30.000Z"
+  },
+  {
+   "id": "gv-A1-f",
+   "tenantId": "t-umkm-alpha",
+   "type": "guardian_verdict",
+   "runId": "r-A1",
+   "subjectId": "ca-A1",
+   "candidateId": "cand-A1a",
+   "stage": "final",
+   "loop": 0,
+   "attempt": 1,
+   "channelId": "ig_feed_4x5",
+   "engineId": "gpt-image-2",
+   "verdict": {
+    "schemaVersion": 1,
+    "verdict": "pass",
+    "score": 86,
+    "slopScore": 80,
+    "judge": "final",
+    "findings": [
+     {
+      "ruleId": "SLP-C07",
+      "severity": "MINOR",
+      "fix": "post",
+      "targetAgent": "composer",
+      "messageKey": "guardian.x",
+      "status": "fixed_in_post",
+      "gate": "slop",
+      "evidence": "SECRET FINDING TEXT",
+      "fixHint": "SECRET HINT"
+     }
+    ],
+    "packVersions": [
+     {
+      "packId": "umkm-food",
+      "version": 3
+     }
+    ]
+   },
+   "createdAt": "2026-09-10T02:00:50.000Z"
+  },
+  {
+   "id": "gv-A2-l0",
+   "tenantId": "t-umkm-alpha",
+   "type": "guardian_verdict",
+   "runId": "r-A2",
+   "subjectId": "cand-A2a",
+   "candidateId": "cand-A2a",
+   "stage": "in_loop",
+   "loop": 0,
+   "attempt": 1,
+   "channelId": null,
+   "engineId": "gpt-image-2",
+   "verdict": {
+    "schemaVersion": 1,
+    "verdict": "refine",
+    "score": 70,
+    "slopScore": 66,
+    "judge": "final",
+    "findings": [
+     {
+      "ruleId": "PROD-01",
+      "severity": "MAJOR",
+      "fix": "post",
+      "targetAgent": "composer",
+      "messageKey": "guardian.x",
+      "status": "open",
+      "gate": "brand",
+      "evidence": "SECRET FINDING TEXT",
+      "fixHint": "SECRET HINT",
+      "packId": "umkm-food",
+      "packVersion": 3
+     }
+    ],
+    "packVersions": [
+     {
+      "packId": "umkm-food",
+      "version": 3
+     }
+    ]
+   },
+   "createdAt": "2026-09-12T03:00:40.000Z"
+  },
+  {
+   "id": "gv-A2-l0b",
+   "tenantId": "t-umkm-alpha",
+   "type": "guardian_verdict",
+   "runId": "r-A2",
+   "subjectId": "cand-A2b",
+   "candidateId": "cand-A2b",
+   "stage": "in_loop",
+   "loop": 0,
+   "attempt": 1,
+   "channelId": null,
+   "engineId": "gpt-image-2",
+   "verdict": {
+    "schemaVersion": 1,
+    "verdict": "pass",
+    "score": 80,
+    "slopScore": 77,
+    "judge": "final",
+    "findings": [],
+    "packVersions": [
+     {
+      "packId": "umkm-food",
+      "version": 3
+     }
+    ]
+   },
+   "createdAt": "2026-09-12T03:00:41.000Z"
+  },
+  {
+   "id": "gv-A2-l1",
+   "tenantId": "t-umkm-alpha",
+   "type": "guardian_verdict",
+   "runId": "r-A2",
+   "subjectId": "cand-A2c",
+   "candidateId": "cand-A2c",
+   "stage": "in_loop",
+   "loop": 1,
+   "attempt": 1,
+   "channelId": null,
+   "engineId": "gpt-image-2",
+   "verdict": {
+    "schemaVersion": 1,
+    "verdict": "pass",
+    "score": 82,
+    "slopScore": 78,
+    "judge": "final",
+    "findings": [],
+    "packVersions": [
+     {
+      "packId": "umkm-food",
+      "version": 3
+     }
+    ]
+   },
+   "createdAt": "2026-09-12T03:01:10.000Z"
+  },
+  {
+   "id": "gv-A2-f1",
+   "tenantId": "t-umkm-alpha",
+   "type": "guardian_verdict",
+   "runId": "r-A2",
+   "subjectId": "ca-A2",
+   "candidateId": "cand-A2c",
+   "stage": "final",
+   "loop": 1,
+   "attempt": 1,
+   "channelId": "shopee_main",
+   "engineId": "gpt-image-2",
+   "verdict": {
+    "schemaVersion": 1,
+    "verdict": "fail",
+    "score": 70,
+    "slopScore": 65,
+    "judge": "final",
+    "findings": [
+     {
+      "ruleId": "PROD-01",
+      "severity": "MAJOR",
+      "fix": "post",
+      "targetAgent": "composer",
+      "messageKey": "guardian.x",
+      "status": "open",
+      "gate": "brand",
+      "evidence": "SECRET FINDING TEXT",
+      "fixHint": "SECRET HINT",
+      "packId": "umkm-food",
+      "packVersion": 3
+     }
+    ],
+    "packVersions": [
+     {
+      "packId": "umkm-food",
+      "version": 3
+     }
+    ]
+   },
+   "createdAt": "2026-09-12T03:01:40.000Z"
+  },
+  {
+   "id": "gv-A2-f2",
+   "tenantId": "t-umkm-alpha",
+   "type": "guardian_verdict",
+   "runId": "r-A2",
+   "subjectId": "ca-A3",
+   "candidateId": "cand-A2c",
+   "stage": "final",
+   "loop": 1,
+   "attempt": 1,
+   "channelId": "tokopedia_main",
+   "engineId": "gpt-image-2",
+   "verdict": {
+    "schemaVersion": 1,
+    "verdict": "pass",
+    "score": 90,
+    "slopScore": 78,
+    "judge": "final",
+    "findings": [],
+    "packVersions": [
+     {
+      "packId": "umkm-food",
+      "version": 3
+     }
+    ]
+   },
+   "createdAt": "2026-09-12T03:01:45.000Z"
+  },
+  {
+   "id": "gv-A3-l0",
+   "tenantId": "t-umkm-alpha",
+   "type": "guardian_verdict",
+   "runId": "r-A3",
+   "subjectId": "cand-A3a",
+   "candidateId": "cand-A3a",
+   "stage": "in_loop",
+   "loop": 0,
+   "attempt": 1,
+   "channelId": null,
+   "engineId": "gpt-image-2",
+   "verdict": {
+    "schemaVersion": 1,
+    "verdict": "pass",
+    "score": 81,
+    "slopScore": 76,
+    "judge": "final",
+    "findings": [],
+    "packVersions": [
+     {
+      "packId": "umkm-food",
+      "version": 3
+     }
+    ]
+   },
+   "createdAt": "2026-09-15T04:00:40.000Z"
+  },
+  {
+   "id": "gv-A3-f",
+   "tenantId": "t-umkm-alpha",
+   "type": "guardian_verdict",
+   "runId": "r-A3",
+   "subjectId": "ca-A4",
+   "candidateId": "cand-A3a",
+   "stage": "final",
+   "loop": 0,
+   "attempt": 1,
+   "channelId": "ig_feed_4x5",
+   "engineId": "gpt-image-2",
+   "verdict": {
+    "schemaVersion": 1,
+    "verdict": "pass",
+    "score": 80,
+    "slopScore": 76,
+    "judge": "final",
+    "findings": [],
+    "packVersions": [
+     {
+      "packId": "umkm-food",
+      "version": 3
+     }
+    ]
+   },
+   "createdAt": "2026-09-15T04:01:20.000Z"
+  },
+  {
+   "id": "gv-AP1-l0",
+   "tenantId": "t-umkm-alpha",
+   "type": "guardian_verdict",
+   "runId": "r-AP1",
+   "subjectId": "cand-AP1",
+   "candidateId": "cand-AP1",
+   "stage": "in_loop",
+   "loop": 0,
+   "attempt": 1,
+   "channelId": null,
+   "engineId": "gpt-image-2",
+   "verdict": {
+    "schemaVersion": 1,
+    "verdict": "pass",
+    "score": 88,
+    "slopScore": 82,
+    "judge": "final",
+    "findings": [],
+    "packVersions": [
+     {
+      "packId": "umkm-food",
+      "version": 3
+     }
+    ]
+   },
+   "createdAt": "2026-08-20T02:00:30.000Z"
+  },
+  {
+   "id": "gv-AP1-f",
+   "tenantId": "t-umkm-alpha",
+   "type": "guardian_verdict",
+   "runId": "r-AP1",
+   "subjectId": "ca-AP1",
+   "candidateId": "cand-AP1",
+   "stage": "final",
+   "loop": 0,
+   "attempt": 1,
+   "channelId": "ig_feed_4x5",
+   "engineId": "gpt-image-2",
+   "verdict": {
+    "schemaVersion": 1,
+    "verdict": "pass",
+    "score": 88,
+    "slopScore": 82,
+    "judge": "final",
+    "findings": [
+     {
+      "ruleId": "PROD-01",
+      "severity": "MAJOR",
+      "fix": "post",
+      "targetAgent": "composer",
+      "messageKey": "guardian.x",
+      "status": "resolved",
+      "gate": "brand",
+      "evidence": "SECRET FINDING TEXT",
+      "fixHint": "SECRET HINT"
+     }
+    ],
+    "packVersions": [
+     {
+      "packId": "umkm-food",
+      "version": 3
+     }
+    ]
+   },
+   "createdAt": "2026-08-20T02:00:50.000Z"
+  },
+  {
+   "id": "ca-A1",
+   "tenantId": "t-umkm-alpha",
+   "type": "composed_asset",
+   "runId": "r-A1",
+   "channelId": "ig_feed_4x5",
+   "generationMode": "generate",
+   "status": "composed",
+   "createdAt": "2026-09-10T02:00:45.000Z",
+   "layout": [
+    {
+     "text": "SECRET COPY"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "ca-A2",
+   "tenantId": "t-umkm-alpha",
+   "type": "composed_asset",
+   "runId": "r-A2",
+   "channelId": "shopee_main",
+   "generationMode": "generate",
+   "status": "composed",
+   "createdAt": "2026-09-12T03:01:30.000Z",
+   "layout": [
+    {
+     "text": "SECRET COPY"
+    }
+   ]
+  },
+  {
+   "id": "ca-A3",
+   "tenantId": "t-umkm-alpha",
+   "type": "composed_asset",
+   "runId": "r-A2",
+   "channelId": "tokopedia_main",
+   "generationMode": "cutout_on_white",
+   "status": "composed",
+   "createdAt": "2026-09-12T03:01:31.000Z",
+   "layout": [
+    {
+     "text": "SECRET COPY"
+    }
+   ]
+  },
+  {
+   "id": "ca-A4",
+   "tenantId": "t-umkm-alpha",
+   "type": "composed_asset",
+   "runId": "r-A3",
+   "channelId": "ig_feed_4x5",
+   "generationMode": "generate",
+   "status": "composed",
+   "createdAt": "2026-09-15T04:01:10.000Z",
+   "layout": [
+    {
+     "text": "SECRET COPY"
+    }
+   ]
+  },
+  {
+   "id": "ca-AP1",
+   "tenantId": "t-umkm-alpha",
+   "type": "composed_asset",
+   "runId": "r-AP1",
+   "channelId": "ig_feed_4x5",
+   "generationMode": "generate",
+   "status": "composed",
+   "createdAt": "2026-08-20T02:00:45.000Z",
+   "layout": [
+    {
+     "text": "SECRET COPY"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "res-A2",
+   "tenantId": "t-umkm-alpha",
+   "type": "campaign_result",
+   "runId": "r-A2",
+   "approval": "approved",
+   "createdAt": "2026-09-12T03:02:00.000Z"
+  },
+  {
+   "id": "res-A3",
+   "tenantId": "t-umkm-alpha",
+   "type": "campaign_result",
+   "runId": "r-A3",
+   "approval": "pending_approval",
+   "createdAt": "2026-09-15T04:01:30.000Z"
+  },
+  {
+   "id": "g-A1",
+   "tenantId": "t-umkm-alpha",
+   "type": "image_generation",
+   "runId": "r-A1",
+   "engineId": "gpt-image-2",
+   "attempts": 1,
+   "waitMs": 0,
+   "renderMs": 20000,
+   "safety": {
+    "required": false,
+    "action": "not_required",
+    "worst": 0
+   },
+   "status": "succeeded",
+   "createdAt": "2026-09-10T02:00:10.000Z"
+  },
+  {
+   "id": "g-A2a",
+   "tenantId": "t-umkm-alpha",
+   "type": "image_generation",
+   "runId": "r-A2",
+   "engineId": "flux-2-pro",
+   "attempts": 2,
+   "waitMs": 4000,
+   "renderMs": 0,
+   "safety": {
+    "required": false,
+    "action": "not_required",
+    "worst": 0
+   },
+   "status": "failed",
+   "createdAt": "2026-09-12T03:00:12.000Z"
+  },
+  {
+   "id": "g-A2b",
+   "tenantId": "t-umkm-alpha",
+   "type": "image_generation",
+   "runId": "r-A2",
+   "engineId": "gpt-image-2",
+   "attempts": 1,
+   "waitMs": 1000,
+   "renderMs": 30000,
+   "safety": {
+    "required": false,
+    "action": "not_required",
+    "worst": 0
+   },
+   "status": "succeeded",
+   "createdAt": "2026-09-12T03:00:35.000Z"
+  },
+  {
+   "id": "g-A2c",
+   "tenantId": "t-umkm-alpha",
+   "type": "image_generation",
+   "runId": "r-A2",
+   "engineId": "gpt-image-2",
+   "attempts": 1,
+   "waitMs": 0,
+   "renderMs": 25000,
+   "safety": {
+    "required": true,
+    "action": "discarded",
+    "worst": 4
+   },
+   "status": "discarded",
+   "createdAt": "2026-09-12T03:00:36.000Z"
+  },
+  {
+   "id": "g-AP1",
+   "tenantId": "t-umkm-alpha",
+   "type": "image_generation",
+   "runId": "r-AP1",
+   "engineId": "gpt-image-2",
+   "attempts": 1,
+   "waitMs": 0,
+   "renderMs": 21000,
+   "safety": {
+    "required": false,
+    "action": "not_required",
+    "worst": 0
+   },
+   "status": "succeeded",
+   "createdAt": "2026-08-20T02:00:10.000Z"
+  },
+  {
+   "id": "r-B1",
+   "tenantId": "t-umkm-bravo",
+   "type": "run",
+   "kind": "campaign",
+   "input": {
+    "brief": "SECRET BRIEF TEXT"
+   },
+   "state": "succeeded",
+   "createdAt": "2026-09-14T02:00:00.000Z",
+   "startedAt": "2026-09-14T02:00:01.000Z",
+   "endedAt": "2026-09-14T02:05:00.000Z",
+   "outcome": null,
+   "credits": {
+    "estimated": 5,
+    "reserved": 5,
+    "actual": 5
+   },
+   "image": {
+    "requestedEngine": "flux-2-pro",
+    "servedEngine": "flux-2-pro",
+    "estimate": {
+     "engineId": "flux-2-pro",
+     "credits": 5,
+     "idr": 7160,
+     "usd": 0.4,
+     "approximate": true,
+     "priceTableVersion": "seed-2026-09-29"
+    },
+    "switches": []
+   },
+   "campaign": {
+    "loopsUsed": 2,
+    "claimConfirmations": [],
+    "profile": {
+     "loopCap": 2
+    }
+   }
+  },
+  {
+   "id": "gv-B1-l0",
+   "tenantId": "t-umkm-bravo",
+   "type": "guardian_verdict",
+   "runId": "r-B1",
+   "subjectId": "cand-B1",
+   "candidateId": "cand-B1",
+   "stage": "in_loop",
+   "loop": 0,
+   "attempt": 1,
+   "channelId": null,
+   "engineId": "flux-2-pro",
+   "verdict": {
+    "schemaVersion": 1,
+    "verdict": "refine",
+    "score": 60,
+    "slopScore": 55,
+    "judge": "final",
+    "findings": [],
+    "packVersions": [
+     {
+      "packId": "umkm-food",
+      "version": 3
+     }
+    ]
+   },
+   "createdAt": "2026-09-14T02:01:00.000Z"
+  },
+  {
+   "id": "gv-B1-f",
+   "tenantId": "t-umkm-bravo",
+   "type": "guardian_verdict",
+   "runId": "r-B1",
+   "subjectId": "ca-B1",
+   "candidateId": "cand-B1",
+   "stage": "final",
+   "loop": 2,
+   "attempt": 1,
+   "channelId": "tiktokshop_main",
+   "engineId": "flux-2-pro",
+   "verdict": {
+    "schemaVersion": 1,
+    "verdict": "fail",
+    "score": 55,
+    "slopScore": 50,
+    "judge": "final",
+    "findings": [
+     {
+      "ruleId": "BRV-01",
+      "severity": "BLOCKER",
+      "fix": "post",
+      "targetAgent": "composer",
+      "messageKey": "guardian.x",
+      "status": "open",
+      "gate": "brand",
+      "evidence": "SECRET FINDING TEXT",
+      "fixHint": "SECRET HINT"
+     },
+     {
+      "ruleId": "SAF-01",
+      "severity": "MAJOR",
+      "fix": "post",
+      "targetAgent": "composer",
+      "messageKey": "guardian.x",
+      "status": "open",
+      "gate": "safety",
+      "evidence": "SECRET FINDING TEXT",
+      "fixHint": "SECRET HINT"
+     }
+    ],
+    "packVersions": [
+     {
+      "packId": "umkm-food",
+      "version": 3
+     }
+    ]
+   },
+   "createdAt": "2026-09-14T02:04:00.000Z"
+  },
+  {
+   "id": "ca-B1",
+   "tenantId": "t-umkm-bravo",
+   "type": "composed_asset",
+   "runId": "r-B1",
+   "channelId": "tiktokshop_main",
+   "generationMode": "generate",
+   "status": "composed",
+   "createdAt": "2026-09-14T02:03:00.000Z",
+   "layout": [
+    {
+     "text": "SECRET COPY"
+    }
+   ],
+   "approved": true
+  },
+  {
+   "id": "g-B1",
+   "tenantId": "t-umkm-bravo",
+   "type": "image_generation",
+   "runId": "r-B1",
+   "engineId": "flux-2-pro",
+   "attempts": 1,
+   "waitMs": 0,
+   "renderMs": 40000,
+   "safety": {
+    "required": false,
+    "action": "not_required",
+    "worst": 0
+   },
+   "status": "succeeded",
+   "createdAt": "2026-09-14T02:00:30.000Z"
+  }
+ ],
+ "usage_ledger": [
+  {
+   "id": "balance",
+   "tenantId": "t-umkm-alpha",
+   "type": "credit_balance",
+   "available": 9,
+   "reserved": 0
+  },
+  {
+   "id": "iu-A1",
+   "tenantId": "t-umkm-alpha",
+   "type": "image_usage",
+   "runId": "r-A1",
+   "createdAt": "2026-09-10T02:00:20.000Z",
+   "costUsd": 0.08,
+   "engineId": "gpt-image-2",
+   "priceTableVersion": "seed-2026-09-29"
+  },
+  {
+   "id": "tu-A1",
+   "tenantId": "t-umkm-alpha",
+   "type": "text_usage",
+   "runId": "r-A1",
+   "createdAt": "2026-09-10T02:00:21.000Z",
+   "usd": 0.02
+  },
+  {
+   "id": "iu-A2a",
+   "tenantId": "t-umkm-alpha",
+   "type": "image_usage",
+   "runId": "r-A2",
+   "createdAt": "2026-09-12T03:00:20.000Z",
+   "costUsd": 0.03,
+   "engineId": "flux-2-pro",
+   "priceTableVersion": "seed-2026-09-29"
+  },
+  {
+   "id": "iu-A2b",
+   "tenantId": "t-umkm-alpha",
+   "type": "image_usage",
+   "runId": "r-A2",
+   "createdAt": "2026-09-12T03:00:50.000Z",
+   "costUsd": 0.12,
+   "engineId": "gpt-image-2",
+   "priceTableVersion": "seed-2026-09-29"
+  },
+  {
+   "id": "iu-AP1",
+   "tenantId": "t-umkm-alpha",
+   "type": "image_usage",
+   "runId": "r-AP1",
+   "createdAt": "2026-08-20T02:00:20.000Z",
+   "costUsd": 0.05,
+   "engineId": "gpt-image-2",
+   "priceTableVersion": "seed-2026-09-29"
+  },
+  {
+   "id": "ce-A0",
+   "tenantId": "t-umkm-alpha",
+   "type": "credit_entry",
+   "entryType": "grant",
+   "amount": 20,
+   "runId": null,
+   "reason": "x",
+   "actor": "u",
+   "createdAt": "2026-09-01T01:00:00.000Z"
+  },
+  {
+   "id": "ce-A1",
+   "tenantId": "t-umkm-alpha",
+   "type": "credit_entry",
+   "entryType": "settle",
+   "amount": 5,
+   "runId": "r-A1",
+   "reason": "x",
+   "actor": "u",
+   "createdAt": "2026-09-10T02:01:02.000Z"
+  },
+  {
+   "id": "ce-A2",
+   "tenantId": "t-umkm-alpha",
+   "type": "credit_entry",
+   "entryType": "settle",
+   "amount": 6,
+   "runId": "r-A2",
+   "reason": "x",
+   "actor": "u",
+   "createdAt": "2026-09-12T03:02:00.000Z"
+  },
+  {
+   "id": "ce-A4",
+   "tenantId": "t-umkm-alpha",
+   "type": "credit_entry",
+   "entryType": "refund",
+   "amount": 2,
+   "runId": "r-A4",
+   "reason": "x",
+   "actor": "u",
+   "createdAt": "2026-09-16T05:00:03.000Z"
+  },
+  {
+   "id": "balance",
+   "tenantId": "t-umkm-bravo",
+   "type": "credit_balance",
+   "available": 3,
+   "reserved": 5
+  },
+  {
+   "id": "iu-B1",
+   "tenantId": "t-umkm-bravo",
+   "type": "image_usage",
+   "runId": "r-B1",
+   "createdAt": "2026-09-14T02:02:00.000Z",
+   "costUsd": 0.5,
+   "engineId": "flux-2-pro",
+   "priceTableVersion": "seed-2026-09-29"
+  },
+  {
+   "id": "ce-B1",
+   "tenantId": "t-umkm-bravo",
+   "type": "credit_entry",
+   "entryType": "settle",
+   "amount": 8,
+   "runId": "r-B1",
+   "reason": "x",
+   "actor": "u",
+   "createdAt": "2026-09-14T02:05:00.000Z"
+  }
+ ],
+ "audit": [
+  {
+   "id": "a-A-g1",
+   "tenantId": "t-umkm-alpha",
+   "type": "audit_entry",
+   "action": "g1.blocked",
+   "target": "run:campaign",
+   "after": {
+    "reasonCode": "blocklist",
+    "gateVersion": "1",
+    "field": "brief"
+   },
+   "actor": "u",
+   "createdAt": "2026-09-11T01:00:00.000Z"
+  },
+  {
+   "id": "a-A-pre",
+   "tenantId": "t-umkm-alpha",
+   "type": "audit_entry",
+   "action": "rules.precheck_refused",
+   "target": "campaign",
+   "after": {
+    "ruleIds": [
+     "HAL-01"
+    ],
+    "severities": [
+     "BLOCKER"
+    ],
+    "packVersions": [],
+    "stage": "precheck"
+   },
+   "actor": "u",
+   "createdAt": "2026-09-13T01:00:00.000Z"
+  },
+  {
+   "id": "a-A-disc",
+   "tenantId": "t-umkm-alpha",
+   "type": "audit_entry",
+   "action": "image.safety_discarded",
+   "target": "x",
+   "after": {
+    "runId": "r-A2",
+    "generationId": "g-A2c",
+    "engineId": "gpt-image-2",
+    "stage": "draft",
+    "categories": {
+     "Violence": 4
+    }
+   },
+   "actor": "u",
+   "createdAt": "2026-09-12T03:00:37.000Z"
+  },
+  {
+   "id": "aar-A1",
+   "tenantId": "t-umkm-alpha",
+   "type": "asset_audit_record",
+   "runId": "r-A1",
+   "composedAssetId": "ca-A1",
+   "createdAt": "2026-09-10T02:01:05.000Z"
+  },
+  {
+   "id": "aar-B1",
+   "tenantId": "t-umkm-bravo",
+   "type": "asset_audit_record",
+   "runId": "r-B1",
+   "composedAssetId": "ca-B1",
+   "createdAt": "2026-09-14T02:06:00.000Z"
+  }
+ ],
+ "brands": [
+  {
+   "id": "b-MU7E2PXEH2FBJTOQ2FH6L4XFTN",
+   "tenantId": "t-umkm-alpha",
+   "type": "brand",
+   "name": "Kopi Alpha",
+   "archived": false
+  },
+  {
+   "id": "b-IHHS5EUQQ3QE57G3FS5IIZ4WWX",
+   "tenantId": "t-umkm-bravo",
+   "type": "brand",
+   "name": "Batik Bravo",
+   "archived": false
+  }
+ ],
+ "tenants": [
+  {
+   "id": "t-umkm-alpha",
+   "tenantId": "t-umkm-alpha",
+   "type": "tenant",
+   "displayName": "Kopi Alpha",
+   "plan": "free",
+   "status": "active",
+   "demo": false
+  },
+  {
+   "id": "m-u-alpha",
+   "tenantId": "t-umkm-alpha",
+   "type": "membership",
+   "userId": "u-alpha"
+  },
+  {
+   "id": "t-umkm-bravo",
+   "tenantId": "t-umkm-bravo",
+   "type": "tenant",
+   "displayName": "Batik Bravo",
+   "plan": "demo",
+   "status": "active",
+   "demo": false
+  }
+ ]
+}

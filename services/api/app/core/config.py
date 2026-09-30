@@ -187,6 +187,12 @@ class Settings(BaseSettings):
     library_config_path: Path = SERVICE_ROOT / "config" / "library.yaml"
     campaign_profile_path: Path = SERVICE_ROOT / "config" / "campaign_profile.yaml"
     campaign_brief_catalog_path: Path = SERVICE_ROOT / "config" / "brief_catalog.yaml"
+    # Brand health dashboard (feature 013): metric definitions, value model, operator budget.
+    health_metrics_path: Path = SERVICE_ROOT / "config" / "health_metrics.yaml"
+    value_model_path: Path = SERVICE_ROOT / "config" / "value_model.yaml"
+    ops_budget_path: Path = SERVICE_ROOT / "config" / "ops_budget.yaml"
+    # Comma-separated user ids (or Entra object ids) of MII platform operators (013, research R9).
+    platform_ops_allowlist: str = ""
 
     @field_validator("platform_ops_allowlist", mode="before")
     @classmethod
@@ -263,6 +269,10 @@ class Settings(BaseSettings):
     @property
     def tool_caller_oids(self) -> set[str]:
         return {oid.lower() for oid in _csv(self.api_tool_caller_oids)}
+
+    @property
+    def platform_ops_ids(self) -> set[str]:
+        return {v.lower() for v in _csv(self.platform_ops_allowlist)}
 
     @property
     def api_audiences(self) -> list[str]:
