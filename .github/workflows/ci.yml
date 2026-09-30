@@ -87,4 +87,4 @@ jobs:
         run: uv run ruff check .
 
       - name: Contract, tenancy, runs, credits and queue tests
-        run: uv run pytest -q tests/contract tests/tenancy tests/runs tests/credits tests/queue tests/library
+        run: uv run pytest -q tests/contract tests/tenancy tests/runs tests/credits tests/queue tests/library tests/brand

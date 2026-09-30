@@ -1,0 +1,21 @@
+# Register presets (catalogs.md). All registers: at most 1 exclamation mark, 0 em dashes, captions
+# under 60 words, at least 2 concrete facts per caption (checked later by 006).
+version: 1
+default: santai_umkm
+common: {exclamationMax: 1, captionMaxWords: 60, emDashes: 0}
+registers:
+  - id: santai_umkm
+    sapaan: [kak, kamu]
+    emojiMax: 2
+    reviewFlag: false
+    notes: particles "ya", "kok", "nih"; light code mixing
+  - id: formal_baku
+    sapaan: [Anda]
+    emojiMax: 0
+    reviewFlag: false
+    notes: baku Bahasa for sellers who prefer formal
+  - id: gaul_muda
+    sapaan: [kamu]
+    emojiMax: 3
+    reviewFlag: true
+    notes: youthful slang; flagged for seller review

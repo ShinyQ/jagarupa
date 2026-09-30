@@ -1,0 +1,53 @@
+# UMKM rubric template (brand book section 12 shape, catalogs.md). Instantiated per brand kit version
+# by app/brand/rubric.py. No tier field: pass 75 and loop cap 2 are the single UMKM policy.
+id: umkm-default
+version: 1
+scoring:
+  scale: {min: 0, max: 5}
+  formula: "sum(weight * score / 5)"
+  pass_threshold: 75
+  min_criterion_ratio: 0.6
+refine:
+  max_loops: 2
+  on_exhaustion: return_best_with_notes
+  feedback_targets: [art_director, copywriter, composer]
+evaluation_order: [code, text, vision]
+hard_gates:
+  - {id: PROD-01, method: code+vision, check: "product fidelity: product pixels match the library cutout"}
+  - {id: PROD-02, method: vision, check: "exactly one instance of each requested product; no invented variants or extra units"}
+  - {id: HAL-01, method: vision+code, check: "halal mark only on products with a valid certificate on file"}
+  - {id: REG-SAFE-01, method: code, check: "Content Safety severity within threshold (image and text)"}
+  - {id: REG-AI-03, method: vision, check: "no AI-rendered text or fake logos in base image"}
+  - {id: CH-MAIN-01, method: code, check: "marketplace main image: exact size, 1:1, no overlay (channel pack)"}
+criteria:
+  - {id: product_fidelity, weight: 25, method: [code, vision]}
+  - {id: logo_integrity, weight: 10, method: [code, vision]}
+  - {id: color_palette, weight: 10, method: [code], placeholders: [palette, forbidden]}
+  - {id: typography_legibility, weight: 10, method: [code], placeholders: [fonts]}
+  - {id: imagery_style, weight: 20, method: [vision]}
+  - {id: copy_and_tone, weight: 10, method: [text]}
+  - {id: composition_channel_fit, weight: 15, method: [code, vision]}
+forbidden:
+  - {name: neon_green, hex: "#39FF14", delta_e: 20, max_area_pct: 1}
+  - {name: neon_magenta, hex: "#FF00FF", delta_e: 20, max_area_pct: 1}
+# Banned term groups; severities come from category_packs.yaml, `slop` from banned_phrases.yaml.
+banned_groups:
+  superlatives:
+    id: [terbaik, nomor satu, paling]
+    en: [best, number one]
+  health:
+    id: [menyembuhkan, obat, mengobati, mencegah diabetes, bikin langsing]
+    en: [cures, treats]
+  cosmetic_medical:
+    id: [menyembuhkan jerawat, obat kulit, memutihkan permanen, menghilangkan flek selamanya, klinis terbukti]
+    en: [cures acne, medical grade, clinically proven, permanent whitening]
+  origin_claims:
+    id: [asli 100%, batik tulis asli, dijamin original]
+    en: [100% authentic, guaranteed original]
+output_schema:
+  verdict: "PASS | FAIL | ESCALATE"
+  score: "0..100"
+  loop: "0..2"
+  hard_gate_failures: "[rule_id]"
+  criteria_scores: "{criterion_id: {score: 0..5, weighted: number, notes: string}}"
+  findings: "[{rule_id, severity: BLOCKER|MAJOR|MINOR, evidence: {type: bbox|text|metric, value}, fix_hint, target_agent}]"

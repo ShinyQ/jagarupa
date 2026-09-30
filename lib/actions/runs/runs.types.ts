@@ -51,6 +51,7 @@ export const RUN_EVENT_TYPES = [
   "run.failed",
   "run.cancelled",
   "library.asset_processed",
+  "brandkit.section_ready",
 ] as const;
 
 export type RunEventType = (typeof RUN_EVENT_TYPES)[number];

@@ -1,5 +1,10 @@
+const KNOWN_KINDS = ["self_test", "library_ingest", "brand_kit"] as const;
+
+export type RunKindKey = (typeof KNOWN_KINDS)[number] | "unknown";
+
 /** Key under `runs.kind` for a run kind; unknown kinds fall back to a generic label. */
-export function runKindKey(kind: string): "self_test" | "library_ingest" | "unknown" {
-  if (kind === "self_test" || kind === "library_ingest") return kind;
-  return "unknown";
+export function runKindKey(kind: string): RunKindKey {
+  return (KNOWN_KINDS as readonly string[]).includes(kind)
+    ? (kind as RunKindKey)
+    : "unknown";
 }

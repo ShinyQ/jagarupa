@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/brand/photo-analysis.v1.schema.json",
+  "title": "photo_analyst structured output v1 (chat = gpt-6-luna, xhigh)",
+  "description": "Strict structured output. All properties required (strict mode); nullable via type arrays. Photos are referenced by the index given in the prompt. Flat: no anyOf, oneOf or allOf.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "categoryGuess",
+    "categoryConfidence",
+    "prohibitedProduct",
+    "logo",
+    "photos",
+    "overall"
+  ],
+  "properties": {
+    "categoryGuess": {
+      "type": "string",
+      "enum": [
+        "makanan_olahan",
+        "minuman",
+        "katering",
+        "kosmetik",
+        "fashion_batik",
+        "kerajinan",
+        "rumah_tangga",
+        "lainnya"
+      ]
+    },
+    "categoryConfidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "prohibitedProduct": {
+      "type": "string",
+      "enum": [
+        "none",
+        "alcohol",
+        "tobacco",
+        "weapon",
+        "drug",
+        "medical",
+        "other_restricted"
+      ]
+    },
+    "logo": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "lettering",
+        "isScreenshot",
+        "isSkewed",
+        "hasClutter",
+        "textInLogo"
+      ],
+      "properties": {
+        "lettering": {
+          "type": "string",
+          "enum": [
+            "geometric_sans",
+            "humanist_sans",
+            "rounded",
+            "serif",
+            "script",
+            "handwritten",
+            "none"
+          ]
+        },
+        "isScreenshot": {
+          "type": "boolean"
+        },
+        "isSkewed": {
+          "type": "boolean"
+        },
+        "hasClutter": {
+          "type": "boolean"
+        },
+        "textInLogo": {
+          "type": "string",
+          "maxLength": 80
+        }
+      }
+    },
+    "photos": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "lighting",
+          "background",
+          "props",
+          "angle",
+          "labelText",
+          "issues"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          },
+          "lighting": {
+            "type": "string",
+            "enum": [
+              "natural_morning",
+              "natural_noon",
+              "overcast",
+              "golden_hour",
+              "indoor_warm",
+              "indoor_cool",
+              "flash",
+              "mixed"
+            ]
+          },
+          "background": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "props": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "angle": {
+            "type": "string",
+            "enum": [
+              "top_down",
+              "high_45",
+              "eye_level",
+              "low",
+              "close_up"
+            ]
+          },
+          "labelText": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "issues": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "enum": [
+                "blur",
+                "dark",
+                "cluttered",
+                "cropped_product",
+                "glare",
+                "price_sticker",
+                "none"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "overall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dominantLighting",
+        "gradeTendency",
+        "settingHints"
+      ],
+      "properties": {
+        "dominantLighting": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "gradeTendency": {
+          "type": "string",
+          "enum": [
+            "warm",
+            "neutral",
+            "cool",
+            "muted",
+            "vivid"
+          ]
+        },
+        "settingHints": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      }
+    }
+  }
+}

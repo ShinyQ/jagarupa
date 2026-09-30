@@ -37,11 +37,23 @@ ERROR_STATUS: dict[str, int] = {
     "LIBRARY_INVALID_OPERATION": 422,
     "LIBRARY_ASSET_UNAVAILABLE": 409,
     "SEARCH_UNAVAILABLE": 503,
+    "BRANDKIT_INPUT_INELIGIBLE": 422,
+    "BRANDKIT_NOT_ENOUGH_PRODUCTS": 422,
+    "BRANDKIT_RUN_ACTIVE": 409,
+    "BRANDKIT_CAP_REACHED": 429,
+    "BRANDKIT_DRAFT_EXISTS": 409,
+    "BRANDKIT_CONFLICT": 412,
+    "BRANDKIT_BLOCKED_TERMS": 422,
+    "BRANDKIT_EDIT_INVALID": 422,
+    "BRANDKIT_ALREADY_ACTIVE": 409,
+    "BRAND_KIT_NONE": 404,
+    "REGULATED_FORMAT_INVALID": 422,
+    "REGULATED_ATTESTATION_REQUIRED": 422,
     "INTERNAL_ERROR": 500,
 }
 
 # Terminal-event codes that never appear as HTTP errors.
-EVENT_ONLY_CODES = {"SYSTEM_RESTART"}
+EVENT_ONLY_CODES = {"SYSTEM_RESTART", "BRANDKIT_SYNTHESIS_FAILED", "BRANDKIT_VALIDATION_FAILED"}
 
 ALL_CODES = set(ERROR_STATUS) | EVENT_ONLY_CODES
 
@@ -70,6 +82,18 @@ _DEFAULT_MESSAGES = {
     "LIBRARY_INVALID_OPERATION": "This operation is not allowed for the selected items.",
     "LIBRARY_ASSET_UNAVAILABLE": "The asset is not available for this operation.",
     "SEARCH_UNAVAILABLE": "Search is temporarily unavailable.",
+    "BRANDKIT_INPUT_INELIGIBLE": "A selected photo cannot be used for the brand kit.",
+    "BRANDKIT_NOT_ENOUGH_PRODUCTS": "Not enough eligible product photos for a brand kit.",
+    "BRANDKIT_RUN_ACTIVE": "A brand kit run is already in progress.",
+    "BRANDKIT_CAP_REACHED": "The brand kit run limit for the last 24 hours has been reached.",
+    "BRANDKIT_DRAFT_EXISTS": "An unconfirmed brand kit draft already exists.",
+    "BRANDKIT_CONFLICT": "The brand kit was changed elsewhere; reload and try again.",
+    "BRANDKIT_BLOCKED_TERMS": "Remove the blocked terms before confirming the brand kit.",
+    "BRANDKIT_EDIT_INVALID": "This edit breaks a brand kit rule.",
+    "BRANDKIT_ALREADY_ACTIVE": "This version is already active.",
+    "BRAND_KIT_NONE": "The shop has no active brand kit yet.",
+    "REGULATED_FORMAT_INVALID": "Some registration or certificate details are invalid.",
+    "REGULATED_ATTESTATION_REQUIRED": "Confirm that the details are correct before saving.",
     "INTERNAL_ERROR": "Unexpected error.",
 }
 

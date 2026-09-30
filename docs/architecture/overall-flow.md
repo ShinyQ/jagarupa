@@ -81,6 +81,8 @@ flowchart TD
 
 Library ingest (feature 003) runs as run kind `library_ingest` (0 credits) on the shared run lifecycle: per asset normalize, Content Safety screen, code metrics, `chat` verbalization, Vision and `embed` vectors, rembg cutout for products, quality band with Bahasa retake tips and dedupe; then SKU clustering and push indexing into `assets-idx` with the tenant filter always injected.
 
+Auto Brand Kit (feature 004) runs as run kind `brand_kit` (0 credits, 1 active and 5 per 24 h per tenant). It starts automatically after the first successful library ingest (`followUpRunId`) or from the setup screen: code logo cleanup and palette in parallel with one photo analysis call, then one kit synthesis call, a code validator and the UMKM rubric, then preset previews. The kit card fills live through `brandkit.section_ready` events. Confirming creates an immutable version (rollback creates a new version with old content) and renders `brandbook.{id,en}.md` into the `brandkits` container; campaign runs pin `{brandId, kitVersion, regulatedRevision}`.
+
 Food delivery channels (ShopeeFood, GoFood, GrabFood) skip generation: only crop and light correction of the seller's real photo ([09](../research/business/09-channel-image-specs.md)).
 
 ---

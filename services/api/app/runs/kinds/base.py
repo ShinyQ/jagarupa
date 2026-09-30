@@ -26,6 +26,17 @@ class RunCancelled(Exception):
         self.actual_credits = actual_credits
 
 
+class RunFailed(Exception):
+    """Raised by a kind to end the run with a stable failure code (credits are refunded).
+    `state="blocked"` is used when a guardrail stopped the run (`guardrail.blocked` emitted)."""
+
+    def __init__(self, code: str, reason: str = "kind_failed", state: str = "failed") -> None:
+        super().__init__(code)
+        self.code = code
+        self.reason = reason
+        self.state = state
+
+
 @dataclass
 class KindResult:
     actual_credits: int
@@ -54,6 +65,15 @@ class RunKind(Protocol):
         """User-provided free text passed to the G1 input gate."""
 
     async def execute(self, run: ExecutionContext, data: BaseModel) -> KindResult: ...
+
+
+class AdmissionHooks(Protocol):
+    """Optional kind hooks around admission (brand kit caps and pointers). `before_admit` checks
+    only; `after_admit` runs before the run document is written and may refuse the run."""
+
+    async def before_admit(self, ctx: TenantContext, data: BaseModel) -> None: ...
+
+    async def after_admit(self, ctx: TenantContext, data: BaseModel, run_id: str) -> None: ...
 
 
 _REGISTRY: dict[str, RunKind] = {}

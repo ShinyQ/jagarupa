@@ -9,14 +9,28 @@ from pydantic.alias_generators import to_camel
 
 Role = Literal["owner"]
 Permission = Literal[
-    "runs.start", "runs.cancel", "settings.update", "library.read", "library.write"
+    "runs.start",
+    "runs.cancel",
+    "settings.update",
+    "library.read",
+    "library.write",
+    "brand.read",
+    "brand.write",
 ]
 Locale = Literal["id", "en"]
 Plan = Literal["free", "demo"]
 
 # FR-014: the owner is the only role.
 ROLE_PERMISSIONS: dict[str, tuple[Permission, ...]] = {
-    "owner": ("runs.start", "runs.cancel", "settings.update", "library.read", "library.write"),
+    "owner": (
+        "runs.start",
+        "runs.cancel",
+        "settings.update",
+        "library.read",
+        "library.write",
+        "brand.read",
+        "brand.write",
+    ),
 }
 
 

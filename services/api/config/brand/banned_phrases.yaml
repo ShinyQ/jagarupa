@@ -1,0 +1,8 @@
+# Doc 20 section 3 banned_phrases (verbatim), group `slop`, severity MAJOR. Case-insensitive,
+# word-boundary match. Seller voice samples exempt a phrase from this group only.
+version: 1
+group: slop
+severity: MAJOR
+exception: "Seller voice samples override: if a phrase appears in the brand's own approved voice samples, allow it."
+en: ["elevate", "unleash", "unlock", "delve", "tapestry", "seamless", "game-changer", "game changer", "revolutionize", "in today's fast-paced world", "in today's digital age", "look no further", "take it to the next level", "embark on", "a testament to", "whether you're", "dive into", "next-level", "say goodbye to", "discover the magic", "crafted with love", "look and feel your best", "not just a", "the perfect blend"]
+id: ["di era digital", "di era modern", "tak hanya itu", "tidak hanya itu", "mari kita", "menyelami", "tidak dapat dipungkiri", "tak dapat dipungkiri", "krusial", "ke level berikutnya", "rasakan pengalaman", "solusi terbaik", "hadir untuk menjawab", "wujudkan impian", "dengan bangga mempersembahkan", "jangan lewatkan kesempatan emas", "dirancang khusus untuk anda", "perpaduan sempurna", "kualitas premium", "sensasi yang tak terlupakan", "memanjakan lidah", "temukan kesempurnaan"]

@@ -1,8 +1,47 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import { APP_CONFIG } from "@/lib/config/constants";
-import en from "@/messages/en.json";
-import id from "@/messages/id.json";
+
+type Copy = {
+  title: string;
+  body: string;
+  bodyEn: string;
+  reference: string;
+  retry: string;
+  home: string;
+};
+
+/**
+ * The message files are loaded on demand: importing them statically put both
+ * full catalogs in every seller route's first-load JS (FR-032 budget).
+ */
+function useGlobalErrorCopy(): Copy | null {
+  const [copy, setCopy] = useState<Copy | null>(null);
+  useEffect(() => {
+    let alive = true;
+    Promise.all([import("@/messages/id.json"), import("@/messages/en.json")])
+      .then(([idModule, enModule]) => {
+        if (!alive) return;
+        const id = idModule.default;
+        const en = enModule.default;
+        setCopy({
+          title: id.common.error.title,
+          body: id.common.error.body,
+          bodyEn: en.common.error.body,
+          reference: id.common.error.reference,
+          retry: id.common.retry,
+          home: id.common.error.home,
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return copy;
+}
 
 /**
  * Last-resort boundary that replaces the root layout, so it must render its
@@ -70,10 +109,11 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const copy = useGlobalErrorCopy();
   return (
     <html lang="id">
       <head>
-        <title>{id.common.error.title}</title>
+        <title>{copy?.title ?? APP_CONFIG.name}</title>
         <style dangerouslySetInnerHTML={{ __html: css }} />
       </head>
       <body className="ge-body">
@@ -94,23 +134,21 @@ export default function GlobalError({
               <path d="M12 17h.01" />
             </svg>
           </div>
-          <h1 className="ge-title">{id.common.error.title}</h1>
-          <p className="ge-desc">{id.common.error.body}</p>
+          <h1 className="ge-title">{copy?.title}</h1>
+          <p className="ge-desc">{copy?.body}</p>
           <p className="ge-desc" lang="en">
-            {en.common.error.body}
+            {copy?.bodyEn}
           </p>
-          {error.digest ? (
-            <p className="ge-ref">
-              {id.common.error.reference.replace("{id}", error.digest)}
-            </p>
+          {error.digest && copy ? (
+            <p className="ge-ref">{copy.reference.replace("{id}", error.digest)}</p>
           ) : null}
           <div className="ge-actions">
             <button type="button" onClick={reset} className="ge-btn ge-primary">
-              {id.common.retry}
+              {copy?.retry}
             </button>
             {/* Plain anchor: the router may be unavailable at this level. */}
             <a href="/app" className="ge-btn ge-outline">
-              {id.common.error.home}
+              {copy?.home ?? APP_CONFIG.name}
             </a>
           </div>
         </main>

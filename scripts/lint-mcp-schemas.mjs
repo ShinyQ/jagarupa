@@ -3,7 +3,8 @@
  * MCP schema lint (FR-057): MCP tool schemas must not use `anyOf`, `oneOf` or
  * `allOf` (several model runtimes reject them). Walks `contracts/mcp/**\/*.json`
  * and the frozen library contracts `contracts/library/**\/*.json` (feature 003,
- * FR-053) by default, or the files and directories given as arguments. A missing
+ * FR-053) and the brand contracts `contracts/brand/**\/*.json` (feature 004) by
+ * default, or the files and directories given as arguments. A missing
  * directory counts as zero files.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -11,7 +12,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const FORBIDDEN_KEYWORDS = ["anyOf", "oneOf", "allOf"];
-const DEFAULT_ROOTS = ["contracts/mcp", "contracts/library"];
+const DEFAULT_ROOTS = ["contracts/mcp", "contracts/library", "contracts/brand"];
 
 function pointerSegment(key) {
   return String(key).replace(/~/g, "~0").replace(/\//g, "~1");

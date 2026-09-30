@@ -167,7 +167,9 @@ isodate==0.7.2
     #   azure-storage-blob
     #   msrest
 jinja2==3.1.6
-    # via fastapi
+    # via
+    #   fastapi
+    #   jagarupa-api
 jiter==0.17.0
     # via openai
 jsonschema==4.26.0

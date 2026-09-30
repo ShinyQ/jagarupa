@@ -5,6 +5,9 @@
  *  - every error code in the error-codes contracts exists under `errors.*`
  *  - every library category and retake tip id in services/api/config/library.yaml
  *    has `library.category.<id>` and `library.tip.<ID>.{title,body}` (feature 003)
+ *  - every category, channel, style preset, register, logo tip and warning code in
+ *    services/api/config/brand/*.yaml has its `brand.*` or `brandkit.*` key, and
+ *    every kit progress step has `brandkit.progress.<step>` (feature 004)
  *  - no em dash (U+2014) in any message
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -13,9 +16,20 @@ const EM_DASH = String.fromCharCode(0x2014);
 const CODE_SOURCES = [
   "specs/001-platform-foundation/contracts/error-codes.md",
   "specs/003-smart-asset-library/contracts/error-codes.md",
+  "specs/004-auto-brand-kit/contracts/error-codes.md",
   "contracts/error-codes.md",
 ];
 const LIBRARY_CONFIG = "services/api/config/library.yaml";
+const BRAND_CONFIG_DIR = "services/api/config/brand";
+const BRANDKIT_PROGRESS_STEPS = [
+  "prepare",
+  "logo",
+  "palette",
+  "photos",
+  "synthesize",
+  "validate",
+  "render",
+];
 
 const problems = [];
 
@@ -122,11 +136,80 @@ if (existsSync(LIBRARY_CONFIG)) {
   libraryCounts = `, ${categories.length} library categories, ${tips.length} retake tips`;
 }
 
+/** Lines of a top-level `key:` block (until the next top-level key). */
+function yamlBlock(path, key) {
+  const lines = [];
+  let inside = false;
+  for (const raw of readFileSync(path, "utf8").split("\n")) {
+    const line = raw.replace(/\s+#.*$/, "");
+    if (/^\S/.test(line) && !line.startsWith("#")) {
+      inside = new RegExp(`^${key}:\\s*$`).test(line);
+      continue;
+    }
+    if (inside) lines.push(line);
+  }
+  return lines;
+}
+
+/** Two-space indented mapping keys of a block (`  shopee: ...`). */
+function yamlMapKeys(path, key) {
+  return yamlBlock(path, key)
+    .map((line) => /^ {2}([a-z0-9_]+):/.exec(line)?.[1])
+    .filter(Boolean);
+}
+
+/** `- id: x` or `- {id: x, ...}` entries of a block. */
+function yamlListIds(path, key) {
+  return yamlBlock(path, key)
+    .map((line) => /^\s*-\s*\{?\s*id:\s*["']?([A-Za-z0-9_.]+)/.exec(line)?.[1])
+    .filter(Boolean);
+}
+
+/** `- scalar` entries of a block. */
+function yamlListScalars(path, key) {
+  return yamlBlock(path, key)
+    .map((line) => /^\s*-\s*["']?([A-Za-z0-9_.]+)["']?\s*$/.exec(line)?.[1])
+    .filter(Boolean);
+}
+
+let brandCounts = "";
+const brandRequired = BRANDKIT_PROGRESS_STEPS.map((step) => `brandkit.progress.${step}`);
+if (existsSync(BRAND_CONFIG_DIR)) {
+  const sources = [
+    ["category_packs.yaml", "categories", yamlMapKeys, (id) => [`brand.category.${id}`]],
+    ["channel_packs_refs.yaml", "channels", yamlMapKeys, (id) => [`brand.channel.${id}`]],
+    [
+      "style_presets.yaml",
+      "presets",
+      yamlListIds,
+      (id) => [`brand.preset.${id}.label`, `brand.preset.${id}.description`],
+    ],
+    ["registers.yaml", "registers", yamlListIds, (id) => [`brand.register.${id}.label`]],
+    ["tips.yaml", "tips", yamlListIds, (id) => [id.startsWith("brandkit.tip.") ? id : `brandkit.tip.${id}`]],
+    ["warnings.yaml", "warnings", yamlListScalars, (code) => [`brand.warning.${code}`]],
+  ];
+  const counts = [];
+  for (const [file, key, read, keysFor] of sources) {
+    const path = `${BRAND_CONFIG_DIR}/${file}`;
+    if (!existsSync(path)) continue;
+    const ids = read(path, key);
+    if (ids.length === 0) problems.push(`no ${key} found in ${path}`);
+    counts.push(`${ids.length} ${key}`);
+    for (const id of ids) brandRequired.push(...keysFor(id));
+  }
+  if (counts.length > 0) brandCounts = `, brand config: ${counts.join(", ")}`;
+}
+for (const key of brandRequired) {
+  for (const [name, map] of Object.entries(flat)) {
+    if (!map.has(key)) problems.push(`${name}.json is missing ${key}`);
+  }
+}
+
 if (problems.length > 0) {
   console.error(`i18n check failed (${problems.length}):`);
   for (const p of problems) console.error(`  - ${p}`);
   process.exit(1);
 }
 console.log(
-  `i18n check passed: ${flat.id.size} keys per locale, ${codes.size} error codes covered${libraryCounts}.`,
+  `i18n check passed: ${flat.id.size} keys per locale, ${codes.size} error codes covered${libraryCounts}${brandCounts}.`,
 );

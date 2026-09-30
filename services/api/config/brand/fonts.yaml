@@ -1,0 +1,57 @@
+# Font whitelist (specs/004-auto-brand-kit/contracts/catalogs.md). OFL families bundled in
+# services/api/assets/fonts (api rendering) and public/fonts (web). Changing values needs no code change.
+version: 1
+legalDefault: {family: Inter, weight: 400}
+families:
+  - family: Plus Jakarta Sans
+    weights: [400, 500, 700, 800]
+    classification: geometric_sans
+    fit: [lainnya, rumah_tangga, fashion_batik, kosmetik, makanan_olahan, minuman]
+  - family: Poppins
+    weights: [400, 600, 700]
+    classification: geometric_sans
+    fit: [makanan_olahan, minuman, katering, fashion_batik]
+  - family: Inter
+    weights: [400, 600]
+    classification: humanist_sans
+    fit: [lainnya]
+  - family: Nunito
+    weights: [400, 600, 700]
+    classification: rounded
+    fit: [makanan_olahan, minuman, katering, rumah_tangga]
+  - family: Montserrat
+    weights: [400, 600, 700]
+    classification: geometric_sans
+    fit: [fashion_batik, kerajinan]
+  - family: Baloo 2
+    weights: [600, 700, 800]
+    classification: rounded
+    fit: [makanan_olahan, minuman]
+  - family: Lora
+    weights: [400, 600]
+    classification: serif
+    fit: [fashion_batik, kerajinan]
+  - family: Playfair Display
+    weights: [600, 700]
+    classification: serif
+    fit: [fashion_batik]
+  - family: DM Serif Display
+    weights: [400]
+    classification: serif
+    fit: [kosmetik]
+  - family: Caveat
+    weights: [600, 700]
+    classification: handwritten
+    headlineOnly: true
+    fit: [makanan_olahan, kerajinan]
+# Default pairings per lettering class when the model output is unusable (validator fallback).
+fallbackPairings:
+  - headline: {family: Plus Jakarta Sans, weight: 800}
+    body: {family: Plus Jakarta Sans, weight: 500}
+    legal: {family: Inter, weight: 400}
+  - headline: {family: Poppins, weight: 700}
+    body: {family: Nunito, weight: 400}
+    legal: {family: Inter, weight: 400}
+  - headline: {family: Montserrat, weight: 700}
+    body: {family: Lora, weight: 400}
+    legal: {family: Inter, weight: 400}

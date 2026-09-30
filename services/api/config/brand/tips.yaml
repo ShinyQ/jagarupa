@@ -1,0 +1,15 @@
+# Logo retake tips (catalogs.md); labels are i18n keys.
+version: 1
+tips:
+  - {id: brandkit.tip.logo_front_light, when: skewed}
+  - {id: brandkit.tip.logo_closer, when: too_small}
+  - {id: brandkit.tip.logo_no_screenshot, when: screenshot}
+  - {id: brandkit.tip.logo_plain_background, when: clutter}
+logoQuality:
+  minShortEdgePx: 400
+  foregroundMin: 0.05
+  foregroundMax: 0.90
+  maxSkewDegrees: 12
+  dominantComponentMin: 0.85
+  alphaThreshold: 128
+  padPct: 8

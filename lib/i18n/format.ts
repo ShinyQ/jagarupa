@@ -42,3 +42,13 @@ export function formatTime(value: string | Date, locale: AppLocale): string {
     timeZone: TIME_ZONE,
   }).format(date);
 }
+
+/** Date only (ISO date or date-time), e.g. `1 Des 2026`. */
+export function formatDate(value: string | Date, locale: AppLocale): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    dateStyle: "medium",
+    timeZone: TIME_ZONE,
+  }).format(date);
+}

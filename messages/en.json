@@ -29,7 +29,8 @@
       "home": "Home",
       "runs": "Runs",
       "account": "Account",
-      "library": "Library"
+      "library": "Library",
+      "brand": "Brand"
     },
     "notFound": {
       "code": "Error 404",
@@ -145,7 +146,8 @@
     "kind": {
       "self_test": "Self-test",
       "unknown": "Run",
-      "library_ingest": "Library processing"
+      "library_ingest": "Library processing",
+      "brand_kit": "Brand kit"
     },
     "selfTest": {
       "tick": "Step {n} of {total}"
@@ -189,7 +191,8 @@
       "blocked": "Blocked by safety check {stage}",
       "succeeded": "Run finished",
       "failed": "Run failed",
-      "cancelled": "Run cancelled"
+      "cancelled": "Run cancelled",
+      "brandSectionReady": "{section} section ready"
     }
   },
   "library": {
@@ -407,7 +410,9 @@
       "reprocessing": "Processing again...",
       "openRun": "View run details",
       "quarantined": "This photo is hidden because it did not pass the content safety check.",
-      "duplicateOf": "Matches an existing photo and is kept as a duplicate."
+      "duplicateOf": "Matches an existing photo and is kept as a duplicate.",
+      "brandKitStarted": "You have enough product photos, so your brand kit is being made now. Free.",
+      "openBrandKit": "See brand kit"
     },
     "detail": {
       "title": "Photo details",
@@ -658,6 +663,20 @@
     "LIBRARY_INVALID_OPERATION": "This change is not possible for your selection.",
     "LIBRARY_ASSET_UNAVAILABLE": "This photo cannot be used for this action yet.",
     "SEARCH_UNAVAILABLE": "Search is briefly unavailable. You can still browse the library.",
+    "BRANDKIT_INPUT_INELIGIBLE": "Some selected photos can't be used for a brand kit. Please pick others.",
+    "BRANDKIT_NOT_ENOUGH_PRODUCTS": "Not enough product photos. Pick at least 3.",
+    "BRANDKIT_RUN_ACTIVE": "A brand kit is already being made. Please wait until it finishes.",
+    "BRANDKIT_CAP_REACHED": "You've reached the brand kit limit for 24 hours. Please try again later.",
+    "BRANDKIT_DRAFT_EXISTS": "You still have a brand kit draft. Open or discard it first.",
+    "BRANDKIT_CONFLICT": "This was just changed somewhere else. Please refresh first.",
+    "BRANDKIT_BLOCKED_TERMS": "Banned words remain. Replace them before using the brand kit.",
+    "BRANDKIT_EDIT_INVALID": "This change doesn't follow the brand kit rules.",
+    "BRANDKIT_ALREADY_ACTIVE": "This version is already active.",
+    "BRAND_KIT_NONE": "There is no active brand kit yet.",
+    "BRANDKIT_SYNTHESIS_FAILED": "The brand kit couldn't be put together. Please try again shortly.",
+    "BRANDKIT_VALIDATION_FAILED": "The brand kit didn't pass its checks. Try again with other photos.",
+    "REGULATED_FORMAT_INVALID": "Some numbers or dates are in the wrong format.",
+    "REGULATED_ATTESTATION_REQUIRED": "Please confirm the statement before saving.",
     "detail": {
       "INSUFFICIENT_CREDITS": "Available {available}, needed {required}.",
       "QUEUE_FULL": "At most {max} runs can wait at once.",
@@ -666,7 +685,487 @@
       "LIBRARY_FILE_TOO_LARGE_GENERIC": "Up to {maxMb} MB per photo.",
       "LIBRARY_UNSUPPORTED_TYPE": "File: {fileName}.",
       "LIBRARY_CAP_REACHED_active": "Your library holds {current} of at most {limit} photos. Delete unused photos to make room.",
-      "LIBRARY_CAP_REACHED_ingest30d": "{current} of {limit} photos were processed in the last 30 days. Try again in a few days."
+      "LIBRARY_CAP_REACHED_ingest30d": "{current} of {limit} photos were processed in the last 30 days. Try again in a few days.",
+      "BRANDKIT_NOT_ENOUGH_PRODUCTS": "Needs at least {min}, {selected} selected.",
+      "BRANDKIT_CAP_REACHED": "The limit is {limit} per 24 hours."
+    }
+  },
+  "brand": {
+    "title": "Brand",
+    "description": "Your shop's brand kit: logo, colors, fonts, voice and photo style.",
+    "back": "Brand",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving...",
+    "close": "Close",
+    "section": {
+      "logo": "Logo",
+      "palette": "Colors",
+      "typography": "Fonts",
+      "tone": "Voice",
+      "photography": "Photo style",
+      "presets": "Photo presets",
+      "do_dont": "Do and don't",
+      "rubric": "Rules"
+    },
+    "page": {
+      "emptyTitle": "No brand kit yet",
+      "emptyBody": "Pick your logo and a few product photos, and JagaRupa puts together your shop's colors, fonts and photo style. Free.",
+      "emptyAction": "Create brand kit",
+      "draftBanner": "You have a brand kit draft you haven't used yet.",
+      "draftWarnings": "{count, plural, one {# note} other {# notes}} to check.",
+      "openDraft": "Open draft",
+      "runningBanner": "Your brand kit is being made. Finished sections show up right away.",
+      "openRun": "See progress",
+      "activeVersion": "Version {version} active",
+      "edit": "Edit",
+      "editing": "Opening draft...",
+      "regenerate": "Regenerate",
+      "history": "Version history",
+      "regulated": "Halal and registrations",
+      "brandbook": "Brand book",
+      "brandbookHint": "Download the brand guide for version {version}.",
+      "brandbookId": "Download (Bahasa Indonesia)",
+      "brandbookEn": "Download (English)",
+      "brandbookLoading": "Preparing link...",
+      "loadError": "The brand kit could not be loaded.",
+      "runsLeft": "{count, plural, one {# brand kit run} other {# brand kit runs}} left in 24 hours."
+    },
+    "reminder": {
+      "expiring": "A halal certificate expires on {date}. Time to renew.",
+      "expired": "A halal certificate expired on {date}. The halal mark stays off for now.",
+      "open": "Update"
+    },
+    "setup": {
+      "title": "Create brand kit",
+      "description": "Pick your logo and product photos. JagaRupa does the rest, you just check it.",
+      "logoTitle": "Logo",
+      "logoHint": "We picked the best logo from your library.",
+      "noLogo": "I don't have a logo yet",
+      "noLogoHint": "Your shop name becomes a text logo.",
+      "noLogoCandidates": "No logo in your library yet. You can still go on with a text logo.",
+      "pickLogo": "Choose logo {n}",
+      "productsTitle": "Product photos",
+      "productsHint": "Pick {min} to {max} photos. One photo per product works best.",
+      "productsCount": "{count} of {max} selected",
+      "productFallback": "Product photo",
+      "pickProduct": "Choose {name}",
+      "needMore": "Needs {n} more product photos",
+      "uploadMore": "Add product photos",
+      "businessName": "Shop name",
+      "questionsTitle": "Quick questions",
+      "questionsHint": "Pre-filled from your library. Change anything that doesn't fit.",
+      "free": "Free",
+      "freeHint": "0 credits",
+      "start": "Create brand kit",
+      "starting": "Starting...",
+      "replaceDraft": "Replace my current draft with the new result",
+      "replaceDraftHint": "You still have an unused draft. Tick this to replace it.",
+      "runActive": "A brand kit is being made. Please wait until it finishes.",
+      "capReached": "You've used all brand kit runs for the last 24 hours. Please try again later.",
+      "selected": "Selected",
+      "loadError": "Photo suggestions could not be loaded."
+    },
+    "question": {
+      "category": "What do you sell?",
+      "targetBuyer": "Who is your main buyer?",
+      "targetBuyerPlaceholder": "For example: home cooks around Bandung",
+      "toneWords": "Shop voice, up to 3 words",
+      "toneWordsPlaceholder": "For example: warm, honest, simple",
+      "toneWordsHint": "Separate with commas.",
+      "toneWordsTooMany": "Up to 3 words, each at most 24 characters.",
+      "halal": "Halal status",
+      "registration": "Registration",
+      "channels": "Where do you sell?",
+      "choose": "Choose"
+    },
+    "category": {
+      "makanan_olahan": "Packaged food",
+      "minuman": "Beverages",
+      "katering": "Catering and ready meals",
+      "kosmetik": "Cosmetics and personal care",
+      "fashion_batik": "Fashion and batik",
+      "kerajinan": "Crafts and souvenirs",
+      "rumah_tangga": "Household",
+      "lainnya": "Other"
+    },
+    "channel": {
+      "shopee": "Shopee",
+      "tokopedia_tiktokshop": "Tokopedia or TikTok Shop",
+      "instagram": "Instagram",
+      "whatsapp": "WhatsApp",
+      "facebook": "Facebook",
+      "food_delivery": "GoFood, GrabFood, ShopeeFood"
+    },
+    "halal": {
+      "sudah_halal": "Halal certified",
+      "sedang_proses": "In progress",
+      "belum": "Not yet",
+      "tidak_perlu": "Not needed",
+      "unknown": "Not sure"
+    },
+    "registration": {
+      "pirt": "PIRT",
+      "bpom": "BPOM",
+      "none": "None yet",
+      "unknown": "Not sure"
+    },
+    "preset": {
+      "pagi_di_warung": {
+        "label": "Morning at the Warung",
+        "description": "Morning window light and an honest warung feel."
+      },
+      "flatlay_pasar": {
+        "label": "Market Flat Lay",
+        "description": "Shot from above in soft overcast light."
+      },
+      "teras_golden_hour": {
+        "label": "Golden Hour Terrace",
+        "description": "A terrace scene with warm late-afternoon backlight."
+      },
+      "hp_jujur": {
+        "label": "Honest Phone Shot",
+        "description": "The most natural look, like a phone photo with little grading."
+      },
+      "kertas_polos": {
+        "label": "Plain Paper",
+        "description": "A clean catalog look on plain paper in a brand color."
+      },
+      "etalase_toko": {
+        "label": "Shop Display",
+        "description": "Products on a shelf or display case at eye level."
+      },
+      "kain_batik_alas": {
+        "label": "Batik Cloth Base",
+        "description": "Products on folded batik or woven cloth in soft daylight."
+      }
+    },
+    "register": {
+      "santai_umkm": {
+        "label": "Casual",
+        "description": "Friendly and warm, addressing buyers as kak or kamu."
+      },
+      "formal_baku": {
+        "label": "Formal",
+        "description": "Standard, polite Bahasa, addressing buyers as Anda."
+      },
+      "gaul_muda": {
+        "label": "Trendy",
+        "description": "Youthful slang. Needs a second look before use."
+      }
+    },
+    "sapaan": {
+      "label": "Form of address",
+      "kak": "kak",
+      "kamu": "kamu",
+      "Anda": "Anda"
+    },
+    "disclosure": {
+      "title": "Before you start",
+      "body": "Your photos are processed by AI services in East US 2, outside Indonesia. Originals, brand kit records and files stay in Indonesia Central.",
+      "ack": "I understand"
+    },
+    "review": {
+      "title": "Brand kit draft",
+      "description": "Check each section. Everything can be changed before you use it.",
+      "live": "Connected",
+      "reconnecting": "Reconnecting...",
+      "waiting": "Waiting in line...",
+      "done": "Your brand kit is ready to check.",
+      "failed": "The brand kit could not be made.",
+      "blocked": "This product is in a category we can't make a brand kit for.",
+      "retry": "Try again",
+      "noDraft": "No draft yet. Start by creating a brand kit.",
+      "confirm": "Use this brand kit",
+      "confirming": "Saving...",
+      "confirmBlocked": "Replace the banned words before using this brand kit.",
+      "confirmed": "Brand kit version {version} is now active.",
+      "discard": "Discard draft",
+      "discardTitle": "Discard this draft?",
+      "discardBody": "Changes in this draft will be lost. Your active brand kit stays as it is.",
+      "discardConfirm": "Discard",
+      "conflict": "This draft was just changed somewhere else. Refresh to see the latest version.",
+      "refresh": "Refresh",
+      "saved": "Changes saved.",
+      "warningsTitle": "Notes",
+      "pending": "Being prepared",
+      "edit": "Edit",
+      "loadError": "The draft could not be loaded."
+    },
+    "diff": {
+      "changed": "Changed",
+      "changedHint": "Different from the active version",
+      "kept": "From the active version",
+      "keepOld": "Keep the old one"
+    },
+    "logo": {
+      "alt": "{name} logo",
+      "variants": "Logo variants",
+      "variant": {
+        "primary": "Primary",
+        "onDark": "On dark",
+        "monoWhite": "White",
+        "monoBlack": "Black"
+      },
+      "wordmark": "Text logo",
+      "wordmarkHint": "Made from your shop name in the headline font.",
+      "needsRetake": "The logo isn't clear enough. Try again:",
+      "retake": "Retake the logo photo",
+      "useWordmark": "Use a text logo instead"
+    },
+    "palette": {
+      "role": {
+        "primary": "Primary",
+        "secondary": "Secondary",
+        "accent": "Accent",
+        "neutral": "Neutral"
+      },
+      "provenance": {
+        "extracted": "From your photos",
+        "derived": "Derived",
+        "seller": "Your choice"
+      },
+      "change": "Change",
+      "swap": "Change color {name}",
+      "swapTitle": "Change the {role} color",
+      "swapDescription": "Pick from your logo and product colors, or use your own.",
+      "candidates": "Colors from your logo and products",
+      "candidate": "Color {hex}",
+      "custom": "Custom color",
+      "customPicker": "Pick a color",
+      "customHex": "Color code",
+      "customHint": "Format #RRGGBB, for example #037EC5.",
+      "customInvalid": "The color code must be #RRGGBB.",
+      "name": "Color name (optional)",
+      "apply": "Use this color",
+      "pairs": "Readable text pairs",
+      "pairSample": "Aa",
+      "pairLabel": "{text} text on {background}"
+    },
+    "contrast": {
+      "ratio": "Contrast {ratio}:1",
+      "pass": "Easy to read",
+      "fail": "Hard to read",
+      "failHint": "Contrast is below 4.5:1, so this pair won't be used for text.",
+      "against": "On {name}"
+    },
+    "typography": {
+      "headline": "Headline",
+      "body": "Body",
+      "legal": "Fine print",
+      "choose": "Choose a font pairing",
+      "option": "Option {n}",
+      "current": "In use",
+      "use": "Use option {n}",
+      "bodySample": "Made every morning with carefully chosen ingredients.",
+      "legalSample": "Prices may change at any time.",
+      "font": "{family} {weight}"
+    },
+    "tone": {
+      "tagline": "Tagline",
+      "register": "Register",
+      "emoji": "Up to {count} emoji",
+      "emojiLabel": "Max emoji",
+      "principles": "Principles",
+      "principle": "Principle {n}",
+      "samples": "Sample captions",
+      "voiceSamples": "Your past captions (optional)",
+      "voiceSamplesHint": "One caption per line, up to 10.",
+      "reviewFlag": "The trendy register needs a second look before use.",
+      "rules": "At most {exclamation} exclamation mark, no long dashes, under {words} words.",
+      "editTitle": "Edit voice",
+      "editDescription": "Set the register, form of address, emoji, principles and tagline."
+    },
+    "photo": {
+      "lighting": "Lighting",
+      "backgrounds": "Backgrounds",
+      "props": "Props",
+      "angle": "Angle",
+      "grade": "Color grade",
+      "scenes": "Scene ideas"
+    },
+    "presets": {
+      "hint": "Pick 4 to 6 presets. One is the default.",
+      "default": "Default",
+      "setDefault": "Make default",
+      "natural": "Most natural",
+      "count": "{count} of 6 selected",
+      "min": "At least 4 presets.",
+      "max": "At most 6 presets.",
+      "preview": "{name} preview",
+      "noPreview": "No preview yet",
+      "use": "Use {name}",
+      "edit": "Manage presets",
+      "done": "Done"
+    },
+    "doDont": {
+      "do": "Do",
+      "dont": "Don't",
+      "editTitle": "Edit do and don't",
+      "item": "Item {n}",
+      "banned": "Extra banned words",
+      "bannedHint": "Separate with commas. These words will never be used in captions.",
+      "required": "Every item is required."
+    },
+    "blocker": {
+      "title": "Banned words found",
+      "term": "“{term}” isn't allowed. Replace it before using the brand kit."
+    },
+    "rules": {
+      "title": "Scoring rules",
+      "pass": "An image passes with a score of at least {pass} out of 100.",
+      "loops": "At most {loops} automatic fix rounds.",
+      "gates": "Must-pass checks",
+      "gate": {
+        "PROD_01": "Products look like the real photos",
+        "PROD_02": "Each product appears exactly once",
+        "HAL_01": "Halal mark only with a valid certificate on file",
+        "REG_SAFE_01": "Passes the content safety check",
+        "REG_AI_03": "No AI-made text or fake logos",
+        "CH_MAIN_01": "Follows marketplace main image rules",
+        "BPOM_FOOD_01": "No health claims for food and drinks",
+        "BPOM_COS_01": "No medical claims for cosmetics"
+      },
+      "gateFallback": "Check {id}",
+      "packs": "Rule packs",
+      "packPending": "Not active yet",
+      "packActive": "Active"
+    },
+    "warning": {
+      "palette": {
+        "derived": "Some colors were derived from the primary color so text stays readable.",
+        "custom_low_contrast": "Your custom color has low contrast, so it won't be used for text."
+      },
+      "logo": {
+        "needs_retake": "The logo isn't clear. Retake it for a cleaner result.",
+        "wordmark": "Using a text logo made from your shop name."
+      },
+      "category": {
+        "mismatch": "Your product photos don't seem to match the category you chose. Please check it."
+      },
+      "text": {
+        "banned_removed": "Banned words in the generated text were removed.",
+        "banned_seller": "Your text has banned words. Check the flags in that section."
+      },
+      "product": {
+        "missing": "Some product photos were deleted or can no longer be used."
+      },
+      "tone": {
+        "review_flag": "The trendy register needs a second look before use."
+      },
+      "presets": {
+        "hp_jujur_added": "The Honest Phone Shot preset is always included because it looks most natural."
+      },
+      "regulated": {
+        "legacy_mui": "This certificate uses the old MUI format. It's accepted, but consider updating to SIHALAL."
+      }
+    },
+    "regulated": {
+      "title": "Halal and registrations",
+      "description": "Record your halal certificates and product registration numbers.",
+      "advice": "This is advice, not legal clearance. JagaRupa does not check numbers with BPJPH or BPOM.",
+      "attest": {
+        "v1": "I confirm this halal and registration data is correct and belongs to my business."
+      },
+      "attestTitle": "Confirm your data",
+      "attestConfirm": "Yes, save",
+      "certificates": "Halal certificates",
+      "noCertificates": "No halal certificates yet.",
+      "addCertificate": "Add certificate",
+      "removeCertificate": "Remove certificate",
+      "certTitle": "Certificate {n}",
+      "certNumber": "Certificate number",
+      "certNumberHint": "SIHALAL format: ID followed by 13 to 17 digits.",
+      "issuer": "Issuer",
+      "issuerBPJPH": "BPJPH",
+      "issuerMUI": "MUI (old format)",
+      "issuedAt": "Issue date (optional)",
+      "expiresAt": "Valid until",
+      "expiresHint": "Must be after today.",
+      "products": "Covered products",
+      "noProducts": "No products in your library yet.",
+      "photo": "Certificate photo (optional)",
+      "photoPick": "Choose from library",
+      "photoNone": "No photo",
+      "photoAlt": "Certificate photo",
+      "photoEmpty": "No photos in your library yet.",
+      "status": {
+        "valid": "Valid",
+        "expiring": "Expiring soon",
+        "expired": "Expired",
+        "none": "None"
+      },
+      "registrations": "Registrations per product",
+      "noRegistrations": "No registrations yet.",
+      "addRegistration": "Add registration",
+      "removeRegistration": "Remove registration",
+      "product": "Product",
+      "selectProduct": "Choose a product",
+      "type": {
+        "label": "Type",
+        "PIRT": "P-IRT",
+        "BPOM_MD": "BPOM MD",
+        "BPOM_ML": "BPOM ML",
+        "BPOM_NA": "BPOM NA"
+      },
+      "number": "Number",
+      "hint": {
+        "PIRT": "15 digits, for example P-IRT No. 213320101234526.",
+        "BPOM_MD": "MD followed by 12 digits.",
+        "BPOM_ML": "ML followed by 12 digits.",
+        "BPOM_NA": "NA followed by 11 digits."
+      },
+      "save": "Save",
+      "saving": "Saving...",
+      "saved": "Saved. Revision {revision}.",
+      "revision": "Revision {revision}",
+      "attestedAt": "Last confirmed {date}",
+      "demo": "Demo mode can only view halal and registration data.",
+      "formatIssue": "The format doesn't match. Expected: {expected}",
+      "formatIssueGeneric": "The format doesn't match.",
+      "productStatus": "Status per product",
+      "loadError": "Halal and registration data could not be loaded."
+    },
+    "history": {
+      "title": "Version history",
+      "description": "Every brand kit version you've used, newest first.",
+      "empty": "No versions used yet.",
+      "version": "Version {version}",
+      "active": "Active",
+      "confirmedBy": "Confirmed by {name} on {date}",
+      "origin": {
+        "generated": "Generated",
+        "edited": "Edited",
+        "rollback": "Rolled back to version {version}",
+        "seed": "Starter example"
+      },
+      "view": "View",
+      "rollback": "Use this version again",
+      "rollbackTitle": "Go back to version {version}?",
+      "rollbackBody": "Version {version} is copied into a new version and made active. All other versions stay saved.",
+      "rollbackConfirm": "Yes, use it again",
+      "rolledBack": "Version {version} is now active.",
+      "paletteLabel": "Colors of version {version}",
+      "viewing": "You are viewing version {version}.",
+      "backToActive": "Back to the active version",
+      "loadError": "History could not be loaded."
+    }
+  },
+  "brandkit": {
+    "progress": {
+      "prepare": "Preparing your photos",
+      "logo": "Cleaning up your logo",
+      "palette": "Picking colors from your logo and products",
+      "photos": "Reading your product photo style",
+      "synthesize": "Putting your brand kit together",
+      "validate": "Checking rules and color contrast",
+      "render": "Rendering previews and the brand book"
+    },
+    "tip": {
+      "logo_front_light": "Shoot the logo straight on, in bright light",
+      "logo_closer": "Move closer so the logo fills the frame",
+      "logo_no_screenshot": "Use the original logo file or a photo, not a screenshot",
+      "logo_plain_background": "Place the logo on a plain background"
     }
   }
 }

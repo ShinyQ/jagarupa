@@ -1,0 +1,1485 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/brand/brand-kit-version.v1.schema.json",
+  "title": "Brand kit version v1",
+  "description": "Immutable brand kit version stored in Cosmos jr/brands (type brand_kit_version). tenantId is stored but never returned to clients. Profile is the human-facing kit; rubric follows rubric.v1. Flat: no anyOf, oneOf or allOf.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "type",
+    "brandId",
+    "version",
+    "source",
+    "profile",
+    "rubric",
+    "rulesPacks",
+    "origin",
+    "confirmedBy",
+    "confirmedAt",
+    "files",
+    "meta"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^bkv-b-[0-9A-Za-z]{10,40}-[1-9][0-9]*$"
+    },
+    "type": {
+      "const": "brand_kit_version"
+    },
+    "tenantId": {
+      "type": "string",
+      "pattern": "^t-[a-z0-9-]{3,60}$",
+      "description": "Storage only; stripped from api responses"
+    },
+    "brandId": {
+      "type": "string",
+      "pattern": "^b-[0-9A-Za-z]{10,40}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "auto_brand_kit"
+      ]
+    },
+    "profile": {
+      "$ref": "#/$defs/profile"
+    },
+    "rubric": {
+      "type": "object",
+      "description": "Validated separately against rubric.v1.schema.json"
+    },
+    "rulesPacks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": {
+        "$ref": "#/$defs/rulesPackRef"
+      }
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "sourceRunId",
+        "sourceDraftId",
+        "basedOnVersion",
+        "rollbackOf"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "generated",
+            "edited",
+            "rollback",
+            "seed"
+          ]
+        },
+        "sourceRunId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^r-[0-9A-Za-z]{10,40}$"
+        },
+        "sourceDraftId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^bkd-[0-9A-Za-z]{10,40}$"
+        },
+        "basedOnVersion": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "rollbackOf": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      }
+    },
+    "confirmedBy": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "confirmedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brandbookId",
+        "brandbookEn",
+        "logo",
+        "previews"
+      ],
+      "properties": {
+        "brandbookId": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "container",
+            "blob"
+          ],
+          "properties": {
+            "container": {
+              "type": "string",
+              "maxLength": 63
+            },
+            "blob": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        },
+        "brandbookEn": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "container",
+            "blob"
+          ],
+          "properties": {
+            "container": {
+              "type": "string",
+              "maxLength": 63
+            },
+            "blob": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        },
+        "logo": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "primary": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "container",
+                "blob"
+              ],
+              "properties": {
+                "container": {
+                  "type": "string",
+                  "maxLength": 63
+                },
+                "blob": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              }
+            },
+            "onDark": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "container",
+                "blob"
+              ],
+              "properties": {
+                "container": {
+                  "type": "string",
+                  "maxLength": 63
+                },
+                "blob": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              }
+            },
+            "monoWhite": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "container",
+                "blob"
+              ],
+              "properties": {
+                "container": {
+                  "type": "string",
+                  "maxLength": 63
+                },
+                "blob": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              }
+            },
+            "monoBlack": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "container",
+                "blob"
+              ],
+              "properties": {
+                "container": {
+                  "type": "string",
+                  "maxLength": 63
+                },
+                "blob": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              }
+            },
+            "wordmark": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "container",
+                "blob"
+              ],
+              "properties": {
+                "container": {
+                  "type": "string",
+                  "maxLength": 63
+                },
+                "blob": {
+                  "type": "string",
+                  "maxLength": 512
+                }
+              }
+            }
+          }
+        },
+        "previews": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "pagi_di_warung",
+              "flatlay_pasar",
+              "teras_golden_hour",
+              "hp_jujur",
+              "kertas_polos",
+              "etalase_toko",
+              "kain_batik_alas"
+            ]
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "container",
+              "blob"
+            ],
+            "properties": {
+              "container": {
+                "type": "string",
+                "maxLength": 63
+              },
+              "blob": {
+                "type": "string",
+                "maxLength": 512
+              }
+            }
+          }
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "templateId",
+        "templateVersion",
+        "catalogVersions",
+        "paletteAlgo",
+        "models"
+      ],
+      "properties": {
+        "templateId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "templateVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "catalogVersions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "paletteAlgo": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "models": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "photoAnalyst": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "deployment",
+                "model",
+                "effort",
+                "fallbackUsed"
+              ],
+              "properties": {
+                "deployment": {
+                  "type": "string",
+                  "enum": [
+                    "chat",
+                    "chat-fallback"
+                  ]
+                },
+                "model": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "effort": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "xhigh"
+                  ]
+                },
+                "fallbackUsed": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "synthesizer": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "deployment",
+                "model",
+                "effort",
+                "fallbackUsed"
+              ],
+              "properties": {
+                "deployment": {
+                  "type": "string",
+                  "enum": [
+                    "chat",
+                    "chat-fallback"
+                  ]
+                },
+                "model": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "effort": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "xhigh"
+                  ]
+                },
+                "fallbackUsed": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "tagline",
+        "category",
+        "targetBuyer",
+        "toneWords",
+        "channels",
+        "halalAnswer",
+        "registrationAnswer",
+        "logo",
+        "palette",
+        "typography",
+        "tone",
+        "photography",
+        "stylePresets",
+        "do",
+        "dont",
+        "products",
+        "bannedTerms"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "tagline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "en"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            }
+          }
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "makanan_olahan",
+            "minuman",
+            "katering",
+            "kosmetik",
+            "fashion_batik",
+            "kerajinan",
+            "rumah_tangga",
+            "lainnya"
+          ]
+        },
+        "targetBuyer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "en"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "en": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        },
+        "toneWords": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "maxLength": 24
+          }
+        },
+        "channels": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "shopee",
+              "tokopedia_tiktokshop",
+              "instagram",
+              "whatsapp",
+              "facebook",
+              "food_delivery"
+            ]
+          }
+        },
+        "halalAnswer": {
+          "type": "string",
+          "enum": [
+            "sudah_halal",
+            "sedang_proses",
+            "belum",
+            "tidak_perlu",
+            "unknown"
+          ]
+        },
+        "registrationAnswer": {
+          "type": "string",
+          "enum": [
+            "pirt",
+            "bpom",
+            "none",
+            "unknown"
+          ]
+        },
+        "logo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "assetId",
+            "quality",
+            "lettering"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "enum": [
+                "upload",
+                "wordmark"
+              ]
+            },
+            "assetId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^la-[0-9A-Za-z]{10,40}$"
+            },
+            "quality": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "tipIds"
+              ],
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "needs_retake",
+                    "not_applicable"
+                  ]
+                },
+                "tipIds": {
+                  "type": "array",
+                  "maxItems": 5,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^brandkit\\.tip\\.[a-z0-9_]+$"
+                  }
+                },
+                "shortEdgePx": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "foregroundRatio": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "lettering": {
+              "type": "string",
+              "enum": [
+                "geometric_sans",
+                "humanist_sans",
+                "rounded",
+                "serif",
+                "script",
+                "handwritten",
+                "none"
+              ]
+            }
+          }
+        },
+        "palette": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "colors",
+            "candidates",
+            "approvedPairs"
+          ],
+          "properties": {
+            "colors": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/paletteColor"
+              }
+            },
+            "candidates": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "index",
+                  "hex",
+                  "areaShare",
+                  "from"
+                ],
+                "properties": {
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 7
+                  },
+                  "hex": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-F]{6}$"
+                  },
+                  "areaShare": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "from": {
+                    "type": "string",
+                    "enum": [
+                      "logo",
+                      "product",
+                      "both"
+                    ]
+                  }
+                }
+              }
+            },
+            "approvedPairs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "text",
+                  "background",
+                  "ratio"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{1,40}$"
+                  },
+                  "background": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{1,40}$"
+                  },
+                  "ratio": {
+                    "type": "number",
+                    "minimum": 4.5,
+                    "maximum": 21
+                  }
+                }
+              }
+            }
+          }
+        },
+        "typography": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "headline",
+            "body",
+            "legal",
+            "alternates"
+          ],
+          "properties": {
+            "headline": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "family",
+                "weight"
+              ],
+              "properties": {
+                "family": {
+                  "type": "string",
+                  "enum": [
+                    "Plus Jakarta Sans",
+                    "Poppins",
+                    "Inter",
+                    "Nunito",
+                    "Montserrat",
+                    "Baloo 2",
+                    "Lora",
+                    "Playfair Display",
+                    "DM Serif Display",
+                    "Caveat"
+                  ]
+                },
+                "weight": {
+                  "type": "integer",
+                  "enum": [
+                    300,
+                    400,
+                    500,
+                    600,
+                    700,
+                    800
+                  ]
+                }
+              }
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "family",
+                "weight"
+              ],
+              "properties": {
+                "family": {
+                  "type": "string",
+                  "enum": [
+                    "Plus Jakarta Sans",
+                    "Poppins",
+                    "Inter",
+                    "Nunito",
+                    "Montserrat",
+                    "Baloo 2",
+                    "Lora",
+                    "Playfair Display",
+                    "DM Serif Display",
+                    "Caveat"
+                  ]
+                },
+                "weight": {
+                  "type": "integer",
+                  "enum": [
+                    300,
+                    400,
+                    500,
+                    600,
+                    700,
+                    800
+                  ]
+                }
+              }
+            },
+            "legal": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "family",
+                "weight"
+              ],
+              "properties": {
+                "family": {
+                  "type": "string",
+                  "enum": [
+                    "Plus Jakarta Sans",
+                    "Poppins",
+                    "Inter",
+                    "Nunito",
+                    "Montserrat",
+                    "Baloo 2",
+                    "Lora",
+                    "Playfair Display",
+                    "DM Serif Display",
+                    "Caveat"
+                  ]
+                },
+                "weight": {
+                  "type": "integer",
+                  "enum": [
+                    300,
+                    400,
+                    500,
+                    600,
+                    700,
+                    800
+                  ]
+                }
+              }
+            },
+            "alternates": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "headline",
+                  "body",
+                  "legal"
+                ],
+                "properties": {
+                  "headline": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "family",
+                      "weight"
+                    ],
+                    "properties": {
+                      "family": {
+                        "type": "string",
+                        "enum": [
+                          "Plus Jakarta Sans",
+                          "Poppins",
+                          "Inter",
+                          "Nunito",
+                          "Montserrat",
+                          "Baloo 2",
+                          "Lora",
+                          "Playfair Display",
+                          "DM Serif Display",
+                          "Caveat"
+                        ]
+                      },
+                      "weight": {
+                        "type": "integer",
+                        "enum": [
+                          300,
+                          400,
+                          500,
+                          600,
+                          700,
+                          800
+                        ]
+                      }
+                    }
+                  },
+                  "body": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "family",
+                      "weight"
+                    ],
+                    "properties": {
+                      "family": {
+                        "type": "string",
+                        "enum": [
+                          "Plus Jakarta Sans",
+                          "Poppins",
+                          "Inter",
+                          "Nunito",
+                          "Montserrat",
+                          "Baloo 2",
+                          "Lora",
+                          "Playfair Display",
+                          "DM Serif Display",
+                          "Caveat"
+                        ]
+                      },
+                      "weight": {
+                        "type": "integer",
+                        "enum": [
+                          300,
+                          400,
+                          500,
+                          600,
+                          700,
+                          800
+                        ]
+                      }
+                    }
+                  },
+                  "legal": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "family",
+                      "weight"
+                    ],
+                    "properties": {
+                      "family": {
+                        "type": "string",
+                        "enum": [
+                          "Plus Jakarta Sans",
+                          "Poppins",
+                          "Inter",
+                          "Nunito",
+                          "Montserrat",
+                          "Baloo 2",
+                          "Lora",
+                          "Playfair Display",
+                          "DM Serif Display",
+                          "Caveat"
+                        ]
+                      },
+                      "weight": {
+                        "type": "integer",
+                        "enum": [
+                          300,
+                          400,
+                          500,
+                          600,
+                          700,
+                          800
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tone": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "principles",
+            "register",
+            "sapaan",
+            "emojiMax",
+            "exclamationMax",
+            "captionMaxWords",
+            "samples",
+            "voiceSamples",
+            "reviewFlag"
+          ],
+          "properties": {
+            "principles": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "en"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                }
+              }
+            },
+            "register": {
+              "type": "string",
+              "enum": [
+                "santai_umkm",
+                "formal_baku",
+                "gaul_muda"
+              ]
+            },
+            "sapaan": {
+              "type": "string",
+              "enum": [
+                "kak",
+                "kamu",
+                "Anda"
+              ]
+            },
+            "emojiMax": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "exclamationMax": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "captionMaxWords": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 60
+            },
+            "samples": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "en"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  }
+                }
+              }
+            },
+            "voiceSamples": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "maxLength": 600
+              }
+            },
+            "reviewFlag": {
+              "type": "boolean"
+            }
+          }
+        },
+        "photography": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lighting",
+            "backgrounds",
+            "props",
+            "angle",
+            "grade",
+            "sceneLibrary"
+          ],
+          "properties": {
+            "lighting": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "en"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "en": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              }
+            },
+            "backgrounds": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "en"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                }
+              }
+            },
+            "props": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "en"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                }
+              }
+            },
+            "angle": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "en"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "en": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              }
+            },
+            "grade": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "en"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "en": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              }
+            },
+            "sceneLibrary": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "en"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                }
+              }
+            }
+          }
+        },
+        "stylePresets": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "presetId",
+              "default",
+              "lut"
+            ],
+            "properties": {
+              "presetId": {
+                "type": "string",
+                "enum": [
+                  "pagi_di_warung",
+                  "flatlay_pasar",
+                  "teras_golden_hour",
+                  "hp_jujur",
+                  "kertas_polos",
+                  "etalase_toko",
+                  "kain_batik_alas"
+                ]
+              },
+              "default": {
+                "type": "boolean"
+              },
+              "lut": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "base",
+                  "temperatureK",
+                  "tint",
+                  "saturation",
+                  "contrast",
+                  "blackLift",
+                  "grainSigma",
+                  "vignettePct",
+                  "sharpenPercent"
+                ],
+                "properties": {
+                  "base": {
+                    "type": "string",
+                    "enum": [
+                      "warm_natural",
+                      "neutral_muted",
+                      "warm_lifted",
+                      "minimal",
+                      "brand_paper"
+                    ]
+                  },
+                  "temperatureK": {
+                    "type": "integer",
+                    "minimum": -800,
+                    "maximum": 800
+                  },
+                  "tint": {
+                    "type": "integer",
+                    "minimum": -20,
+                    "maximum": 20
+                  },
+                  "saturation": {
+                    "type": "number",
+                    "minimum": 0.7,
+                    "maximum": 1.1
+                  },
+                  "contrast": {
+                    "type": "number",
+                    "minimum": 0.85,
+                    "maximum": 1.15
+                  },
+                  "blackLift": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.08
+                  },
+                  "grainSigma": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "vignettePct": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 15
+                  },
+                  "sharpenPercent": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 80
+                  },
+                  "paperColorKey": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{1,40}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "do": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "en"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            }
+          }
+        },
+        "dont": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "en"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            }
+          }
+        },
+        "products": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "skuClusterId",
+              "coverAssetId",
+              "name"
+            ],
+            "properties": {
+              "skuClusterId": {
+                "type": "string",
+                "pattern": "^sku-[0-9A-Za-z]{10,40}$"
+              },
+              "coverAssetId": {
+                "type": "string",
+                "pattern": "^la-[0-9A-Za-z]{10,40}$"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 80
+              }
+            }
+          }
+        },
+        "bannedTerms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "custom"
+          ],
+          "properties": {
+            "custom": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "type": "string",
+                "maxLength": 80
+              }
+            }
+          }
+        }
+      }
+    },
+    "paletteColor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "role",
+        "hex",
+        "nameId",
+        "nameEn",
+        "provenance",
+        "areaShare"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,40}$"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary",
+            "accent",
+            "neutral"
+          ]
+        },
+        "hex": {
+          "type": "string",
+          "pattern": "^#[0-9A-F]{6}$"
+        },
+        "nameId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "nameEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "extracted",
+            "derived",
+            "seller"
+          ]
+        },
+        "areaShare": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "rulesPackRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packId",
+        "version",
+        "scope",
+        "reason",
+        "resolved"
+      ],
+      "properties": {
+        "packId": {
+          "type": "string",
+          "pattern": "^[a-z]+/[a-z0-9-]+$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "global",
+            "category",
+            "channel",
+            "brand"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "resolved": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

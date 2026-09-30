@@ -1,0 +1,41 @@
+# Indonesian context pack (doc 20 technique 4): settings, props, light and a negative list used by the
+# kit synthesizer to write the scene library. Everyday modern Indonesia, not stereotypes.
+version: 1
+settings:
+  - meja kayu warung pagi
+  - tampah bambu di pasar tradisional
+  - teras rumah dengan kursi plastik
+  - dapur rumah dengan ubin teraso
+  - meja kerja di kos atau co-working
+  - rak minimarket tanpa merek
+  - lapak kaki lima sore hari
+  - ruang tamu dengan taplak renda
+props:
+  - cobek ulekan
+  - daun pisang
+  - piring enamel
+  - gelas belimbing
+  - rantang
+  - kain batik lipat
+  - anyaman pandan
+  - termos plastik
+light:
+  - cahaya jendela pagi dari samping
+  - mendung lembut di pasar
+  - matahari sore keemasan
+  - lampu neon dapur yang agak dingin
+negative:
+  - sawah dan terasering sebagai latar default
+  - candi atau monumen tanpa alasan
+  - batik di semua foto
+  - orang berpakaian adat tanpa konteks
+  - latar studio putih bersih yang steril
+# Defaults written into the kit when the seller skips a quick question (Bahasa source, EN rendering).
+defaults:
+  targetBuyer: {id: "Pembeli online di Indonesia yang cari produk lokal", en: "Online shoppers in Indonesia looking for local products"}
+  neutralNames:
+    neutral_dark: {id: "Gelap Netral", en: "Neutral Dark"}
+    neutral_light: {id: "Terang Netral", en: "Neutral Light"}
+    derived_tint: {id: "Warna Lembut", en: "Soft Tint"}
+    derived_accent: {id: "Warna Aksen", en: "Accent"}
+  rewrite: {id: "Tulis ulang bagian ini", en: "Rewrite this part"}

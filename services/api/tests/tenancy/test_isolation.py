@@ -118,6 +118,8 @@ async def test_me_returns_only_own_tenant(env):
             "runs.cancel",
             "settings.update",
             "library.read",
+            "brand.read",
+            "brand.write",
             "library.write",
         }
         assert "tier" not in me["activeTenant"]

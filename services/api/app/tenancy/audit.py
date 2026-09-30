@@ -29,6 +29,11 @@ AUDIT_ACTIONS = {
     "library.sku_merged",
     "library.sku_split",
     "library.duplicate_overridden",
+    "brand.kit_confirmed",
+    "brand.kit_rolled_back",
+    "brand.draft_discarded",
+    "brand.regulated_updated",
+    "brand.autostart_triggered",
 }
 
 

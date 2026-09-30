@@ -1,0 +1,40 @@
+import { getLocale, getTranslations } from "next-intl/server";
+import Link from "next/link";
+
+import { CalendarClock } from "lucide-react";
+
+import type { RegulatedReminder } from "@/lib/actions/brand/brand.types";
+import { formatDate } from "@/lib/i18n/format";
+import { isLocale } from "@/lib/i18n/locale";
+import { cn } from "@/lib/utils";
+
+/** Halal certificate renewal reminders from 30 days before expiry (FR-051). */
+export async function ReminderChips({ reminders }: { reminders: RegulatedReminder[] }) {
+  if (reminders.length === 0) return null;
+  const t = await getTranslations("brand.reminder");
+  const rawLocale = await getLocale();
+  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {reminders.map((reminder) => (
+        <li key={reminder.certId}>
+          <Link
+            href="/app/brand/regulated"
+            className={cn(
+              "inline-flex min-h-11 items-center gap-2 rounded-md border px-3 py-2 text-body outline-hidden focus-ring",
+              reminder.status === "expired"
+                ? "border-status-danger-border bg-status-danger-bg text-status-danger-fg"
+                : "border-status-warning-border bg-status-warning-bg text-status-warning-fg",
+            )}
+          >
+            <CalendarClock aria-hidden strokeWidth={1.5} className="size-4 shrink-0" />
+            <span>
+              {t(reminder.status, { date: formatDate(reminder.expiresAt, locale) })}
+            </span>
+            <span className="font-semibold underline">{t("open")}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}

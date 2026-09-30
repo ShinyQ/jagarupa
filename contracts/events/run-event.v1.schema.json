@@ -41,7 +41,8 @@
         "run.succeeded",
         "run.failed",
         "run.cancelled",
-        "library.asset_processed"
+        "library.asset_processed",
+        "brandkit.section_ready"
       ]
     },
     "ts": {
@@ -183,6 +184,22 @@
                     "properties": {
                       "data": {
                         "$ref": "#/$defs/libraryAssetProcessed"
+                      }
+                    }
+                  },
+                  "else": {
+                    "if": {
+                      "properties": {
+                        "type": {
+                          "const": "brandkit.section_ready"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "data": {
+                          "$ref": "#/$defs/brandkitSectionReady"
+                        }
                       }
                     }
                   }
@@ -441,6 +458,49 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 30
+        }
+      }
+    },
+    "brandkitSectionReady": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "draftId",
+        "section",
+        "status"
+      ],
+      "properties": {
+        "draftId": {
+          "type": "string",
+          "pattern": "^bkd-[0-9A-Za-z]{10,40}$"
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "logo",
+            "palette",
+            "typography",
+            "tone",
+            "photography",
+            "presets",
+            "do_dont",
+            "rubric"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "warning"
+          ]
+        },
+        "warningCodes": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+\\.[a-z_]+$"
+          }
         }
       }
     }

@@ -1,0 +1,10 @@
+# Channel ids to channel pack refs (catalogs.md). Packs themselves live in 008 / 009.
+version: 1
+defaultChannels: [shopee, instagram, whatsapp]
+channels:
+  shopee: {packId: channel/marketplace-id, version: 1}
+  tokopedia_tiktokshop: {packId: channel/marketplace-id, version: 1}
+  instagram: {packId: channel/meta, version: 1}
+  facebook: {packId: channel/meta, version: 1}
+  whatsapp: {packId: channel/whatsapp, version: 1}
+  food_delivery: {packId: channel/food-delivery-id, version: 1}
