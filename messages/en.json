@@ -702,7 +702,12 @@
       "ENGINE_NOT_ALLOWED_parity_hidden": "This engine is hidden for now because its quality does not meet the standard yet.",
       "ENGINE_NOT_ALLOWED_default_not_allowed": "The default engine must be in the allowed list.",
       "ENGINE_UNAVAILABLE_not_deployed": "The engine is not set up yet.",
-      "ENGINE_UNAVAILABLE_no_quota": "The engine is out of quota for now."
+      "ENGINE_UNAVAILABLE_no_quota": "The engine is out of quota for now.",
+      "PLAN_LIMIT_REACHED": "At most {max} active plans.",
+      "PLAN_TOO_MANY_ITEMS": "At most {max} items per plan.",
+      "CUSTOM_MOMENT_LIMIT": "At most {max} moments.",
+      "DEMO_PLAN_LIMIT": "Demo allows {maxActivePlans} active plan with {maxItems} items.",
+      "MOMENT_OUT_OF_PERIOD": "A plan covers at most {maxMonths} months."
     },
     "ENGINE_UNAVAILABLE": "This image engine is not available right now. Pick another engine.",
     "IMAGE_PLAN_INVALID": "The requested image size cannot be made. Try another size.",
@@ -782,7 +787,31 @@
     "RULES_PACK_VERSION_NOT_INCREASING": "The rules pack version must be higher than the latest one.",
     "RULES_PACK_WEAKENING": "This rules pack relaxes another rule, so it was refused.",
     "RULES_PACK_ID_COLLISION": "This rule id is already used by another pack.",
-    "RULES_BLOCKLIST_NOT_ALLOWED": "This term list cannot be used for automatic blocking."
+    "RULES_BLOCKLIST_NOT_ALLOWED": "This term list cannot be used for automatic blocking.",
+    "PLAN_NOT_FOUND": "This plan was not found in your shop.",
+    "PLAN_ITEM_NOT_FOUND": "This item is not in the plan.",
+    "CUSTOM_MOMENT_NOT_FOUND": "This moment was not found.",
+    "PLAN_STALE": "The plan has changed, reload it",
+    "PLAN_LIMIT_REACHED": "You reached the limit of active plans.",
+    "PLAN_TOO_MANY_ITEMS": "This plan has too many items.",
+    "DEMO_PLAN_LIMIT": "Demo mode has a plan and item limit.",
+    "PLAN_NOT_EDITABLE": "This plan can no longer be changed.",
+    "PLAN_ITEM_NOT_EDITABLE": "This item is being made or already finished, so it cannot change.",
+    "PLAN_ITEM_DUPLICATE": "This moment and product are already in the plan.",
+    "MOMENT_DATE_UNSET": "The date is not set yet, so this moment cannot be planned.",
+    "MOMENT_OUT_OF_PERIOD": "This moment is outside the plan period or its latest start has passed.",
+    "PLAN_ESTIMATE_STALE": "The cost changed. Check the latest estimate and confirm again.",
+    "PLAN_ESTIMATE_UNAVAILABLE": "The cost cannot be estimated right now. Try again shortly.",
+    "PLAN_PRECHECK_BLOCKED": "Some items break a rule. Edit the flagged items first.",
+    "PLAN_MAJOR_UNCONFIRMED": "An important finding still needs your confirmation.",
+    "PLAN_ITEMS_NOT_READY": "Some items are not ready (product, image engine or date).",
+    "PLAN_CREDITS_INSUFFICIENT": "Your credits are not enough for the first item.",
+    "PLAN_PRECHECK_UNAVAILABLE": "The rule check is unavailable right now. Try again shortly.",
+    "CUSTOM_MOMENT_LIMIT": "You reached the limit of your own moments.",
+    "CUSTOM_MOMENT_INVALID": "The moment name or date is not right. Please check it.",
+    "CUSTOM_MOMENT_BLOCKED": "The safety check refused this moment name. Try another name.",
+    "CUSTOM_MOMENT_IN_USE": "This moment is still used by an unfinished item.",
+    "PLANNER_PERIOD_INVALID": "The calendar covers this month up to 12 months ahead."
   },
   "brand": {
     "title": "Brand",
@@ -1477,7 +1506,10 @@
       "hut_ri_17_agustus": "Independence Day (17 August)",
       "natal": "Christmas",
       "imlek": "Lunar New Year",
-      "tahun_baru": "New Year"
+      "tahun_baru": "New Year",
+      "twin_9_9": "9.9",
+      "twin_10_10": "10.10",
+      "local_event": "Local event"
     },
     "promoTypes": {
       "none": "No promo",
@@ -3451,6 +3483,544 @@
       "ga_minimal": "The guide search used a simple mode.",
       "history_truncated": "Only the last 6 turns were used.",
       "tool_refused": "A request for another tool was refused to protect data."
+    }
+  },
+  "planner": {
+    "title": "Promo Planner",
+    "description": "Plan promos for selling moments up to 3 months ahead, in one go.",
+    "entry": {
+      "title": "Promo Planner",
+      "body": "Prepare payday, 11.11, Lebaran and other moments at once."
+    },
+    "nav": {
+      "settings": "Settings",
+      "moments": "Your moments",
+      "calendar": "Calendar"
+    },
+    "common": {
+      "until": "to",
+      "close": "Close",
+      "cancel": "Cancel",
+      "keep": "Keep it",
+      "save": "Save",
+      "saving": "Saving...",
+      "yes": "Yes",
+      "no": "No",
+      "reload": "Reload",
+      "stale": "The plan has changed, reload it"
+    },
+    "period": {
+      "label": "Calendar view",
+      "month": "Month",
+      "quarter": "Quarter"
+    },
+    "calendar": {
+      "prev": "Previous",
+      "next": "Next",
+      "today": "Today",
+      "empty": "No moments this month yet",
+      "emptyBody": "Move to another month or add your own moment, like a bazaar.",
+      "addCustom": "Add your moment",
+      "loadError": "The moment calendar could not load. Please try again.",
+      "covered": "Already in a plan",
+      "selected": "Selected",
+      "unset": "Date not set yet",
+      "unverified": "Estimated date",
+      "more": "+{count}",
+      "moreLabel": "{count} more moments",
+      "week": "{start} to {end}",
+      "selectMoment": "Select {name}",
+      "selectedCount": "{count, plural, one {# moment selected} other {# moments selected}}",
+      "selectedHint": "Continue to pick products and channels.",
+      "spanTooLong": "Selected moments must be within {max} months from this month.",
+      "clear": "Clear selection",
+      "createPlan": "Create plan",
+      "provinceHint": "Set your province so regional moments show up too.",
+      "beyondHorizon": "Plans reach at most {max} months from this month. Moments after {month} are visible but cannot be picked yet."
+    },
+    "kind": {
+      "payday": "Payday",
+      "shopping_day": "Shopping day",
+      "religious": "Religious holiday",
+      "national_day": "National day",
+      "new_year": "New year",
+      "regional": "Regional moment",
+      "custom": "Your moment"
+    },
+    "sheet": {
+      "title": "Moment details",
+      "description": "Dates, prep time and latest start.",
+      "date": "Date",
+      "window": "Promo window",
+      "lead": "Start preparing",
+      "latestStart": "Latest start",
+      "channels": "Good channels",
+      "unverifiedNote": "This date is an estimate and may change after the official announcement. If it does, your plan is adjusted.",
+      "unsetBody": "This moment has no date yet, so it cannot join a plan.",
+      "tooLate": "The latest start for this moment has passed. Try the next one.",
+      "select": "Select this moment",
+      "unselect": "Unselect",
+      "startPlan": "Plan from this moment",
+      "beyond": "This moment is past the {max} month limit (until {month}). Come back later to plan it."
+    },
+    "plans": {
+      "heading": "Your plans",
+      "empty": "No plans yet",
+      "emptyBody": "Pick moments on the calendar, then tap Create plan.",
+      "items": "{count, plural, one {# item} other {# items}}",
+      "progress": "{done} of {total} done",
+      "loadError": "Your plans could not load."
+    },
+    "planState": {
+      "draft": "Draft",
+      "active": "Running",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "state": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "waiting_credits": "Waiting for credits",
+      "queued": "Queued",
+      "running": "Being made",
+      "ready": "Ready to review",
+      "approved": "Approved",
+      "changes_requested": "Revision",
+      "needs_attention": "Needs attention",
+      "missed": "Missed",
+      "cancelled": "Cancelled"
+    },
+    "attention": {
+      "generic": "This item needs your check.",
+      "INSUFFICIENT_CREDITS": "Not enough credits yet. The item starts on its own once your balance is enough.",
+      "G1_BLOCKED": "The safety check refused this item. Edit its brief first.",
+      "RULES_BLOCKER": "A claim breaks a rule. Edit the brief first.",
+      "RULES_MAJOR_UNCONFIRMED": "An important finding still needs your confirmation.",
+      "PRODUCT_NOT_READY": "Product photo not ready",
+      "BRAND_KIT_NONE": "Your Brand Kit is not active. Activate it under Brand.",
+      "IMAGE_ENGINE_UNAVAILABLE": "The chosen image engine is not available right now.",
+      "MOMENT_REMOVED": "This moment was removed from the calendar.",
+      "WINDOW_MISSED": "The latest start has passed. Tap Make now if you still want it.",
+      "PLAN_ESTIMATE_CHANGED": "This item now costs more than estimated. Check the new cost through Make again.",
+      "RUN_FAILED": "Making it failed. Credits were refunded; you can Make again.",
+      "SAFETY_BLOCKED": "The safety check held the result. Edit the brief, then Make again.",
+      "TENANT_SUSPENDED": "Your shop is suspended. Please contact us."
+    },
+    "notices": {
+      "generic": "Something changed in this plan.",
+      "MOMENT_DATE_UPDATED": "Moment date updated; item schedules were adjusted.",
+      "MOMENT_REMOVED": "A moment was removed from the calendar. Check its items.",
+      "STYLE_REF_DROPPED": "A style reference photo is gone, so it is no longer used.",
+      "SERIES_LOOK_CHANGED": "The series look changed for items not made yet.",
+      "PRESET_FALLBACK": "The chosen style is unavailable; the Brand Kit default is used.",
+      "DUPLICATE_MOMENT_PRODUCT": "This moment and product are already in another plan"
+    },
+    "wizard": {
+      "title": "Create a promo plan",
+      "description": "Pick moments, products, channels and look. Credits are used only when an item is made.",
+      "progressLabel": "Plan steps",
+      "stepOf": "Step {current} of {total}",
+      "steps": {
+        "moments": "Moments",
+        "products": "Products",
+        "channels": "Channels",
+        "look": "Series look",
+        "review": "Check and confirm"
+      },
+      "momentsHint": "Moments from the calendar. Add or remove them here.",
+      "noMoments": "No moments can be picked in this period.",
+      "backToCalendar": "Pick from the calendar",
+      "productsHint": "Each moment gets 1 promo item per product.",
+      "channelsHint": "These channels apply to every item. You can change them per item later.",
+      "tooManyItems": "At most {max} items per plan. Remove moments or products.",
+      "itemsCount": "{count, plural, one {# promo item} other {# promo items}}",
+      "creditsLater": "No credits used yet.",
+      "summary": "{items, plural, one {# item} other {# items}} for {moments}.",
+      "next": "Continue",
+      "back": "Back",
+      "createDraft": "Continue to check",
+      "creating": "Preparing the plan...",
+      "loadError": "Plan data could not load. Please try again.",
+      "brandNotReady": "Brand Kit not active",
+      "brandNotReadyBody": "Promo plans use the colors and style of your Brand Kit. Activate it first.",
+      "toBrand": "Open Brand",
+      "noProducts": "No products yet",
+      "noProductsBody": "Upload product photos in the Library first, then come back.",
+      "toLibrary": "Open Library"
+    },
+    "look": {
+      "title": "Series look",
+      "hint": "Every item uses the same style so your promo series looks consistent.",
+      "preset": "Style",
+      "storePhotos": "Use my store photos",
+      "storePhotosHint": "Store photos you approved are used as backgrounds.",
+      "engine": "Image engine",
+      "fallback": "Switch engine automatically",
+      "refs": "Style references",
+      "refsCount": "{count, plural, =0 {None} one {# photo} other {# photos}}",
+      "edit": "Edit look",
+      "editHint": "Applies to items not made yet.",
+      "refsHint": "At most {max} photos from approved Campaigns.",
+      "refsNone": "No style references yet.",
+      "refN": "Reference {n}",
+      "refRemove": "Remove reference {n}",
+      "refsAdd": "Pick from Campaigns",
+      "refsLoadError": "Campaigns could not load.",
+      "refsLoading": "Loading Campaigns...",
+      "refsEmpty": "No approved campaigns yet.",
+      "refsBack": "Back to Campaigns",
+      "refsPick": "Use {name} as a reference",
+      "engineUnavailable": "The image engine list could not load. The current engine stays.",
+      "save": "Save look"
+    },
+    "estimate": {
+      "title": "Estimated cost",
+      "perkiraan": "estimate",
+      "maxCredits": "Maximum credits",
+      "maxCreditsHint": "Upper bound, usually less",
+      "typical": "Typical cost",
+      "typicalHint": "All items together",
+      "available": "Your credits",
+      "duration": "Estimated time",
+      "durationHint": "From when items start",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "none": "None yet",
+      "coverage": "Credits cover {covered} of {total} items",
+      "coverageAll": "Credits cover every item",
+      "coverageAllHint": "Credits are used one item at a time as each is made.",
+      "coverageShort": "Other items wait for credits and start on their own once your balance is enough. The first item needs {credits}.",
+      "itemTypical": "typically {idr}",
+      "unavailable": "Cannot be estimated yet",
+      "notCovered": "Waiting for credits"
+    },
+    "review": {
+      "itemsHeading": "{count, plural, one {# promo item} other {# promo items}}",
+      "checking": "Checking rules and cost...",
+      "recheck": "Check again",
+      "blocked": "Fix the flagged items before confirming.",
+      "ready": "Every item is ready to schedule.",
+      "confirmHint": "Credits are used only when each item starts.",
+      "confirm": "Confirm plan",
+      "confirming": "Confirming...",
+      "noPermission": "You can only view this plan.",
+      "deleteDraft": "Delete draft",
+      "deleteTitle": "Delete this draft plan?",
+      "deleteBody": "Every item in this draft is deleted too. No credits were used.",
+      "deleteConfirm": "Yes, delete"
+    },
+    "item": {
+      "unknownProduct": "Product",
+      "window": "Schedule",
+      "windowValue": "Starts {start}, latest {latest}",
+      "date": "Date",
+      "estimate": "Cost",
+      "attemptsLabel": "Attempts",
+      "attempts": "{count, plural, one {# time} other {# times}}",
+      "startMode": {
+        "label": "When to make it",
+        "scheduled": "On schedule",
+        "now": "As soon as possible"
+      },
+      "findings": "Rule check results",
+      "edit": "Edit",
+      "remove": "Remove item",
+      "openRun": "View run",
+      "review": "Review result",
+      "startNow": "Make now",
+      "retry": "Make again",
+      "cancel": "Cancel item",
+      "cancelTitle": "Cancel this item?",
+      "cancelBody": "If it is being made, the run stops and unused credits are refunded.",
+      "cancelConfirm": "Yes, cancel item",
+      "retryTitle": "Make this item again?",
+      "retryBody": "The item is made again with the same brief. Check the latest cost first.",
+      "retryLoading": "Getting the latest cost...",
+      "retryConfirm": "Make again now",
+      "late": "May be late, can be made now",
+      "fixProduct": "Fix the product photo",
+      "fixEngine": "Choose an image engine",
+      "attemptN": "Attempt {n}",
+      "origin": {
+        "plan": "As planned",
+        "revision": "Revision",
+        "recreate": "Made again"
+      },
+      "outcome": {
+        "succeeded": "Succeeded",
+        "failed": "Failed",
+        "cancelled": "Cancelled",
+        "running": "Running"
+      }
+    },
+    "brief": {
+      "title": "Edit item",
+      "noPrompt": "Just fill in the fields below, no prompt writing needed.",
+      "keyMessage": "Key message",
+      "keyMessageHint": "The one sentence you most want to say.",
+      "promoHeadline": "Promo headline",
+      "promoPercent": "Discount (%)",
+      "normalPrice": "Regular price (Rp)",
+      "promoPrice": "Promo price (Rp)",
+      "channels": "Channels",
+      "recheckHint": "After saving, rules are checked again automatically.",
+      "save": "Save changes",
+      "saveFor": "Save changes for {name}",
+      "saving": "Saving..."
+    },
+    "progress": {
+      "title": "Plan progress",
+      "done": "Done",
+      "waiting": "Waiting",
+      "attention": "Needs attention",
+      "credits": "Credits used",
+      "refunded": "{count, plural, one {# credit refunded} other {# credits refunded}}",
+      "idr": "Cost {idr}",
+      "expectedFinish": "Expected done {time}"
+    },
+    "live": {
+      "title": "Being made",
+      "refreshing": "Updates every 15 seconds.",
+      "steps": "Latest steps",
+      "empty": "No item is being made right now.",
+      "expired": "Step history is no longer available. The summary is on the run page.",
+      "openRun": "Open full run"
+    },
+    "series": {
+      "title": "Series consistency",
+      "advice": "This is advice only, not a requirement.",
+      "check": "Check consistency",
+      "checking": "Checking...",
+      "status": {
+        "seragam": "Consistent",
+        "kurang_seragam": "Not consistent enough",
+        "not_enough_items": "Not enough items"
+      },
+      "stale": "New items since the last check. Check again.",
+      "notEnough": "Needs at least {min} finished items.",
+      "score": "Score {score}",
+      "target": "Target {target}",
+      "itemsIncluded": "{count, plural, one {# item checked} other {# items checked}}",
+      "adviceSeragam": "Your promo series looks consistent.",
+      "adviceKurang": "Some items differ in style. Try Make again on the most different one.",
+      "metric": {
+        "presetMatch": "Style match (%)",
+        "palette": "Color spread",
+        "brightness": "Brightness spread",
+        "contrast": "Contrast spread"
+      },
+      "noValue": "None yet",
+      "noEmbedding": "Image similarity could not be computed this time.",
+      "tooSimilar": "Too similar",
+      "pair": "{a} and {b}"
+    },
+    "cancel": {
+      "action": "Cancel plan",
+      "cancelling": "Cancelling...",
+      "title": "Cancel this plan?",
+      "body": "Items not made yet are cancelled. Items being made are stopped and unused credits refunded. Finished results are kept.",
+      "confirm": "Yes, cancel plan",
+      "settling": "Plan cancelled. Settling credits of items that were being made...",
+      "settled": "Plan cancelled. {credits, plural, one {# credit} other {# credits}} refunded, cost used {idr}."
+    },
+    "reviewNav": {
+      "title": "Ready to review",
+      "none": "No items ready to review yet.",
+      "count": "{count, plural, one {# item ready to review} other {# items ready to review}}",
+      "position": "Item {current} of {total} ready to review",
+      "start": "Start review",
+      "prev": "Previous",
+      "next": "Next",
+      "backToPlan": "To plan",
+      "oneByOne": "Review one at a time so each result is right."
+    },
+    "detail": {
+      "title": "Promo plan",
+      "back": "All plans",
+      "draftHint": "This draft is not running yet. Check the items, then confirm.",
+      "notFound": "This plan was not found in your shop.",
+      "loadError": "This plan could not load. Please try again.",
+      "itemsHeading": "Promo items",
+      "noticesTitle": "Latest updates",
+      "confirmedAt": "Confirmed {date}.",
+      "cancelledAt": "Cancelled {date}.",
+      "rename": "Rename",
+      "nameLabel": "Plan name"
+    },
+    "settings": {
+      "title": "Calendar settings",
+      "description": "Time zone, province and moment reminders.",
+      "loadError": "Settings could not load.",
+      "timeZone": "Time zone",
+      "timeZoneHint": "Schedules and reminders follow this time zone.",
+      "tz": {
+        "wib": "WIB (Asia/Jakarta)",
+        "wita": "WITA (Asia/Makassar)",
+        "wit": "WIT (Asia/Jayapura)"
+      },
+      "province": "Province",
+      "provinceHint": "Used for regional moments, such as Nyepi in Bali.",
+      "provinceNone": "Not set",
+      "reminders": "Moment reminders",
+      "remindersHint": "Tell me 14 days before a moment and when items are waiting.",
+      "saved": "Settings saved.",
+      "demoNote": "Demo mode can only view settings."
+    },
+    "custom": {
+      "title": "Your moments",
+      "description": "Add your own selling moments, like a bazaar, an expo or your shop anniversary.",
+      "loadError": "Your moments could not load.",
+      "listTitle": "Moments",
+      "count": "{count} of {max}",
+      "empty": "No moments of your own yet",
+      "emptyBody": "Add your first moment with the form below.",
+      "inUse": "Used in a plan",
+      "edit": "Edit",
+      "editFor": "Edit {name}",
+      "delete": "Delete",
+      "deleteFor": "Delete {name}",
+      "deleteTitle": "Delete this moment?",
+      "deleteBody": "{name} is removed from your calendar.",
+      "deleteConfirm": "Yes, delete",
+      "addTitle": "Add a moment",
+      "editTitle": "Edit moment",
+      "name": "Moment name",
+      "nameHint": "Up to 40 characters. The name never appears in reminders.",
+      "date": "Start date",
+      "endDate": "End date",
+      "endDateHint": "Optional. At most {days} days.",
+      "add": "Add moment",
+      "limit": "You already have {max} moments. Delete one first.",
+      "demoNote": "Demo mode can only view moments."
+    },
+    "provinces": {
+      "ID-AC": "Aceh",
+      "ID-SU": "North Sumatra",
+      "ID-SB": "West Sumatra",
+      "ID-RI": "Riau",
+      "ID-KR": "Riau Islands",
+      "ID-JA": "Jambi",
+      "ID-SS": "South Sumatra",
+      "ID-BB": "Bangka Belitung Islands",
+      "ID-BE": "Bengkulu",
+      "ID-LA": "Lampung",
+      "ID-JK": "Jakarta",
+      "ID-JB": "West Java",
+      "ID-BT": "Banten",
+      "ID-JT": "Central Java",
+      "ID-YO": "Yogyakarta",
+      "ID-JI": "East Java",
+      "ID-BA": "Bali",
+      "ID-NB": "West Nusa Tenggara",
+      "ID-NT": "East Nusa Tenggara",
+      "ID-KB": "West Kalimantan",
+      "ID-KT": "Central Kalimantan",
+      "ID-KS": "South Kalimantan",
+      "ID-KI": "East Kalimantan",
+      "ID-KU": "North Kalimantan",
+      "ID-SA": "North Sulawesi",
+      "ID-ST": "Central Sulawesi",
+      "ID-SN": "South Sulawesi",
+      "ID-SG": "Southeast Sulawesi",
+      "ID-GO": "Gorontalo",
+      "ID-SR": "West Sulawesi",
+      "ID-MA": "Maluku",
+      "ID-MU": "North Maluku",
+      "ID-PA": "Papua",
+      "ID-PB": "West Papua",
+      "ID-PD": "Southwest Papua",
+      "ID-PE": "Highland Papua",
+      "ID-PS": "South Papua",
+      "ID-PT": "Central Papua"
+    },
+    "drafts": {
+      "title": "{count, plural, one {# new item not confirmed} other {# new items not confirmed}}",
+      "hint": "Check rules and cost for the new items, then confirm.",
+      "cost": "New items need at most {credits}",
+      "check": "Check new items",
+      "confirm": "Confirm new items"
+    },
+    "add": {
+      "action": "Add moments or products",
+      "title": "Add to plan",
+      "hint": "New moments get an item for every product in the plan, new products one for every moment. Pick both and only the new pairs are added.",
+      "moments": "Moments",
+      "products": "Products",
+      "loading": "Loading moments...",
+      "noMoments": "No other moments in this plan period.",
+      "noProducts": "Every product is already in the plan.",
+      "save": "{count, plural, =0 {Add} one {Add # item} other {Add # items}}"
+    }
+  },
+  "moments": {
+    "payday": {
+      "name": "Payday",
+      "hint": "End of the month, wallets are full. Great for price deals and bundles."
+    },
+    "twin_9_9": {
+      "name": "9.9",
+      "hint": "The first twin date of the year-end shopping season. Prepare discounts early."
+    },
+    "twin_10_10": {
+      "name": "10.10",
+      "hint": "A marketplace twin date. Shoppers expect deals, so do not be late."
+    },
+    "harbolnas_11_11": {
+      "name": "Harbolnas 11.11",
+      "hint": "One of the biggest shopping days. Start preparing content 10 days before."
+    },
+    "harbolnas_12_12": {
+      "name": "Harbolnas 12.12",
+      "hint": "The online shopping peak of the year end. Great for free shipping and bundles."
+    },
+    "natal": {
+      "name": "Christmas",
+      "hint": "A moment for gifts and family. Highlight gift sets and hampers."
+    },
+    "tahun_baru": {
+      "name": "New Year",
+      "hint": "Fresh start energy. Good for early-year deals and new products."
+    },
+    "hut_ri_17_agustus": {
+      "name": "Independence Day",
+      "hint": "Red and white spirit and games. Great for independence-themed promos."
+    },
+    "imlek": {
+      "name": "Lunar New Year",
+      "hint": "Red and gold, a time for sharing. Good for hampers and family packs."
+    },
+    "ramadan": {
+      "name": "Ramadan",
+      "hint": "A month of iftar shopping and Lebaran prep. Start content early."
+    },
+    "lebaran": {
+      "name": "Lebaran",
+      "hint": "Peak for hampers, new clothes and gifts. Prepare before the homecoming rush."
+    },
+    "nyepi": {
+      "name": "Nyepi",
+      "hint": "A Balinese holy day. Shops close for a day, so plan promos before and after."
+    },
+    "custom": {
+      "name": "Your moment"
+    }
+  },
+  "notifications": {
+    "planner": {
+      "moment_upcoming": {
+        "title": "{moment} is {daysLeft, plural, one {# day} other {# days}} away",
+        "body": "{moment} falls on {date}. Start preparing your promo now.",
+        "action": "Create plan"
+      },
+      "plan_items_waiting": {
+        "title": "{count, plural, one {# item} other {# items}} waiting for credits",
+        "body": "Items for {moment} cannot start yet. Top up credits so they are ready on time.",
+        "action": "Open plan"
+      },
+      "plan_item_attention": {
+        "title": "{count, plural, one {# item needs} other {# items need}} attention",
+        "body": "An item for {moment} needs your check in the plan.",
+        "action": "Open plan"
+      }
     }
   }
 }

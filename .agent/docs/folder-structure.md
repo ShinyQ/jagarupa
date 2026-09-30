@@ -116,3 +116,11 @@ jagarupa/
 - `contracts/voice/` (voice-brief, brief-mapping, voice-options, voice-consent, voice-config schemas, examples, audit patch)
 - `app/api/v1/voice-briefs/route.ts`, `lib/actions/voice/`, `lib/hooks/use-voice-brief.ts`, `lib/voice/`, `lib/types/voice.ts`, `components/campaign/voice/`
 - `infra/modules/ai/speech.bicep` (optional), `tests/demo/` (`bun test`)
+
+## Feature 014 additions
+
+- `app/(seller)/app/planner/` (calendar, `new/` wizard, `[planId]/`, `settings/`, `moments/`), `components/planner/`, `lib/actions/planner/`, `lib/types/planner.ts`, `lib/planner/format.ts`
+- `contracts/planner/` (moment-calendar, calendar-view, campaign-plan, plan-estimate, series-check, planner-settings, custom-moment v1 + examples; `patches/` for the 010 notification and audit schemas); brief patch merged in `contracts/campaign/campaign-brief.v1.schema.json`
+- `services/api/app/planner/` (see backend.md), `services/api/app/api/v1/planner.py`, `services/api/config/{moment_calendar,planner}.yaml`
+- `services/api/scripts/{validate_moment_calendar,seed_demo_plan,run_planner_reminders}.py`, `infra/hooks/postprovision.d/62-seed-plan.py`
+- Tests: `services/api/tests/planner/`, `tests/tenancy/test_planner_cross_tenant.py`, `tests/contract/test_{planner_contracts,brief_patch_014,notification_audit_patch_014,no_new_run_events_014,moment_calendar_data,planner_config}.py`, `tests/live/test_planner_live.py`

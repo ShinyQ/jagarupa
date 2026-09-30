@@ -45,8 +45,17 @@
         "hut_ri_17_agustus",
         "natal",
         "imlek",
-        "tahun_baru"
+        "tahun_baru",
+        "twin_9_9",
+        "twin_10_10",
+        "local_event"
       ]
+    },
+    "occasionLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "Localized moment name for occasion local_event (014); required then, screened by G1."
     },
     "promo": {
       "type": "object",
@@ -236,6 +245,15 @@
     "voiceBriefId": {
       "type": "string",
       "pattern": "^vb-[0-9A-Za-z]{10,40}$"
+    },
+    "candidateCount": {
+      "type": "integer",
+      "enum": [
+        1,
+        2,
+        4
+      ],
+      "description": "Requested candidate count (014); capped by the campaign profile nDefault and still reduced by 006 FR-038. Plan items send 1."
     }
   }
 }

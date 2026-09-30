@@ -56,6 +56,8 @@ from app.library.ports import (
 )
 from app.library.reconciler import LibraryReconciler
 from app.library.service import LibraryService
+from app.planner.facade import Planner, build_planner
+from app.planner.repository import PlannerRepository
 from app.queue.fair_queue import FairQueue
 from app.rules.hook_impl import RulesHookImpl
 from app.rules.llm import RulesJudge
@@ -139,6 +141,7 @@ class Services:
     playbook: Any = None
     playbook_ask: Any = None
     rules_judge: Any = None
+    planner_repo: PlannerRepository | None = None
 
     def __post_init__(self) -> None:
         self.platform = PlatformConfig.load(self.settings.platform_config_path)
@@ -215,6 +218,25 @@ class Services:
         self._wire_guardian()
         self.voice: Any = None
         self._wire_voice()
+        self.planner: Planner | None = None
+        if self.planner_repo is not None:
+            # Feature 014: calendar and settings work alone; plans need the campaign engine.
+            self.planner = build_planner(
+                settings=self.settings,
+                repo=self.planner_repo,
+                runs=self.runs,
+                tenants=self.tenants,
+                audit=self.audit,
+                gate=self.gate,
+                campaign=self.campaign_deps,
+            )
+            if self.campaign_library is not None:
+                from app.planner import ports as planner_ports
+                from app.planner.ports import CampaignLibraryStyleRefs
+
+                planner_ports.register(
+                    "style_refs", CampaignLibraryStyleRefs(self.campaign_library)
+                )
 
     def _wire_images(self) -> None:
         """Feature 005: the image engine layer and the `image_probe` run kind."""
@@ -504,6 +526,7 @@ class Services:
         from app.library.repository import CosmosLibraryRepository
         from app.library.search.client import AzureLibrarySearchIndex
         from app.library.storage import BlobLibraryStore
+        from app.planner.repository import CosmosPlannerRepository
         from app.voice.repository import CosmosVoiceRepository
 
         db = CosmosDb.connect(settings)
@@ -625,9 +648,12 @@ class Services:
             rules_store=PackStore(CosmosPackRepository(db["rules_packs"])),
             playbook=playbook,
             playbook_ask=playbook_ask,
+            planner_repo=CosmosPlannerRepository(db["runs"], db["tenants"]),
         )
 
     async def close(self) -> None:
+        if self.planner is not None:
+            await self.planner.stop()
         if self.library_reconciler is not None:
             await self.library_reconciler.stop()
         if self.brand_reconciler is not None:

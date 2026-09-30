@@ -45,4 +45,7 @@ def test_openapi_matches_committed_snapshot():
 def test_no_removed_template_operations():
     paths = build_spec()["paths"]
     for path in paths:
-        assert not any(word in path for word in REMOVED_TEMPLATE_WORDS), path
+        # 014 plan items (`/planner/plans/{planId}/items/...`) are nested sub-resources, not the
+        # removed template `items` surface.
+        checked = path.replace("/items/{itemId}/", "/")
+        assert not any(word in checked for word in REMOVED_TEMPLATE_WORDS), path

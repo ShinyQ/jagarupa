@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
+import { PlannerEntryCard } from "@/components/planner/planner-entry-card";
 import { RunList } from "@/components/runs/run-list";
 import { SelfTestLauncher } from "@/components/runs/self-test-launcher";
 import { CreditBalance } from "@/components/tenancy/credit-balance";
@@ -40,6 +41,8 @@ export default async function SellerHomePage() {
           canStart={ctx.data.permissions.includes("runs.start")}
         />
       </div>
+
+      <PlannerEntryCard className="mt-4" />
 
       <section aria-labelledby="recent-runs" className="mt-6">
         <div className="mb-2 flex items-center justify-between gap-2">

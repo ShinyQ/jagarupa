@@ -28,6 +28,8 @@ _LA = r"la-[0-9A-Za-z]{10,40}"
 _SKU = r"sku-[0-9A-Za-z]{10,40}"
 _RUN = r"r-[0-9A-Za-z]{10,40}"
 _VB = r"vb-[0-9A-Za-z]{10,40}"
+_PL = r"pl-[0-9A-Za-z]{10,40}"
+_PI = r"pi-[0-9A-Za-z]{10,40}"
 
 # Writes a demo session may perform (research R17). Mirrors lib/demo/demo.config.ts.
 DEMO_WRITE_ALLOWLIST: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -72,6 +74,13 @@ DEMO_WRITE_ALLOWLIST: tuple[tuple[str, re.Pattern[str]], ...] = (
     # 008 "Tanya aturan" (FR-066, FR-077): read-like streamed question; the standalone
     # confirmation (POST /runs/{id}/rules/confirmations) stays refused.
     ("POST", re.compile(r"^/api/v1/playbook/ask$")),
+    # 014 campaign planner (research R15): plans within DEMO_PLAN_LIMIT; settings and custom
+    # moment writes stay refused.
+    ("POST", re.compile(r"^/api/v1/planner/plans$")),
+    ("PATCH", re.compile(rf"^/api/v1/planner/plans/{_PL}$")),
+    ("DELETE", re.compile(rf"^/api/v1/planner/plans/{_PL}$")),
+    ("POST", re.compile(rf"^/api/v1/planner/plans/{_PL}/(estimate|precheck|confirm|cancel)$")),
+    ("POST", re.compile(rf"^/api/v1/planner/plans/{_PL}/items/{_PI}/(start-now|cancel|retry)$")),
 )
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 

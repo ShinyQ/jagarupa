@@ -19,7 +19,7 @@ import { listSkuClusters } from "@/lib/actions/library/skus.actions";
 import { RUN_ID_PATTERN } from "@/lib/actions/runs/runs.types";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { getCurrentVoiceBrief, getVoiceOptions } from "@/lib/actions/voice/voice.actions";
-import { STUDIO_REPLAYS_HREF } from "@/lib/nav/seller-menu";
+import { PLANNER_HREF, STUDIO_REPLAYS_HREF } from "@/lib/nav/seller-menu";
 import { ASSET_ID_PATTERN } from "@/lib/types/campaign";
 
 export async function generateMetadata() {
@@ -64,6 +64,7 @@ export default async function StudioPage({
   const rawStyleRef = typeof params.styleRef === "string" ? params.styleRef : null;
   const styleRef = rawStyleRef && ASSET_ID_PATTERN.test(rawStyleRef) ? rawStyleRef : null;
   const t = await getTranslations("studio");
+  const tPlanner = await getTranslations("planner.entry");
 
   const [options, catalog, skus, ctx, source, styleRefs, voiceOptions, voiceDraft] = await Promise.all([
     getCampaignOptions(),
@@ -88,13 +89,21 @@ export default async function StudioPage({
       title={t("title")}
       description={t("description")}
       actions={
-        <Link
-          href={STUDIO_REPLAYS_HREF}
-          className={buttonVariants({ variant: "outline", className: "min-h-11" })}
-        >
-          <History aria-hidden />
-          {t("replaysLink")}
-        </Link>
+        <>
+          <Link
+            href={PLANNER_HREF}
+            className={buttonVariants({ variant: "outline", className: "min-h-11" })}
+          >
+            {tPlanner("title")}
+          </Link>
+          <Link
+            href={STUDIO_REPLAYS_HREF}
+            className={buttonVariants({ variant: "outline", className: "min-h-11" })}
+          >
+            <History aria-hidden />
+            {t("replaysLink")}
+          </Link>
+        </>
       }
     />
   );

@@ -108,6 +108,12 @@ class Settings(BaseSettings):
     u2net_home: str = ""
     library_reconciler_enabled: bool = True
 
+    # Campaign planner (feature 014): dispatcher cadence and platform-wide plan items in flight.
+    # 0 keeps the defaults of config/planner.yaml; the dispatcher only runs when enabled.
+    planner_tick_s: int = Field(default=0, ge=0, le=3600)
+    planner_global_max_inflight: int = Field(default=0, ge=0, le=2)
+    planner_dispatcher_enabled: bool = True
+
     # Campaign engine (feature 006): Foundry project for the agents (keyless), per-call timeout
     # before the `chat-fallback` deployment is tried (research R10).
     azure_ai_project_endpoint: str = ""

@@ -187,6 +187,38 @@ sequenceDiagram
     A-->>W: final assets + audit link
 ```
 
+### 5a. Campaign planner (feature 014)
+
+A plan is a set of drafts (moment x product) confirmed with a total estimate; nothing is reserved at
+confirmation. The in-process dispatcher admits due items one at a time through the normal 006
+admission on behalf of the plan owner, so credits, the fair queue and the image rate limits apply
+unchanged. Progress reuses the run events SSE; each item still needs its own seller approval.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Seller (PWA)
+    participant W as web (Server Actions)
+    participant A as api planner slice
+    participant D as PlanDispatcher (60 s tick)
+    participant R as 001 RunService + 006 admission
+    participant C as Cosmos runs (campaign_plan)
+
+    U->>W: pick moments, products, channels, look
+    W->>A: POST /planner/plans (draft, briefs with candidateCount 1)
+    W->>A: POST estimate, precheck, confirm (estimateKey, If-Match)
+    A->>C: plan active, items scheduled, nextDueAt
+    loop every tick or run end
+        D->>C: due plans (nextDueAt <= now)
+        D->>D: skip busy tenants, global cap 1, owner membership re-check
+        D->>C: claim item (etag)
+        D->>R: start_linked(owner ctx, brief, plan link)
+        R-->>D: runId (credits reserved per item)
+        R->>A: terminal callback: item ready, retry once or needs_attention
+    end
+    U->>W: review each item (010 approval), series check advice
+```
+
 ---
 
 ## 6. Enterprise tier (bank flow)

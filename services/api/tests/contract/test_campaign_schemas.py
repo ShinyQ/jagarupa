@@ -77,6 +77,8 @@ ADDITIVE_PATCHES = {
         / "campaign-brief.v1.patch.json",
     ],
 }
+
+
 def with_007_verdict(schema: dict) -> dict:
     """006 guardian verdict plus the additive 007 patch (optional fields and `$defs`)."""
     patch = _load(GUARDIAN_CONTRACTS / "guardian-verdict.v1.patch.json")
@@ -99,6 +101,24 @@ def with_007_events(defs: dict) -> dict:
     return merged
 
 
+def _additive(repo: object, spec: object) -> bool:
+    """`repo` equals `spec` up to additive changes of later features (new properties, appended
+    enum values, descriptions), e.g. the 014 brief patch."""
+    if isinstance(spec, dict) and isinstance(repo, dict):
+        for key, value in spec.items():
+            if key == "description":
+                continue
+            if key not in repo:
+                return False
+            if key == "enum":
+                if repo[key][: len(value)] != value:
+                    return False
+            elif not _additive(repo[key], value):
+                return False
+        return True
+    return repo == spec
+
+
 @pytest.mark.parametrize("name", SCHEMA_NAMES)
 def test_repo_copy_matches_spec_contract(name):
     expected = _load(SPEC_CONTRACTS / f"{name}.schema.json")
@@ -106,7 +126,12 @@ def test_repo_copy_matches_spec_contract(name):
         expected["properties"].update(_load(patch)["properties"])
     if name == "guardian-verdict.v1":
         expected = with_007_verdict(expected)
-    assert _load(CAMPAIGN / f"{name}.schema.json") == expected
+    repo = _load(CAMPAIGN / f"{name}.schema.json")
+    if name == "campaign-brief.v1":
+        # 014 also patches the brief additively (occasions, occasionLabel, candidateCount).
+        assert _additive(repo, expected)
+    else:
+        assert repo == expected
 
 
 @pytest.mark.parametrize("path", sorted(CAMPAIGN.rglob("*.json")), ids=lambda p: p.name)

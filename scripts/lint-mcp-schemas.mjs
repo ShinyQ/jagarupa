@@ -6,7 +6,8 @@
  * FR-053), the brand contracts `contracts/brand/**\/*.json` (feature 004) and
  * the image contracts `contracts/images/**\/*.json` (feature 005) and the
  * campaign contracts `contracts/campaign/**\/*.json` (feature 006) and the
- * guardian contracts `contracts/guardian/**\/*.json` (feature 007) by default
+ * guardian contracts `contracts/guardian/**\/*.json` (feature 007) and the
+ * planner contracts `contracts/planner/**\/*.json` (feature 014) by default
  * (examples skipped), or the files and directories given as arguments. A
  * missing directory counts as zero files.
  */
@@ -22,12 +23,14 @@ const DEFAULT_ROOTS = [
   "contracts/images",
   "contracts/campaign",
   "contracts/guardian",
+  "contracts/planner",
 ];
 /** Example payloads are data, not schemas; skipped when walking a default root. */
 const SKIPPED_DIRS = new Set([
   "contracts/images/examples",
   "contracts/campaign/examples",
   "contracts/guardian/examples",
+  "contracts/planner/examples",
 ]);
 
 function pointerSegment(key) {

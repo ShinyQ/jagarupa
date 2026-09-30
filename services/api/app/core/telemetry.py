@@ -42,6 +42,9 @@ ALLOWED_ATTRIBUTES = {
     "kit_version",
     "stage",
     "effort",
+    # Campaign planner (feature 014): plan id and counts, never brief text or moment names.
+    "plan",
+    "items",
 }
 
 _tracer = trace.get_tracer("jagarupa.api")

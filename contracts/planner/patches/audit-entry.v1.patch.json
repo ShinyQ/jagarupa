@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Audit entry v1 patch (014): additive actions",
+  "description": "Merged into the 001 audit_entry action enum and after-shapes (010 hash chain applies). Ids, counts and totals only; no free text.",
+  "actionsAdded": [
+    "plan.confirmed",
+    "plan.edited",
+    "plan.cancelled",
+    "plan.item_cancelled"
+  ],
+  "$defs": {
+    "PlanConfirmedAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planId",
+        "itemCount",
+        "maxCredits",
+        "typicalIdr",
+        "calendarVersion"
+      ],
+      "properties": {
+        "planId": {
+          "type": "string",
+          "pattern": "^pl-[0-9A-Za-z]{10,40}$"
+        },
+        "itemCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxCredits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "typicalIdr": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "calendarVersion": {
+          "type": "string",
+          "pattern": "^[0-9]{4}\\.[0-9]{1,2}\\.[0-9]{1,3}$"
+        },
+        "confirmedMajorRuleIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          }
+        }
+      }
+    },
+    "PlanEditedAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planId",
+        "added",
+        "removed",
+        "edited",
+        "seriesLookChanged"
+      ],
+      "properties": {
+        "planId": {
+          "type": "string",
+          "pattern": "^pl-[0-9A-Za-z]{10,40}$"
+        },
+        "added": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "edited": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seriesLookChanged": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PlanCancelledAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planId",
+        "cancelledItems",
+        "startedItemsCancelled"
+      ],
+      "properties": {
+        "planId": {
+          "type": "string",
+          "pattern": "^pl-[0-9A-Za-z]{10,40}$"
+        },
+        "cancelledItems": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "startedItemsCancelled": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "PlanItemCancelledAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planId",
+        "itemId",
+        "runId"
+      ],
+      "properties": {
+        "planId": {
+          "type": "string",
+          "pattern": "^pl-[0-9A-Za-z]{10,40}$"
+        },
+        "itemId": {
+          "type": "string",
+          "pattern": "^pi-[0-9A-Za-z]{10,40}$"
+        },
+        "runId": {
+          "type": "string",
+          "pattern": "^r-[0-9A-Za-z]{10,40}$"
+        }
+      }
+    }
+  }
+}

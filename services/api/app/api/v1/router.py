@@ -14,6 +14,7 @@ from . import (
     library,
     listing_pack,
     me,
+    planner,
     playbook,
     rules,
     runs,
@@ -41,5 +42,6 @@ for module in (
     voice,
     playbook,
     rules,
+    planner,
 ):
     router.include_router(module.router)

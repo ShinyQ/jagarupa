@@ -106,6 +106,11 @@ def validate_brief(brief: Any, today: date | None = None) -> None:
             fields["promo.endDate"] = "end_before_start"
         elif end is not None and end < (today or today_jakarta()):
             fields["promo.endDate"] = "in_past"
+    # 014: a local event names itself (occasionLabel, screened by G1 with the other free text).
+    if getattr(brief, "occasion", None) == "local_event" and not getattr(
+        brief, "occasionLabel", None
+    ):
+        fields["occasionLabel"] = "required"
     if fields:
         raise JrError("VALIDATION_ERROR", details={"fields": fields})
 
@@ -364,6 +369,12 @@ async def _credits_available(deps: CampaignDeps, ctx: TenantContext) -> int:
     return int(summary.get("available", 0))
 
 
+def requested_n(brief: Any, profile: CampaignProfile) -> int:
+    """Profile `nDefault`, lowered by the brief `candidateCount` (014 plan items send 1)."""
+    wanted = getattr(brief, "candidateCount", None)
+    return min(int(wanted), profile.n_default) if wanted else profile.n_default
+
+
 async def quote(
     deps: CampaignDeps,
     ctx: TenantContext,
@@ -400,7 +411,7 @@ async def quote(
             return base + images.estimate(ctx, plan_for(n), engine_id)[0].credits
 
         n, reason = plan.choose_n(
-            profile.n_default,
+            requested_n(brief, profile),
             _rpm(deps, engine_id),
             profile.draft_deadline_s,
             await _credits_available(deps, ctx),

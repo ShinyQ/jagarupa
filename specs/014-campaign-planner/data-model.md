@@ -83,7 +83,7 @@ Actions `plan.confirmed` `{planId, itemCount, maxCredits, typicalIdr, calendarVe
 
 ## 10. Configuration `planner.yaml`
 
-`limits {maxItemsPerPlan: 24, maxActivePlans: 3, maxMonths: 3, viewMonthsAhead: 12, maxCustomMoments: 10, customRangeMaxDays: 14}`, `demo {maxItemsPerPlan: 3, maxActivePlans: 1}`, `dispatch {tickSeconds: 60, globalMaxInflight: 1, claimStaleTicks: 2, retryableReasons: [SYSTEM_RESTART, IMAGE_TIMEOUT, IMAGE_THROTTLED, IMAGE_PROVIDER_ERROR], maxRetries: 1}`, `schedule {approvalBufferDays: 2, typicalItemMinutes: 4}`, `reminders {momentUpcomingDays: 14, itemsWaitingDays: 3, notBeforeLocalHour: 8}`, `seriesCheck {target: 70, minItems: 2, weights {preset: 0.3, palette: 0.35, brightness: 0.2, contrast: 0.15}, caps {paletteDeltaE: 25, brightness: 20, contrast: 15}, nearDuplicate {cosineMin: 0.92, phashMax: 10}}`, `estimate {concurrency: 6}`. Validated by `planner-config` checks in CI.
+`limits {maxItemsPerPlan: 24, maxActivePlans: 3, maxMonths: 3, viewMonthsAhead: 12, maxCustomMoments: 10, customRangeMaxDays: 14}`, `demo {maxItemsPerPlan: 3, maxActivePlans: 1}`, `dispatch {tickSeconds: 60, globalMaxInflight: 1, claimStaleTicks: 2, retryableReasons: [SYSTEM_RESTART, IMAGE_ENGINE_ERROR, IMAGE_QUOTA_EXHAUSTED], maxRetries: 1}`, `schedule {approvalBufferDays: 2, typicalItemMinutes: 4}`, `reminders {momentUpcomingDays: 14, itemsWaitingDays: 3, notBeforeLocalHour: 8}`, `seriesCheck {target: 70, minItems: 2, weights {preset: 0.3, palette: 0.35, brightness: 0.2, contrast: 0.15}, caps {paletteDeltaE: 25, brightness: 20, contrast: 15}, nearDuplicate {cosineMin: 0.92, phashMax: 10}}`, `estimate {concurrency: 6}`. Validated by `planner-config` checks in CI.
 
 ## 11. Validation rules (from spec)
 

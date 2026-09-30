@@ -39,6 +39,27 @@ class CampaignKind:
         # admitted run until `execute` takes them. Single api replica (001).
         self._pending: dict[int, tuple[AdmissionPlan, float]] = {}
         self._admitted: dict[str, AdmissionPlan] = {}
+        # 014 plan linkage keyed by the brief object: set only by server callers
+        # (`start_linked`), never from the HTTP body (FR-048).
+        self._links: dict[int, dict[str, Any]] = {}
+        # 014 revision linkage (FR-039): the planner resolves a `revisionOf` brief to the source
+        # run's plan link (origin `revision`) and records the admitted run on the plan item.
+        self.revision_resolver: Any = None
+        self.admitted_listener: Any = None
+        # Revision links resolved in `before_admit`; pruned like pending plans when admission
+        # fails after it (so a reused object id never inherits a stale link).
+        self._revision_links: dict[int, tuple[dict[str, Any], float]] = {}
+
+    async def start_linked(
+        self, runs: Any, ctx: TenantContext, brief: CampaignBrief, link: dict[str, Any]
+    ) -> Any:
+        """Admit a campaign run through the normal 001 admission with a server-set plan link
+        (`campaign.plan` on the run and in the 006 audit record). Used by the 014 planner."""
+        self._links[id(brief)] = dict(link)
+        try:
+            return await runs.start(ctx, self.name, brief)
+        finally:
+            self._links.pop(id(brief), None)
 
     # Admission --------------------------------------------------------------------------------
 
@@ -61,6 +82,8 @@ class CampaignKind:
             text[f"claims.{i}"] = claim
         if data.keyMessage:
             text["keyMessage"] = data.keyMessage
+        if data.occasionLabel:
+            text["occasionLabel"] = data.occasionLabel
         if data.promo and data.promo.headline:
             text["promo.headline"] = data.promo.headline
         return text
@@ -70,6 +93,9 @@ class CampaignKind:
         for key, (_, at) in list(self._pending.items()):
             if now - at > PENDING_TTL_SECONDS:
                 self._pending.pop(key, None)
+        for key, (_, at) in list(self._revision_links.items()):
+            if now - at > PENDING_TTL_SECONDS:
+                self._revision_links.pop(key, None)
 
     async def before_admit(self, ctx: TenantContext, data: BaseModel) -> None:
         assert isinstance(data, CampaignBrief)
@@ -77,6 +103,11 @@ class CampaignKind:
         profile = resolve_profile(None)
         plan = await admission.check(self.deps, ctx, data, profile=profile)
         self._pending[id(data)] = (plan, time.monotonic())
+        self._revision_links.pop(id(data), None)
+        if id(data) not in self._links and self.revision_resolver is not None:
+            link = await self.revision_resolver(ctx, data)
+            if link:
+                self._revision_links[id(data)] = (dict(link), time.monotonic())
 
     def admission_plan(self, data: BaseModel) -> AdmissionPlan:
         found = self._pending.get(id(data))
@@ -131,6 +162,12 @@ class CampaignKind:
                     if getattr(f, "fingerprint", None)
                 ][:60],
             }
+        link = self._links.get(id(data))
+        revision = self._revision_links.get(id(data))
+        if link is None and revision is not None:
+            link = revision[0]
+        if link is not None:
+            block["plan"] = link
         return block
 
     def image_request(self, data: BaseModel) -> tuple[str | None, bool | None, RenderPlan]:
@@ -151,6 +188,10 @@ class CampaignKind:
             await ConfirmationService(self.deps.repo, self.deps.audit).record_precheck(
                 ctx, run_id, data, found[0].precheck
             )
+        revision = self._revision_links.pop(id(data), None)
+        if revision is not None and id(data) not in self._links:
+            if self.admitted_listener is not None:
+                await self.admitted_listener(ctx, revision[0], run_id)
 
     def take_admitted(self, run_id: str) -> AdmissionPlan | None:
         return self._admitted.pop(run_id, None)

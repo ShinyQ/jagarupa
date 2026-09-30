@@ -1,0 +1,14 @@
+{
+  "notificationId": "n-8hR4t2PqWx6YzA1bC5dE9fG3",
+  "kind": "plan_items_waiting",
+  "planId": "pl-01JBPLAN1111X1212",
+  "momentId": "harbolnas_11_11",
+  "titleKey": "notifications.planner.itemsWaiting",
+  "params": {
+    "momentNameKey": "moments.harbolnas_11_11.name",
+    "count": 4,
+    "daysLeft": 3
+  },
+  "createdAt": "2026-11-08T01:00:00Z",
+  "read": false
+}

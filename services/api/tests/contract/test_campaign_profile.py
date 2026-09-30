@@ -136,7 +136,7 @@ def test_brief_catalog_matches_contract_enums():
     for occasion in catalog["occasions"]:
         window = occasion.get("window")
         if window is None:
-            assert occasion["id"] == "none"
+            assert occasion["id"] == "none" or occasion.get("plannerOnly") is True
             continue
         assert window["kind"] in {"monthly", "annual", "dated"}
         if window["kind"] == "dated":

@@ -40,6 +40,8 @@ def create_app(services: Services | None = None, settings: Settings | None = Non
             current.library_reconciler.start()
         if owned and settings.brand_reconciler_enabled and current.brand_reconciler:
             current.brand_reconciler.start()
+        if owned and settings.planner_dispatcher_enabled and current.planner is not None:
+            current.planner.start()
         logger.info("JagaRupa api started (env=%s)", settings.app_env)
         try:
             yield
@@ -47,6 +49,8 @@ def create_app(services: Services | None = None, settings: Settings | None = Non
             if owned:
                 await current.close()
             else:
+                if current.planner is not None:
+                    await current.planner.stop()
                 await current.runs.shutdown()
 
     app = FastAPI(

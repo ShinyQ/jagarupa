@@ -776,6 +776,250 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planner/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resolved moment occurrences for a month or quarter in the tenant time zone. */
+        get: operations["getPlannerCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/custom-moments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Custom */
+        get: operations["listCustomMoments"];
+        put?: never;
+        /** Create Custom */
+        post: operations["createCustomMoment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/custom-moments/{customMomentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Custom */
+        put: operations["updateCustomMoment"];
+        post?: never;
+        /** Delete Custom */
+        delete: operations["deleteCustomMoment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plans */
+        get: operations["listPlans"];
+        put?: never;
+        /** Create a draft plan with one item per occurrence and product (max 24; demo 3). */
+        post: operations["createPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/plans/{planId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plan with item states reconciled from runs and approvals and totals from the ledger. */
+        get: operations["getPlan"];
+        put?: never;
+        post?: never;
+        /** Delete Plan */
+        delete: operations["deleteDraftPlan"];
+        options?: never;
+        head?: never;
+        /** Patch Plan */
+        patch: operations["patchPlan"];
+        trace?: never;
+    };
+    "/api/v1/planner/plans/{planId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel unstarted items and queued or running item runs; the plan becomes read-only. */
+        post: operations["cancelPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/plans/{planId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a draft plan or newly added draft items. No credits reserved, no runs. */
+        post: operations["confirmPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/plans/{planId}/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Per-item and total estimate (005/006 semantics, N = 1, plan engine) and coverage. */
+        post: operations["estimatePlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/plans/{planId}/items/{itemId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Item */
+        post: operations["cancelPlanItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/plans/{planId}/items/{itemId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** "Buat ulang": new attempt with a re-confirmed estimate; previous attempts kept. */
+        post: operations["retryPlanItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/plans/{planId}/items/{itemId}/start-now": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make an item eligible immediately (next dispatch cycle, still one per tenant). */
+        post: operations["startPlanItemNow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/plans/{planId}/precheck": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** G1 input gate and rules pre-check for every draft or changed item. */
+        post: operations["precheckPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/plans/{planId}/series-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Advisory code-only series consistency score and near-duplicate pairs. */
+        get: operations["getPlanSeriesCheck"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["getPlannerSettings"];
+        /** Put Settings */
+        put: operations["putPlannerSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/playbook/ask": {
         parameters: {
             query?: never;
@@ -1336,6 +1580,33 @@ export interface components {
             /** Nextcursor */
             nextCursor?: string | null;
         };
+        /** Attempt */
+        Attempt: {
+            /** Admittedat */
+            admittedAt: string;
+            /** Attempt */
+            attempt: number;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "plan" | "revision" | "recreate";
+            /** Outcome */
+            outcome?: ("succeeded" | "failed" | "cancelled") | null;
+            /** Reasoncode */
+            reasonCode?: string | null;
+            /** Runid */
+            runId: string;
+        };
+        /** Attention */
+        Attention: {
+            /** Code */
+            code: string;
+            /** Fixhintkey */
+            fixHintKey?: string | null;
+            /** Ruleid */
+            ruleId?: string | null;
+        };
         /** BatchItemResult */
         BatchItemResult: {
             /**
@@ -1463,6 +1734,30 @@ export interface components {
             /** Skuid */
             skuId: string;
         };
+        /**
+         * CalendarMonths
+         * @enum {integer}
+         */
+        CalendarMonths: 1 | 3;
+        /** CalendarView */
+        CalendarView: {
+            /** Calendarversion */
+            calendarVersion: string;
+            /** Frommonth */
+            fromMonth: string;
+            /**
+             * Months
+             * @enum {integer}
+             */
+            months: 1 | 3;
+            /** Occurrences */
+            occurrences: components["schemas"]["OccurrenceView"][];
+            /**
+             * Timezone
+             * @enum {string}
+             */
+            timeZone: "Asia/Jakarta" | "Asia/Makassar" | "Asia/Jayapura";
+        };
         /** CampaignActions */
         CampaignActions: {
             /**
@@ -1501,6 +1796,8 @@ export interface components {
         CampaignBrief: {
             /** Allowfallback */
             allowFallback?: boolean | null;
+            /** Candidatecount */
+            candidateCount?: (1 | 2 | 4) | null;
             /** Channels */
             channels: string[];
             /** Claims */
@@ -1525,7 +1822,9 @@ export interface components {
             /** Majorconfirmations */
             majorConfirmations?: components["schemas"]["MajorConfirmation"][] | null;
             /** Occasion */
-            occasion?: ("none" | "payday" | "harbolnas_11_11" | "harbolnas_12_12" | "ramadan" | "lebaran" | "hut_ri_17_agustus" | "natal" | "imlek" | "tahun_baru") | null;
+            occasion?: ("none" | "payday" | "harbolnas_11_11" | "harbolnas_12_12" | "ramadan" | "lebaran" | "hut_ri_17_agustus" | "natal" | "imlek" | "tahun_baru" | "twin_9_9" | "twin_10_10" | "local_event") | null;
+            /** Occasionlabel */
+            occasionLabel?: string | null;
             /**
              * Presetid
              * @default auto
@@ -1577,6 +1876,8 @@ export interface components {
         CampaignBriefDraft: {
             /** Allowfallback */
             allowFallback?: boolean | null;
+            /** Candidatecount */
+            candidateCount?: (1 | 2 | 4) | null;
             /** Channels */
             channels: string[];
             /** Claims */
@@ -1601,7 +1902,9 @@ export interface components {
             /** Majorconfirmations */
             majorConfirmations?: components["schemas"]["MajorConfirmation"][] | null;
             /** Occasion */
-            occasion?: ("none" | "payday" | "harbolnas_11_11" | "harbolnas_12_12" | "ramadan" | "lebaran" | "hut_ri_17_agustus" | "natal" | "imlek" | "tahun_baru") | null;
+            occasion?: ("none" | "payday" | "harbolnas_11_11" | "harbolnas_12_12" | "ramadan" | "lebaran" | "hut_ri_17_agustus" | "natal" | "imlek" | "tahun_baru" | "twin_9_9" | "twin_10_10" | "local_event") | null;
+            /** Occasionlabel */
+            occasionLabel?: string | null;
             /**
              * Presetid
              * @default auto
@@ -2022,17 +2325,6 @@ export interface components {
             /** Chips */
             chips: components["schemas"]["ChipItem"][];
         };
-        /** ConfirmRequest */
-        ConfirmRequest: {
-            /** Findingfingerprint */
-            findingFingerprint: string;
-            /** Reasonid */
-            reasonId: string;
-            /** Reasontext */
-            reasonText?: string | null;
-            /** Ruleid */
-            ruleId: string;
-        };
         /** ConfirmationItem */
         ConfirmationItem: {
             /**
@@ -2160,6 +2452,29 @@ export interface components {
             /** Reserved */
             reserved: number;
         };
+        /** CustomMoment */
+        CustomMoment: {
+            /** Createdat */
+            createdAt?: string | null;
+            /** Custommomentid */
+            customMomentId?: string | null;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Enddate */
+            endDate?: string | null;
+            /** Inuse */
+            inUse?: boolean | null;
+            /** Name */
+            name: string;
+        };
+        /** CustomMomentList */
+        CustomMomentList: {
+            /** Items */
+            items: components["schemas"]["CustomMoment"][];
+        };
         /** DemoRefusal */
         DemoRefusal: {
             /**
@@ -2228,6 +2543,20 @@ export interface components {
         /** Explanation */
         Explanation: {
             seller: components["schemas"]["SellerText"];
+        };
+        /** Finding */
+        Finding: {
+            /** Fixhintkey */
+            fixHintKey?: string | null;
+            /** Packversion */
+            packVersion?: string | null;
+            /** Ruleid */
+            ruleId: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "BLOCKER" | "MAJOR" | "MINOR";
         };
         /** FindingConfirmation */
         FindingConfirmation: {
@@ -2501,6 +2830,29 @@ export interface components {
             batchId: string;
             /** Runid */
             runId: string;
+        };
+        /** ItemEdit */
+        ItemEdit: {
+            brief?: components["schemas"]["CampaignBrief"] | null;
+            /** Channels */
+            channels?: string[] | null;
+            /** Confirmedmajorruleids */
+            confirmedMajorRuleIds?: string[] | null;
+            /** Itemid */
+            itemId: string;
+            /** Startmode */
+            startMode?: ("scheduled" | "now") | null;
+        };
+        /** ItemEstimate */
+        ItemEstimate: {
+            /** Maxcredits */
+            maxCredits: number;
+            /** Perkiraan */
+            perkiraan: boolean;
+            /** Typicalidr */
+            typicalIdr: number;
+            /** Typicalusd */
+            typicalUsd: number;
         };
         /** KitAnswers */
         KitAnswers: {
@@ -2920,6 +3272,84 @@ export interface components {
             /** Targetid */
             targetId: string;
         };
+        /** NearDuplicate */
+        NearDuplicate: {
+            /** Cosine */
+            cosine?: number | null;
+            /** Itema */
+            itemA: string;
+            /** Itemb */
+            itemB: string;
+            /** Phashdistance */
+            phashDistance: number;
+        };
+        /** Notice */
+        Notice: {
+            /** At */
+            at: string;
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "MOMENT_DATE_UPDATED" | "MOMENT_REMOVED" | "STYLE_REF_DROPPED" | "SERIES_LOOK_CHANGED" | "PRESET_FALLBACK" | "DUPLICATE_MOMENT_PRODUCT";
+            /** Itemid */
+            itemId?: string | null;
+        };
+        /** OccurrenceView */
+        OccurrenceView: {
+            /** Coveredbyplan */
+            coveredByPlan: boolean;
+            /** Custommomentid */
+            customMomentId?: string | null;
+            /** Customname */
+            customName?: string | null;
+            /** Date */
+            date: string | null;
+            /**
+             * Datestatus
+             * @enum {string}
+             */
+            dateStatus: "set" | "unverified" | "unset";
+            /** Enddate */
+            endDate?: string | null;
+            /** Hintkey */
+            hintKey?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "payday" | "shopping_day" | "religious" | "national_day" | "new_year" | "regional" | "custom";
+            /** Lateststart */
+            latestStart: string | null;
+            /** Leadstart */
+            leadStart: string | null;
+            /** Momentid */
+            momentId?: string | null;
+            /** Namekey */
+            nameKey: string;
+            /**
+             * Occasion
+             * @enum {string}
+             */
+            occasion: "none" | "payday" | "twin_9_9" | "twin_10_10" | "harbolnas_11_11" | "harbolnas_12_12" | "ramadan" | "lebaran" | "hut_ri_17_agustus" | "natal" | "imlek" | "tahun_baru" | "local_event";
+            /** Occurrenceid */
+            occurrenceId: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "calendar" | "custom";
+            /** Sourcenote */
+            sourceNote?: string | null;
+            /** Suggestedchannels */
+            suggestedChannels?: string[] | null;
+            /** Suggestedgoal */
+            suggestedGoal?: ("occasion" | "promo") | null;
+            /** Windowend */
+            windowEnd: string | null;
+            /** Windowstart */
+            windowStart: string | null;
+        };
         /** OptionItem */
         OptionItem: {
             /** Id */
@@ -3041,6 +3471,13 @@ export interface components {
             /** Id */
             id?: string | null;
         };
+        /** Period */
+        Period: {
+            /** Months */
+            months: number;
+            /** Startmonth */
+            startMonth: string;
+        };
         /** PickRequest */
         PickRequest: {
             /** Candidateid */
@@ -3067,6 +3504,182 @@ export interface components {
             label?: string | null;
             /** Runid */
             runId: string;
+        };
+        /** Plan */
+        Plan: {
+            /** Brandid */
+            brandId: string;
+            /** Calendarversion */
+            calendarVersion: string;
+            /** Cancelledat */
+            cancelledAt?: string | null;
+            /** Confirmedat */
+            confirmedAt?: string | null;
+            /** Createdat */
+            createdAt: string;
+            estimate?: components["schemas"]["PlanEstimate"] | null;
+            /** Etag */
+            etag: string;
+            /** Items */
+            items: components["schemas"]["PlanItem"][];
+            /** Name */
+            name: string;
+            /** Notices */
+            notices?: components["schemas"]["Notice"][] | null;
+            period: components["schemas"]["Period"];
+            /** Planid */
+            planId: string;
+            /** Seriescheckstatus */
+            seriesCheckStatus?: ("not_enough_items" | "seragam" | "kurang_seragam" | "stale") | null;
+            seriesLook: components["schemas"]["SeriesLook"];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "draft" | "active" | "completed" | "cancelled";
+            totals?: components["schemas"]["Totals"] | null;
+            /** Updatedat */
+            updatedAt: string;
+        };
+        /** PlanCreate */
+        PlanCreate: {
+            /** Brandid */
+            brandId: string;
+            /** Channels */
+            channels: string[];
+            /** Name */
+            name?: string | null;
+            /** Occurrenceids */
+            occurrenceIds: string[];
+            period: components["schemas"]["Period"];
+            /** Productskuclusterids */
+            productSkuClusterIds: string[];
+            seriesLook?: components["schemas"]["SeriesLook"] | null;
+        };
+        /** PlanEstimate */
+        PlanEstimate: {
+            /** Availablecredits */
+            availableCredits: number;
+            /** Computedat */
+            computedAt: string;
+            /** Coveredcount */
+            coveredCount: number;
+            /** Engineserved */
+            engineServed?: string | null;
+            /** Estimatekey */
+            estimateKey: string;
+            /** Expectedminutes */
+            expectedMinutes?: number | null;
+            /** Firstitemcredits */
+            firstItemCredits: number;
+            /** Itemcount */
+            itemCount: number;
+            /** Items */
+            items: components["schemas"]["PlanEstimateItem"][];
+            /** Maxcredits */
+            maxCredits: number;
+            /** Perkiraan */
+            perkiraan: boolean;
+            /** Pricetableversion */
+            priceTableVersion?: string | null;
+            /** Typicalidr */
+            typicalIdr: number;
+            /** Typicalusd */
+            typicalUsd: number;
+        };
+        /** PlanEstimateItem */
+        PlanEstimateItem: {
+            /** Covered */
+            covered: boolean;
+            /** Itemid */
+            itemId: string;
+            /** Maxcredits */
+            maxCredits: number;
+            /** Typicalidr */
+            typicalIdr: number;
+            /** Typicalusd */
+            typicalUsd: number;
+            /** Unavailablereason */
+            unavailableReason?: string | null;
+        };
+        /** PlanItem */
+        PlanItem: {
+            /** Approvalid */
+            approvalId?: string | null;
+            /** Attempts */
+            attempts?: components["schemas"]["Attempt"][] | null;
+            attention?: components["schemas"]["Attention"] | null;
+            brief: components["schemas"]["CampaignBrief"];
+            /** Channels */
+            channels: string[];
+            /** Confirmedmajorruleids */
+            confirmedMajorRuleIds?: string[] | null;
+            /** Datestatus */
+            dateStatus?: ("set" | "unverified") | null;
+            estimate?: components["schemas"]["ItemEstimate"] | null;
+            /** Findings */
+            findings?: components["schemas"]["Finding"][] | null;
+            /** Itemid */
+            itemId: string;
+            /** Latestrunid */
+            latestRunId?: string | null;
+            /**
+             * Occurrencedate
+             * Format: date
+             */
+            occurrenceDate: string;
+            /** Occurrenceid */
+            occurrenceId: string;
+            /** Productskuclusterid */
+            productSkuClusterId: string;
+            /**
+             * Startmode
+             * @enum {string}
+             */
+            startMode: "scheduled" | "now";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "draft" | "scheduled" | "waiting_credits" | "queued" | "running" | "ready" | "approved" | "changes_requested" | "needs_attention" | "missed" | "cancelled";
+            window: components["schemas"]["Window"];
+        };
+        /** PlanList */
+        PlanList: {
+            /** Items */
+            items: components["schemas"]["Plan"][];
+        };
+        /** PlanPatch */
+        PlanPatch: {
+            /** Addoccurrenceids */
+            addOccurrenceIds?: string[] | null;
+            /** Addproductskuclusterids */
+            addProductSkuClusterIds?: string[] | null;
+            /** Edititems */
+            editItems?: components["schemas"]["ItemEdit"][] | null;
+            /** Name */
+            name?: string | null;
+            /** Removeitemids */
+            removeItemIds?: string[] | null;
+            seriesLook?: components["schemas"]["SeriesLook"] | null;
+        };
+        /** PlannerSettings */
+        PlannerSettings: {
+            /** Etag */
+            etag?: string | null;
+            /**
+             * Momentreminders
+             * @default true
+             */
+            momentReminders: boolean;
+            /** Province */
+            province?: string | null;
+            /**
+             * Timezone
+             * @default Asia/Jakarta
+             * @enum {string}
+             */
+            timeZone: "Asia/Jakarta" | "Asia/Makassar" | "Asia/Jayapura";
         };
         /**
          * PlaybookAskRequest
@@ -3863,6 +4476,57 @@ export interface components {
             /** Id */
             id: string;
         };
+        /** SeriesCheck */
+        SeriesCheck: {
+            /** Computedat */
+            computedAt: string;
+            /** Itemsincluded */
+            itemsIncluded: number;
+            metrics: components["schemas"]["SeriesMetrics"];
+            /** Nearduplicates */
+            nearDuplicates: components["schemas"]["NearDuplicate"][];
+            /** Score */
+            score: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_enough_items" | "seragam" | "kurang_seragam";
+            /** Target */
+            target: number;
+        };
+        /** SeriesLook */
+        SeriesLook: {
+            /**
+             * Allowfallback
+             * @default true
+             */
+            allowFallback: boolean;
+            /** Imageengine */
+            imageEngine: string;
+            /** Presetid */
+            presetId: string;
+            /** Stylereferenceassetids */
+            styleReferenceAssetIds?: string[];
+            /**
+             * Usestorephotos
+             * @default false
+             */
+            useStorePhotos: boolean;
+        };
+        /** SeriesMetrics */
+        SeriesMetrics: {
+            /** Brightnessspread */
+            brightnessSpread: number | null;
+            /** Contrastspread */
+            contrastSpread: number | null;
+            /** Embeddingavailable */
+            embeddingAvailable: boolean;
+            /** Palettespreaddeltae */
+            paletteSpreadDeltaE: number | null;
+            /** Presetmatch */
+            presetMatch: number | null;
+        };
         /** SimilarItem */
         SimilarItem: {
             /** Alttext */
@@ -4076,6 +4740,23 @@ export interface components {
             sapaan?: ("kak" | "kamu" | "Anda") | null;
             /** Voicesamples */
             voiceSamples?: string[] | null;
+        };
+        /** Totals */
+        Totals: {
+            /** Attention */
+            attention: number;
+            /** Creditsrefunded */
+            creditsRefunded: number;
+            /** Creditssettled */
+            creditsSettled: number;
+            /** Done */
+            done: number;
+            /** Expectedfinishat */
+            expectedFinishAt?: string | null;
+            /** Idractual */
+            idrActual: number;
+            /** Waiting */
+            waiting: number;
         };
         /** TouchedField */
         TouchedField: {
@@ -4292,6 +4973,30 @@ export interface components {
             /** Section */
             section?: string | null;
         };
+        /** Window */
+        Window: {
+            /**
+             * Lateststart
+             * Format: date
+             */
+            latestStart: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+        };
+        /** ConfirmRequest */
+        app__api__v1__rules__ConfirmRequest: {
+            /** Findingfingerprint */
+            findingFingerprint: string;
+            /** Reasonid */
+            reasonId: string;
+            /** Reasontext */
+            reasonText?: string | null;
+            /** Ruleid */
+            ruleId: string;
+        };
         /** ReadLink */
         app__api__v1__schemas__ReadLink: {
             /** Expiresat */
@@ -4305,6 +5010,11 @@ export interface components {
             expiresAt: string;
             /** Url */
             url: string;
+        };
+        /** ConfirmRequest */
+        app__planner__models__ConfirmRequest: {
+            /** Estimatekey */
+            estimateKey: string;
         };
     };
     responses: never;
@@ -7737,6 +8447,1526 @@ export interface operations {
             };
         };
     };
+    getPlannerCalendar: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                months?: components["schemas"]["CalendarMonths"];
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarView"];
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    listCustomMoments: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomMomentList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createCustomMoment: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomMoment"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomMoment"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    updateCustomMoment: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                customMomentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomMoment"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomMoment"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    deleteCustomMoment: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                customMomentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listPlans: {
+        parameters: {
+            query?: {
+                state?: ("draft" | "active" | "completed" | "cancelled") | null;
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createPlan: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getPlan: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deleteDraftPlan: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted (drafts only) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patchPlan: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    cancelPlan: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirmPlan: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__planner__models__ConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+            /** @description Error */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    estimatePlan: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanEstimate"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    cancelPlanItem: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                planId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retryPlanItem: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                planId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__planner__models__ConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    startPlanItemNow: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                planId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    precheckPlan: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": string;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plan"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getPlanSeriesCheck: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeriesCheck"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getPlannerSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannerSettings"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    putPlannerSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                "If-Match"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlannerSettings"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannerSettings"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
     askPlaybook: {
         parameters: {
             query?: never;
@@ -9157,7 +11387,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ConfirmRequest"];
+                "application/json": components["schemas"]["app__api__v1__rules__ConfirmRequest"];
             };
         };
         responses: {

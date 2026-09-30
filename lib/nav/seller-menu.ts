@@ -12,6 +12,8 @@ import {
 
 export const STUDIO_HREF = "/app/studio";
 export const STUDIO_REPLAYS_HREF = "/app/studio/replays";
+/** Rencana Promo (014): reached from Studio; the bottom nav stays at 5 items. */
+export const PLANNER_HREF = "/app/planner";
 
 /** Studio run page of a campaign or replay run. */
 export function studioRunHref(runId: string): string {
@@ -55,7 +57,13 @@ export type SellerNavItem = {
  * Kampanye (011) lives under Pustaka through its "Foto | Kampanye" switcher.
  */
 export const SELLER_MENU: readonly SellerNavItem[] = [
-  { id: "studio", href: STUDIO_HREF, labelKey: "studio", icon: Megaphone },
+  {
+    id: "studio",
+    href: STUDIO_HREF,
+    labelKey: "studio",
+    icon: Megaphone,
+    alsoActiveFor: [PLANNER_HREF],
+  },
   {
     id: "library",
     href: LIBRARY_HREF,

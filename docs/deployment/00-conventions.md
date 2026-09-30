@@ -115,6 +115,9 @@ Pilot network names (VNet, subnets, private endpoints, DNS zones) are defined in
 | `DEMO_LOGIN_ENABLED` | web, api | Demo login fallback (tenant `t-umkm-busari`); `false` for pilot |
 | `RUN_GLOBAL_CONCURRENCY` (2) | api | Global run slots of the weighted fair queue |
 | `RUN_STREAM_MAX_SECONDS` (200) | api | SSE self-close under the 240 s ingress cap |
+| `PLANNER_TICK_S` (0 = `planner.yaml`, 60) | api | Campaign planner dispatcher cadence (feature 014) |
+| `PLANNER_GLOBAL_MAX_INFLIGHT` (0 = `planner.yaml`, 1) | api | Plan items in flight platform wide; keeps a run slot for interactive runs (014) |
+| `PLANNER_DISPATCHER_ENABLED` (true) | api | Starts the in-process plan dispatcher and reminder job (single api replica) |
 | `AUTH_SESSION_SECRET` | web | Session cookie signing key (Key Vault reference) |
 | `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_REDIRECT_URI`, `ENTRA_ASSERTION_IDENTITY_CLIENT_ID` (client id of `id-jr-web`; `ENTRA_CLIENT_SECRET` only for a local developer registration) | web | Seller sign-in (Entra ID workforce plus demo login; no External ID) |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | web, api | OTel export (`jagarupa.*` attributes) |
