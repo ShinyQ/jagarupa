@@ -92,7 +92,9 @@ def reason_chips() -> dict[str, Any]:
 
 def chip_effects() -> dict[str, float]:
     """chipId -> weight multiplier."""
-    return {c["id"]: float(c.get("effect", {}).get("multiplier", 1.0)) for c in reason_chips()["chips"]}
+    return {
+        c["id"]: float(c.get("effect", {}).get("multiplier", 1.0)) for c in reason_chips()["chips"]
+    }
 
 
 @lru_cache

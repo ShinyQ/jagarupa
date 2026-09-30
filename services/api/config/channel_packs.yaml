@@ -1,6 +1,7 @@
 # Channel packs seed for 006 (research R16, values from doc 09 section 7). Only the fields 006 needs;
 # feature 009 extends this file and schema additively. `genRequest` edges are multiples of 16 (null when
-# the channel never calls an image model). `export` is the delivered size. `safeZone` is in export
+# the channel never calls an image model): 9:16 1088x1920, 4:5 1024x1280, 1:1 1024x1024 so every engine in
+# the 005 catalog accepts the master; the Composer (009) scales or crops to `export`. `export` is the delivered size. `safeZone` is in export
 # pixels. `textZones` lists the shot spec `negativeSpace.zone` values whose text stays inside the safe
 # zone for this channel (empty when overlays are not allowed).
 # generationMode: generate | cutout_on_white (marketplace main image, FR-037) | real_photo_only (food
@@ -20,7 +21,7 @@ channels:
     labelKey: studio.channels.shopee_gallery
     ratio: "1:1"
     export: [1200, 1200]
-    genRequest: [1200, 1200]
+    genRequest: [1024, 1024]
     safeZone: {top: 60, bottom: 60, left: 60, right: 60}
     textZones: [top_30, bottom_25, left_third, right_third, top_20_bottom_20]
     generationMode: generate
@@ -47,7 +48,7 @@ channels:
     labelKey: studio.channels.ig_feed_4x5
     ratio: "4:5"
     export: [1080, 1350]
-    genRequest: [1088, 1360]
+    genRequest: [1024, 1280]
     safeZone: {top: 68, bottom: 68, left: 88, right: 88}
     textZones: [top_30, bottom_25, top_20_bottom_20]
     generationMode: generate
