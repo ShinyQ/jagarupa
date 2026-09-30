@@ -270,6 +270,17 @@ class CampaignService:
             candidates = await self._candidate_map(ctx, run.id)
             if any(c["candidateId"] not in candidates for c in kept):
                 raise JrError("CANDIDATE_NOT_FOUND")
+        if candidate_id not in gate.candidate_ids:
+            raise JrError("CANDIDATE_NOT_FOUND")
+        if kept:
+            # Chips are stored before the gate resolves so the run's picked/discarded status
+            # write (which re-reads the candidate) keeps them.
+            try:
+                await preferences.record_chips(self.deps.repo, ctx, run.id, kept, candidates)
+            except JrError:
+                raise
+            except Exception:  # noqa: BLE001 - the pick itself is accepted; chips are best effort
+                logger.warning("storing pick chips failed for run %s", run.id)
         gate.submit(candidate_id, ctx.user_id, kept)
         await self.deps.audit.record(
             ctx,
@@ -277,11 +288,6 @@ class CampaignService:
             target=f"run:{run.id}",
             after={"candidateId": candidate_id, "chips": len(kept), "auto": False},
         )
-        if kept:
-            try:
-                await preferences.record_chips(self.deps.repo, ctx, run.id, kept, candidates)
-            except Exception:  # noqa: BLE001 - the pick itself is accepted; chips are best effort
-                logger.warning("storing pick chips failed for run %s", run.id)
 
     async def add_chips(self, ctx: TenantContext, run_id: str, chips: list[dict[str, str]]) -> None:
         if ctx.demo:

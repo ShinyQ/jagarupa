@@ -178,18 +178,26 @@ async def test_text_usage_entries_per_agent_call(campaign_env):
     assert all(u["deployment"] == "chat" and u["effort"] == "xhigh" for u in text)
 
 
-async def test_chips_written_by_pick_endpoint_are_kept(campaign_env):
+async def test_pick_endpoint_chips_survive_status_writes(campaign_env):
+    """Fix: chips are stored before the gate resolves and the run only changes `status`."""
     cenv = campaign_env
     run_id = await start_campaign(cenv)
     gate = await wait_gate(cenv, run_id)
-    other = gate.candidate_ids[1]
-    doc = await cenv.repo.get_doc(cenv.ctx(), other, "campaign_candidate")
-    doc["chips"] = ["terlalu_ai"]
-    await cenv.repo.put_doc(cenv.ctx(), doc)
-    gate.submit(gate.candidate_ids[0], "u-alpha", [{"candidateId": other, "chip": "terlalu_ai"}])
+    chosen, other = gate.candidate_ids[0], gate.candidate_ids[1]
+    chips = [
+        {"candidateId": other, "chip": "terlalu_ai"},
+        {"candidateId": chosen, "chip": "ini_bagus"},
+    ]
+    async with cenv.client() as client:
+        res = await client.post(
+            f"/api/v1/runs/{run_id}/pick", json={"candidateId": chosen, "chips": chips}
+        )
+    assert res.status_code in (200, 202, 204), res.text
     run = await wait_terminal(cenv.env, TENANT_A, run_id, timeout=30)
     assert run["state"] == "succeeded"
-    stored = await cenv.repo.get_doc(cenv.ctx(), other, "campaign_candidate")
-    assert stored["status"] == "discarded" and stored["chips"] == ["terlalu_ai"]
+    stored_other = await cenv.repo.get_doc(cenv.ctx(), other, "campaign_candidate")
+    stored_chosen = await cenv.repo.get_doc(cenv.ctx(), chosen, "campaign_candidate")
+    assert stored_other["status"] == "discarded" and stored_other["chips"] == ["terlalu_ai"]
+    assert stored_chosen["status"] == "picked" and stored_chosen["chips"] == ["ini_bagus"]
     received = [e["data"] for e in run_events(cenv, run_id) if e["type"] == "pick.received"][0]
-    assert received["chips"] == [{"candidateId": other, "chip": "terlalu_ai"}]
+    assert {c["chip"] for c in received["chips"]} == {"terlalu_ai", "ini_bagus"}

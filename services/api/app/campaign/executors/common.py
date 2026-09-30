@@ -129,9 +129,19 @@ async def render(state: CampaignState, op: ImageOp) -> RenderOutcome:
     assert deps.images is not None and state.run.image is not None
     base = _base_price(state)
     reserved_image = max(0, state.run.reserved - base)
+    key = f"quota:{id(op)}"
+
+    async def emit(event_type: str, data: dict[str, Any]) -> Any:
+        # Waiting for engine quota (005 limiter) is not active processing time (FR-017).
+        if event_type == "status.waiting_quota":
+            state.pause(key)
+        else:
+            state.resume(key)
+        return await state.run.emit(event_type, data)
+
     rr = RenderRun(
         run_id=state.run_id,
-        emit=state.run.emit,
+        emit=emit,
         cancelled=lambda: state.stopped(),
         image=state.run.image,
         reserved_image_credits=reserved_image,
@@ -139,14 +149,14 @@ async def render(state: CampaignState, op: ImageOp) -> RenderOutcome:
     try:
         result = await deps.images.render(state.ctx, rr, op)
     except RunFailed as exc:
-        _account(state, rr)
         if exc.state == "blocked":
             return RenderOutcome(None, None, blocked=True, code="NO_CANDIDATES", retried=True)
         return RenderOutcome(None, None, code=exc.code or "IMAGE_ENGINE_ERROR")
-    except RunCancelled:
+    finally:
+        # Also on RunCancelled and asyncio.CancelledError (draft deadline, cancel grace): every
+        # completed image operation is settled.
+        state.resume(key)
         _account(state, rr)
-        raise
-    _account(state, rr)
     if state.stopped():
         # Cancelled while in flight: the call is settled, its output discarded (edge case).
         return RenderOutcome(None, None, code="cancelled")
@@ -286,9 +296,21 @@ def _default_preset(state: CampaignState) -> str:
 
 
 async def put_candidate(state: CampaignState, candidate: Candidate) -> None:
+    """Write the engine-owned fields of a candidate. `chips` belong to the pick and chips
+    endpoints: the stored list is re-read and kept, never overwritten by the run."""
     state.candidates[candidate.id] = candidate
+    stored = await state.deps.repo.get_doc(state.ctx, candidate.id, "campaign_candidate")
+    if stored is not None and stored.get("chips"):
+        candidate.chips = list(dict.fromkeys([*stored["chips"], *candidate.chips]))
     doc = candidate.model_dump(mode="json", by_alias=True, exclude_none=True)
     await state.deps.repo.put_doc(state.ctx, doc)
+
+
+async def set_status(state: CampaignState, candidate_id: str, status: str) -> None:
+    """Change only `status` (re-reading the stored document, so concurrent chips are kept)."""
+    candidate = state.candidates[candidate_id]
+    candidate.status = status  # type: ignore[assignment]
+    await put_candidate(state, candidate)
 
 
 async def blocked_candidate(state: CampaignState, gen: Any) -> Candidate:

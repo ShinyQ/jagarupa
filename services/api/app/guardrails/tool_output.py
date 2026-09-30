@@ -7,7 +7,8 @@ Every tool, library or knowledge output that reaches a campaign agent passes her
 3. `<documents>` delimiters around what the model sees (`delimit`).
 A detected indirect attack drops that payload only: the run continues, a non-terminal
 `guardrail.blocked` (stage `G3`, reason `indirect_attack_dropped`) is emitted and a
-`safety.g3_dropped` audit event is written. A shield error drops the batch (fail closed).
+`safety.g3_dropped` audit event is written. A shield error drops the batch and a missing shield
+drops everything (fail closed, `g3_unavailable_dropped`).
 Agent Framework tools are wrapped by `function_middleware(allowlist)`: tools outside the agent's
 allowlist are refused and tool results are screened the same way.
 """
@@ -139,9 +140,18 @@ def _batches(pieces: list[tuple[int, str]]) -> list[list[tuple[int, str]]]:
 
 
 class ToolOutputGuard:
-    def __init__(self, shield: PromptShield | None, audit: AuditWriter | None) -> None:
+    def __init__(
+        self,
+        shield: PromptShield | None,
+        audit: AuditWriter | None,
+        *,
+        allow_unscreened: bool = False,
+    ) -> None:
+        """Without a shield every document is dropped (fail closed). `allow_unscreened=True`
+        keeps them unscreened and exists for tests only; production never sets it."""
         self.shield = shield
         self.audit = audit
+        self.allow_unscreened = allow_unscreened
 
     async def _dropped(
         self,
@@ -178,9 +188,15 @@ class ToolOutputGuard:
         if not docs:
             return []
         if self.shield is None:
-            # No Content Safety endpoint configured: schema validation and delimiters only.
-            logger.warning("G3 prompt shield not configured; documents were not screened")
-            return docs
+            if self.allow_unscreened:
+                return docs
+            # No Content Safety endpoint: nothing unscreened reaches a model (fail closed).
+            logger.warning("G3 prompt shield not configured; documents dropped")
+            for doc in docs:
+                await self._dropped(
+                    ctx, run_id, doc.get("source", ""), REASON_UNAVAILABLE, emit, category
+                )
+            return []
         pieces = [(i, piece) for i, d in enumerate(docs) for piece in _pieces(d["text"])]
         attacked: set[int] = set()
         failed: set[int] = set()

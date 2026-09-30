@@ -218,6 +218,7 @@ class CampaignState:
     started_at: float = 0.0
     paused_s: float = 0.0
     pause_since: float | None = None
+    pauses: set[str] = field(default_factory=set)
     events: list[ProgressEvent] = field(default_factory=list)
 
     @property
@@ -247,8 +248,23 @@ class CampaignState:
         if self.failure is None:
             self.failure = StepFailed(code, reason, state)
 
+    def pause(self, key: str) -> None:
+        """Stop the active clock while `key` waits (pick, engine quota); nested waits share one
+        pause interval."""
+        if not self.pauses:
+            self.pause_since = self.deps.clock()
+        self.pauses.add(key)
+
+    def resume(self, key: str) -> None:
+        if key not in self.pauses:
+            return
+        self.pauses.discard(key)
+        if not self.pauses and self.pause_since is not None:
+            self.paused_s += self.deps.clock() - self.pause_since
+            self.pause_since = None
+
     def active_seconds(self) -> float:
-        """Active processing time (FR-017): pick waits are excluded."""
+        """Active processing time (FR-017): pick and engine quota waits are excluded."""
         now = self.deps.clock()
         paused = self.paused_s + (now - self.pause_since if self.pause_since is not None else 0.0)
         return max(0.0, now - self.started_at - paused)

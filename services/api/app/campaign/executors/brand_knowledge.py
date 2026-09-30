@@ -40,7 +40,11 @@ async def screen_citations(state: CampaignState, wctx: WorkflowContext) -> None:
         for i, c in enumerate(brand.playbook_citations)
         if c.get("text")
     ]
-    if not docs or state.deps.g3 is None:
+    if not docs:
+        return
+    if state.deps.g3 is None:
+        # Fail closed: unscreened playbook passages never reach a model.
+        brand.playbook_citations = [c for c in brand.playbook_citations if not c.get("text")]
         return
 
     async def emit(event_type: str, data: dict) -> None:

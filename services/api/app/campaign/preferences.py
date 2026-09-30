@@ -111,7 +111,13 @@ async def record_chips(
     if not added:
         return 0
     for cand in changed.values():
-        await repo.put_doc(ctx, cand)
+        # Re-read right before writing and touch only `chips`: the run writes `status` on the same
+        # documents concurrently (pick), so a stale whole-document write would undo it.
+        fresh = await repo.get_doc(ctx, cand["id"], "campaign_candidate")
+        if fresh is None:
+            raise JrError("CANDIDATE_NOT_FOUND")
+        merged = list(dict.fromkeys([*(fresh.get("chips") or []), *cand["chips"]]))
+        await repo.put_doc(ctx, {**fresh, "chips": merged})
     brand_id, presets, default = await run_brand(repo, ctx, run_id)
     pairs = [(preset_of(c), chip) for c, chip in added]
     at = iso()

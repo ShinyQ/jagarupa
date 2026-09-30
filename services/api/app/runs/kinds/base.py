@@ -27,14 +27,23 @@ class RunCancelled(Exception):
 
 
 class RunFailed(Exception):
-    """Raised by a kind to end the run with a stable failure code (credits are refunded).
-    `state="blocked"` is used when a guardrail stopped the run (`guardrail.blocked` emitted)."""
+    """Raised by a kind to end the run with a stable failure code. Unused credits are refunded:
+    `actual_credits` (operations already completed, for example image renders before a deadline)
+    is settled and the rest refunded. `state="blocked"` is used when a guardrail stopped the run
+    (`guardrail.blocked` emitted); safety blocks always refund in full."""
 
-    def __init__(self, code: str, reason: str = "kind_failed", state: str = "failed") -> None:
+    def __init__(
+        self,
+        code: str,
+        reason: str = "kind_failed",
+        state: str = "failed",
+        actual_credits: int = 0,
+    ) -> None:
         super().__init__(code)
         self.code = code
         self.reason = reason
         self.state = state
+        self.actual_credits = actual_credits
 
 
 @dataclass

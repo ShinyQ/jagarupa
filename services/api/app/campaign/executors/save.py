@@ -26,8 +26,10 @@ def outcome(state: CampaignState) -> str:
         return "needs_review"
     if state.chosen_id is None:
         return "none"
+    # The final gate passes only when it said `pass`; `None` means nothing was composed and the
+    # step was skipped. `not_evaluated` is never a pass (constitution V).
     if state.outcome_hint == "passed" and (
-        state.final_verdict is None or state.final_verdict.verdict in ("pass", "not_evaluated")
+        state.final_verdict is None or state.final_verdict.verdict == "pass"
     ):
         return "passed"
     return "needs_review"

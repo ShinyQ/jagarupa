@@ -139,7 +139,7 @@ async def _style_and_store(state: CampaignState, wctx: WorkflowContext, max_refs
         {"source": f"library:{a.id}", "text": _verbalization(a) or a.category, "id": a.id}
         for a, _ in picked
     ]
-    kept_ids = {a.id for a, _ in picked}
+    kept_ids: set[str] = set()  # fail closed without a G3 guard
     if deps.g3 is not None:
 
         async def emit(event_type: str, data: dict) -> None:

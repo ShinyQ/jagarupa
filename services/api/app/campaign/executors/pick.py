@@ -16,9 +16,8 @@ from datetime import timedelta
 from agent_framework import Executor, WorkflowContext, handler
 
 from app.campaign.events import CampaignEmitter, ProgressEvent
-from app.campaign.executors.common import guard, out, put_candidate, step
+from app.campaign.executors.common import guard, out, set_status, step
 from app.campaign.executors.state import CampaignState, CompositesDone, Picked
-from app.campaign.models import Candidate
 from app.core.ids import iso, utcnow
 from app.queue.fair_queue import Ticket
 
@@ -69,15 +68,6 @@ def capacity_callbacks(state: CampaignState):
     return release, reacquire
 
 
-async def refreshed(state: CampaignState, candidate_id: str) -> Candidate:
-    """Reload a candidate so fields written by the pick endpoint (chips) are kept."""
-    candidate = state.candidates[candidate_id]
-    doc = await state.deps.repo.get_doc(state.ctx, candidate_id, "campaign_candidate")
-    if doc is not None:
-        candidate.chips = list(doc.get("chips") or candidate.chips)
-    return candidate
-
-
 async def run_pick(state: CampaignState, wctx: WorkflowContext) -> None:
     drafts = [c for c in state.drafts if state.candidates[c].status == "ready"]
     if len(drafts) == 1:
@@ -90,11 +80,10 @@ async def run_pick(state: CampaignState, wctx: WorkflowContext) -> None:
     if state.picked_id is None:
         return
     for candidate_id in state.drafts:
-        candidate = await refreshed(state, candidate_id)
-        if candidate.status != "ready":
+        if state.candidates[candidate_id].status != "ready":
             continue
-        candidate.status = "picked" if candidate_id == state.picked_id else "discarded"
-        await put_candidate(state, candidate)
+        status = "picked" if candidate_id == state.picked_id else "discarded"
+        await set_status(state, candidate_id, status)
     state.current_id = state.picked_id
     await state.save_run()
 
@@ -115,12 +104,11 @@ async def wait_for_pick(state: CampaignState, wctx: WorkflowContext, drafts: lis
         wctx, state, CampaignEmitter.pick_requested_event(drafts, n, expires, n_reason=reason)
     )
     release, reacquire = capacity_callbacks(state)
-    state.pause_since = deps.clock()
+    state.pause("pick")
     try:
         outcome = await gate.wait(timeout, release=release, reacquire=reacquire)
     finally:
-        state.paused_s += deps.clock() - state.pause_since
-        state.pause_since = None
+        state.resume("pick")
         deps.pick_gates.close(state.run_id)
     if outcome.cancelled or state.stopped():
         state.stop = state.stop or "cancelled"

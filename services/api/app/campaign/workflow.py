@@ -291,7 +291,9 @@ async def run_campaign(
             if result is None:
                 _close_block(state, "none")
                 await _record(state, "deadline")
-                raise RunFailed("RUN_DEADLINE_EXCEEDED", reason="deadline_exceeded")
+                raise RunFailed(
+                    "RUN_DEADLINE_EXCEEDED", reason="deadline_exceeded", actual_credits=credits
+                )
             _close_block(state, "needs_review")
             await _record(state, "needs_review")
             set_span_attrs(current, jagarupa__outcome="needs_review")
@@ -300,7 +302,12 @@ async def run_campaign(
             failure = state.failure
             _close_block(state, "none")
             await _record(state, failure.code)
-            raise RunFailed(failure.code, reason=failure.reason, state=failure.state)
+            raise RunFailed(
+                failure.code,
+                reason=failure.reason,
+                state=failure.state,
+                actual_credits=0 if failure.state == "blocked" else credits,
+            )
         result = state.result or build_result(state)
         outcome = result["outcome"]
         _close_block(state, outcome)

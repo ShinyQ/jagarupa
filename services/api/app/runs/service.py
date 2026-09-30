@@ -256,7 +256,13 @@ class RunService:
                     )
                 except RunFailed as failed:
                     sp.set_attribute("jagarupa.outcome", failed.state)
-                    settlement = await self.ledger.refund(ctx, run.id, reserved, failed.reason)
+                    if failed.state != "blocked" and failed.actual_credits > 0:
+                        # Completed operations are charged; the rest is refunded (006 FR-064).
+                        settlement = await self.ledger.settle(
+                            ctx, run.id, reserved, failed.actual_credits, failed.reason
+                        )
+                    else:
+                        settlement = await self.ledger.refund(ctx, run.id, reserved, failed.reason)
                     await self._finish(
                         active, run, failed.state, failed.reason, failed.code, settlement
                     )
