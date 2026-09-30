@@ -2,8 +2,9 @@
 
 Per run, in priority order: (1) the chosen product's best ready cutout, (2) up to 2 style
 references (best on-brand library photos similar to the product in lifestyle, store or background
-categories; approved final assets once 010 exists), (3) one store photo when "Pakai foto toko saya"
-is on; truncated to the served engine's reference limit in that order. Never a `logo`, never
+categories; with 011, pinned and style memory approved base images come first), (3) one
+store photo when "Pakai foto toko saya" is on; truncated to the served engine's reference limit
+in that order. Never a `logo`, never
 assets without granted consent, not ready, safety-flagged or non-primary (library composition
 eligibility), only through tenant-scoped library services. Library verbalizations that reach the
 Art Director pass G3 first. The selection (bytes included) is snapshotted for the whole run;
@@ -29,8 +30,6 @@ STYLE_CATEGORIES = ["lifestyle", "store_interior", "store_front", "background"]
 STORE_CATEGORIES = ["store_front", "store_interior"]
 MAX_STYLE = 2
 FORBIDDEN_CATEGORIES = frozenset({"logo"})
-# Approved final assets arrive with 010; until then style references are library photos.
-APPROVED_ASSETS_AVAILABLE = False
 
 
 def _eligible(asset: Any, tenant_id: str) -> bool:
@@ -125,24 +124,90 @@ async def _similar(state: CampaignState, categories: list[str], limit: int) -> l
     return out_assets
 
 
+async def _campaign_style(
+    state: CampaignState, slots: int
+) -> tuple[list[tuple[dict[str, Any], str]], str]:
+    """011 FR-042: pinned base images, then style memory (approved base images of the brand via
+    `find_similar_assets` through MCP, in-process fallback). Returns `(record, source)` pairs and
+    the path used (`mcp` or `in_process`). Only `base` role records are ever returned (FR-043)."""
+    services = state.deps.campaign_library
+    if services is None or slots <= 0:
+        return [], "in_process"
+    library = services.library
+    pins = list(state.admission.style_refs if state.admission else [])
+    picked: list[tuple[dict[str, Any], str]] = []
+    records = await library.records(state.ctx, [p["assetId"] for p in pins])
+    for pin in pins[:slots]:
+        record = records.get(pin["assetId"])
+        if record is not None and record.get("approvedRole") == "base":
+            picked.append((record, "pinned"))
+    via = "in_process"
+    brand_id = state.brand.brand_id if state.brand else ""
+    # The MCP tool route reads the brand from the stored run (never from tool arguments), so
+    # the brand snapshot id must be persisted before style memory searches.
+    await state.save_run()
+    if state.brief.styleMemory and len(picked) < slots:
+        from app.campaign_library.style_memory import StyleBrief, StyleMemory
+
+        async def finder(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
+            nonlocal via
+            output, used = await services.find_similar(
+                ctx, args, run_id=state.run_id, brand_id=brand_id or None
+            )
+            via = used
+            return output
+
+        product = state.brand.product if state.brand else {}
+        memory = await StyleMemory(library).pick(
+            state.ctx,
+            StyleBrief(
+                brand_id=brand_id,
+                sku_id=state.brief.productSkuClusterId,
+                occasion=state.brief.occasion or "",
+                channel_ids=tuple(state.brief.channels),
+                preset_id=state.brief.presetId,
+                product_name=str((product or {}).get("name") or ""),
+            ),
+            slots - len(picked),
+            exclude_ids={r["id"] for r, _ in picked},
+            finder=finder,
+        )
+        more = await library.records(state.ctx, [m["assetId"] for m in memory])
+        for ref in memory:
+            record = more.get(ref["assetId"])
+            if record is not None and record.get("approvedRole") == "base":
+                picked.append((record, "memory"))
+    return picked[:slots], via
+
+
 async def _style_and_store(state: CampaignState, wctx: WorkflowContext, max_refs: int) -> None:
     deps = state.deps
     library = deps.library
     assert library is not None
-    picked: list[tuple[Any, str]] = []
     room = max(0, max_refs - len(state.references))
-    style = await _similar(state, STYLE_CATEGORIES, MAX_STYLE) if room else []
-    picked.extend((a, "style") for a in style[: min(MAX_STYLE, room)])
-    room -= len(picked)
+    slots = min(MAX_STYLE, room)
+    campaign_style, via = await _campaign_style(state, slots)
+    picked: list[tuple[Any, str]] = []
+    if len(campaign_style) < slots:
+        style = await _similar(state, STYLE_CATEGORIES, MAX_STYLE)
+        picked.extend((a, "style") for a in style[: slots - len(campaign_style)])
+    room -= len(picked) + len(campaign_style)
     if state.brief.useStorePhotos and room > 0:
         taken = {a.id for a, _ in picked}
         store = [a for a in await _similar(state, STORE_CATEGORIES, 2) if a.id not in taken]
         picked.extend((a, "store") for a in store[:1])
-    if not picked:
+    if not picked and not campaign_style:
         return
     docs = [
         {"source": f"library:{a.id}", "text": _verbalization(a) or a.category, "id": a.id}
         for a, _ in picked
+    ] + [
+        {
+            "source": f"campaign:{r['id']}",
+            "text": _campaign_caption(r),
+            "id": r["id"],
+        }
+        for r, _ in campaign_style
     ]
     kept_ids: set[str] = set()  # fail closed without a G3 guard
     if deps.g3 is not None:
@@ -154,6 +219,25 @@ async def _style_and_store(state: CampaignState, wctx: WorkflowContext, max_refs
             state.ctx, state.run_id, docs, emit, category="library"
         )
         kept_ids = {d["id"] for d in kept}
+    style_refs: list[dict[str, Any]] = []
+    for record, source in campaign_style:
+        # Images are used even when the caption was dropped by G3; only the text is withheld.
+        data = await _campaign_bytes(state, record)
+        if data is None:
+            continue
+        state.style_refs[record["id"]] = data
+        state.references.append(ReferenceItem(assetId=record["id"], role="style"))
+        style_refs.append(
+            {
+                "assetId": record["id"],
+                "campaignId": str(record.get("campaignId") or ""),
+                "source": source,
+                "rank": len(style_refs) + 1,
+            }
+        )
+        if record["id"] in kept_ids:
+            note = next(d for d in docs if d["id"] == record["id"])
+            state.reference_notes.append({"source": note["source"], "text": note["text"]})
     for asset, role in picked:
         if asset.id not in kept_ids:
             continue
@@ -163,9 +247,73 @@ async def _style_and_store(state: CampaignState, wctx: WorkflowContext, max_refs
             continue
         state.style_refs[asset.id] = data
         state.references.append(ReferenceItem(assetId=asset.id, role=role))
+        if role == "style" and len(style_refs) < MAX_STYLE:
+            style_refs.append(
+                {"assetId": asset.id, "source": "library_fallback", "rank": len(style_refs) + 1}
+            )
         note = next((d for d in docs if d["id"] == asset.id), None)
         if note is not None:
             state.reference_notes.append({"source": note["source"], "text": note["text"]})
+    await _record_style_refs(state, wctx, style_refs, via)
+
+
+def _campaign_caption(record: dict[str, Any]) -> str:
+    desc = record.get("description") or {}
+    text = desc.get("captionEn") or desc.get("captionId") or record.get("campaignLabel") or ""
+    return str(text)[:600]
+
+
+async def _campaign_bytes(state: CampaignState, record: dict[str, Any]) -> bytes | None:
+    from app.library.models import FileRef
+
+    library = state.deps.library
+    ref = (record.get("files") or {}).get("working")
+    if library is None or not ref:
+        return None
+    try:
+        return await library.blobs.get(state.ctx, FileRef.model_validate(ref))
+    except (JrError, ValueError):
+        return None
+
+
+async def _record_style_refs(
+    state: CampaignState, wctx: WorkflowContext, refs: list[dict[str, Any]], via: str
+) -> None:
+    """Run `campaign.styleRefs`, event `campaign.style_refs_selected`, audit (FR-044, FR-045)."""
+    campaign_refs = [r for r in refs if r["source"] in ("pinned", "memory")]
+    state.campaign["styleRefs"] = refs
+    if not refs:
+        return
+    event_refs = [
+        {k: v for k, v in r.items() if k in ("assetId", "campaignId", "source", "rank") and v}
+        for r in refs
+    ]
+    await out(
+        wctx,
+        state,
+        ProgressEvent(
+            "campaign.style_refs_selected",
+            {"refs": event_refs, "styleMemory": bool(state.brief.styleMemory), "via": via},
+        ),
+    )
+    if campaign_refs:
+        await state.deps.audit.record(
+            state.ctx,
+            "campaign.style_refs_used",
+            target=f"run:{state.run_id}",
+            after={
+                "runId": state.run_id,
+                "refs": [{"assetId": r["assetId"], "source": r["source"]} for r in campaign_refs],
+            },
+        )
+
+
+def _campaign_ids(state: CampaignState) -> set[str]:
+    return {
+        r["assetId"]
+        for r in state.campaign.get("styleRefs") or []
+        if r.get("source") in ("pinned", "memory")
+    }
 
 
 async def live_references(state: CampaignState) -> list[ReferenceItem]:
@@ -174,12 +322,19 @@ async def live_references(state: CampaignState) -> list[ReferenceItem]:
     library = state.deps.library
     if library is None:
         return list(state.references)
-    ids = [r.assetId for r in state.references if r.role in ("style", "store", "prop")]
+    ids = [
+        r.assetId
+        for r in state.references
+        if r.role in ("style", "store", "prop") and r.assetId not in _campaign_ids(state)
+    ]
     if not ids:
         return list(state.references)
     records = {a.id: a for a, _ in await library.repo.get_assets(state.ctx, ids)}
     live = []
     for ref in state.references:
+        if ref.assetId in _campaign_ids(state):
+            live.append(ref)
+            continue
         if ref.role in ("style", "store", "prop"):
             asset = records.get(ref.assetId)
             if asset is None or asset.status == "deleted" or not asset.composition_eligible:
@@ -213,10 +368,12 @@ async def run_references(state: CampaignState, wctx: WorkflowContext) -> None:
 def reference_params(state: CampaignState) -> dict[str, str | int | bool]:
     """Timeline params: `count`, `fallback` (library photos used because no approved final
     assets exist yet, 010) and `ref1`..`ref6` as `<role>:<assetId>` (at most 8 flat params)."""
+    campaign = _campaign_ids(state)
     params: dict[str, str | int | bool] = {
         "count": len(state.references),
-        "fallback": not APPROVED_ASSETS_AVAILABLE
-        and any(r.role in ("style", "store") for r in state.references),
+        "fallback": any(
+            r.role in ("style", "store") and r.assetId not in campaign for r in state.references
+        ),
     }
     for i, ref in enumerate(state.references[:6], start=1):
         params[f"ref{i}"] = f"{ref.role}:{ref.assetId}"

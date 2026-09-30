@@ -1,0 +1,289 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "JagaRupa api, internal tool service for the MCP server (011)",
+    "version": "0.11.0",
+    "description": "Internal routes reachable only inside the Container Apps environment. The caller MUST present an Entra access token for API_AUDIENCE whose oid is listed in API_TOOL_CALLER_OIDS (id-jr-mcp); web's identity is refused here and the MCP identity is refused on every public route. The tenant comes from X-JR-Tool-Tenant set by the MCP server after it resolved the caller (tenant context token or tenant key); for caller class workflow the api re-verifies X-JR-Tenant-Context and requires its tid to equal X-JR-Tool-Tenant. Bodies and responses are exactly the MCP tool inputSchema and outputSchema in contracts/mcp/ (flat). Not merged into the public snapshot; snapshot kept as contracts/openapi/internal-tools.snapshot.json.\n"
+  },
+  "paths": {
+    "/internal/v1/tools/find_similar_assets": {
+      "post": {
+        "operationId": "toolFindSimilarAssets",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ToolTenant"
+          },
+          {
+            "$ref": "#/components/parameters/CallerClass"
+          },
+          {
+            "$ref": "#/components/parameters/RunId"
+          },
+          {
+            "$ref": "#/components/parameters/TenantContext"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "contracts/mcp/find_similar_assets.json inputSchema"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool output",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "outputSchema"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/internal/v1/tools/list_campaigns": {
+      "post": {
+        "operationId": "toolListCampaigns",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ToolTenant"
+          },
+          {
+            "$ref": "#/components/parameters/CallerClass"
+          },
+          {
+            "$ref": "#/components/parameters/RunId"
+          },
+          {
+            "$ref": "#/components/parameters/TenantContext"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "contracts/mcp/list_campaigns.json inputSchema"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool output",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "outputSchema"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/internal/v1/tools/validate_channel_spec": {
+      "post": {
+        "operationId": "toolValidateChannelSpec",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ToolTenant"
+          },
+          {
+            "$ref": "#/components/parameters/CallerClass"
+          },
+          {
+            "$ref": "#/components/parameters/RunId"
+          },
+          {
+            "$ref": "#/components/parameters/TenantContext"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "009 validate-channel-spec.request.v1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "009 response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "009 validate-channel-spec.response.v1"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/internal/v1/tools/save_asset": {
+      "post": {
+        "operationId": "toolSaveAsset",
+        "description": "Refused with TOOL_CALLER_FORBIDDEN unless caller class is workflow. Never sets or accepts an approved flag.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ToolTenant"
+          },
+          {
+            "$ref": "#/components/parameters/CallerClass"
+          },
+          {
+            "$ref": "#/components/parameters/RunId"
+          },
+          {
+            "$ref": "#/components/parameters/TenantContext"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "contracts/mcp/save_asset.json inputSchema"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tool output",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "outputSchema"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "ToolTenant": {
+        "name": "X-JR-Tool-Tenant",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^t-[a-z0-9-]{3,60}$"
+        }
+      },
+      "CallerClass": {
+        "name": "X-JR-Tool-Caller-Class",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "workflow",
+            "connection"
+          ]
+        }
+      },
+      "RunId": {
+        "name": "X-JR-Run-Id",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "pattern": "^r-[0-9A-Za-z]{10,40}$"
+        }
+      },
+      "TenantContext": {
+        "name": "X-JR-Tenant-Context",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "description": "Required for workflow; forbidden for connection"
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Error envelope (001)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "error"
+              ],
+              "properties": {
+                "error": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

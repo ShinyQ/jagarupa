@@ -177,6 +177,77 @@
       "type": "Edm.Double",
       "filterable": true,
       "sortable": true
+    },
+    {
+      "name": "approvedRole",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "runId",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "candidateId",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "composedAssetId",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "channelId",
+      "type": "Edm.String",
+      "filterable": true,
+      "facetable": true
+    },
+    {
+      "name": "occasion",
+      "type": "Edm.String",
+      "filterable": true,
+      "facetable": true
+    },
+    {
+      "name": "goal",
+      "type": "Edm.String",
+      "filterable": true,
+      "facetable": true
+    },
+    {
+      "name": "brandId",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "presetId",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "approvedAt",
+      "type": "Edm.DateTimeOffset",
+      "filterable": true,
+      "sortable": true
+    },
+    {
+      "name": "finalScore",
+      "type": "Edm.Double",
+      "filterable": true,
+      "sortable": true
+    },
+    {
+      "name": "approvalState",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "campaignLabel",
+      "type": "Edm.String",
+      "searchable": true,
+      "analyzer": "id.microsoft"
     }
   ],
   "vectorSearch": {
@@ -230,6 +301,9 @@
             },
             {
               "fieldName": "ocrText"
+            },
+            {
+              "fieldName": "campaignLabel"
             }
           ],
           "prioritizedKeywordsFields": [

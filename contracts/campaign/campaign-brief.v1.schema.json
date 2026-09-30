@@ -186,6 +186,20 @@
     "fromRunId": {
       "type": "string",
       "pattern": "^r-[0-9A-Za-z]{10,40}$"
+    },
+    "styleReferenceAssetIds": {
+      "type": "array",
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^la-[0-9A-Za-z]{10,40}$"
+      },
+      "default": []
+    },
+    "styleMemory": {
+      "type": "boolean",
+      "default": true
     }
   }
 }

@@ -31,7 +31,8 @@
       "account": "Akun",
       "library": "Pustaka",
       "brand": "Merek",
-      "studio": "Buat Promo"
+      "studio": "Buat Promo",
+      "campaigns": "Kampanye"
     },
     "notFound": {
       "code": "Error 404",
@@ -725,7 +726,21 @@
     "ART_DIRECTOR_FAILED": "Konsep foto belum bisa disusun. Kredit sudah dikembalikan, coba lagi ya.",
     "NO_CANDIDATES": "Semua pilihan gambar gagal atau diblokir. Kredit sudah dikembalikan.",
     "RUN_DEADLINE_EXCEEDED": "Proses kelamaan dan dihentikan. Kredit yang belum terpakai dikembalikan.",
-    "MODEL_POLICY_VIOLATION": "Pengaturan model di sistem belum sesuai. Tim kami sedang menanganinya."
+    "MODEL_POLICY_VIOLATION": "Pengaturan model di sistem belum sesuai. Tim kami sedang menanganinya.",
+    "CAMPAIGN_LIBRARY_NOT_FOUND": "Kampanye ini nggak ketemu. Mungkin sudah dihapus.",
+    "STYLE_REF_NOT_ELIGIBLE": "Referensi gaya yang kamu pilih sudah nggak tersedia. Brief tetap jalan pakai gaya kampanye yang disetujui.",
+    "STYLE_REF_LIMIT": "Maksimal 2 referensi gaya yang bisa dipilih.",
+    "TOOL_CALLER_FORBIDDEN": "Akses alat ini nggak diizinkan.",
+    "TENANT_CONTEXT_INVALID": "Konteks toko nggak valid. Coba lagi.",
+    "BAD_ARGS": "Permintaan alat belum lengkap atau belum pas.",
+    "ASSET_NOT_FOUND": "Foto yang dicari nggak ketemu.",
+    "NOT_ELIGIBLE": "Gambar ini belum bisa disimpan ke pustaka kampanye.",
+    "CALLER_NOT_ALLOWED": "Koneksi ini cuma bisa membaca, nggak bisa menyimpan.",
+    "STORAGE_ERROR": "Gagal menyimpan. Coba lagi sebentar lagi.",
+    "RATE_LIMITED": "Permintaannya terlalu banyak. Tunggu sebentar lalu coba lagi.",
+    "TIMEOUT": "Permintaannya kelamaan. Coba lagi ya.",
+    "INTERNAL": "Ada kendala di sistem kami. Coba lagi sebentar lagi.",
+    "CHANNEL_CHECK_UNAVAILABLE": "Pengecekan channel lagi nggak bisa dipakai. Coba lagi sebentar lagi."
   },
   "brand": {
     "title": "Merek",
@@ -1604,6 +1619,27 @@
       "cancelBody": "Langkah yang sedang jalan dihentikan. Kredit untuk langkah yang belum jalan dikembalikan.",
       "cancelConfirm": "Ya, batalkan",
       "cancelKeep": "Lanjutkan proses"
+    },
+    "styleRefs": {
+      "title": "Referensi gaya",
+      "hint": "Gaya dari kampanye yang sudah disetujui bikin gambar baru tetap sesuai merek. Maksimal 2.",
+      "pinned": "Dipilih",
+      "memory": "Dari kampanye sebelumnya",
+      "toggle": "Pakai gaya kampanye yang disetujui",
+      "toggleHint": "Kalau nyala, gaya dipilih otomatis dari kampanye yang disetujui untuk merek ini.",
+      "remove": "Hapus referensi {n}",
+      "thumbAlt": "Referensi gaya {n}: {source}",
+      "noApproved": "Merek ini belum punya kampanye yang disetujui, jadi dipakai foto pustaka terbaik yang sesuai merek.",
+      "slotsFull": "Dua referensi sudah dipilih, jadi gaya otomatis nggak menambah lagi.",
+      "off": "Gaya kampanye dimatikan. Dipakai foto pustaka terbaik yang sesuai merek.",
+      "loading": "Memuat referensi...",
+      "loadError": "Pratinjau referensi belum bisa dimuat. Brief tetap bisa dimulai.",
+      "prefilled": "Gaya dari kampanye yang kamu pilih sudah dipasang.",
+      "prefillMissing": "Referensi gaya dari kampanye itu sudah nggak tersedia. Brief tetap jalan pakai gaya kampanye yang disetujui.",
+      "browse": "Pilih dari Kampanye",
+      "openCampaign": "Lihat kampanye",
+      "unavailable": "Gambar nggak tersedia",
+      "empty": "Belum ada referensi gaya yang dipilih."
     }
   },
   "timeline": {
@@ -1768,6 +1804,19 @@
       "noLogo": "Logo nggak pernah dipakai sebagai referensi.",
       "thumbAlt": "Referensi: {role}",
       "unavailable": "Foto sudah dihapus"
+    },
+    "styleRefs": {
+      "title": "Referensi gaya dipakai",
+      "none": "Tanpa referensi gaya dari kampanye.",
+      "memoryOff": "Gaya kampanye dimatikan untuk proses ini.",
+      "source": {
+        "pinned": "Dipilih kamu",
+        "memory": "Dari kampanye sebelumnya",
+        "library_fallback": "Foto pustaka terbaik"
+      },
+      "thumbAlt": "Referensi gaya {rank}: {source}",
+      "openCampaign": "Lihat kampanye",
+      "unavailable": "Pratinjau nggak tersedia"
     }
   },
   "chips": {
@@ -1935,5 +1984,131 @@
     "back": "Kembali ke Buat Promo",
     "loadError": "Daftar putar ulang belum bisa dimuat.",
     "demoNote": "Di mode demo kamu bisa memutar, tapi nggak bisa menyimpan atau menghapus."
+  },
+  "campaignLibrary": {
+    "title": "Kampanye",
+    "description": "Kampanye yang sudah kamu setujui, siap dipakai lagi.",
+    "tabs": {
+      "label": "Isi pustaka",
+      "photos": "Foto",
+      "campaigns": "Kampanye"
+    },
+    "goal": {
+      "promo": "Promo",
+      "new_product": "Produk baru",
+      "occasion": "Hari besar",
+      "awareness": "Kenalkan merek"
+    },
+    "grid": {
+      "count": "{count, plural, other {# kampanye}}",
+      "countCapped": "Lebih dari {count} kampanye",
+      "loadMore": "Muat lagi",
+      "loading": "Memuat...",
+      "loadError": "Kampanye belum bisa dimuat. Coba lagi.",
+      "noResults": "Nggak ada kampanye yang cocok dengan filter ini.",
+      "tableLabel": "Daftar kampanye",
+      "column": {
+        "cover": "Sampul",
+        "product": "Produk",
+        "occasion": "Momen",
+        "channels": "Channel",
+        "assets": "Gambar",
+        "approvedAt": "Disetujui",
+        "score": "Skor"
+      },
+      "pagination": {
+        "range": "{from} sampai {to} dari {total}",
+        "page": "Halaman {page} dari {pages}",
+        "previous": "Halaman sebelumnya",
+        "next": "Halaman berikutnya"
+      }
+    },
+    "card": {
+      "coverAlt": "Sampul kampanye {name}",
+      "noCover": "Belum ada sampul",
+      "assets": "{count, plural, other {# gambar disetujui}}",
+      "approvedOn": "Disetujui {date}",
+      "approved": "Disetujui",
+      "open": "Buka kampanye {name}",
+      "noOccasion": "Tanpa momen",
+      "score": "Skor {score}"
+    },
+    "filters": {
+      "open": "Filter",
+      "title": "Filter kampanye",
+      "active": "{count} aktif",
+      "channel": "Channel",
+      "occasion": "Momen",
+      "product": "Produk",
+      "from": "Disetujui dari",
+      "to": "Sampai",
+      "any": "Semua",
+      "apply": "Terapkan",
+      "clear": "Hapus filter",
+      "searchLabel": "Cari kampanye",
+      "searchPlaceholder": "Cari nama produk atau kampanye",
+      "searchSubmit": "Cari",
+      "results": "{count, plural, other {# kampanye cocok}}",
+      "dateError": "Tanggal akhir nggak boleh sebelum tanggal awal."
+    },
+    "empty": {
+      "title": "Belum ada kampanye yang disetujui",
+      "body": "Kampanye yang kamu setujui di Studio muncul di sini, lengkap dengan gambar per channel.",
+      "action": "Buat promo"
+    },
+    "detail": {
+      "back": "Kembali ke Kampanye",
+      "summary": "Ringkasan brief",
+      "goal": "Tujuan",
+      "occasion": "Momen",
+      "product": "Produk",
+      "channels": "Channel",
+      "approvedAt": "Tanggal disetujui",
+      "approver": "Disetujui oleh",
+      "role": {
+        "owner": "Pemilik toko"
+      },
+      "bestScore": "Skor terbaik",
+      "assets": "Gambar disetujui per channel",
+      "assetAlt": "Gambar kampanye untuk {channel}",
+      "score": "Skor akhir {score}",
+      "noAssets": "Belum ada gambar yang bisa ditampilkan.",
+      "audit": "Lihat catatan audit",
+      "loadError": "Kampanye belum bisa dimuat. Coba lagi.",
+      "similarFor": "Cari yang mirip dengan gambar {channel}"
+    },
+    "reasons": {
+      "same_product": "Produk sama",
+      "same_channel": "Channel sama",
+      "same_occasion": "Momen sama",
+      "visual_match": "Visual mirip",
+      "text_match": "Deskripsi mirip",
+      "same_preset": "Gaya sama"
+    },
+    "similar": {
+      "action": "Mirip ini",
+      "title": "Mirip ini",
+      "loading": "Mencari...",
+      "scopeLabel": "Cari di",
+      "scope": {
+        "approved": "Kampanye disetujui",
+        "library": "Foto pustaka"
+      },
+      "empty": "Belum ada yang mirip.",
+      "textOnly": "Pencarian visual belum siap, jadi hasilnya pakai kemiripan deskripsi.",
+      "itemAlt": "Gambar mirip",
+      "reasonsLabel": "Alasan mirip",
+      "openCampaign": "Buka kampanye",
+      "openAsset": "Buka foto",
+      "kind": {
+        "approved_campaign": "Kampanye",
+        "library": "Foto pustaka"
+      },
+      "close": "Tutup hasil mirip"
+    },
+    "reuse": {
+      "action": "Pakai gayanya",
+      "hint": "Buka Studio dengan gaya gambar ini sebagai referensi."
+    }
   }
 }

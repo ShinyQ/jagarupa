@@ -63,9 +63,20 @@ def test_campaign_schema_is_valid_2020_12(name):
     Draft202012Validator.check_schema(schema)
 
 
+# Later features patch these schemas additively; the repo copy equals the 006 contract plus them.
+ADDITIVE_PATCHES = {
+    "campaign-brief.v1": [
+        REPO / "specs" / "011-campaign-library-mcp" / "contracts" / "campaign-brief.v1.patch.json"
+    ],
+}
+
+
 @pytest.mark.parametrize("name", SCHEMA_NAMES)
 def test_repo_copy_matches_spec_contract(name):
-    assert _load(CAMPAIGN / f"{name}.schema.json") == _load(SPEC_CONTRACTS / f"{name}.schema.json")
+    expected = _load(SPEC_CONTRACTS / f"{name}.schema.json")
+    for patch in ADDITIVE_PATCHES.get(name, []):
+        expected["properties"].update(_load(patch)["properties"])
+    assert _load(CAMPAIGN / f"{name}.schema.json") == expected
 
 
 @pytest.mark.parametrize("path", sorted(CAMPAIGN.rglob("*.json")), ids=lambda p: p.name)
@@ -97,7 +108,9 @@ def test_patch_is_merged():
     patch = _load(PATCH)
     schema = _load(EVENT_SCHEMA)
     enum = schema["properties"]["type"]["enum"]
-    assert enum[-len(patch["enumAdditions"]) :] == patch["enumAdditions"]
+    # Later features (007+) append after 006, so the 006 block is contiguous, not necessarily last.
+    start = enum.index(patch["enumAdditions"][0])
+    assert enum[start : start + len(patch["enumAdditions"])] == patch["enumAdditions"]
     for name, definition in patch["defs"].items():
         assert schema["$defs"][name] == definition
     chain, node = [], schema
@@ -105,7 +118,7 @@ def test_patch_is_merged():
         chain.append((node["if"], node["then"]))
         node = node.get("else", {})
     assert node == {}
-    tail = chain[-len(patch["ifThen"]) :]
+    tail = chain[start : start + len(patch["ifThen"])]
     assert [(b["if"], b["then"]) for b in patch["ifThen"]] == tail
     assert [c[0]["properties"]["type"]["const"] for c in chain] == enum
 

@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Rotate the MCP x-api-key with a dual-key window (research R8):
+# Rotate the MCP workflow x-api-key (api to mcp) with a dual-key window (research R8):
 #   1. write "new,old" to Key Vault mcp-api-key and restart revisions (mcp accepts both),
-#   2. update the Foundry connection jr-mcp and the local azd env,
+#   2. update the local azd env,
 #   3. write "new" only and restart again.
+# The Foundry connection jr-mcp uses the tenant key mcp-key-t-umkm-busari since 011, never this key;
+# rotate that one with infra/scripts/mcp-tenant-key.sh rotate t-umkm-busari.
 # Needs Key Vault Secrets Officer. Never prints key values.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -23,12 +25,6 @@ restart() {
 az keyvault secret set --vault-name "$vault" -n mcp-api-key --value "$new,$old" -o none
 restart
 azd env set JR_MCP_API_KEY "$new" >/dev/null
-uv run --quiet --project infra/hooks python -c "
-from jrhooks import context, postprovision
-ctx = context.load()
-step = postprovision._core('40_connections')
-print(step(ctx)['summary'])
-"
 echo "Dual-key window open; waiting 60 s for clients to pick up the new key"
 sleep 60
 az keyvault secret set --vault-name "$vault" -n mcp-api-key --value "$new" -o none

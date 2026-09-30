@@ -45,6 +45,51 @@ export function findForbidden(value, pointer = "") {
   return found;
 }
 
+/**
+ * Extra rules for MCP tool files (feature 011, FR-004 to FR-006): no `not`, no type arrays or
+ * nullable types, `additionalProperties: false` on every input object, no output string
+ * property named `*Url`, `*Path` or `tenant*`, and no property named `approved` anywhere.
+ */
+export function findToolRules(tool) {
+  const found = [];
+  const walk = (node, pointer, section) => {
+    if (Array.isArray(node)) {
+      node.forEach((item, i) => walk(item, `${pointer}/${i}`, section));
+      return;
+    }
+    if (!node || typeof node !== "object") return;
+    if ("not" in node) found.push({ keyword: "not", pointer: `${pointer}/not` });
+    if (Array.isArray(node.type)) found.push({ keyword: "type-array", pointer: `${pointer}/type` });
+    if (node.nullable === true) found.push({ keyword: "nullable", pointer: `${pointer}/nullable` });
+    if (section === "input" && node.type === "object" && node.additionalProperties !== false) {
+      found.push({ keyword: "open-input-object", pointer });
+    }
+    if (node.properties && typeof node.properties === "object") {
+      for (const [name, child] of Object.entries(node.properties)) {
+        const path = `${pointer}/properties/${pointerSegment(name)}`;
+        if (name === "approved") found.push({ keyword: "approved-property", pointer: path });
+        if (
+          section === "output" &&
+          child &&
+          child.type === "string" &&
+          (/(Url|Path)$/.test(name) || /^tenant/i.test(name))
+        ) {
+          found.push({ keyword: "forbidden-output-field", pointer: path });
+        }
+      }
+    }
+    for (const [key, child] of Object.entries(node)) {
+      if (key === "not") continue;
+      walk(child, `${pointer}/${pointerSegment(key)}`, section);
+    }
+  };
+  if (tool && typeof tool === "object") {
+    walk(tool.inputSchema, "/inputSchema", "input");
+    walk(tool.outputSchema, "/outputSchema", "output");
+  }
+  return found;
+}
+
 export function collectJsonFiles(root) {
   if (!existsSync(root)) return [];
   if (SKIPPED_DIRS.has(root.split(sep).join("/"))) return [];
@@ -69,6 +114,8 @@ export function lintPaths(roots = DEFAULT_ROOTS) {
       continue;
     }
     for (const hit of findForbidden(parsed)) findings.push({ file, ...hit });
+    const isTool = file.split(sep).join("/").includes("contracts/mcp/") && parsed?.inputSchema;
+    if (isTool) for (const hit of findToolRules(parsed)) findings.push({ file, ...hit });
   }
   return { files, findings };
 }

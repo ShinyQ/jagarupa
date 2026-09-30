@@ -64,6 +64,13 @@ ERROR_STATUS: dict[str, int] = {
     "REPLAY_PIN_LIMIT": 409,
     "REPLAY_SOURCE_INVALID": 409,
     "REPLAY_ACTION_UNAVAILABLE": 409,
+    # 011 campaign library and MCP tools
+    "CAMPAIGN_LIBRARY_NOT_FOUND": 404,
+    "STYLE_REF_NOT_ELIGIBLE": 422,
+    "STYLE_REF_LIMIT": 422,
+    "TOOL_CALLER_FORBIDDEN": 403,
+    "TENANT_CONTEXT_INVALID": 401,
+    "CHANNEL_CHECK_UNAVAILABLE": 503,
     # Startup refusal (model policy guard); never returned to a seller request.
     "MODEL_POLICY_VIOLATION": 500,
     "INTERNAL_ERROR": 500,
@@ -160,6 +167,12 @@ _DEFAULT_MESSAGES = {
     "REPLAY_PIN_LIMIT": "The pinned replay limit has been reached.",
     "REPLAY_SOURCE_INVALID": "This run cannot be pinned as a replay.",
     "REPLAY_ACTION_UNAVAILABLE": "This action is not available on a replay.",
+    "CAMPAIGN_LIBRARY_NOT_FOUND": "Campaign or asset not found.",
+    "STYLE_REF_NOT_ELIGIBLE": "The style reference is not an approved asset of this brand.",
+    "STYLE_REF_LIMIT": "At most 2 style references can be pinned.",
+    "TOOL_CALLER_FORBIDDEN": "This caller may not use this route.",
+    "TENANT_CONTEXT_INVALID": "The tenant context token is missing or invalid.",
+    "CHANNEL_CHECK_UNAVAILABLE": "The channel check service is not available.",
     "MODEL_POLICY_VIOLATION": "The configured model or reasoning effort breaks the model policy.",
     "INTERNAL_ERROR": "Unexpected error.",
 }

@@ -129,10 +129,16 @@ class CampaignBrief(_Contract):
         default=None, max_length=10
     )
     fromRunId: str | None = Field(default=None, pattern=RUN_ID_PATTERN)
+    # 011: pinned style references (approved campaign assets, mapped to base at admission).
+    styleReferenceAssetIds: list[Annotated[str, Field(pattern=r"^la-[0-9A-Za-z]{10,40}$")]] = Field(
+        default_factory=list, max_length=2
+    )
+    styleMemory: bool = True
 
     @model_validator(mode="after")
     def _unique_items(self) -> CampaignBrief:
         _unique(self.channels, "channels")
+        _unique(self.styleReferenceAssetIds, "styleReferenceAssetIds")
         _unique(self.languages, "languages")
         return self
 

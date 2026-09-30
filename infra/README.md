@@ -8,7 +8,7 @@ Azure Developer CLI (`azd`) plus Bicep for the single environment `dev` in the e
 |---|---|
 | `../azure.yaml` | azd project `jr`: services `web` (`Dockerfile.web`), `api` (`services/api/Dockerfile`), `mcp` (`services/mcp/Dockerfile`), all `host: containerapp`; `preprovision` and `postprovision` hooks |
 | `main.bicep`, `main.parameters.json` | Resource-group scope (`targetScope = 'resourceGroup'`) into the pre-existing RG; parameters map azd env values (`JR_*`, `AZURE_*`) with defaults |
-| `modules/app/` | Log Analytics + App Insights, identities `id-jr-{web,api,mcp}`, ACR, Key Vault, Container Apps environment, Storage, Cosmos (db `jr`), Container Apps (`containerapp.bicep`) |
+| `modules/app/` | Log Analytics + App Insights, identities `id-jr-{web,api,mcp}`, ACR, Key Vault (plus the 011 signer key `mcp-tenant-context-signer` in `keyvault-mcp.bicep`), Container Apps environment, Storage, Cosmos (db `jr`), Container Apps (`containerapp.bicep`) |
 | `modules/ai/` | Foundry account `ai-jr-eus2-*` + project `proj-jr-dev`, Vision `ai-jr-eus-*`, model deployments, guardrail `jr-guardrail` |
 | `modules/search/` | AI Search `srch-jr-dev-*` (swedencentral) |
 | `modules/entra/` | App registrations `jr-api-dev` and `jr-web-dev` (Microsoft Graph Bicep), federated credential `mi-id-jr-web` |
@@ -19,7 +19,7 @@ Azure Developer CLI (`azd`) plus Bicep for the single environment `dev` in the e
 | `data/` | Blocklists, Search index and Foundry IQ definitions, Foundry objects used by the post-provision steps |
 | `monitoring/` | Workbook JSON |
 | `bootstrap/create-pipeline-identity.sh` | One-time CD identity `sp-jr-gh-dev` and GitHub environment `dev` |
-| `scripts/` | `grant-rbac.sh`, `teardown.sh` + `export_cosmos.py`, `rotate-mcp-key.sh` |
+| `scripts/` | `grant-rbac.sh` (011: `--prune-mcp`), `teardown.sh` + `export_cosmos.py`, `rotate-mcp-key.sh` (workflow key), `mcp-tenant-key.sh` (011 per-tenant connection keys) |
 | `tools/check_conventions.py` | Naming and policy checks (CI and `--live` against Azure) |
 
 Implementation notes: Bicep uses native resource types (no Azure Verified Modules registry references), each regional module takes one explicit location parameter (`locationApp` indonesiacentral, `locationAi` eastus2, `locationVision` eastus, `locationSearch` swedencentral), and the Container Apps environment sends logs to Log Analytics through an Azure Monitor diagnostic setting (no workspace shared key, no `listKeys`). `ca-jr-api` has internal ingress and exactly one replica; `ca-jr-web` and `ca-jr-mcp` are external (`ca-jr-mcp` requires the `x-api-key` header).
@@ -45,7 +45,7 @@ azd provision
 
 Optional values (defaults in `main.parameters.json`): `JR_DEPLOY_ROLE_ASSIGNMENTS` (`false`), `JR_MANAGE_ENTRA_APPS` (`true`; when `false` set `JR_API_APP_ID` and `JR_WEB_APP_CLIENT_ID`), `JR_BUDGET_AMOUNT` (`150` USD), `JR_DEMO_LOGIN_ENABLED` (`true`), `JR_IMAGE_MODEL_DEFAULT` (`gpt-image-2`), `JR_IMAGE_GPT2_CAPACITY` (`5`), `JR_DEPLOY_IMAGE_{FLARE,FLUX}` (`true`), `JR_DEPLOY_IMAGE_{KONTEXT,MINI,GPT15,MAI}` (`false`), `JR_CHAT_CAPACITY`, `JR_JUDGE_CAPACITY`, `JR_FALLBACK_CAPACITY`, `JR_KB_CAPACITY`, `JR_EMBED_CAPACITY`, `CHAT_REASONING_EFFORT` (`xhigh`), `JUDGE_REASONING_EFFORT` / `FALLBACK_REASONING_EFFORT` (`high`), `JR_ALERT_TEAMS_WEBHOOK`. Image engine ids equal the model names (`gpt-image-2`, `gpt-image-2.5-flare`, `FLUX.2-pro`, `FLUX.1-Kontext-pro`, `gpt-image-1-mini`, `gpt-image-1.5`, `MAI-Image-2.6-Flash`), see `contracts/image-engines.json`.
 
-`preprovision` prints a pass/warn/fail table (subscription and RG, env schema, providers, location policy, soft-deleted names, quota, effort and engine rules, Entra permission, role-assignment permission) and fails before any change. It records `AZURE_PRINCIPAL_ID` and generates `JR_MCP_API_KEY` and `JR_AUTH_SESSION_SECRET` once (read back from Key Vault afterwards, never printed). `postprovision` runs the idempotent data-plane steps (Cosmos SQL role assignments are in Bicep; blocklists and the guardrail blocklist reference (`JR_GUARDRAIL_BLOCKLISTS_READY` is set after the first run because ARM preflight rejects references to blocklists that do not exist yet), Search index, Foundry IQ `ks-playbooks` / `kb-umkm-playbook`, project connections `jr-mcp` and `jr-kb-playbook-mcp`, demo seed) and prints a step summary.
+`preprovision` prints a pass/warn/fail table (subscription and RG, env schema, providers, location policy, soft-deleted names, quota, effort and engine rules, Entra permission, role-assignment permission) and fails before any change. It records `AZURE_PRINCIPAL_ID` and generates `JR_MCP_API_KEY` and `JR_AUTH_SESSION_SECRET` once (read back from Key Vault afterwards, never printed). `postprovision` runs the idempotent data-plane steps (Cosmos SQL role assignments are in Bicep; blocklists and the guardrail blocklist reference (`JR_GUARDRAIL_BLOCKLISTS_READY` is set after the first run because ARM preflight rejects references to blocklists that do not exist yet), Search index, Foundry IQ `ks-playbooks` / `kb-umkm-playbook`, project connection `jr-kb-playbook-mcp`, demo seed), then the `postprovision.d/` extension steps (011: `33-campaign-index`, `34-mcp-tenant-keys` which sets `JR_MCP_TENANT_KEYS_READY` so the next provision grants row M9, `35-foundry-jr-mcp` which owns the `jr-mcp` connection and its tenant key) and prints a step summary.
 
 ## Role assignments
 
@@ -79,7 +79,8 @@ Creates (or reuses) `sp-jr-gh-dev` with federated credential `gh-env-dev` (`repo
 
 ## Operations
 
-- Rotate the MCP key: `infra/scripts/rotate-mcp-key.sh` (dual-key window: `new,old`, restart revisions, update the Foundry connection, then `new` only).
+- Rotate the MCP workflow key: `infra/scripts/rotate-mcp-key.sh` (dual-key window: `new,old`, restart revisions, then `new` only).
+- Tenant connection keys (011): `infra/scripts/mcp-tenant-key.sh create|rotate|cleanup|list <tenantId>` (Key Vault `mcp-key-<tenantId>`, 24 hour `new,old` window, rotating `t-umkm-busari` also refreshes the Foundry connection `jr-mcp`; values are never printed except once with `create --show`).
 - Conventions: `uv run --project infra/hooks python infra/tools/check_conventions.py [--live]`.
 - Hook tests: `uv run --project infra/hooks pytest -q infra/hooks/tests`.
 

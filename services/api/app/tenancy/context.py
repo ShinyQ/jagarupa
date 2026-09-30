@@ -59,6 +59,8 @@ DEMO_WRITE_ALLOWLIST: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("POST", re.compile(r"^/api/v1/campaigns/estimate$")),
     ("POST", re.compile(r"^/api/v1/campaigns/precheck$")),
     ("POST", re.compile(rf"^/api/v1/runs/{_RUN}/pick$")),
+    # 011 campaign library: "Mirip ini" is read-equivalent (research R18).
+    ("POST", re.compile(r"^/api/v1/campaign-library/similar$")),
 )
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 

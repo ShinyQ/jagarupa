@@ -34,6 +34,7 @@ EVENT_TYPES: tuple[str, ...] = (
     "guardian.verdict",
     "loop.iteration",
     "copy.ready",
+    "campaign.style_refs_selected",
 )
 TERMINAL_EVENT_TYPES: frozenset[str] = frozenset({"run.succeeded", "run.failed", "run.cancelled"})
 TERMINAL_EVENT_FOR_STATE = {

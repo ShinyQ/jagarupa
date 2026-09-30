@@ -45,7 +45,9 @@ class EntraCallerVerifier:
     def __init__(self, settings: Settings) -> None:
         tid = settings.azure_tenant_id
         self._audiences = settings.api_audiences
-        self._trusted = settings.trusted_caller_oids
+        # 011: the MCP identity (API_TOOL_CALLER_OIDS) is verified here too; the routes decide:
+        # web identity only on public routes, MCP identity only on /internal/v1/tools/*.
+        self._trusted = settings.trusted_caller_oids | settings.tool_caller_oids
         self._issuers = [
             f"https://login.microsoftonline.com/{tid}/v2.0",
             f"https://sts.windows.net/{tid}/",
@@ -74,6 +76,17 @@ class EntraCallerVerifier:
         return claims
 
 
+def refuse_tool_caller(request: Request, oid: str) -> None:
+    """011 caller guard: the MCP identity may call only `/internal/v1/tools/*`."""
+    services = getattr(request.app.state, "services", None)
+    settings = getattr(services, "settings", None)
+    if settings is None:
+        return
+    oid = oid.lower()
+    if oid in settings.tool_caller_oids and oid not in settings.trusted_caller_oids:
+        raise JrError("TOOL_CALLER_FORBIDDEN")
+
+
 @dataclass(frozen=True)
 class CallerIdentity:
     user_id: str
@@ -98,6 +111,7 @@ async def get_caller(
         raise JrError("UNAUTHENTICATED")
     verifier: CallerVerifier = request.app.state.caller_verifier
     claims = await asyncio.to_thread(verifier.verify, credentials.credentials)
+    refuse_tool_caller(request, str(claims.get("oid", "")))
 
     user_id = (x_jr_user_id or "").strip()
     if not USER_ID_RE.match(user_id):

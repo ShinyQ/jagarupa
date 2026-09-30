@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { findForbidden, lintPaths } from "./lint-mcp-schemas.mjs";
+import { findForbidden, findToolRules, lintPaths } from "./lint-mcp-schemas.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixture = join(here, "__fixtures__", "mcp-anyof.json");
@@ -39,4 +39,26 @@ test("CLI exits 1 on the negative fixture", () => {
   const run = spawnSync(process.execPath, [script, fixture], { encoding: "utf8" });
   assert.equal(run.status, 1);
   assert.match(run.stderr, /mcp-anyof\.json \/inputSchema\/properties\/target\/anyOf: anyOf/);
+});
+
+test("tool rules reject not, type arrays, open inputs, link outputs and approved", () => {
+  const tool = {
+    inputSchema: {
+      type: "object",
+      properties: { approved: { type: "boolean" }, q: { type: ["string", "null"] } },
+    },
+    outputSchema: {
+      type: "object",
+      properties: { imageUrl: { type: "string" }, tenantId: { type: "string" }, x: { not: {} } },
+    },
+  };
+  const kinds = findToolRules(tool).map((f) => f.keyword).sort();
+  assert.deepEqual(kinds, [
+    "approved-property",
+    "forbidden-output-field",
+    "forbidden-output-field",
+    "not",
+    "open-input-object",
+    "type-array",
+  ]);
 });

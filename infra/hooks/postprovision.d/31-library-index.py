@@ -94,6 +94,13 @@ def merge_index(current: dict[str, Any], fragment: dict[str, Any]) -> tuple[dict
     semantic = merged.setdefault("semantic", {})
     configs = semantic.setdefault("configurations", [])
     idx = next((i for i, c in enumerate(configs) if c.get("name") == sem["name"]), None)
+    if idx is not None:
+        # Keep content fields added by later features (011 step 33 adds campaignLabel).
+        owned = {f["fieldName"] for f in sem["prioritizedFields"]["prioritizedContentFields"]}
+        current_content = (configs[idx].get("prioritizedFields") or {}).get("prioritizedContentFields") or []
+        sem["prioritizedFields"]["prioritizedContentFields"] += [
+            {"fieldName": f["fieldName"]} for f in current_content if f.get("fieldName") not in owned
+        ]
     if idx is None:
         configs.append(sem)
         changes += 1

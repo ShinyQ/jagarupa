@@ -21,6 +21,7 @@ import {
   RULE_ID_PATTERN,
   SKU_ID_PATTERN,
 } from "@/lib/types/campaign";
+import { MAX_STYLE_REFS } from "@/lib/types/campaign-library";
 import { ENGINE_ID_PATTERN } from "@/lib/types/images";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -267,6 +268,19 @@ export function sanitizeBrief(
   }
   if (raw.fromRunId !== undefined) {
     brief.fromRunId = matching(RUN_ID_PATTERN, raw.fromRunId, "fromRunId");
+  }
+  if (raw.styleReferenceAssetIds !== undefined) {
+    const ids = uniqueList(
+      raw.styleReferenceAssetIds,
+      ASSET_ID_PATTERN,
+      0,
+      MAX_STYLE_REFS,
+      "styleReferenceAssetIds",
+    );
+    if (ids.length > 0) brief.styleReferenceAssetIds = ids;
+  }
+  if (raw.styleMemory !== undefined) {
+    brief.styleMemory = bool(raw.styleMemory, "styleMemory");
   }
   return brief;
 }

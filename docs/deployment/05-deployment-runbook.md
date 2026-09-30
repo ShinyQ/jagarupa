@@ -298,7 +298,7 @@ Expect `chat` (`gpt-6-luna`), `vision-judge` and `chat-fallback` (`gpt-6-sol`), 
 
 RBAC propagation: data-plane role assignments can take several minutes. The postprovision sub-scripts retry on 401/403 for up to 10 minutes (R19).
 
-> **MCP API key** ([03 section 7.1](03-infrastructure-as-code.md), [04](04-identity-rbac-config-secrets.md)): the preprovision hook generates `JR_MCP_API_KEY` once (`openssl rand -hex 32`) into `.azure/<env>/.env` (git-ignored; in CI a GitHub environment secret). Bicep receives it as a `@secure()` param and writes Key Vault secret `mcp-api-key`; `ca-jr-mcp` and `ca-jr-api` read it through Container Apps Key Vault references, and step 11 copies it into the Foundry connection `jr-mcp`. Never print it in logs.
+> **MCP API key** ([03 section 7.1](03-infrastructure-as-code.md), [04](04-identity-rbac-config-secrets.md)): the preprovision hook generates `JR_MCP_API_KEY` once (`openssl rand -hex 32`) into `.azure/<env>/.env` (git-ignored; in CI a GitHub environment secret). Bicep receives it as a `@secure()` param and writes Key Vault secret `mcp-api-key`; `ca-jr-mcp` and `ca-jr-api` read it through Container Apps Key Vault references, and (before 011) step 11 copied it into the Foundry connection `jr-mcp`; since 011 the connection uses the tenant key `mcp-key-t-umkm-busari` instead. Never print it in logs.
 
 ---
 
@@ -530,11 +530,19 @@ Expect a non-empty `text` that mentions clear space and at least one reference.
 
 ### Step 11. Postprovision: Foundry prompt agent with MCP tool connection to `ca-jr-mcp`
 
+> **As built (feature 011).** Post-provision step `infra/hooks/postprovision.d/35-foundry-jr-mcp.py` owns `jr-mcp` (the 002 core step `40_connections` now creates only `jr-kb-playbook-mcp` and `jr-appinsights`):
+> - **Connection key:** `x-api-key` is the current key of Key Vault secret `mcp-key-t-umkm-busari` (created by step `34-mcp-tenant-keys.py`), never the workflow key `mcp-api-key`. The MCP server maps it to tenant `t-umkm-busari` (caller class `connection`: `find_similar_assets`, `list_campaigns`, `validate_channel_spec` only; `save_asset` is unreachable). Rotate with `infra/scripts/mcp-tenant-key.sh rotate t-umkm-busari`, which re-runs step 35.
+> - **Agent attachment:** `jr-playbook-agent` is created by 008. When it exists, step 35 sets (new agent version only when something differs, other tools kept) the MCP tool `server_label=jagarupa_campaigns`, `project_connection_id=jr-mcp`, `allowed_tools=[find_similar_assets, list_campaigns, validate_channel_spec]`, `require_approval=always`. When it does not exist yet the step prints a warn line; re-run `azd hooks run postprovision` after 008 has created the agent.
+> - **Approval gate `always`:** the demo tenant's key is exercised only when a presenter approves the call in the Foundry portal playground. The 008 in-app "Tanya aturan" client answers every `mcp_approval_request` for `jagarupa_campaigns` with `approve=false`, so no seller of another tenant can trigger a `t-umkm-busari` read through the shared agent.
+> - **`jr-guardrail` tool controls:** 008 attaches `jr-guardrail` to `jr-playbook-agent` with tool call and tool response controls (indirect attacks, harms; **PREVIEW**). They cover the Foundry-hosted path only; the api tool service additionally runs Prompt Shields on captions and labels returned to connection callers and drops attacked items (`droppedForSafety`).
+> - The snippet and the `jr_assets` / `require_approval="never"` example below are the 002 research draft and are superseded by the settings above.
+> - Verify: `az rest --method get --resource https://ai.azure.com --url "$AZURE_AI_PROJECT_ENDPOINT/agents/jr-playbook-agent?api-version=v1" --query "versions.latest.definition.tools[?server_label=='jagarupa_campaigns']"` shows approval `always` and the three read tools.
+
 Creates two project connections and one prompt agent in `proj-jr-{env}`:
 
 | Object | Name | Auth | Target |
 |---|---|---|---|
-| Project connection | `jr-mcp` | `CustomKeys`, header `x-api-key` = Key Vault secret `mcp-api-key` | `https://<ca-jr-mcp FQDN>/mcp` |
+| Project connection | `jr-mcp` | `CustomKeys`, header `x-api-key` = current key of Key Vault secret `mcp-key-t-umkm-busari` (011) | `https://<ca-jr-mcp FQDN>/mcp` |
 | Project connection | `jr-kb-playbook-mcp` | `ProjectManagedIdentity`, audience `https://search.azure.com/` | `$AZURE_SEARCH_ENDPOINT/knowledgebases/kb-umkm-playbook/mcp?api-version=2026-08-01-preview` |
 | Prompt agent | `jr-playbook-agent` (per 00) | Foundry Agent Service | model deployment `chat` (`gpt-6-luna`; if Agent Service does not yet accept GPT-6, **UNVERIFIED**, use `kb-model`), tools: `jr_assets` (MCP) + `kb_brand` (KB MCP) |
 

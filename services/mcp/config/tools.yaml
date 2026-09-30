@@ -1,0 +1,21 @@
+# Tool allow-list per caller class (research R5) and per-tool timeout.
+callerClasses:
+  workflow:
+    - find_similar_assets
+    - list_campaigns
+    - validate_channel_spec
+    - save_asset
+  connection:
+    - find_similar_assets
+    - list_campaigns
+    - validate_channel_spec
+# Rate limit bucket per tool for workflow callers (connection callers share one bucket).
+buckets:
+  find_similar_assets: read
+  list_campaigns: read
+  validate_channel_spec: read
+  save_asset: save
+timeoutSeconds: 10
+# Free-text output strings are truncated to the output schema maxLength.
+outputText:
+  truncateToSchemaMaxLength: true

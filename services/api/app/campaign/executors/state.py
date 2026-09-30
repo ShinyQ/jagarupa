@@ -177,6 +177,8 @@ class CampaignState:
     references: list[ReferenceItem] = field(default_factory=list)
     style_refs: dict[str, bytes] = field(default_factory=dict)
     reference_notes: list[dict[str, str]] = field(default_factory=list)
+    # 011: final assets saved by the save step (`save_asset`).
+    final_asset_ids: list[str] = field(default_factory=list)
     generative: bool = True
     # Candidates
     n: int = 0

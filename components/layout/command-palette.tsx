@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   CornerDownLeft,
+  GalleryVerticalEnd,
   ImageIcon,
   Languages,
   type LucideIcon,
@@ -28,7 +29,11 @@ import {
 } from "@/components/ui/dialog";
 import { setLocaleAction } from "@/lib/actions/preferences/preferences.actions";
 import { isLocale } from "@/lib/i18n/locale";
-import { ENGINE_SETTINGS_HREF, SELLER_MENU } from "@/lib/nav/seller-menu";
+import {
+  CAMPAIGNS_HREF,
+  ENGINE_SETTINGS_HREF,
+  SELLER_MENU,
+} from "@/lib/nav/seller-menu";
 import { cn } from "@/lib/utils";
 
 type Entry = {
@@ -85,6 +90,13 @@ export default function CommandPalette({
         icon: item.icon,
         run: go(item.href),
       })),
+      {
+        id: "nav-campaigns",
+        group: "pages",
+        label: tNav("campaigns"),
+        icon: GalleryVerticalEnd,
+        run: go(CAMPAIGNS_HREF),
+      },
       {
         id: "nav-settings",
         group: "pages",

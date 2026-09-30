@@ -1,4 +1,4 @@
-// Starter alerts (research R18): A1, A4, A5, A6, A7, A15.
+// Starter alerts (research R18): A1, A4, A5, A6, A7, A15; 011 adds A17 and A18.
 param location string
 param envName string
 param tags object
@@ -53,6 +53,60 @@ resource a15 'Microsoft.Insights/scheduledQueryRules@2023-03-15-preview' = {
           timeAggregation: 'Count'
           operator: 'GreaterThan'
           threshold: 50
+          failingPeriods: { numberOfEvaluationPeriods: 1, minFailingPeriodsToAlert: 1 }
+        }
+      ]
+    }
+    actions: actions
+  }
+}
+
+// 011: the api found a tools/list hash that differs from contracts/mcp/tools.sha256 (tool poisoning guard).
+resource a17 'Microsoft.Insights/scheduledQueryRules@2023-03-15-preview' = {
+  name: 'alert-jr-${envName}-a17-mcp-tool-drift'
+  location: location
+  tags: tags
+  properties: {
+    displayName: 'A17 mcp tool list drift'
+    severity: 2
+    enabled: true
+    scopes: [appInsightsId]
+    evaluationFrequency: 'PT15M'
+    windowSize: 'PT15M'
+    criteria: {
+      allOf: [
+        {
+          query: 'union traces, customEvents | where cloud_RoleName == "jr-api" | where name == "jagarupa.mcp.hash_drift" or message has "jagarupa.mcp.hash_drift"'
+          timeAggregation: 'Count'
+          operator: 'GreaterThan'
+          threshold: 0
+          failingPeriods: { numberOfEvaluationPeriods: 1, minFailingPeriodsToAlert: 1 }
+        }
+      ]
+    }
+    actions: actions
+  }
+}
+
+// 011 research R8: the workflow fell back to in-process services instead of MCP.
+resource a18 'Microsoft.Insights/scheduledQueryRules@2023-03-15-preview' = {
+  name: 'alert-jr-${envName}-a18-mcp-fallback'
+  location: location
+  tags: tags
+  properties: {
+    displayName: 'A18 mcp fallback burst'
+    severity: 3
+    enabled: true
+    scopes: [appInsightsId]
+    evaluationFrequency: 'PT15M'
+    windowSize: 'PT15M'
+    criteria: {
+      allOf: [
+        {
+          query: 'union requests, dependencies | where cloud_RoleName == "jr-api" | where tostring(customDimensions["jagarupa.mcp.fallback"]) == "true"'
+          timeAggregation: 'Count'
+          operator: 'GreaterThan'
+          threshold: 5
           failingPeriods: { numberOfEvaluationPeriods: 1, minFailingPeriodsToAlert: 1 }
         }
       ]

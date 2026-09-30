@@ -1,0 +1,102 @@
+{
+  "$comment": "Additive fields owned by 011 for kinds 'final' and 'approved_campaign' in assets-idx (002 FR-022, 003 fields). Applied by infra/hooks/postprovision.d/33_campaign_index.py; no recreate. tenantId filter is always injected by the query builder.",
+  "index": "assets-idx",
+  "apiVersion": "2026-04-01",
+  "kindValuesAdd": [
+    "approved_campaign"
+  ],
+  "fields": [
+    {
+      "name": "approvedRole",
+      "type": "Edm.String",
+      "filterable": true,
+      "values": [
+        "composed",
+        "base"
+      ]
+    },
+    {
+      "name": "campaignId",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "runId",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "candidateId",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "composedAssetId",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "channelId",
+      "type": "Edm.String",
+      "filterable": true,
+      "facetable": true
+    },
+    {
+      "name": "occasion",
+      "type": "Edm.String",
+      "filterable": true,
+      "facetable": true
+    },
+    {
+      "name": "goal",
+      "type": "Edm.String",
+      "filterable": true,
+      "facetable": true
+    },
+    {
+      "name": "brandId",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "presetId",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "approvedAt",
+      "type": "Edm.DateTimeOffset",
+      "filterable": true,
+      "sortable": true
+    },
+    {
+      "name": "finalScore",
+      "type": "Edm.Double",
+      "filterable": true,
+      "sortable": true
+    },
+    {
+      "name": "approvalState",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "campaignLabel",
+      "type": "Edm.String",
+      "searchable": true,
+      "analyzer": "id.microsoft"
+    }
+  ],
+  "semanticAdd": {
+    "contentFields": [
+      "campaignLabel"
+    ]
+  },
+  "forbidden": [
+    "image bytes",
+    "blob paths",
+    "SAS or URLs",
+    "approver identity",
+    "people names"
+  ]
+}

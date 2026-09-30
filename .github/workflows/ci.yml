@@ -36,6 +36,7 @@ jobs:
           filters: |
             mcp:
               - 'services/mcp/**'
+              - 'contracts/mcp/**'
               - '.github/workflows/ci.yml'
             infra:
               - 'infra/**'
@@ -119,7 +120,7 @@ jobs:
         run: uv run ruff check .
 
       - name: Contract, tenancy, runs, credits, queue, library, brand, images and campaign tests
-        run: uv run pytest -q tests/contract tests/tenancy tests/runs tests/credits tests/queue tests/library tests/brand tests/images tests/campaign
+        run: uv run pytest -q tests/contract tests/tenancy tests/runs tests/credits tests/queue tests/library tests/brand tests/images tests/campaign tests/campaign_library tests/mcp_client
 
   mcp:
     name: Mcp (ruff, tests)
@@ -231,7 +232,9 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
-          "$RUNNER_TEMP/gitleaks" git . --config .gitleaks.toml --redact --no-banner
+          # Scan the history of the checked-out ref only; fetch-depth 0 also fetches other
+          # branches, whose findings belong to their own pull requests.
+          "$RUNNER_TEMP/gitleaks" git . --config .gitleaks.toml --redact --no-banner --log-opts="HEAD"
 
   workflow-guard:
     name: Workflow guard (OIDC only in deploy.yml)

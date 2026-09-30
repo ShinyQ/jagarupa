@@ -112,6 +112,18 @@ class Settings(BaseSettings):
     azure_ai_project_endpoint: str = ""
     campaign_agent_timeout_seconds: float = Field(default=60.0, gt=0, le=300)
 
+    # Campaign library and MCP (feature 011). The api calls the MCP server with the workflow key
+    # and a tenant context token signed by the Key Vault key (MCP_SIGNER_KEY_ID, versionless id);
+    # only API_TOOL_CALLER_OIDS (id-jr-mcp) may call /internal/v1/tools/*.
+    mcp_server_url: str = ""
+    mcp_api_key: str = ""
+    mcp_signer_key_id: str = ""
+    mcp_client_enabled: bool = True
+    mcp_call_timeout_seconds: float = Field(default=10.0, gt=0, le=30)
+    api_tool_caller_oids: str = ""
+    campaign_art_director_mcp_tools: bool = False
+    campaign_library_config_path: Path = SERVICE_ROOT / "config" / "campaign_library.yaml"
+
     # Observability
     applicationinsights_connection_string: str = ""
 
@@ -170,6 +182,10 @@ class Settings(BaseSettings):
     @property
     def trusted_caller_oids(self) -> set[str]:
         return {oid.lower() for oid in _csv(self.api_trusted_caller_oids)}
+
+    @property
+    def tool_caller_oids(self) -> set[str]:
+        return {oid.lower() for oid in _csv(self.api_tool_caller_oids)}
 
     @property
     def api_audiences(self) -> list[str]:

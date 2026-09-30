@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "id": "14",
+  "runId": "r-01JRUN0000000000000001",
+  "seq": 14,
+  "type": "campaign.style_refs_selected",
+  "ts": "2026-09-30T02:05:00Z",
+  "data": {
+    "refs": [
+      {
+        "assetId": "la-01JBASE000000000000001",
+        "campaignId": "cr-01JCAMPA1GN00000000001",
+        "source": "pinned",
+        "rank": 1
+      },
+      {
+        "assetId": "la-01JBASE000000000000002",
+        "campaignId": "cr-01JCAMPA1GN00000000002",
+        "source": "memory",
+        "rank": 2
+      }
+    ],
+    "styleMemory": true,
+    "via": "mcp"
+  }
+}

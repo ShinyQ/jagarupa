@@ -1,0 +1,102 @@
+{
+  "name": "save_asset",
+  "description": "Save one composed asset of a finished run as a final asset and index it for the campaign library. Never approves anything: approval is a human decision in JagaRupa. The tenant and run come from the server context, never from arguments.",
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "composedAssetId",
+      "idempotencyKey"
+    ],
+    "properties": {
+      "composedAssetId": {
+        "type": "string",
+        "maxLength": 43,
+        "pattern": "^ca-[0-9A-Za-z]{10,40}$"
+      },
+      "idempotencyKey": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 90,
+        "pattern": "^r-[0-9A-Za-z]{10,40}:ca-[0-9A-Za-z]{10,40}$",
+        "description": "runId:composedAssetId; repeated calls return the same final asset"
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "ok",
+      "finalAssetId",
+      "composedAssetId",
+      "campaignId",
+      "reviewStatus",
+      "version",
+      "indexed",
+      "createdAt",
+      "errorCode"
+    ],
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      },
+      "finalAssetId": {
+        "type": "string",
+        "maxLength": 43,
+        "description": "Empty on error"
+      },
+      "composedAssetId": {
+        "type": "string",
+        "maxLength": 43
+      },
+      "campaignId": {
+        "type": "string",
+        "maxLength": 43
+      },
+      "reviewStatus": {
+        "type": "string",
+        "enum": [
+          "ready_for_approval",
+          "needs_review",
+          "none"
+        ],
+        "description": "none on error; never approved"
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10
+      },
+      "indexed": {
+        "type": "boolean"
+      },
+      "createdAt": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "ISO date-time; empty on error"
+      },
+      "errorCode": {
+        "type": "string",
+        "enum": [
+          "",
+          "NOT_FOUND",
+          "NOT_ELIGIBLE",
+          "CALLER_NOT_ALLOWED",
+          "STORAGE_ERROR",
+          "BAD_ARGS",
+          "RATE_LIMITED",
+          "TIMEOUT",
+          "INTERNAL"
+        ],
+        "description": "Empty string when the call succeeded"
+      }
+    }
+  }
+}

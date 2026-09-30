@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/campaign-library/final-asset.v1.schema.json",
+  "title": "Final asset record v1 (jr/assets, type final_asset)",
+  "description": "Stored by save_asset. No approved field exists; approvalState is written only by the 010 decision listener. tenantId is the partition key and is never returned by any api or tool. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "tenantId",
+    "brandId",
+    "runId",
+    "campaignId",
+    "composedAssetId",
+    "candidateId",
+    "channelId",
+    "occasion",
+    "goal",
+    "skuClusterId",
+    "productNameAtSave",
+    "presetId",
+    "scores",
+    "flags",
+    "reviewStatus",
+    "approvalState",
+    "styleRefs",
+    "idempotencyKey",
+    "version",
+    "contentHash",
+    "savedVia",
+    "indexed",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^fa-[0-9A-Za-z]{10,40}$"
+    },
+    "type": {
+      "const": "final_asset"
+    },
+    "tenantId": {
+      "type": "string"
+    },
+    "brandId": {
+      "type": "string"
+    },
+    "runId": {
+      "type": "string"
+    },
+    "campaignId": {
+      "type": "string",
+      "pattern": "^cr-[0-9A-Za-z]{10,40}$"
+    },
+    "composedAssetId": {
+      "type": "string",
+      "pattern": "^ca-[0-9A-Za-z]{10,40}$"
+    },
+    "candidateId": {
+      "type": "string"
+    },
+    "channelId": {
+      "type": "string"
+    },
+    "occasion": {
+      "type": "string"
+    },
+    "goal": {
+      "type": "string"
+    },
+    "skuClusterId": {
+      "type": "string",
+      "description": "SKU cluster of the run's single product (every UMKM run has exactly one)"
+    },
+    "productNameAtSave": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "presetId": {
+      "type": "string"
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brand",
+        "slop",
+        "finalPassed"
+      ],
+      "properties": {
+        "brand": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "slop": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "finalPassed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "string",
+        "maxLength": 40
+      }
+    },
+    "reviewStatus": {
+      "type": "string",
+      "enum": [
+        "ready_for_approval",
+        "needs_review"
+      ]
+    },
+    "approvalState": {
+      "type": "string",
+      "enum": [
+        "pending_approval",
+        "in_review",
+        "awaiting_signoff",
+        "changes_requested",
+        "approved",
+        "rejected",
+        "withdrawn"
+      ]
+    },
+    "styleRefs": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "source",
+          "rank"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "pinned",
+              "memory",
+              "library_fallback"
+            ]
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          }
+        }
+      }
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "maxLength": 90
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "savedVia": {
+      "type": "string",
+      "enum": [
+        "mcp",
+        "in_process"
+      ]
+    },
+    "indexed": {
+      "type": "boolean"
+    },
+    "indexedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

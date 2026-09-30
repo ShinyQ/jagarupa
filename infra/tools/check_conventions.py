@@ -94,6 +94,8 @@ def static_checks() -> list[str]:
     mcp = module_params(arm, "jr-app-mcp")
     if mcp.get("external") is not True:
         errors.append("ca-jr-mcp must have external ingress (Foundry Agent Service reaches it)")
+    if mcp.get("maxReplicas") != 1:
+        errors.append("ca-jr-mcp must run at most 1 replica on dev (011 in-memory rate limits)")
 
     for path in INFRA.rglob("*"):
         if not path.is_file() or path.name in SKIP_FORBIDDEN or ".venv" in path.parts or "tests" in path.parts:

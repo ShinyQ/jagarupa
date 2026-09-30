@@ -1,0 +1,25 @@
+{
+  "campaigns": [
+    {
+      "campaignId": "cr-01JCAMPA1GN00000000001",
+      "runId": "r-01JRUN0000000000000001",
+      "label": "Keripik Pedas Level 5, Harbolnas 12.12, Promo",
+      "goal": "promo",
+      "occasion": "harbolnas_12_12",
+      "skuId": "sku-01JKERIPIKPEDAS000001",
+      "productName": "Keripik Pedas Level 5",
+      "channelIds": [
+        "shopee_gallery",
+        "ig_feed_4x5",
+        "whatsapp_status"
+      ],
+      "approvedAssetCount": 3,
+      "approvedAt": "2026-09-28T09:12:00Z",
+      "bestFinalScore": 88,
+      "coverAssetId": "la-01JAPPR0VED0000000001"
+    }
+  ],
+  "nextCursor": "",
+  "droppedForSafety": 0,
+  "errorCode": ""
+}

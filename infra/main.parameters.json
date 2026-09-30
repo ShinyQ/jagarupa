@@ -43,6 +43,8 @@
     "apiExists": { "value": "${SERVICE_API_RESOURCE_EXISTS=false}" },
     "mcpExists": { "value": "${SERVICE_MCP_RESOURCE_EXISTS=false}" },
     "runGlobalConcurrency": { "value": "${JR_RUN_GLOBAL_CONCURRENCY=2}" },
+    "mcpKeyTenants": { "value": "${JR_MCP_KEY_TENANTS=t-umkm-busari}" },
+    "mcpTenantKeysReady": { "value": "${JR_MCP_TENANT_KEYS_READY=false}" },
     "mcpApiKey": { "value": "${JR_MCP_API_KEY}" },
     "authSessionSecret": { "value": "${JR_AUTH_SESSION_SECRET}" },
     "budgetAmount": { "value": "${JR_BUDGET_AMOUNT=150}" },

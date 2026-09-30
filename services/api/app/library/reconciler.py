@@ -14,7 +14,7 @@ import asyncio
 import contextlib
 import logging
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from app.core.ids import iso, utcnow
 from app.core.telemetry import span
@@ -49,6 +49,8 @@ class LibraryReconciler:
         self.tenants = tenants
         self.runs = runs
         self._task: asyncio.Task[None] | None = None
+        # Additional per-tenant repairs registered by later features (011: campaign entries).
+        self.after_tenant: list[Any] = []
 
     # One pass ------------------------------------------------------------------------------
 
@@ -74,6 +76,8 @@ class LibraryReconciler:
             with span("jagarupa.library.reconcile", tenant=tenant_id):
                 try:
                     await self._tenant(ctx, stats)
+                    for repair in self.after_tenant:
+                        await repair(ctx)
                 except Exception:  # noqa: BLE001 - one tenant never blocks the others
                     logger.exception("library reconcile failed for %s", tenant_id)
         return stats

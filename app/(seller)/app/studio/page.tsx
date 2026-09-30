@@ -3,20 +3,23 @@ import Link from "next/link";
 
 import { History, ImageIcon, Palette } from "lucide-react";
 
-import { BriefFormUmkm } from "@/components/campaign/brief-form-umkm";
+import { type BriefStyleRefs, BriefFormUmkm } from "@/components/campaign/brief-form-umkm";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { MessageBar } from "@/components/ui/message-bar";
+import { getBrand } from "@/lib/actions/brand/brand.actions";
 import { getCampaignRun } from "@/lib/actions/campaign/detail.actions";
+import { previewStyleMemory } from "@/lib/actions/campaign-library/style-memory.actions";
 import { getCampaignOptions } from "@/lib/actions/campaign/options.actions";
 import { getEngineCatalog } from "@/lib/actions/images/catalog.actions";
 import { listSkuClusters } from "@/lib/actions/library/skus.actions";
 import { RUN_ID_PATTERN } from "@/lib/actions/runs/runs.types";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { STUDIO_REPLAYS_HREF } from "@/lib/nav/seller-menu";
+import { ASSET_ID_PATTERN } from "@/lib/types/campaign";
 
 export async function generateMetadata() {
   const t = await getTranslations("studio");
@@ -24,8 +27,30 @@ export async function generateMetadata() {
 }
 
 /**
+ * Resolves "Pakai gayanya" (`?styleRef=<baseAssetId>`, 011 T059) on the server:
+ * the pin is kept only when the api returns it as an eligible pinned reference.
+ */
+async function resolveStyleRefs(styleRef: string | null): Promise<BriefStyleRefs | null> {
+  const brand = await getBrand();
+  const brandId = brand.ok ? brand.data.brandId : null;
+  if (!brandId) return null;
+  if (!styleRef) return { brandId, initialPins: [], notice: null };
+  const preview = await previewStyleMemory({ brandId, pinned: [styleRef] });
+  const pinned = preview.ok
+    ? preview.data.refs.find((r) => r.source === "pinned" && r.assetId === styleRef)
+    : undefined;
+  return pinned
+    ? {
+        brandId,
+        initialPins: [{ assetId: pinned.assetId, campaignId: pinned.campaignId, url: pinned.url }],
+        notice: "prefilled",
+      }
+    : { brandId, initialPins: [], notice: "prefillMissing" };
+}
+
+/**
  * Studio brief form (006 US1, T038, T040). `?fromRunId=` restores the brief of
- * a finished run as a new run (FR-007).
+ * a finished run as a new run (FR-007); `?styleRef=` pins a campaign style (011).
  */
 export default async function StudioPage({
   searchParams,
@@ -35,14 +60,17 @@ export default async function StudioPage({
   const params = await searchParams;
   const rawFrom = typeof params.fromRunId === "string" ? params.fromRunId : null;
   const fromRunId = rawFrom && RUN_ID_PATTERN.test(rawFrom) ? rawFrom : null;
+  const rawStyleRef = typeof params.styleRef === "string" ? params.styleRef : null;
+  const styleRef = rawStyleRef && ASSET_ID_PATTERN.test(rawStyleRef) ? rawStyleRef : null;
   const t = await getTranslations("studio");
 
-  const [options, catalog, skus, ctx, source] = await Promise.all([
+  const [options, catalog, skus, ctx, source, styleRefs] = await Promise.all([
     getCampaignOptions(),
     getEngineCatalog(),
     listSkuClusters(),
     getTenantContext(),
     fromRunId ? getCampaignRun(fromRunId) : Promise.resolve(null),
+    resolveStyleRefs(styleRef),
   ]);
 
   const thumbs: Record<string, string | null> = {};
@@ -135,6 +163,7 @@ export default async function StudioPage({
         initialBrief={restored}
         fromRunId={restored ? fromRunId : null}
         canStart={canStart}
+        styleRefs={styleRefs}
       />
     </PageContainer>
   );

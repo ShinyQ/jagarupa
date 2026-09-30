@@ -3,8 +3,8 @@ name: Deploy (dev)
 # CD for the single `dev` environment (feature 002, research R16 and R17).
 # OIDC federated login as sp-jr-gh-dev (no secrets), azd provision when infra changed or
 # requested, azd deploy per changed or selected service, then the Playwright happy path
-# and the 001 live cross-tenant suite. This is the only workflow allowed to request an
-# OIDC token (checked by the workflow-guard job in ci.yml).
+# and the 001 live cross-tenant suite, then the 011 MCP live check. This is the only
+# workflow allowed to request an OIDC token (checked by the workflow-guard job in ci.yml).
 on:
   push:
     branches: [main]
@@ -105,6 +105,7 @@ jobs:
               - 'services/api/**'
             mcp:
               - 'services/mcp/**'
+              - 'contracts/mcp/**'
             infra:
               - 'infra/**'
               - 'azure.yaml'
@@ -234,6 +235,8 @@ jobs:
           JR_RUN_GLOBAL_CONCURRENCY: ${{ vars.JR_RUN_GLOBAL_CONCURRENCY || '2' }}
           JR_BUDGET_AMOUNT: ${{ vars.JR_BUDGET_AMOUNT || '150' }}
           JR_REMOTE_BUILD: ${{ vars.JR_REMOTE_BUILD || 'false' }}
+          JR_MCP_KEY_TENANTS: ${{ vars.JR_MCP_KEY_TENANTS || 't-umkm-busari' }}
+          JR_MCP_TENANT_KEYS_READY: ${{ vars.JR_MCP_TENANT_KEYS_READY || 'false' }}
         run: |
           if ! azd env select "$AZURE_ENV_NAME" > /dev/null 2>&1; then
             azd env new "$AZURE_ENV_NAME" --no-prompt \
@@ -254,7 +257,8 @@ jobs:
             CHAT_REASONING_EFFORT JUDGE_REASONING_EFFORT FALLBACK_REASONING_EFFORT JUDGE_BORDERLINE_MARGIN \
             JR_IMAGE_MODEL_DEFAULT JR_IMAGE_GPT2_CAPACITY JR_DEPLOY_IMAGE_FLARE JR_DEPLOY_IMAGE_FLUX \
             JR_DEPLOY_IMAGE_KONTEXT JR_DEPLOY_IMAGE_MINI JR_DEPLOY_IMAGE_GPT15 JR_DEPLOY_IMAGE_MAI \
-            JR_IMAGE_ALLOW_PREVIEW JR_RUN_GLOBAL_CONCURRENCY JR_BUDGET_AMOUNT JR_REMOTE_BUILD; do
+            JR_IMAGE_ALLOW_PREVIEW JR_RUN_GLOBAL_CONCURRENCY JR_BUDGET_AMOUNT JR_REMOTE_BUILD \
+            JR_MCP_KEY_TENANTS JR_MCP_TENANT_KEYS_READY; do
             set_value "$name" "${!name}"
           done
           echo "azd environment '$AZURE_ENV_NAME' configured (values not printed)."
@@ -367,6 +371,29 @@ jobs:
           uv sync --frozen
           uv run pytest -q -m live tests/tenancy
 
+      - name: MCP live check (011)
+        if: steps.preflight.outputs.ready == 'true' && !inputs.skip_e2e && steps.web.outputs.uri != ''
+        id: mcp_live
+        run: |
+          if [ ! -f services/api/scripts/mcp_live_check.py ]; then
+            echo "services/api/scripts/mcp_live_check.py not present; MCP live check skipped." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          get() { azd env get-value "$1" 2>/dev/null || true; }
+          SERVICE_MCP_URI=$(get SERVICE_MCP_URI)
+          AZURE_KEY_VAULT_ENDPOINT=$(get AZURE_KEY_VAULT_ENDPOINT)
+          MCP_SIGNER_KEY_ID=$(get MCP_SIGNER_KEY_ID)
+          MCP_TENANT_KEY_SECRETS=$(get MCP_TENANT_KEY_SECRETS)
+          AZURE_COSMOS_ENDPOINT=$(get AZURE_COSMOS_ENDPOINT)
+          AZURE_SEARCH_ENDPOINT=$(get AZURE_SEARCH_ENDPOINT)
+          AZURE_STORAGE_BLOB_ENDPOINT=$(get AZURE_STORAGE_BLOB_ENDPOINT)
+          export SERVICE_MCP_URI AZURE_KEY_VAULT_ENDPOINT MCP_SIGNER_KEY_ID MCP_TENANT_KEY_SECRETS
+          export AZURE_COSMOS_ENDPOINT AZURE_SEARCH_ENDPOINT AZURE_STORAGE_BLOB_ENDPOINT
+          export MCP_SERVER_URL="${SERVICE_MCP_URI%/}/mcp" APP_ENV=development
+          cd services/api
+          uv sync --frozen
+          uv run python -m scripts.mcp_live_check --env dev
+
       - name: Upload Playwright report
         if: always() && steps.preflight.outputs.ready == 'true' && !inputs.skip_e2e
         uses: actions/upload-artifact@v7
@@ -389,6 +416,7 @@ jobs:
           SKIP_E2E: ${{ inputs.skip_e2e || false }}
           E2E_OUTCOME: ${{ steps.e2e.outcome }}
           LIVE_OUTCOME: ${{ steps.live.outcome }}
+          MCP_LIVE_OUTCOME: ${{ steps.mcp_live.outcome }}
         run: |
           image_runs=0
           if [ -f test-results/quota-guard.jsonl ]; then
@@ -410,6 +438,7 @@ jobs:
             echo "| Web URL | ${WEB_URI:-unknown} |"
             echo "| E2E result | $e2e |"
             echo "| Live suite | ${LIVE_OUTCOME:-not run} |"
+            echo "| MCP live check | ${MCP_LIVE_OUTCOME:-not run} |"
             echo "| Image runs used | $image_runs |"
             echo ""
             echo "Note: an api redeploy restarts \`ca-jr-api\` (single replica); in-flight runs are dropped,"

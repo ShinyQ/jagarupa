@@ -33,6 +33,7 @@ import type {
   LoopIterationData,
   PickReceivedData,
   PickRequestedData,
+  StyleRefsSelectedData,
 } from "@/lib/types/campaign";
 import {
   ENGINE_LABEL_KEYS,
@@ -46,6 +47,7 @@ import { CandidateImage } from "../candidate-image";
 import { SEVERITY_TAG } from "../finding-overlay";
 import { LoopIndicator } from "../loop-indicator";
 import { ReferencesStep } from "../references-step";
+import { StyleRefsSelected } from "../style-refs-selected";
 import { useCampaignText } from "../use-campaign-text";
 
 export type RendererContext = {
@@ -277,6 +279,10 @@ const CopyReady: Renderer = ({ event }) => {
   return <p>{data.flagged ? t("timeline.copyFlagged") : t("timeline.copyReady")}</p>;
 };
 
+const StyleRefsEvent: Renderer = ({ event }) => (
+  <StyleRefsSelected data={event.data as unknown as StyleRefsSelectedData} showTitle />
+);
+
 const Partial: Renderer = ({ event, ctx }) => {
   const data = event.data as unknown as ImagePartialData;
   return <ImagePartialEvent data={data} showImage={!ctx.shownGenerations.has(data.generationId)} />;
@@ -356,6 +362,7 @@ export const TIMELINE_RENDERERS: Partial<Record<RunEvent["type"], Renderer>> = {
   "guardian.verdict": VerdictEvent,
   "loop.iteration": LoopEvent,
   "copy.ready": CopyReady,
+  "campaign.style_refs_selected": StyleRefsEvent,
 };
 
 export function Fallback() {

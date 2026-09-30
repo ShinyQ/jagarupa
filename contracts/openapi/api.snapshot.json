@@ -448,6 +448,112 @@
         "title": "BriefFields",
         "type": "object"
       },
+      "BriefSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "channelIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Channelids",
+            "type": "array"
+          },
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "occasion": {
+            "title": "Occasion",
+            "type": "string"
+          },
+          "skuId": {
+            "title": "Skuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal",
+          "occasion",
+          "skuId",
+          "channelIds"
+        ],
+        "title": "BriefSummary",
+        "type": "object"
+      },
+      "CampaignActions": {
+        "additionalProperties": false,
+        "properties": {
+          "auditRecordId": {
+            "default": "",
+            "title": "Auditrecordid",
+            "type": "string"
+          },
+          "canReuseStyle": {
+            "title": "Canreusestyle",
+            "type": "boolean"
+          },
+          "canViewAudit": {
+            "title": "Canviewaudit",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canReuseStyle",
+          "canViewAudit"
+        ],
+        "title": "CampaignActions",
+        "type": "object"
+      },
+      "CampaignAsset": {
+        "additionalProperties": false,
+        "properties": {
+          "altText": {
+            "maxLength": 300,
+            "title": "Alttext",
+            "type": "string"
+          },
+          "assetId": {
+            "title": "Assetid",
+            "type": "string"
+          },
+          "baseAssetId": {
+            "title": "Baseassetid",
+            "type": "string"
+          },
+          "channelId": {
+            "title": "Channelid",
+            "type": "string"
+          },
+          "finalScore": {
+            "title": "Finalscore",
+            "type": "number"
+          },
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assetId",
+          "baseAssetId",
+          "channelId",
+          "finalScore",
+          "width",
+          "height",
+          "url",
+          "altText"
+        ],
+        "title": "CampaignAsset",
+        "type": "object"
+      },
       "CampaignBrief": {
         "additionalProperties": false,
         "description": "Structured brief submitted by the Studio (contracts/campaign/campaign-brief.v1).",
@@ -671,6 +777,20 @@
             ],
             "title": "Showregistration",
             "type": "string"
+          },
+          "styleMemory": {
+            "default": true,
+            "title": "Stylememory",
+            "type": "boolean"
+          },
+          "styleReferenceAssetIds": {
+            "items": {
+              "pattern": "^la-[0-9A-Za-z]{10,40}$",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "title": "Stylereferenceassetids",
+            "type": "array"
           },
           "useStorePhotos": {
             "default": false,
@@ -920,6 +1040,20 @@
             "title": "Showregistration",
             "type": "string"
           },
+          "styleMemory": {
+            "default": true,
+            "title": "Stylememory",
+            "type": "boolean"
+          },
+          "styleReferenceAssetIds": {
+            "items": {
+              "pattern": "^la-[0-9A-Za-z]{10,40}$",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "title": "Stylereferenceassetids",
+            "type": "array"
+          },
           "useStorePhotos": {
             "default": false,
             "title": "Usestorephotos",
@@ -932,6 +1066,134 @@
           "languages"
         ],
         "title": "CampaignBriefDraft",
+        "type": "object"
+      },
+      "CampaignCard": {
+        "additionalProperties": false,
+        "properties": {
+          "approvedAssetCount": {
+            "title": "Approvedassetcount",
+            "type": "integer"
+          },
+          "approvedAt": {
+            "title": "Approvedat",
+            "type": "string"
+          },
+          "bestFinalScore": {
+            "title": "Bestfinalscore",
+            "type": "number"
+          },
+          "campaignId": {
+            "title": "Campaignid",
+            "type": "string"
+          },
+          "channelIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Channelids",
+            "type": "array"
+          },
+          "coverAssetId": {
+            "title": "Coverassetid",
+            "type": "string"
+          },
+          "coverUrl": {
+            "title": "Coverurl",
+            "type": "string"
+          },
+          "goal": {
+            "enum": [
+              "promo",
+              "new_product",
+              "occasion",
+              "awareness"
+            ],
+            "title": "Goal",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 120,
+            "title": "Label",
+            "type": "string"
+          },
+          "occasion": {
+            "title": "Occasion",
+            "type": "string"
+          },
+          "productName": {
+            "maxLength": 80,
+            "title": "Productname",
+            "type": "string"
+          },
+          "runId": {
+            "title": "Runid",
+            "type": "string"
+          },
+          "skuId": {
+            "title": "Skuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaignId",
+          "runId",
+          "label",
+          "goal",
+          "occasion",
+          "skuId",
+          "productName",
+          "channelIds",
+          "approvedAssetCount",
+          "approvedAt",
+          "bestFinalScore",
+          "coverAssetId",
+          "coverUrl"
+        ],
+        "title": "CampaignCard",
+        "type": "object"
+      },
+      "CampaignDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "$ref": "#/components/schemas/CampaignActions"
+          },
+          "approverRoles": {
+            "items": {
+              "const": "owner",
+              "type": "string"
+            },
+            "title": "Approverroles",
+            "type": "array"
+          },
+          "assets": {
+            "items": {
+              "$ref": "#/components/schemas/CampaignAsset"
+            },
+            "title": "Assets",
+            "type": "array"
+          },
+          "brandId": {
+            "title": "Brandid",
+            "type": "string"
+          },
+          "brief": {
+            "$ref": "#/components/schemas/BriefSummary"
+          },
+          "campaign": {
+            "$ref": "#/components/schemas/CampaignCard"
+          }
+        },
+        "required": [
+          "campaign",
+          "brandId",
+          "brief",
+          "assets",
+          "approverRoles",
+          "actions"
+        ],
+        "title": "CampaignDetail",
         "type": "object"
       },
       "CampaignEstimate": {
@@ -1087,6 +1349,33 @@
           "brandReady"
         ],
         "title": "CampaignOptions",
+        "type": "object"
+      },
+      "CampaignPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CampaignCard"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "nextCursor": {
+            "title": "Nextcursor",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "total"
+        ],
+        "title": "CampaignPage",
         "type": "object"
       },
       "CampaignProfileView": {
@@ -5108,6 +5397,161 @@
         "title": "SelfTestInput",
         "type": "object"
       },
+      "SimilarItem": {
+        "additionalProperties": false,
+        "properties": {
+          "altText": {
+            "maxLength": 300,
+            "title": "Alttext",
+            "type": "string"
+          },
+          "assetId": {
+            "title": "Assetid",
+            "type": "string"
+          },
+          "campaignId": {
+            "title": "Campaignid",
+            "type": "string"
+          },
+          "channelId": {
+            "title": "Channelid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "approved_campaign",
+              "library"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "enum": [
+                "same_product",
+                "same_channel",
+                "same_occasion",
+                "visual_match",
+                "text_match",
+                "same_preset"
+              ],
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "role": {
+            "enum": [
+              "composed",
+              "base",
+              "none"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assetId",
+          "kind",
+          "role",
+          "campaignId",
+          "channelId",
+          "score",
+          "reasons",
+          "url",
+          "altText"
+        ],
+        "title": "SimilarItem",
+        "type": "object"
+      },
+      "SimilarPage": {
+        "additionalProperties": false,
+        "properties": {
+          "fallback": {
+            "enum": [
+              "none",
+              "text_only"
+            ],
+            "title": "Fallback",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SimilarItem"
+            },
+            "maxItems": 12,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "fallback"
+        ],
+        "title": "SimilarPage",
+        "type": "object"
+      },
+      "SimilarRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "default": "",
+            "maxLength": 43,
+            "title": "Assetid",
+            "type": "string"
+          },
+          "channelId": {
+            "default": "",
+            "maxLength": 41,
+            "title": "Channelid",
+            "type": "string"
+          },
+          "occasion": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Occasion",
+            "type": "string"
+          },
+          "queryText": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Querytext",
+            "type": "string"
+          },
+          "scope": {
+            "default": "approved",
+            "enum": [
+              "approved",
+              "library"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "skuId": {
+            "default": "",
+            "maxLength": 44,
+            "title": "Skuid",
+            "type": "string"
+          },
+          "topK": {
+            "default": 12,
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Topk",
+            "type": "integer"
+          }
+        },
+        "title": "SimilarRequest",
+        "type": "object"
+      },
       "SimilarResult": {
         "properties": {
           "items": {
@@ -5243,6 +5687,72 @@
           "assetIds"
         ],
         "title": "SplitRequest",
+        "type": "object"
+      },
+      "StyleMemoryPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "reason": {
+            "enum": [
+              "ok",
+              "no_approved_campaigns",
+              "slots_full"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/StyleRef"
+            },
+            "maxItems": 2,
+            "title": "Refs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "enabled",
+          "reason",
+          "refs"
+        ],
+        "title": "StyleMemoryPreview",
+        "type": "object"
+      },
+      "StyleRef": {
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "title": "Assetid",
+            "type": "string"
+          },
+          "campaignId": {
+            "title": "Campaignid",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "pinned",
+              "memory"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assetId",
+          "campaignId",
+          "source",
+          "url"
+        ],
+        "title": "StyleRef",
         "type": "object"
       },
       "TaglinePatch": {
@@ -7806,6 +8316,662 @@
         "summary": "Resolved Brand {profile, rubric, rules_packs} (resolved-brand.v1).",
         "tags": [
           "brand"
+        ]
+      }
+    },
+    "/api/v1/campaign-library/campaigns": {
+      "get": {
+        "operationId": "listLibraryCampaigns",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "channelId",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 41,
+              "title": "Channelid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "occasion",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 40,
+              "title": "Occasion",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skuId",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 44,
+              "title": "Skuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "approvedFrom",
+            "required": false,
+            "schema": {
+              "default": "",
+              "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "title": "Approvedfrom",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "approvedTo",
+            "required": false,
+            "schema": {
+              "default": "",
+              "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "title": "Approvedto",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Cursor",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "List Campaigns",
+        "tags": [
+          "campaign-library"
+        ]
+      }
+    },
+    "/api/v1/campaign-library/campaigns/{campaignId}": {
+      "get": {
+        "operationId": "getLibraryCampaign",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaignId",
+            "required": true,
+            "schema": {
+              "pattern": "^cr-[0-9A-Za-z]{10,40}$",
+              "title": "Campaignid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Campaign",
+        "tags": [
+          "campaign-library"
+        ]
+      }
+    },
+    "/api/v1/campaign-library/similar": {
+      "post": {
+        "operationId": "findSimilarCampaignLibraryAssets",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimilarRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Find Similar",
+        "tags": [
+          "campaign-library"
+        ]
+      }
+    },
+    "/api/v1/campaign-library/style-memory/preview": {
+      "get": {
+        "operationId": "previewStyleMemory",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "brandId",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "title": "Brandid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skuId",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 44,
+              "title": "Skuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "occasion",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 40,
+              "title": "Occasion",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "channelIds",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Channelids"
+            }
+          },
+          {
+            "in": "query",
+            "name": "presetId",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 60,
+              "title": "Presetid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pinned",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 2,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pinned"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StyleMemoryPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Preview Style Memory",
+        "tags": [
+          "campaign-library"
         ]
       }
     },

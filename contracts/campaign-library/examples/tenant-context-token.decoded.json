@@ -1,0 +1,18 @@
+{
+  "header": {
+    "alg": "ES256",
+    "kid": "https://kv-jr-dev-abcde.vault.azure.net/keys/mcp-tenant-context-signer/0a1b2c",
+    "typ": "jr-tct+jwt"
+  },
+  "claims": {
+    "iss": "jr-api",
+    "aud": "jr-mcp",
+    "cls": "workflow",
+    "tid": "t-umkm-busari",
+    "run": "r-01JRUN0000000000000001",
+    "iat": 1790720000,
+    "nbf": 1790720000,
+    "exp": 1790720300,
+    "jti": "01JTOKEN000000000000000001"
+  }
+}

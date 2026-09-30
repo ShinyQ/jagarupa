@@ -34,7 +34,8 @@ services:
     host: containerapp
     docker:
       path: ./Dockerfile
-      context: .
+      # Repo root, so contracts/mcp/ ships in the image (services/mcp/Dockerfile.dockerignore).
+      context: ../..
       platform: linux/amd64
       tag: ${JR_IMAGE_TAG}
       remoteBuild: false

@@ -24,6 +24,7 @@ import { FindingOverlay } from "./finding-overlay";
 import { FindingsList } from "./findings-list";
 import { ReplayBadge } from "./replay-badge";
 import type { CampaignModel } from "./run-model";
+import { StyleRefsSelected } from "./style-refs-selected";
 import { useCampaignText } from "./use-campaign-text";
 
 const OUTCOME_COLOR: Record<ResultOutcome, BadgeColor> = {
@@ -146,6 +147,7 @@ export function ResultView({
           ) : null}
         </ul>
         {result?.degraded ? <p className="text-caption text-neutral-fg3">{t("degraded")}</p> : null}
+        {model.styleRefs ? <StyleRefsSelected data={model.styleRefs} showTitle /> : null}
 
         <div className="flex flex-wrap gap-2">
           <Link href={studioRestoreHref(runId)} className={buttonVariants({ variant: "outline", className: "min-h-11" })}>

@@ -41,6 +41,10 @@ AUDIT_ACTIONS = {
     "campaign.replay_pinned",
     "campaign.replay_unpinned",
     "safety.g3_dropped",
+    # 011 campaign library and MCP
+    "final_asset.saved",
+    "campaign.style_refs_used",
+    "mcp.tenant_key_rotated",
 }
 
 

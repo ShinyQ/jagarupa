@@ -1,0 +1,8 @@
+# Token buckets per (tenant, caller class, bucket), refilled per minute (research R15).
+# Refusals are HTTP 429 with Retry-After; calls are never queued.
+workflow:
+  readPerMin: 120
+  savePerMin: 30
+connection:
+  perMin: 30
+replicaPerMin: 600

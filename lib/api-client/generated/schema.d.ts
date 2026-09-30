@@ -212,6 +212,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/campaign-library/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Campaigns */
+        get: operations["listLibraryCampaigns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/campaign-library/campaigns/{campaignId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Campaign */
+        get: operations["getLibraryCampaign"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/campaign-library/similar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find Similar */
+        post: operations["findSimilarCampaignLibraryAssets"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/campaign-library/style-memory/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Style Memory */
+        get: operations["previewStyleMemory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/campaigns/estimate": {
         parameters: {
             query?: never;
@@ -1012,6 +1080,48 @@ export interface components {
             /** Visible */
             visible: string[];
         };
+        /** BriefSummary */
+        BriefSummary: {
+            /** Channelids */
+            channelIds: string[];
+            /** Goal */
+            goal: string;
+            /** Occasion */
+            occasion: string;
+            /** Skuid */
+            skuId: string;
+        };
+        /** CampaignActions */
+        CampaignActions: {
+            /**
+             * Auditrecordid
+             * @default
+             */
+            auditRecordId: string;
+            /** Canreusestyle */
+            canReuseStyle: boolean;
+            /** Canviewaudit */
+            canViewAudit: boolean;
+        };
+        /** CampaignAsset */
+        CampaignAsset: {
+            /** Alttext */
+            altText: string;
+            /** Assetid */
+            assetId: string;
+            /** Baseassetid */
+            baseAssetId: string;
+            /** Channelid */
+            channelId: string;
+            /** Finalscore */
+            finalScore: number;
+            /** Height */
+            height: number;
+            /** Url */
+            url: string;
+            /** Width */
+            width: number;
+        };
         /**
          * CampaignBrief
          * @description Structured brief submitted by the Studio (contracts/campaign/campaign-brief.v1).
@@ -1070,6 +1180,13 @@ export interface components {
              * @enum {string}
              */
             showRegistration: "none" | "PIRT" | "BPOM_MD" | "BPOM_ML" | "BPOM_NA";
+            /**
+             * Stylememory
+             * @default true
+             */
+            styleMemory: boolean;
+            /** Stylereferenceassetids */
+            styleReferenceAssetIds?: string[];
             /**
              * Usestorephotos
              * @default false
@@ -1137,10 +1254,61 @@ export interface components {
              */
             showRegistration: "none" | "PIRT" | "BPOM_MD" | "BPOM_ML" | "BPOM_NA";
             /**
+             * Stylememory
+             * @default true
+             */
+            styleMemory: boolean;
+            /** Stylereferenceassetids */
+            styleReferenceAssetIds?: string[];
+            /**
              * Usestorephotos
              * @default false
              */
             useStorePhotos: boolean;
+        };
+        /** CampaignCard */
+        CampaignCard: {
+            /** Approvedassetcount */
+            approvedAssetCount: number;
+            /** Approvedat */
+            approvedAt: string;
+            /** Bestfinalscore */
+            bestFinalScore: number;
+            /** Campaignid */
+            campaignId: string;
+            /** Channelids */
+            channelIds: string[];
+            /** Coverassetid */
+            coverAssetId: string;
+            /** Coverurl */
+            coverUrl: string;
+            /**
+             * Goal
+             * @enum {string}
+             */
+            goal: "promo" | "new_product" | "occasion" | "awareness";
+            /** Label */
+            label: string;
+            /** Occasion */
+            occasion: string;
+            /** Productname */
+            productName: string;
+            /** Runid */
+            runId: string;
+            /** Skuid */
+            skuId: string;
+        };
+        /** CampaignDetail */
+        CampaignDetail: {
+            actions: components["schemas"]["CampaignActions"];
+            /** Approverroles */
+            approverRoles: "owner"[];
+            /** Assets */
+            assets: components["schemas"]["CampaignAsset"][];
+            /** Brandid */
+            brandId: string;
+            brief: components["schemas"]["BriefSummary"];
+            campaign: components["schemas"]["CampaignCard"];
         };
         /** CampaignEstimate */
         CampaignEstimate: {
@@ -1195,6 +1363,15 @@ export interface components {
             products: components["schemas"]["ProductOption"][];
             /** Promotypes */
             promoTypes: components["schemas"]["OptionItem"][];
+        };
+        /** CampaignPage */
+        CampaignPage: {
+            /** Items */
+            items: components["schemas"]["CampaignCard"][];
+            /** Nextcursor */
+            nextCursor: string;
+            /** Total */
+            total: number;
         };
         /** CampaignProfileView */
         CampaignProfileView: {
@@ -2539,6 +2716,82 @@ export interface components {
              */
             note?: string | null;
         };
+        /** SimilarItem */
+        SimilarItem: {
+            /** Alttext */
+            altText: string;
+            /** Assetid */
+            assetId: string;
+            /** Campaignid */
+            campaignId: string;
+            /** Channelid */
+            channelId: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "approved_campaign" | "library";
+            /** Reasons */
+            reasons: ("same_product" | "same_channel" | "same_occasion" | "visual_match" | "text_match" | "same_preset")[];
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "composed" | "base" | "none";
+            /** Score */
+            score: number;
+            /** Url */
+            url: string;
+        };
+        /** SimilarPage */
+        SimilarPage: {
+            /**
+             * Fallback
+             * @enum {string}
+             */
+            fallback: "none" | "text_only";
+            /** Items */
+            items: components["schemas"]["SimilarItem"][];
+        };
+        /** SimilarRequest */
+        SimilarRequest: {
+            /**
+             * Assetid
+             * @default
+             */
+            assetId: string;
+            /**
+             * Channelid
+             * @default
+             */
+            channelId: string;
+            /**
+             * Occasion
+             * @default
+             */
+            occasion: string;
+            /**
+             * Querytext
+             * @default
+             */
+            queryText: string;
+            /**
+             * Scope
+             * @default approved
+             * @enum {string}
+             */
+            scope: "approved" | "library";
+            /**
+             * Skuid
+             * @default
+             */
+            skuId: string;
+            /**
+             * Topk
+             * @default 12
+             */
+            topK: number;
+        };
         /** SimilarResult */
         SimilarResult: {
             /** Items */
@@ -2583,6 +2836,32 @@ export interface components {
             assetIds: string[];
             /** Name */
             name?: string | null;
+        };
+        /** StyleMemoryPreview */
+        StyleMemoryPreview: {
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "ok" | "no_approved_campaigns" | "slots_full";
+            /** Refs */
+            refs: components["schemas"]["StyleRef"][];
+        };
+        /** StyleRef */
+        StyleRef: {
+            /** Assetid */
+            assetId: string;
+            /** Campaignid */
+            campaignId: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "pinned" | "memory";
+            /** Url */
+            url: string;
         };
         /** TaglinePatch */
         TaglinePatch: {
@@ -3685,6 +3964,243 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listLibraryCampaigns: {
+        parameters: {
+            query?: {
+                channelId?: string;
+                occasion?: string;
+                skuId?: string;
+                approvedFrom?: string;
+                approvedTo?: string;
+                search?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignPage"];
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getLibraryCampaign: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                campaignId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDetail"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    findSimilarCampaignLibraryAssets: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimilarRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimilarPage"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    previewStyleMemory: {
+        parameters: {
+            query: {
+                brandId: string;
+                skuId?: string;
+                occasion?: string;
+                channelIds?: string[] | null;
+                presetId?: string;
+                pinned?: string[] | null;
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StyleMemoryPreview"];
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
                 };
             };
         };

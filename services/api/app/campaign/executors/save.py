@@ -172,6 +172,12 @@ def audit_record(state: CampaignState) -> dict[str, Any]:
             f"{p.get('packId')}@{p.get('version')}" for p in (brand.rules_packs if brand else [])
         ][:30],
         "referenceAssetIds": [f"{r.role}:{r.assetId}" for r in state.references][:10],
+        # 011 FR-045: style references and their source (pinned, memory, library_fallback).
+        "styleRefs": [
+            {"assetId": r.get("assetId"), "source": r.get("source"), "rank": r.get("rank")}
+            for r in state.campaign.get("styleRefs") or []
+        ][:2],
+        "finalAssetIds": list(state.final_asset_ids)[:10],
         "candidates": [_candidate_audit(c) for c in state.candidates.values()][:12],
         "engineRequested": image.get("requestedEngine"),
         "engineServed": image.get("servedEngine"),
@@ -225,9 +231,41 @@ def audit_record(state: CampaignState) -> dict[str, Any]:
     }
 
 
+async def save_final_assets(state: CampaignState, wctx: WorkflowContext) -> None:
+    """011 FR-023: `save_asset` (through MCP, in-process fallback) for every composed asset,
+    before the 010 approval hook creates the request. Never fails the run."""
+    services = state.deps.campaign_library
+    compose = state.compose
+    asset_ids = list(compose.asset_ids) if compose is not None and compose.asset_ids else []
+    if services is None or not asset_ids:
+        return
+    saved = failed = 0
+    via = "in_process"
+    for asset_id in asset_ids:
+        try:
+            output, via = await services.save_asset(state.ctx, asset_id, state.run_id)
+        except Exception:  # noqa: BLE001 - FR-023: saving never fails the run
+            logger.exception("save_asset failed for run %s", state.run_id)
+            failed += 1
+            continue
+        if output.get("ok"):
+            saved += 1
+            state.final_asset_ids.append(output["finalAssetId"])
+        else:
+            failed += 1
+    await step(
+        wctx,
+        state,
+        "save",
+        "completed",
+        params={"phase": "save.mcp", "saved": saved, "failed": failed, "via": via},
+    )
+
+
 async def run_save(state: CampaignState, wctx: WorkflowContext) -> None:
     await out(wctx, state, CampaignEmitter.progress_event("save"))
     await step(wctx, state, "save", "started")
+    await save_final_assets(state, wctx)
     result = build_result(state)
     try:
         with campaign_span("save", state.ctx, run_id=state.run_id, jagarupa__hook="save_approval"):

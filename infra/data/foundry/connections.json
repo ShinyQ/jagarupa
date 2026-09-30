@@ -7,7 +7,7 @@
         "authType": "CustomKeys",
         "target": "{{MCP_URL}}",
         "isSharedToAll": true,
-        "credentials": {"keys": {"x-api-key": "{{MCP_API_KEY}}"}},
+        "credentials": {"keys": {"x-api-key": "{{MCP_TENANT_KEY}}"}},
         "metadata": {"ApiType": "Azure"}
       }
     },
