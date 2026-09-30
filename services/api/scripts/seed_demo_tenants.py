@@ -23,9 +23,7 @@ async def seed() -> int:
             IdentityClaims("demo", "demo", "demo", "demo@jagarupa.local", True, "Juri Demo")
         )
         state = "created" if created else "already present"
-        print(
-            f"{DEMO_TENANT_ID}: {state}; {resolved.user_id} -> {resolved.active_tenant_id}"
-        )
+        print(f"{DEMO_TENANT_ID}: {state}; {resolved.user_id} -> {resolved.active_tenant_id}")
     finally:
         await services.close()
     return 0
