@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/brandbook/ask-event.v1.schema.json",
+  "title": "Ask the brand book stream event v1",
+  "description": "One SSE `data:` payload of POST /api/v1/brand-book/ask; SSE `event:` equals `type`. Text deltas carry `{{cite:N}}` tokens whose N matches `citations[].marker`. Not resumable; never persisted. Flat: no anyOf, oneOf or allOf. No tenant ids in api responses.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "seq",
+    "data"
+  ],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "ask.started",
+        "ask.delta",
+        "ask.citation",
+        "ask.tool",
+        "ask.notice",
+        "ask.completed",
+        "ask.error"
+      ]
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "askId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^ask-[0-9A-Za-z]{10,40}$"
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "marker": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              },
+              "refId": {
+                "type": "string",
+                "maxLength": 20
+              },
+              "sourceFile": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "page": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 2000
+              },
+              "section": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200
+              },
+              "ruleIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$",
+                  "maxLength": 40
+                },
+                "maxItems": 20
+              },
+              "excerpt": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "marker",
+              "refId",
+              "sourceFile",
+              "page",
+              "section",
+              "ruleIds",
+              "excerpt"
+            ]
+          },
+          "maxItems": 20
+        },
+        "tool": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "knowledge_base_retrieve",
+            "find_similar_assets",
+            "list_campaigns",
+            "validate_channel_spec",
+            null
+          ]
+        },
+        "toolStatus": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "started",
+            "completed",
+            "failed",
+            null
+          ]
+        },
+        "noticeCode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "source_ignored_for_safety",
+            "answer_uncited",
+            "direct_mode",
+            "history_truncated",
+            null
+          ]
+        },
+        "mode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "agent",
+            "direct",
+            null
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "chat",
+            "kb-model",
+            null
+          ]
+        },
+        "latencyMs": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "citationCount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "uncited": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "errorCode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "ASK_TIMEOUT",
+            "ASK_UNAVAILABLE",
+            "ASK_INPUT_BLOCKED",
+            "ASK_RATE_LIMITED",
+            "ASK_NOT_READY",
+            null
+          ]
+        },
+        "retryable": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "askId",
+        "text",
+        "citations",
+        "tool",
+        "toolStatus",
+        "noticeCode",
+        "mode",
+        "model",
+        "latencyMs",
+        "citationCount",
+        "uncited",
+        "errorCode",
+        "retryable"
+      ],
+      "description": "Every field is present; fields not used by an event type are null (or empty arrays)."
+    }
+  }
+}

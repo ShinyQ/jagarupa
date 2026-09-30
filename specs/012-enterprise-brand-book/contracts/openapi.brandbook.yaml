@@ -1,0 +1,464 @@
+openapi: 3.1.0
+info:
+  title: JagaRupa api, enterprise brand book, Foundry IQ and rubric editor surface (012)
+  version: 0.12.0
+  description: >
+    Additive fragment merged into contracts/openapi/api.snapshot.json. Paths are api paths behind the web tier.
+    Server Actions (lib/actions/brandbook/, lib/actions/brands/) call every JSON operation through internalFetch.
+    Two operations need a URL and are reached through BFF Route Handlers: the streamed file PUT
+    (app/api/v1/brand-books/uploads/[versionId]/files/[fileKey]/route.ts) and the Ask stream
+    (app/api/v1/brand-book/ask/route.ts). Tenant and person come only from the verified caller context (001 X-JR-* headers);
+    no tenant id, Search object, connection or agent name in bodies, queries, paths or responses. Objects of other tenants are
+    indistinguishable from not found. UMKM tenants get 403 TIER_NOT_ALLOWED. Flat schemas (no anyOf, oneOf, allOf).
+    Demo sessions: all GET plus POST /api/v1/brand-book/ask; every other mutation 403.
+paths:
+  /api/v1/brand-books:
+    get:
+      operationId: getBrandBookOverview
+      summary: Registry state, indexing status, active version and version history of the tenant's primary brand (or brandId).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/BrandIdQuery" }]
+      responses:
+        "200": { description: Overview, content: { application/json: { schema: { $ref: "#/components/schemas/BrandBookOverview" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-books/uploads:
+    post:
+      operationId: declareBrandBookUpload
+      summary: Admin declares a new brand book version (files, sizes, hashes); returns version id and BFF PUT paths.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/UploadDeclaration" } } } }
+      responses:
+        "201": { description: Declared, content: { application/json: { schema: { $ref: "#/components/schemas/UploadDeclared" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-books/uploads/{versionId}/files/{fileKey}:
+    put:
+      operationId: putBrandBookFile
+      summary: Streamed file body (only through the BFF route). Size and sha256 must match the declaration.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/VersionId" }, { $ref: "#/components/parameters/FileKey" }]
+      requestBody: { required: true, content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+      responses:
+        "204": { description: Stored }
+        "404": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-books/uploads/{versionId}/commit:
+    post:
+      operationId: commitBrandBookUpload
+      summary: Starts run kind brand_book_validate.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/VersionId" }]
+      responses:
+        "202": { $ref: "#/components/responses/RunAccepted" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-books/versions/{versionId}:
+    get:
+      operationId: getBrandBookVersion
+      summary: Version detail with validation report, indexing and probe results, files (fileKey, kind, name, size) and allowed actions.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/VersionId" }]
+      responses:
+        "200": { description: Detail, content: { application/json: { schema: { $ref: "#/components/schemas/BrandBookVersionView" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-books/versions/{versionId}/activate:
+    post:
+      operationId: activateBrandBookVersion
+      summary: Admin starts run kind brand_book_activate (one operation per tenant at a time).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/VersionId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ActivateRequest" } } } }
+      responses:
+        "202": { $ref: "#/components/responses/RunAccepted" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-books/versions/{versionId}/files/{fileKey}/link:
+    post:
+      operationId: getBrandBookFileLink
+      summary: 15-minute per-blob read link for one file of a version (001 helper).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/VersionId" }, { $ref: "#/components/parameters/FileKey" }]
+      responses:
+        "200": { description: Link, content: { application/json: { schema: { $ref: "#/components/schemas/ReadLink" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-books/reindex:
+    post:
+      operationId: reindexBrandBook
+      summary: Admin starts run kind brand_book_reindex (at most once per 10 minutes per tenant).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "202": { $ref: "#/components/responses/RunAccepted" }
+        "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-books/probes:
+    get:
+      operationId: getBrandBookProbes
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Probes, content: { application/json: { schema: { $ref: "#/components/schemas/ProbeSet" } } } }
+    put:
+      operationId: putBrandBookProbes
+      summary: Admin replaces the probe set (If-Match). Lowering probeMinimum is audited.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/IfMatch" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ProbeSet" } } } }
+      responses:
+        "200": { description: Saved, content: { application/json: { schema: { $ref: "#/components/schemas/ProbeSet" } } } }
+        "412": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-book/ask:
+    post:
+      operationId: askBrandBook
+      summary: Streams an answer from the tenant's brand agent (or direct mode) as text/event-stream of ask-event.v1. Not resumable, not persisted.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "ask-request.v1.schema.json" } } } }
+      responses:
+        "200": { description: Event stream, content: { text/event-stream: { schema: { $ref: "ask-event.v1.schema.json" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/v1/brands:
+    get:
+      operationId: listEnterpriseBrands
+      summary: Brands and sub-brands of the tenant with active versions, status and whether a draft exists.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
+      responses:
+        "200": { description: Brands, content: { application/json: { schema: { $ref: "#/components/schemas/BrandList" } } } }
+  /api/v1/brands/{brandId}/editor-options:
+    get:
+      operationId: getBrandEditorOptions
+      summary: Lock map with reasons and sources, allowed ranges, optional packs offered by 008, rule ids of the active brand book version, sub-brand allowlist.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/BrandId" }]
+      responses:
+        "200": { description: Options, content: { application/json: { schema: { $ref: "#/components/schemas/EditorOptions" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/brands/{brandId}/versions:
+    get:
+      operationId: listBrandVersions
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/BrandId" }]
+      responses:
+        "200": { description: History, content: { application/json: { schema: { $ref: "#/components/schemas/VersionList" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/brands/{brandId}/versions/{version}:
+    get:
+      operationId: getBrandVersion
+      summary: One version (enterprise-brand-version.v1 or sub-brand-overlay.v1 without storage fields).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/BrandId" }, { $ref: "#/components/parameters/Version" }]
+      responses:
+        "200": { description: Version, content: { application/json: { schema: { type: object } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/brands/{brandId}/diff:
+    get:
+      operationId: diffBrandVersions
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { $ref: "#/components/parameters/BrandId" }
+        - { name: from, in: query, required: true, schema: { type: string, pattern: "^([1-9][0-9]*|draft)$" } }
+        - { name: to, in: query, required: true, schema: { type: string, pattern: "^([1-9][0-9]*|draft)$" } }
+      responses:
+        "200": { description: Diff, content: { application/json: { schema: { $ref: "#/components/schemas/Diff" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/brands/{brandId}/draft:
+    get:
+      operationId: getBrandDraft
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/BrandId" }]
+      responses:
+        "200": { description: Draft with ETag header, content: { application/json: { schema: { $ref: "enterprise-brand-draft.v1.schema.json" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: createBrandDraft
+      summary: Admin creates the draft from the active version (409 if one exists).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/BrandId" }]
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "enterprise-brand-draft.v1.schema.json" } } } }
+        "409": { $ref: "#/components/responses/Error" }
+    put:
+      operationId: saveBrandDraft
+      summary: Admin saves profile, rubric, packs or overlay; returns validation and classification. Refuses locked values.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/BrandId" }, { $ref: "#/components/parameters/IfMatch" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DraftSave" } } } }
+      responses:
+        "200": { description: Saved, content: { application/json: { schema: { $ref: "enterprise-brand-draft.v1.schema.json" } } } }
+        "412": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: discardBrandDraft
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/BrandId" }, { $ref: "#/components/parameters/IfMatch" }]
+      responses:
+        "204": { description: Discarded }
+        "412": { $ref: "#/components/responses/Error" }
+  /api/v1/brands/{brandId}/draft/submit:
+    post:
+      operationId: submitBrandDraft
+      summary: Admin submits; neutral or tightening drafts publish at once, loosening drafts go to awaiting_approval.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/BrandId" }, { $ref: "#/components/parameters/IfMatch" }]
+      responses:
+        "200": { description: Outcome, content: { application/json: { schema: { $ref: "#/components/schemas/SubmitOutcome" } } } }
+        "412": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/brands/{brandId}/draft/approve:
+    post:
+      operationId: approveBrandDraft
+      summary: Compliance member other than the submitter approves an awaiting_approval draft; publishes a new version.
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/BrandId" }, { $ref: "#/components/parameters/IfMatch" }]
+      responses:
+        "200": { description: Published, content: { application/json: { schema: { $ref: "#/components/schemas/SubmitOutcome" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/brands/{brandId}/draft/reject:
+    post:
+      operationId: rejectBrandDraft
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/BrandId" }, { $ref: "#/components/parameters/IfMatch" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/RejectRequest" } } } }
+      responses:
+        "200": { description: Returned to editing, content: { application/json: { schema: { $ref: "enterprise-brand-draft.v1.schema.json" } } } }
+        "403": { $ref: "#/components/responses/Error" }
+  /api/v1/brands/{brandId}/rollback:
+    post:
+      operationId: rollbackBrand
+      summary: Admin creates a draft copying an earlier version and submits it (approval path if loosening).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/BrandId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/RollbackRequest" } } } }
+      responses:
+        "200": { description: Outcome, content: { application/json: { schema: { $ref: "#/components/schemas/SubmitOutcome" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/brands/{brandId}/sub-brands:
+    post:
+      operationId: createSubBrand
+      summary: Admin creates a sub-brand under a parent brand (empty overlay, not selectable until first publish).
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/BrandId" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SubBrandCreate" } } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/BrandSummary" } } } }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/brands/{brandId}/deactivate:
+    post:
+      operationId: deactivateSubBrand
+      parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/BrandId" }]
+      responses:
+        "200": { description: Deactivated, content: { application/json: { schema: { $ref: "#/components/schemas/BrandSummary" } } } }
+        "422": { $ref: "#/components/responses/Error" }
+components:
+  parameters:
+    UserId: { name: X-JR-User-Id, in: header, required: true, schema: { type: string, maxLength: 80 } }
+    TenantId: { name: X-JR-Tenant-Id, in: header, required: true, description: Set by the web tier from the session only, schema: { type: string, maxLength: 64 } }
+    IfMatch: { name: If-Match, in: header, required: true, schema: { type: string, maxLength: 80 } }
+    BrandId: { name: brandId, in: path, required: true, schema: { type: string, pattern: "^b-[0-9A-Za-z]{10,40}$" } }
+    BrandIdQuery: { name: brandId, in: query, schema: { type: string, pattern: "^$|^b-[0-9A-Za-z]{10,40}$", default: "" } }
+    VersionId: { name: versionId, in: path, required: true, schema: { type: string, pattern: "^bbv-b-[0-9A-Za-z]{10,40}-[1-9][0-9]*$" } }
+    FileKey: { name: fileKey, in: path, required: true, schema: { type: string, pattern: "^(pdf|rules|logo-(l1|l2|l3)-(full|reversed|mono_black|mono_white))$" } }
+    Version: { name: version, in: path, required: true, schema: { type: integer, minimum: 1 } }
+  responses:
+    Error: { description: 001 error envelope, content: { application/json: { schema: { $ref: "#/components/schemas/ErrorEnvelope" } } } }
+    RunAccepted: { description: Run admitted, content: { application/json: { schema: { type: object, additionalProperties: false, required: [runId], properties: { runId: { type: string, pattern: "^r-[0-9A-Za-z]{10,40}$" } } } } } }
+  schemas:
+    ErrorEnvelope:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, messageKey, details]
+          properties:
+            code: { type: string, maxLength: 60 }
+            messageKey: { type: string, maxLength: 120 }
+            details: { type: object, maxProperties: 20 }
+    IndexingStatus:
+      type: object
+      additionalProperties: false
+      required: [state, lastSyncStart, lastSyncEnd, itemsProcessed, itemsFailed, activeVersion, probe, operationRunId]
+      properties:
+        state: { type: string, enum: [not_provisioned, idle, indexing, ready, degraded, failed] }
+        lastSyncStart: { type: [string, "null"], format: date-time }
+        lastSyncEnd: { type: [string, "null"], format: date-time }
+        itemsProcessed: { type: integer, minimum: 0 }
+        itemsFailed: { type: integer, minimum: 0 }
+        activeVersion: { type: [integer, "null"], minimum: 1 }
+        probe:
+          type: [object, "null"]
+          additionalProperties: false
+          required: [passed, total, minimum, at]
+          properties:
+            passed: { type: integer, minimum: 0 }
+            total: { type: integer, minimum: 0 }
+            minimum: { type: integer, minimum: 0 }
+            at: { type: string, format: date-time }
+        operationRunId: { type: [string, "null"], maxLength: 60 }
+    BrandBookOverview:
+      type: object
+      additionalProperties: false
+      required: [brandId, registryState, agentReady, agentModel, indexing, versions, canManage]
+      properties:
+        brandId: { type: string, pattern: "^b-[0-9A-Za-z]{10,40}$" }
+        registryState: { type: string, enum: [not_provisioned, provisioning, ready, failed] }
+        agentReady: { type: boolean }
+        agentModel: { type: [string, "null"], enum: [chat, kb-model, null] }
+        indexing: { $ref: "#/components/schemas/IndexingStatus" }
+        versions: { type: array, maxItems: 100, items: { $ref: "#/components/schemas/BrandBookVersionSummary" } }
+        canManage: { type: boolean }
+    BrandBookVersionSummary:
+      type: object
+      additionalProperties: false
+      required: [versionId, version, status, uploadedAt, pages, ruleCount, probePassed, probeTotal]
+      properties:
+        versionId: { type: string, maxLength: 60 }
+        version: { type: integer, minimum: 1 }
+        status: { type: string, enum: [uploaded, validating, rejected, ready_to_activate, activating, active, failed, superseded] }
+        uploadedAt: { type: string, format: date-time }
+        pages: { type: [integer, "null"], minimum: 0 }
+        ruleCount: { type: [integer, "null"], minimum: 0 }
+        probePassed: { type: [integer, "null"], minimum: 0 }
+        probeTotal: { type: [integer, "null"], minimum: 0 }
+    BrandBookVersionView:
+      type: object
+      additionalProperties: false
+      required: [summary, files, validation, indexing, probeResults, allowedActions]
+      properties:
+        summary: { $ref: "#/components/schemas/BrandBookVersionSummary" }
+        files:
+          type: array
+          maxItems: 14
+          items:
+            type: object
+            additionalProperties: false
+            required: [fileKey, kind, name, sizeBytes]
+            properties:
+              fileKey: { type: string, maxLength: 40 }
+              kind: { type: string, enum: [pdf, rules, logo] }
+              name: { type: string, maxLength: 200 }
+              sizeBytes: { type: integer, minimum: 1 }
+        validation: { type: [object, "null"], description: brand-book-version.v1 validation block }
+        indexing: { type: [object, "null"], description: brand-book-version.v1 indexing block }
+        probeResults: { type: array, maxItems: 10, items: { type: object, additionalProperties: false, required: [probeId, questionId, expectedRuleId, passed, rank], properties: { probeId: { type: string, maxLength: 24 }, questionId: { type: string, maxLength: 300 }, expectedRuleId: { type: string, maxLength: 40 }, passed: { type: boolean }, rank: { type: [integer, "null"] } } } }
+        allowedActions: { type: array, maxItems: 5, items: { type: string, enum: [activate, retry, open_file, reindex] } }
+    UploadDeclaration:
+      type: object
+      additionalProperties: false
+      required: [brandId, files, residencyAcknowledged]
+      properties:
+        brandId: { type: string, pattern: "^b-[0-9A-Za-z]{10,40}$" }
+        residencyAcknowledged: { const: true }
+        files:
+          type: array
+          minItems: 2
+          maxItems: 14
+          items:
+            type: object
+            additionalProperties: false
+            required: [fileKey, name, sizeBytes, sha256, contentType]
+            properties:
+              fileKey: { type: string, pattern: "^(pdf|rules|logo-(l1|l2|l3)-(full|reversed|mono_black|mono_white))$" }
+              name: { type: string, maxLength: 200 }
+              sizeBytes: { type: integer, minimum: 1, maximum: 52428800 }
+              sha256: { type: string, pattern: "^[0-9a-f]{64}$" }
+              contentType: { type: string, enum: [application/pdf, text/markdown, image/png, image/svg+xml] }
+    UploadDeclared:
+      type: object
+      additionalProperties: false
+      required: [versionId, version, putPaths]
+      properties:
+        versionId: { type: string, maxLength: 60 }
+        version: { type: integer, minimum: 1 }
+        putPaths: { type: array, maxItems: 14, items: { type: object, additionalProperties: false, required: [fileKey, path], properties: { fileKey: { type: string, maxLength: 40 }, path: { type: string, maxLength: 200 } } } }
+    ActivateRequest:
+      type: object
+      additionalProperties: false
+      required: [lowTextCoverageConfirmed]
+      properties:
+        lowTextCoverageConfirmed: { type: boolean }
+    ReadLink:
+      type: object
+      additionalProperties: false
+      required: [url, expiresAt]
+      properties:
+        url: { type: string, maxLength: 2048 }
+        expiresAt: { type: string, format: date-time }
+    ProbeSet:
+      type: object
+      additionalProperties: false
+      required: [probes, probeMinimum]
+      properties:
+        probes: { type: array, maxItems: 10, items: { type: object, additionalProperties: false, required: [probeId, questionId, questionEn, expectedRuleId], properties: { probeId: { type: string, pattern: "^pr-[0-9a-z]{2,20}$" }, questionId: { type: string, minLength: 3, maxLength: 300 }, questionEn: { type: [string, "null"], maxLength: 300 }, expectedRuleId: { type: string, pattern: "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$" } } } }
+        probeMinimum: { type: integer, minimum: 0, maximum: 10 }
+    BrandSummary:
+      type: object
+      additionalProperties: false
+      required: [brandId, name, kind, parentBrandId, status, activeVersion, hasDraft, draftState]
+      properties:
+        brandId: { type: string, pattern: "^b-[0-9A-Za-z]{10,40}$" }
+        name: { type: string, maxLength: 80 }
+        kind: { type: string, enum: [brand, sub_brand] }
+        parentBrandId: { type: [string, "null"], maxLength: 44 }
+        status: { type: string, enum: [none, draft_only, active, inactive] }
+        activeVersion: { type: [integer, "null"], minimum: 1 }
+        hasDraft: { type: boolean }
+        draftState: { type: [string, "null"], enum: [editing, awaiting_approval, null] }
+    BrandList:
+      type: object
+      additionalProperties: false
+      required: [brands]
+      properties:
+        brands: { type: array, maxItems: 100, items: { $ref: "#/components/schemas/BrandSummary" } }
+    EditorOptions:
+      type: object
+      additionalProperties: false
+      required: [locks, ranges, optionalPacks, ruleIds, subBrandAllowlist, cobrandLabels]
+      properties:
+        locks: { type: array, maxItems: 300, items: { type: object, additionalProperties: false, required: [path, source, reasonKey], properties: { path: { type: string, maxLength: 200 }, source: { type: string, enum: [tier, pack, tier_template, category, platform] }, reasonKey: { type: string, maxLength: 120 } } } }
+        ranges: { type: object, additionalProperties: false, required: [weightMin, weightMax, legalMinWeight, passFloor, passCeiling, ratioMin, ratioMax], properties: { weightMin: { type: integer }, weightMax: { type: integer }, legalMinWeight: { type: integer }, passFloor: { type: integer }, passCeiling: { type: integer }, ratioMin: { type: number }, ratioMax: { type: number } } }
+        optionalPacks: { type: array, maxItems: 50, items: { type: object, additionalProperties: false, required: [packId, latestVersion, titleKey, enabled], properties: { packId: { type: string, maxLength: 60 }, latestVersion: { type: integer }, titleKey: { type: string, maxLength: 120 }, enabled: { type: boolean } } } }
+        ruleIds: { type: array, maxItems: 500, items: { type: string, maxLength: 40 } }
+        subBrandAllowlist: { type: array, maxItems: 20, items: { type: string, maxLength: 60 } }
+        cobrandLabels: { type: array, maxItems: 5, items: { type: string, maxLength: 60 } }
+    DraftSave:
+      type: object
+      additionalProperties: false
+      required: [profile, rubric, rulesPacks, overlay]
+      properties:
+        profile: { type: [object, "null"], description: enterprise-profile.v1 }
+        rubric: { type: [object, "null"], description: rubric.v1 }
+        rulesPacks: { type: [array, "null"], maxItems: 30, items: { type: object } }
+        overlay: { type: [object, "null"], description: sub-brand-overlay.v1 $defs overlay }
+    SubmitOutcome:
+      type: object
+      additionalProperties: false
+      required: [outcome, version, looseningItems]
+      properties:
+        outcome: { type: string, enum: [published, awaiting_approval] }
+        version: { type: [integer, "null"], minimum: 1 }
+        looseningItems: { type: array, maxItems: 200, items: { type: object } }
+    RejectRequest:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 500 }
+    RollbackRequest:
+      type: object
+      additionalProperties: false
+      required: [toVersion]
+      properties:
+        toVersion: { type: integer, minimum: 1 }
+    SubBrandCreate:
+      type: object
+      additionalProperties: false
+      required: [name, slug]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 60 }
+        slug: { type: string, pattern: "^[a-z0-9-]{2,30}$" }
+    VersionList:
+      type: object
+      additionalProperties: false
+      required: [versions]
+      properties:
+        versions: { type: array, maxItems: 500, items: { type: object, additionalProperties: false, required: [version, origin, confirmedBy, confirmedAt, loosening, approvedBy, brandBookVersion], properties: { version: { type: integer }, origin: { type: string, enum: [seed, edited, rollback] }, confirmedBy: { type: string, maxLength: 80 }, confirmedAt: { type: string, format: date-time }, loosening: { type: boolean }, approvedBy: { type: [string, "null"], maxLength: 80 }, brandBookVersion: { type: [integer, "null"] } } } }
+    Diff:
+      type: object
+      additionalProperties: false
+      required: [from, to, entries]
+      properties:
+        from: { type: string, maxLength: 10 }
+        to: { type: string, maxLength: 10 }
+        entries: { type: array, maxItems: 500, items: { type: object, additionalProperties: false, required: [section, path, before, after, loosening], properties: { section: { type: string, maxLength: 30 }, path: { type: string, maxLength: 200 }, before: { type: [string, "null"], maxLength: 300 }, after: { type: [string, "null"], maxLength: 300 }, loosening: { type: boolean } } } }

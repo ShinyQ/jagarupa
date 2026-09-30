@@ -1,0 +1,380 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/brandbook/brand-book-version.v1.schema.json",
+  "title": "Brand book version v1",
+  "description": "Cosmos jr/brands doc. Blob fields are paths inside the tenant container and are never returned to the browser (responses expose fileKey and read-link actions only). Flat: no anyOf, oneOf or allOf. No tenant ids in api responses.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^bbv-b-[0-9A-Za-z]{10,40}-[1-9][0-9]*$"
+    },
+    "type": {
+      "const": "brand_book_version"
+    },
+    "brandId": {
+      "type": "string",
+      "pattern": "^b-[0-9A-Za-z]{10,40}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "uploaded",
+        "validating",
+        "rejected",
+        "ready_to_activate",
+        "activating",
+        "active",
+        "failed",
+        "superseded"
+      ]
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fileKey": {
+            "type": "string",
+            "pattern": "^(pdf|rules|logo-(l1|l2|l3)-(full|reversed|mono_black|mono_white))$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pdf",
+              "rules",
+              "logo"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 52428800
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "lockup": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "L1",
+              "L2",
+              "L3",
+              null
+            ]
+          },
+          "colorVersion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "full",
+              "reversed",
+              "mono_black",
+              "mono_white",
+              null
+            ]
+          },
+          "stagedBlob": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "activeBlob": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          },
+          "archiveBlob": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "fileKey",
+          "kind",
+          "name",
+          "sizeBytes",
+          "sha256",
+          "lockup",
+          "colorVersion",
+          "stagedBlob",
+          "activeBlob",
+          "archiveBlob"
+        ]
+      },
+      "maxItems": 14,
+      "minItems": 2
+    },
+    "validation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "pages",
+        "textCoveragePct",
+        "encrypted",
+        "ruleIds",
+        "packRuleRefs",
+        "warnings",
+        "errors",
+        "screening"
+      ],
+      "properties": {
+        "pages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "textCoveragePct": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "encrypted": {
+          "type": "boolean"
+        },
+        "ruleIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$",
+            "maxLength": 40
+          },
+          "maxItems": 500
+        },
+        "packRuleRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$",
+            "maxLength": 40
+          },
+          "maxItems": 500
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^BRANDBOOK_[A-Z_]+$"
+              },
+              "params": {
+                "type": "object",
+                "maxProperties": 10,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer",
+                    "number",
+                    "boolean"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "code",
+              "params"
+            ]
+          },
+          "maxItems": 50
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^BRANDBOOK_[A-Z_]+$"
+              },
+              "params": {
+                "type": "object",
+                "maxProperties": 10,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer",
+                    "number",
+                    "boolean"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "code",
+              "params"
+            ]
+          },
+          "maxItems": 50
+        },
+        "screening": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "documents": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "attacksDetected": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "documents",
+            "attacksDetected"
+          ]
+        }
+      }
+    },
+    "uploadedBy": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "uploadedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "validateRunId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 60
+    },
+    "activateRunId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 60
+    },
+    "indexing": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "startedAt",
+        "endedAt",
+        "itemsProcessed",
+        "itemsFailed",
+        "purgedDocs"
+      ],
+      "properties": {
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "itemsProcessed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "itemsFailed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "purgedDocs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "probe": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "passed",
+        "total"
+      ],
+      "properties": {
+        "passed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        }
+      }
+    },
+    "activatedBy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "activatedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "supersededAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "brandId",
+    "version",
+    "status",
+    "files",
+    "validation",
+    "uploadedBy",
+    "uploadedAt",
+    "validateRunId",
+    "activateRunId",
+    "indexing",
+    "probe",
+    "activatedBy",
+    "activatedAt",
+    "supersededAt"
+  ]
+}

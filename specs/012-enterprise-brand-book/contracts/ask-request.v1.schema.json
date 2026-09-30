@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/brandbook/ask-request.v1.schema.json",
+  "title": "Ask the brand book request v1",
+  "description": "Body of POST /api/v1/brand-book/ask. `history` holds at most the last 6 turns kept by the browser. `brandId` optionally narrows to a sub-brand (named in the question context). Flat: no anyOf, oneOf or allOf. No tenant ids in api responses.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "question": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "role",
+          "text"
+        ]
+      },
+      "maxItems": 6
+    },
+    "locale": {
+      "type": "string",
+      "enum": [
+        "id",
+        "en"
+      ]
+    },
+    "brandId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^b-[0-9A-Za-z]{10,40}$"
+    }
+  },
+  "required": [
+    "question",
+    "history",
+    "locale",
+    "brandId"
+  ]
+}

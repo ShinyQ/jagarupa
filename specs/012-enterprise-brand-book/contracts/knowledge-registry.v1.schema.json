@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/brandbook/knowledge-registry.v1.schema.json",
+  "title": "Knowledge registry v1 (per enterprise tenant)",
+  "description": "Cosmos jr/tenants doc written by the operator provisioning step (merge) and by the api (probes, cache epoch, operation lock). The only source of Search, connection and agent names at runtime. Flat: no anyOf, oneOf or allOf. No tenant ids in api responses.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^kr-t-[a-z0-9-]{3,60}$"
+    },
+    "type": {
+      "const": "knowledge_registry"
+    },
+    "tenantId": {
+      "type": "string",
+      "pattern": "^t-[a-z0-9-]{3,60}$",
+      "description": "Storage only"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "not_provisioned",
+        "provisioning",
+        "ready",
+        "failed"
+      ]
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^([a-z0-9]{3,12})?$"
+    },
+    "container": {
+      "type": "string",
+      "pattern": "^ent-t-[a-z0-9-]{3,56}$"
+    },
+    "activeFolder": {
+      "const": "brandbooks/active/"
+    },
+    "knowledgeSource": {
+      "type": "string",
+      "pattern": "^ks-brandbooks(-[a-z0-9]{3,12})?$"
+    },
+    "knowledgeBase": {
+      "type": "string",
+      "pattern": "^kb-brand(-[a-z0-9]{3,12})?$"
+    },
+    "kbMcpConnection": {
+      "type": "string",
+      "pattern": "^jr-kb-brand(-[a-z0-9]{3,12})?-mcp$"
+    },
+    "campaignMcpConnection": {
+      "type": "string",
+      "pattern": "^jr-mcp(-[a-z0-9]{3,12})?$"
+    },
+    "agentName": {
+      "type": "string",
+      "pattern": "^jr-brand-agent(-[a-z0-9]{3,12})?$"
+    },
+    "agentModel": {
+      "type": "string",
+      "enum": [
+        "chat",
+        "kb-model"
+      ]
+    },
+    "apiMode": {
+      "type": "string",
+      "enum": [
+        "preview",
+        "ga_minimal"
+      ]
+    },
+    "probes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "probeId": {
+            "type": "string",
+            "pattern": "^pr-[0-9a-z]{2,20}$"
+          },
+          "questionId": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3
+          },
+          "questionEn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          },
+          "expectedRuleId": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$",
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "probeId",
+          "questionId",
+          "questionEn",
+          "expectedRuleId"
+        ]
+      },
+      "maxItems": 10
+    },
+    "probeMinimum": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "lastProbe": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "at",
+        "passed",
+        "total",
+        "results"
+      ],
+      "properties": {
+        "runId": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "probeId": {
+                "type": "string",
+                "maxLength": 24
+              },
+              "passed": {
+                "type": "boolean"
+              },
+              "rank": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 200
+              },
+              "latencyMs": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "probeId",
+              "passed",
+              "rank",
+              "latencyMs"
+            ]
+          },
+          "maxItems": 10
+        }
+      }
+    },
+    "cacheEpoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "lastReindexAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "activeOperationRunId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 60
+    },
+    "provisionedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "provisionError": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "tenantId",
+    "state",
+    "slug",
+    "container",
+    "activeFolder",
+    "knowledgeSource",
+    "knowledgeBase",
+    "kbMcpConnection",
+    "campaignMcpConnection",
+    "agentName",
+    "agentModel",
+    "apiMode",
+    "probes",
+    "probeMinimum",
+    "lastProbe",
+    "cacheEpoch",
+    "lastReindexAt",
+    "activeOperationRunId",
+    "provisionedAt",
+    "provisionError"
+  ]
+}

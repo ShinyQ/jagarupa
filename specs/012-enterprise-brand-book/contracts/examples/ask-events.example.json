@@ -1,0 +1,109 @@
+[
+  {
+    "type": "ask.started",
+    "seq": 1,
+    "data": {
+      "askId": "ask-01J9ZK3Q7A8B",
+      "text": null,
+      "citations": [],
+      "tool": null,
+      "toolStatus": null,
+      "noticeCode": null,
+      "mode": "agent",
+      "model": "chat",
+      "latencyMs": null,
+      "citationCount": null,
+      "uncited": null,
+      "errorCode": null,
+      "retryable": null
+    }
+  },
+  {
+    "type": "ask.tool",
+    "seq": 2,
+    "data": {
+      "askId": "ask-01J9ZK3Q7A8B",
+      "text": null,
+      "citations": [],
+      "tool": "knowledge_base_retrieve",
+      "toolStatus": "completed",
+      "noticeCode": null,
+      "mode": null,
+      "model": null,
+      "latencyMs": 1840,
+      "citationCount": null,
+      "uncited": null,
+      "errorCode": null,
+      "retryable": null
+    }
+  },
+  {
+    "type": "ask.delta",
+    "seq": 3,
+    "data": {
+      "askId": "ask-01J9ZK3Q7A8B",
+      "text": "Clear space minimum logo adalah 1X di semua sisi {{cite:0}}.",
+      "citations": [],
+      "tool": null,
+      "toolStatus": null,
+      "noticeCode": null,
+      "mode": null,
+      "model": null,
+      "latencyMs": null,
+      "citationCount": null,
+      "uncited": null,
+      "errorCode": null,
+      "retryable": null
+    }
+  },
+  {
+    "type": "ask.citation",
+    "seq": 4,
+    "data": {
+      "askId": "ask-01J9ZK3Q7A8B",
+      "text": null,
+      "citations": [
+        {
+          "marker": 0,
+          "refId": "0",
+          "sourceFile": "nusantara-prima.brand-rules.v1.md",
+          "page": null,
+          "section": "Logo",
+          "ruleIds": [
+            "BRD-LOGO-02"
+          ],
+          "excerpt": "BRD-LOGO-02 Clear space minimal 1X (tinggi huruf N) di semua sisi logo."
+        }
+      ],
+      "tool": null,
+      "toolStatus": null,
+      "noticeCode": null,
+      "mode": null,
+      "model": null,
+      "latencyMs": null,
+      "citationCount": null,
+      "uncited": null,
+      "errorCode": null,
+      "retryable": null
+    }
+  },
+  {
+    "type": "ask.completed",
+    "seq": 5,
+    "data": {
+      "askId": "ask-01J9ZK3Q7A8B",
+      "text": null,
+      "citations": [],
+      "tool": null,
+      "toolStatus": null,
+      "noticeCode": null,
+      "mode": "agent",
+      "model": "chat",
+      "latencyMs": 5120,
+      "citationCount": 1,
+      "uncited": false,
+      "errorCode": null,
+      "retryable": null
+    }
+  }
+]
