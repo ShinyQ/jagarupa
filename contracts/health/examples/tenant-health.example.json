@@ -1,0 +1,202 @@
+{
+  "query": {
+    "from": "2026-09-06",
+    "to": "2026-10-05",
+    "brandId": null,
+    "channelId": null,
+    "engineId": null
+  },
+  "computedAt": "2026-10-05T02:10:00Z",
+  "cached": false,
+  "definitionsVersion": "health-1",
+  "summary": [
+    {
+      "metricId": "runs",
+      "value": 42,
+      "n": 42,
+      "previous": 35,
+      "delta": 7,
+      "unit": "count",
+      "smallN": false,
+      "target": null,
+      "targetMet": null
+    },
+    {
+      "metricId": "first_pass",
+      "value": 0.57,
+      "n": 40,
+      "previous": 0.5,
+      "delta": 0.07,
+      "unit": "ratio",
+      "smallN": false,
+      "target": 0.5,
+      "targetMet": true
+    },
+    {
+      "metricId": "final",
+      "value": 0.93,
+      "n": 40,
+      "previous": 0.9,
+      "delta": 0.03,
+      "unit": "ratio",
+      "smallN": false,
+      "target": 0.9,
+      "targetMet": true
+    },
+    {
+      "metricId": "avg_loops",
+      "value": 1.3,
+      "n": 40,
+      "previous": 1.4,
+      "delta": -0.1,
+      "unit": "loops",
+      "smallN": false,
+      "target": null,
+      "targetMet": null
+    },
+    {
+      "metricId": "fidelity",
+      "value": 0.95,
+      "n": 38,
+      "previous": 0.92,
+      "delta": 0.03,
+      "unit": "ratio",
+      "smallN": false,
+      "target": null,
+      "targetMet": null
+    },
+    {
+      "metricId": "refusal_rate",
+      "value": 0.07,
+      "n": 45,
+      "previous": 0.05,
+      "delta": 0.02,
+      "unit": "ratio",
+      "smallN": false,
+      "target": null,
+      "targetMet": null
+    },
+    {
+      "metricId": "safety_events",
+      "value": 1,
+      "n": 42,
+      "previous": 2,
+      "delta": -1,
+      "unit": "count",
+      "smallN": false,
+      "target": null,
+      "targetMet": null
+    },
+    {
+      "metricId": "cost_per_asset",
+      "value": 0.132,
+      "n": 31,
+      "previous": 0.15,
+      "delta": -0.018,
+      "unit": "usd",
+      "smallN": false,
+      "target": null,
+      "targetMet": null
+    },
+    {
+      "metricId": "credits_available",
+      "value": 9,
+      "n": 1,
+      "previous": null,
+      "delta": null,
+      "unit": "credits",
+      "smallN": true,
+      "target": null,
+      "targetMet": null
+    }
+  ],
+  "series": [
+    {
+      "date": "2026-10-05",
+      "runs": 3,
+      "firstPass": 0.67,
+      "final": 1.0,
+      "avgLoops": 1.3,
+      "rubric": 86.0,
+      "slop": 81.5,
+      "p50Ms": 61000,
+      "p95Ms": 95000
+    }
+  ],
+  "slopBands": {
+    "below60": 1,
+    "band60to74": 6,
+    "pass75": 49
+  },
+  "fidelity": {
+    "rate": 0.95,
+    "n": 38,
+    "excludedNonGenerated": 4
+  },
+  "refusals": {
+    "count": 3,
+    "rate": 0.067,
+    "n": 45,
+    "inputGate": 1,
+    "precheck": 2,
+    "topRules": [
+      {
+        "key": "HAL-01",
+        "count": 2
+      }
+    ]
+  },
+  "safety": {
+    "total": 1,
+    "bySource": [
+      {
+        "key": "image_content_safety",
+        "count": 1
+      }
+    ],
+    "bySeverity": [
+      {
+        "key": "2",
+        "count": 1
+      }
+    ]
+  },
+  "cost": {
+    "runs": 42,
+    "perRunUsd": 0.141,
+    "perRunIdr": 2524,
+    "perAssetUsd": 0.132,
+    "perAssetIdr": 2363,
+    "totalUsd": 5.92,
+    "totalIdr": 105968,
+    "fxMin": 17900,
+    "fxMax": 17900,
+    "incompleteRuns": 0,
+    "estimate": {
+      "comparedRuns": 40,
+      "excludedRuns": 2,
+      "meanDiffPct": -6.5,
+      "overrunShare": 0.05
+    }
+  },
+  "credits": {
+    "available": 9,
+    "reserved": 0,
+    "consumed": 42,
+    "refunded": 1,
+    "granted": 50
+  },
+  "latency": {
+    "p50Ms": 64000,
+    "p95Ms": 118000,
+    "queueP50Ms": 2100,
+    "n": 40
+  },
+  "value": {
+    "kind": "umkm_money_saved",
+    "idr": 1450000,
+    "assetsMade": 45,
+    "modelVersion": "value-1"
+  },
+  "truncated": false
+}
