@@ -2,13 +2,15 @@
 
 > Scope: what JagaRupa costs per resource and region for the 2-day hackathon and a monthly pilot, per run and per asset, cross-region egress, cost controls (budgets, alerts, quality settings, per-tenant credits), and a clean teardown. Names, regions and SKUs from [00-conventions](00-conventions.md). Prices are USD retail from the **Azure Retail Prices API** (`https://prices.azure.com/api/retail/prices`), queried 2026-09-29, unless marked **ESTIMATE**. Retail list prices exclude discounts, credits and taxes; the [pricing calculator](https://azure.microsoft.com/pricing/calculator/) is the final word.
 
+> **As built (feature 002, 2026-09-30).** Budget `budget-jr-dev` at RG scope, monthly, amount `JR_BUDGET_AMOUNT` (default USD 150), notifications Actual 50/80/100% and Forecasted 100% to `JR_OWNER` and `ag-jr-dev`; the forecast notification replaces telemetry alert A14. Teardown is `infra/scripts/teardown.sh --env dev` (confirmation unless `--yes`): export with `infra/scripts/export_cosmos.py` plus blobs, delete only resources tagged `azd-env-name=dev` in dependency order, purge soft-deleted AI accounts and the vault, force-delete the workspace, verify. It **keeps `RG-RnD-JagaRupa`**, its tags and role assignments, the app registrations and `sp-jr-gh-dev` (identities only with `--include-identities`); do not use `azd down`, which would try to delete the pre-existing RG. Pilot and bank figures below are research context; the product is UMKM only (constitution v2.0.0).
+
 ## TL;DR
 
 - **Hackathon (48 h): about USD 55 to 110.** Models are 75 to 85% of it. The fixed floor (Container Apps idle, AI Search Basic, ACR) is about **USD 4.7/day** whether anyone uses the app or not.
 - **Pilot (per month): about USD 440 (UMKM cohort, 1,500 runs) to 705 (UMKM + one bank marketing team).** Models dominate; AI Search Basic (USD 74) and always-on Container Apps (about USD 90) are the fixed base.
 - **Per UMKM run (1 hero asset + 3 code-composited channel resizes) with the default image engine `gpt-image-2` (ESTIMATE):** reasoning effort is fixed by the user decision in 00 (`gpt-6-luna` always `xhigh`, `gpt-6-sol` at `high`, never `max`), and reasoning tokens bill as output (about 3K per call, **UNVERIFIED**). **Recommended UMKM default, borderline judge escalation (about 30% of runs reach Sol) with the iteration cap of 2: about USD 0.141 (IDR 2,520)**, at the USD 0.14 (IDR 2,500) target in [07](../research/business/07-umkm-segment.md#62-unit-economics-per-umkm-asset-estimate). Always escalating to Sol: about USD 0.192 (IDR 3,440), 0.173 (IDR 3,100) with cap 2; enterprise tenants always escalate. Text and vision are now about USD 0.047 (borderline) to 0.079 (always) per run including platform costs; the image engine is still the largest line (about 60 to 80%), so the engine the user picks drives cost (section 3.1). Source: [22](../research/technical/22-model-selection.md) sections 2.2 and 3.4, recomputed for the effort settings.
 - **Egress is noise:** about USD 1 to 5/month at pilot volume.
-- **Teardown:** export what you keep, then `azd down --force --purge`, then verify no soft-deleted AI accounts or Key Vaults remain (they hold names and, for AI accounts, quota for up to 48 h).
+- **Teardown:** `infra/scripts/teardown.sh --env dev` exports what you keep, deletes only the `azd-env-name=dev` resources, purges soft-deleted AI accounts and the Key Vault (they hold names and, for AI accounts, quota for up to 48 h) and keeps `RG-RnD-JagaRupa`.
 
 ## 1. Unit prices used
 
@@ -30,9 +32,9 @@
 | Inter-region data transfer out | indonesiacentral | 0.072 per GB | Retail API ("Standard Inter-Region Data Transfer") |
 | Inter-region data transfer out | eastus2 | 0.02 per GB | Retail API; **UNVERIFIED** whether US to Asia is billed at this rate or an intercontinental rate, check the [bandwidth page](https://azure.microsoft.com/pricing/details/bandwidth/) |
 | Internet egress | indonesiacentral | first tier 0.00, then 0.08 to 0.12 per GB | Retail API (tiered) |
-| AI Search Basic / S1 | swedencentral | 0.101 / 0.336 per hour | Retail API |
-| Semantic ranker (Standard plan, beyond free) | swedencentral | 1.00 per 1K queries | Retail API; Free plan in 00 = 1,000 queries/month |
-| Agentic retrieval tokens, low / medium effort | swedencentral | 0.022 / 0.10 per 1M | Retail API; free allowance meters exist |
+| AI Search Basic / S1 | southeastasia | 0.101 / 0.336 per hour | Retail API |
+| Semantic ranker (Standard plan, beyond free) | southeastasia | 1.00 per 1K queries | Retail API; Free plan in 00 = 1,000 queries/month |
+| Agentic retrieval tokens, low / medium effort | southeastasia | 0.022 / 0.10 per 1M | Retail API; free allowance meters exist |
 | `gpt-6-luna` Global input / output (`chat`) | eastus2 | 0.10 / 0.50 per 1M tokens (cached input 0.01) | Retail API (Data Zone: 0.11 / 0.55) |
 | `gpt-6-sol` Global input / output (`vision-judge`, `chat-fallback`) | eastus2 | 2.00 / 10.00 per 1M tokens (cached input 0.20) | Retail API (Data Zone: 2.20 / 11.00) |
 | `gpt-6-astra` | eastus2 | Excluded by user decision (2026-09-29, too pricey): no deployment, not in any total | n/a |
@@ -40,7 +42,7 @@
 | `text-embedding-3-large` Data Zone | eastus2 | 0.143 per 1M tokens | Retail API; Global about 0.13 (**ESTIMATE**) |
 | `gpt-image-1` Global (reference only) | eastus2 | text in 5.00, image in 10.00, image out 40.00 per 1M tokens | Retail API |
 | `gpt-image-2` Global (`image-gpt2`, default) | eastus2 | text in 5.00, image in 8.00, image out 30.00 per 1M tokens; per image about 0.005 low / 0.053 medium / 0.211 high per 1024x1024 (**ESTIMATE** token counts; portrait about 1.5x) | Retail API; measure in spike S1 |
-| `gpt-image-2.5-flare` / `-sunburst` (`image-flare`, `image-sunburst`) | eastus2 | Same meters as `gpt-image-2`; tokens per quality level **UNVERIFIED**, plan as `gpt-image-2`; `xhigh` / `max` cost more | Retail API |
+| `gpt-image-2.5-flare` (`image-flare`) | eastus2 | Same meters as `gpt-image-2`; tokens per quality level **UNVERIFIED**, plan as `gpt-image-2`; `xhigh` / `max` cost more | Retail API |
 | `gpt-image-1.5` (`image-gpt15`, optional, ACCESS) | eastus2 | image out 32.00 per 1M tokens; about 0.009 low / 0.034 medium / 0.13 high (**ESTIMATE**) | Retail API |
 | `gpt-image-1-mini` (`image-mini`, optional, ACCESS) | eastus2 | image out 8.00 per 1M tokens; about 0.002 low / 0.0085 medium / 0.033 high (**ESTIMATE**) | Retail API |
 | `FLUX.2-pro` (`image-flux`) | eastus2 | 0.03 first MP + 0.015 per extra MP (reference images 0.015 per MP); about 0.045 at 1088x1088, 0.06 at 1088x1920 (**ESTIMATE**) | Retail API |
@@ -70,7 +72,7 @@ Assumptions: about 250 runs in total (spikes, development, 5 golden-set passes o
 | eastus2 | `ai-jr-eus2-*` model usage | 250 runs at about 0.141 (UMKM borderline, cap 2) to 0.192 (always escalate, default engine) + spikes S1/S3 (about 5) + per-engine golden-set evals and red-team scan with the Sol `high` eval judge (about 7 to 20; FLUX runs about 0.23 to 0.26) | 45 to 70 |
 | eastus2 | Content Safety (same account) | included in per-run cost | (in runs) |
 | eastus | `ai-jr-eus-*` Vision | about 750 calls | 0.50 |
-| swedencentral | `srch-jr-{env}-*` Basic | 48 h; semantic ranker Free plan; agentic retrieval inside free allowance | 4.85 |
+| southeastasia | `srch-jr-{env}-*` Basic | 48 h; semantic ranker Free plan; agentic retrieval inside free allowance | 4.85 |
 | cross-region | Egress | about 2 GB | < 0.50 |
 | **Total** | | | **about 53 to 92, plan for 110** |
 
@@ -94,8 +96,8 @@ Two scenarios. **P-UMKM:** 150 active UMKM x 10 runs = 1,500 runs. **P-Mixed:** 
 | eastus2 | Content Safety | 3 images + 4 text records per run | 6 | 7 |
 | eastus2 | Foundry evaluations | weekly golden set + judge tokens (Sol `high`) | 12 | 12 |
 | eastus | Vision (Read + embeddings) | 3 calls per run (**ESTIMATE**) | 3 | 4 |
-| swedencentral | AI Search Basic | 730 h | 74 | 74 |
-| swedencentral | Semantic ranker, agentic retrieval | about 3 queries per run; above 1,000/month needs the Standard semantic plan (00 says Free: change 00 for pilot) | 4 | 6 |
+| southeastasia | AI Search Basic | 730 h | 74 | 74 |
+| southeastasia | Semantic ranker, agentic retrieval | about 3 queries per run; above 1,000/month needs the Standard semantic plan (00 says Free: change 00 for pilot) | 4 | 6 |
 | cross-region | Egress | section 4 | 2 | 3 |
 | **Total** | | | **about 440** | **about 705** |
 | Pilot hardening add-ons ([11](11-security-hardening-for-pilot.md)) | Front Door Premium, private endpoints (about 7 to 8 per endpoint per month each), ACA Dedicated Plan Management (about 73), Defender plans | **ESTIMATE**, not in totals | +250 to 450 | +250 to 450 |
@@ -106,7 +108,7 @@ Switching UMKM tenants to always-escalate adds about USD 48/month at P-UMKM volu
 
 ### 3.1 Default UMKM run (1 hero + 3 channel resizes by the Composer)
 
-All figures **ESTIMATE**. Effort per 00: `chat` (`gpt-6-luna`) `xhigh` on every call, `vision-judge` (`gpt-6-sol`) `high`; about 3K reasoning tokens per call billed as output (**UNVERIFIED**). "Always" sends every run to the Sol verdict (enterprise default, `JUDGE_ESCALATION_MODE` `always`); "Borderline" escalates only runs whose first-pass score is within `JUDGE_BORDERLINE_MARGIN` (8 rubric points) of the threshold, about 30% of runs (UMKM default).
+All figures **ESTIMATE**. Effort per 00: `chat` (`gpt-6-luna`) `xhigh` on every call, `vision-judge` (`gpt-6-sol`) `high`; about 3K reasoning tokens per call billed as output (**UNVERIFIED**). "Always" sends every run to the Sol verdict (worst case for comparison only; there is no escalation mode setting); "Borderline" escalates only runs whose first-pass score is within `JUDGE_BORDERLINE_MARGIN` (8 rubric points) of the threshold, about 30% of runs (UMKM default).
 
 | Component | Assumption | Always | Borderline |
 |---|---|---|---|
@@ -123,7 +125,7 @@ All figures **ESTIMATE**. Effort per 00: `chat` (`gpt-6-luna`) `xhigh` on every 
 
 Recommended UMKM default: borderline escalation with the cap of 2, **about USD 0.141 (IDR 2,520)**, which meets the USD 0.14 target. Enterprise: always escalate. Range: **about 0.10** (pass at iteration 1, no refine, no escalation) to **about 0.43** (3 iterations, 2 refines, `high` final, always escalate). If every Guardian and Slop call ran on `gpt-6-sol` at `high` (no Luna first pass): about 0.29. Per deliverable (4 channel images from one run, recommended default): about **USD 0.035 (IDR 630)**. Fully loaded at P-UMKM volume (fixed costs about USD 180 / 1,500 runs): about **USD 0.26 per run**. Effort is not a cost lever: `xhigh` on Luna and `high` on Sol are fixed by the user decision in 00, and `max` effort is never used. Base numbers from [22 section 2.2](../research/technical/22-model-selection.md#22-cost-per-umkm-run-1-hero--3-code-composited-channel-resizes), recomputed for the effort settings.
 
-**Per image engine** (same UMKM pattern: 2 low drafts, 1 medium final, 0.8 refine edits, no iteration cap; run cost = image cost + 0.079 with always escalate, or + about 0.047 with borderline escalation; image costs from [22 section 3.4](../research/technical/22-model-selection.md#34-per-run-cost-by-image-engine-umkm-default-pattern-2-low-drafts-1-medium-final-08-refine-edits-run-usd--image--0079-with-judge_escalation_modealways-image--about-0047-with-borderline)). The UI shows this estimate in IDR next to each engine before the run, using the tenant's escalation mode.
+**Per image engine** (same UMKM pattern: 2 low drafts, 1 medium final, 0.8 refine edits, no iteration cap; run cost = image cost + 0.079 with always escalate, or + about 0.047 with borderline escalation; image costs from [22 section 3.4](../research/technical/22-model-selection.md#34-per-run-cost-by-image-engine-umkm-default-pattern-2-low-drafts-1-medium-final-08-refine-edits-run-usd--image--0079-with-judge_escalation_modealways-image--about-0047-with-borderline)). The UI shows this estimate in IDR next to each engine before the run, using borderline escalation.
 
 | Engine (deployment) | Image USD per run | Run USD, always (IDR) | Run USD, borderline (IDR) | vs 0.14 target |
 |---|---|---|---|---|
@@ -139,7 +141,7 @@ Telemetry reports the same number per run as `jagarupa.cost_usd_est_total` ([08 
 
 ### 3.2 Enterprise run (bank)
 
-Portrait or wide formats at `high` quality for approved finals, up to 3 channels regenerated rather than resized, Guardian at every iteration with `JUDGE_ESCALATION_MODE` `always` (Sol `high` verdict each iteration, about 0.046 per call; Luna `xhigh` for text): about **USD 0.68 to 1.80** per run (**ESTIMATE**, [07](../research/business/07-umkm-segment.md) upper bound plus the effort settings), planning value 0.83.
+Portrait or wide formats at `high` quality for approved finals, up to 3 channels regenerated rather than resized, Guardian at every iteration with every verdict escalated (Sol `high` verdict each iteration, about 0.046 per call; Luna `xhigh` for text): about **USD 0.68 to 1.80** per run (**ESTIMATE**, [07](../research/business/07-umkm-segment.md) upper bound plus the effort settings), planning value 0.83.
 
 ### 3.3 Margin check against the UMKM plans
 
@@ -163,8 +165,8 @@ Levers to reach the IDR 1,500 to 2,500 target (in order of impact): (1) two-stag
 | F1/F3 `indonesiacentral` to `eastus2`: photos, refs (base64 +33%), prompts, Content Safety payloads | about 4 MB | 0.072 per GB | 0.52 |
 | F2 `eastus2` to `indonesiacentral`: generated images (base64) and JSON | about 6 MB | 0.02 per GB (**UNVERIFIED** intercontinental) | 0.22 (up to about 1.70 at intercontinental rates) |
 | F4 `indonesiacentral` to `eastus`: pixels for Vision | about 2 MB | 0.072 per GB | 0.26 |
-| F5 `indonesiacentral` to `swedencentral`: index docs and queries (no image bytes) | under 0.1 MB | 0.072 per GB | < 0.02 |
-| F6/F7 `swedencentral` to `eastus2` / `indonesiacentral`: KB planning, indexer reads of brand books | small | | < 0.10 |
+| F5 `indonesiacentral` to `southeastasia`: index docs and queries (no image bytes) | under 0.1 MB | 0.072 per GB | < 0.02 |
+| F6/F7 `southeastasia` to `eastus2` / `indonesiacentral`: KB planning, indexer reads of brand books | small | | < 0.10 |
 | Internet egress to users (web, SAS downloads) | about 10 MB | first tier free, then about 0.08 to 0.12 | 0 at pilot size |
 | **Total** | | | **about 1 to 3** |
 
@@ -174,7 +176,7 @@ Keep it that way: downscale uploads to 1536 px long edge before model calls ([21
 
 ### 5.1 Budgets and alerts
 
-Budgets evaluate once a day on data that lags 8 to 24 hours (up to 72 hours on pay-as-you-go), so pair them with the telemetry alert A14 in [08](08-observability-and-operations.md#4-azure-monitor-alerts) (estimated spend per day > USD 30), which fires within minutes ([budgets tutorial](https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets), [data freshness](https://learn.microsoft.com/azure/cost-management-billing/costs/understand-cost-mgt-data#cost-and-usage-data-updates-and-retention)). Budget time grains are monthly, quarterly or annually; there is no daily budget, so the "USD 30/day" row in [01](01-overview.md#5-environments) is implemented as A14 plus a monthly budget.
+Budgets evaluate once a day on data that lags 8 to 24 hours (up to 72 hours on pay-as-you-go), so pair them with a faster signal. The research plan was telemetry alert A14 in [08](08-observability-and-operations.md#4-azure-monitor-alerts) (estimated spend per day > USD 30); as built, A14 is replaced by the budget's Forecasted 100% notification ([budgets tutorial](https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets), [data freshness](https://learn.microsoft.com/azure/cost-management-billing/costs/understand-cost-mgt-data#cost-and-usage-data-updates-and-retention)). Budget time grains are monthly, quarterly or annually; there is no daily budget, so the "USD 30/day" row in [01](01-overview.md#5-environments) is implemented as A14 plus a monthly budget.
 
 | Env | Budget name (**PROPOSED**) | Amount | Notifications |
 |---|---|---|---|
@@ -230,9 +232,9 @@ az consumption budget create-with-rg -g RG-RnD-JagaRupa --budget-name budget-jr-
 | `ca-jr-api` | **No** (00: min 1, max 1) | In-memory run registry; scale-in kills runs ([17 R](../research/technical/17-platform-and-deploy.md#risks)) |
 | `ca-jr-mcp` | **No** (00: min 1) | Cold start eats into Foundry's 100 s MCP tool timeout |
 | `ca-jr-web` | Only in `dev`, outside working hours (deviation from 00 min 1; revert before demos) | Saves about USD 0.35/day idle |
-| AI Search Basic | Cannot pause | Biggest idle cost (USD 2.42/day); `azd down` idle `dev` envs instead |
+| AI Search Basic | Cannot pause | Biggest idle cost (USD 2.42/day); tear down idle `dev` with `infra/scripts/teardown.sh` instead |
 | Models, Cosmos serverless, Content Safety, Vision | Already pay per use | |
-| Whole `dev` env on idle days | `azd down --force --purge`, re-provision in about 60 to 90 min ([05](05-deployment-runbook.md)) | Removes the USD 4.70/day floor |
+| Whole `dev` env on idle days | `infra/scripts/teardown.sh --env dev`, re-provision in about 60 to 90 min ([05](05-deployment-runbook.md)) | Removes the USD 4.70/day floor |
 
 ### 5.3 Quality settings (the real lever)
 
@@ -242,12 +244,12 @@ az consumption budget create-with-rg -g RG-RnD-JagaRupa --budget-name budget-jr-
 | Final quality | `medium` | `high` only after human approval of a draft | `high` is 4x `medium` |
 | Size | 1024x1024; channel crops by Composer | native aspect per channel | Non-square sizes cost more tokens |
 | Max iterations | 2 | 3 ([13](../research/technical/13-guardrails-and-safety.md) loop cap) | Each iteration adds a first-pass check (and in `always` mode a Sol verdict) and often an edit |
-| Judge escalation (`JUDGE_ESCALATION_MODE`, `JUDGE_BORDERLINE_MARGIN`) | `borderline`, margin 8 rubric points (about 30% of runs) | `always` | Each Sol `high` verdict is about 0.046; `always` adds about 0.032 per UMKM run |
+| Judge escalation (fixed borderline, `JUDGE_BORDERLINE_MARGIN`) | `borderline`, margin 8 rubric points (about 30% of runs) | `always` (no longer a setting) | Each Sol `high` verdict is about 0.046; `always` adds about 0.032 per UMKM run |
 | Reasoning effort | Luna `xhigh`, Sol `high` (fixed, 00) | Same | Not tunable per tenant; the api rejects Sol above `high` |
 | Refine strategy | Masked edit | Masked edit | Cheaper and keeps unmasked pixels |
 | Streaming partial images | 1 | 2 | Partials add output tokens (**UNVERIFIED** amount for `gpt-image-2`) |
 | Image concurrency | 2 | 2 | Protects quota (default 5 to 9 requests/min, plan for 5; 00) |
-| Image engine | `gpt-image-2` default; allowlist `gpt-image-2`, `gpt-image-2.5-flare`, `flux-2-pro` (`IMAGE_MODELS_ALLOWED_UMKM`) | All enabled engines | Per-run cost ranges from about 0.07 (`gpt-image-1-mini`, borderline) to 0.26 (`FLUX.2-pro`, always), section 3.1; auto fallback (`IMAGE_MODEL_FALLBACK_ORDER`) can move a run to a pricier engine, so log `image.model` and `image.fallback_from` to see the mix |
+| Image engine | `gpt-image-2` default; allowlist `gpt-image-2`, `gpt-image-2.5-flare`, `FLUX.2-pro` (`IMAGE_MODELS_ALLOWED_UMKM`) | All enabled engines | Per-run cost ranges from about 0.07 (`gpt-image-1-mini`, borderline) to 0.26 (`FLUX.2-pro`, always), section 3.1; auto fallback (`IMAGE_MODEL_FALLBACK_ORDER`) can move a run to a pricier engine, so log `image.model` and `image.fallback_from` to see the mix |
 
 ### 5.4 Per-tenant credits
 
@@ -262,24 +264,25 @@ az consumption budget create-with-rg -g RG-RnD-JagaRupa --budget-name budget-jr-
 
 | Keep | How |
 |---|---|
-| Approved assets, C2PA raw originals, brand kits | `azcopy login` (Entra) then `azcopy copy "https://stjr{env}{token}.blob.core.windows.net/assets/*" ./export/assets --recursive`; repeat for `raw-generations` (C2PA originals), `cutouts`, `brandkits`, `brandbooks` (and `originals`/`library` only if the owners consented to keep them). Needs **Storage Blob Data Reader** for your user (shared key is off per 00) |
+| Approved assets, C2PA raw originals, brand kits | `azcopy login` (Entra) then `azcopy copy "https://stjr{env}{token}.blob.core.windows.net/assets/*" ./export/assets --recursive`; repeat for `raw-generations` (C2PA originals), `cutouts`, `brandkits`, `playbooks` (and `originals`/`library` only if the owners consented to keep them). Needs **Storage Blob Data Reader** for your user (shared key is off per 00) |
 | Cosmos data (runs, approvals, audit; skip `events`, it expires after 7 days) | Small script with `azure-cosmos` + `DefaultAzureCredential` dumping each container to JSONL (local auth is disabled, so grant your user the Cosmos **Built-in Data Reader** SQL role first) |
 | Eval evidence | `results.jsonl`, Foundry eval `report_url`s, red-team scorecard |
-| Config you want to recreate | `az rest` GET of `kb-brand`, `ks-brandbooks`, `assets-idx` definitions; guardrail `jr-guardrail` and blocklists; workbook JSON |
+| Config you want to recreate | `az rest` GET of `kb-umkm-playbook`, `ks-playbooks`, `assets-idx` definitions; guardrail `jr-guardrail` and blocklists; workbook JSON |
 | Cost evidence | Cost analysis CSV for `RG-RnD-JagaRupa` (hackathon write-up) |
 
 ### 6.2 Delete
 
 ```bash
-azd env select demo
-azd down --force --purge      # deletes RG-RnD-JagaRupa and purges soft-deleted Key Vault and AI accounts
+infra/scripts/teardown.sh --env dev          # confirmation unless --yes; keeps RG-RnD-JagaRupa
 ```
+
+As built, the script exports (Cosmos via `infra/scripts/export_cosmos.py`, blobs), deletes only resources tagged `azd-env-name=dev` in dependency order, purges soft-deleted AI accounts and the vault, force-deletes the Log Analytics workspace and verifies. It keeps the RG, its tags and role assignments, the app registrations and `sp-jr-gh-dev` (identities only with `--include-identities`). Do not run `azd down`: it deletes the resource group, which is pre-existing and shared. The note below about `--purge` explains why the script purges.
 
 `--purge` permanently deletes resources that are soft-deleted by default ([azd reference](https://learn.microsoft.com/azure/developer/azure-developer-cli/reference#azd-down)). Without it, deleted AIServices accounts can hold model quota for up to 48 hours and block the custom subdomain name ([Foundry clean-up note](https://learn.microsoft.com/azure/developer/ai/how-to/deploy-claude-foundry#clean-up-resources)).
 
 **Pilot with purge protection on (00):** the Key Vault cannot be purged until its retention period (7 to 90 days, set at creation) ends; nobody can override it ([Key Vault recovery](https://learn.microsoft.com/azure/key-vault/general/key-vault-recovery)). Plan a new `token5` suffix if you redeploy sooner.
 
-### 6.3 Manual purge (if `azd down` was run without `--purge`, or it failed)
+### 6.3 Manual purge (if the teardown script failed)
 
 ```bash
 # Soft-deleted AI accounts (Foundry and Vision)
@@ -289,11 +292,11 @@ az cognitiveservices account purge -l eastus  -g RG-RnD-JagaRupa -n ai-jr-eus-<t
 
 # Soft-deleted Key Vault (fails by design if purge protection is on)
 az keyvault list-deleted -o table
-az keyvault purge -n kv-jr-demo-<token5> -l indonesiacentral
+az keyvault purge -n kv-jr-dev-<token5> -l indonesiacentral
 
 # Log Analytics keeps a deleted workspace recoverable for 14 days; to reuse the name immediately
 # delete it with --force before the resource group goes (or recover it and delete with --force)
-az monitor log-analytics workspace delete -g RG-RnD-JagaRupa -n log-jr-demo --force true --yes
+az monitor log-analytics workspace delete -g RG-RnD-JagaRupa -n log-jr-dev --force true --yes
 ```
 
 ([az cognitiveservices account purge](https://learn.microsoft.com/cli/azure/cognitiveservices/account#az-cognitiveservices-account-purge); Log Analytics soft delete behavior per [workspace delete docs](https://learn.microsoft.com/azure/azure-monitor/logs/delete-workspace).)
@@ -302,15 +305,15 @@ az monitor log-analytics workspace delete -g RG-RnD-JagaRupa -n log-jr-demo --fo
 
 | Check | Command | Expected |
 |---|---|---|
-| Resource group gone | `az group exists -n RG-RnD-JagaRupa` | `false` |
-| No tagged leftovers anywhere | `az resource list --tag azd-env-name=demo -o table` | empty |
+| Resource group kept | `az group exists -n RG-RnD-JagaRupa` | `true` (tags and role assignments unchanged) |
+| No tagged leftovers anywhere | `az resource list --tag azd-env-name=dev -o table` | empty |
 | No soft-deleted AI accounts | `az cognitiveservices account list-deleted -o table` | no `ai-jr-*` |
-| No soft-deleted vaults (except purge-protected pilot) | `az keyvault list-deleted -o table` | no `kv-jr-demo-*` |
+| No soft-deleted vaults (except purge-protected pilot) | `az keyvault list-deleted -o table` | no `kv-jr-dev-*` |
 | Quota released | `az cognitiveservices usage list -l eastus2 -o table` (and `-l eastus` if `image-mai` was deployed) | GPT-6, `gpt-5.6-luna` and image engine usage back to 0 |
-| Budget removed (RG-scoped budgets go with the RG) | `az consumption budget list -o table` | no `budget-jr-demo` |
+| Budget removed (RG-scoped budgets go with the RG) | `az consumption budget list -o table` | no `budget-jr-dev` |
 | Orphaned role assignments (principals deleted) | `az role assignment list --all --query "[?principalName==''].{id:id,scope:scope}" -o table` | review and delete any on the subscription scope |
-| CI identity `sp-jr-gh-{env}` (GitHub OIDC, [06](06-cicd-github-actions.md)) | `az ad app list --display-name sp-jr-gh-demo -o table`, then `az ad app delete --id <appId>`; remove the GitHub environment variables | removed (keep for `pilot`) |
-| Local secrets | delete `.azure/demo/.env` (holds `JR_MCP_API_KEY`) | removed |
+| CI identity `sp-jr-gh-dev` (GitHub OIDC, [06](06-cicd-github-actions.md)) | `az ad app list --display-name sp-jr-gh-dev -o table` | kept by the teardown script (delete by hand only when retiring the project) |
+| Local secrets | delete `.azure/dev/.env` (holds `JR_MCP_API_KEY`) | removed |
 | Cost stops | Cost analysis for `RG-RnD-JagaRupa` two days later | no new charges |
 
 ## 7. Open issues and inconsistencies
@@ -319,13 +322,13 @@ az monitor log-analytics workspace delete -g RG-RnD-JagaRupa -n log-jr-demo --fo
 - Reasoning effort decision (00, 2026-09-29: Luna `xhigh`, Sol `high`, no `max`) raised text cost: a default UMKM run is about USD 0.192 with always escalation (0.173 with cap 2) and about USD 0.141 with the recommended borderline escalation and cap 2, which meets the USD 0.14 target. The about 3K reasoning tokens per call and the 30% escalation rate are **UNVERIFIED** planning values; re-measure with 08 Q14 and Q15 after spike S1. Remaining decision: plan allowances or prices, since Paket Hemat and Juragan are still negative at 100% use (section 3.3).
 - GPT-6 was released in September 2026 and prices may shift; pin versions and re-query the Retail API before the pilot.
 - 00 sets the semantic ranker to the **Free plan** (1,000 queries/month); the pilot volume needs the Standard plan.
-- [01](01-overview.md) "USD 30/day" budget: budgets have no daily grain; implemented as telemetry alert A14 plus a monthly budget.
+- [01](01-overview.md) "USD 30/day" budget: budgets have no daily grain; as built (feature 002), a monthly `budget-jr-dev` with a Forecasted 100% notification replaces telemetry alert A14.
 - **PROPOSED** names not in 00: `budget-jr-{env}`, `ag-jr-{env}`.
 - Inter-region egress from `eastus2` to Asia: rate **UNVERIFIED** (0.02 per GB meter may be intra-continent).
 
 ## Sources
 
-- Azure Retail Prices API: https://prices.azure.com/api/retail/prices (queried 2026-09-29: Container Apps, Container Registry, Log Analytics, Storage, Cosmos DB, Key Vault, Bandwidth for `indonesiacentral`/`eastus2`; AI Search for `swedencentral`; Foundry Models and Content Safety for `eastus2`)
+- Azure Retail Prices API: https://prices.azure.com/api/retail/prices (queried 2026-09-29: Container Apps, Container Registry, Log Analytics, Storage, Cosmos DB, Key Vault, Bandwidth for `indonesiacentral`/`eastus2`; AI Search for `swedencentral` and `southeastasia` (same Basic, S1, semantic ranker and agentic retrieval prices, rechecked 2026-09-30); Foundry Models and Content Safety for `eastus2`)
 - Container Apps billing: https://learn.microsoft.com/azure/container-apps/billing
 - Container Apps private endpoint billing: https://learn.microsoft.com/azure/container-apps/private-endpoints-with-dns
 - Create and manage budgets: https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets

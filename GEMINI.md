@@ -56,6 +56,7 @@ Browser -> Next.js UI -> Server Action / BFF -> FastAPI (internal) -> Cosmos DB 
 - **Api**: `services/api/main.py`, `services/api/app/api/v1/`, `services/api/app/{core,tenancy,runs,credits,queue,guardrails}/`, `services/api/app/services.py`
 - **Config data**: `services/api/config/{platform,image_engines}.yaml`
 - **Contracts**: `contracts/` (see `contracts/README.md`)
+- **Infra and deploy (feature 002)**: `azure.yaml`, `infra/` (`main.bicep`, `modules/`, `hooks/jrhooks/`, `scripts/`, `bootstrap/`; quickstart `infra/README.md`), `Dockerfile.web`, `services/api/Dockerfile`, `services/mcp/`, `.github/workflows/deploy.yml`, `e2e/dev/`
 
 ## Commands
 
@@ -86,7 +87,22 @@ uv run python -m scripts.seed_demo_tenants
 uv run python -m scripts.sync_cosmos --dry-run
 ```
 
-CI (`.github/workflows/ci.yml`) runs all of the above checks on every PR without Azure. Automatic deploys are disabled; deployment moves to feature 002 (Azure Container Apps via azd). Playwright specs in `e2e/` target the `dev` environment on main/manual only.
+CI (`.github/workflows/ci.yml`) runs all of the above checks on every PR without Azure, plus `mcp`, `infra`, `workflow-guard` and `ci-gate` (the single required check). There is no App Service and no publish profile (`cd.yml` is gone): feature 002 deploys to Azure Container Apps in `RG-RnD-JagaRupa` with azd, and `.github/workflows/deploy.yml` (OIDC, environment `dev`) runs on push to `main`, then the Playwright `e2e/dev/` happy path.
+
+**Deploy (azd; see `infra/README.md`):**
+
+```bash
+azd env new dev --subscription c0f8e8db-df85-4636-89a4-6f7f749a9791 --location indonesiacentral
+azd env set AZURE_RESOURCE_GROUP RG-RnD-JagaRupa
+azd env set JR_OWNER you@company && azd env set JR_SELLER_ALLOWLIST you@company
+azd provision --preview && azd provision
+azd deploy --all                           # or: azd deploy web | api | mcp
+infra/scripts/grant-rbac.sh                # Owner only, when JR_DEPLOY_ROLE_ASSIGNMENTS=false
+infra/bootstrap/create-pipeline-identity.sh --repo ShinyQ/jagarupa --env dev
+infra/scripts/teardown.sh --env dev        # keeps RG-RnD-JagaRupa; never azd down
+```
+
+`JR_DEPLOY_ROLE_ASSIGNMENTS` (default `false`) gates every ARM role assignment; until an Owner grants them the apps run placeholder images. Keys are never a fallback.
 
 ## Environment Configuration
 
@@ -99,7 +115,8 @@ Names follow `docs/deployment/00-conventions.md`.
 - `DEMO_LOGIN_ENABLED` (default-on; `false` or `0` hides demo login and invalidates demo cookies)
 - `NEXT_PUBLIC_APP_URL`
 - `API_AUDIENCE` (api App ID URI for the caller token)
-- `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET`, `ENTRA_REDIRECT_URI`
+- `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_REDIRECT_URI`
+- `ENTRA_ASSERTION_IDENTITY_CLIENT_ID` (Azure: client id of `id-jr-web`, federated credential `mi-id-jr-web` on `jr-web-dev`, no secret) or `ENTRA_CLIENT_SECRET` (local developer registration only)
 - `APPLICATIONINSIGHTS_CONNECTION_STRING` (optional)
 
 **Api (`services/api/.env`):**

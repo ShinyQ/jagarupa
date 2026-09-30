@@ -2,6 +2,8 @@
 
 > Scope: telemetry wiring for `ca-jr-api` and `ca-jr-mcp`, Foundry tracing, the spans and attributes we rely on, KQL for the demo dashboard, Azure Monitor alerts, the workbook, and day-2 runbooks (scale, rotate, roll back, swap models, regional fallback, quota exhaustion). Names, regions and SKUs follow [00-conventions](00-conventions.md). Researched 2026-09-29 against Microsoft Learn. Flags: **PREVIEW**, **UNVERIFIED**, **PROPOSED** (name or value not yet in 00).
 
+> **As built (feature 002, 2026-09-30).** `infra/modules/ops/` provides action group `ag-jr-dev` (owner email, optional Teams webhook `JR_ALERT_TEAMS_WEBHOOK`), six alert rules (A1 image 429s, A4 RAI rejections, A5 api replicas, A6 api restarts, A7 api 5xx, A15 mcp 401s), workbook `wb-jr-dev` (`infra/monitoring/wb-jr.workbook.json`) and diagnostic settings for the AI accounts, Search, Cosmos, Storage and Key Vault into `log-jr-dev`; the Container Apps environment also logs through a diagnostic setting (no shared key). The web exports too (`instrumentation.ts`, `OTEL_SERVICE_NAME=jr-web`), next to `jr-api` and `jr-mcp`. **A14 (daily spend) is replaced by the budget forecast notification** on `budget-jr-dev` (Forecasted 100%), because budgets have no daily grain. Engine ids equal the model names (`FLUX.2-pro`, `MAI-Image-2.6-Flash`); Foundry IQ KB `kb-umkm-playbook`, agent `jr-playbook-agent`. Key rotation: `infra/scripts/rotate-mcp-key.sh`. Tenant-tier alerts and the `enterprise` escalation rate are descoped.
+
 ## TL;DR
 
 - One telemetry sink: `appi-jr-{env}` (workspace-based, backed by `log-jr-{env}`, both in `indonesiacentral`). `api` and `mcp` export with `azure-monitor-opentelemetry`; Agent Framework (MAF) adds GenAI spans (`invoke_agent`, `chat`, `execute_tool`, `workflow.run`, `executor.process`).
@@ -66,14 +68,14 @@ Rules:
 
 ### 1.3 `ca-jr-mcp`
 
-Same distro, `OTEL_SERVICE_NAME=jr-mcp`. `ca-jr-mcp` uses **external ingress** protected by the `x-api-key` header (00), because Foundry Agent Service must reach it; both `api` and the Foundry prompt agent `jr-brand-agent` (connection `jr-mcp`) call the same public FQDN. Each tool handler gets a span `mcp.tool <name>` with `jagarupa.tenant_id`, `jagarupa.run_id` (from the W3C `traceparent` that MAF forwards in `params._meta`, [16 section 6](../research/technical/16-eval-and-observability.md#6-tracing-and-telemetry)), `mcp.result.items`, and `mcp.caller` (`api` or `foundry`). Never log the `x-api-key` header; the auth middleware logs only `mcp.auth.ok=true|false`.
+Same distro, `OTEL_SERVICE_NAME=jr-mcp`. `ca-jr-mcp` uses **external ingress** protected by the `x-api-key` header (00), because Foundry Agent Service must reach it; both `api` and the Foundry prompt agent `jr-playbook-agent` (connection `jr-mcp`) call the same public FQDN. Each tool handler gets a span `mcp.tool <name>` with `jagarupa.tenant_id`, `jagarupa.run_id` (from the W3C `traceparent` that MAF forwards in `params._meta`, [16 section 6](../research/technical/16-eval-and-observability.md#6-tracing-and-telemetry)), `mcp.result.items`, and `mcp.caller` (`api` or `foundry`). Never log the `x-api-key` header; the auth middleware logs only `mcp.auth.ok=true|false`.
 
 ### 1.4 Foundry project tracing
 
 1. Foundry portal, project `proj-jr-{env}`, **Agents**, **Traces**, **Connect**, select `appi-jr-{env}`. Alternative path: **Project details**, **Connected resources**, **Add connection**, **Application Insights** ([set up tracing](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-agent-setup#connect-application-insights-to-your-foundry-project)).
 2. Optional (**PREVIEW**): set **Auth type** to **Project Managed Identity**; the portal grants **Monitoring Metrics Publisher** to the project identity ([Entra trace ingestion](https://learn.microsoft.com/azure/foundry/observability/how-to/trace-ingestion-entra-authentication)).
 3. Each project connects to exactly **one** App Insights resource; the portal shows the last 90 days, retention follows the workspace (30 days per 00).
-4. **UNVERIFIED (cross-region):** the project is in `eastus2`, `appi-jr-{env}` in `indonesiacentral`. Test: run the prompt agent `jr-brand-agent` once, then confirm a trace appears in the Foundry Traces view within 5 minutes and in `appi-jr-{env}` (`dependencies | where cloud_RoleName has "agent"`). If it fails: create `appi-jr-{env}-eus2` (**PROPOSED**, not in 00) in `eastus2` for Foundry-side traces only and keep app traces in `indonesiacentral` (doc 21 section 10, last row).
+4. **UNVERIFIED (cross-region):** the project is in `eastus2`, `appi-jr-{env}` in `indonesiacentral`. Test: run the prompt agent `jr-playbook-agent` once, then confirm a trace appears in the Foundry Traces view within 5 minutes and in `appi-jr-{env}` (`dependencies | where cloud_RoleName has "agent"`). If it fails: create `appi-jr-{env}-eus2` (**PROPOSED**, not in 00) in `eastus2` for Foundry-side traces only and keep app traces in `indonesiacentral` (doc 21 section 10, last row).
 5. To see our in-process MAF agents in Foundry views (Agent Monitoring Dashboard, continuous evaluation), register them as external agents and stamp `gen_ai.agent.id` on spans (**PREVIEW**, stretch goal, [register external agent](https://learn.microsoft.com/azure/foundry/agents/how-to/register-external-agent)).
 
 ## 2. Spans and attributes
@@ -107,7 +109,7 @@ Check once on day 0 which table each custom span lands in (span kind decides) an
 | `jagarupa.slop.score` / `.pass` / `.failed_checks` | `jagarupa.slop` | `82` (0..100, higher = less sloppy) / `true` / `["SLP-C07"]` | Slop dashboard ([20](../research/technical/20-anti-ai-slop.md)) |
 | `jagarupa.loop.exit_reason` | `jagarupa.run` | `passed`, `max_iterations`, `safety_block`, `quota`, `error` | Funnel |
 | `image.model` | image spans | `gpt-image-2`, `gpt-image-2.5-flare`, `FLUX.2-pro`, `MAI-Image-2.6-Flash` | Per-engine latency, cost, 429s (Q11 to Q13, A16) |
-| `image.engine_id` / `.provider` / `.deployment` / `.region` / `.operation` | image spans | `flux-2-pro` / `bfl` / `image-flux` / `eastus2` / `generate` | Per-engine splits, adapter debugging |
+| `image.engine_id` / `.provider` / `.deployment` / `.region` / `.operation` | image spans | `FLUX.2-pro` / `bfl` / `image-flux` / `eastus2` / `generate` | Per-engine splits, adapter debugging |
 | `image.fallback_from` / `.throttled` / `.cost_usd_est` | image spans | `gpt-image-2` / `true` / `0.045` | Fallback usage, 429s, cost ([22 section 4.5](../research/technical/22-model-selection.md#45-rate-limiting-quota-cost-display-telemetry)) |
 | `jagarupa.image.deployment` / `.quality` / `.size` / `.n` | image spans | `image-gpt2`, `image-flare`, `image-flux`, `image-mai` / `medium` / `1024x1024` / `1` | Cost model, fallback usage (kept for existing queries; same value as `image.deployment`) |
 | `jagarupa.image.raw_blob` | image spans | `raw-generations/<tenant>/<run>/<n>.png` | C2PA lineage (never a SAS URL) |
@@ -352,7 +354,7 @@ escalation | join kind=leftouter judge on tier
 | project tier, runs, escalation_rate, judge_calls, judge_p50_s, judge_p95_s
 ```
 
-Expect `escalation_rate` near 0.30 for `umkm` (`JUDGE_ESCALATION_MODE` `borderline`, `JUDGE_BORDERLINE_MARGIN` 8) and 1.00 for `enterprise` (`always`). A UMKM rate well above 0.30 pushes cost toward the always-escalate figure in [09](09-cost-and-teardown.md).
+Expect `escalation_rate` near 0.30 for `umkm` (borderline only, `JUDGE_BORDERLINE_MARGIN` 8). A rate well above 0.30 pushes cost toward the always-escalate figure in [09](09-cost-and-teardown.md).
 
 ## 4. Azure Monitor alerts
 
@@ -373,7 +375,7 @@ One action group `ag-jr-{env}` (**PROPOSED**; email to the builder, optional Tea
 | A11 | Cosmos RU throttling | Metric, `cosmos-jr-{env}` | `TotalRequests` filter `StatusCode = 429` | Total > 50 in 5 min | 3 | SDK retries 429 up to 9 times, so only sustained 429s matter ([Cosmos alerts](https://learn.microsoft.com/azure/cosmos-db/create-alerts)) |
 | A12 | Search throttling | Metric, `srch-jr-*` | `ThrottledSearchQueriesPercentage` | Avg > 5% over 5 min | 2 | Runbook 7.1 (add replica), pause indexing |
 | A13 | Budget | Cost Management budget on `RG-RnD-JagaRupa` | Actual 50/80/100%, forecast 100% | See [09 section 5](09-cost-and-teardown.md) | n/a | Email + `ag-jr-{env}` |
-| A14 | Daily spend estimate | Log, `appi-jr-{env}` | `sum(jagarupa.cost_usd_est_total)` per day | > USD 30/day (`dev`, `demo`) | 2 | Budgets evaluate only once per day on lagging data; this is the fast signal |
+| A14 | Daily spend estimate (not built in 002: replaced by the `budget-jr-dev` Forecasted 100% notification) | Log, `appi-jr-{env}` | `sum(jagarupa.cost_usd_est_total)` per day | > USD 30/day (`dev`, `demo`) | 2 | Budgets evaluate only once per day on lagging data; this is the fast signal |
 | A15 | MCP unauthorized calls | Log, `appi-jr-{env}` | `requests \| where cloud_RoleName == "jr-mcp" and resultCode == "401"` | > 50 in 15 min | 3 | External ingress is internet-facing: check source IPs, rotate `mcp-api-key` (runbook 7.2) if it leaked |
 | A16 | Per-engine image throttling | Log, `appi-jr-{env}` | Q13 split by `model` (one dimension per enabled engine) | `rate_429_pct > 20` over 10 min, min 5 calls, for any engine | 3 | Runbook 7.4 (image engine fallback); the engine RPMs differ (5 for `gpt-image-2` / `gpt-image-2.5-*`, 15 for FLUX.2-pro, 6 for MAI), so alert per engine, not on the total |
 | A17 | Judge latency p95 | Log, `appi-jr-{env}` | Q15 `judge_p95_s` (spans with `jagarupa.llm.deployment == "vision-judge"`, effort `high`) | p95 > 45 s over 30 min, min 5 calls (**PROPOSED**; tune after S1) | 3 | Check Q14 for rising reasoning tokens and timeouts; [10](10-troubleshooting.md) "xhigh / high latency"; never raise Sol effort above `high` |
@@ -508,21 +510,21 @@ Trigger: A2 fires for `chat`, `gpt-6-luna` degraded, or a model-specific regress
    az containerapp update -g $RG -n ca-jr-api --set-env-vars AOAI_DEPLOYMENT_CHAT=chat-fallback
    ```
 3. Both models are GPT-6 reasoning models with the same feature surface, so the call shape does not change; keep `reasoning_effort` explicit: while `chat` points at `chat-fallback` the api uses `FALLBACK_REASONING_EFFORT=high` (Sol ceiling, 00), never `CHAT_REASONING_EFFORT=xhigh`, which the config validation would reject for Sol. Sol costs about 20x Luna per token, so watch A14 and A18 during a swap (see [09](09-cost-and-teardown.md)). Do not send `temperature` to either ([22 section 1.2](../research/technical/22-model-selection.md#12-features-identical-across-the-three)). If `vision-judge` is the one degraded, the per-call fallback is `chat` (Luna, always `xhigh`) with `judge.degraded=true` on the run.
-4. Foundry IQ: `kb-brand` uses `kb-model` (`gpt-5.6-luna`) as its KB model, not `chat`, because Foundry IQ does not support GPT-6 (00). A `chat` swap does not touch the KB. If `kb-model` itself is broken, switch retrieval to `minimal` effort, which needs no LLM ([11](../research/technical/11-foundry-iq.md)); do not point the KB at `chat` or `chat-fallback`.
+4. Foundry IQ: `kb-umkm-playbook` uses `kb-model` (`gpt-5.6-luna`) as its KB model, not `chat`, because Foundry IQ does not support GPT-6 (00). A `chat` swap does not touch the KB. If `kb-model` itself is broken, switch retrieval to `minimal` effort, which needs no LLM ([11](../research/technical/11-foundry-iq.md)); do not point the KB at `chat` or `chat-fallback`.
 5. If the whole GPT-6 family is blocked (quota tier gating or incident), the out-of-family emergency option is to redeploy `chat` / `chat-fallback` with `gpt-5.6-luna` / `gpt-5.6-sol` under the same deployment names ([22 section 2.1](../research/technical/22-model-selection.md#21-mapping)); code is unchanged because deployments are addressed by name.
 6. Revert: `--set-env-vars AOAI_DEPLOYMENT_CHAT=chat` once A2 is clear for 30 minutes.
 
-**Image engine fallback (A1, A16).** Images are not swapped by a single deployment variable any more: the user picks an engine per run and the api walks `IMAGE_MODEL_FALLBACK_ORDER` (default `gpt-image-2,gpt-image-2.5-flare,flux-2-pro,mai-image-2.6-flash`, filtered by `IMAGE_MODELS_ENABLED` and the tenant allowlist) when `IMAGE_AUTO_FALLBACK=true`, emitting `image.engine_switched` on the SSE stream and `image.fallback_from` on the span.
+**Image engine fallback (A1, A16).** Images are not swapped by a single deployment variable any more: the user picks an engine per run and the api walks `IMAGE_MODEL_FALLBACK_ORDER` (default `gpt-image-2,gpt-image-2.5-flare,FLUX.2-pro,MAI-Image-2.6-Flash`, filtered by `IMAGE_MODELS_ENABLED` and the tenant allowlist) when `IMAGE_AUTO_FALLBACK=true`, emitting `image.engine_switched` on the SSE stream and `image.fallback_from` on the span.
 
 1. Preferred: automatic per call (per-engine limiter honors `retry-after`, 2 retries, then the next engine in the order).
 2. Sustained throttling or errors on one engine: change the default and the order between runs, for example
    ```bash
    az containerapp update -g $RG -n ca-jr-api --set-env-vars \
      IMAGE_MODEL_DEFAULT=gpt-image-2.5-flare \
-     IMAGE_MODEL_FALLBACK_ORDER=gpt-image-2.5-flare,flux-2-pro,gpt-image-2
+     IMAGE_MODEL_FALLBACK_ORDER=gpt-image-2.5-flare,FLUX.2-pro,gpt-image-2
    ```
    or remove the engine from `IMAGE_MODELS_ENABLED` so it disappears from the picker.
-3. Engine specifics: `flux-2-pro` has no built-in content filter, so it is only valid in the order while the Content Safety image check is healthy (A4, Q7); `mai-image-2.6-flash` is **PREVIEW**, lives on `ai-jr-eus-*` (East US, `IMAGE_ENDPOINTS`) and needs `IMAGE_ALLOW_PREVIEW_MODELS=true` and `jr-guardrail` replicated there (00); `gpt-image-1.5` (`image-gpt15`) is ACCESS and retires 2026-12-16. Engines without mask or reference support switch the workflow to the composite path automatically ([22 section 4.3](../research/technical/22-model-selection.md#43-how-the-workflow-adapts-to-capabilities)).
+3. Engine specifics: `FLUX.2-pro` has no built-in content filter, so it is only valid in the order while the Content Safety image check is healthy (A4, Q7); `MAI-Image-2.6-Flash` is **PREVIEW**, lives on `ai-jr-eus-*` (East US, `IMAGE_ENDPOINTS`) and needs `IMAGE_ALLOW_PREVIEW_MODELS=true` and `jr-guardrail` replicated there (00); `gpt-image-1.5` (`image-gpt15`) is ACCESS and retires 2026-12-16. Engines without mask or reference support switch the workflow to the composite path automatically ([22 section 4.3](../research/technical/22-model-selection.md#43-how-the-workflow-adapts-to-capabilities)).
 4. Revert `IMAGE_MODEL_DEFAULT=gpt-image-2` and the default order once A1 / A16 are clear for 30 minutes.
 
 Do not swap `vision-judge` mid-event without re-running the golden set: Guardian scores are not comparable across models.
@@ -533,9 +535,9 @@ Check [Azure status](https://azure.status.microsoft/) and Service Health for the
 
 | Region down | Impact | Hackathon action (minutes) | Pilot action |
 |---|---|---|---|
-| `eastus2` (`ai-jr-eus2-*`: all models, guardrails, Content Safety, Foundry project) | No generation, no Guardian, no copy | Switch demo to cached replay ([05](05-deployment-runbook.md)); image engine `mai-image-2.6-flash` (`image-mai` on `ai-jr-eus-*`, `eastus`, **PREVIEW**) only if deployed with `JR_DEPLOY_IMAGE_MAI=true`, preview allowed and guardrail replicated; text roles have no in-region fallback | Pre-provision a standby AIServices account (e.g. `swedencentral`, tier 3) with the same deployment names and guardrail; flip `AZURE_OPENAI_ENDPOINT` / `AZURE_AI_ENDPOINT`. Needs a 00 change. Global Standard already routes inference globally, but the resource endpoint is regional |
+| `eastus2` (`ai-jr-eus2-*`: all models, guardrails, Content Safety, Foundry project) | No generation, no Guardian, no copy | Switch demo to cached replay ([05](05-deployment-runbook.md)); image engine `MAI-Image-2.6-Flash` (`image-mai` on `ai-jr-eus-*`, `eastus`, **PREVIEW**) only if deployed with `JR_DEPLOY_IMAGE_MAI=true`, preview allowed and guardrail replicated; text roles have no in-region fallback | Pre-provision a standby AIServices account (e.g. `swedencentral`, tier 3) with the same deployment names and guardrail; flip `AZURE_OPENAI_ENDPOINT` / `AZURE_AI_ENDPOINT`. Needs a 00 change. Global Standard already routes inference globally, but the resource endpoint is regional |
 | `eastus` (`ai-jr-eus-*`: Vision embeddings, Read OCR) | No image vectors, no OCR diff (Slop SLP-C07) | Feature flag `VISION_ENABLED=false`: skip image vectors (optional field), use `vision-judge` for text-in-image checks (less deterministic) | `visionLocation=swedencentral` redeploy (doc 21) |
-| `swedencentral` (`srch-jr-*`: `assets-idx`, `kb-brand`) | No asset search, no Foundry IQ | Serve brand rules from the cached `BrandContext` in Cosmos `brandkits`/`brands`; disable "find similar" in UI | No in-policy region left; needs user approval for Southeast Asia or Central US (doc 21 Q1); re-index from Blob `library`/`assets` + Cosmos `assets` |
+| `southeastasia` (`srch-jr-*`: `assets-idx`, `kb-umkm-playbook`) | No asset search, no Foundry IQ | Serve brand rules from the cached `BrandContext` in Cosmos `brandkits`/`brands`; disable "find similar" in UI | Needs user approval for another region (for example Central US; Search moved from Sweden Central to Southeast Asia on 2026-09-30); re-index from Blob `library`/`assets` + Cosmos `assets` |
 | `indonesiacentral` (apps, data, monitoring) | Whole product down | Fallback video | Redeploy app tier with `appLocation=eastus2` (doc 21 section 10, first row); Blob ZRS and Cosmos backups are residency-restricted to Indonesia, so data restore waits for region recovery. Document this RPO/RTO stance in [11](11-security-hardening-for-pilot.md) |
 
 ### 7.6 Quota exhaustion during the demo
@@ -547,7 +549,7 @@ Context: `gpt-image-2` default quota is 5 to 9 requests/min (plan for 5, 00); on
 | 1 | Presenter switches to the cached replay run (`$SERVICE_WEB_URI/runs/<heroRunId>?replay=1`, [05 cached fallback](05-deployment-runbook.md)) | 0 min |
 | 2 | Stop every other consumer of `image-gpt2` (and the other enabled engines) on the same subscription and region: golden-set evals, dev runs, other envs (`dev` and `demo` share the regional quota) | 1 min |
 | 3 | Lower pressure: set `IMAGE_QUALITY_DRAFT=low`, `IMAGE_MAX_CONCURRENCY=1`, lower the `IMAGE_RATE_LIMITS_RPM` entry of the throttled engine, single channel (env vars **PROPOSED**, add to [04](04-identity-rbac-config-secrets.md)); new revision, so only between runs | 2 min |
-| 4 | Confirm `IMAGE_AUTO_FALLBACK=true` and that `IMAGE_MODEL_FALLBACK_ORDER` lists the other deployed engines (`gpt-image-2.5-flare`, `flux-2-pro`, then `mai-image-2.6-flash` if preview is allowed); or pick a different engine in the UI for the next run ([7.4](#74-model-deployment-swap-chat-to-chat-fallback)); each engine has its own quota | 2 min |
+| 4 | Confirm `IMAGE_AUTO_FALLBACK=true` and that `IMAGE_MODEL_FALLBACK_ORDER` lists the other deployed engines (`gpt-image-2.5-flare`, `FLUX.2-pro`, then `MAI-Image-2.6-Flash` if preview is allowed); or pick a different engine in the UI for the next run ([7.4](#74-model-deployment-swap-chat-to-chat-fallback)); each engine has its own quota | 2 min |
 | 5 | Check the quota view: `az cognitiveservices usage list -l eastus2 -o table` (names like `OpenAI.GlobalStandard.gpt-image-2`; FLUX and gpt-image-2.5 rows too) and `-l eastus` for MAI | 1 min |
 | 6 | After the demo: file or chase the quota increase ([02 section 5.4](02-prerequisites-and-subscription.md#54-request-an-increase)); add a second `image-gpt2` deployment only if 00 is updated | later |
 

@@ -67,9 +67,7 @@ def semantic_body(sem: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def merge_index(
-    current: dict[str, Any], fragment: dict[str, Any]
-) -> tuple[dict[str, Any], int, list[str]]:
+def merge_index(current: dict[str, Any], fragment: dict[str, Any]) -> tuple[dict[str, Any], int, list[str]]:
     """Return (merged definition, number of changes, conflicts). Pure; no network."""
     merged = copy.deepcopy(current)
     fields: list[dict[str, Any]] = merged.setdefault("fields", [])
@@ -99,10 +97,13 @@ def merge_index(
     if idx is None:
         configs.append(sem)
         changes += 1
-    elif configs[idx] != sem:
-        configs[idx] = sem
+    elif configs[idx].get("prioritizedFields") != sem["prioritizedFields"]:
+        # Compare only what we own: the service adds fields such as rankingOrder on read.
+        configs[idx] = {**configs[idx], "prioritizedFields": sem["prioritizedFields"]}
         changes += 1
-    semantic.setdefault("defaultConfiguration", sem["name"])
+    if not semantic.get("defaultConfiguration"):
+        semantic["defaultConfiguration"] = sem["name"]
+        changes += 1
     return merged, changes, conflicts
 
 

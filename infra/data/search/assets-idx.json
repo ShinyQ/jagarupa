@@ -1,0 +1,244 @@
+{
+  "name": "assets-idx",
+  "fields": [
+    {
+      "name": "id",
+      "type": "Edm.String",
+      "key": true,
+      "filterable": true
+    },
+    {
+      "name": "tenantId",
+      "type": "Edm.String",
+      "filterable": true,
+      "facetable": false,
+      "retrievable": false
+    },
+    {
+      "name": "kind",
+      "type": "Edm.String",
+      "filterable": true,
+      "facetable": true
+    },
+    {
+      "name": "status",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "isPrimary",
+      "type": "Edm.Boolean",
+      "filterable": true
+    },
+    {
+      "name": "category",
+      "type": "Edm.String",
+      "filterable": true,
+      "facetable": true
+    },
+    {
+      "name": "skuClusterId",
+      "type": "Edm.String",
+      "filterable": true,
+      "facetable": true
+    },
+    {
+      "name": "productName",
+      "type": "Edm.String",
+      "searchable": true,
+      "analyzer": "id.microsoft"
+    },
+    {
+      "name": "variant",
+      "type": "Edm.String",
+      "searchable": true,
+      "filterable": true
+    },
+    {
+      "name": "captionId",
+      "type": "Edm.String",
+      "searchable": true,
+      "analyzer": "id.microsoft"
+    },
+    {
+      "name": "captionEn",
+      "type": "Edm.String",
+      "searchable": true,
+      "analyzer": "en.microsoft"
+    },
+    {
+      "name": "ocrText",
+      "type": "Edm.String",
+      "searchable": true,
+      "analyzer": "standard.lucene"
+    },
+    {
+      "name": "tags",
+      "type": "Collection(Edm.String)",
+      "searchable": true,
+      "filterable": true,
+      "facetable": true
+    },
+    {
+      "name": "dominantColors",
+      "type": "Collection(Edm.String)",
+      "filterable": true
+    },
+    {
+      "name": "qualityScore",
+      "type": "Edm.Int32",
+      "filterable": true,
+      "sortable": true
+    },
+    {
+      "name": "qualityBand",
+      "type": "Edm.String",
+      "filterable": true,
+      "facetable": true
+    },
+    {
+      "name": "peopleCount",
+      "type": "Edm.Int32",
+      "filterable": true
+    },
+    {
+      "name": "consentStatus",
+      "type": "Edm.String",
+      "filterable": true,
+      "facetable": true
+    },
+    {
+      "name": "safetyStatus",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "cutoutStatus",
+      "type": "Edm.String",
+      "filterable": true,
+      "facetable": true
+    },
+    {
+      "name": "createdAt",
+      "type": "Edm.DateTimeOffset",
+      "filterable": true,
+      "sortable": true
+    },
+    {
+      "name": "textVector",
+      "type": "Collection(Edm.Single)",
+      "retrievable": false,
+      "dimensions": 3072,
+      "vectorSearchProfile": "text-profile",
+      "searchable": true
+    },
+    {
+      "name": "imageVector",
+      "type": "Collection(Edm.Single)",
+      "retrievable": true,
+      "dimensions": 1024,
+      "vectorSearchProfile": "image-profile",
+      "searchable": true
+    },
+    {
+      "name": "source",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "approvalStatus",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "campaignId",
+      "type": "Edm.String",
+      "filterable": true
+    },
+    {
+      "name": "sku",
+      "type": "Edm.String",
+      "filterable": true,
+      "facetable": true
+    },
+    {
+      "name": "channel",
+      "type": "Edm.String",
+      "filterable": true,
+      "facetable": true
+    },
+    {
+      "name": "paletteHex",
+      "type": "Collection(Edm.String)",
+      "filterable": true
+    },
+    {
+      "name": "brandScore",
+      "type": "Edm.Double",
+      "filterable": true,
+      "sortable": true
+    }
+  ],
+  "vectorSearch": {
+    "algorithms": [
+      {
+        "name": "hnsw",
+        "kind": "hnsw",
+        "hnswParameters": {
+          "metric": "cosine"
+        }
+      }
+    ],
+    "profiles": [
+      {
+        "name": "text-profile",
+        "algorithm": "hnsw",
+        "vectorizer": "aoai-embed"
+      },
+      {
+        "name": "image-profile",
+        "algorithm": "hnsw"
+      }
+    ],
+    "vectorizers": [
+      {
+        "name": "aoai-embed",
+        "kind": "azureOpenAI",
+        "azureOpenAIParameters": {
+          "resourceUri": "{{AOAI}}",
+          "deploymentId": "embed",
+          "modelName": "text-embedding-3-large"
+        }
+      }
+    ]
+  },
+  "semantic": {
+    "defaultConfiguration": "sem",
+    "configurations": [
+      {
+        "name": "sem",
+        "prioritizedFields": {
+          "titleField": {
+            "fieldName": "productName"
+          },
+          "prioritizedContentFields": [
+            {
+              "fieldName": "captionId"
+            },
+            {
+              "fieldName": "captionEn"
+            },
+            {
+              "fieldName": "ocrText"
+            }
+          ],
+          "prioritizedKeywordsFields": [
+            {
+              "fieldName": "tags"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

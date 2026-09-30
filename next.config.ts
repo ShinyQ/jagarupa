@@ -6,9 +6,11 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./lib/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  // Emit a self-contained server bundle (.next/standalone) for zip-deploy to
-  // Azure App Service. Startup command runs `node server.js`.
+  // Emit a self-contained server bundle (.next/standalone) for the container
+  // image (Dockerfile.web) that runs on Azure Container Apps as `node server.js`.
   output: "standalone",
+  // Loaded at runtime from node_modules (instrumentation.ts), not bundled.
+  serverExternalPackages: ["@azure/monitor-opentelemetry"],
   async headers() {
     return [
       {

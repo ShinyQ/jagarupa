@@ -1,0 +1,12 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {"type": 1, "content": {"json": "## JagaRupa dev: brand health and operations\nRun volume, run latency, image 429s, safety blocks. Spend: see budget budget-jr-dev in Cost Management."}, "name": "title"},
+    {"type": 3, "content": {"version": "KqlItem/1.0", "query": "AppRequests | where AppRoleName == 'jr-api' and Name has '/api/v1/runs' | summarize runs = count() by bin(TimeGenerated, 1h) | render timechart", "size": 0, "title": "Run volume (api)", "queryType": 0, "resourceType": "microsoft.operationalinsights/workspaces"}, "name": "runVolume"},
+    {"type": 3, "content": {"version": "KqlItem/1.0", "query": "AppRequests | where AppRoleName == 'jr-api' | summarize p50 = percentile(DurationMs, 50), p95 = percentile(DurationMs, 95) by bin(TimeGenerated, 1h) | render timechart", "size": 0, "title": "Run latency (api requests)", "queryType": 0, "resourceType": "microsoft.operationalinsights/workspaces"}, "name": "runLatency"},
+    {"type": 3, "content": {"version": "KqlItem/1.0", "query": "AppDependencies | where ResultCode == '429' and Target has 'image-' | summarize count() by bin(TimeGenerated, 15m) | render timechart", "size": 0, "title": "Image 429s", "queryType": 0, "resourceType": "microsoft.operationalinsights/workspaces"}, "name": "image429"},
+    {"type": 3, "content": {"version": "KqlItem/1.0", "query": "AzureMetrics | where MetricName == 'RAIRejectedRequests' | summarize blocks = sum(Total) by bin(TimeGenerated, 1h) | render timechart", "size": 0, "title": "Safety blocks (guardrail)", "queryType": 0, "resourceType": "microsoft.operationalinsights/workspaces"}, "name": "safetyBlocks"}
+  ],
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

@@ -7,9 +7,14 @@ import { defineConfig, devices } from "@playwright/test";
  *
  * Set E2E_BASE_URL to the deployed web app. Without it, a local production
  * build is started on E2E_PORT and talks to INTERNAL_API_URL.
+ *
+ * Project `dev` (e2e/dev/**) is what deploy.yml runs after each deploy
+ * (`bunx playwright test --project=dev`): it signs in on its own, never
+ * retries, and is guarded by e2e/fixtures/quota-guard.ts.
  */
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const BASE_URL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
+const DEV_SPECS = /[\\/]e2e[\\/]dev[\\/]/;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -28,14 +33,27 @@ export default defineConfig({
   },
 
   projects: [
-    { name: "setup", testMatch: /auth\.setup\.ts/ },
+    { name: "setup", testMatch: /auth\.setup\.ts/, testIgnore: DEV_SPECS },
     {
       name: "chromium",
+      testIgnore: DEV_SPECS,
       use: {
         ...devices["Desktop Chrome"],
         storageState: "e2e/.auth/user.json",
       },
       dependencies: ["setup"],
+    },
+    {
+      name: "dev",
+      testDir: "./e2e/dev",
+      retries: 0,
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: BASE_URL,
+        locale: "id-ID",
+        trace: "retain-on-failure",
+        screenshot: "only-on-failure",
+      },
     },
   ],
 

@@ -1,0 +1,9 @@
+{
+  "name": "kb-umkm-playbook",
+  "description": "Shared UMKM playbook (marketplace, BPOM, halal, UU PK guidance). No per-tenant content.",
+  "knowledgeSources": [{"name": "ks-playbooks"}],
+  "models": [{"kind": "azureOpenAI", "azureOpenAIParameters": {"resourceUri": "{{AOAI}}", "deploymentId": "kb-model", "modelName": "gpt-5.6-luna"}}],
+  "retrievalInstructions": "Prefer exact rules for Indonesian marketplaces, BPOM and halal labelling and consumer protection claims. Answer in Bahasa Indonesia when asked in Bahasa.",
+  "outputMode": "extractiveData",
+  "retrievalReasoningEffort": {"kind": "low"}
+}

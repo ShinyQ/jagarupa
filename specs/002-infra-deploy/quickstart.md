@@ -36,7 +36,7 @@ Expected: preflight prints a pass list in under 3 minutes; provisioning creates 
 Negative preflight checks (each must fail before any resource change, naming the fix):
 - `azd env set JUDGE_REASONING_EFFORT xhigh` then `azd provision --preview`.
 - `azd env set JR_IMAGE_GPT2_CAPACITY 500`.
-- `azd env set JR_IMAGE_MODEL_DEFAULT flux-2-pro` with `JR_DEPLOY_IMAGE_FLUX=false`.
+- `azd env set JR_IMAGE_MODEL_DEFAULT FLUX.2-pro` with `JR_DEPLOY_IMAGE_FLUX=false`.
 
 Inventory check against live state: `uv run --project infra/hooks python infra/tools/check_conventions.py --live` (resources, tags, Cosmos keys and TTL, blob containers, deployments, guardrail attachment, role assignment counts, app settings keys). Re-run `azd provision`: the preview shows no changes (SC-002).
 

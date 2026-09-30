@@ -32,7 +32,7 @@ Browser  ->  Next.js UI  ->  Server Actions / BFF (app/api/v1/*)  ->  FastAPI (i
 2. **Server transport**: Server Actions in `lib/actions/<domain>/` and a few Route Handlers in `app/api/v1/*`. Both call FastAPI only through `internalFetch` (`lib/api-client/internal-fetch.ts`), which drops inbound identity headers and builds fresh ones from the signed `jr_session` cookie: `Authorization: Bearer <Entra token of the web identity for API_AUDIENCE>`, `X-JR-User-Id`, `X-JR-Tenant-Id`, `X-JR-Demo`, `X-Request-Id`.
 3. **Api (FastAPI, `services/api`)**: verifies the caller token (JWKS, issuer, audience, trusted `oid`) before reading any `X-JR-*` header, then builds a `TenantContext` that re-checks the membership on every request. Vertical slices: `tenancy`, `runs`, `credits`, `queue`, `guardrails`.
 
-Target hosting is Azure Container Apps (`ca-jr-web` external, `ca-jr-api` internal ingress, max 1 replica) provisioned by feature 002 with azd. Automatic deploys are disabled: `.github/workflows/cd.yml` is manual-only (inherited App Service target) until 002 replaces it. Access to Cosmos and Blob is keyless (managed identity or `az login`).
+Hosting is Azure Container Apps in `RG-RnD-JagaRupa` (`ca-jr-web` external, `ca-jr-api` internal ingress with exactly 1 replica, `ca-jr-mcp` external behind `x-api-key`), provisioned by feature 002 with azd and Bicep (`azure.yaml`, `infra/`, quickstart `infra/README.md`). There is no App Service target and no publish profile: the inherited `cd.yml` is gone and `.github/workflows/deploy.yml` (OIDC, GitHub environment `dev`) deploys on push to `main`. Access to Cosmos, Blob, Key Vault and AI is keyless (managed identity or `az login`); keys are never a fallback.
 
 ### Guardrails
 
@@ -79,7 +79,11 @@ One category, one home. Do not reintroduce root-level `types/`, `hooks/`, or `co
 | Credits ledger, fair queue, G1 gate | `services/api/app/credits/`, `services/api/app/queue/fair_queue.py`, `services/api/app/guardrails/input_gate.py` |
 | Platform config (plans, prices, engines) | `services/api/config/{platform,image_engines}.yaml` |
 | Frozen contracts | `contracts/` (`openapi/`, `events/`, `mcp/`) |
-| CI | `.github/workflows/ci.yml` |
+| CI, CD | `.github/workflows/ci.yml` (`ci-gate` is the single required check), `.github/workflows/deploy.yml` |
+| azd project, Dockerfiles | `azure.yaml`, `Dockerfile.web`, `services/api/Dockerfile`, `services/mcp/Dockerfile` |
+| Infra (Bicep, hooks, scripts) | `infra/main.bicep`, `infra/main.parameters.json`, `infra/modules/{app,ai,search,entra,rbac,ops}/`, `infra/hooks/jrhooks/`, `infra/scripts/`, `infra/bootstrap/create-pipeline-identity.sh`, `infra/README.md` |
+| MCP server | `services/mcp/` |
+| Dev e2e (deployed `dev`) | `e2e/dev/`, `playwright.config.ts` (project `dev`, `E2E_BASE_URL`) |
 
 ## Commands
 
@@ -110,7 +114,22 @@ uv run python -m scripts.seed_demo_tenants    # idempotent demo tenant t-umkm-bu
 uv run python -m scripts.sync_cosmos --dry-run
 ```
 
-CI (`.github/workflows/ci.yml`) runs on every PR without Azure: web job (em-dash check, i18n parity, MCP lint, typecheck, lint, build, seller bundle budget) and api job (ruff, pytest over `tests/contract`, `tests/tenancy`, `tests/runs`, `tests/credits`, `tests/queue` with `JR_EXPORT_OPENAPI=1`). Deployment moves to feature 002 (Azure Container Apps via azd).
+CI (`.github/workflows/ci.yml`) runs on every PR without Azure: web job (em-dash check, i18n parity, MCP lint, typecheck, lint, build, seller bundle budget) and api job (ruff, pytest over `tests/contract`, `tests/tenancy`, `tests/runs`, `tests/credits`, `tests/queue` with `JR_EXPORT_OPENAPI=1`), plus `mcp`, `infra` (Bicep build and lint, shellcheck, hadolint, actionlint, conventions, hook tests, gitleaks), `workflow-guard` and `ci-gate` (the single required check). CD is `.github/workflows/deploy.yml` (feature 002).
+
+**Deploy (azd, feature 002; see `infra/README.md`):**
+
+```bash
+azd env new dev --subscription c0f8e8db-df85-4636-89a4-6f7f749a9791 --location indonesiacentral
+azd env set AZURE_RESOURCE_GROUP RG-RnD-JagaRupa
+azd env set JR_OWNER you@company && azd env set JR_SELLER_ALLOWLIST you@company
+azd provision --preview && azd provision   # preprovision preflight, Bicep, postprovision data-plane steps
+azd deploy --all                           # or: azd deploy web | api | mcp
+infra/scripts/grant-rbac.sh                # Owner only, when JR_DEPLOY_ROLE_ASSIGNMENTS=false
+infra/bootstrap/create-pipeline-identity.sh --repo ShinyQ/jagarupa --env dev
+infra/scripts/teardown.sh --env dev        # keeps RG-RnD-JagaRupa; never azd down
+```
+
+`JR_DEPLOY_ROLE_ASSIGNMENTS` (default `false`) gates every ARM role assignment; until an Owner grants them (RBAC Administrator on the RG, or `grant-rbac.sh`) the apps run placeholder images. Sign-in is Entra ID workforce (`jr-web-dev`, no client secret, federated credential `mi-id-jr-web`) plus demo login only.
 
 ## Environment Variables
 
@@ -125,7 +144,9 @@ Names follow `docs/deployment/00-conventions.md`.
 | `DEMO_LOGIN_ENABLED` | Demo login; on unless `false` or `0` |
 | `NEXT_PUBLIC_APP_URL` | Public URL of the web app |
 | `API_AUDIENCE` | Api App ID URI; the web requests `${API_AUDIENCE}/.default` with `DefaultAzureCredential` |
-| `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET`, `ENTRA_REDIRECT_URI` | Entra ID (workforce) seller sign-in |
+| `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_REDIRECT_URI` | Entra ID (workforce) seller sign-in |
+| `ENTRA_ASSERTION_IDENTITY_CLIENT_ID` | Azure only: client id of `id-jr-web`; its token is the federated client assertion (no secret) |
+| `ENTRA_CLIENT_SECRET` | Local developer registration only (never in Azure) |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | Optional OTel export |
 
 **Api (`services/api/.env`, from `.env.example`):**
@@ -189,7 +210,7 @@ Detailed architecture and integration documentation lives in `.agent/docs/`:
 | `brand-guidelines.md` | Fluent 2 tokens, MII colors, typography, shell, UI rules |
 | `development.md` | Local setup, commands, tests, contracts, CI |
 | `folder-structure.md` | Directory tree and important files |
-| `azure-deployment.md` | Inherited template App Service guide (superseded by feature 002) |
+| `azure-deployment.md` | Feature 002 deployment summary: azd, Bicep, Container Apps, role assignment gate, CD |
 | `baseline.md` | Product and technical baseline, architectural changelog |
 
 <!-- BEGIN:nextjs-agent-rules -->

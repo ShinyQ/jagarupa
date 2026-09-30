@@ -1,0 +1,7 @@
+# jr-brand-banned: counterfeit and imitation wording that marketplace rules and UU PK forbid.
+# One term per line. Lines starting with `re:` are regular expressions. `#` starts a comment.
+barang kw
+kw super
+replika premium
+re:ori\s+kw\s*\d*
+re:mirip\s+100\s*%\s+asli

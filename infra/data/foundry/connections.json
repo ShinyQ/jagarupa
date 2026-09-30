@@ -1,0 +1,37 @@
+{
+  "connections": [
+    {
+      "name": "jr-mcp",
+      "properties": {
+        "category": "RemoteTool",
+        "authType": "CustomKeys",
+        "target": "{{MCP_URL}}",
+        "isSharedToAll": true,
+        "credentials": {"keys": {"x-api-key": "{{MCP_API_KEY}}"}},
+        "metadata": {"ApiType": "Azure"}
+      }
+    },
+    {
+      "name": "jr-kb-playbook-mcp",
+      "properties": {
+        "category": "RemoteTool",
+        "authType": "ProjectManagedIdentity",
+        "target": "{{SEARCH_ENDPOINT}}/knowledgebases/kb-umkm-playbook/mcp?api-version=2026-08-01-preview",
+        "isSharedToAll": true,
+        "audience": "https://search.azure.com/",
+        "metadata": {"ApiType": "Azure"}
+      }
+    },
+    {
+      "name": "jr-appinsights",
+      "properties": {
+        "category": "AppInsights",
+        "authType": "ApiKey",
+        "target": "{{APPINSIGHTS_ID}}",
+        "isSharedToAll": true,
+        "credentials": {"key": "{{APPINSIGHTS_CONNECTION_STRING}}"},
+        "metadata": {"ResourceId": "{{APPINSIGHTS_ID}}"}
+      }
+    }
+  ]
+}
