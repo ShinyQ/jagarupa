@@ -73,6 +73,10 @@ export const API_ERROR_CODES = [
   "STYLE_REF_LIMIT",
   "TOOL_CALLER_FORBIDDEN",
   "TENANT_CONTEXT_INVALID",
+  // 007 guardian and slop detector (specs/007-guardian-and-slop-detector/contracts/error-codes.md)
+  "GUARDIAN_REPORT_UNAVAILABLE",
+  "GUARDIAN_EVIDENCE_NOT_FOUND",
+  "GUARDIAN_CONFIG_INVALID",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

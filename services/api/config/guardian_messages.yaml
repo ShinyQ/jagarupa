@@ -1,0 +1,50 @@
+# Rule id to seller message key (feature 007, research R15, data-model section 13). Every
+# Guardian-owned rule id maps to `guardian.rules.<ruleId>.seller` in messages/{id,en}.json; params
+# are the metric names passed to the message (numbers and enums only). `shotSpecFields` are the
+# shot spec fields a `regenerate` finding asks the Art Director to change (FR-038). Rules from 008
+# packs bring their own message keys through the rules hook.
+version: "0.1.0"
+rules:
+  SLP-C01: {params: [colorfulness]}
+  SLP-C02: {params: [clipPct]}
+  SLP-C03: {params: [tealPct, orangePct]}
+  SLP-C04: {params: [], shotSpecFields: [people, imperfections]}
+  SLP-C05: {params: [ring]}
+  SLP-C06: {params: [sigma]}
+  SLP-C07: {params: [words], shotSpecFields: [scene, props]}
+  SLP-C08: {params: [cosine], shotSpecFields: [composition, presetId]}
+  SLP-C09: {params: [deltaE, ssim]}
+  SLP-C10: {params: [], shotSpecFields: [composition]}
+  SLP-C11: {params: [edgePct], shotSpecFields: [negativeSpace]}
+  SLP-C12: {params: []}
+  SLP-T05: {params: [facts]}
+  SLP-T06: {params: []}
+  SLP-T07: {params: []}
+  SLP-T08: {params: [jaccard]}
+  SLP-V01: {params: [], shotSpecFields: [imperfections, subject]}
+  SLP-V02: {params: [], shotSpecFields: [people]}
+  SLP-V03: {params: [], shotSpecFields: [lighting]}
+  SLP-V04: {params: [], shotSpecFields: [camera]}
+  SLP-V05: {params: [], shotSpecFields: [scene, props]}
+  SLP-V06: {params: [], shotSpecFields: [people]}
+  SLP-V07: {params: [], shotSpecFields: [people]}
+  SLP-V08: {params: [], shotSpecFields: [people, scene]}
+  SLP-V09: {params: [], shotSpecFields: [props, lighting]}
+  SLP-V10: {params: [], shotSpecFields: [scene, camera]}
+  SLP-G01: {params: [], shotSpecFields: [scene, props]}
+  SLP-G02: {params: []}
+  SLP-G03: {params: [], shotSpecFields: [people]}
+  BRD-PAL-01: {params: [sharePct]}
+  BRD-PAL-02: {params: [areaPct, color]}
+  GRD-LAY-01: {params: [fontPx, minPx]}
+  GRD-LAY-02: {params: [contrast]}
+  GRD-LAY-03: {params: []}
+  GRD-LAY-04: {params: []}
+  GRD-JUDGE-01: {params: []}
+  GRD-OCR-01: {params: []}
+  GRD-GATE-01: {params: [gate]}
+  GRD-EMB-01: {params: []}
+  REG-SAFE-01: {params: [severity]}
+  PROD-01: {params: []}
+  PROD-02: {params: [], shotSpecFields: [subject, props]}
+  REG-AI-03: {params: [], shotSpecFields: [scene, props]}

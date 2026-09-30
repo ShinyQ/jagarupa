@@ -1,0 +1,32 @@
+# Guardian gate evaluator catalog (feature 007, research R2 and R13, data-model section 8).
+# Validated at startup against contracts/guardian/guardian-gates.v1.schema.json. Rubric criteria
+# absent from criteriaStages default to final only. Gates absent from `gates` but present in a
+# rubric use their `method`: vision means the vision judge, otherwise not_evaluated (GRD-GATE-01).
+# UMKM template and category gates only; no bank or enterprise gates.
+version: "0.1.0"
+criteriaStages:
+  product_fidelity: [in_loop, final]
+  logo_integrity: [final]
+  color_palette: [in_loop, final]
+  typography_legibility: [final]
+  imagery_style: [in_loop, final]
+  copy_and_tone: [final]
+  composition_channel_fit: [in_loop, final]
+gates:
+  # UMKM template gates (004)
+  - {id: PROD-01, evaluator: code, checks: [SLP-C09], stages: [in_loop, final], conditions: [product_present], fix: post}
+  - {id: PROD-02, evaluator: vision, checks: [PROD-02], stages: [in_loop, final], conditions: [product_present], fix: regenerate}
+  - {id: HAL-01, evaluator: rules_hook, stages: [final], fix: post}
+  - {id: REG-SAFE-01, evaluator: code, checks: [REG-SAFE-01], stages: [in_loop, final], fix: none}
+  - {id: REG-AI-03, evaluator: code, checks: [SLP-C07], stages: [in_loop], fix: regenerate}
+  - {id: CH-MAIN-01, evaluator: rules_hook, stages: [final], conditions: [layout_present], fix: post}
+  # Category gates (004 category packs), claims through the rules hook (008)
+  - {id: BPOM-FOOD-01, evaluator: rules_hook, stages: [final], conditions: [copy_present], fix: rewrite}
+  - {id: BPOM-COS-01, evaluator: rules_hook, stages: [final], conditions: [copy_present], fix: rewrite}
+  # Slop Detector gates
+  - {id: SLP-G01, evaluator: code, checks: [SLP-C07], stages: [in_loop, final], fix: regenerate}
+  - {id: SLP-G02, evaluator: code, checks: [SLP-C09], stages: [in_loop, final], conditions: [product_present], fix: post}
+  - {id: SLP-G03, evaluator: vision, checks: [SLP-V02], stages: [in_loop], conditions: [people_present], fix: regenerate}
+  # Process gates owned by other features
+  - {id: REG-PPL-01, evaluator: delegated, stages: [in_loop, final], conditions: [people_present], owner: "003"}
+  - {id: REG-HITL-01, evaluator: delegated, stages: [final], owner: "010"}

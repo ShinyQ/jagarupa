@@ -39,6 +39,17 @@ def best_candidate(state: CampaignState) -> str | None:
     )
 
 
+def post_only(verdict: GuardianVerdict) -> bool:
+    """FR-037: a `refine` the final gate can still turn into a pass. Anything the final gate does
+    not look at again keeps the run at `needs_review`: a finding that needs review, a gate left
+    `not_evaluated`, or an open finding routed `regenerate` or `none` above INFO."""
+    if any(f.needsReview for f in verdict.findings):
+        return False
+    if any(g.result == "not_evaluated" for g in verdict.hardGates or []):
+        return False
+    return all(f.fix in ("post", "rewrite") or f.severity == "INFO" for f in verdict.findings)
+
+
 def route_for(verdict: GuardianVerdict, msg: Verdict) -> str:
     if needs_refine(msg):
         return "art_director"
@@ -49,6 +60,30 @@ def route_for(verdict: GuardianVerdict, msg: Verdict) -> str:
     if any(f.fix == "post" for f in verdict.findings):
         return "copywriter_post"
     return "copywriter"
+
+
+async def phase_steps(
+    wctx: WorkflowContext,
+    state: CampaignState,
+    agent: str,
+    verdict: GuardianVerdict,
+    loop: int | None = None,
+) -> None:
+    """Timeline narration of the 007 Guardian phases (agent.step with `phase`)."""
+    for info in verdict.phases or []:
+        status = "completed" if info.status == "done" else "skipped"
+        if info.status == "failed":
+            status = "failed"
+        await step(
+            wctx,
+            state,
+            agent,
+            status,
+            loop=loop,
+            phase=info.phase,
+            duration_ms=info.durationMs,
+            reason_code=None if info.status == "done" else info.status,
+        )
 
 
 async def evaluate(state: CampaignState, wctx: WorkflowContext, msg: FinalReady) -> Verdict:
@@ -81,6 +116,7 @@ async def evaluate(state: CampaignState, wctx: WorkflowContext, msg: FinalReady)
     )
     routed = Verdict(candidate_id=candidate.id, loop=loop, cap=msg.cap, regenerate=regenerate)
     route = route_for(verdict, routed)
+    await phase_steps(wctx, state, "guardian", verdict, loop=loop)
     for finding in verdict.findings:
         await out(
             wctx, state, CampaignEmitter.finding_event(candidate.id, "in_loop", loop, finding)
@@ -109,7 +145,13 @@ async def evaluate(state: CampaignState, wctx: WorkflowContext, msg: FinalReady)
             state.outcome_hint = "needs_review"
         else:
             state.chosen_id = candidate.id
-            state.outcome_hint = "passed" if verdict.verdict == "pass" else "needs_review"
+            if verdict.verdict == "pass":
+                state.outcome_hint = "passed"
+            elif verdict.verdict == "refine" and post_only(verdict):
+                state.outcome_hint = "refine_post"
+            else:
+                state.outcome_hint = "needs_review"
+        # FR-036: every post finding reaches the Composer, on every route to the Copywriter.
         state.post_fixes.extend(f for f in verdict.findings if f.fix == "post")
     await step(
         wctx,

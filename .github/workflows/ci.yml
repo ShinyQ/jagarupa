@@ -120,7 +120,7 @@ jobs:
         run: uv run ruff check .
 
       - name: Contract, tenancy, runs, credits, queue, library, brand, images and campaign tests
-        run: uv run pytest -q tests/contract tests/tenancy tests/runs tests/credits tests/queue tests/library tests/brand tests/images tests/campaign tests/campaign_library tests/mcp_client
+        run: uv run pytest -q tests/contract tests/tenancy tests/runs tests/credits tests/queue tests/library tests/brand tests/images tests/campaign tests/campaign_library tests/mcp_client tests/guardian
 
   mcp:
     name: Mcp (ruff, tests)

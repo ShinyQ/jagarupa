@@ -527,6 +527,9 @@ module api 'modules/app/containerapp.bicep' = {
       // 006 campaign engine: per-call timeout before an agent falls back to chat-fallback.
       { name: 'CAMPAIGN_AGENT_TIMEOUT_SECONDS', value: '60' }
       { name: 'JUDGE_BORDERLINE_MARGIN', value: string(judgeBorderlineMargin) }
+      // 007 Guardian: calibration file (relative to services/api) and the bounded code-check pool.
+      { name: 'GUARDIAN_CALIBRATION_FILE', value: 'config/guardian_calibration.yaml' }
+      { name: 'GUARDIAN_CODE_WORKERS', value: '2' }
       { name: 'IMAGE_MODELS_ENABLED', value: imageModelsEnabled }
       { name: 'IMAGE_MODEL_DEFAULT', value: imageModelDefault }
       { name: 'IMAGE_MODELS_ALLOWED_UMKM', value: imageAllowedUmkm }

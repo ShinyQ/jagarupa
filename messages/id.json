@@ -747,7 +747,10 @@
     "IMAGE_TOO_LARGE": "Gambar terlalu besar (maksimal 8 MB).",
     "IMAGE_UNREADABLE": "Gambar tidak bisa dibaca. Pakai JPEG atau PNG.",
     "SOURCE_ASSET_DELETED": "Foto sumber sudah dihapus, jadi tidak bisa disusun ulang.",
-    "COMPOSER_FAILED": "Penyusunan file channel gagal. Hasil lain tetap tersimpan."
+    "COMPOSER_FAILED": "Penyusunan file channel gagal. Hasil lain tetap tersimpan.",
+    "GUARDIAN_REPORT_UNAVAILABLE": "Hasil pengecekan belum ada. Tunggu sampai gambar selesai dicek ya.",
+    "GUARDIAN_EVIDENCE_NOT_FOUND": "Gambar pembanding nggak ditemukan.",
+    "GUARDIAN_CONFIG_INVALID": "Pengaturan pengecekan di sistem belum sesuai. Tim kami sedang menanganinya."
   },
   "brand": {
     "title": "Merek",
@@ -2723,6 +2726,276 @@
       "CMP-HAL-01": "Logo halal tidak dipasang karena sertifikat tidak berlaku hari ini.",
       "CMP-FIX-01": "Perbaikan otomatis untuk temuan ini belum tersedia.",
       "CMP-META-01": "Metadata file belum lengkap. Kami susun ulang file ini."
+    }
+  },
+  "guardian": {
+    "rules": {
+      "SLP-C01": {
+        "seller": "Warnanya terlalu ngejreng (skor {colorfulness}), jadi kelihatan kurang alami."
+      },
+      "SLP-C02": {
+        "seller": "Ada {clipPct}% bagian gambar yang warnanya terlalu pekat sampai detailnya hilang."
+      },
+      "SLP-C03": {
+        "seller": "Bayangannya kebiruan ({tealPct}%) dan bagian terangnya oranye ({orangePct}%), gaya warna yang sering kelihatan kayak buatan AI."
+      },
+      "SLP-C04": {
+        "seller": "Kulit orang di gambar kelihatan terlalu mulus, kayak plastik."
+      },
+      "SLP-C05": {
+        "seller": "Ada garis terang di pinggir benda (tingkat {ring}), efek HDR yang berlebihan."
+      },
+      "SLP-C06": {
+        "seller": "Fotonya terlalu bersih tanpa butiran (noise {sigma}), jadi kurang kayak foto asli."
+      },
+      "SLP-C07": {
+        "seller": "Ada {words} tulisan aneh di gambar di luar teks promo kamu."
+      },
+      "SLP-C08": {
+        "seller": "Gambarnya terlalu mirip sama promo kamu sebelumnya (kemiripan {cosine})."
+      },
+      "SLP-C09": {
+        "seller": "Produk di gambar agak beda dari foto aslimu (beda warna {deltaE}, kemiripan bentuk {ssim})."
+      },
+      "SLP-C10": {
+        "seller": "Produknya pas banget di tengah, jadi terasa kaku dan monoton."
+      },
+      "SLP-C11": {
+        "seller": "Area buat teks terlalu ramai ({edgePct}% penuh detail), jadi tulisan susah dibaca."
+      },
+      "SLP-C12": {
+        "seller": "Produk kelihatan kayak ditempel, bayangan dan warnanya belum nyatu sama latar."
+      },
+      "SLP-T05": {
+        "seller": "Caption-nya kebanyakan kata pujian, baru {facts} fakta dari brief yang kepakai."
+      },
+      "SLP-T06": {
+        "seller": "Caption-nya campur sapaan 'Anda' dan 'kamu', sebaiknya pilih salah satu."
+      },
+      "SLP-T07": {
+        "seller": "Caption-nya terasa kayak terjemahan, kurang natural buat pembaca Indonesia."
+      },
+      "SLP-T08": {
+        "seller": "Caption-nya terlalu mirip sama caption kamu sebelumnya (kemiripan {jaccard})."
+      },
+      "SLP-V01": {
+        "seller": "Tekstur kulit atau bendanya kelihatan licin kayak CGI, kurang nyata."
+      },
+      "SLP-V02": {
+        "seller": "Ada yang aneh sama tangan, jari atau wajah orang di gambar."
+      },
+      "SLP-V03": {
+        "seller": "Arah cahaya dan bayangannya nggak nyambung, jadi kelihatan palsu."
+      },
+      "SLP-V04": {
+        "seller": "Blur latarnya kurang wajar, ada pinggiran kayak bekas guntingan."
+      },
+      "SLP-V05": {
+        "seller": "Suasananya kurang terasa Indonesia, ada detail yang kebarat-baratan."
+      },
+      "SLP-V06": {
+        "seller": "Orang di gambar kurang kayak orang Indonesia sehari-hari, atau mirip orang terkenal."
+      },
+      "SLP-V07": {
+        "seller": "Pilihan gambarnya terlalu mirip satu sama lain."
+      },
+      "SLP-V08": {
+        "seller": "Gayanya kayak foto stok: semua senyum ke kamera, acung jempol, set terlalu rapi."
+      },
+      "SLP-V09": {
+        "seller": "Ada hiasan khas AI kayak kilauan, sinar cahaya atau produk melayang."
+      },
+      "SLP-V10": {
+        "seller": "Secara keseluruhan, gambar ini kurang meyakinkan sebagai jepretan asli."
+      },
+      "SLP-G01": {
+        "seller": "Ada tulisan aneh di gambar yang bukan bagian dari promo kamu."
+      },
+      "SLP-G02": {
+        "seller": "Produk di gambar belum sama dengan foto aslimu."
+      },
+      "SLP-G03": {
+        "seller": "Ada kesalahan bentuk tubuh pada orang di gambar, misalnya jari atau wajah."
+      },
+      "BRD-PAL-01": {
+        "seller": "Warna merek kamu baru muncul {sharePct}% di gambar."
+      },
+      "BRD-PAL-02": {
+        "seller": "Ada warna yang dihindari merek kamu ({color}) seluas {areaPct}% gambar."
+      },
+      "GRD-LAY-01": {
+        "seller": "Tulisan keterangan wajib terlalu kecil ({fontPx} px, minimal {minPx} px)."
+      },
+      "GRD-LAY-02": {
+        "seller": "Tulisan kurang kontras dengan latarnya ({contrast}:1, minimal 4,5:1)."
+      },
+      "GRD-LAY-03": {
+        "seller": "Logo belum ada atau terlalu mepet ke pinggir."
+      },
+      "GRD-LAY-04": {
+        "seller": "Harga atau diskon di gambar beda sama yang kamu tulis di brief."
+      },
+      "GRD-JUDGE-01": {
+        "seller": "Gambar ini belum dicek penuh secara otomatis. Cek sendiri dulu ya."
+      },
+      "GRD-OCR-01": {
+        "seller": "Tulisan di gambar belum bisa dicek otomatis. Baca ulang dulu ya."
+      },
+      "GRD-GATE-01": {
+        "seller": "Pengecekan {gate} belum bisa jalan, jadi hasilnya perlu kamu cek."
+      },
+      "GRD-EMB-01": {
+        "seller": "Kemiripan dengan promo sebelumnya belum bisa dicek kali ini."
+      },
+      "REG-SAFE-01": {
+        "seller": "Ada bagian gambar yang mungkin kurang pantas (tingkat {severity}).",
+        "review": "Ada bagian yang mungkin sensitif (tingkat {severity}). Cek dulu sebelum dipakai ya.",
+        "block": "Gambar ini nggak lolos cek keamanan (tingkat {severity}), jadi nggak bisa dipakai."
+      },
+      "PROD-01": {
+        "seller": "Produknya kurang jelas atau kepotong. Produk harus kelihatan utuh."
+      },
+      "PROD-02": {
+        "seller": "Produk di gambar beda dari foto aslimu."
+      },
+      "REG-AI-03": {
+        "seller": "Ada teks atau tanda buatan AI di gambar yang bisa bikin pembeli salah paham."
+      },
+      "generic": {
+        "seller": "Ada yang perlu dicek lagi di bagian ini."
+      }
+    },
+    "gateKinds": {
+      "brand": "merek",
+      "slop": "kesan AI",
+      "safety": "keamanan",
+      "channel": "kanal"
+    },
+    "groups": {
+      "fixed": "Sudah dirapikan otomatis",
+      "remade": "Perlu dibuat ulang",
+      "check": "Perlu kamu cek",
+      "fixedHint": "Bagian ini sudah kami benerin di hasil akhir.",
+      "remadeHint": "Karena ini, gambarnya kami buat ulang.",
+      "checkHint": "Lihat dulu sebelum kamu pakai gambarnya."
+    },
+    "slider": {
+      "title": "Cek produk",
+      "open": "Buka Cek produk",
+      "close": "Tutup Cek produk",
+      "hint": "Geser untuk membandingkan foto aslimu dengan produk di hasil.",
+      "before": "Foto asli",
+      "after": "Di hasil",
+      "beforeAlt": "Produk di foto aslimu",
+      "afterAlt": "Produk di gambar hasil",
+      "sliderLabel": "Geser perbandingan foto asli dan hasil",
+      "valueText": "{percent}% foto asli terlihat",
+      "product": "Produk {n}",
+      "loading": "Memuat foto produk",
+      "linkFailed": "Foto produk nggak bisa dimuat. Coba lagi ya.",
+      "retry": "Coba lagi",
+      "outcome": {
+        "same": "Produk sama dengan foto aslimu.",
+        "fixed_in_post": "Produk sempat bergeser, sudah kami rapikan pakai foto aslimu.",
+        "different": "Produk kelihatan beda dari foto aslimu. Cek dulu sebelum dipakai ya.",
+        "not_applicable": "Nggak ada produk yang bisa dibandingkan di gambar ini."
+      }
+    },
+    "detail": {
+      "toggle": "Detail",
+      "hide": "Sembunyikan detail",
+      "title": "Detail pengecekan",
+      "ruleIds": "Kode aturan",
+      "criteria": "Nilai per kriteria",
+      "criterion": "Kriteria",
+      "score": "Skor",
+      "weight": "Bobot",
+      "criterionScore": "{score} dari 5",
+      "criterionNotApplicable": "Tidak berlaku",
+      "minNotMet": "di bawah batas minimal",
+      "rubric": {
+        "brand": "Merek",
+        "slop": "Kesan AI"
+      },
+      "gates": "Syarat wajib",
+      "gateResult": {
+        "pass": "Lolos",
+        "fail": "Gagal",
+        "not_applicable": "Tidak berlaku",
+        "not_evaluated": "Belum dicek",
+        "delegated": "Dicek di tahap lain"
+      },
+      "judges": "Pemeriksa",
+      "judge": {
+        "first_pass": "Pemeriksa cepat",
+        "final": "Pemeriksa akhir",
+        "code_only": "Hanya cek otomatis",
+        "none": "Tanpa pemeriksa"
+      },
+      "judgeStatus": {
+        "ok": "berhasil",
+        "repaired": "diperbaiki",
+        "fallback": "pakai cadangan",
+        "failed": "gagal",
+        "skipped": "dilewati"
+      },
+      "versions": "Versi",
+      "rubricVersion": "Rubrik {id} v{version}",
+      "slopVersion": "Detektor kesan AI v{version}",
+      "calibrationVersion": "Kalibrasi v{version}",
+      "gatesVersion": "Syarat wajib v{version}",
+      "pack": "Paket {packId} v{version}",
+      "calibration": {
+        "uncalibrated": "ambang belum dikalibrasi",
+        "calibrated": "ambang sudah dikalibrasi"
+      },
+      "severity": {
+        "BLOCKER": "Wajib diubah",
+        "MAJOR": "Penting",
+        "MINOR": "Kecil",
+        "INFO": "Info"
+      },
+      "verdict": {
+        "pass": "Lolos",
+        "refine": "Perlu diperbaiki",
+        "fail": "Nggak lolos",
+        "not_evaluated": "Belum dicek otomatis"
+      },
+      "stage": {
+        "in_loop": "Cek putaran {loop}",
+        "final": "Cek akhir"
+      },
+      "attempt": "percobaan {attempt}",
+      "history": "Riwayat pengecekan",
+      "overallScore": "Skor {score}",
+      "slopScore": "Skor kesan AI {score}",
+      "borderline": "Hampir di batas, dicek ulang pemeriksa akhir",
+      "loops": "{used} putaran perbaikan",
+      "none": "Belum ada data detail.",
+      "latency": "{seconds} dtk"
+    },
+    "phases": {
+      "code": "Mengecek warna, tulisan dan produk",
+      "text": "Mengecek caption",
+      "vision_first": "Pemeriksa cepat melihat gambar",
+      "vision_final": "Pemeriksa akhir melihat gambar"
+    },
+    "report": {
+      "title": "Hasil pengecekan",
+      "loading": "Memuat hasil pengecekan",
+      "none": "Nggak ada yang perlu dirapikan di gambar ini.",
+      "unavailable": "Hasil pengecekan belum tersedia. Biasanya muncul setelah gambar selesai dicek.",
+      "error": "Hasil pengecekan nggak bisa dimuat.",
+      "retry": "Coba lagi",
+      "finding": "Temuan {n}",
+      "overlayLabel": "Temuan {n}, {severity}: {note}",
+      "marksLabel": "Tanda temuan di gambar",
+      "showMarks": "Tampilkan tanda",
+      "hideMarks": "Sembunyikan tanda",
+      "blockerNote": "Temuan yang wajib diubah selalu ditampilkan dan nggak bisa disembunyikan.",
+      "highlight": "Tunjukkan temuan {n} di gambar",
+      "noRegion": "Nggak ada tanda di gambar",
+      "imageAlt": "Gambar hasil dengan tanda temuan"
     }
   }
 }

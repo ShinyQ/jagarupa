@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "composedAssetId": "ca-01JAGARUPACOMP00001",
+  "candidateId": "cand-01JAGARUPACAND00007",
+  "channelId": "instagram_feed_4x5",
+  "width": 1080,
+  "height": 1350,
+  "assetRef": "runs/r-01JAGARUPARUN00007A/composed/instagram_feed_4x5.jpg",
+  "approvedCopy": [
+    {
+      "role": "headline",
+      "text": "Pedasnya pas buat 12.12"
+    },
+    {
+      "role": "price",
+      "text": "Rp20.000"
+    }
+  ],
+  "requiredDisclaimers": [],
+  "layout": [
+    {
+      "role": "headline",
+      "box": [
+        0.06,
+        0.05,
+        0.88,
+        0.14
+      ],
+      "text": "Pedasnya pas buat 12.12",
+      "fontPx": 64,
+      "contrast": 7.2
+    },
+    {
+      "role": "price",
+      "box": [
+        0.06,
+        0.2,
+        0.4,
+        0.08
+      ],
+      "text": "Rp20.000",
+      "fontPx": 56,
+      "contrast": 6.8
+    },
+    {
+      "role": "logo",
+      "box": [
+        0.06,
+        0.88,
+        0.16,
+        0.08
+      ]
+    }
+  ],
+  "logoBox": [
+    0.06,
+    0.88,
+    0.16,
+    0.08
+  ],
+  "productPlacements": [
+    {
+      "skuClusterId": "sku-keripik-pedas-5",
+      "box": [
+        0.52,
+        0.45,
+        0.4,
+        0.45
+      ],
+      "cutoutRef": "cutouts/sku-keripik-pedas-5/primary.png",
+      "gradeRecipeId": "pagi_di_warung"
+    }
+  ],
+  "gradeRecipe": {
+    "presetId": "pagi_di_warung",
+    "lut": "brand_warm_v1",
+    "saturation": -0.1,
+    "grain": 3,
+    "vignette": 0.1
+  },
+  "safety": {
+    "worstSeverity": 0,
+    "categories": {
+      "Hate": 0,
+      "SelfHarm": 0,
+      "Sexual": 0,
+      "Violence": 0
+    }
+  },
+  "postFixesApplied": [
+    "SLP-C02"
+  ]
+}

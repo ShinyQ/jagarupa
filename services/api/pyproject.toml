@@ -36,6 +36,7 @@ dependencies = [
     "azure-keyvault-secrets>=4.11.2",
     "opencv-python-headless>=4.10",
     "defusedxml>=0.7.1",
+    "scikit-image>=0.26.0",
 ]
 
 [dependency-groups]

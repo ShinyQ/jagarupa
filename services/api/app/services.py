@@ -120,6 +120,10 @@ class Services:
     mcp_public_keys: Any = None
     mcp_transport: Any = None
     composer_storage: ComposerStorage | None = None
+    guardian_repo: Any = None
+    guardian_evidence: Any = None
+    guardian_read: Any = None
+    guardian_embed: Any = None
 
     def __post_init__(self) -> None:
         self.platform = PlatformConfig.load(self.settings.platform_config_path)
@@ -190,6 +194,8 @@ class Services:
         self._wire_campaign_library()
         self._wire_campaign()
         self._wire_composer()
+        self.guardian: Any = None
+        self._wire_guardian()
 
     def _wire_images(self) -> None:
         """Feature 005: the image engine layer and the `image_probe` run kind."""
@@ -346,6 +352,56 @@ class Services:
 
         self.channels = build_channels(self)
         self.composer = build_composer(self)
+    def _wire_guardian(self) -> None:
+        """Feature 007: the Guardian registers the in-loop and final-stage gates of 006.
+        Without a Guardian repository (or the campaign engine) the 006 defaults stay installed
+        (`not_evaluated`, never a pass)."""
+        from app.campaign import hooks
+
+        if self.campaign_deps is None or self.guardian_repo is None:
+            for name in ("guardian", "final_gate"):
+                hooks.unregister(name)
+            return
+        from app.guardian.calibration import load_calibration
+        from app.guardian.definition import (
+            definition_provider,
+            load_gates,
+            load_messages,
+        )
+        from app.guardian.engine import GuardianDeps, GuardianEngine
+        from app.guardian.hooks_impl import install
+        from app.guardian.vision.judge import VisionJudges
+
+        chat = self.campaign_chat or getattr(self.campaign_agents, "chat", None)
+        judges = (
+            VisionJudges(chat, self.settings, self.settings.campaign_agent_timeout_seconds)
+            if chat is not None
+            else None
+        )
+        deps = GuardianDeps(
+            settings=self.settings,
+            repo=self.guardian_repo,
+            definitions=definition_provider(),
+            calibration=load_calibration(),
+            gates=load_gates(),
+            messages=load_messages(),
+            evidence=self.guardian_evidence,
+            read=self.guardian_read,
+            embed=self.guardian_embed,
+            judges=judges,
+            safety_screen=self.content_safety,
+            usage=self.image_usage,
+            audit=self.audit,
+            code_slots=asyncio.Semaphore(self.settings.guardian_code_workers),
+        )
+        self.guardian = GuardianEngine(deps)
+        install(
+            self.guardian,
+            self.campaign_storage,
+            self.library,
+            self.guardian_evidence,
+            self.run_repo,
+        )
 
     @classmethod
     def from_cosmos(cls, settings: Settings) -> Services:
@@ -409,6 +465,23 @@ class Services:
             campaign_agents = build_agents(settings)
         else:
             logger.warning("AZURE_AI_PROJECT_ENDPOINT not set; the campaign run kind is disabled")
+        from app.guardian.clients.vision_embed import VisionEmbedClient
+        from app.guardian.clients.vision_read import VisionReadClient
+        from app.guardian.evidence import AzureEvidenceStore
+        from app.guardian.repository import CosmosGuardianRepository
+
+        candidate_storage = AzureCandidateStorage(settings)
+        guardian_read = guardian_embed = None
+        if settings.azure_vision_endpoint:
+            from azure.identity.aio import DefaultAzureCredential
+
+            vision_credential = DefaultAzureCredential()
+            guardian_read = VisionReadClient(settings.azure_vision_endpoint, vision_credential)
+            guardian_embed = VisionEmbedClient.create(
+                settings.azure_vision_endpoint, vision_credential
+            )
+        else:
+            logger.warning("AZURE_VISION_ENDPOINT not set; Guardian OCR and embeddings disabled")
         return cls(
             settings=settings,
             tenants=CosmosTenantRepository(db["tenants"]),
@@ -432,7 +505,7 @@ class Services:
             image_blobs=AzureImageBlobStore(settings),
             content_safety=content_safety,
             campaign_repo=CosmosCampaignRepository(db["runs"], db["brands"]),
-            campaign_storage=AzureCandidateStorage(settings),
+            campaign_storage=candidate_storage,
             composer_storage=AzureComposerStorage(settings),
             campaign_agents=campaign_agents,
             prompt_shield=prompt_shield,
@@ -440,6 +513,10 @@ class Services:
             campaign_search=AzureCampaignSearchIndex(settings),
             mcp_signer=mcp_signer,
             mcp_public_keys=mcp_public_keys,
+            guardian_repo=CosmosGuardianRepository(db["runs"], db["brands"]),
+            guardian_evidence=AzureEvidenceStore(settings, candidate_storage),
+            guardian_read=guardian_read,
+            guardian_embed=guardian_embed,
         )
 
     async def close(self) -> None:

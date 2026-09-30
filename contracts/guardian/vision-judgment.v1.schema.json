@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/guardian/vision-judgment.v1.schema.json",
+  "title": "Vision judgment v1 (structured output of the first pass and final judge)",
+  "description": "Strict structured output. All properties required; absent values are empty strings or empty arrays. Region [0,0,0,0] means no region. Flat: no anyOf, oneOf or allOf.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "criteria",
+    "findings",
+    "visibleText"
+  ],
+  "properties": {
+    "criteria": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "criterionId",
+          "rubric",
+          "score",
+          "note"
+        ],
+        "properties": {
+          "criterionId": {
+            "type": "string",
+            "maxLength": 41
+          },
+          "rubric": {
+            "type": "string",
+            "enum": [
+              "brand",
+              "slop"
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ruleId",
+          "severity",
+          "region",
+          "evidence",
+          "fix",
+          "fixHint",
+          "shotSpecFields"
+        ],
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "BLOCKER",
+              "MAJOR",
+              "MINOR",
+              "INFO"
+            ]
+          },
+          "region": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "description": "x, y, w, h normalized"
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "fix": {
+            "type": "string",
+            "enum": [
+              "post",
+              "regenerate",
+              "rewrite",
+              "none"
+            ]
+          },
+          "fixHint": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "shotSpecFields": {
+            "type": "array",
+            "maxItems": 11,
+            "items": {
+              "type": "string",
+              "enum": [
+                "presetId",
+                "composition",
+                "scene",
+                "subject",
+                "people",
+                "props",
+                "camera",
+                "lighting",
+                "grade",
+                "negativeSpace",
+                "imperfections"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "visibleText": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "Only filled when asked (OCR unavailable fallback)",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "region"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "region": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "description": "x, y, w, h normalized"
+          }
+        }
+      }
+    }
+  }
+}

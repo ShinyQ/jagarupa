@@ -7,6 +7,7 @@ import Link from "next/link";
 
 import { BookmarkPlus, PackageOpen, RefreshCcw } from "lucide-react";
 
+import { GuardianResult } from "@/components/guardian/guardian-result";
 import { useEngineText } from "@/components/images/use-engine-text";
 import { Badge, type BadgeColor } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -18,10 +19,7 @@ import { formatRupiah } from "@/lib/i18n/format";
 import { STUDIO_REPLAYS_HREF, studioRestoreHref, studioRunHref } from "@/lib/nav/seller-menu";
 import type { CopyPack, ResultOutcome } from "@/lib/types/campaign";
 
-import { CandidateImage } from "./candidate-image";
 import { CopyCard } from "./copy-card";
-import { FindingOverlay } from "./finding-overlay";
-import { FindingsList } from "./findings-list";
 import { ReplayBadge } from "./replay-badge";
 import type { CampaignModel } from "./run-model";
 import { StyleRefsSelected } from "./style-refs-selected";
@@ -35,7 +33,8 @@ const OUTCOME_COLOR: Record<ResultOutcome, BadgeColor> = {
 };
 
 /**
- * Final result (US1 scenario 5, US4, US5, T060): base image with findings,
+ * Final result (US1 scenario 5, US4, US5, T060; 007 T059): base image with
+ * the Guardian red-pen marks, finding groups, "Cek produk" and "Detail",
  * outcome, loops, actual cost next to the estimate, refunds ("Kredit
  * dikembalikan"), the copy card, "Buat ulang dari brief ini" (FR-007) and
  * "Simpan sebagai putar ulang" (FR-067).
@@ -102,9 +101,12 @@ export function ResultView({
         ) : null}
 
         {final ? (
-          <CandidateImage runId={runId} candidateId={final.candidateId} alt={t("imageAlt")} layout="pane">
-            <FindingOverlay findings={final.findings} />
-          </CandidateImage>
+          <GuardianResult
+            runId={runId}
+            candidateId={final.candidateId}
+            imageAlt={t("imageAlt")}
+            refreshKey={model.state}
+          />
         ) : null}
 
         {refunded > 0 ? (
@@ -185,9 +187,6 @@ export function ResultView({
         {pinError ? <MessageBar intent="error">{localizeError(te, pinError)}</MessageBar> : null}
       </div>
 
-      {final ? (
-        <FindingsList findings={final.findings} className="rounded-lg border border-neutral-stroke2 bg-card p-4" />
-      ) : null}
       {copy ? <CopyCard copy={copy} /> : null}
     </section>
   );

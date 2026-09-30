@@ -113,6 +113,22 @@ class FinalChecked:
 
 
 @dataclass
+class Recompose:
+    """007 final gate route `composer_recompose` (FR-046): one more Composer pass with the open
+    post findings, then the final gate again; at most once per run."""
+
+    attempt: int = 2
+
+
+def is_recompose(msg: object) -> bool:
+    return isinstance(msg, Recompose)
+
+
+def is_final_checked(msg: object) -> bool:
+    return isinstance(msg, FinalChecked)
+
+
+@dataclass
 class CampaignSummary:
     result_id: str | None
 
@@ -204,6 +220,7 @@ class CampaignState:
     copy: CopyPack | None = None
     compose: ComposeResult | None = None
     final_verdict: GuardianVerdict | None = None
+    recompose_count: int = 0
     missing: list[str] = field(default_factory=list)
     result: dict[str, Any] | None = None
     result_id: str | None = None

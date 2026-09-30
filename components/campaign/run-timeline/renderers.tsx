@@ -96,6 +96,8 @@ const AgentStep: Renderer = ({ event }) => {
     meta.push(t("timeline.duration", { seconds: Math.max(1, Math.round(data.durationMs / 1000)) }));
   }
   const reason = data.reasonCode && t.has(`errors.${data.reasonCode}`) ? t(`errors.${data.reasonCode}`) : null;
+  const phaseKey = data.agent === "guardian" && data.phase ? `guardian.phases.${data.phase}` : null;
+  if (phaseKey && t.has(phaseKey)) meta.unshift(t(phaseKey));
   return (
     <Line icon={<Icon aria-hidden strokeWidth={1.5} className={className} />}>
       <p>{text}</p>

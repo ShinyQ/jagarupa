@@ -984,7 +984,11 @@
             "compose.plan",
             "compose.render",
             "compose.encode",
-            "compose.recompose"
+            "compose.recompose",
+            "code",
+            "text",
+            "vision_first",
+            "vision_final"
           ]
         }
       }
@@ -1249,6 +1253,38 @@
         },
         "verified": {
           "type": "boolean"
+        },
+        "gate": {
+          "type": "string",
+          "enum": [
+            "brand",
+            "slop",
+            "safety",
+            "channel"
+          ]
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "code",
+            "text",
+            "vision"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "fixed_in_post",
+            "resolved"
+          ]
+        },
+        "needsReview": {
+          "type": "boolean"
+        },
+        "channelId": {
+          "type": "string",
+          "maxLength": 60
         }
       }
     },
@@ -1338,8 +1374,37 @@
             "copywriter",
             "art_director",
             "copywriter_post",
-            "best_candidate"
+            "best_candidate",
+            "composer_recompose",
+            "finish"
           ]
+        },
+        "hardGateFailures": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          }
+        },
+        "calibrationStatus": {
+          "type": "string",
+          "enum": [
+            "uncalibrated",
+            "calibrated"
+          ]
+        },
+        "channelId": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "escalated": {
+          "type": "boolean"
         }
       }
     },

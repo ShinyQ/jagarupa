@@ -17,6 +17,7 @@ SPEC_CONTRACTS = REPO / "specs" / "006-campaign-engine" / "contracts"
 EVENTS = REPO / "contracts" / "events"
 EVENT_SCHEMA = EVENTS / "run-event.v1.schema.json"
 PATCH = SPEC_CONTRACTS / "run-event.campaign.patch.json"
+GUARDIAN_CONTRACTS = REPO / "specs" / "007-guardian-and-slop-detector" / "contracts"
 
 SCHEMA_NAMES = [
     "campaign-brief.v1",
@@ -69,6 +70,26 @@ ADDITIVE_PATCHES = {
         REPO / "specs" / "011-campaign-library-mcp" / "contracts" / "campaign-brief.v1.patch.json"
     ],
 }
+def with_007_verdict(schema: dict) -> dict:
+    """006 guardian verdict plus the additive 007 patch (optional fields and `$defs`)."""
+    patch = _load(GUARDIAN_CONTRACTS / "guardian-verdict.v1.patch.json")
+    merged = copy.deepcopy(schema)
+    merged["properties"].update(patch["verdictProperties"])
+    merged["properties"]["findings"]["items"]["properties"].update(patch["findingProperties"])
+    merged.setdefault("$defs", {}).update(patch["defs"])
+    return merged
+
+
+def with_007_events(defs: dict) -> dict:
+    """006 event `$defs` plus the additive 007 patch (optional fields and route values)."""
+    patch = _load(GUARDIAN_CONTRACTS / "run-event.guardian.patch.json")
+    merged = copy.deepcopy(defs)
+    merged["guardianFinding"]["properties"].update(patch["findingProperties"])
+    merged["guardianVerdict"]["properties"].update(patch["verdictProperties"])
+    merged["guardianVerdict"]["properties"]["route"]["enum"].extend(patch["routeEnumAdditions"])
+    # `agentStep.phase` is shared with 009 (enum union); tests/contract/test_guardian_contracts.py
+    # checks the 007 values.
+    return merged
 
 
 @pytest.mark.parametrize("name", SCHEMA_NAMES)
@@ -76,6 +97,8 @@ def test_repo_copy_matches_spec_contract(name):
     expected = _load(SPEC_CONTRACTS / f"{name}.schema.json")
     for patch in ADDITIVE_PATCHES.get(name, []):
         expected["properties"].update(_load(patch)["properties"])
+    if name == "guardian-verdict.v1":
+        expected = with_007_verdict(expected)
     assert _load(CAMPAIGN / f"{name}.schema.json") == expected
 
 
@@ -114,7 +137,7 @@ def test_patch_is_merged():
     schema = _load(EVENT_SCHEMA)
     enum = schema["properties"]["type"]["enum"]
     assert _contiguous(enum, patch["enumAdditions"])
-    for name, definition in patch["defs"].items():
+    for name, definition in with_007_events(patch["defs"]).items():
         merged = schema["$defs"][name]
         assert {k: v for k, v in merged.items() if k != "properties"} == {
             k: v for k, v in definition.items() if k != "properties"

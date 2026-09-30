@@ -77,6 +77,10 @@ ERROR_STATUS: dict[str, int] = {
     "CHANNEL_UNKNOWN": 422,
     "IMAGE_TOO_LARGE": 413,
     "IMAGE_UNREADABLE": 422,
+    # 007 Guardian report and evidence links; config refusal at startup.
+    "GUARDIAN_REPORT_UNAVAILABLE": 409,
+    "GUARDIAN_EVIDENCE_NOT_FOUND": 404,
+    "GUARDIAN_CONFIG_INVALID": 500,
     # Startup refusal (model policy guard); never returned to a seller request.
     "MODEL_POLICY_VIOLATION": 500,
     "INTERNAL_ERROR": 500,
@@ -187,6 +191,9 @@ _DEFAULT_MESSAGES = {
     "CHANNEL_UNKNOWN": "Unknown channel.",
     "IMAGE_TOO_LARGE": "The image is larger than allowed.",
     "IMAGE_UNREADABLE": "The image cannot be read as JPEG or PNG.",
+    "GUARDIAN_REPORT_UNAVAILABLE": "No Guardian result is available for this run yet.",
+    "GUARDIAN_EVIDENCE_NOT_FOUND": "This evidence file does not belong to the run.",
+    "GUARDIAN_CONFIG_INVALID": "A Guardian configuration file is invalid.",
     "MODEL_POLICY_VIOLATION": "The configured model or reasoning effort breaks the model policy.",
     "INTERNAL_ERROR": "Unexpected error.",
 }
