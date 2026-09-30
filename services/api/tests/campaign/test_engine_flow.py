@@ -201,3 +201,67 @@ async def test_pick_endpoint_chips_survive_status_writes(campaign_env):
     assert stored_chosen["status"] == "picked" and stored_chosen["chips"] == ["ini_bagus"]
     received = [e["data"] for e in run_events(cenv, run_id) if e["type"] == "pick.received"][0]
     assert {c["chip"] for c in received["chips"]} == {"terlalu_ai", "ini_bagus"}
+
+
+async def test_audit_record_fr058(campaign_env):
+    """CHK008 / FR-058: the run audit record references every artifact, holds no free text."""
+    import json
+
+    from app.campaign.models import Finding, GuardianVerdict
+
+    class Refine:
+        async def evaluate(self, ctx, candidate, sb, brand, stage, loop):
+            findings = [
+                Finding(
+                    ruleId="SLP-C09",
+                    severity="MAJOR",
+                    fix="regenerate" if loop == 0 else "post",
+                    targetAgent="art_director",
+                    messageKey="findings.SLP-C09",
+                    shotSpecFields=["lighting"],
+                )
+            ]
+            return GuardianVerdict(
+                schemaVersion=1, verdict="refine", score=70, judge="first_pass", findings=findings
+            )
+
+    hooks.register("guardian", Refine())
+    cenv = campaign_env
+    key_message = "Resep rahasia keluarga Bu Sari"
+    run_id = await start_campaign(cenv, keyMessage=key_message)
+    gate = await wait_gate(cenv, run_id)
+    gate.submit(gate.candidate_ids[1], "u-alpha")
+    run = await wait_terminal(cenv.env, TENANT_A, run_id, timeout=30)
+    assert run["state"] == "succeeded"
+    entry = [a for a in cenv.env.audit.entries if a["action"] == "campaign.run_completed"][0]
+    rec = entry["after"]
+    assert rec["structuredBrief"]["ref"].endswith("#campaign.structuredBrief")
+    assert len(rec["structuredBrief"]["hash"]) == 64 and len(rec["brief"]["hash"]) == 64
+    assert run["campaign"]["structuredBrief"]["schemaVersion"] == 1
+    assert rec["kitVersion"] >= 1 and rec["brandSnapshotId"].startswith("bs-")
+    assert rec["referenceAssetIds"][0].startswith("product_cutout:la-")
+    assert rec["engineRequested"] == rec["engineServed"] == "gpt-image-2"
+    cands = rec["candidates"]
+    assert len(cands) == 6  # 4 drafts + final + 1 refine
+    for cand in cands:
+        assert len(cand["promptHash"]) == 64 and cand["presetId"]
+        assert cand["generationId"].startswith("g-")
+        assert cand["composite"]["cutoutId"] and len(cand["composite"]["box"]) == 4
+    ruled = [f["ruleId"] for c in cands for v in c["verdicts"] for f in v["findings"]]
+    assert ruled == ["SLP-C09", "SLP-C09"]
+    assert rec["pick"] == {
+        "candidateId": gate.candidate_ids[1],
+        "auto": False,
+        "state": "received",
+        "by": "u-alpha",
+    }
+    assert rec["copy"]["rewrites"] == 0 and rec["copy"]["firstDraftViolations"] == {"id": []}
+    roles = [m["role"] for m in rec["models"]]
+    assert roles.count("brief") == 1 and roles.count("art_director") == 5
+    assert all(m["deployment"] == "chat" and m["effort"] == "xhigh" for m in rec["models"])
+    assert rec["loopsUsed"] == 1 and rec["loopCap"] == 2
+    cost = rec["cost"]
+    assert set(cost) == {"credits", "idr", "usd", "estimateIdr"}
+    assert cost["credits"] == run["credits"]["actual"] > 0 and cost["estimateIdr"] > 0
+    flat = json.dumps(rec)
+    assert key_message not in flat and "pedas level 5" not in flat

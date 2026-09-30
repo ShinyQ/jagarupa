@@ -1575,6 +1575,17 @@
         "keyMessage": "Key message",
         "imageEngine": "Image engine",
         "brief": "Brief"
+      },
+      "fix": {
+        "INPUT_BLOCKED": "Tip: rewrite {field} in plain words about your product. Avoid people's names, other brands, rude words or instructions to the AI.",
+        "CLAIM_BLOCKED": "Tip: remove or replace the claim in {field} with something you can prove.",
+        "CLAIM_CONFIRMATION_REQUIRED": "Tip: tick the confirmation in {field} if the claim is true, or change the claim.",
+        "PRODUCT_NOT_READY": "Tip: choose another product or prepare its cutout in the library first.",
+        "PRODUCT_NOT_ALLOWED": "Tip: choose just one product for this promo.",
+        "REGULATED_DISPLAY_INVALID": "Tip: turn off {field} or add its details under Brand first.",
+        "VALIDATION_ERROR": "Tip: check {field} again.",
+        "ENGINE_NOT_ALLOWED": "Tip: choose another image engine below.",
+        "ENGINE_UNAVAILABLE": "Tip: choose another image engine or try again shortly."
       }
     },
     "run": {

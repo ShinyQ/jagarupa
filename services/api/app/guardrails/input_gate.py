@@ -239,6 +239,12 @@ class ContentSafetyTextClient:
             await self._credential.close()
 
 
+def display_field(name: str) -> str:
+    """`claims.0` -> `claims[0]`; other keys (`keyMessage`, `promo.headline`) unchanged."""
+    head, _, tail = name.rpartition(".")
+    return f"{head}[{tail}]" if head and tail.isdigit() else name
+
+
 def join_fields(fields: dict[str, str]) -> str:
     return "\n".join(f"[{name}] {value}" for name, value in fields.items() if value)
 
@@ -261,8 +267,40 @@ class ContentSafetyGate:
 
     def _block(self, code: str, field_name: str | None = None) -> GateDecision:
         return GateDecision(
-            allow=False, reason_code=code, gate_version=self.version, field=field_name
+            allow=False,
+            reason_code=code,
+            gate_version=self.version,
+            field=display_field(field_name) if field_name else None,
         )
+
+    def _verdict(self, attack: bool, analysis: Any) -> str | None:
+        if attack:
+            return "prompt_attack"
+        if analysis.blocklists_hit:
+            return f"blocklist_{analysis.blocklists_hit[0]}"
+        for category, code in HARM_CODES.items():
+            if analysis.severities.get(category, 0) >= BLOCK_SEVERITY:
+                return code
+        return None
+
+    async def _attribute(self, fields: dict[str, str], code: str) -> str | None:
+        """Name the field that triggered a block on the joined text (CHK025): re-screen the
+        fields one by one with the check that fired; None when it cannot be attributed."""
+
+        async def one(value: str) -> str | None:
+            if code == "prompt_attack":
+                return code if await self.client.shield_prompt(value) else None
+            return self._verdict(False, await self.client.analyze(value, self.blocklists))
+
+        try:
+            async with asyncio.timeout(self.budget_seconds):
+                found = await asyncio.gather(*(one(v) for v in fields.values()))
+        except Exception:  # noqa: BLE001 - the block stands; only the field name is missing
+            return None
+        for name, hit in zip(fields, found, strict=True):
+            if hit == code:
+                return name
+        return next((name for name, hit in zip(fields, found, strict=True) if hit), None)
 
     async def check(self, data: GateInput) -> GateDecision:
         fields = {k: v for k, v in data.text_fields.items() if v and v.strip()}
@@ -277,13 +315,12 @@ class ContentSafetyGate:
             attack, analysis = await asyncio.gather(
                 self.client.shield_prompt(text), self.client.analyze(text, self.blocklists)
             )
-        if attack:
-            return self._block("prompt_attack")
-        if analysis.blocklists_hit:
-            return self._block(f"blocklist_{analysis.blocklists_hit[0]}")
-        for category, code in HARM_CODES.items():
-            if analysis.severities.get(category, 0) >= BLOCK_SEVERITY:
-                return self._block(code)
+        blocked = self._verdict(attack, analysis)
+        if blocked:
+            name = (
+                next(iter(fields)) if len(fields) == 1 else await self._attribute(fields, blocked)
+            )
+            return self._block(blocked, name)
         flags = ("possible_real_person",) if any(possible_names(v) for v in fields.values()) else ()
         return GateDecision(
             allow=True, reason_code="ALLOWED", gate_version=self.version, flags=flags

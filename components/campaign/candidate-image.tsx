@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { useTranslations } from "next-intl";
 
@@ -23,10 +23,53 @@ function cached(key: string): string | null {
 
 type LinkState = { key: string; url: string | null };
 
+/** Fetch the read link a little before the image scrolls into view. */
+const VIEWPORT_MARGIN = "200px";
+
+/**
+ * `sizes` per layout (CHK018): timeline thumbs are 96 px, contact sheet cells
+ * half the column, result and focus panes one pane, the full view the dialog.
+ */
+export const CANDIDATE_SIZES = {
+  timeline: "96px",
+  grid: "(min-width: 768px) 25vw, 50vw",
+  pane: "(min-width: 768px) 50vw, 100vw",
+  full: "(min-width: 640px) 672px, 100vw",
+} as const;
+export type CandidateLayout = keyof typeof CANDIDATE_SIZES;
+
+/** Visible (or near) once; stays true afterwards. Falls back to true without IntersectionObserver. */
+function useNearViewport(eager: boolean) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [near, setNear] = useState(eager);
+  useEffect(() => {
+    if (near) return;
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: VIEWPORT_MARGIN },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [near]);
+  return { ref, near };
+}
+
 /**
  * Candidate image through the candidate link action only (15-minute read
  * links after a tenant check); the blob `ref` from events is never used as a
- * URL. Links are cached per candidate until shortly before they expire.
+ * URL. Links are cached per candidate until shortly before they expire and
+ * are only requested once the box is near the viewport (mobile data, CHK018),
+ * except for the `full` layout, which is on screen when mounted.
  */
 export function CandidateImage({
   runId,
@@ -35,6 +78,7 @@ export function CandidateImage({
   ratio = "1 / 1",
   className,
   imgClassName,
+  layout = "grid",
   children,
 }: {
   runId: string;
@@ -43,6 +87,8 @@ export function CandidateImage({
   ratio?: string;
   className?: string;
   imgClassName?: string;
+  /** Picks `sizes` and loading priority. */
+  layout?: CandidateLayout;
   /** Overlay content (findings), positioned over the image box. */
   children?: ReactNode;
 }) {
@@ -53,10 +99,13 @@ export function CandidateImage({
     return url ? { key, url } : null;
   });
   const [attempt, setAttempt] = useState(0);
+  const eager = layout === "full";
+  const { ref, near } = useNearViewport(eager);
   const current = link?.key === key ? link : null;
   const hasLink = current !== null;
 
   useEffect(() => {
+    if (!near) return;
     if (hasLink && attempt === 0) return;
     let cancelled = false;
     void getCandidateLink(runId, candidateId).then((result) => {
@@ -74,7 +123,7 @@ export function CandidateImage({
     return () => {
       cancelled = true;
     };
-  }, [runId, candidateId, key, attempt, hasLink]);
+  }, [runId, candidateId, key, attempt, hasLink, near]);
 
   function onError() {
     linkCache.delete(key);
@@ -84,6 +133,7 @@ export function CandidateImage({
 
   return (
     <div
+      ref={ref}
       className={cn(
         "relative w-full overflow-hidden rounded-md border border-neutral-stroke2 bg-neutral-bg3",
         className,
@@ -102,7 +152,8 @@ export function CandidateImage({
         <img
           src={current.url}
           alt={alt}
-          loading="lazy"
+          sizes={CANDIDATE_SIZES[layout]}
+          loading={eager ? "eager" : "lazy"}
           decoding="async"
           referrerPolicy="no-referrer"
           onError={onError}

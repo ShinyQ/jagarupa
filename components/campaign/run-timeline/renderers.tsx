@@ -170,6 +170,7 @@ const CandidateReady: Renderer = ({ event, ctx }) => {
       candidateId={data.candidateId}
       alt={t("contactSheet.imageAlt", { n, preset })}
       className="w-24"
+      layout="timeline"
     />
   );
   return (

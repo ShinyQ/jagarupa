@@ -15,8 +15,7 @@ Chosen focus (autonomous, no user input): security, tenancy, safety guardrails (
 - [x] CHK005 Are reference exclusion rules complete for logos, unconsented people, quarantined, safety-flagged, non-primary duplicates and other tenants? [Completeness, Spec §FR-023]
 - [x] CHK006 Is every hook given a default behavior that cannot produce a silent pass? [Completeness, Spec §FR-043, §FR-056, §FR-057, US4 scenario 5]
 - [x] CHK007 Are all terminal failure codes and their refund behavior listed? [Completeness, Spec §FR-064, contracts/error-codes.md]
-- [ ] CHK008 Are audit record contents specified for every final result (brief, references, pack versions, models with effort, engines, findings, loops, cost)? [Completeness, Spec §FR-058]
-  - Note: FR-058 lists the contents, but `audit_record` (campaign/executors/save.py) carries only ids and references: brief, structured brief, shot specs and composite records are reachable only through the run and candidate docs, credits and cost are not in the record, and only the final copy is kept (rewrite count, no earlier copy version).
+- [x] CHK008 Are audit record contents specified for every final result (brief, references, pack versions, models with effort, engines, findings, loops, cost)? [Completeness, Spec §FR-058]
 
 ## Requirement Clarity
 

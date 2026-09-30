@@ -30,10 +30,8 @@ Chosen focus (autonomous, no user input): seller mobile UX (and desktop layout o
 
 - [x] CHK015 Are the anti-slop UI prohibitions (gradients, sparkle icons, emoji-as-icons, shimmer "AI is thinking") explicit? [Completeness, Spec §FR-062]
 - [x] CHK016 Are motion limits and reduced-motion behavior specified? [Clarity, Spec §FR-062]
-- [ ] CHK017 Are touch target, contrast and focus requirements for the contact sheet and brief form defined? [Gap]
-  - Note: The spec defines no touch target, contrast or focus requirement for the brief form or contact sheet. The code mostly uses 44px (`h-11`) targets, but `focus-ring` appears only in contact-sheet.tsx and reason-chips.tsx, not in brief-form-umkm.tsx, form-bits.tsx or claims-field.tsx.
-- [ ] CHK018 Is mobile data usage for candidate previews addressed (image sizes, lazy loading)? [Gap, constitution XII]
-  - Note: The spec does not cover mobile data use for candidate previews. candidate-image.tsx lazy-loads the full-size candidate read link with no preview size, `sizes` attribute or thumbnail variant.
+- [x] CHK017 Are touch target, contrast and focus requirements for the contact sheet and brief form defined? [Gap]
+- [x] CHK018 Is mobile data usage for candidate previews addressed (image sizes, lazy loading)? [Gap, constitution XII]
 
 ## Copy Engine
 
@@ -46,7 +44,6 @@ Chosen focus (autonomous, no user input): seller mobile UX (and desktop layout o
 ## Localization
 
 - [x] CHK024 Is the requirement that all Studio, timeline, chip, refusal, error and progress strings live in both message files explicit? [Completeness, Spec §FR-073]
-- [ ] CHK025 Are refusal messages required to name the field and a suggested fix in Bahasa? [Clarity, Spec §FR-011]
-  - Note: FR-011 is specified and CLAIM_BLOCKED refusals name the field with a fix hint. G1 `INPUT_BLOCKED` refusals do not: runs/service.py drops `decision.field` from the error details (only `reasonCode` and `stage`), so the banner shows a generic message with no field and no specific fix.
+- [x] CHK025 Are refusal messages required to name the field and a suggested fix in Bahasa? [Clarity, Spec §FR-011]
 - [x] CHK026 Is the casual seller register for UI copy specified? [Consistency, Spec §FR-073]
 - [x] CHK027 Is Rupiah formatting required wherever cost appears (estimate, actual, refund)? [Consistency, Spec §FR-006, §FR-066]

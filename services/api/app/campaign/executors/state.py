@@ -212,6 +212,8 @@ class CampaignState:
     discarded: int = 0
     degraded: bool = False
     deployments: set[str] = field(default_factory=set)
+    agent_calls: list[dict[str, Any]] = field(default_factory=list)
+    copy_first_violations: dict[str, list[str]] = field(default_factory=dict)
     # Control
     failure: StepFailed | None = None
     stop: str | None = None  # "cancelled" | "deadline"
@@ -281,8 +283,19 @@ class CampaignState:
 
         if isinstance(result, AgentResult):
             self.deployments.add(f"{result.deployment}:{result.effort}")
+            self.agent_calls.append(
+                {
+                    "role": role,
+                    "deployment": result.deployment,
+                    "effort": result.effort,
+                    "degraded": result.degraded,
+                    "durationMs": result.duration_ms,
+                }
+            )
             if result.degraded:
                 self.degraded = True
+        else:
+            self.agent_calls.append({"role": role, "failed": True, "reason": result.reason})
 
     async def save_run(self) -> None:
         if self.run.save is not None:

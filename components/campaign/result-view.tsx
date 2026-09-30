@@ -100,7 +100,7 @@ export function ResultView({
         ) : null}
 
         {final ? (
-          <CandidateImage runId={runId} candidateId={final.candidateId} alt={t("imageAlt")}>
+          <CandidateImage runId={runId} candidateId={final.candidateId} alt={t("imageAlt")} layout="pane">
             <FindingOverlay findings={final.findings} />
           </CandidateImage>
         ) : null}

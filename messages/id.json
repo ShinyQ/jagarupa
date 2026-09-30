@@ -1575,6 +1575,17 @@
         "keyMessage": "Pesan utama",
         "imageEngine": "Mesin gambar",
         "brief": "Brief"
+      },
+      "fix": {
+        "INPUT_BLOCKED": "Saran: tulis ulang {field} pakai kata-kata biasa soal produkmu. Hindari nama orang, merek lain, kata kasar, atau perintah ke AI.",
+        "CLAIM_BLOCKED": "Saran: hapus atau ganti klaim di {field} dengan hal yang bisa kamu buktikan.",
+        "CLAIM_CONFIRMATION_REQUIRED": "Saran: centang konfirmasi di {field} kalau klaimnya memang benar, atau ubah klaimnya.",
+        "PRODUCT_NOT_READY": "Saran: pilih produk lain atau siapkan potongan produknya di pustaka dulu.",
+        "PRODUCT_NOT_ALLOWED": "Saran: pilih satu produk saja untuk promo ini.",
+        "REGULATED_DISPLAY_INVALID": "Saran: matikan {field} atau lengkapi datanya di Merek dulu.",
+        "VALIDATION_ERROR": "Saran: cek lagi isian {field}.",
+        "ENGINE_NOT_ALLOWED": "Saran: pilih mesin gambar lain di bagian bawah.",
+        "ENGINE_UNAVAILABLE": "Saran: pilih mesin gambar lain atau coba lagi sebentar."
       }
     },
     "run": {

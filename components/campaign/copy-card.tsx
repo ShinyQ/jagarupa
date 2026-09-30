@@ -114,7 +114,7 @@ export function CopyCard({ copy }: { copy: CopyPack }) {
       </div>
       {languages.length > 1 ? (
         <Tabs
-          size="sm"
+          className="[&_[role=tab]]:min-h-11"
           value={lang}
           onValueChange={(value) => setLang(value as BriefLanguage)}
           items={languages.map((l) => ({ value: l, label: t(`tabs.${l}`) }))}

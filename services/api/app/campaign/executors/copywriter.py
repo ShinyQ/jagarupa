@@ -122,6 +122,9 @@ async def write(
     variant = result.data
     problems, checks = variant_problems(state, variant, rules, lang)
     rewrites = 0
+    # FR-058: the violations of the first draft are kept for the audit record (check codes and
+    # catalog phrases only, never the copy text).
+    state.copy_first_violations[lang] = list(problems)
     if problems:
         rewrites = 1
         retry = [

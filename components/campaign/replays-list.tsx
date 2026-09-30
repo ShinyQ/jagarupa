@@ -85,7 +85,7 @@ function ReplayRow({
         </p>
         <Link
           href={studioRunHref(replay.sourceRunId)}
-          className="rounded-sm font-mono text-caption text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
+          className="inline-flex min-h-11 items-center rounded-sm font-mono text-caption text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
         >
           {t("source", { runId: replay.sourceRunId })}
         </Link>

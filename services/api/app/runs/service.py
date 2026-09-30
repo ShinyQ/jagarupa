@@ -128,11 +128,13 @@ class RunService:
                     after={
                         "reasonCode": decision.reason_code,
                         "gateVersion": decision.gate_version,
+                        "field": getattr(decision, "field", None),
                     },
                 )
-                raise JrError(
-                    "INPUT_BLOCKED", details={"reasonCode": decision.reason_code, "stage": "G1"}
-                )
+                details = {"reasonCode": decision.reason_code, "stage": "G1"}
+                if getattr(decision, "field", None):
+                    details["field"] = decision.field
+                raise JrError("INPUT_BLOCKED", details=details)
 
             plan = self.platform.plan(ctx.tenant.plan)
             estimate = kind.estimate_credits(data, self.platform) + image_credits

@@ -7,6 +7,14 @@ import { useTranslations } from "next-intl";
 import { ValidationMessage } from "@/components/ui/validation-message";
 import { cn } from "@/lib/utils";
 
+/**
+ * `focus-ring` for a wrapper whose visually hidden native input receives the
+ * focus (radio and checkbox cards, chips): the same 2px outline with a 1px gap,
+ * drawn when the inner input is keyboard focused (CHK017).
+ */
+export const FOCUS_RING_WITHIN =
+  "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[hsl(var(--focus-stroke-inner))]";
+
 /** Card-like section of the brief form with a heading and optional hint. */
 export function FormSection({
   title,
@@ -103,7 +111,8 @@ export function ChoiceChips({
           <label
             key={choice.value}
             className={cn(
-              "inline-flex min-h-11 cursor-pointer items-center rounded-sm border px-3 text-body transition-colors duration-150 ease-fluent motion-reduce:transition-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[hsl(var(--focus-stroke-inner))]",
+              "inline-flex min-h-11 cursor-pointer items-center rounded-sm border px-3 text-body transition-colors duration-150 ease-fluent motion-reduce:transition-none",
+                FOCUS_RING_WITHIN,
               checked
                 ? "border-primary bg-brand-subtle font-semibold text-brand-subtle-foreground"
                 : "border-neutral-stroke1 bg-card text-neutral-fg1 hover:bg-subtle-hover active:bg-subtle-pressed",

@@ -169,7 +169,7 @@ export function ContactSheet({
                   isPicked ? "border-2 border-primary" : "border-neutral-stroke2 hover:border-border-strong",
                 )}
               >
-                <CandidateImage runId={runId} candidateId={c.candidateId} alt={label(c)} />
+                <CandidateImage runId={runId} candidateId={c.candidateId} alt={label(c)} layout="grid" />
                 <span className="flex items-center gap-1 px-1 pb-0.5 text-caption">
                   <span className="font-semibold text-neutral-fg1">{t("candidate", { n: c.index + 1 })}</span>
                   <span className="truncate text-neutral-fg3">{presetLabel(c.presetId)}</span>
@@ -208,6 +208,7 @@ export function ContactSheet({
               candidateId={open.candidateId}
               alt={label(open)}
               className="mx-auto w-full max-w-[55dvh]"
+              layout="full"
             >
               <FindingOverlay findings={open.findings} />
             </CandidateImage>
@@ -227,7 +228,7 @@ export function ContactSheet({
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11"
+                className="min-h-11 min-w-11"
                 disabled={openIndex <= 0}
                 onClick={() => setOpenId(candidates[openIndex - 1]?.candidateId ?? null)}
                 aria-label={t("previous")}
@@ -237,7 +238,7 @@ export function ContactSheet({
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11"
+                className="min-h-11 min-w-11"
                 disabled={openIndex >= candidates.length - 1}
                 onClick={() => setOpenId(candidates[openIndex + 1]?.candidateId ?? null)}
                 aria-label={t("next")}

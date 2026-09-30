@@ -135,6 +135,7 @@ export function CampaignRunView({
             <span className="ml-2 text-body font-normal text-neutral-fg2">{presetLabel(focus.presetId)}</span>
           </h2>
           <CandidateImage
+            layout="pane"
             runId={run.runId}
             candidateId={focus.candidateId}
             alt={t("contactSheet.imageAlt", { n: focus.index + 1, preset: presetLabel(focus.presetId) })}
@@ -189,7 +190,7 @@ export function CampaignRunView({
           )}
           <Link
             href={`/app/runs/${encodeURIComponent(run.runId)}`}
-            className="self-start rounded-sm text-caption text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
+            className="inline-flex min-h-11 items-center self-start rounded-sm text-caption text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
           >
             {t("studio.run.openGeneric")}
           </Link>

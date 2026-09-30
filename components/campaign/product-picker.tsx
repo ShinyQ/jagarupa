@@ -10,6 +10,8 @@ import { CheckCircle2, ImageIcon, TriangleAlert } from "lucide-react";
 import type { ProductOption } from "@/lib/types/campaign";
 import { cn } from "@/lib/utils";
 
+import { FOCUS_RING_WITHIN } from "./form-bits";
+
 const LIBRARY_PRODUCTS_HREF = "/app/library/products";
 
 /** Exactly one product per run (FR-002); readiness comes from the options (FR-008). */
@@ -45,7 +47,8 @@ export function ProductPicker({
             <label
               key={product.skuClusterId}
               className={cn(
-                "flex cursor-pointer flex-col overflow-hidden rounded-md border bg-card transition-colors duration-150 ease-fluent motion-reduce:transition-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[hsl(var(--focus-stroke-inner))]",
+                "flex cursor-pointer flex-col overflow-hidden rounded-md border bg-card transition-colors duration-150 ease-fluent motion-reduce:transition-none",
+                FOCUS_RING_WITHIN,
                 checked
                   ? "border-2 border-primary"
                   : "border-neutral-stroke2 hover:border-border-strong",
@@ -103,7 +106,7 @@ export function ProductPicker({
           {t("notReadyHint")}{" "}
           <Link
             href={`${LIBRARY_PRODUCTS_HREF}/${selected.skuClusterId}`}
-            className="rounded-sm text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
+            className="inline-flex min-h-11 items-center rounded-sm text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
           >
             {t("fixLink")}
           </Link>

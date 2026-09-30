@@ -246,7 +246,9 @@ async def _deadline_result(state: CampaignState) -> dict[str, Any] | None:
     try:
         from app.campaign import hooks
 
-        await hooks.get("save_approval").save(state.ctx, {**result, "runId": state.run_id}, {})
+        await hooks.get("save_approval").save(
+            state.ctx, {**result, "runId": state.run_id}, audit_record(state)
+        )
     except Exception:  # noqa: BLE001 - the terminal result still carries the summary
         logger.exception("campaign deadline save failed for run %s", state.run_id)
     return result

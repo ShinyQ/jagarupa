@@ -18,7 +18,19 @@ export function briefFieldOf(path: string | null): string | null {
   return match ? match[1] : null;
 }
 
-/** Field named by a refusal: `details.field`, or the first finding's field for CLAIM_BLOCKED. */
+/** Full field path of a refusal, for example `claims[0]` or `promo.headline` (G1 sends `details.field`). */
+export function refusalPath(error: ActionErrorPayload): string | null {
+  const direct = stringDetail(error.details, "field");
+  if (direct) return direct;
+  const findings = error.details?.findings;
+  if (Array.isArray(findings) && findings.length > 0) {
+    const first = findings[0] as { field?: unknown };
+    if (typeof first.field === "string") return first.field.slice(0, 80);
+  }
+  return null;
+}
+
+/** Top-level brief field named by a refusal, from the path or the error code. */
 export function refusalField(error: ActionErrorPayload): string | null {
   const direct = stringDetail(error.details, "field");
   if (direct) return briefFieldOf(direct);
@@ -33,6 +45,27 @@ export function refusalField(error: ActionErrorPayload): string | null {
   return null;
 }
 
+const PATH_PATTERN = /^([A-Za-z]+)(?:\[(\d{1,2})\]|\.(\d{1,2})|\.([A-Za-z]+))?$/;
+const PROMO_LABELS: Record<string, string> = {
+  headline: "headline",
+  percent: "percent",
+  normalPriceIdr: "normalPrice",
+  promoPriceIdr: "promoPrice",
+  startDate: "startDate",
+  endDate: "endDate",
+};
+const FIX_CODES = new Set([
+  "INPUT_BLOCKED",
+  "CLAIM_BLOCKED",
+  "CLAIM_CONFIRMATION_REQUIRED",
+  "PRODUCT_NOT_READY",
+  "PRODUCT_NOT_ALLOWED",
+  "REGULATED_DISPLAY_INVALID",
+  "VALIDATION_ERROR",
+  "ENGINE_NOT_ALLOWED",
+  "ENGINE_UNAVAILABLE",
+]);
+
 /**
  * Admission refusal in Bahasa (English on toggle) naming the field to change
  * and a fix (FR-011, T044); the 402 case shows available and required credits.
@@ -46,9 +79,27 @@ export function RefusalBanner({
   onDismiss?: () => void;
 }) {
   const t = useTranslations("studio.refusal");
+  const ts = useTranslations("studio");
   const te = useTranslations("errors");
-  const field = refusalField(error);
-  const fieldKey = field ? `fields.${field}` : null;
+
+  /** Localized name of a brief field path: "Klaim 1", "Judul promo", "Pesan utama". */
+  function fieldLabel(path: string | null): string | null {
+    const field = path ? PATH_PATTERN.exec(path) : null;
+    if (!field) {
+      const top = refusalField(error);
+      return top && t.has(`fields.${top}`) ? t(`fields.${top}`) : null;
+    }
+    const [, top, bracket, dotted, sub] = field;
+    const index = bracket ?? dotted;
+    if (index !== undefined && (top === "facts" || top === "claims")) {
+      return ts(`${top}.item`, { n: Number(index) + 1 });
+    }
+    if (top === "promo" && sub && PROMO_LABELS[sub]) return ts(`promo.${PROMO_LABELS[sub]}`);
+    return t.has(`fields.${top}`) ? t(`fields.${top}`) : null;
+  }
+
+  const label = fieldLabel(refusalPath(error));
+  const fixKey = FIX_CODES.has(error.code) ? `fix.${error.code}` : null;
   // INSUFFICIENT_CREDITS gets "available and required" from localizeError.
   const text = localizeError(te, error);
 
@@ -61,8 +112,9 @@ export function RefusalBanner({
       dismissLabel={t("dismiss")}
     >
       <span className="block">{text}</span>
-      {fieldKey && t.has(fieldKey) ? (
-        <span className="block font-semibold">{t("field", { field: t(fieldKey) })}</span>
+      {label ? <span className="block font-semibold">{t("field", { field: label })}</span> : null}
+      {fixKey && t.has(fixKey) ? (
+        <span className="block">{t(fixKey, { field: label ?? t("fields.brief") })}</span>
       ) : null}
     </MessageBar>
   );

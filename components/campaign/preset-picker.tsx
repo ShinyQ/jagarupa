@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import type { PresetOption } from "@/lib/types/campaign";
 import { cn } from "@/lib/utils";
 
+import { FOCUS_RING_WITHIN } from "./form-bits";
 import { useCampaignText } from "./use-campaign-text";
 
 /** Style preset with the brand default pre-selected plus "Biar JagaRupa pilih" (FR-002). */
@@ -41,7 +42,8 @@ export function PresetPicker({
           <label
             key={item.id}
             className={cn(
-              "flex min-h-11 cursor-pointer flex-col justify-center rounded-md border px-3 py-2 transition-colors duration-150 ease-fluent motion-reduce:transition-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[hsl(var(--focus-stroke-inner))]",
+              "flex min-h-11 cursor-pointer flex-col justify-center rounded-md border px-3 py-2 transition-colors duration-150 ease-fluent motion-reduce:transition-none",
+                FOCUS_RING_WITHIN,
               checked
                 ? "border-primary bg-brand-subtle"
                 : "border-neutral-stroke2 bg-card hover:bg-subtle-hover",

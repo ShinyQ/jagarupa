@@ -7,6 +7,7 @@ import { Check } from "lucide-react";
 import { BRIEF_LIMITS, type ChannelOption } from "@/lib/types/campaign";
 import { cn } from "@/lib/utils";
 
+import { FOCUS_RING_WITHIN } from "./form-bits";
 import { useCampaignText } from "./use-campaign-text";
 
 /** Channel catalog with ratio and generation mode (FR-002, FR-037). */
@@ -43,7 +44,8 @@ export function ChannelPicker({
             <label
               key={channel.id}
               className={cn(
-                "flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 transition-colors duration-150 ease-fluent motion-reduce:transition-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[hsl(var(--focus-stroke-inner))]",
+                "flex min-h-11 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 transition-colors duration-150 ease-fluent motion-reduce:transition-none",
+                FOCUS_RING_WITHIN,
                 checked
                   ? "border-primary bg-brand-subtle"
                   : "border-neutral-stroke2 bg-card hover:bg-subtle-hover",
