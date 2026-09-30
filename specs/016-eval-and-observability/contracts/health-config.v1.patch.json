@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Health config patch (016): excluded tenants",
+  "description": "Additive optional property on $defs.HealthMetrics of the 013 health-config.v1 schema. Operator platform totals and tenant tables skip these tenants. Default in health_metrics.yaml: [t-jr-eval].",
+  "targetSchema": "contracts/health/health-config.v1.schema.json",
+  "path": "/$defs/HealthMetrics/properties",
+  "addOptionalProperties": {
+    "excludedTenantIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^t-[a-z0-9-]{3,40}$"
+      },
+      "maxItems": 20
+    }
+  }
+}

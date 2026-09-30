@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Eval summary v1.1 patch (016, owner)",
+  "description": "Additive minor version of contracts/health/eval-summary.v1.schema.json (frozen 1.0 by 013, owned by 016). Adds OPTIONAL top-level properties only (not added to required). Writers set schemaVersion 1.1. The 013 reader accepts any 1.x and ignores these fields. 1.0 documents stay valid. abTest (1.0) keeps JagaRupa versus raw gpt-image-2 (method wilson95, baseline raw-gpt-image-2); abTests carries all pairs. Flat.",
+  "targetSchema": "contracts/health/eval-summary.v1.schema.json",
+  "addOptionalProperties": {
+    "suite": {
+      "type": "string",
+      "enum": [
+        "full"
+      ],
+      "description": "Only full-suite runs publish summaries (1.1)"
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result",
+        "mustRefuseCorrect",
+        "mustRefuseTotal"
+      ],
+      "properties": {
+        "result": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed"
+          ]
+        },
+        "mustRefuseCorrect": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mustRefuseTotal": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "abTests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pair",
+          "winRate",
+          "ciLow",
+          "ciHigh",
+          "wins",
+          "losses",
+          "ties",
+          "raters"
+        ],
+        "properties": {
+          "pair": {
+            "type": "string",
+            "enum": [
+              "jagarupa_vs_raw",
+              "jagarupa_vs_canva",
+              "raw_vs_canva"
+            ]
+          },
+          "winRate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "ciLow": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "ciHigh": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "wins": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "losses": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "raters": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "detectability": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "arm",
+          "looksAiShare",
+          "n"
+        ],
+        "properties": {
+          "arm": {
+            "type": "string",
+            "enum": [
+              "jagarupa",
+              "raw",
+              "canva"
+            ]
+          },
+          "looksAiShare": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deployment",
+        "effort",
+        "promptVersion",
+        "foundryEvaluatorModel",
+        "foundryFallback"
+      ],
+      "properties": {
+        "deployment": {
+          "const": "vision-judge"
+        },
+        "effort": {
+          "const": "high"
+        },
+        "promptVersion": {
+          "type": "string",
+          "pattern": "^eval-judge\\.v[0-9]+$"
+        },
+        "foundryEvaluatorModel": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "vision-judge",
+            "kb-model",
+            null
+          ]
+        },
+        "foundryFallback": {
+          "type": "boolean"
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skipped",
+        "unjudged",
+        "falseRefusals"
+      ],
+      "properties": {
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unjudged": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "falseRefusals": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "calibrationVersions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 40
+      }
+    }
+  }
+}

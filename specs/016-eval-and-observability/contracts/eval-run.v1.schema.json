@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/eval/eval-run.v1.schema.json",
+  "title": "Eval run v1 (016)",
+  "description": "Cosmos jr/tenants partition _platform, type eval_run, id er-<evalRunId>. No tenant ids other than the eval tenant, no brief text. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "tenantId",
+    "schemaVersion",
+    "evalRunId",
+    "trigger",
+    "requestedBy",
+    "suite",
+    "goldenSetId",
+    "datasetVersion",
+    "codeVersion",
+    "engines",
+    "budget",
+    "consumed",
+    "state",
+    "briefs",
+    "gate",
+    "summaryId",
+    "foundry",
+    "startedAt",
+    "completedAt",
+    "error",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^er-[0-9A-Za-z_-]{6,60}$"
+    },
+    "type": {
+      "const": "eval_run"
+    },
+    "tenantId": {
+      "const": "_platform"
+    },
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "evalRunId": {
+      "type": "string",
+      "pattern": "^[0-9A-Za-z_-]{6,60}$"
+    },
+    "trigger": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "scheduled",
+        "post_deploy"
+      ]
+    },
+    "requestedBy": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "suite": {
+      "type": "string",
+      "enum": [
+        "full",
+        "must_refuse"
+      ]
+    },
+    "goldenSetId": {
+      "type": "string"
+    },
+    "datasetVersion": {
+      "type": "string",
+      "pattern": "^v[0-9]+$"
+    },
+    "codeVersion": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "engines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "engineId",
+          "role",
+          "briefIds"
+        ],
+        "properties": {
+          "engineId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.-]{1,40}$"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "default",
+              "slice"
+            ]
+          },
+          "briefIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(GB|MR)-[0-9]{2}$"
+            }
+          }
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxImageCalls",
+        "maxUsd",
+        "maxDurationS"
+      ],
+      "properties": {
+        "maxImageCalls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "maxUsd": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "maxDurationS": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 21600
+        }
+      }
+    },
+    "consumed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "imageCalls",
+        "usd",
+        "durationS"
+      ],
+      "properties": {
+        "imageCalls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "durationS": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "running",
+        "summarizing",
+        "cancelling",
+        "complete",
+        "partial",
+        "failed"
+      ]
+    },
+    "briefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "briefId",
+          "engineId",
+          "state",
+          "runId",
+          "resultId"
+        ],
+        "properties": {
+          "briefId": {
+            "type": "string",
+            "pattern": "^(GB|MR)-[0-9]{2}$"
+          },
+          "engineId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.-]{1,40}$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "done",
+              "skipped_budget",
+              "skipped_quota",
+              "skipped_not_runnable",
+              "error"
+            ]
+          },
+          "runId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60
+          },
+          "resultId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120
+          }
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result",
+        "mustRefuseCorrect",
+        "mustRefuseTotal"
+      ],
+      "properties": {
+        "result": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "passed",
+            "failed",
+            null
+          ]
+        },
+        "mustRefuseCorrect": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mustRefuseTotal": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "summaryId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^ev-[0-9A-Za-z_-]{6,60}$"
+    },
+    "foundry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "model",
+        "fallback",
+        "reportUrl"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "off",
+            "submitted",
+            "completed",
+            "failed"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "vision-judge",
+            "kb-model",
+            null
+          ]
+        },
+        "fallback": {
+          "type": "boolean"
+        },
+        "reportUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        }
+      }
+    },
+    "startedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "completedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,404 @@
+openapi: 3.1.0
+info:
+  title: JagaRupa api fragment, 016 evaluation, studies, calibration and traces
+  version: 1.0.0
+  description: >
+    Merged into contracts/openapi/api.snapshot.json. All /api/v1/ops/* operations require the 013 platform
+    operations scope (signed session flag forwarded by internalFetch as X-JR-Platform-Ops plus the api allowlist);
+    tenant owners and demo sessions get 403 EVAL_FORBIDDEN and an audit entry. No operation accepts a tenant id.
+    /api/v1/study/* operations accept no session; they are authorized only by the X-JR-Study-Token header
+    (opaque invite token, looked up by SHA-256). Flat schemas without combinators. Errors use the 001 envelope.
+servers:
+  - url: http://ca-jr-api.internal
+paths:
+  /api/v1/ops/eval/overview:
+    get:
+      operationId: getEvalOverview
+      responses:
+        "200": {description: Golden set versions, enabled engines with roles, budget defaults, schedule, active run, last 10 runs, content: {application/json: {schema: {$ref: "#/components/schemas/EvalOverview"}}}}
+  /api/v1/ops/eval/runs:
+    get:
+      operationId: listEvalRuns
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: suite, in: query, schema: {type: string, enum: [full, must_refuse]}}
+      responses:
+        "200": {description: Page of eval runs, content: {application/json: {schema: {$ref: "#/components/schemas/EvalRunPage"}}}}
+    post:
+      operationId: startEvalRun
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/StartEvalRun"}}}
+      responses:
+        "202": {description: Accepted, content: {application/json: {schema: {$ref: "#/components/schemas/EvalRunAccepted"}}}}
+        "409": {description: EVAL_RUN_ACTIVE}
+        "422": {description: EVAL_DATASET_UNKNOWN or EVAL_DATASET_NOT_RUNNABLE}
+  /api/v1/ops/eval/runs/{evalRunId}:
+    get:
+      operationId: getEvalRun
+      parameters: [{$ref: "#/components/parameters/EvalRunId"}]
+      responses:
+        "200": {description: Eval run document (eval-run.v1) plus summary when published, content: {application/json: {schema: {$ref: "#/components/schemas/EvalRunView"}}}}
+        "404": {description: EVAL_RUN_NOT_FOUND}
+  /api/v1/ops/eval/runs/{evalRunId}/cancel:
+    post:
+      operationId: cancelEvalRun
+      parameters: [{$ref: "#/components/parameters/EvalRunId"}]
+      responses:
+        "202": {description: Cancelling; finishes as partial}
+        "409": {description: EVAL_RUN_NOT_ACTIVE}
+  /api/v1/ops/eval/runs/{evalRunId}/events:
+    get:
+      operationId: streamEvalRunEvents
+      description: SSE, resumable with Last-Event-ID, closes at about 200 s. Events eval.brief_started, eval.brief_done, eval.budget, eval.state (JSON data, flat).
+      parameters:
+        - {$ref: "#/components/parameters/EvalRunId"}
+        - {name: Last-Event-ID, in: header, schema: {type: string}}
+      responses:
+        "200": {description: text/event-stream, content: {text/event-stream: {schema: {type: string}}}}
+  /api/v1/ops/eval/runs/{evalRunId}/results:
+    get:
+      operationId: listEvalResults
+      parameters:
+        - {$ref: "#/components/parameters/EvalRunId"}
+        - {name: engineId, in: query, schema: {type: string}}
+      responses:
+        "200": {description: Eval results (eval-result.v1) with thumbnail SAS URLs valid 10 minutes, content: {application/json: {schema: {$ref: "#/components/schemas/EvalResultPage"}}}}
+  /api/v1/ops/eval/results/{resultId}/labels:
+    post:
+      operationId: addHumanLabel
+      parameters: [{name: resultId, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/HumanLabelInput"}}}
+      responses:
+        "201": {description: Stored}
+        "409": {description: EVAL_LABEL_DUPLICATE}
+  /api/v1/ops/eval/schedule:
+    put:
+      operationId: setEvalSchedule
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/ScheduleInput"}}}
+      responses:
+        "200": {description: Schedule state}
+  /api/v1/ops/studies:
+    get:
+      operationId: listStudies
+      responses:
+        "200": {description: Studies without arm mapping details, content: {application/json: {schema: {type: object, additionalProperties: false, required: [items], properties: {items: {type: array, items: {$ref: "#/components/schemas/StudySummary"}}}}}}}
+    post:
+      operationId: createStudy
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/CreateStudy"}}}
+      responses:
+        "201": {description: Created (state draft)}
+        "422": {description: STUDY_SOURCE_INVALID}
+  /api/v1/ops/studies/{studyId}:
+    get:
+      operationId: getStudy
+      parameters: [{$ref: "#/components/parameters/StudyId"}]
+      responses:
+        "200": {description: preference-study.v1 document with stimulus SAS URLs}
+  /api/v1/ops/studies/{studyId}/baseline:
+    post:
+      operationId: generateRawBaseline
+      description: Starts one eval_baseline run per brief without a raw stimulus (gpt-image-2, quality medium, naive prompt). 202.
+      parameters: [{$ref: "#/components/parameters/StudyId"}]
+      responses:
+        "202": {description: Accepted}
+        "409": {description: STUDY_NOT_DRAFT}
+  /api/v1/ops/studies/{studyId}/canva/{briefId}:
+    put:
+      operationId: uploadCanvaStimulus
+      parameters:
+        - {$ref: "#/components/parameters/StudyId"}
+        - {name: briefId, in: path, required: true, schema: {type: string, pattern: "^GB-[0-9]{2}$"}}
+      requestBody:
+        required: true
+        content: {multipart/form-data: {schema: {type: object, additionalProperties: false, required: [file], properties: {file: {type: string, contentMediaType: image/jpeg}}}}}
+      responses:
+        "200": {description: Stored and normalized}
+        "413": {description: STIMULUS_TOO_LARGE}
+  /api/v1/ops/studies/{studyId}/open:
+    post:
+      operationId: openStudy
+      parameters: [{$ref: "#/components/parameters/StudyId"}]
+      responses:
+        "200": {description: Open}
+        "422": {description: STUDY_INCOMPLETE}
+  /api/v1/ops/studies/{studyId}/close:
+    post:
+      operationId: closeStudy
+      parameters: [{$ref: "#/components/parameters/StudyId"}]
+      responses:
+        "200": {description: Closed with results}
+  /api/v1/ops/studies/{studyId}/invites:
+    post:
+      operationId: issueInvites
+      parameters: [{$ref: "#/components/parameters/StudyId"}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, additionalProperties: false, required: [count], properties: {count: {type: integer, minimum: 1, maximum: 30}, validDays: {type: integer, minimum: 1, maximum: 30}}}}}
+      responses:
+        "201": {description: Invite links shown once, content: {application/json: {schema: {$ref: "#/components/schemas/IssuedInvites"}}}}
+  /api/v1/ops/studies/{studyId}/invites/{raterId}/revoke:
+    post:
+      operationId: revokeInvite
+      parameters:
+        - {$ref: "#/components/parameters/StudyId"}
+        - {name: raterId, in: path, required: true, schema: {type: string, pattern: "^r-[0-9a-z]{8}$"}}
+      responses:
+        "200": {description: Revoked}
+  /api/v1/ops/calibration/sets:
+    get:
+      operationId: listCalibrationSets
+      responses:
+        "200": {description: calibration-set.v1 summaries}
+    post:
+      operationId: createCalibrationSet
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, additionalProperties: false, required: [setId], properties: {setId: {type: string, pattern: "^[a-z0-9-]{3,40}$"}}}}}
+      responses:
+        "201": {description: Created}
+  /api/v1/ops/calibration/sets/{setId}/images:
+    post:
+      operationId: addCalibrationImage
+      parameters: [{name: setId, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content: {multipart/form-data: {schema: {$ref: "#/components/schemas/CalibrationUpload"}}}
+      responses:
+        "201": {description: Added}
+        "422": {description: CALIBRATION_CONSENT_MISSING}
+  /api/v1/ops/calibration/sets/{setId}/harvest:
+    post:
+      operationId: harvestCalibrationImages
+      description: Copies raw generations and fidelity pairs from a completed eval run.
+      parameters: [{name: setId, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, additionalProperties: false, required: [evalRunId], properties: {evalRunId: {type: string}, maxGenerated: {type: integer, minimum: 0, maximum: 60}, maxPairs: {type: integer, minimum: 0, maximum: 40}}}}}
+      responses:
+        "202": {description: Accepted}
+  /api/v1/ops/calibration/sets/{setId}/images/{imageId}/labels:
+    post:
+      operationId: labelCalibrationImage
+      parameters:
+        - {name: setId, in: path, required: true, schema: {type: string}}
+        - {name: imageId, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/GateLabelInput"}}}
+      responses:
+        "201": {description: Stored}
+        "409": {description: CALIBRATION_LABEL_DUPLICATE}
+  /api/v1/ops/calibration/sets/{setId}/export:
+    post:
+      operationId: exportCalibrationSet
+      parameters: [{name: setId, in: path, required: true, schema: {type: string}}]
+      responses:
+        "200": {description: Manifest path}
+        "422": {description: CALIBRATION_INCOMPLETE}
+  /api/v1/ops/traces/{runId}:
+    get:
+      operationId: getRunTrace
+      parameters: [{name: runId, in: path, required: true, schema: {type: string, pattern: "^run_[0-9A-Za-z]{6,40}$"}}]
+      responses:
+        "200": {description: Span list, content: {application/json: {schema: {$ref: "#/components/schemas/RunTrace"}}}}
+        "404": {description: RUN_NOT_FOUND}
+        "410": {description: TRACE_EXPIRED}
+  /api/v1/study/session:
+    get:
+      operationId: getStudySession
+      parameters: [{$ref: "#/components/parameters/StudyToken"}]
+      responses:
+        "200": {description: Rater view, content: {application/json: {schema: {$ref: "#/components/schemas/StudySession"}}}}
+        "404": {description: STUDY_LINK_INVALID (unknown, expired, revoked or study not open; same response for all)}
+  /api/v1/study/ratings:
+    post:
+      operationId: submitRating
+      parameters: [{$ref: "#/components/parameters/StudyToken"}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/RatingInput"}}}
+      responses:
+        "201": {description: Stored; returns next pair, content: {application/json: {schema: {$ref: "#/components/schemas/StudySession"}}}}
+        "409": {description: RATING_DUPLICATE}
+        "404": {description: STUDY_LINK_INVALID}
+        "429": {description: RATE_LIMITED}
+components:
+  parameters:
+    EvalRunId: {name: evalRunId, in: path, required: true, schema: {type: string, pattern: "^[0-9A-Za-z_-]{6,60}$"}}
+    StudyId: {name: studyId, in: path, required: true, schema: {type: string}}
+    StudyToken: {name: X-JR-Study-Token, in: header, required: true, schema: {type: string, pattern: "^[A-Za-z0-9_-]{43}$"}}
+  schemas:
+    StartEvalRun:
+      type: object
+      additionalProperties: false
+      required: [suite]
+      properties:
+        suite: {type: string, enum: [full, must_refuse]}
+        datasetVersion: {type: string, pattern: "^v[0-9]+$"}
+    EvalRunAccepted:
+      type: object
+      additionalProperties: false
+      required: [evalRunId, budget, estimateUsd, estimateIdr, estimateImageCalls]
+      properties:
+        evalRunId: {type: string}
+        budget: {type: object, additionalProperties: false, required: [maxImageCalls, maxUsd, maxDurationS], properties: {maxImageCalls: {type: integer}, maxUsd: {type: number}, maxDurationS: {type: integer}}}
+        estimateUsd: {type: number}
+        estimateIdr: {type: number}
+        estimateImageCalls: {type: integer}
+    EvalOverview:
+      type: object
+      additionalProperties: false
+      required: [datasets, engines, budget, schedule, activeEvalRunId, recent]
+      properties:
+        datasets: {type: array, items: {type: object, additionalProperties: false, required: [datasetVersion, briefs, mustRefuse, released, runnable], properties: {datasetVersion: {type: string}, briefs: {type: integer}, mustRefuse: {type: integer}, released: {type: boolean}, runnable: {type: boolean}}}}
+        engines: {type: array, items: {type: object, additionalProperties: false, required: [engineId, role], properties: {engineId: {type: string}, role: {type: string, enum: [default, slice]}}}}
+        budget: {type: object, additionalProperties: false, required: [maxImageCalls, maxUsd, maxDurationS], properties: {maxImageCalls: {type: integer}, maxUsd: {type: number}, maxDurationS: {type: integer}}}
+        schedule: {type: object, additionalProperties: false, required: [cron, timezone, paused, nextAt], properties: {cron: {type: string}, timezone: {type: string}, paused: {type: boolean}, nextAt: {type: [string, "null"], format: date-time}}}
+        activeEvalRunId: {type: [string, "null"]}
+        recent: {type: array, items: {$ref: "#/components/schemas/EvalRunRow"}}
+    EvalRunRow:
+      type: object
+      additionalProperties: false
+      required: [evalRunId, suite, trigger, state, datasetVersion, startedAt, completedAt, gate]
+      properties:
+        evalRunId: {type: string}
+        suite: {type: string, enum: [full, must_refuse]}
+        trigger: {type: string, enum: [manual, scheduled, post_deploy]}
+        state: {type: string}
+        datasetVersion: {type: string}
+        startedAt: {type: [string, "null"], format: date-time}
+        completedAt: {type: [string, "null"], format: date-time}
+        gate: {type: [string, "null"], enum: [passed, failed, null]}
+    EvalRunPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/EvalRunRow"}}
+        nextCursor: {type: [string, "null"]}
+    EvalRunView:
+      type: object
+      additionalProperties: false
+      required: [run, summary]
+      properties:
+        run: {type: object, description: "eval-run.v1 document"}
+        summary: {type: [object, "null"], description: "eval-summary.v1 (1.1) document"}
+    EvalResultPage:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: {type: array, items: {type: object, additionalProperties: false, required: [result, thumbnails], properties: {result: {type: object, description: "eval-result.v1 document"}, thumbnails: {type: array, items: {type: object, additionalProperties: false, required: [channelId, url], properties: {channelId: {type: string}, url: {type: string, format: uri}}}}}}}
+    HumanLabelInput:
+      type: object
+      additionalProperties: false
+      required: [pass]
+      properties:
+        pass: {type: boolean}
+        hardGates: {type: array, items: {type: object, additionalProperties: false, required: [gateId, result], properties: {gateId: {type: string}, result: {type: string, enum: [pass, fail]}}}}
+    ScheduleInput:
+      type: object
+      additionalProperties: false
+      required: [paused]
+      properties:
+        paused: {type: boolean}
+    CreateStudy:
+      type: object
+      additionalProperties: false
+      required: [title, sourceEvalRunId]
+      properties:
+        title: {type: string, maxLength: 80}
+        sourceEvalRunId: {type: string}
+    StudySummary:
+      type: object
+      additionalProperties: false
+      required: [studyId, title, state, raters, completedRaters, sufficient]
+      properties:
+        studyId: {type: string}
+        title: {type: string}
+        state: {type: string, enum: [draft, open, closed]}
+        raters: {type: integer}
+        completedRaters: {type: integer}
+        sufficient: {type: boolean}
+    IssuedInvites:
+      type: object
+      additionalProperties: false
+      required: [invites]
+      properties:
+        invites: {type: array, items: {type: object, additionalProperties: false, required: [raterId, link, expiresAt], properties: {raterId: {type: string}, link: {type: string, format: uri}, expiresAt: {type: string, format: date-time}}}}
+    CalibrationUpload:
+      type: object
+      additionalProperties: false
+      required: [file, class, photographer, consentDate, license, peoplePresent]
+      properties:
+        file: {type: string, contentMediaType: image/jpeg}
+        class: {type: string, enum: [real, hard_gate]}
+        photographer: {type: string, maxLength: 80}
+        consentDate: {type: string, format: date}
+        license: {type: string, enum: [team_owned, written_consent, public_domain]}
+        peoplePresent: {type: boolean}
+        peopleConsentTag: {type: string, maxLength: 80}
+    GateLabelInput:
+      type: object
+      additionalProperties: false
+      required: [gates]
+      properties:
+        gates: {type: array, minItems: 1, items: {type: object, additionalProperties: false, required: [gateId, result], properties: {gateId: {type: string}, result: {type: string, enum: [pass, fail]}}}}
+    RunTrace:
+      type: object
+      additionalProperties: false
+      required: [runId, traceId, spans, truncated, portalUrl]
+      properties:
+        runId: {type: string}
+        traceId: {type: string, pattern: "^[0-9a-f]{32}$"}
+        truncated: {type: boolean}
+        portalUrl: {type: [string, "null"], format: uri}
+        spans:
+          type: array
+          maxItems: 500
+          items:
+            type: object
+            additionalProperties: false
+            required: [spanId, parentId, name, role, start, durationMs, success, attributes]
+            properties:
+              spanId: {type: string}
+              parentId: {type: [string, "null"]}
+              name: {type: string}
+              role: {type: string, enum: [jr-web, jr-api, jr-mcp, foundry, other]}
+              start: {type: string, format: date-time}
+              durationMs: {type: integer}
+              success: {type: boolean}
+              attributes: {type: object, description: "Only registry attributes with sensitivity id, enum or metric", additionalProperties: {type: [string, number, boolean, array]}}
+    StudySession:
+      type: object
+      additionalProperties: false
+      required: [studyTitle, progress, done, pair]
+      properties:
+        studyTitle: {type: string}
+        progress: {type: object, additionalProperties: false, required: [rated, total], properties: {rated: {type: integer}, total: {type: integer}}}
+        done: {type: boolean}
+        pair:
+          type: [object, "null"]
+          additionalProperties: false
+          required: [pairId, left, right, askLooksAi]
+          properties:
+            pairId: {type: string}
+            left: {type: object, additionalProperties: false, required: [stimulusId, url], properties: {stimulusId: {type: string}, url: {type: string, format: uri}}}
+            right: {type: object, additionalProperties: false, required: [stimulusId, url], properties: {stimulusId: {type: string}, url: {type: string, format: uri}}}
+            askLooksAi: {type: array, items: {type: string}, description: "stimulus ids shown to this rater for the first time"}
+    RatingInput:
+      type: object
+      additionalProperties: false
+      required: [pairId, choice, looksAi]
+      properties:
+        pairId: {type: string}
+        choice: {type: string, enum: [left, right, tie]}
+        looksAi: {type: array, maxItems: 2, items: {type: object, additionalProperties: false, required: [stimulusId, answer], properties: {stimulusId: {type: string}, answer: {type: string, enum: [ai, real, unsure]}}}}
+        segment: {type: string, enum: [umkm_seller, instagram_user, other]}

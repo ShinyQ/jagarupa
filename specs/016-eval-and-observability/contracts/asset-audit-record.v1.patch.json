@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Asset audit record patch (016): run trace id",
+  "description": "Additive optional property inside the 010 asset-audit-record.v1 run object. schemaVersion stays 1; records sealed before this feature stay valid. Sellers see only the first 8 hex characters as a reference code; operators get the trace view link.",
+  "targetSchema": "contracts/audit/asset-audit-record.v1.schema.json",
+  "path": "/properties/run/properties",
+  "addOptionalProperties": {
+    "traceId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    }
+  }
+}

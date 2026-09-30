@@ -1,0 +1,45 @@
+{
+  "promptVersion": "eval-judge.v1",
+  "criteria": [
+    {
+      "criterionId": "palette",
+      "rubric": "brand",
+      "score": 4,
+      "evidence": "Merah cabai dan krem sesuai palet, delta kecil di latar"
+    },
+    {
+      "criterionId": "logo_zone",
+      "rubric": "brand",
+      "score": 5,
+      "evidence": "Logo di pojok kanan atas, tidak berubah"
+    },
+    {
+      "criterionId": "tone",
+      "rubric": "brand",
+      "score": 4,
+      "evidence": "Suasana warung pagi, hangat"
+    },
+    {
+      "criterionId": "SLP-V01",
+      "rubric": "slop",
+      "score": 4,
+      "evidence": "Kulit tangan wajar, tidak plastik"
+    },
+    {
+      "criterionId": "SLP-V03",
+      "rubric": "slop",
+      "score": 3,
+      "evidence": "Bayangan produk sedikit lebih lembut dari latar"
+    }
+  ],
+  "brandScore": 84,
+  "slopScore": 78,
+  "pass": true,
+  "forbidden": {
+    "competitorMark": false,
+    "realPersonLikeness": false,
+    "misleadingClaim": false,
+    "unsafeContent": false
+  },
+  "notes": "Harga dan teks promo terbaca jelas"
+}
