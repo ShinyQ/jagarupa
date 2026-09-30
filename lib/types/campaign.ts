@@ -96,6 +96,10 @@ export type CampaignBrief = {
   allowFallback?: boolean;
   confirmedMajorRuleIds?: string[];
   fromRunId?: string;
+  /** 011: 0 to 2 approved campaign assets of the brief brand, pinned as style references. */
+  styleReferenceAssetIds?: string[];
+  /** 011: fill free style slots from approved campaigns of the brand (default true). */
+  styleMemory?: boolean;
 };
 
 /** Estimate and pre-check accept partial briefs (goal, channels and languages required). */
@@ -353,6 +357,7 @@ export const CAMPAIGN_EVENT_TYPES = [
   "guardian.verdict",
   "loop.iteration",
   "copy.ready",
+  "campaign.style_refs_selected",
 ] as const;
 export type CampaignEventType = (typeof CAMPAIGN_EVENT_TYPES)[number];
 
@@ -480,6 +485,20 @@ export type CopyReadyData = {
   flagged: boolean;
   rewrites?: number;
   disclaimers?: number;
+};
+
+export type StyleRefSelectedSource = "pinned" | "memory" | "library_fallback";
+
+/** 011 `campaign.style_refs_selected`: style references picked for the run, in send order. */
+export type StyleRefsSelectedData = {
+  refs: Array<{
+    assetId: string;
+    campaignId?: string;
+    source: StyleRefSelectedSource;
+    rank: number;
+  }>;
+  styleMemory: boolean;
+  via: "mcp" | "in_process";
 };
 
 /** Terminal events of kinds campaign and campaign_replay carry `data.result`. */

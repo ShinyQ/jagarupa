@@ -37,7 +37,7 @@ paths:
         "404": { $ref: "#/components/responses/Error" }
   /api/v1/campaign-library/similar:
     post:
-      operationId: findSimilarLibraryAssets
+      operationId: findSimilarCampaignLibraryAssets
       summary: '"Mirip ini" over approved campaign assets (default) or composition-eligible library assets; same service as MCP find_similar_assets plus thumbnail read links.'
       parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SimilarRequest" } } } }

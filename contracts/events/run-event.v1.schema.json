@@ -53,7 +53,8 @@
         "guardian.finding",
         "guardian.verdict",
         "loop.iteration",
-        "copy.ready"
+        "copy.ready",
+        "campaign.style_refs_selected"
       ]
     },
     "ts": {
@@ -375,6 +376,22 @@
                                             "properties": {
                                               "data": {
                                                 "$ref": "#/$defs/copyReady"
+                                              }
+                                            }
+                                          },
+                                          "else": {
+                                            "if": {
+                                              "properties": {
+                                                "type": {
+                                                  "const": "campaign.style_refs_selected"
+                                                }
+                                              }
+                                            },
+                                            "then": {
+                                              "properties": {
+                                                "data": {
+                                                  "$ref": "#/$defs/campaignStyleRefsSelected"
+                                                }
                                               }
                                             }
                                           }
@@ -1364,6 +1381,63 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 10
+        }
+      }
+    },
+    "campaignStyleRefsSelected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refs",
+        "styleMemory",
+        "via"
+      ],
+      "properties": {
+        "refs": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "assetId",
+              "source",
+              "rank"
+            ],
+            "properties": {
+              "assetId": {
+                "type": "string",
+                "pattern": "^la-[0-9A-Za-z]{10,40}$"
+              },
+              "campaignId": {
+                "type": "string",
+                "pattern": "^cr-[0-9A-Za-z]{10,40}$"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "pinned",
+                  "memory",
+                  "library_fallback"
+                ]
+              },
+              "rank": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2
+              }
+            }
+          }
+        },
+        "styleMemory": {
+          "type": "boolean"
+        },
+        "via": {
+          "type": "string",
+          "enum": [
+            "mcp",
+            "in_process"
+          ]
         }
       }
     }

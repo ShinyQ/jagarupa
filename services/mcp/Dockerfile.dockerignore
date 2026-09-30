@@ -1,0 +1,14 @@
+# Used by BuildKit for services/mcp/Dockerfile (build context: repo root). Allow-list.
+*
+!services/mcp/
+!contracts/mcp/
+services/mcp/.env
+services/mcp/.env.*
+!services/mcp/.env.example
+services/mcp/.venv
+services/mcp/tests
+services/mcp/Dockerfile
+services/mcp/Dockerfile.dockerignore
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache

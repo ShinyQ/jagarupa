@@ -112,6 +112,12 @@ class Services:
     campaign_agents: CampaignAgents | None = None
     campaign_chat: StructuredChat | None = None
     prompt_shield: PromptShield | None = None
+    # Feature 011: campaign library records, search, MCP client signer and token verifier keys.
+    campaign_library_repo: Any = None
+    campaign_search: Any = None
+    mcp_signer: Any = None
+    mcp_public_keys: Any = None
+    mcp_transport: Any = None
 
     def __post_init__(self) -> None:
         self.platform = PlatformConfig.load(self.settings.platform_config_path)
@@ -175,6 +181,11 @@ class Services:
             self._wire_brand(ingest_kind)
         self.campaign_deps: CampaignDeps | None = None
         self.campaign: CampaignService | None = None
+        self.campaign_library: Any = None
+        self.final_assets: Any = None
+        self.mcp_client: Any = None
+        self.mcp_services: Any = None
+        self._wire_campaign_library()
         self._wire_campaign()
 
     def _wire_images(self) -> None:
@@ -227,6 +238,52 @@ class Services:
         register(BrandKitKind(self.brand_deps, self.brand))
         ingest_kind.after_success = self.brand.on_library_ingest_succeeded
 
+    def _wire_campaign_library(self) -> None:
+        """Feature 011: campaign library, final assets and the MCP-backed workflow services."""
+        if self.campaign_library_repo is None:
+            return
+        from app.campaign_library.config import load_config
+        from app.campaign_library.final_assets import FinalAssetService
+        from app.campaign_library.service import CampaignLibraryService
+        from app.mcp_client.client import McpClient
+        from app.mcp_client.fallback import McpBackedServices
+        from app.mcp_client.token_issuer import TenantTokenIssuer
+
+        config = load_config(self.settings.campaign_library_config_path)
+        self.final_assets = FinalAssetService(
+            self.campaign_library_repo, self.campaign_search, self.audit
+        )
+        self.campaign_library = CampaignLibraryService(
+            self.campaign_library_repo,
+            self.campaign_search,
+            config,
+            library=self.library,
+            blobs=self.library_blobs,
+            final_assets=self.final_assets,
+        )
+        settings = self.settings
+        if (
+            settings.mcp_client_enabled
+            and settings.mcp_server_url
+            and settings.mcp_api_key
+            and self.mcp_signer is not None
+        ):
+            self.mcp_client = McpClient(
+                settings.mcp_server_url,
+                settings.mcp_api_key,
+                TenantTokenIssuer(
+                    self.mcp_signer,
+                    lifetime=config.token_lifetime_seconds,
+                    refresh_before=config.token_refresh_before_seconds,
+                ),
+                timeout=settings.mcp_call_timeout_seconds,
+                protocol_version=config.protocol_version,
+                transport=self.mcp_transport,
+            )
+        self.mcp_services = McpBackedServices(
+            self.mcp_client, self.campaign_library, self.final_assets
+        )
+
     def _wire_campaign(self) -> None:
         """Feature 006: the campaign engine needs images, brand, library, campaign storage and
         the agents (`campaign_agents`, or a `campaign_chat` transport wrapped here)."""
@@ -269,6 +326,7 @@ class Services:
             agents=agents,
             g3=ToolOutputGuard(self.prompt_shield, self.audit),
             usage=self.image_usage,
+            campaign_library=self.mcp_services,
         )
         register(CampaignKind(self.campaign_deps))
         register(CampaignReplayKind(self.campaign_deps))
@@ -318,6 +376,18 @@ class Services:
             logger.error(
                 "AZURE_CONTENT_SAFETY_ENDPOINT not set; G1 fails closed and refuses free-text runs"
             )
+        from app.campaign_library.ports import CosmosCampaignLibraryRepository
+        from app.campaign_library.search import AzureCampaignSearchIndex
+
+        mcp_signer = None
+        mcp_public_keys = None
+        if settings.mcp_signer_key_id:
+            from app.mcp_client.token_issuer import KeyVaultPublicKeys, KeyVaultSigner
+
+            mcp_signer = KeyVaultSigner(settings.mcp_signer_key_id)
+            mcp_public_keys = KeyVaultPublicKeys(settings.mcp_signer_key_id)
+        else:
+            logger.warning("MCP_SIGNER_KEY_ID not set; the workflow uses in-process tools only")
         campaign_agents = None
         if settings.azure_ai_project_endpoint:
             campaign_agents = build_agents(settings)
@@ -349,6 +419,10 @@ class Services:
             campaign_storage=AzureCandidateStorage(settings),
             campaign_agents=campaign_agents,
             prompt_shield=prompt_shield,
+            campaign_library_repo=CosmosCampaignLibraryRepository(db["runs"], db["assets"]),
+            campaign_search=AzureCampaignSearchIndex(settings),
+            mcp_signer=mcp_signer,
+            mcp_public_keys=mcp_public_keys,
         )
 
     async def close(self) -> None:
@@ -367,6 +441,9 @@ class Services:
             self.content_safety,
             self.campaign_storage,
             self.prompt_shield,
+            self.campaign_search,
+            self.mcp_client,
+            self.mcp_signer,
             getattr(self.gate, "client", None),
             getattr(self.campaign_agents, "chat", None),
         ]

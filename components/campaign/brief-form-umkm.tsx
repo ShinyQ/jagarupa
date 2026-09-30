@@ -30,6 +30,11 @@ import {
 } from "@/lib/types/campaign";
 import type { EngineSelection, ImageEngineList } from "@/lib/types/images";
 
+import {
+  type PinnedStyleRef,
+  type StyleRefNotice,
+  StyleReferences,
+} from "./brief/style-references";
 import { ChannelPicker } from "./channel-picker";
 import { ClaimsField } from "./claims-field";
 import { ChoiceChips, FieldShell, FormSection } from "./form-bits";
@@ -142,6 +147,7 @@ function buildBrief(
   options: CampaignOptions,
   engine: EngineSelection | null,
   fromRunId: string | null,
+  style: { pins: PinnedStyleRef[]; styleMemory: boolean } | null,
 ): Omit<CampaignBrief, "productSkuClusterId"> & { productSkuClusterId?: string } {
   const languages: BriefLanguage[] = state.english && options.languages.includes("en") ? ["id", "en"] : ["id"];
   const promoFields = PROMO_FIELDS[state.promoType];
@@ -180,8 +186,19 @@ function buildBrief(
     ...(engine?.imageEngine ? { imageEngine: engine.imageEngine, allowFallback: engine.allowFallback } : {}),
     ...(state.confirmed.length ? { confirmedMajorRuleIds: state.confirmed } : {}),
     ...(fromRunId ? { fromRunId } : {}),
+    ...(style && style.pins.length > 0
+      ? { styleReferenceAssetIds: style.pins.map((p) => p.assetId) }
+      : {}),
+    ...(style ? { styleMemory: style.styleMemory } : {}),
   };
 }
+
+/** Style reference settings of the brief (011): brand, prefilled pins and the prefill notice. */
+export type BriefStyleRefs = {
+  brandId: string;
+  initialPins: PinnedStyleRef[];
+  notice: StyleRefNotice;
+};
 
 /**
  * UMKM Studio brief (FR-001 to FR-011, T038, T044): structured fields only,
@@ -195,6 +212,7 @@ export function BriefFormUmkm({
   initialBrief,
   fromRunId,
   canStart,
+  styleRefs = null,
 }: {
   options: CampaignOptions;
   catalog: ImageEngineList | null;
@@ -202,6 +220,7 @@ export function BriefFormUmkm({
   initialBrief: CampaignBrief | null;
   fromRunId: string | null;
   canStart: boolean;
+  styleRefs?: BriefStyleRefs | null;
 }) {
   const t = useTranslations("studio");
   const { labelFor } = useCampaignText();
@@ -215,13 +234,29 @@ export function BriefFormUmkm({
   const [starting, startStarting] = useTransition();
   const [refusal, setRefusal] = useState<ActionErrorPayload | null>(null);
   const [showErrors, setShowErrors] = useState(false);
+  const [pins, setPins] = useState<PinnedStyleRef[]>(() =>
+    styleRefs && styleRefs.initialPins.length > 0
+      ? styleRefs.initialPins
+      : (initialBrief?.styleReferenceAssetIds ?? []).map((assetId) => ({
+          assetId,
+          campaignId: "",
+          url: "",
+        })),
+  );
+  const [styleMemory, setStyleMemory] = useState(initialBrief?.styleMemory ?? true);
 
   const visibleSet = useMemo(() => new Set(options.fields.visible), [options.fields.visible]);
   const requiredSet = useMemo(() => new Set(options.fields.required), [options.fields.required]);
   const visible = useCallback((field: string) => visibleSet.has(field), [visibleSet]);
   const product = options.products.find((p) => p.skuClusterId === state.productSkuClusterId) ?? null;
 
-  const brief = buildBrief(state, options, engine, fromRunId);
+  const brief = buildBrief(
+    state,
+    options,
+    engine,
+    fromRunId,
+    styleRefs ? { pins, styleMemory } : null,
+  );
   const estimateInput = {
     ...brief,
     facts: undefined,
@@ -230,6 +265,8 @@ export function BriefFormUmkm({
     confirmedMajorRuleIds: undefined,
     promo: undefined,
     fromRunId: undefined,
+    styleReferenceAssetIds: undefined,
+    styleMemory: undefined,
   };
   const estimateKey =
     state.channels.length > 0 && state.productSkuClusterId ? JSON.stringify(estimateInput) : null;
@@ -366,6 +403,10 @@ export function BriefFormUmkm({
       }
       setRefusal(result.error);
       const details = result.error.details;
+      if (result.error.code === "STYLE_REF_NOT_ELIGIBLE") {
+        const gone = typeof details?.assetId === "string" ? details.assetId : null;
+        setPins((current) => (gone ? current.filter((p) => p.assetId !== gone) : []));
+      }
       if (result.error.code === "CLAIM_BLOCKED" && Array.isArray(details?.findings)) {
         setPrecheck({
           key: precheckKey,
@@ -632,6 +673,26 @@ export function BriefFormUmkm({
             presets={options.presets}
             value={state.presetId}
             onChange={(presetId) => patch({ presetId })}
+          />
+        </FormSection>
+      ) : null}
+
+      {styleRefs ? (
+        <FormSection title={t("styleRefs.title")} hint={t("styleRefs.hint")}>
+          <StyleReferences
+            brandId={styleRefs.brandId}
+            skuId={state.productSkuClusterId}
+            occasion={state.occasion}
+            channelIds={state.channels}
+            presetId={state.presetId}
+            pins={pins}
+            onPinsChange={(next) => {
+              setPins(next);
+              setRefusal(null);
+            }}
+            styleMemory={styleMemory}
+            onStyleMemoryChange={setStyleMemory}
+            notice={styleRefs.notice}
           />
         </FormSection>
       ) : null}

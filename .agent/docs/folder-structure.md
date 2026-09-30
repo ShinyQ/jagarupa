@@ -103,3 +103,10 @@ jagarupa/
 - `services/api/app/brand/` (models, repository, storage, service, color, palette, logo, lut, rubric, validator, regulated, brandbook + templates, prompts, pipeline/, reconciler), `services/api/app/runs/kinds/brand_kit.py`, `services/api/app/api/v1/brand.py`
 - `services/api/config/brand/*.yaml` (fonts, presets, registers, context pack, category and channel packs, rubric template, rule ids, banned phrases, regulated formats, tips, limits, warnings), `services/api/assets/fonts/` (static TTF + `fonts.yaml`)
 - `services/api/seed/brand/`, `services/api/scripts/seed_demo_brand.py`, `infra/hooks/postprovision.d/61-seed-brand.py`
+
+## Feature 011 additions (infra)
+
+- `infra/modules/app/keyvault-mcp.bicep` (key `mcp-tenant-context-signer`), `infra/modules/rbac/keyvault.bicep` (key-scoped assignments), A17/A18 in `infra/modules/ops/alerts.bicep`
+- `infra/hooks/postprovision.d/33-campaign-index.py` (additive `assets-idx` fields, merged into `infra/data/search/assets-idx.json`), `34-mcp-tenant-keys.py` (Key Vault `mcp-key-<tenantId>`), `35-foundry-jr-mcp.py` (connection `jr-mcp` and the `jagarupa_campaigns` tool on `jr-playbook-agent`); tests in `infra/hooks/tests/test_campaign_library_steps.py`
+- `infra/scripts/mcp-tenant-key.sh` (create, rotate, cleanup, list tenant keys), `infra/scripts/grant-rbac.sh --prune-mcp`
+- `.github/workflows/deploy.yml` step "MCP live check (011)" runs `services/api/scripts/mcp_live_check.py`

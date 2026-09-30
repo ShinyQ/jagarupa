@@ -103,6 +103,10 @@ const WRITE_ALLOWLIST: Array<{ method: string; pattern: RegExp }> = [
   { method: "POST", pattern: /^\/api\/v1\/campaigns\/estimate$/ },
   { method: "POST", pattern: /^\/api\/v1\/campaigns\/precheck$/ },
   { method: "POST", pattern: /^\/api\/v1\/runs\/r-[0-9A-Za-z]{10,40}\/pick$/ },
+  // 011 campaign library (research R18, FR-040). "Mirip ini" is a
+  // read-equivalent POST; the api mirror lives in
+  // services/api/app/tenancy/context.py.
+  { method: "POST", pattern: /^\/api\/v1\/campaign-library\/similar$/ },
 ];
 
 /** True when a demo session is permitted to issue this request. */

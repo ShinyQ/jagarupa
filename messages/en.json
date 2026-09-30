@@ -31,7 +31,8 @@
       "account": "Account",
       "library": "Library",
       "brand": "Brand",
-      "studio": "Create promo"
+      "studio": "Create promo",
+      "campaigns": "Campaigns"
     },
     "notFound": {
       "code": "Error 404",
@@ -725,7 +726,21 @@
     "ART_DIRECTOR_FAILED": "We could not plan the shots. Your credits are back; please try again.",
     "NO_CANDIDATES": "Every image option failed or was blocked. Your credits are back.",
     "RUN_DEADLINE_EXCEEDED": "The run took too long and was stopped. Unused credits are back.",
-    "MODEL_POLICY_VIOLATION": "The model settings are not valid. Our team is on it."
+    "MODEL_POLICY_VIOLATION": "The model settings are not valid. Our team is on it.",
+    "CAMPAIGN_LIBRARY_NOT_FOUND": "This campaign was not found. It may have been deleted.",
+    "STYLE_REF_NOT_ELIGIBLE": "The style reference you picked is no longer available. The brief continues with your approved campaign style.",
+    "STYLE_REF_LIMIT": "You can pick at most 2 style references.",
+    "TOOL_CALLER_FORBIDDEN": "This tool access is not allowed.",
+    "TENANT_CONTEXT_INVALID": "The shop context is not valid. Please try again.",
+    "BAD_ARGS": "The tool request is incomplete or invalid.",
+    "ASSET_NOT_FOUND": "The image was not found.",
+    "NOT_ELIGIBLE": "This image cannot be saved to the campaign library yet.",
+    "CALLER_NOT_ALLOWED": "This connection can read only, it cannot save.",
+    "STORAGE_ERROR": "Saving failed. Try again in a moment.",
+    "RATE_LIMITED": "Too many requests. Wait a moment and try again.",
+    "TIMEOUT": "The request took too long. Please try again.",
+    "INTERNAL": "Something went wrong on our side. Try again in a moment.",
+    "CHANNEL_CHECK_UNAVAILABLE": "The channel check is unavailable right now. Try again in a moment."
   },
   "brand": {
     "title": "Brand",
@@ -1604,6 +1619,27 @@
       "cancelBody": "Running steps stop. Credits for steps that did not run come back to you.",
       "cancelConfirm": "Yes, cancel",
       "cancelKeep": "Keep running"
+    },
+    "styleRefs": {
+      "title": "Style references",
+      "hint": "Style from approved campaigns keeps new images on brand. At most 2.",
+      "pinned": "Pinned",
+      "memory": "From a previous campaign",
+      "toggle": "Use approved campaign style",
+      "toggleHint": "When on, the style is picked automatically from approved campaigns of this brand.",
+      "remove": "Remove reference {n}",
+      "thumbAlt": "Style reference {n}: {source}",
+      "noApproved": "This brand has no approved campaigns yet, so the best on-brand library photos are used.",
+      "slotsFull": "Two references are pinned, so automatic style adds none.",
+      "off": "Campaign style is off. The best on-brand library photos are used.",
+      "loading": "Loading references...",
+      "loadError": "The reference preview could not load. You can still start the brief.",
+      "prefilled": "The style of the campaign you picked is pinned.",
+      "prefillMissing": "The style reference from that campaign is no longer available. The brief continues with your approved campaign style.",
+      "browse": "Pick from Campaigns",
+      "openCampaign": "View campaign",
+      "unavailable": "Image unavailable",
+      "empty": "No style reference pinned yet."
     }
   },
   "timeline": {
@@ -1768,6 +1804,19 @@
       "noLogo": "Logos are never used as references.",
       "thumbAlt": "Reference: {role}",
       "unavailable": "Photo was deleted"
+    },
+    "styleRefs": {
+      "title": "Style references used",
+      "none": "No style references from campaigns.",
+      "memoryOff": "Campaign style was turned off for this run.",
+      "source": {
+        "pinned": "Pinned by you",
+        "memory": "From a previous campaign",
+        "library_fallback": "Best library photo"
+      },
+      "thumbAlt": "Style reference {rank}: {source}",
+      "openCampaign": "View campaign",
+      "unavailable": "Preview unavailable"
     }
   },
   "chips": {
@@ -1935,5 +1984,131 @@
     "back": "Back to Create promo",
     "loadError": "The replays list could not load.",
     "demoNote": "In demo mode you can play replays but not save or remove them."
+  },
+  "campaignLibrary": {
+    "title": "Campaigns",
+    "description": "Campaigns you approved, ready to reuse.",
+    "tabs": {
+      "label": "Library content",
+      "photos": "Photos",
+      "campaigns": "Campaigns"
+    },
+    "goal": {
+      "promo": "Promo",
+      "new_product": "New product",
+      "occasion": "Holiday",
+      "awareness": "Brand awareness"
+    },
+    "grid": {
+      "count": "{count, plural, one {# campaign} other {# campaigns}}",
+      "countCapped": "More than {count} campaigns",
+      "loadMore": "Load more",
+      "loading": "Loading...",
+      "loadError": "Campaigns could not load. Please try again.",
+      "noResults": "No campaigns match these filters.",
+      "tableLabel": "Campaign list",
+      "column": {
+        "cover": "Cover",
+        "product": "Product",
+        "occasion": "Occasion",
+        "channels": "Channels",
+        "assets": "Images",
+        "approvedAt": "Approved",
+        "score": "Score"
+      },
+      "pagination": {
+        "range": "{from} to {to} of {total}",
+        "page": "Page {page} of {pages}",
+        "previous": "Previous page",
+        "next": "Next page"
+      }
+    },
+    "card": {
+      "coverAlt": "Campaign cover for {name}",
+      "noCover": "No cover yet",
+      "assets": "{count, plural, one {# approved image} other {# approved images}}",
+      "approvedOn": "Approved {date}",
+      "approved": "Approved",
+      "open": "Open campaign {name}",
+      "noOccasion": "No occasion",
+      "score": "Score {score}"
+    },
+    "filters": {
+      "open": "Filter",
+      "title": "Filter campaigns",
+      "active": "{count} active",
+      "channel": "Channel",
+      "occasion": "Occasion",
+      "product": "Product",
+      "from": "Approved from",
+      "to": "Until",
+      "any": "Any",
+      "apply": "Apply",
+      "clear": "Clear filters",
+      "searchLabel": "Search campaigns",
+      "searchPlaceholder": "Search product or campaign name",
+      "searchSubmit": "Search",
+      "results": "{count, plural, one {# matching campaign} other {# matching campaigns}}",
+      "dateError": "The end date cannot be before the start date."
+    },
+    "empty": {
+      "title": "No approved campaigns yet",
+      "body": "Campaigns you approve in the Studio appear here, with their images per channel.",
+      "action": "Create a promo"
+    },
+    "detail": {
+      "back": "Back to Campaigns",
+      "summary": "Brief summary",
+      "goal": "Goal",
+      "occasion": "Occasion",
+      "product": "Product",
+      "channels": "Channels",
+      "approvedAt": "Approval date",
+      "approver": "Approved by",
+      "role": {
+        "owner": "Shop owner"
+      },
+      "bestScore": "Best score",
+      "assets": "Approved images per channel",
+      "assetAlt": "Campaign image for {channel}",
+      "score": "Final score {score}",
+      "noAssets": "No images to show yet.",
+      "audit": "View audit record",
+      "loadError": "The campaign could not load. Please try again.",
+      "similarFor": "Find images similar to the {channel} image"
+    },
+    "reasons": {
+      "same_product": "Same product",
+      "same_channel": "Same channel",
+      "same_occasion": "Same occasion",
+      "visual_match": "Looks alike",
+      "text_match": "Similar description",
+      "same_preset": "Same style"
+    },
+    "similar": {
+      "action": "Similar to this",
+      "title": "Similar to this",
+      "loading": "Searching...",
+      "scopeLabel": "Search in",
+      "scope": {
+        "approved": "Approved campaigns",
+        "library": "Library photos"
+      },
+      "empty": "Nothing similar yet.",
+      "textOnly": "Visual search is not ready, so results use description similarity.",
+      "itemAlt": "Similar image",
+      "reasonsLabel": "Why it is similar",
+      "openCampaign": "Open campaign",
+      "openAsset": "Open photo",
+      "kind": {
+        "approved_campaign": "Campaign",
+        "library": "Library photo"
+      },
+      "close": "Close similar results"
+    },
+    "reuse": {
+      "action": "Use this style",
+      "hint": "Open the Studio with this image style as a reference."
+    }
   }
 }

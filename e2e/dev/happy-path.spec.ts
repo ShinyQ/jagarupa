@@ -37,3 +37,19 @@ test("demo seller signs in and a self-test run succeeds", async ({ page }) => {
   });
   await expect(timeline.getByText(id.runs.events.failed)).toHaveCount(0);
 });
+
+test("demo seller opens the approved campaign library", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: id.auth.login.demo }).click();
+  await expect(page).toHaveURL(/\/app\/?$/);
+
+  await page.goto("/app/campaigns");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    id.campaignLibrary.title,
+  );
+  await expect(
+    page.getByRole("link", { name: id.campaignLibrary.tabs.campaigns, exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+});
+
+test.skip("Application Insights has mcp.server save_asset for the approved run", () => {});

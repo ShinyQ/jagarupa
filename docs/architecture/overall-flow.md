@@ -231,9 +231,9 @@ flowchart LR
         DATA[("cosmos-jr, stjr<br/>tenants, brands, assets, runs, events, audit<br/>originals, library, cutouts, raw-generations")]
         OPS["kv-jr, appi-jr, log-jr, crjr"]
         WEB --> API
-        API --> MCP
+        API -- "x-api-key + tenant context token (workflow)" --> MCP
+        MCP -- "internal tool hop: POST /internal/v1/tools/{tool}<br/>id-jr-mcp token" --> API
         API --> DATA
-        MCP --> DATA
         API -.-> OPS
     end
 
@@ -256,10 +256,18 @@ flowchart LR
     API -- "prompts, photos, images" --> FDY
     API -- "pixels for embeddings, OCR" --> VIS
     API -- "queries, index docs" --> SRCH
-    MCP -- "find_similar" --> SRCH
-    AGT -- "MCP over HTTPS" --> MCP
+    AGT -- "MCP over HTTPS, tenant key (connection)" --> MCP
     SRCH -- "KB model, vectorizer" --> FDY
     SRCH -. "reads brand books" .-> DATA
 ```
+
+**MCP caller classes (feature 011).** `ca-jr-mcp` is a thin facade with no data roles:
+
+| Caller class | Who | Credential | Tenant from | Tools |
+|---|---|---|---|---|
+| `workflow` | the api campaign workflow (save step, style memory) | workflow key `mcp-api-key` plus header `X-JR-Tenant-Context` (ES256 token signed by the api with Key Vault key `mcp-tenant-context-signer`, 5 minutes) | the token | all four (`find_similar_assets`, `list_campaigns`, `validate_channel_spec`, `save_asset`) |
+| `connection` | Foundry connection `jr-mcp` on `jr-playbook-agent` (tool `jagarupa_campaigns`, approval `always`, denied by the 008 in-app client) | per-tenant key `mcp-key-<tenantId>` (only `t-umkm-busari` is placed in a connection) | the key mapping | the three read tools |
+
+Every tool call then takes the internal tool hop: the MCP server calls `POST {INTERNAL_API_URL}/internal/v1/tools/{tool}` over the Container Apps internal network with an Entra token of `id-jr-mcp` (accepted only from `API_TOOL_CALLER_OIDS`) and `X-JR-Tool-Tenant`, `X-JR-Tool-Caller-Class`, forwarding `X-JR-Tenant-Context` for workflow calls, and the api runs the same tenant-scoped services as the seller app (Search, Cosmos, Blob). If MCP is unavailable the workflow calls those services in process (`jagarupa.mcp.fallback=true`, alert A18).
 
 What stays in Indonesia: originals, final assets, Cosmos records, logs. What leaves: prompts and images processed by models (East US 2, Global Standard), pixels for embeddings and OCR (East US), index content in Sweden Central. A pilot needs UU PDP consent text and should switch text models to Data Zone US ([11-security-hardening-for-pilot](../deployment/11-security-hardening-for-pilot.md)).

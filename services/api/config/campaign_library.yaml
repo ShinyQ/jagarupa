@@ -1,0 +1,33 @@
+# Campaign library and MCP tools (feature 011, data-model section 10). Rules as data.
+version: 1
+similarTopKMax: 12
+similarTopKDefault: 5
+listLimitMax: 50
+listLimitDefault: 10
+countCap: 1000
+styleMemory:
+  defaultOn: true
+  maxRefs: 2
+  candidatePool: 12
+reasonCodes:
+  - same_product
+  - same_channel
+  - same_occasion
+  - visual_match
+  - text_match
+  - same_preset
+# Similarity score above which a vector hit counts as `visual_match` or `text_match`.
+reasonScoreMin: 0.55
+labels:
+  # Label keys reuse the Studio catalog (messages studio.goals.*, studio.occasions.*).
+  goal: studio.goals
+  occasion: studio.occasions
+# Goals as published by list_campaigns (contracts/mcp/list_campaigns.json).
+goals: [promo, new_product, occasion, awareness]
+# MCP client (api side): fallback alert threshold mirrors alert A18.
+mcp:
+  protocolVersion: "2025-11-25"
+  tokenLifetimeSeconds: 300
+  tokenRefreshBeforeSeconds: 60
+  artDirectorToolBudgetPerCandidate: 2
+  artDirectorAllowedTools: [find_similar_assets, list_campaigns]

@@ -22,6 +22,19 @@ export function studioRestoreHref(runId: string): string {
   return `${STUDIO_HREF}?fromRunId=${encodeURIComponent(runId)}`;
 }
 
+export const LIBRARY_HREF = "/app/library";
+export const CAMPAIGNS_HREF = "/app/campaigns";
+
+/** Campaign library detail (011 US3). */
+export function campaignHref(campaignId: string): string {
+  return `${CAMPAIGNS_HREF}/${encodeURIComponent(campaignId)}`;
+}
+
+/** Studio brief with a campaign base image pinned as style reference ("Pakai gayanya", 011 US4). */
+export function studioStyleRefHref(baseAssetId: string): string {
+  return `${STUDIO_HREF}?styleRef=${encodeURIComponent(baseAssetId)}`;
+}
+
 export type SellerNavItem = {
   id: "studio" | "library" | "brand" | "runs" | "account";
   href: string;
@@ -38,10 +51,17 @@ export type SellerNavItem = {
  * Seller destinations (FR-028): at most 5. Buat Promo (006 T040) takes the
  * first slot; Beranda stays one tap away through the brand mark in the header.
  * Then Pustaka (003 FR-030), Merek (004), Proses and Akun. Settings open from Akun.
+ * Kampanye (011) lives under Pustaka through its "Foto | Kampanye" switcher.
  */
 export const SELLER_MENU: readonly SellerNavItem[] = [
   { id: "studio", href: STUDIO_HREF, labelKey: "studio", icon: Megaphone },
-  { id: "library", href: "/app/library", labelKey: "library", icon: Images },
+  {
+    id: "library",
+    href: LIBRARY_HREF,
+    labelKey: "library",
+    icon: Images,
+    alsoActiveFor: [CAMPAIGNS_HREF],
+  },
   { id: "brand", href: "/app/brand", labelKey: "brand", icon: Palette },
   { id: "runs", href: "/app/runs", labelKey: "runs", icon: ListChecks },
   {

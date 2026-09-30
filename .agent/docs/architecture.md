@@ -170,3 +170,16 @@ POST /runs/{id}/pick resolves the in-process pick gate; /runs/{id}/campaign deta
 - Hooks are the extension points for 007 (Guardian, final gate), 008 (rules, playbook citations), 009 (composer), 010 (save and approval). See [agents-and-tools.md](agents-and-tools.md).
 - Replays: owners pin up to 5 finished runs; `campaign_replay` runs re-emit the stored events at 0 credits within 90 s, labeled "Putar ulang".
 - Demo sessions: start, cancel, pick, estimate, precheck and replay start allowed; pins and chips refused.
+
+## MCP caller classes and internal tool hop (feature 011, infra view)
+
+```
+workflow:   api (MCP client) -> ca-jr-mcp /mcp  x-api-key (mcp-api-key) + X-JR-Tenant-Context (ES256, Key Vault key)
+connection: Foundry jr-playbook-agent tool jagarupa_campaigns (approval always) -> jr-mcp -> ca-jr-mcp  x-api-key (mcp-key-t-umkm-busari)
+both:       ca-jr-mcp -> POST {INTERNAL_API_URL}/internal/v1/tools/{tool}  Entra token of id-jr-mcp (API_TOOL_CALLER_OIDS)
+            -> api tenant-scoped services (Search, Cosmos, Blob) -> tool output
+```
+
+- `id-jr-mcp` has no data roles (M1 to M5 removed): only `mcp-api-key` (M6), AcrPull (M7), Crypto User on `mcp-tenant-context-signer` (M8, public key) and Secrets User on each `mcp-key-<tenantId>` (M9). `id-jr-api` signs with Crypto User on the key (A13).
+- Settings: mcp `MCP_TENANT_KEY_SECRETS`, `MCP_SIGNER_KEY_ID`, `INTERNAL_API_URL`, `API_AUDIENCE`, `AZURE_KEY_VAULT_ENDPOINT`; api `API_TOOL_CALLER_OIDS`, `MCP_SIGNER_KEY_ID`, `AZURE_KEY_VAULT_ENDPOINT`. `ca-jr-mcp` runs max 1 replica on `dev` (in-memory rate limits).
+- Fallback: MCP unavailable means the workflow calls the same services in process (`jagarupa.mcp.fallback=true`); alerts A17 (tool list drift) and A18 (fallback burst). Details: [azure-deployment.md](azure-deployment.md), `docs/architecture/overall-flow.md` section 7.

@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { Check, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +23,15 @@ export type PaginationBarProps = {
   onPageSizeChange?: (pageSize: number) => void;
   pageSizeOptions?: readonly number[];
   className?: string;
+  /** Localized labels; the English defaults are template leftovers. */
+  labels?: PaginationLabels;
+};
+
+export type PaginationLabels = {
+  range: (from: number, to: number, total: number) => ReactNode;
+  page: (page: number, pages: number) => ReactNode;
+  previous: string;
+  next: string;
 };
 
 export function PaginationBar({
@@ -31,6 +42,7 @@ export function PaginationBar({
   onPageSizeChange,
   pageSizeOptions = PAGE_SIZE_OPTIONS,
   className,
+  labels,
 }: PaginationBarProps) {
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const safePage = Math.min(Math.max(1, page), totalPages);
@@ -45,12 +57,18 @@ export function PaginationBar({
       )}
     >
       <p className="text-caption text-neutral-fg3 tabular-nums">
-        Showing{" "}
-        <span className="font-semibold text-neutral-fg1">
-          {from}&ndash;{to}
-        </span>{" "}
-        of <span className="font-semibold text-neutral-fg1">{totalItems}</span>{" "}
-        results
+        {labels ? (
+          labels.range(from, to, totalItems)
+        ) : (
+          <>
+            Showing{" "}
+            <span className="font-semibold text-neutral-fg1">
+              {from}&ndash;{to}
+            </span>{" "}
+            of <span className="font-semibold text-neutral-fg1">{totalItems}</span>{" "}
+            results
+          </>
+        )}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         {onPageSizeChange ? (
@@ -85,20 +103,26 @@ export function PaginationBar({
           <Button
             variant="subtle"
             size="icon"
-            aria-label="Previous page"
+            aria-label={labels?.previous ?? "Previous page"}
             disabled={safePage <= 1}
             onClick={() => onPageChange(safePage - 1)}
           >
             <ChevronLeft className="size-4" />
           </Button>
           <span className="min-w-16 text-center text-caption text-neutral-fg3 tabular-nums">
-            <span className="font-semibold text-neutral-fg1">{safePage}</span>{" "}
-            of {totalPages}
+            {labels ? (
+              labels.page(safePage, totalPages)
+            ) : (
+              <>
+                <span className="font-semibold text-neutral-fg1">{safePage}</span>{" "}
+                of {totalPages}
+              </>
+            )}
           </span>
           <Button
             variant="subtle"
             size="icon"
-            aria-label="Next page"
+            aria-label={labels?.next ?? "Next page"}
             disabled={safePage >= totalPages}
             onClick={() => onPageChange(safePage + 1)}
           >

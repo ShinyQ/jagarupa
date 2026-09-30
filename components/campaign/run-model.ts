@@ -19,6 +19,7 @@ import type {
   LoopIterationData,
   PickRequestedData,
   PickReceivedData,
+  StyleRefsSelectedData,
 } from "@/lib/types/campaign";
 
 import type { ListedFinding } from "./findings-list";
@@ -52,6 +53,8 @@ export type CampaignModel = {
   result: CampaignResult | null;
   waiting: WaitingQuotaData | null;
   focusCandidateId: string | null;
+  /** 011 style references used by the run (latest `campaign.style_refs_selected`). */
+  styleRefs: StyleRefsSelectedData | null;
 };
 
 const STATE_BY_EVENT: Partial<Record<RunEvent["type"], RunState>> = {
@@ -146,6 +149,7 @@ export function buildCampaignModel(
   let copyReady: CopyReadyData | null = null;
   let terminalData: CampaignTerminalData | null = null;
   let waiting: WaitingQuotaData | null = null;
+  let styleRefs: StyleRefsSelectedData | null = null;
 
   for (const event of events) {
     switch (event.type) {
@@ -200,6 +204,9 @@ export function buildCampaignModel(
       case "status.waiting_quota":
         waiting = event.data as unknown as WaitingQuotaData;
         break;
+      case "campaign.style_refs_selected":
+        styleRefs = event.data as unknown as StyleRefsSelectedData;
+        break;
       case "run.succeeded":
       case "run.failed":
       case "run.cancelled":
@@ -249,6 +256,7 @@ export function buildCampaignModel(
     result,
     waiting: terminal ? null : waiting,
     focusCandidateId,
+    styleRefs,
   };
 }
 

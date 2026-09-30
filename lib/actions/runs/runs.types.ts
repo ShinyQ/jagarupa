@@ -65,6 +65,8 @@ export const RUN_EVENT_TYPES = [
   "guardian.verdict",
   "loop.iteration",
   "copy.ready",
+  // 011 campaign library (run-event.v1 campaignStyleRefsSelected)
+  "campaign.style_refs_selected",
 ] as const;
 
 export type RunEventType = (typeof RUN_EVENT_TYPES)[number];

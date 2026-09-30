@@ -1,4 +1,4 @@
-/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003 to 006 additions. */
+/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003 to 006 and 011 additions. */
 export const API_ERROR_CODES = [
   "UNAUTHENTICATED",
   "NO_ACCESS",
@@ -67,6 +67,12 @@ export const API_ERROR_CODES = [
   "NO_CANDIDATES",
   "RUN_DEADLINE_EXCEEDED",
   "MODEL_POLICY_VIOLATION",
+  // 011 campaign library (specs/011-campaign-library-mcp/contracts/error-codes.md)
+  "CAMPAIGN_LIBRARY_NOT_FOUND",
+  "STYLE_REF_NOT_ELIGIBLE",
+  "STYLE_REF_LIMIT",
+  "TOOL_CALLER_FORBIDDEN",
+  "TENANT_CONTEXT_INVALID",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

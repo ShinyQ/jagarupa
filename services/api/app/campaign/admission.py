@@ -58,6 +58,8 @@ class AdmissionPlan:
     profile: CampaignProfile | None = None
     claim_confirmations: list[dict[str, Any]] = field(default_factory=list)
     estimate: dict[str, Any] | None = None
+    # 011: pinned style references mapped to their base images (`{assetId, campaignId, source}`).
+    style_refs: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass
@@ -356,6 +358,7 @@ async def check(
     profile = profile_for(profile, brand)
     product = await product_readiness(deps, ctx, brief, generative)
     check_regulated_display(brief, brand)
+    style_refs = await validate_style_pins(deps, ctx, brief, brand)
     findings = await run_precheck(ctx, brief, brand)
     confirmations = enforce_precheck(ctx, brief, findings)
     priced = await quote(deps, ctx, brief, profile)
@@ -371,4 +374,21 @@ async def check(
         profile=profile,
         claim_confirmations=confirmations,
         estimate=priced.estimates[0] if priced.estimates else None,
+        style_refs=style_refs,
     )
+
+
+async def validate_style_pins(
+    deps: CampaignDeps, ctx: TenantContext, brief: CampaignBrief, brand: BrandContext
+) -> list[dict[str, Any]]:
+    """011 FR-041: pinned ids must be approved campaign assets of the tenant and the brief's
+    brand; each is replaced by its base image (never a composed image, constitution VI)."""
+    pins = list(getattr(brief, "styleReferenceAssetIds", None) or [])
+    if not pins:
+        return []
+    if len(pins) > STYLE_REFERENCES:
+        raise JrError("STYLE_REF_LIMIT", details={"max": STYLE_REFERENCES})
+    services = deps.campaign_library
+    if services is None:
+        raise JrError("STYLE_REF_NOT_ELIGIBLE", details={"assetId": pins[0], "reason": "not_found"})
+    return await services.library.validate_pins(ctx, pins, brand.brand_id)

@@ -10,7 +10,7 @@ Sources of truth: names and settings in `docs/deployment/00-conventions.md`, qui
 
 | Tier (region) | Resources |
 |---|---|
-| App and data (`indonesiacentral`) | `log-jr-dev`, `appi-jr-dev`, `crjrdev{token}`, `cae-jr-dev`, `ca-jr-web` (external, 0.5 vCPU / 1 Gi), `ca-jr-api` (internal ingress, 1 vCPU / 2 Gi, min 1 max 1), `ca-jr-mcp` (external, `x-api-key`), `stjrdev{token}`, `cosmos-jr-dev` (db `jr`), `kv-jr-dev-{token5}`, identities `id-jr-web`, `id-jr-api`, `id-jr-mcp` |
+| App and data (`indonesiacentral`) | `log-jr-dev`, `appi-jr-dev`, `crjrdev{token}`, `cae-jr-dev`, `ca-jr-web` (external, 0.5 vCPU / 1 Gi), `ca-jr-api` (internal ingress, 1 vCPU / 2 Gi, min 1 max 1), `ca-jr-mcp` (external, `x-api-key`, max 1 replica on `dev` since 011), `stjrdev{token}`, `cosmos-jr-dev` (db `jr`), `kv-jr-dev-{token5}`, identities `id-jr-web`, `id-jr-api`, `id-jr-mcp` |
 | AI (`eastus2`) | Foundry `ai-jr-eus2-{token}` + project `proj-jr-dev`, deployments `chat`, `vision-judge`, `chat-fallback`, `kb-model`, `embed`, image engines, guardrail `jr-guardrail` |
 | Vision (`eastus`) | `ai-jr-eus-{token}` (optional `image-mai`) |
 | Search (`swedencentral`) | `srch-jr-dev-{token}` (`assets-idx`, Foundry IQ `ks-playbooks`, `kb-umkm-playbook`) |
@@ -43,12 +43,20 @@ Entra ID workforce plus demo login only. `jr-web-dev` has no client secret: fede
 ## CI/CD
 
 - `.github/workflows/ci.yml`: `frontend`, `api`, `mcp`, `infra`, `workflow-guard`, `ci-gate`. `ci-gate` is the single required check.
-- `.github/workflows/deploy.yml`: OIDC as `sp-jr-gh-dev` (bootstrap once with `infra/bootstrap/create-pipeline-identity.sh`), environment `dev`, provision when `infra/` changed, deploy changed services, Playwright `e2e/dev/` happy path and the live cross-tenant suite.
+- `.github/workflows/deploy.yml`: OIDC as `sp-jr-gh-dev` (bootstrap once with `infra/bootstrap/create-pipeline-identity.sh`), environment `dev`, provision when `infra/` changed, deploy changed services, Playwright `e2e/dev/` happy path, the live cross-tenant suite and (011) `scripts.mcp_live_check`.
 
 ## Teardown and operations
 
 - `infra/scripts/teardown.sh --env dev`: export, delete `azd-env-name=dev` resources, purge soft-deleted AI accounts and vault, keep the RG. Never `azd down` (it deletes the RG).
-- `infra/scripts/rotate-mcp-key.sh`: dual-key MCP key rotation.
+- `infra/scripts/rotate-mcp-key.sh`: dual-key rotation of the MCP workflow key `mcp-api-key`.
+- `infra/scripts/mcp-tenant-key.sh create|rotate|cleanup|list <tenantId>` (011): per-tenant MCP connection keys `mcp-key-<tenantId>` (24 hour `new,old` window; values never printed except once with `create --show`).
 - `infra/tools/check_conventions.py [--live]`: naming and policy checks.
 
 Pilot network hardening (`docs/deployment/11-security-hardening-for-pilot.md`) is out of scope for feature 002.
+
+## Feature 011 (campaign library + MCP)
+
+- Key Vault key `mcp-tenant-context-signer` (EC P-256, sign/verify, non-exportable; `infra/modules/app/keyvault-mcp.bicep`) and secrets `mcp-key-<tenantId>` (post-provision step 34, default tenant `t-umkm-busari` from `JR_MCP_KEY_TENANTS`).
+- Role matrix: `id-jr-mcp` data roles M1 to M5 removed (clean up existing ones with `infra/scripts/grant-rbac.sh --prune-mcp`); added A13 (api Crypto User on the key), M8 (mcp Crypto User on the key), M9 (mcp Secrets User per `mcp-key-<tenantId>`, granted once `JR_MCP_TENANT_KEYS_READY=true`, i.e. on the provision after step 34), D9 (deployers Crypto User on the key, `dev` only). All still gated by `JR_DEPLOY_ROLE_ASSIGNMENTS`.
+- App settings: mcp `MCP_TENANT_KEY_SECRETS`, `MCP_SIGNER_KEY_ID`, `INTERNAL_API_URL`, `API_AUDIENCE`, `AZURE_KEY_VAULT_ENDPOINT` (Search, Storage and Cosmos settings removed); api `API_TOOL_CALLER_OIDS` (object id of `id-jr-mcp`), `MCP_SIGNER_KEY_ID`, `AZURE_KEY_VAULT_ENDPOINT`.
+- Post-provision: `33-campaign-index` (additive index fields), `34-mcp-tenant-keys`, `35-foundry-jr-mcp` (owns connection `jr-mcp` with the tenant key; attaches `jagarupa_campaigns` to `jr-playbook-agent` with approval `always` when 008 created it). Alerts A17 (tool list drift) and A18 (fallback burst).

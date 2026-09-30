@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { ImagePlus } from "lucide-react";
 
+import { LibraryTabs } from "@/components/campaign-library/library-tabs";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
 import { AssetGrid } from "@/components/library/asset-grid";
@@ -103,6 +104,7 @@ export default async function LibraryPage({
           ) : undefined
         }
       />
+      <LibraryTabs active="photos" />
 
       <div className="flex flex-col gap-3">
         {ctx.data.demo ? (

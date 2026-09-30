@@ -43,6 +43,8 @@ class CampaignDeps:
     pick_gates: PickGateRegistry = field(default_factory=PickGateRegistry)
     g3: ToolOutputGuard | None = None
     usage: UsageRepository | None = None
+    # 011: MCP-backed save and style memory with in-process fallback (`McpBackedServices`).
+    campaign_library: Any = None
     clock: Callable[[], float] = time.monotonic
     # Optional random source for preset rotation (tests pass a seeded one).
     rng: Any = None
