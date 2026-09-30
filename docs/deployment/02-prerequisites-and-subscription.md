@@ -10,7 +10,7 @@ export AZURE_ENV_NAME="dev"                     # dev | demo | pilot
 export LOC_APP="indonesiacentral"
 export LOC_AI="eastus2"
 export LOC_VISION="eastus"
-export LOC_SEARCH="swedencentral"
+export LOC_SEARCH="southeastasia"
 
 az login
 az account set --subscription "$AZURE_SUBSCRIPTION_ID"
@@ -123,7 +123,7 @@ for m in gpt-6-luna gpt-6-sol gpt-5.6-luna text-embedding-3-large gpt-image-2; d
 done
 
 # Optional models: selectable image engines
-for m in gpt-image-2.5-flare gpt-image-2.5-sunburst FLUX.2-pro FLUX.1-Kontext-pro gpt-image-1-mini gpt-image-1.5; do
+for m in gpt-image-2.5-flare FLUX.2-pro FLUX.1-Kontext-pro gpt-image-1-mini gpt-image-1.5; do
   az cognitiveservices model list -l "$LOC_AI" \
     --query "[?model.name=='$m'].{model:model.name, version:model.version, format:model.format, skus:join(',', model.skus[].name)}" -o table
 done
@@ -134,7 +134,6 @@ Pass: each required model (`gpt-6-luna` 2026-09-22, `gpt-6-sol` 2026-09-22, `gpt
 | Optional model | Deployment (00) | Flag | Expected in `eastus2` |
 |---|---|---|---|
 | `gpt-image-2.5-flare` | `image-flare` | `JR_DEPLOY_IMAGE_FLARE` | **UNVERIFIED** (absent from region tables; try on day 0) |
-| `gpt-image-2.5-sunburst` | `image-sunburst` | `JR_DEPLOY_IMAGE_SUNBURST` | **UNVERIFIED** (same) |
 | `FLUX.2-pro` | `image-flux` | `JR_DEPLOY_IMAGE_FLUX` | Yes (Global Standard); record the `format` value (expected `Black Forest Labs`, **UNVERIFIED**) |
 | `FLUX.1-Kontext-pro` | `image-kontext` | `JR_DEPLOY_IMAGE_KONTEXT` | Yes; record `format` as above |
 | `gpt-image-1-mini` | `image-mini` | `JR_DEPLOY_IMAGE_MINI` | Yes, ACCESS |
@@ -157,11 +156,11 @@ az cognitiveservices model list -l "$LOC_VISION" \
 
 Pass: `S0` listed; `MAI-Image-2.6-Flash` (version 2026-07-31) with `GlobalStandard` and `format` `Microsoft` (only needed if `JR_DEPLOY_IMAGE_MAI=true`; do not pick the `MAI-Image-2.5*` family, it retires 2026-10-01). Multimodal embeddings 4.0 and Read 4.0 regional support cannot be checked from the CLI; it comes from the [Image Analysis region table](https://learn.microsoft.com/azure/ai-services/computer-vision/overview-image-analysis#region-availability) and is proven by the postprovision smoke test. Image Analysis 4.0 retires 2028-09-25 (doc 18).
 
-### 4.4 `swedencentral` (AI Search + Foundry IQ)
+### 4.4 `southeastasia` (AI Search + Foundry IQ)
 
 ```bash
 az provider show -n Microsoft.Search \
-  --query "resourceTypes[?resourceType=='searchServices'].locations[]" -o tsv | grep -i "sweden central"
+  --query "resourceTypes[?resourceType=='searchServices'].locations[]" -o tsv | grep -i "southeast asia"
 
 # Service count quota per tier in the region (Basic: up to 16 per subscription per region)
 az search usage list -l "$LOC_SEARCH" -o table
@@ -172,7 +171,7 @@ az search service check-name-availability --name "srch-jr-$AZURE_ENV_NAME-<token
 
 Pass: region listed, Basic usage below limit, name available. References: [az search usage list](https://learn.microsoft.com/cli/azure/search/usage), [check-name-availability](https://learn.microsoft.com/cli/azure/search/service#az-search-service-check-name-availability), [Search service limits](https://learn.microsoft.com/azure/search/search-limits-quotas-capacity).
 
-Caveat: "high demand, prevents creation of new search services" is a capacity state, not visible through these commands ([Search regions](https://learn.microsoft.com/azure/search/search-region-support)). Sweden Central is not flagged today, but the only real proof is creating the service. Run `azd provision` on day 0. If creation fails there is no in-policy fallback region (doc 21 section 10); escalate to the user for Southeast Asia or Central US approval.
+Caveat: "high demand, prevents creation of new search services" is a capacity state, not visible through these commands ([Search regions](https://learn.microsoft.com/azure/search/search-region-support)). Search moved to Southeast Asia on 2026-09-30 (user approved) after Basic creation in Sweden Central failed with `ResourcesForSkuUnavailable`; the only real proof is creating the service. Run `azd provision` on day 0. If creation fails, escalate to the user for another region (for example Central US).
 
 ### 4.5 Soft-deleted names (after any earlier `azd down`)
 
@@ -204,7 +203,7 @@ Pass: empty, or purge with `azd down --purge` ([09](09-cost-and-teardown.md)) / 
 | `vision-judge`, `chat-fallback` | `gpt-6-sol` (one quota line shared by both deployments) | 1,000,000 TPM / 1,000 RPM | Tier 1 table |
 | `kb-model` | `gpt-5.6-luna` | Tier 1 table (**UNVERIFIED** exact value; read section 5.3) | Tier 1 table |
 | `embed` | `text-embedding-3-large` | 1,000,000 TPM | Tier 1 table |
-| `image-flare`, `image-sunburst` (optional) | `gpt-image-2.5-flare` / `-sunburst` | **5 RPM at every tier** | [quotas and limits](https://learn.microsoft.com/azure/foundry/openai/quotas-limits) |
+| `image-flare` (optional) | `gpt-image-2.5-flare` | **5 RPM at every tier** | [quotas and limits](https://learn.microsoft.com/azure/foundry/openai/quotas-limits) |
 | `image-flux` (optional) | `FLUX.2-pro` | 15 RPM (low tier), then 30, 100 | [FLUX how-to](https://learn.microsoft.com/azure/foundry/foundry-models/how-to/use-foundry-models-flux) |
 | `image-kontext` (optional) | `FLUX.1-Kontext-pro` | 6 RPM | FLUX how-to |
 | `image-mini` (optional) | `gpt-image-1-mini` | 12 RPM (Tier 1); limited access | [quotas and limits](https://learn.microsoft.com/azure/foundry/openai/quotas-limits) |
@@ -259,14 +258,14 @@ While waiting (doc 18, S10): client-side semaphore (max 2 in flight), `medium` q
 | Item | Requirement | Status |
 |---|---|---|
 | `gpt-image-2` | Listed as **Generally Available**; no access form | [image how-to](https://learn.microsoft.com/azure/foundry/openai/how-to/dall-e) |
-| `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst` (optional `image-flare`, `image-sunburst`) | GA, no access form; eastus2 availability **UNVERIFIED** | Try on day 0 (section 4.2) |
+| `gpt-image-2.5-flare` (optional `image-flare`) | GA, no access form; eastus2 availability **UNVERIFIED** | Try on day 0 (section 4.2) |
 | `gpt-image-1.5` (optional `image-gpt15` in 00) | **Limited access preview** (ACCESS); apply at <https://aka.ms/oai/gptimage1.5access> on day 0 if you want this engine; allow about 10 business days (**UNVERIFIED** for this form); retires 2026-12-16 | Keep `JR_DEPLOY_IMAGE_GPT15=false` until approved |
 | `gpt-image-1-mini` (optional `image-mini` in 00) | GA in the retirement schedule but **limited access** in the image how-to (ACCESS); apply with the same limited access process (**UNVERIFIED** form) | Keep `JR_DEPLOY_IMAGE_MINI=false` until deployable; would be the UMKM "Hemat" engine |
 | `gpt-image-1` | Limited access preview; retires 2026-10-23 | Not used |
 | `FLUX.2-pro`, `FLUX.1-Kontext-pro` (optional `image-flux`, `image-kontext`) | GA, no access form found; **no built-in content filter** ("Foundry doesn't provide built-in content filtering for FLUX models at deployment time") | Content Safety image analysis on every output is mandatory (doc 13, [05](05-deployment-runbook.md)) |
 | `MAI-Image-2.6-Flash` on `ai-jr-eus-*` (optional `image-mai` in 00) | **PREVIEW**; no access form found in Learn (**UNVERIFIED**); East US only among our regions | Confirm with section 4.3 query; shown only when `IMAGE_ALLOW_PREVIEW_MODELS=true` |
 | `gpt-6-luna`, `gpt-6-sol`, `gpt-5.6-luna`, text-embedding-3-large | Available by default with quota; no registration | Tier 1 table |
-| Foundry IQ knowledge base model | GPT-6 is **not** a supported KB model (list ends at `gpt-5.6-*`) | `kb-brand` uses `kb-model` (`gpt-5.6-luna`) ([create a knowledge base](https://learn.microsoft.com/azure/search/agentic-retrieval-how-to-create-knowledge-base)) |
+| Foundry IQ knowledge base model | GPT-6 is **not** a supported KB model (list ends at `gpt-5.6-*`) | `kb-umkm-playbook` uses `kb-model` (`gpt-5.6-luna`) ([create a knowledge base](https://learn.microsoft.com/azure/search/agentic-retrieval-how-to-create-knowledge-base)) |
 | Modified guardrails or abuse monitoring | Separate registration forms ([limited access](https://learn.microsoft.com/azure/foundry/responsible-ai/openai/limited-access)); allow about 10 business days for Limited Access processing ([FAQ](https://learn.microsoft.com/azure/ai-services/cognitive-services-limited-access)) | Not needed; `jr-guardrail` keeps defaults or stricter |
 | Photoreal minors in image generation | Blocked by default | Keep blocked (doc 13) |
 | Subscription offer type | Some offer types (free trial, certain sponsorship or credit-only offers) may not get Foundry model quota | **UNVERIFIED**, ask organizers |
@@ -288,13 +287,13 @@ az policy assignment list --disable-scope-strict-match \
   --query "[].{name:displayName, definition:policyDefinitionId, enforcement:enforcementMode}" -o table
 ```
 
-Pass: no allowed-locations assignment, or its `listOfAllowedLocations` contains `indonesiacentral`, `eastus2`, `eastus`, `swedencentral`. Also look for policies that deny: role assignments, public network access on Storage / Search / Cognitive Services, local auth settings, specific SKUs (Basic Search, S0 AIServices), or required tags other than the 00 set. `global`-location resources are excluded from Allowed locations.
+Pass: no allowed-locations assignment, or its `listOfAllowedLocations` contains `indonesiacentral`, `eastus2`, `eastus`, `southeastasia`. Also look for policies that deny: role assignments, public network access on Storage / Search / Cognitive Services, local auth settings, specific SKUs (Basic Search, S0 AIServices), or required tags other than the 00 set. `global`-location resources are excluded from Allowed locations.
 
 ### 7.2 Questions for an event-provided subscription
 
 | # | Question | Why it matters |
 |---|---|---|
-| 1 | Are `indonesiacentral`, `eastus2`, `eastus`, `swedencentral` all allowed? | Topology needs all 4 (doc 21 open Q2) |
+| 1 | Are `indonesiacentral`, `eastus2`, `eastus`, `southeastasia` all allowed? | Topology needs all 4 (doc 21 open Q2) |
 | 2 | Do we get Owner, or Contributor + RBAC Administrator, at subscription scope? | Bicep creates the resource group and role assignments |
 | 3 | Can we request quota increases on this subscription, and who submits them? | `gpt-image-2` 5 images/min default |
 | 4 | Offer type and spending cap or credit amount? When does it expire? | Budget alerts, Foundry eligibility, teardown date |
@@ -317,7 +316,7 @@ Fallback if answers block us: a personal or team subscription (doc 18, R04), sam
 | 6 | App tier region | Builder | ACA, Storage, Cosmos, Key Vault, ACR, Log Analytics, App Insights all OK in `indonesiacentral` | 4.1 |
 | 7 | AI region | Builder | AIServices S0 in `eastus2`; required models (`gpt-6-luna`, `gpt-6-sol`, `gpt-5.6-luna`, `text-embedding-3-large`, `gpt-image-2`) with `GlobalStandard`; optional image engines checked and `JR_DEPLOY_IMAGE_*` flags decided; versions and formats recorded | 4.2, 4.3 |
 | 8 | Vision region | Builder | AIServices S0 in `eastus` | 4.3 |
-| 9 | Search region | Builder | `searchServices` in `swedencentral`; Basic usage below 16 | 4.4 |
+| 9 | Search region | Builder | `searchServices` in `southeastasia`; Basic usage below 16 | 4.4 |
 | 10 | No blocking soft-deleted names | Builder | `list-deleted` empty or purged | 4.5 |
 | 11 | Token quota | Builder | `limit - used` covers planned capacity for `chat` (`gpt-6-luna`), `vision-judge` + `chat-fallback` (`gpt-6-sol`), `kb-model` (`gpt-5.6-luna`), `embed`; quota tier recorded | 5.3 |
 | 12 | Image quota | Builder | `gpt-image-2` GlobalStandard capacity available in `eastus2`; capacity above 0 for every image engine to be enabled (MAI in `eastus`); increase request submitted, ticket id recorded | 5.3, 5.4 |
@@ -327,6 +326,6 @@ Fallback if answers block us: a personal or team subscription (doc 18, R04), sam
 | 16 | Event subscription answers | Organizer | Questions 1 to 8 answered in writing | 7.2 |
 | 17 | Entra app registration allowed | Tenant admin | `azd pipeline config` can create the OIDC app (or a pre-made one is provided) | Section 2 |
 | 18 | Budget alert | Subscription admin | Budget on `RG-RnD-JagaRupa` (dev/demo USD 30/day threshold) created right after provision | [09](09-cost-and-teardown.md) |
-| 19 | Day-0 provision | Builder | `azd provision` for `dev` succeeds, including `srch-jr-dev-*` in `swedencentral` and the `image-gpt2` deployment | [05](05-deployment-runbook.md), [07](07-verification-and-smoke-tests.md) |
+| 19 | Day-0 provision | Builder | `azd provision` for `dev` succeeds, including `srch-jr-dev-*` in `southeastasia` and the `image-gpt2` deployment | [05](05-deployment-runbook.md), [07](07-verification-and-smoke-tests.md) |
 
 When rows 1 to 17 pass, continue with [03-infrastructure-as-code](03-infrastructure-as-code.md), then [05-deployment-runbook](05-deployment-runbook.md). Failures during these checks: [10-troubleshooting](10-troubleshooting.md).

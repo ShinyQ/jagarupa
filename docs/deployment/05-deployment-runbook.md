@@ -39,7 +39,7 @@ The Bicep parameter names are fixed by [00-conventions.md](00-conventions.md). T
 | `AZURE_LOCATION` | `locationApp` | `indonesiacentral` |
 | `AZURE_AI_LOCATION` | `locationAi` | `eastus2` |
 | `AZURE_VISION_LOCATION` | `locationVision` | `eastus` |
-| `AZURE_SEARCH_LOCATION` | `locationSearch` | `swedencentral` |
+| `AZURE_SEARCH_LOCATION` | `locationSearch` | `southeastasia` |
 | `JR_NAME_PREFIX` | `namePrefix` | `jr` (default) |
 | `JR_OWNER` | `owner` tag | your alias (required, preprovision fails if empty) |
 | `AZURE_PRINCIPAL_ID` | `principalId` (operator gets data-plane roles, see 04) | your object id |
@@ -67,7 +67,7 @@ The Bicep parameter names are fixed by [00-conventions.md](00-conventions.md). T
 | `FALLBACK_REASONING_EFFORT` | `fallbackReasoningEffort` (`chat-fallback` = `gpt-6-sol`; ceiling `high`) | `high` (default, 00) |
 | `JUDGE_BORDERLINE_MARGIN` | `judgeBorderlineMargin` (rubric points around the pass threshold) | `8` (default) |
 
-Outputs this runbook reads back from `azd env get-values` (declared as Bicep `output`s in 03): `AZURE_RESOURCE_GROUP`, `AZURE_AI_ACCOUNT_NAME`, `AZURE_AI_ENDPOINT` (`https://ai-jr-eus2-{token}.cognitiveservices.azure.com/`, also Content Safety), `AZURE_OPENAI_ENDPOINT` (`https://ai-jr-eus2-{token}.openai.azure.com/`), `AZURE_AI_PROJECT_ID` (project resource id), `AZURE_AI_PROJECT_ENDPOINT` (`https://ai-jr-eus2-{token}.services.ai.azure.com/api/projects/proj-jr-{env}`), `AZURE_VISION_ENDPOINT`, `AZURE_SEARCH_NAME`, `AZURE_SEARCH_ENDPOINT`, `AZURE_STORAGE_ACCOUNT_NAME`, `AZURE_STORAGE_BLOB_ENDPOINT`, `AZURE_COSMOS_ENDPOINT`, `AZURE_KEY_VAULT_NAME`, `AZURE_CONTAINER_REGISTRY_ENDPOINT`, `APPLICATIONINSIGHTS_CONNECTION_STRING`, `SERVICE_WEB_URI`, `SERVICE_API_URI`, `SERVICE_MCP_URI`, `IMAGE_MODELS_ENABLED`, `IMAGE_MODEL_DEFAULT`, `IMAGE_DEPLOYMENTS`, `IMAGE_ENDPOINTS`, `IMAGE_RATE_LIMITS_RPM`, `CHAT_REASONING_EFFORT`, `JUDGE_REASONING_EFFORT`, `FALLBACK_REASONING_EFFORT`, `JUDGE_ESCALATION_MODE`, `JUDGE_BORDERLINE_MARGIN`.
+Outputs this runbook reads back from `azd env get-values` (declared as Bicep `output`s in 03): `AZURE_RESOURCE_GROUP`, `AZURE_AI_ACCOUNT_NAME`, `AZURE_AI_ENDPOINT` (`https://ai-jr-eus2-{token}.cognitiveservices.azure.com/`, also Content Safety), `AZURE_OPENAI_ENDPOINT` (`https://ai-jr-eus2-{token}.openai.azure.com/`), `AZURE_AI_PROJECT_ID` (project resource id), `AZURE_AI_PROJECT_ENDPOINT` (`https://ai-jr-eus2-{token}.services.ai.azure.com/api/projects/proj-jr-{env}`), `AZURE_VISION_ENDPOINT`, `AZURE_SEARCH_NAME`, `AZURE_SEARCH_ENDPOINT`, `AZURE_STORAGE_ACCOUNT_NAME`, `AZURE_STORAGE_BLOB_ENDPOINT`, `AZURE_COSMOS_ENDPOINT`, `AZURE_KEY_VAULT_NAME`, `AZURE_CONTAINER_REGISTRY_ENDPOINT`, `APPLICATIONINSIGHTS_CONNECTION_STRING`, `SERVICE_WEB_URI`, `SERVICE_API_URI`, `SERVICE_MCP_URI`, `IMAGE_MODELS_ENABLED`, `IMAGE_MODEL_DEFAULT`, `IMAGE_DEPLOYMENTS`, `IMAGE_ENDPOINTS`, `IMAGE_RATE_LIMITS_RPM`, `CHAT_REASONING_EFFORT`, `JUDGE_REASONING_EFFORT`, `FALLBACK_REASONING_EFFORT`, `JUDGE_BORDERLINE_MARGIN`.
 
 Load them into any shell with:
 
@@ -160,7 +160,7 @@ Optional for teams: enable azd **remote environment state** so CI and other oper
 azd env set AZURE_LOCATION indonesiacentral
 azd env set AZURE_AI_LOCATION eastus2
 azd env set AZURE_VISION_LOCATION eastus
-azd env set AZURE_SEARCH_LOCATION swedencentral
+azd env set AZURE_SEARCH_LOCATION southeastasia
 azd env set JR_NAME_PREFIX jr
 azd env set JR_OWNER "<your-alias>"
 azd env set AZURE_PRINCIPAL_ID "$(az ad signed-in-user show --query id -o tsv)"
@@ -202,7 +202,7 @@ Rules: do not set a Sol effort above `high`; the preprovision hook, Bicep `@allo
 
 **Rollback:** `azd env set <KEY> <old value>`, or delete the line from `.azure/dev/.env`.
 
-Fallback regions (only after a failed preflight, per [21 section 10](../research/technical/21-region-placement.md#10-fallbacks)): change **one** variable at a time, for example `azd env set AZURE_LOCATION eastus2` if Indonesia Central blocks Container Apps or Cosmos. A Search fallback outside Sweden Central is out of policy and needs user approval.
+Fallback regions (only after a failed preflight, per [21 section 10](../research/technical/21-region-placement.md#10-fallbacks)): change **one** variable at a time, for example `azd env set AZURE_LOCATION eastus2` if Indonesia Central blocks Container Apps or Cosmos. Search is in Southeast Asia (moved from Sweden Central on 2026-09-30, user approved); any other Search region needs user approval.
 
 ### Step 4. Preflight: providers, region policy, quota
 
@@ -222,7 +222,7 @@ done
 # 4b. Region support per tier
 az provider show -n Microsoft.App --query "resourceTypes[?resourceType=='managedEnvironments'].locations | [0]" -o tsv | tr '\t' '\n' | grep -i "indonesia central"
 az provider show -n Microsoft.DocumentDB --query "resourceTypes[?resourceType=='databaseAccounts'].locations | [0]" -o tsv | tr '\t' '\n' | grep -i "indonesia central"
-az provider show -n Microsoft.Search --query "resourceTypes[?resourceType=='searchServices'].locations | [0]" -o tsv | tr '\t' '\n' | grep -i "sweden central"
+az provider show -n Microsoft.Search --query "resourceTypes[?resourceType=='searchServices'].locations | [0]" -o tsv | tr '\t' '\n' | grep -i "southeast asia"
 
 # 4c. Model availability and quota in East US 2 (Foundry tier): GPT-6 text/vision, KB model, embeddings, image engines
 az cognitiveservices model list -l eastus2 \
@@ -245,7 +245,7 @@ az policy assignment list --query "[?contains(to_string(parameters), 'listOfAllo
 - The model table lists the required models `gpt-6-luna` and `gpt-6-sol` (2026-09-22), `gpt-5.6-luna` (2026-07-09), `text-embedding-3-large`, `gpt-image-2` (2026-04-21) with `GlobalStandard` in `skus`, plus a row for each image engine you enabled in step 3 (`gpt-image-2.5-flare`, `FLUX.2-pro`, `FLUX.1-Kontext-pro`, `gpt-image-1-mini`, `gpt-image-1.5`). Record the FLUX `format` value (expected `Black Forest Labs`, **UNVERIFIED**; 03 must match it). A missing optional engine: set its `JR_DEPLOY_IMAGE_*` flag to `false`.
 - The usage table shows a `limit` greater than `currentValue` for each model. For `gpt-image-2` expect the **default 5 to 9 requests per minute** (Learn pages differ): plan for **5** (R02). `gpt-image-2.5-*` is 5 RPM at every tier, `FLUX.2-pro` 15 RPM, `MAI-Image-2.6-Flash` 6 RPM (Tier 1). Reasoning tokens (Luna `xhigh`, Sol `high`) count against TPM, so keep `limit - used` well above the planned capacity.
 - If `JR_DEPLOY_IMAGE_MAI=true`: `MAI-Image-2.6-Flash` listed in `eastus` with `format` `Microsoft` (not the `MAI-Image-2.5*` family, which retires 2026-10-01).
-- No allowed-locations policy, or one that includes `indonesiacentral`, `eastus2`, `eastus`, `swedencentral`.
+- No allowed-locations policy, or one that includes `indonesiacentral`, `eastus2`, `eastus`, `southeastasia`.
 
 **Verify:** record the `gpt-image-2` limit in the run log. Keep `JR_IMAGE_GPT2_CAPACITY` at or below the available quota (the preprovision hook fails otherwise) and file the quota increase on day 0 ([manage quota](https://learn.microsoft.com/azure/foundry/openai/how-to/quota), spike S10; details in [02 section 5.4](02-prerequisites-and-subscription.md#54-request-an-increase)). With 5 req/min, one 3-channel run with a refine loop uses most of a minute of image quota: the per-engine limiter in `api` (`IMAGE_RATE_LIMITS_RPM`, max 3 in flight) and auto-fallback to the next enabled engine in `IMAGE_MODEL_FALLBACK_ORDER` (each engine has its own quota line) absorb bursts.
 
@@ -458,7 +458,7 @@ Two API versions ([create KB](https://learn.microsoft.com/azure/search/agentic-r
 | `2026-08-01-preview` | **PREVIEW** | **Used by the hook** (per [03 section 7](03-infrastructure-as-code.md)): KB `models` (`kb-model` = `gpt-5.6-luna`; GPT-6 is not a supported KB model), `retrievalReasoningEffort` `low`, extractive `outputMode`, `retrieveDefaults`, and the KB **MCP endpoint** used by the Foundry agent (step 11) |
 | `2026-04-01` | **GA** | Blob KS + KB, minimal extractive retrieval only. **Fallback** if the preview API misbehaves; the `api` Brand Knowledge step can always call GA retrieve |
 
-Prerequisites (04): Search system identity has **Storage Blob Data Reader** on the storage account (cross-region Sweden Central to Indonesia Central) and **Cognitive Services User** plus **Cognitive Services OpenAI User** on `ai-jr-eus2-*`; operator has **Search Service Contributor** and **Search Index Data Contributor**. Cross-region KB model connection is **UNVERIFIED** until spike S4 passes ([21](../research/technical/21-region-placement.md#32-same-region-requirements-and-how-the-placement-satisfies-them)).
+Prerequisites (04): Search system identity has **Storage Blob Data Reader** on the storage account (cross-region Southeast Asia to Indonesia Central) and **Cognitive Services User** plus **Cognitive Services OpenAI User** on `ai-jr-eus2-*`; operator has **Search Service Contributor** and **Search Index Data Contributor**. Cross-region KB model connection is **UNVERIFIED** until spike S4 passes ([21](../research/technical/21-region-placement.md#32-same-region-requirements-and-how-the-placement-satisfies-them)).
 
 **Command** (manual equivalent of `postprovision.py` steps 4 and 5)
 
@@ -526,7 +526,7 @@ az rest --method post --resource https://search.azure.com \
 
 Expect a non-empty `text` that mentions clear space and at least one reference.
 
-**Rollback:** delete KB then KS (`az rest --method delete ... /knowledgebases/kb-umkm-playbook?api-version=2026-04-01`, then `/knowledgesources/ks-playbooks`). Deleting the KS also removes its generated index, indexer and skillset. Fallback if S4 fails: plain semantic search over `brand-rules.md` ([11](../research/technical/11-foundry-iq.md), S4 fallback), or a small AIServices account in Sweden Central for the KB model ([21 section 10](../research/technical/21-region-placement.md#10-fallbacks)).
+**Rollback:** delete KB then KS (`az rest --method delete ... /knowledgebases/kb-umkm-playbook?api-version=2026-04-01`, then `/knowledgesources/ks-playbooks`). Deleting the KS also removes its generated index, indexer and skillset. Fallback if S4 fails: plain semantic search over `brand-rules.md` ([11](../research/technical/11-foundry-iq.md), S4 fallback), or a small AIServices account in Southeast Asia for the KB model ([21 section 10](../research/technical/21-region-placement.md#10-fallbacks)).
 
 ### Step 11. Postprovision: Foundry prompt agent with MCP tool connection to `ca-jr-mcp`
 
@@ -768,7 +768,7 @@ Notes:
 |---|---|---|---|
 | App setting that Bicep owns (feature flag, model deployment name, `SSE_MAX_SECONDS`) | `azd env set <KEY> <value>` then `azd provision` | New revision on each affected app | set old value, `azd provision` |
 | Emergency app setting without provision | `az containerapp update -g "$AZURE_RESOURCE_GROUP" -n ca-jr-api --set-env-vars KEY=value` | New revision within about 1 minute | same command with old value. **Drift:** the next `azd provision` resets it, so also add it to Bicep or `azd env` |
-| Reasoning effort or judge escalation | `azd env set JUDGE_ESCALATION_MODE <map>` / `JUDGE_BORDERLINE_MARGIN <n>` (or an effort setting within 00: Luna `xhigh`, Sol at most `high`), `azd provision`. A Sol effort of `xhigh` or `max` fails preprovision; if forced with `az containerapp update`, the api refuses to start | New `ca-jr-api` revision; check C-27 in [07](07-verification-and-smoke-tests.md#c-27-reasoning-effort-per-deployment) | set old value, re-provision |
+| Reasoning effort or judge escalation | `azd env set JUDGE_BORDERLINE_MARGIN <n>` (escalation is borderline only) (or an effort setting within 00: Luna `xhigh`, Sol at most `high`), `azd provision`. A Sol effort of `xhigh` or `max` fails preprovision; if forced with `az containerapp update`, the api refuses to start | New `ca-jr-api` revision; check C-27 in [07](07-verification-and-smoke-tests.md#c-27-reasoning-effort-per-deployment) | set old value, re-provision |
 | Image capacity after a quota increase | `azd env set JR_IMAGE_GPT2_CAPACITY <n>` (never above granted quota), `azd provision --preview`, `azd provision` | Minutes | set old value, re-provision |
 | Enable or disable an image engine | `azd env set JR_DEPLOY_IMAGE_<FLARE\|FLUX\|KONTEXT\|MINI\|GPT15\|MAI> true\|false`, then `azd provision` (updates `IMAGE_MODELS_ENABLED`, `IMAGE_DEPLOYMENTS`, `IMAGE_ENDPOINTS`, `IMAGE_RATE_LIMITS_RPM`; for `image-mai` the guardrail is replicated to `ai-jr-eus-*` and the hook reloads blocklist items on both accounts). Never disable the engine named in `JR_IMAGE_MODEL_DEFAULT` | Minutes; check C-06 and one smoke generate on the engine | revert flag, re-provision |
 | Change the default image engine | `azd env set JR_IMAGE_MODEL_DEFAULT <engine id>` (must be enabled, for example `gpt-image-2.5-flare` if `gpt-image-2` is throttled), `azd provision`. Tenant defaults (`tenants/{id}.settings.imageEngineDefault`) override it per tenant | New `ca-jr-api` revision | set old value, re-provision |
@@ -830,6 +830,6 @@ Trigger: a run shows no progress for 20 s, a `guardrail.blocked` or `status.wait
 
 ## Alignment with 00-conventions and open items
 
-Aligned with the updated [00-conventions.md](00-conventions.md): `ca-jr-mcp` external ingress with `x-api-key`; Cosmos `events` (partition `/runId`, TTL 7 days); Blob `raw-generations` and `cutouts`; GPT-6 deployments (`chat` = `gpt-6-luna`, `vision-judge` and `chat-fallback` = `gpt-6-sol`), `kb-model` (`gpt-5.6-luna`) behind `kb-umkm-playbook`; selectable image engines (`image-gpt2` default, `image-flare`, `image-flux`, `image-kontext`, `image-mini`, `image-gpt15`, `image-mai`) with `JR_DEPLOY_IMAGE_*` flags and `JR_IMAGE_MODEL_DEFAULT`; reasoning effort `CHAT_REASONING_EFFORT=xhigh`, `JUDGE_REASONING_EFFORT=high`, `FALLBACK_REASONING_EFFORT=high` with `JUDGE_ESCALATION_MODE` and `JUDGE_BORDERLINE_MARGIN` (no premium judge deployment); `gpt-image-2` planned at 5 req/min; connections `jr-mcp` and `jr-kb-playbook-mcp`. Env var names, hook paths and `JR_MCP_API_KEY` handling follow [03](03-infrastructure-as-code.md).
+Aligned with the updated [00-conventions.md](00-conventions.md): `ca-jr-mcp` external ingress with `x-api-key`; Cosmos `events` (partition `/runId`, TTL 7 days); Blob `raw-generations` and `cutouts`; GPT-6 deployments (`chat` = `gpt-6-luna`, `vision-judge` and `chat-fallback` = `gpt-6-sol`), `kb-model` (`gpt-5.6-luna`) behind `kb-umkm-playbook`; selectable image engines (`image-gpt2` default, `image-flare`, `image-flux`, `image-kontext`, `image-mini`, `image-gpt15`, `image-mai`) with `JR_DEPLOY_IMAGE_*` flags and `JR_IMAGE_MODEL_DEFAULT`; reasoning effort `CHAT_REASONING_EFFORT=xhigh`, `JUDGE_REASONING_EFFORT=high`, `FALLBACK_REASONING_EFFORT=high` with `JUDGE_BORDERLINE_MARGIN` (borderline-only escalation, no premium judge deployment); `gpt-image-2` planned at 5 req/min; connections `jr-mcp` and `jr-kb-playbook-mcp`. Env var names, hook paths and `JR_MCP_API_KEY` handling follow [03](03-infrastructure-as-code.md).
 
 Agent name `jr-playbook-agent` and tenant ids `t-umkm-busari`, `t-bank-nusantara-prima` are defined in 00. Research docs use older names (`brandbook` container, `jagarupa-brandbook-kb`, `jagarupa-assets`, `id-jagarupa`); this runbook uses the 00 names.

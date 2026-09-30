@@ -16,7 +16,7 @@
 ## TL;DR
 
 - One `azd` project, three `containerapp` services (`web`, `api`, `mcp`), `infra/main.bicep` at **resource-group scope** into the pre-existing `RG-RnD-JagaRupa` (`indonesiacentral`).
-- Every module takes an explicit location param: `locationApp` (indonesiacentral), `locationAi` (eastus2), `locationVision` (eastus), `locationSearch` (swedencentral). No module uses `resourceGroup().location` implicitly.
+- Every module takes an explicit location param: `locationApp` (indonesiacentral), `locationAi` (eastus2), `locationVision` (eastus), `locationSearch` (southeastasia). No module uses `resourceGroup().location` implicitly.
 - AVM (`br/public:avm/res/...`) for everything except the Foundry account + project + model deployments + guardrail, which use native `Microsoft.CognitiveServices/*` resources because the AVM account module has no `projects` child and we need `@batchSize(1)` deployments and a `raiPolicy` dependency.
 - **AVM defaults to override** (they would break the conventions): managed environment `publicNetworkAccess` defaults to `Disabled` and `zoneRedundant` to `true`; ACR defaults to `Premium`; Storage to `Standard_GRS` with shared key allowed; Search to `standard` with 3 replicas; Cosmos to `zoneRedundant: true` and public access `Disabled`; the Cognitive Services account module to public access `Disabled` when no `networkAcls` are given.
 - Model deployments follow 00 (GPT-6 update, [22](../research/technical/22-model-selection.md)): `chat` (`gpt-6-luna`), `vision-judge` and `chat-fallback` (`gpt-6-sol`), `kb-model` (`gpt-5.6-luna`, the Foundry IQ KB model because GPT-6 is not a supported KB model), `embed`, and a user-selectable set of image engines built from one `imageEngines` array with a per-engine enable flag (`JR_DEPLOY_IMAGE_*`). Reasoning effort per 00: `chat` (Luna) always `xhigh`, `vision-judge` and `chat-fallback` (Sol) `high` as the ceiling; no other GPT-6 model and never `max`. Bicep constrains the effort params with `@allowed` and emits them as api settings (section 6).
@@ -140,7 +140,7 @@ Considered and not used: `avm/ptn/azd/container-app-upsert:0.4.0` / `acr-contain
 
 ## 4. Multi-region handling
 
-- **One resource group** `RG-RnD-JagaRupa` whose metadata location is `indonesiacentral` (= `AZURE_LOCATION`). Resource location is independent of RG location, so the Foundry account (eastus2), Vision (eastus) and Search (swedencentral) live in the same RG. RG metadata stays in Indonesia.
+- **One resource group** `RG-RnD-JagaRupa` whose metadata location is `indonesiacentral` (= `AZURE_LOCATION`). Resource location is independent of RG location, so the Foundry account (eastus2), Vision (eastus) and Search (southeastasia) live in the same RG. RG metadata stays in Indonesia.
 - **Per-module `location` param**, wired from four top-level params. azd prompts for `AZURE_LOCATION` only; the other three are azd env vars with defaults (`AZURE_AI_LOCATION`, `AZURE_VISION_LOCATION`, `AZURE_SEARCH_LOCATION`), so a day-0 fallback from [21 section 10](../research/technical/21-region-placement.md#10-fallbacks) is `azd env set AZURE_SEARCH_LOCATION <region>` plus `azd provision`.
 - **Cross-region references** are plain resource IDs and endpoints passed as module outputs; role assignments are scoped to the target resource regardless of its region (same subscription, same tenant).
 - **Never** use `@allowed` on the location params (azd templates such as `get-started-with-ai-agents` restrict `AZURE_LOCATION`; drop that).
@@ -160,7 +160,7 @@ Considered and not used: `avm/ptn/azd/container-app-upsert:0.4.0` / `acr-contain
     "locationApp":     { "value": "${AZURE_LOCATION=indonesiacentral}" },
     "locationAi":      { "value": "${AZURE_AI_LOCATION=eastus2}" },
     "locationVision":  { "value": "${AZURE_VISION_LOCATION=eastus}" },
-    "locationSearch":  { "value": "${AZURE_SEARCH_LOCATION=swedencentral}" },
+    "locationSearch":  { "value": "${AZURE_SEARCH_LOCATION=southeastasia}" },
     "owner":           { "value": "${JR_OWNER}" },
     "principalId":     { "value": "${AZURE_PRINCIPAL_ID}" },
     "principalType":   { "value": "${AZURE_PRINCIPAL_TYPE=User}" },
@@ -175,11 +175,10 @@ Considered and not used: `avm/ptn/azd/container-app-upsert:0.4.0` / `acr-contain
     "deployImageKontext":  { "value": "${JR_DEPLOY_IMAGE_KONTEXT=false}" },
     "deployImageMini":     { "value": "${JR_DEPLOY_IMAGE_MINI=false}" },
     "deployImageGpt15":    { "value": "${JR_DEPLOY_IMAGE_GPT15=false}" },
-    "deployImageMai":      { "value": "${JR_DEPLOY_IMAGE_MAI=true}" },
+    "deployImageMai":      { "value": "${JR_DEPLOY_IMAGE_MAI=false}" },
     "chatReasoningEffort":     { "value": "${CHAT_REASONING_EFFORT=xhigh}" },
     "judgeReasoningEffort":    { "value": "${JUDGE_REASONING_EFFORT=high}" },
     "fallbackReasoningEffort": { "value": "${FALLBACK_REASONING_EFFORT=high}" },
-    "judgeEscalationMode":     { "value": "${JUDGE_ESCALATION_MODE=umkm=borderline,enterprise=always}" },
     "judgeBorderlineMargin":   { "value": "${JUDGE_BORDERLINE_MARGIN=8}" },
     "webExists":       { "value": "${SERVICE_WEB_RESOURCE_EXISTS=false}" },
     "apiExists":       { "value": "${SERVICE_API_RESOURCE_EXISTS=false}" },
@@ -204,7 +203,7 @@ param namePrefix string = 'jr'
 param locationApp string = 'indonesiacentral'   // tier 1
 param locationAi string = 'eastus2'             // tier 2: Foundry, models, Content Safety
 param locationVision string = 'eastus'          // tier 2: Vision embeddings + Read
-param locationSearch string = 'swedencentral'   // tier 3: AI Search + Foundry IQ
+param locationSearch string = 'southeastasia'   // tier 3: AI Search + Foundry IQ
 param owner string
 param principalId string = ''
 @allowed(['User', 'ServicePrincipal'])
@@ -229,7 +228,6 @@ param chatReasoningEffort string = 'xhigh'          // CHAT_REASONING_EFFORT, ch
 param judgeReasoningEffort string = 'high'          // JUDGE_REASONING_EFFORT, vision-judge (gpt-6-sol)
 @allowed(['low', 'medium', 'high'])
 param fallbackReasoningEffort string = 'high'       // FALLBACK_REASONING_EFFORT, chat-fallback (gpt-6-sol)
-param judgeEscalationMode string = 'umkm=borderline,enterprise=always'   // JUDGE_ESCALATION_MODE, per tenant tier: borderline | always
 @minValue(0)
 param judgeBorderlineMargin int = 8                 // JUDGE_BORDERLINE_MARGIN, rubric points around the pass threshold
 param webExists bool = false
@@ -301,7 +299,6 @@ output IMAGE_RATE_LIMITS_RPM string = join(map(enabledImageEngines, e => '${e.en
 output CHAT_REASONING_EFFORT string = chatReasoningEffort
 output JUDGE_REASONING_EFFORT string = judgeReasoningEffort
 output FALLBACK_REASONING_EFFORT string = fallbackReasoningEffort
-output JUDGE_ESCALATION_MODE string = judgeEscalationMode
 output JUDGE_BORDERLINE_MARGIN int = judgeBorderlineMargin
 
 // other outputs: section 6
@@ -459,7 +456,7 @@ module search 'br/public:avm/res/search/search-service:0.13.0' = {
   name: 'search'
   params: {
     name: name                      // srch-jr-{env}-{token}
-    location: location              // swedencentral
+    location: location              // southeastasia
     tags: tags
     sku: 'basic'
     replicaCount: 1
@@ -584,7 +581,7 @@ Every `output` of `main.bicep` becomes an azd env value (`azd env get-values`) t
 | `AZURE_VISION_ENDPOINT` | `https://ai-jr-eus-<token>.cognitiveservices.azure.com/` | api, mcp |
 | `IMAGE_MODELS_ENABLED`, `IMAGE_MODEL_DEFAULT` | `gpt-image-2,gpt-image-2.5-flare,FLUX.2-pro,MAI-Image-2.6-Flash`, `gpt-image-2` | api settings (engine selector), preprovision check |
 | `CHAT_REASONING_EFFORT`, `JUDGE_REASONING_EFFORT`, `FALLBACK_REASONING_EFFORT` | `xhigh`, `high`, `high` | api settings (effort per deployment, 00); api refuses Sol effort above `high` at startup |
-| `JUDGE_ESCALATION_MODE`, `JUDGE_BORDERLINE_MARGIN` | `umkm=borderline,enterprise=always`, `8` | api settings (when the first-pass Luna check escalates to the Sol `vision-judge` verdict) |
+| `JUDGE_BORDERLINE_MARGIN` | `8` | api settings (borderline-only escalation: when the first-pass Luna check escalates to the Sol `vision-judge` verdict) |
 | `IMAGE_DEPLOYMENTS`, `IMAGE_ENDPOINTS`, `IMAGE_RATE_LIMITS_RPM` | `{"gpt-image-2":"image-gpt2",...}`, `{"gpt-image-2":"https://ai-jr-eus2-<token>.openai.azure.com/openai/v1/",...}`, `gpt-image-2=5,FLUX.2-pro=15,...` | api settings, postprovision smoke test per engine |
 | `AZURE_SEARCH_ENDPOINT`, `AZURE_SEARCH_NAME` | `https://srch-jr-dev-<token>.search.windows.net` | api, mcp, postprovision |
 | `AZURE_COSMOS_ENDPOINT` | `https://cosmos-jr-dev.documents.azure.com:443/` | api, mcp |
@@ -631,7 +628,7 @@ Agent and connection names above (`jr-mcp`, `jr-kb-playbook-mcp`, agent name) ar
 7. Create or update the prompt agent.
 8. Smoke tests (full list in [07-verification-and-smoke-tests](07-verification-and-smoke-tests.md)): one chat call on `chat`, one call on `vision-judge`, one image generate per enabled engine (`image-gpt2`, `image-flare`, `image-flux`, `image-mai`, ...) only with `--smoke-image` (each consumes 1 of that engine's few req/min; FLUX output goes through Content Safety image analysis), one Search query, one KB retrieve (`minimal` effort), `GET /healthz` on each Container App (after `azd deploy`; skipped on first provision).
 
-Cross-region Foundry IQ (KB in swedencentral calling models in eastus2, prompt agent in eastus2 calling KB in swedencentral) is **UNVERIFIED**; step 5 and 7 failures should print the fallback from [21 section 10](../research/technical/21-region-placement.md#10-fallbacks).
+Cross-region Foundry IQ (KB in southeastasia calling models in eastus2, prompt agent in eastus2 calling KB in southeastasia) is **UNVERIFIED**; step 5 and 7 failures should print the fallback from [21 section 10](../research/technical/21-region-placement.md#10-fallbacks).
 
 ## 8. Idempotency and what-if
 

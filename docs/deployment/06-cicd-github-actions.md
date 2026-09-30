@@ -109,7 +109,7 @@ Create in **Settings, Environments** (or `gh api -X PUT repos/<ORG>/<REPO>/envir
 | Deployment branches and tags | `main` only | `main` and tags `demo-*` |
 | Required reviewers | none | 1 (a human, not the author; enable "prevent self-review") |
 | Wait timer | 0 | 0 |
-| Variables | `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_ENV_NAME=dev`, `AZURE_LOCATION=indonesiacentral`, `AZURE_AI_LOCATION=eastus2`, `AZURE_VISION_LOCATION=eastus`, `AZURE_SEARCH_LOCATION=swedencentral`, `JR_NAME_PREFIX=jr`, `JR_OWNER`, `JR_CI_PRINCIPAL_ID`, `JR_IMAGE_GPT2_CAPACITY=5`, `JR_IMAGE_MODEL_DEFAULT=gpt-image-2`, `JR_DEPLOY_IMAGE_FLARE=true`, `JR_DEPLOY_IMAGE_FLUX=true`, `JR_DEPLOY_IMAGE_MAI=false`, `JR_DEPLOY_IMAGE_KONTEXT=false`, `JR_DEPLOY_IMAGE_MINI=false`, `JR_DEPLOY_IMAGE_GPT15=false`, `CHAT_REASONING_EFFORT=xhigh`, `JUDGE_REASONING_EFFORT=high`, `FALLBACK_REASONING_EFFORT=high`, `JUDGE_ESCALATION_MODE=umkm=borderline,enterprise=always`, `JUDGE_BORDERLINE_MARGIN=8`, `AZURE_AI_PROJECT_ENDPOINT` (for `eval.yml`) | same, with `AZURE_ENV_NAME=demo`, `JR_DEPLOY_IMAGE_MAI=true` only if the preview engine is shown in the demo |
+| Variables | `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_ENV_NAME=dev`, `AZURE_LOCATION=indonesiacentral`, `AZURE_AI_LOCATION=eastus2`, `AZURE_VISION_LOCATION=eastus`, `AZURE_SEARCH_LOCATION=southeastasia`, `JR_NAME_PREFIX=jr`, `JR_OWNER`, `JR_CI_PRINCIPAL_ID`, `JR_IMAGE_GPT2_CAPACITY=5`, `JR_IMAGE_MODEL_DEFAULT=gpt-image-2`, `JR_DEPLOY_IMAGE_FLARE=true`, `JR_DEPLOY_IMAGE_FLUX=true`, `JR_DEPLOY_IMAGE_MAI=false`, `JR_DEPLOY_IMAGE_KONTEXT=false`, `JR_DEPLOY_IMAGE_MINI=false`, `JR_DEPLOY_IMAGE_GPT15=false`, `CHAT_REASONING_EFFORT=xhigh`, `JUDGE_REASONING_EFFORT=high`, `FALLBACK_REASONING_EFFORT=high`, `JUDGE_BORDERLINE_MARGIN=8`, `AZURE_AI_PROJECT_ENDPOINT` (for `eval.yml`) | same, with `AZURE_ENV_NAME=demo`, `JR_DEPLOY_IMAGE_MAI=true` only if the preview engine is shown in the demo |
 | Secrets | none as built (the preprovision hook generates `JR_MCP_API_KEY` and keeps it in Key Vault); research draft: `JR_MCP_API_KEY` (`openssl rand -hex 32`) | none (no `demo` environment in 002) |
 
 Code freeze (T-3h, [05 Part D](05-deployment-runbook.md#t-3h-code-freeze)): reviewers simply do not approve `demo` deployments; optionally add a temporary environment rule allowing only a `demo-freeze` tag.
@@ -405,7 +405,6 @@ jobs:
           azd env set CHAT_REASONING_EFFORT     "${{ vars.CHAT_REASONING_EFFORT || 'xhigh' }}"   # 00: Luna always xhigh
           azd env set JUDGE_REASONING_EFFORT    "${{ vars.JUDGE_REASONING_EFFORT || 'high' }}"   # Sol ceiling high; xhigh/max fails preprovision
           azd env set FALLBACK_REASONING_EFFORT "${{ vars.FALLBACK_REASONING_EFFORT || 'high' }}"
-          azd env set JUDGE_ESCALATION_MODE     "${{ vars.JUDGE_ESCALATION_MODE || 'umkm=borderline,enterprise=always' }}"
           azd env set JUDGE_BORDERLINE_MARGIN   "${{ vars.JUDGE_BORDERLINE_MARGIN || '8' }}"
           azd env set JR_MCP_API_KEY           "$JR_MCP_API_KEY"     # masked; stable across runs
         env:

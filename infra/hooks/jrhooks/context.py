@@ -76,6 +76,11 @@ class Context:
         return raw.strip().lower() in {"true", "1", "yes"}
 
     @property
+    def env(self) -> dict[str, str]:
+        """Mapping view used by extension steps (postprovision.d)."""
+        return self.values
+
+    @property
     def env_name(self) -> str:
         return self.get("AZURE_ENV_NAME", "dev")
 

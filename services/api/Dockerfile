@@ -21,7 +21,14 @@ RUN uv sync --frozen --no-dev \
     && useradd --system --gid app --home-dir /app --no-create-home app \
     && chown -R app:app /app
 
-ENV PATH="/app/.venv/bin:$PATH"
+ENV PATH="/app/.venv/bin:$PATH" \
+    U2NET_HOME=/opt/models
+
+# Segmenter weights are fetched at build time with pinned sha256 (no runtime download, feature 003).
+RUN mkdir -p /opt/models \
+    && python -m scripts.fetch_segmenter_models \
+    && chown -R app:app /opt/models
+
 USER app
 
 EXPOSE 8000

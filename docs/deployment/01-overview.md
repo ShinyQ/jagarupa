@@ -35,24 +35,24 @@ One resource group `RG-RnD-JagaRupa` (metadata location `indonesiacentral`) hold
 |                                               EXTERNAL ingress + x-api-key <------+--- Foundry Agent Service (EUS2)
 |                                                                                   |
 |  crjr{env}{token} (ACR Basic)      kv-jr-{env}-{token5} (Key Vault, RBAC)          |
-|  stjr{env}{token} (Blob ZRS): originals library assets brandkits brandbooks        |
+|  stjr{env}{token} (Blob ZRS): originals library assets brandkits playbooks         |
 |                               raw-generations cutouts                             |
 |  cosmos-jr-{env} (NoSQL serverless) db jr: tenants brands assets runs approvals   |
 |                               audit (pk /tenantId); events (pk /runId, TTL 7 d)   |
 |  log-jr-{env} + appi-jr-{env} (OpenTelemetry traces, logs)                         |
 +=======|=========================|===========================|=====================+
-        | ~240 ms RTT             | ~237 ms RTT               | ~204 ms RTT
+        | ~240 ms RTT             | ~237 ms RTT               | ~17 ms RTT
         v                         v                           v
-+==== eastus2 (locationAi) ====+ += eastus (locationVision) =+ += swedencentral (locationSearch) =+
++==== eastus2 (locationAi) ====+ += eastus (locationVision) =+ += southeastasia (locationSearch) =+
 | ai-jr-eus2-{token}           | | ai-jr-eus-{token}         | | srch-jr-{env}-{token}           |
 |  (AIServices S0, no keys)    | |  (AIServices S0, no       | |  (Basic, semantic ranker Free,  |
 |  project proj-jr-{env}       | |   project)                | |   RBAC auth)                    |
 |  deployments:                | |  Vision multimodal        | |  index assets-idx (tenantId)    |
-|   chat         gpt-6-luna    | |   embeddings 4.0          | |  knowledge source ks-brandbooks |
-|   vision-judge gpt-6-sol     | |  Read 4.0 OCR             | |  knowledge base kb-brand        |
+|   chat         gpt-6-luna    | |   embeddings 4.0          | |  knowledge source ks-playbooks  |
+|   vision-judge gpt-6-sol     | |  Read 4.0 OCR             | |  knowledge base kb-umkm-playbook|
 |   chat-fallback gpt-6-sol    | |  image-mai (optional,     | |   (Foundry IQ)                  |
 |   kb-model     gpt-5.6-luna  | |   PREVIEW) MAI-Image-2.6- | +-----|----------------|--------+
-|   embed text-embedding-3-lg  | |   Flash, selectable       |       |  ~107 ms       | indexer reads
+|   embed text-embedding-3-lg  | |   Flash, selectable       |       |  cross-region  | indexer reads
 |  effort: Luna xhigh, Sol high| +---------------------------+       |                |
 |   (never max effort)         |       ^ ~8 ms                       |                |
 |  image engines (selectable   |-------+                             |                |
@@ -60,12 +60,11 @@ One resource group `RG-RnD-JagaRupa` (metadata location `indonesiacentral`) hold
 |   image-gpt2  gpt-image-2 (*)|                                     |                |
 |   image-flare    2.5-flare   |                                     |                |
 |   image-flux     FLUX.2-pro  |                                     |                |
-|   image-sunburst 2.5-sunburst|                                     |                |
 |   image-kontext  Kontext-pro |                                     |                |
 |   image-mini     image-1-mini|                                     |                |
 |   image-gpt15    image-1.5   |                                     |                |
 |   (* default; rest opt-in)   |                                     |                |
-|  guardrail jr-guardrail      |<------------------------------------+  KB model +    | brandbooks
+|  guardrail jr-guardrail      |<------------------------------------+  KB model +    | playbooks
 |  blocklists jr-id-terms,     |   (Search system identity)             embeddings    | container in
 |   jr-brand-banned            |                                                      | indonesiacentral
 |  Content Safety APIs, evals  |                                                      v
@@ -81,7 +80,7 @@ Why 4 regions (short form, details in doc 21):
 | `indonesiacentral` | Tier 1 default. Hosts every service that stores customer data at rest (except the Search index). Cannot host any Foundry / Cognitive Services account. |
 | `eastus2` | Has GPT-6 (`gpt-6-luna`, `gpt-6-sol`, Global Standard and Data Zone US), `gpt-5.6-luna` (KB model), `gpt-image-2`, `FLUX.2-pro` and the other selectable image engines, embeddings, every Content Safety feature and the evaluation stack. East US has no `gpt-image-*`. ([22](../research/technical/22-model-selection.md)) |
 | `eastus` | Azure Vision multimodal embeddings and Read OCR are not offered in East US 2. `MAI-Image-2.6-Flash` (optional image engine `image-mai`, **PREVIEW**) is also not in East US 2. |
-| `swedencentral` | AI Search with semantic ranker and agentic retrieval (Foundry IQ). Indonesia Central lacks those features; East US and East US 2 block new Search services ("high demand"). ([Search regions](https://learn.microsoft.com/azure/search/search-region-support)) |
+| `southeastasia` | AI Search with semantic ranker and agentic retrieval (Foundry IQ). Indonesia Central lacks those features; East US and East US 2 block new Search services ("high demand"). Moved from `swedencentral` on 2026-09-30 because Basic had no capacity there (user approved). ([Search regions](https://learn.microsoft.com/azure/search/search-region-support)) |
 
 ## 3. Resource inventory
 
@@ -93,15 +92,15 @@ Authoritative list: [00-conventions, Resource inventory](00-conventions.md#resou
 | Data | `stjr{env}{token}` (7 containers incl. `raw-generations`, `cutouts`), `cosmos-jr-{env}` (db `jr`, 7 containers incl. `events`) | indonesiacentral |
 | Security | `kv-jr-{env}-{token5}`, `id-jr-api`, `id-jr-mcp`, `id-jr-web` | indonesiacentral |
 | Observability | `log-jr-{env}`, `appi-jr-{env}` | indonesiacentral |
-| AI (primary) | `ai-jr-eus2-{token}`, project `proj-jr-{env}`, deployments `chat` (`gpt-6-luna`, effort `xhigh`), `vision-judge` and `chat-fallback` (`gpt-6-sol`, effort `high` ceiling), `kb-model` (`gpt-5.6-luna`), `embed`, default image engine `image-gpt2` (`gpt-image-2`), optional image engines `image-flare`, `image-flux`, `image-sunburst`, `image-kontext`, `image-mini`, `image-gpt15`, guardrail `jr-guardrail`, blocklists `jr-id-terms`, `jr-brand-banned` | eastus2 |
+| AI (primary) | `ai-jr-eus2-{token}`, project `proj-jr-{env}`, deployments `chat` (`gpt-6-luna`, effort `xhigh`), `vision-judge` and `chat-fallback` (`gpt-6-sol`, effort `high` ceiling), `kb-model` (`gpt-5.6-luna`), `embed`, default image engine `image-gpt2` (`gpt-image-2`), optional image engines `image-flare`, `image-flux`, `image-kontext`, `image-mini`, `image-gpt15`, guardrail `jr-guardrail`, blocklists `jr-id-terms`, `jr-brand-banned` | eastus2 |
 | AI (vision) | `ai-jr-eus-{token}` (optional image engine `image-mai`, `MAI-Image-2.6-Flash`, **PREVIEW**) | eastus |
-| Retrieval | `srch-jr-{env}-{token}`, index `assets-idx`, knowledge source `ks-brandbooks`, knowledge base `kb-brand` | swedencentral |
+| Retrieval | `srch-jr-{env}-{token}`, index `assets-idx`, knowledge source `ks-playbooks`, knowledge base `kb-umkm-playbook` | southeastasia |
 
 Every resource carries tags `azd-env-name`, `app=jr`, `owner`, `costCenter=hackathon`. Auth is managed identity everywhere; the only secret is `mcp-api-key` in Key Vault.
 
 ## 4. Request and data flows
 
-Legend: IDC = indonesiacentral, EUS2 = eastus2, EUS = eastus, SWC = swedencentral. Every hop from `ca-jr-api` or `ca-jr-mcp` uses its user-assigned identity (`DefaultAzureCredential` with `AZURE_CLIENT_ID`). API paths below are the design defaults from docs 12, 17 and 18; the frozen OpenAPI contract is authoritative once it exists.
+Legend: IDC = indonesiacentral, EUS2 = eastus2, EUS = eastus, SEA = southeastasia. Every hop from `ca-jr-api` or `ca-jr-mcp` uses its user-assigned identity (`DefaultAzureCredential` with `AZURE_CLIENT_ID`). API paths below are the design defaults from docs 12, 17 and 18; the frozen OpenAPI contract is authoritative once it exists.
 
 ### 4.1 Upload a product photo (UMKM onboarding or library)
 
@@ -113,7 +112,7 @@ browser --POST /api/uploads/{id}/complete--> api
    api --> Content Safety Analyze Image on ai-jr-eus2 (EUS2)     reject if harmful
    api --> Vision multimodal embeddings + Read OCR on ai-jr-eus (EUS)
    api --> Cosmos assets (IDC)                                   asset record, lineage
-   api --> srch.../indexes/assets-idx (SWC)                      metadata, caption, OCR text, vectors, blob path only
+   api --> srch.../indexes/assets-idx (SEA)                      metadata, caption, OCR text, vectors, blob path only
 ```
 
 Direct browser upload needs a Blob CORS rule for the `ca-jr-web` origin (set in Bicep). Uploading through `api` instead is acceptable for the hackathon (simpler, costs api CPU).
@@ -127,7 +126,7 @@ browser --POST /api/runs {brief, imageEngine}--> api  --> 202 {runId}; run doc i
    every progress event is appended to Cosmos events (pk /runId, monotonic seq, TTL 7 days)
    api starts a background workflow (new Workflow instance per run):
      brief            chat (gpt-6-luna)                     EUS2
-     brand_knowledge  Cosmos brands (kit) + kb-brand retrieve SWC (kb-model gpt-5.6-luna + embed in EUS2)
+     brand_knowledge  Cosmos brands (kit) + kb-umkm-playbook retrieve SEA (kb-model gpt-5.6-luna + embed in EUS2)
      art_director     selected image engine generate/edit   EUS2 (image-mai: EUS)  -> raw-generations (IDC)
                       default image-gpt2 (gpt-image-2); FLUX outputs always pass Content Safety image analysis
                       throttled beyond wait budget -> next engine in IMAGE_MODEL_FALLBACK_ORDER (SSE image.engine_switched)
@@ -166,7 +165,7 @@ composer (api) --MCP streamable HTTP, header x-api-key--> ca-jr-mcp (IDC)
    mcp: validate args, idempotency key
    mcp --> Blob assets/{tenantId}/{assetId}.jpg (IDC)
    mcp --> Cosmos assets (status pending_approval), audit (IDC)
-   mcp --> assets-idx push (SWC)
+   mcp --> assets-idx push (SEA)
 reviewer approves in web --> api --> Cosmos approvals + assets.status=approved (IDC)
 ```
 
@@ -178,7 +177,7 @@ The raw model output (with its C2PA manifest) stays in `raw-generations`; the co
 caller: api (style references for art_director) or a Foundry prompt agent in proj-jr-{env}
    --> ca-jr-mcp (IDC) find_similar_assets(query text or assetId, tenantId, channel)
    mcp --> embed (text-embedding-3-large, EUS2) and/or Vision image vector (EUS)
-   mcp --> assets-idx hybrid + semantic query, filter tenantId eq '{tenantId}' (SWC)
+   mcp --> assets-idx hybrid + semantic query, filter tenantId eq '{tenantId}' (SEA)
    mcp <-- asset ids + blob paths (no bytes)
    api mints short-lived user delegation read SAS in IDC for display
 ```
@@ -191,7 +190,7 @@ caller: api (style references for art_director) or a Foundry prompt agent in pro
 |---|---|---|
 | Prompts, photos, generated images, copy | Model processing (Global Standard: any Azure region; data at rest for stateful features in the US geography) | Transient, except stateful features (evals, agent threads) in EUS2 |
 | Image pixels for embeddings and OCR | EUS | Transient |
-| Asset metadata, captions, OCR text, vectors, brand book chunks | SWC Search | Yes |
+| Asset metadata, captions, OCR text, vectors, brand book chunks | SEA Search | Yes |
 
 Pitch wording: "originals and outputs are stored in Indonesia; AI processing runs in Microsoft US and EU regions." Source: [data privacy for Models sold by Azure](https://learn.microsoft.com/azure/foundry/responsible-ai/openai/data-privacy), [deployment types](https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types).
 
@@ -207,7 +206,7 @@ Same Bicep, same names pattern, selected by `AZURE_ENV_NAME` (`environmentName`)
 | Model deployment type | Global Standard | Global Standard | Global Standard for `image-gpt2` (only option for `gpt-image-2`) and the other image engines; consider Data Zone Standard (US) for text and `embed` (doc 21) |
 | Image quota | Default (5 to 9 req/min, plan for 5) | Increase requested on day 0 ([02](02-prerequisites-and-subscription.md#54-request-an-increase)); shortlist engines deployed (`image-gpt2`, `image-flare`, `image-flux`, optional `image-mai`) | Increase sized to monthly volume |
 | Reasoning effort (00) | `chat` Luna `xhigh`, `vision-judge` / `chat-fallback` Sol `high` | Same | Same (Sol never above `high`) |
-| Judge escalation (`JUDGE_ESCALATION_MODE`) | `borderline` | `borderline` for `t-umkm-busari`, `always` for `t-bank-nusantara-prima` | `borderline` for UMKM tenants, `always` for enterprise tenants |
+| Judge escalation (fixed, `JUDGE_BORDERLINE_MARGIN=8`) | `borderline` | `borderline` | `borderline` |
 | Key Vault purge protection | Off | Off | On (00) |
 | Tracing content recording | On | On for the demo tenant only | Off by default |
 | Web auth | None or ACA built-in auth | ACA built-in auth or obscure URL (open question) | Entra ID (bank) / app login (UMKM) |
@@ -234,12 +233,12 @@ Step-by-step commands: [05-deployment-runbook](05-deployment-runbook.md). Checks
 | Step | Plane | What it does |
 |---|---|---|
 | `azd provision` | Control plane (ARM/Bicep) | Resource group, identities, monitoring, ACR, ACA env and apps (placeholder image), Storage + containers, Cosmos account/db/containers, Key Vault, both AI accounts, project `proj-jr-{env}`, 5 text/embedding deployments (`chat`, `vision-judge`, `chat-fallback`, `kb-model`, `embed`) plus the enabled image engines from the `imageEngines` array (`@batchSize(1)`, capacities and `JR_DEPLOY_*` flags from `main.parameters.json`), guardrail and blocklists where ARM supports them, Search service, all role assignments (ARM RBAC plus Cosmos SQL role assignments) |
-| `postprovision` hook | Data plane | Create/update `assets-idx`; create `ks-brandbooks` and `kb-brand` (**PREVIEW** API versions for agentic retrieval features); upload seed brand book to `brandbooks`; blocklist items for `jr-id-terms` and `jr-brand-banned`; generate and store `mcp-api-key` in Key Vault; project connections (Search, App Insights) if not done in Bicep; smoke test each endpoint with retries (RBAC propagation can take minutes) |
+| `postprovision` hook | Data plane | Create/update `assets-idx`; create `ks-playbooks` and `kb-umkm-playbook` (**PREVIEW** API versions for agentic retrieval features); upload seed UMKM playbook to `playbooks`; blocklist items for `jr-id-terms` and `jr-brand-banned`; generate and store `mcp-api-key` in Key Vault; project connections (Search, App Insights) if not done in Bicep; smoke test each endpoint with retries (RBAC propagation can take minutes) |
 | `azd deploy` | App | Container images for `web`, `api`, `mcp` |
 
 Why a hook instead of Bicep for the index and knowledge base: they are Search data-plane objects, not ARM resources. azd runs hooks declared in `azure.yaml` ([azd hooks](https://learn.microsoft.com/azure/developer/azure-developer-cli/azd-extensibility)); running `provision` and `deploy` separately lets you verify infra before shipping code ([full-stack deployment](https://learn.microsoft.com/azure/developer/azure-developer-cli/full-stack-deployment)).
 
-Day-0 order of risk: run `azd provision` early on day 0, because Search capacity in `swedencentral` and `gpt-image-2` quota in `eastus2` are the two things most likely to block (doc 18, R02 and R03).
+Day-0 order of risk: run `azd provision` early on day 0, because Search capacity in `southeastasia` and `gpt-image-2` quota in `eastus2` are the two things most likely to block (doc 18, R02 and R03).
 
 ## 7. Document map
 
@@ -270,6 +269,6 @@ Items 1 to 6 were raised against the first version of 00 and are **resolved** by
 | 4 | Identities, index and project names differ in docs 17 and 21 | Resolved | 00 names win: `id-jr-api`/`id-jr-mcp`/`id-jr-web`, `assets-idx`, `proj-jr-{env}` |
 | 5 | Fallback image models missing from 00 | Superseded | 00 (GPT-6 update, [22](../research/technical/22-model-selection.md)): no fixed fallback chain; the image engine is user-selectable per run with a tenant default (`image-gpt2`), auto-fallback follows `IMAGE_MODEL_FALLBACK_ORDER`. `image-fallback` renamed `image-gpt15` (optional); MAI-Image is engine `image-mai` on `ai-jr-eus-*`. Note: `gpt-image-1.5` and `gpt-image-1-mini` are limited access, see [02 section 6](02-prerequisites-and-subscription.md#6-foundry-and-azure-openai-access) |
 | 6 | `gpt-image-2` default quota differs across Learn pages | Resolved | 00: 5 to 9 req/min, plan for 5, request increase on day 0 |
-| 7 | Cross-region Foundry IQ (KB model connection and prompt-agent-to-KB across SWC and EUS2) | Open, **UNVERIFIED** | Spike S4; fallback is a small AIServices account in SWC for the KB only (doc 21 section 10), which would need a 00 update |
-| 8 | GPT-6 support in Foundry Agent Service (`jr-brand-agent`), Foundry evaluators and Foundry IQ | Open, **UNVERIFIED** (Agent Service, evaluators); Foundry IQ: GPT-6 unsupported as KB model | `kb-brand` points to `kb-model` (`gpt-5.6-luna`); if Agent Service rejects GPT-6, point `jr-brand-agent` at `kb-model` (00, [22](../research/technical/22-model-selection.md) open Q3) |
-| 9 | `gpt-image-2.5-flare` / `-sunburst` region availability in eastus2 | Open, **UNVERIFIED** | Try on day 0 ([02](02-prerequisites-and-subscription.md)); if it fails, set `JR_DEPLOY_IMAGE_FLARE=false` |
+| 7 | Cross-region Foundry IQ (KB model connection and prompt-agent-to-KB across SEA and EUS2) | Open, **UNVERIFIED** | Spike S4; fallback is a small AIServices account in SEA for the KB only (doc 21 section 10), which would need a 00 update |
+| 8 | GPT-6 support in Foundry Agent Service (`jr-playbook-agent`), Foundry evaluators and Foundry IQ | Open, **UNVERIFIED** (Agent Service, evaluators); Foundry IQ: GPT-6 unsupported as KB model | `kb-umkm-playbook` points to `kb-model` (`gpt-5.6-luna`); if Agent Service rejects GPT-6, point `jr-playbook-agent` at `kb-model` (00, [22](../research/technical/22-model-selection.md) open Q3) |
+| 9 | `gpt-image-2.5-flare` region availability in eastus2 | Open, **UNVERIFIED** | Try on day 0 ([02](02-prerequisites-and-subscription.md)); if it fails, set `JR_DEPLOY_IMAGE_FLARE=false` |

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import sys
 import time
 import traceback
@@ -88,6 +89,9 @@ def run_steps(ctx: context.Context, steps: list[tuple[str, Callable]]) -> list[d
 def main(argv: list[str] | None = None) -> int:
     argv = argv if argv is not None else sys.argv[1:]
     ctx = context.load()
+    # Extension steps read settings from the process environment (azd sets it when run as a hook).
+    for key, value in ctx.values.items():
+        os.environ.setdefault(key, value)
     ctx.recreate_index = "--recreate-index" in argv  # type: ignore[attr-defined]
     print("\nJagaRupa post-provision")
     steps = [(n, _core(n)) for n in CORE_STEPS] + _extensions() + [(SUMMARY_STEP, _core(SUMMARY_STEP))]

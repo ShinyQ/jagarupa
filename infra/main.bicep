@@ -295,6 +295,7 @@ module entra 'modules/entra/apps.bicep' = if (manageEntraApps) {
 var resolvedApiAppId = manageEntraApps ? entra.?outputs.apiAppId ?? '' : apiAppId
 var resolvedWebClientId = manageEntraApps ? entra.?outputs.webAppClientId ?? '' : webAppClientId
 var apiAudience = 'api://jr-api-${environmentName}'
+var apiAudiencesForApi = empty(resolvedApiAppId) ? apiAudience : '${apiAudience},${resolvedApiAppId}'
 var trustedCallerOids = join(
   filter(concat([identities.outputs.webPrincipalId], split(operatorOids, ',')), o => !empty(trim(o))),
   ','
@@ -462,7 +463,8 @@ module api 'modules/app/containerapp.bicep' = {
       { name: 'AZURE_CLIENT_ID', value: identities.outputs.apiClientId }
       { name: 'AZURE_TENANT_ID', value: tenantId }
       { name: 'APP_ENV', value: environmentName }
-      { name: 'API_AUDIENCE', value: apiAudience }
+      // v2 access tokens carry the app id as `aud`, so the api accepts the URI and the app id.
+      { name: 'API_AUDIENCE', value: apiAudiencesForApi }
       { name: 'API_TRUSTED_CALLER_OIDS', value: trustedCallerOids }
       { name: 'SELLER_ALLOWLIST', value: sellerAllowlist }
       { name: 'DEMO_LOGIN_ENABLED', value: string(demoLoginEnabled) }
@@ -504,6 +506,10 @@ module api 'modules/app/containerapp.bicep' = {
       { name: 'AZURE_COSMOS_DATABASE', value: 'jr' }
       { name: 'AZURE_COSMOS_EVENTS_CONTAINER', value: 'events' }
       { name: 'AZURE_STORAGE_BLOB_ENDPOINT', value: storage.outputs.blobEndpoint }
+      { name: 'AZURE_STORAGE_ACCOUNT_NAME', value: storage.outputs.name }
+      { name: 'SEGMENTER_MODEL', value: 'isnet-general-use' }
+      { name: 'U2NET_HOME', value: '/opt/models' }
+      { name: 'LIBRARY_RECONCILER_ENABLED', value: 'true' }
       { name: 'STORAGE_CONTAINERS', value: 'originals,library,assets,brandkits,playbooks,raw-generations,cutouts' }
       { name: 'MCP_SERVER_URL', value: '${mcpOrigin}/mcp' }
       { name: 'OTEL_SERVICE_NAME', value: 'jr-api' }
@@ -611,6 +617,7 @@ output AZURE_CONTAINER_ENVIRONMENT_DEFAULT_DOMAIN string = cae.outputs.defaultDo
 output AZURE_AI_ACCOUNT_NAME string = foundry.outputs.name
 output AZURE_AI_ENDPOINT string = foundry.outputs.endpoint
 output AZURE_OPENAI_ENDPOINT string = foundry.outputs.openAiEndpoint
+output AZURE_CONTENT_SAFETY_ENDPOINT string = foundry.outputs.endpoint
 output AZURE_AI_PROJECT_NAME string = foundry.outputs.projectName
 output AZURE_AI_PROJECT_ENDPOINT string = foundry.outputs.projectEndpoint
 output AZURE_AI_PROJECT_ID string = foundry.outputs.projectId
@@ -643,6 +650,8 @@ output AZURE_AI_PROJECT_PRINCIPAL_ID string = foundry.outputs.projectPrincipalId
 output JR_API_APP_ID string = resolvedApiAppId
 output JR_WEB_APP_CLIENT_ID string = resolvedWebClientId
 output API_AUDIENCE string = apiAudience
+@description('Value for the api API_AUDIENCE (URI and app id; v2 tokens use the app id as aud)')
+output API_AUDIENCES_API string = apiAudiencesForApi
 output API_TRUSTED_CALLER_OIDS string = trustedCallerOids
 output IMAGE_MODELS_ENABLED string = imageModelsEnabled
 output IMAGE_MODEL_DEFAULT string = imageModelDefault

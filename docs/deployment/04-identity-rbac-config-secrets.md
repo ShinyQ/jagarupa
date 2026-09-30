@@ -15,13 +15,13 @@
 - **Two secrets** in `kv-jr-{env}-{token5}`: `mcp-api-key`, consumed by `ca-jr-api` and `ca-jr-mcp` as a Container Apps Key Vault reference and by the Foundry project connection for the MCP tool, and `auth-session-secret` for `ca-jr-web` (`AUTH_SESSION_SECRET`). Key Vault references are attached only once role assignments exist (`JR_DEPLOY_ROLE_ASSIGNMENTS`).
 - **Use role definition GUIDs in Bicep**, not names. Foundry roles were renamed (Azure AI User is now **Foundry User**, Azure AI Project Manager is now **Foundry Project Manager**) ([Foundry RBAC](https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry)).
 - **Cosmos needs a data-plane SQL role assignment** (`Cosmos DB Built-in Data Contributor`, `00000000-0000-0000-0000-000000000002`); ARM roles grant no data access.
-- Cross-region is not special for RBAC: all resources are in `RG-RnD-JagaRupa` in one subscription and tenant, so a role assignment on the Search service in Sweden Central is created exactly like one on Storage in Indonesia Central.
+- Cross-region is not special for RBAC: all resources are in `RG-RnD-JagaRupa` in one subscription and tenant, so a role assignment on the Search service in Southeast Asia is created exactly like one on Storage in Indonesia Central.
 
 ## 1. Identity model
 
 | Identity | Type | Created by | Attached to | Used for |
 |---|---|---|---|---|
-| `id-jr-api` | User-assigned MI (indonesiacentral) | Bicep | `ca-jr-api` | Foundry models + Content Safety (eastus2), Vision (eastus), Search (swedencentral), Cosmos, Blob, Key Vault ref, ACR pull |
+| `id-jr-api` | User-assigned MI (indonesiacentral) | Bicep | `ca-jr-api` | Foundry models + Content Safety (eastus2), Vision (eastus), Search (southeastasia), Cosmos, Blob, Key Vault ref, ACR pull |
 | `id-jr-mcp` | User-assigned MI | Bicep | `ca-jr-mcp` | Scoped Blob, Search, Cosmos access for MCP tools; Key Vault ref; ACR pull |
 | `id-jr-web` | User-assigned MI | Bicep | `ca-jr-web` | ACR pull only (the browser calls `api` directly) |
 | Search system identity | System-assigned on `srch-jr-{env}-{token}` | Bicep (`managedIdentities.systemAssigned`) | Search service | Knowledge source `ks-playbooks` reads Blob `playbooks`; embeddings and KB model calls to `ai-jr-eus2-*` |
@@ -66,8 +66,8 @@ All ARM assignments are created in Bicep (`infra/modules/rbac/all.bicep`), named
 | A2 | `id-jr-api` | Foundry User | `proj-jr-{env}` project (eastus2) | Invoke the Foundry prompt agent, read project connections, run evaluations |
 | A3 | `id-jr-api` | Cognitive Services User | `ai-jr-eus2-*` (eastus2) | Content Safety: `text:analyze`, `image:analyze`, `text:shieldPrompt`, blocklists, groundedness (**PREVIEW**) |
 | A4 | `id-jr-api` | Cognitive Services User | `ai-jr-eus-*` (eastus) | Vision multimodal embeddings 4.0, Read OCR, and the optional image engine `image-mai` (`MAI-Image-2.6-Flash`, **PREVIEW**) |
-| A5 | `id-jr-api` | Search Index Data Contributor | `srch-jr-*` (swedencentral) | Push and query `assets-idx` |
-| A6 | `id-jr-api` | Search Index Data Reader | `srch-jr-*` (swedencentral) | KB `kb-umkm-playbook` retrieve (docs list Reader for retrieve; whether Contributor alone covers it is **UNVERIFIED**, so both are granted) |
+| A5 | `id-jr-api` | Search Index Data Contributor | `srch-jr-*` (southeastasia) | Push and query `assets-idx` |
+| A6 | `id-jr-api` | Search Index Data Reader | `srch-jr-*` (southeastasia) | KB `kb-umkm-playbook` retrieve (docs list Reader for retrieve; whether Contributor alone covers it is **UNVERIFIED**, so both are granted) |
 | A7 | `id-jr-api` | Cosmos DB Built-in Data Contributor (SQL role assignment) | `cosmos-jr-{env}` data scope `/dbs/jr` | All seven containers (`tenants`, `brands`, `assets`, `runs`, `approvals`, `audit` on `/tenantId`; `events` on `/runId` for resumable SSE) |
 | A8 | `id-jr-api` | Storage Blob Data Contributor | `stjr{env}{token}` account | Read/write `originals`, `library`, `assets`, `brandkits`, `playbooks`, `raw-generations` (C2PA-signed originals), `cutouts` (segmented product PNGs) |
 | A9 | `id-jr-api` | Storage Blob Delegator | `stjr{env}{token}` account | Mint user delegation SAS for previews (no account keys) |
@@ -76,7 +76,7 @@ All ARM assignments are created in Bicep (`infra/modules/rbac/all.bicep`), named
 | M1 | `id-jr-mcp` | Storage Blob Data Contributor | container `assets` | Save and read approved assets |
 | M2 | `id-jr-mcp` | Storage Blob Data Reader | containers `library` and `cutouts` | Read Smart Asset Library originals and product cutouts for tool results |
 | M3 | `id-jr-mcp` | Storage Blob Delegator | `stjr{env}{token}` account | Short-lived read SAS in tool responses (delegator only works at account scope or above) |
-| M4 | `id-jr-mcp` | Search Index Data Contributor | `srch-jr-*` (swedencentral) | Query and upsert `assets-idx` (index-level scope is a pilot hardening step, see 2.4) |
+| M4 | `id-jr-mcp` | Search Index Data Contributor | `srch-jr-*` (southeastasia) | Query and upsert `assets-idx` (index-level scope is a pilot hardening step, see 2.4) |
 | M5 | `id-jr-mcp` | Cosmos DB Built-in Data Contributor (SQL) | data scope `/dbs/jr/colls/assets` | Asset metadata only |
 | M6 | `id-jr-mcp` | Key Vault Secrets User | secret `mcp-api-key` | Validate inbound `x-api-key` |
 | M7 | `id-jr-mcp` | AcrPull | `crjr{env}{token}` | Image pull |
@@ -84,7 +84,7 @@ All ARM assignments are created in Bicep (`infra/modules/rbac/all.bicep`), named
 | W1 | `id-jr-web` | AcrPull | `crjr{env}{token}` | Image pull |
 | S1 | Search system identity | Storage Blob Data Reader | container `playbooks` (indonesiacentral) | Knowledge source indexer reads brand books ([Search to Storage with MI](https://learn.microsoft.com/azure/search/search-howto-managed-identities-storage)); widen to account scope only if the KS reports 403 |
 | S2 | Search system identity | Cognitive Services User | `ai-jr-eus2-*` (eastus2) | `embed` vectorizer, `kb-model` (`gpt-5.6-luna`; GPT-6 is not a supported KB model) for KB query planning and image verbalization ([Foundry IQ quickstart](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-foundry-iq-hosted-agent)). Covers the narrower Cognitive Services OpenAI User that vectorizer docs cite |
-| P1 | Foundry project identity | Search Index Data Reader | `srch-jr-*` (swedencentral) | Prompt agent reads `kb-umkm-playbook` via the KB MCP endpoint ([Foundry IQ connect](https://learn.microsoft.com/azure/foundry/agents/how-to/foundry-iq-connect)) |
+| P1 | Foundry project identity | Search Index Data Reader | `srch-jr-*` (southeastasia) | Prompt agent reads `kb-umkm-playbook` via the KB MCP endpoint ([Foundry IQ connect](https://learn.microsoft.com/azure/foundry/agents/how-to/foundry-iq-connect)) |
 | P2 | Foundry project identity | Foundry User | `ai-jr-eus2-*` account | Recommended for project identities at resource scope ([Foundry architecture](https://learn.microsoft.com/azure/foundry/concepts/architecture)) |
 | D1 | Deployer | Owner, or Contributor + Role Based Access Control Administrator | subscription or `RG-RnD-JagaRupa` | Create RG, resources and role assignments (pre-existing, not Bicep) |
 | D2 | Deployer | Search Service Contributor + Search Index Data Contributor | `srch-jr-*` | `postprovision`: create `assets-idx`, `ks-playbooks`, `kb-umkm-playbook`; seed and test |
@@ -109,7 +109,7 @@ Notes:
 ARM role assignment on a cross-region resource (same RG):
 
 ```bicep
-resource search 'Microsoft.Search/searchServices@2025-05-01' existing = { name: searchName }          // swedencentral
+resource search 'Microsoft.Search/searchServices@2025-05-01' existing = { name: searchName }          // southeastasia
 resource foundry 'Microsoft.CognitiveServices/accounts@2025-06-01' existing = { name: foundryName }  // eastus2
 
 var roles = {
@@ -170,10 +170,10 @@ Equivalent via the AVM Cosmos module param `sqlRoleAssignments: [{ principalId, 
 |---|---|---|
 | `api` (indonesiacentral) to Foundry / Content Safety (eastus2) | UAMI token, A1 to A3 | `customSubDomainName` on the account (Entra auth needs it) |
 | `api` to Vision + optional `image-mai` engine (eastus) | UAMI token, A4 | `customSubDomainName` |
-| `api`, `mcp` to Search (swedencentral) | UAMI token, A5, A6, M4 | `disableLocalAuth: true` means RBAC only; no keys to leak |
-| Search (swedencentral) to Blob (indonesiacentral) | Search system MI, S1 | Blob stays on public endpoint + RBAC (no firewall) for the hackathon; if a Storage firewall is added later, re-check the Search trusted-service and region rules in the linked Search to Storage doc |
-| Search (swedencentral) to Foundry (eastus2) | Search system MI, S2 | Keyless connections avoid the same-region rule for billable skills ([21 section 3.2](../research/technical/21-region-placement.md#32-same-region-requirements-and-how-the-placement-satisfies-them)); cross-region KB model calls are **UNVERIFIED** (spike S4) |
-| Foundry project (eastus2) to Search KB (swedencentral) | Project MI, P1, `RemoteTool` connection (**PREVIEW**) | **UNVERIFIED** cross-region (spike S4) |
+| `api`, `mcp` to Search (southeastasia) | UAMI token, A5, A6, M4 | `disableLocalAuth: true` means RBAC only; no keys to leak |
+| Search (southeastasia) to Blob (indonesiacentral) | Search system MI, S1 | Blob stays on public endpoint + RBAC (no firewall) for the hackathon; if a Storage firewall is added later, re-check the Search trusted-service and region rules in the linked Search to Storage doc |
+| Search (southeastasia) to Foundry (eastus2) | Search system MI, S2 | Keyless connections avoid the same-region rule for billable skills ([21 section 3.2](../research/technical/21-region-placement.md#32-same-region-requirements-and-how-the-placement-satisfies-them)); cross-region KB model calls are **UNVERIFIED** (spike S4) |
+| Foundry project (eastus2) to Search KB (southeastasia) | Project MI, P1, `RemoteTool` connection (**PREVIEW**) | **UNVERIFIED** cross-region (spike S4) |
 | Foundry prompt agent (eastus2) to `ca-jr-mcp` (indonesiacentral) | `x-api-key` from project connection `jr-mcp` | `ca-jr-mcp` has **external** ingress (00-conventions); the header is the only gate, so the key is mandatory on every route except `/healthz` |
 
 ## 4. Environment variable catalog

@@ -32,9 +32,9 @@
 | Inter-region data transfer out | indonesiacentral | 0.072 per GB | Retail API ("Standard Inter-Region Data Transfer") |
 | Inter-region data transfer out | eastus2 | 0.02 per GB | Retail API; **UNVERIFIED** whether US to Asia is billed at this rate or an intercontinental rate, check the [bandwidth page](https://azure.microsoft.com/pricing/details/bandwidth/) |
 | Internet egress | indonesiacentral | first tier 0.00, then 0.08 to 0.12 per GB | Retail API (tiered) |
-| AI Search Basic / S1 | swedencentral | 0.101 / 0.336 per hour | Retail API |
-| Semantic ranker (Standard plan, beyond free) | swedencentral | 1.00 per 1K queries | Retail API; Free plan in 00 = 1,000 queries/month |
-| Agentic retrieval tokens, low / medium effort | swedencentral | 0.022 / 0.10 per 1M | Retail API; free allowance meters exist |
+| AI Search Basic / S1 | southeastasia | 0.101 / 0.336 per hour | Retail API |
+| Semantic ranker (Standard plan, beyond free) | southeastasia | 1.00 per 1K queries | Retail API; Free plan in 00 = 1,000 queries/month |
+| Agentic retrieval tokens, low / medium effort | southeastasia | 0.022 / 0.10 per 1M | Retail API; free allowance meters exist |
 | `gpt-6-luna` Global input / output (`chat`) | eastus2 | 0.10 / 0.50 per 1M tokens (cached input 0.01) | Retail API (Data Zone: 0.11 / 0.55) |
 | `gpt-6-sol` Global input / output (`vision-judge`, `chat-fallback`) | eastus2 | 2.00 / 10.00 per 1M tokens (cached input 0.20) | Retail API (Data Zone: 2.20 / 11.00) |
 | `gpt-6-astra` | eastus2 | Excluded by user decision (2026-09-29, too pricey): no deployment, not in any total | n/a |
@@ -72,7 +72,7 @@ Assumptions: about 250 runs in total (spikes, development, 5 golden-set passes o
 | eastus2 | `ai-jr-eus2-*` model usage | 250 runs at about 0.141 (UMKM borderline, cap 2) to 0.192 (always escalate, default engine) + spikes S1/S3 (about 5) + per-engine golden-set evals and red-team scan with the Sol `high` eval judge (about 7 to 20; FLUX runs about 0.23 to 0.26) | 45 to 70 |
 | eastus2 | Content Safety (same account) | included in per-run cost | (in runs) |
 | eastus | `ai-jr-eus-*` Vision | about 750 calls | 0.50 |
-| swedencentral | `srch-jr-{env}-*` Basic | 48 h; semantic ranker Free plan; agentic retrieval inside free allowance | 4.85 |
+| southeastasia | `srch-jr-{env}-*` Basic | 48 h; semantic ranker Free plan; agentic retrieval inside free allowance | 4.85 |
 | cross-region | Egress | about 2 GB | < 0.50 |
 | **Total** | | | **about 53 to 92, plan for 110** |
 
@@ -96,8 +96,8 @@ Two scenarios. **P-UMKM:** 150 active UMKM x 10 runs = 1,500 runs. **P-Mixed:** 
 | eastus2 | Content Safety | 3 images + 4 text records per run | 6 | 7 |
 | eastus2 | Foundry evaluations | weekly golden set + judge tokens (Sol `high`) | 12 | 12 |
 | eastus | Vision (Read + embeddings) | 3 calls per run (**ESTIMATE**) | 3 | 4 |
-| swedencentral | AI Search Basic | 730 h | 74 | 74 |
-| swedencentral | Semantic ranker, agentic retrieval | about 3 queries per run; above 1,000/month needs the Standard semantic plan (00 says Free: change 00 for pilot) | 4 | 6 |
+| southeastasia | AI Search Basic | 730 h | 74 | 74 |
+| southeastasia | Semantic ranker, agentic retrieval | about 3 queries per run; above 1,000/month needs the Standard semantic plan (00 says Free: change 00 for pilot) | 4 | 6 |
 | cross-region | Egress | section 4 | 2 | 3 |
 | **Total** | | | **about 440** | **about 705** |
 | Pilot hardening add-ons ([11](11-security-hardening-for-pilot.md)) | Front Door Premium, private endpoints (about 7 to 8 per endpoint per month each), ACA Dedicated Plan Management (about 73), Defender plans | **ESTIMATE**, not in totals | +250 to 450 | +250 to 450 |
@@ -108,7 +108,7 @@ Switching UMKM tenants to always-escalate adds about USD 48/month at P-UMKM volu
 
 ### 3.1 Default UMKM run (1 hero + 3 channel resizes by the Composer)
 
-All figures **ESTIMATE**. Effort per 00: `chat` (`gpt-6-luna`) `xhigh` on every call, `vision-judge` (`gpt-6-sol`) `high`; about 3K reasoning tokens per call billed as output (**UNVERIFIED**). "Always" sends every run to the Sol verdict (enterprise default, `JUDGE_ESCALATION_MODE` `always`); "Borderline" escalates only runs whose first-pass score is within `JUDGE_BORDERLINE_MARGIN` (8 rubric points) of the threshold, about 30% of runs (UMKM default).
+All figures **ESTIMATE**. Effort per 00: `chat` (`gpt-6-luna`) `xhigh` on every call, `vision-judge` (`gpt-6-sol`) `high`; about 3K reasoning tokens per call billed as output (**UNVERIFIED**). "Always" sends every run to the Sol verdict (worst case for comparison only; there is no escalation mode setting); "Borderline" escalates only runs whose first-pass score is within `JUDGE_BORDERLINE_MARGIN` (8 rubric points) of the threshold, about 30% of runs (UMKM default).
 
 | Component | Assumption | Always | Borderline |
 |---|---|---|---|
@@ -125,7 +125,7 @@ All figures **ESTIMATE**. Effort per 00: `chat` (`gpt-6-luna`) `xhigh` on every 
 
 Recommended UMKM default: borderline escalation with the cap of 2, **about USD 0.141 (IDR 2,520)**, which meets the USD 0.14 target. Enterprise: always escalate. Range: **about 0.10** (pass at iteration 1, no refine, no escalation) to **about 0.43** (3 iterations, 2 refines, `high` final, always escalate). If every Guardian and Slop call ran on `gpt-6-sol` at `high` (no Luna first pass): about 0.29. Per deliverable (4 channel images from one run, recommended default): about **USD 0.035 (IDR 630)**. Fully loaded at P-UMKM volume (fixed costs about USD 180 / 1,500 runs): about **USD 0.26 per run**. Effort is not a cost lever: `xhigh` on Luna and `high` on Sol are fixed by the user decision in 00, and `max` effort is never used. Base numbers from [22 section 2.2](../research/technical/22-model-selection.md#22-cost-per-umkm-run-1-hero--3-code-composited-channel-resizes), recomputed for the effort settings.
 
-**Per image engine** (same UMKM pattern: 2 low drafts, 1 medium final, 0.8 refine edits, no iteration cap; run cost = image cost + 0.079 with always escalate, or + about 0.047 with borderline escalation; image costs from [22 section 3.4](../research/technical/22-model-selection.md#34-per-run-cost-by-image-engine-umkm-default-pattern-2-low-drafts-1-medium-final-08-refine-edits-run-usd--image--0079-with-judge_escalation_modealways-image--about-0047-with-borderline)). The UI shows this estimate in IDR next to each engine before the run, using the tenant's escalation mode.
+**Per image engine** (same UMKM pattern: 2 low drafts, 1 medium final, 0.8 refine edits, no iteration cap; run cost = image cost + 0.079 with always escalate, or + about 0.047 with borderline escalation; image costs from [22 section 3.4](../research/technical/22-model-selection.md#34-per-run-cost-by-image-engine-umkm-default-pattern-2-low-drafts-1-medium-final-08-refine-edits-run-usd--image--0079-with-judge_escalation_modealways-image--about-0047-with-borderline)). The UI shows this estimate in IDR next to each engine before the run, using borderline escalation.
 
 | Engine (deployment) | Image USD per run | Run USD, always (IDR) | Run USD, borderline (IDR) | vs 0.14 target |
 |---|---|---|---|---|
@@ -141,7 +141,7 @@ Telemetry reports the same number per run as `jagarupa.cost_usd_est_total` ([08 
 
 ### 3.2 Enterprise run (bank)
 
-Portrait or wide formats at `high` quality for approved finals, up to 3 channels regenerated rather than resized, Guardian at every iteration with `JUDGE_ESCALATION_MODE` `always` (Sol `high` verdict each iteration, about 0.046 per call; Luna `xhigh` for text): about **USD 0.68 to 1.80** per run (**ESTIMATE**, [07](../research/business/07-umkm-segment.md) upper bound plus the effort settings), planning value 0.83.
+Portrait or wide formats at `high` quality for approved finals, up to 3 channels regenerated rather than resized, Guardian at every iteration with every verdict escalated (Sol `high` verdict each iteration, about 0.046 per call; Luna `xhigh` for text): about **USD 0.68 to 1.80** per run (**ESTIMATE**, [07](../research/business/07-umkm-segment.md) upper bound plus the effort settings), planning value 0.83.
 
 ### 3.3 Margin check against the UMKM plans
 
@@ -165,8 +165,8 @@ Levers to reach the IDR 1,500 to 2,500 target (in order of impact): (1) two-stag
 | F1/F3 `indonesiacentral` to `eastus2`: photos, refs (base64 +33%), prompts, Content Safety payloads | about 4 MB | 0.072 per GB | 0.52 |
 | F2 `eastus2` to `indonesiacentral`: generated images (base64) and JSON | about 6 MB | 0.02 per GB (**UNVERIFIED** intercontinental) | 0.22 (up to about 1.70 at intercontinental rates) |
 | F4 `indonesiacentral` to `eastus`: pixels for Vision | about 2 MB | 0.072 per GB | 0.26 |
-| F5 `indonesiacentral` to `swedencentral`: index docs and queries (no image bytes) | under 0.1 MB | 0.072 per GB | < 0.02 |
-| F6/F7 `swedencentral` to `eastus2` / `indonesiacentral`: KB planning, indexer reads of brand books | small | | < 0.10 |
+| F5 `indonesiacentral` to `southeastasia`: index docs and queries (no image bytes) | under 0.1 MB | 0.072 per GB | < 0.02 |
+| F6/F7 `southeastasia` to `eastus2` / `indonesiacentral`: KB planning, indexer reads of brand books | small | | < 0.10 |
 | Internet egress to users (web, SAS downloads) | about 10 MB | first tier free, then about 0.08 to 0.12 | 0 at pilot size |
 | **Total** | | | **about 1 to 3** |
 
@@ -244,7 +244,7 @@ az consumption budget create-with-rg -g RG-RnD-JagaRupa --budget-name budget-jr-
 | Final quality | `medium` | `high` only after human approval of a draft | `high` is 4x `medium` |
 | Size | 1024x1024; channel crops by Composer | native aspect per channel | Non-square sizes cost more tokens |
 | Max iterations | 2 | 3 ([13](../research/technical/13-guardrails-and-safety.md) loop cap) | Each iteration adds a first-pass check (and in `always` mode a Sol verdict) and often an edit |
-| Judge escalation (`JUDGE_ESCALATION_MODE`, `JUDGE_BORDERLINE_MARGIN`) | `borderline`, margin 8 rubric points (about 30% of runs) | `always` | Each Sol `high` verdict is about 0.046; `always` adds about 0.032 per UMKM run |
+| Judge escalation (fixed borderline, `JUDGE_BORDERLINE_MARGIN`) | `borderline`, margin 8 rubric points (about 30% of runs) | `always` (no longer a setting) | Each Sol `high` verdict is about 0.046; `always` adds about 0.032 per UMKM run |
 | Reasoning effort | Luna `xhigh`, Sol `high` (fixed, 00) | Same | Not tunable per tenant; the api rejects Sol above `high` |
 | Refine strategy | Masked edit | Masked edit | Cheaper and keeps unmasked pixels |
 | Streaming partial images | 1 | 2 | Partials add output tokens (**UNVERIFIED** amount for `gpt-image-2`) |
@@ -328,7 +328,7 @@ az monitor log-analytics workspace delete -g RG-RnD-JagaRupa -n log-jr-dev --for
 
 ## Sources
 
-- Azure Retail Prices API: https://prices.azure.com/api/retail/prices (queried 2026-09-29: Container Apps, Container Registry, Log Analytics, Storage, Cosmos DB, Key Vault, Bandwidth for `indonesiacentral`/`eastus2`; AI Search for `swedencentral`; Foundry Models and Content Safety for `eastus2`)
+- Azure Retail Prices API: https://prices.azure.com/api/retail/prices (queried 2026-09-29: Container Apps, Container Registry, Log Analytics, Storage, Cosmos DB, Key Vault, Bandwidth for `indonesiacentral`/`eastus2`; AI Search for `swedencentral` and `southeastasia` (same Basic, S1, semantic ranker and agentic retrieval prices, rechecked 2026-09-30); Foundry Models and Content Safety for `eastus2`)
 - Container Apps billing: https://learn.microsoft.com/azure/container-apps/billing
 - Container Apps private endpoint billing: https://learn.microsoft.com/azure/container-apps/private-endpoints-with-dns
 - Create and manage budgets: https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets

@@ -354,7 +354,7 @@ escalation | join kind=leftouter judge on tier
 | project tier, runs, escalation_rate, judge_calls, judge_p50_s, judge_p95_s
 ```
 
-Expect `escalation_rate` near 0.30 for `umkm` (`JUDGE_ESCALATION_MODE` `borderline`, `JUDGE_BORDERLINE_MARGIN` 8) and 1.00 for `enterprise` (`always`). A UMKM rate well above 0.30 pushes cost toward the always-escalate figure in [09](09-cost-and-teardown.md).
+Expect `escalation_rate` near 0.30 for `umkm` (borderline only, `JUDGE_BORDERLINE_MARGIN` 8). A rate well above 0.30 pushes cost toward the always-escalate figure in [09](09-cost-and-teardown.md).
 
 ## 4. Azure Monitor alerts
 
@@ -537,7 +537,7 @@ Check [Azure status](https://azure.status.microsoft/) and Service Health for the
 |---|---|---|---|
 | `eastus2` (`ai-jr-eus2-*`: all models, guardrails, Content Safety, Foundry project) | No generation, no Guardian, no copy | Switch demo to cached replay ([05](05-deployment-runbook.md)); image engine `MAI-Image-2.6-Flash` (`image-mai` on `ai-jr-eus-*`, `eastus`, **PREVIEW**) only if deployed with `JR_DEPLOY_IMAGE_MAI=true`, preview allowed and guardrail replicated; text roles have no in-region fallback | Pre-provision a standby AIServices account (e.g. `swedencentral`, tier 3) with the same deployment names and guardrail; flip `AZURE_OPENAI_ENDPOINT` / `AZURE_AI_ENDPOINT`. Needs a 00 change. Global Standard already routes inference globally, but the resource endpoint is regional |
 | `eastus` (`ai-jr-eus-*`: Vision embeddings, Read OCR) | No image vectors, no OCR diff (Slop SLP-C07) | Feature flag `VISION_ENABLED=false`: skip image vectors (optional field), use `vision-judge` for text-in-image checks (less deterministic) | `visionLocation=swedencentral` redeploy (doc 21) |
-| `swedencentral` (`srch-jr-*`: `assets-idx`, `kb-umkm-playbook`) | No asset search, no Foundry IQ | Serve brand rules from the cached `BrandContext` in Cosmos `brandkits`/`brands`; disable "find similar" in UI | No in-policy region left; needs user approval for Southeast Asia or Central US (doc 21 Q1); re-index from Blob `library`/`assets` + Cosmos `assets` |
+| `southeastasia` (`srch-jr-*`: `assets-idx`, `kb-umkm-playbook`) | No asset search, no Foundry IQ | Serve brand rules from the cached `BrandContext` in Cosmos `brandkits`/`brands`; disable "find similar" in UI | Needs user approval for another region (for example Central US; Search moved from Sweden Central to Southeast Asia on 2026-09-30); re-index from Blob `library`/`assets` + Cosmos `assets` |
 | `indonesiacentral` (apps, data, monitoring) | Whole product down | Fallback video | Redeploy app tier with `appLocation=eastus2` (doc 21 section 10, first row); Blob ZRS and Cosmos backups are residency-restricted to Indonesia, so data restore waits for region recovery. Document this RPO/RTO stance in [11](11-security-hardening-for-pilot.md) |
 
 ### 7.6 Quota exhaustion during the demo

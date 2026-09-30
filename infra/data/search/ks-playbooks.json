@@ -8,8 +8,14 @@
     "isADLSGen2": false,
     "ingestionParameters": {
       "disableImageVerbalization": true,
-      "chatCompletionModel": {"kind": "azureOpenAI", "azureOpenAIParameters": {"resourceUri": "{{AOAI}}", "deploymentId": "kb-model", "modelName": "gpt-5.6-luna"}},
-      "embeddingModel": {"kind": "azureOpenAI", "azureOpenAIParameters": {"resourceUri": "{{AOAI}}", "deploymentId": "embed", "modelName": "text-embedding-3-large"}},
+      "embeddingModel": {
+        "kind": "azureOpenAI",
+        "azureOpenAIParameters": {
+          "resourceUri": "{{AOAI}}",
+          "deploymentId": "embed",
+          "modelName": "text-embedding-3-large"
+        }
+      },
       "contentExtractionMode": "minimal"
     }
   }

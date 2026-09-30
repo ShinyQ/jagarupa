@@ -47,12 +47,23 @@ jobs:
       E2E_MAX_IMAGE_RUNS: "1"
       E2E_IMAGE_RUN_KINDS: ""
     steps:
-      - name: Preflight (pipeline identity bootstrapped?)
+      - name: Preflight (pipeline identity bootstrapped and granted?)
         id: preflight
         env:
           CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          CD_ENABLED: ${{ vars.JR_CD_ENABLED }}
         run: |
-          if [ -z "$CLIENT_ID" ]; then
+          if [ -n "$CLIENT_ID" ] && [ "$CD_ENABLED" != "true" ]; then
+            {
+              echo "## Deploy skipped"
+              echo ""
+              echo "\`sp-jr-gh-dev\` exists but \`vars.JR_CD_ENABLED\` is not \`true\`: its RG role assignments"
+              echo "(Contributor, conditioned RBAC Administrator, AcrPush) still wait for an Owner (issue needs-owner-rbac)."
+              echo "Set \`JR_CD_ENABLED=true\` in the \`dev\` environment once they exist."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice::Deploy skipped: vars.JR_CD_ENABLED is not true."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$CLIENT_ID" ]; then
             {
               echo "## Deploy skipped"
               echo ""

@@ -9,9 +9,9 @@ Diagram: [overall-flow section 7](../architecture/overall-flow.md#7-azure-topolo
 | Region | Tier | Hosts |
 |---|---|---|
 | `indonesiacentral` | 1 | Container Apps (`ca-jr-web`, `ca-jr-api`, `ca-jr-mcp`), ACR, Storage, Cosmos DB, Key Vault, Log Analytics, App Insights |
-| `eastus2` | 2 | Foundry resource + project, GPT-6 (`gpt-6-luna` for `chat`, `gpt-6-sol` for `vision-judge` and `chat-fallback`; effort Luna `xhigh`, Sol `high` ceiling), `gpt-5.6-luna` (`kb-model` for Foundry IQ), `text-embedding-3-large`, image engines (`gpt-image-2` default, optional `gpt-image-2.5-flare` / `-sunburst`, `FLUX.2-pro`, `FLUX.1-Kontext-pro`, `gpt-image-1-mini`, `gpt-image-1.5`), Content Safety guardrails, evaluations |
+| `eastus2` | 2 | Foundry resource + project, GPT-6 (`gpt-6-luna` for `chat`, `gpt-6-sol` for `vision-judge` and `chat-fallback`; effort Luna `xhigh`, Sol `high` ceiling), `gpt-5.6-luna` (`kb-model` for Foundry IQ), `text-embedding-3-large`, image engines (`gpt-image-2` default, optional `gpt-image-2.5-flare`, `FLUX.2-pro`, `FLUX.1-Kontext-pro`, `gpt-image-1-mini`, `gpt-image-1.5`), Content Safety guardrails, evaluations |
 | `eastus` | 2 | Vision multimodal embeddings, Read OCR, optional `MAI-Image-2.6-Flash` image engine (`image-mai`, **PREVIEW**) |
-| `swedencentral` | 3 | AI Search (semantic ranker, Foundry IQ knowledge base) |
+| `southeastasia` | 3 | AI Search (semantic ranker, Foundry IQ knowledge base) |
 
 ## Reading order
 
@@ -40,13 +40,13 @@ Diagram: [overall-flow section 7](../architecture/overall-flow.md#7-azure-topolo
 
 | Item | Where | Status |
 |---|---|---|
-| Foundry IQ knowledge base across regions (Search in Sweden Central, models in East US 2) | 01, 05, 07; spike S4 | UNVERIFIED, fallback: small AIServices account in Sweden Central |
+| Foundry IQ knowledge base across regions (Search in Southeast Asia, models in East US 2) | 01, 05, 07; spike S4 | UNVERIFIED, fallback: small AIServices account in Southeast Asia |
 | Foundry project tracing to App Insights in Indonesia Central | 08 | UNVERIFIED |
 | `gpt-image-2` default quota 5 to 9 req/min; plan for 5 and request increase (`gpt-image-2.5-*` fixed at 5 RPM) | 02, 08, 10 | Request on day 0 |
 | `gpt-image-1.5` / `gpt-image-1-mini` engines are limited access | 02, 03 | Apply on day 0 or leave disabled |
 | MAI-Image request route and deployment format; `gpt-image-2.5-*` region availability in `eastus2` | 03, 07 | UNVERIFIED |
 | Foundry IQ does not support GPT-6 as KB model: `kb-model` = `gpt-5.6-luna` is the only exception to "GPT-6 for all roles" | 00, 07, 10; [22](../research/technical/22-model-selection.md) | Decided (forced by docs) |
-| GPT-6 support in Foundry Agent Service (`jr-brand-agent`) and in Foundry AI-assisted evaluators (judge) | 06, 07, 10 | UNVERIFIED; fallback: `kb-model` (`gpt-5.6-luna`) |
+| GPT-6 support in Foundry Agent Service (`jr-playbook-agent`) and in Foundry AI-assisted evaluators (judge) | 06, 07, 10 | UNVERIFIED; fallback: `kb-model` (`gpt-5.6-luna`) |
 | FLUX has no built-in content filter: Content Safety on every FLUX output (drafts included) | 07 (C-25), 10, 11 | Enforce in the provider base class; whether `jr-guardrail` attaches to FLUX / MAI is UNVERIFIED |
 | Semantic ranker Free plan (1,000 queries/month) too small for a pilot | 09, 11 | Switch to Standard plan for pilot |
 | Event subscription must allow all 4 regions and role assignments | 02 | Ask organizers |

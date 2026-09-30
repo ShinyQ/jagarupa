@@ -20,6 +20,16 @@ def _put(ctx, kind: str, name: str, body: dict, api: str):
 
 def run(ctx) -> dict:
     started = now()
+    if not ctx.role_assignments_deployed:
+        # The knowledge source validates at creation that the Search identity can read `playbooks`.
+        return result(
+            "30_knowledge",
+            "skip",
+            "waiting for role assignments (Search identity cannot read blobs yet)",
+            started,
+            resource="ks-playbooks",
+            missingRole="S1 Storage Blob Data Reader for the Search identity on container playbooks",
+        )
     storage_id = (
         f"/subscriptions/{SUBSCRIPTION_ID}/resourceGroups/{RESOURCE_GROUP}"
         f"/providers/Microsoft.Storage/storageAccounts/{ctx.get('AZURE_STORAGE_ACCOUNT_NAME')}"
