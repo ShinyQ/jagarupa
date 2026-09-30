@@ -319,7 +319,9 @@
               "enum": [
                 "runs.start",
                 "runs.cancel",
-                "settings.update"
+                "settings.update",
+                "library.read",
+                "library.write"
               ],
               "type": "string"
             },

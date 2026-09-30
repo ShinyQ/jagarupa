@@ -30,6 +30,7 @@ class RunCancelled(Exception):
 class KindResult:
     actual_credits: int
     result: dict[str, Any] = field(default_factory=dict)
+    reason: str | None = None
 
 
 @dataclass

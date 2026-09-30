@@ -1,0 +1,113 @@
+# Smart Asset Library rules as data (feature 003, constitution III). One set, no tier.
+# Thresholds are starting values from research R4, R8, R9; recalibrate with
+# `uv run python -m scripts.calibrate_library` and bump `version` when values change.
+version: 1
+
+caps:
+  maxBatchFiles: 30
+  maxFileBytes: 10485760
+  maxActiveAssets: 300
+  maxIngestPer30Days: 150
+
+acceptedMimes: [image/jpeg, image/png, image/webp, image/heic, image/heif]
+
+# Category list (FR-014). Labels live in messages/{id,en}.json under library.category.<id>.
+categories:
+  - product
+  - packaging
+  - logo
+  - store_front
+  - store_interior
+  - staff
+  - owner
+  - prop
+  - background
+  - lifestyle
+  - menu
+  - other
+
+# Categories that are segmented and clustered into products.
+productCategories: [product, packaging]
+# Categories that always need a consent decision (FR-041).
+consentCategories: [staff, owner]
+
+quality:
+  weights: {blur: 0.35, exposure: 0.25, resolution: 0.15, framing: 0.25}
+  bands: {good: 70, fair: 50}
+  # Laplacian variance mapped linearly to 0..100 between these limits.
+  blurVarianceMin: 20
+  blurVarianceMax: 400
+  # Resolution sub-score: short side at or above `fullShortSide` scores 100.
+  resolution: {fullShortSide: 1600, lowShortSide: 800}
+  exposure:
+    darkMean: 0.25
+    brightMean: 0.8
+    clipShareMax: 0.08
+    backlitDelta: 0.25
+  # Default framing score when neither the model nor segmentation gives one.
+  framingDefault: 70
+
+# Retake tip catalog v1 (contracts/retake-tips.md). Order = severity (first is most severe).
+retakeTips:
+  maxTips: 3
+  catalog:
+    - {id: RT-BLUR, trigger: {subScore: blur, below: 40}}
+    - {id: RT-DARK, trigger: {exposure: dark}}
+    - {id: RT-BRIGHT, trigger: {exposure: bright}}
+    - {id: RT-BACKLIT, trigger: {exposure: backlit}}
+    - {id: RT-LOWRES, trigger: {subScore: resolution, below: 40}}
+    - {id: RT-CUTOFF, trigger: {framingIssue: cut_off, cutoutReason: touches_edge}}
+    - {id: RT-SMALL, trigger: {framingIssue: too_small, cutoutReason: fg_too_small}}
+    - {id: RT-CLUTTER, trigger: {framingIssue: cluttered}}
+    - {id: RT-TILT, trigger: {framingIssue: tilted}}
+    - {id: RT-GLARE, trigger: {framingIssue: glare}}
+    - {id: RT-TEXT, trigger: {framingIssue: text_unreadable}}
+
+duplicates:
+  phashMax: 6
+  imageCosMin: 0.95
+  phashOnlyMax: 4
+  knn: 10
+
+clusters:
+  imageCosJoin: 0.80
+  nameSimMin: 0.6
+  imageCosAlone: 0.88
+  knn: 10
+
+cutout:
+  fgMin: 0.05
+  fgMax: 0.90
+  dominantComponentMin: 0.85
+  holesMax: 0.02
+  inferenceLongEdge: 1024
+
+colors:
+  k: 5
+  iterations: 10
+  sampleLongEdge: 128
+  mergeDeltaE: 8
+
+images:
+  workingLongEdge: 2048
+  thumbLongEdge: 512
+  modelLongEdge: 1536
+
+concurrency:
+  assetsPerRun: 4
+  modelCalls: 6
+  segmenterWorkers: 1
+
+segmenter:
+  model: birefnet-general-lite
+  fallbackModel: isnet-general-use
+
+batch:
+  expiryMinutes: 60
+  keepCommittedDays: 7
+
+reconcile:
+  intervalSeconds: 60
+  imageVectorRetryMinutes: 10
+  imageVectorMaxRetries: 6
+  quarantinePurgeDays: 30

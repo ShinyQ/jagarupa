@@ -17,7 +17,19 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-AUDIT_ACTIONS = {"tenant.created", "settings.updated", "demo.refused", "g1.blocked"}
+AUDIT_ACTIONS = {
+    "tenant.created",
+    "settings.updated",
+    "demo.refused",
+    "g1.blocked",
+    "library.asset_deleted",
+    "library.consent_changed",
+    "library.asset_quarantined",
+    "library.safety_confirmed",
+    "library.sku_merged",
+    "library.sku_split",
+    "library.duplicate_overridden",
+}
 
 
 class AuditRepository(Protocol):

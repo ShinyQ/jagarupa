@@ -215,7 +215,7 @@ class RunService:
                 sp.set_attribute("jagarupa.outcome", "succeeded")
             settlement = await self.ledger.settle(ctx, run.id, reserved, result.actual_credits)
             await self._finish(
-                active, run, "succeeded", None, None, settlement, result=result.result
+                active, run, "succeeded", result.reason, None, settlement, result=result.result
             )
         except asyncio.CancelledError:
             # api shutdown: restart recovery ends the run (research R9).

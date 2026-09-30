@@ -40,7 +40,8 @@
         "guardrail.blocked",
         "run.succeeded",
         "run.failed",
-        "run.cancelled"
+        "run.cancelled",
+        "library.asset_processed"
       ]
     },
     "ts": {
@@ -167,6 +168,22 @@
                   "properties": {
                     "data": {
                       "$ref": "#/$defs/terminal"
+                    }
+                  }
+                },
+                "else": {
+                  "if": {
+                    "properties": {
+                      "type": {
+                        "const": "library.asset_processed"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "data": {
+                        "$ref": "#/$defs/libraryAssetProcessed"
+                      }
                     }
                   }
                 }
@@ -348,6 +365,82 @@
         "result": {
           "type": "object",
           "description": "Kind-specific references, no binary data"
+        }
+      }
+    },
+    "libraryAssetProcessed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assetId",
+        "status",
+        "processed",
+        "total"
+      ],
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "pattern": "^la-[0-9A-Za-z]{10,40}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "needs_review",
+            "duplicate",
+            "quarantined",
+            "failed"
+          ]
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "product",
+            "packaging",
+            "logo",
+            "store_front",
+            "store_interior",
+            "staff",
+            "owner",
+            "prop",
+            "background",
+            "lifestyle",
+            "menu",
+            "other"
+          ]
+        },
+        "qualityBand": {
+          "type": "string",
+          "enum": [
+            "good",
+            "fair",
+            "poor"
+          ]
+        },
+        "skuClusterId": {
+          "type": "string",
+          "pattern": "^sku-[0-9A-Za-z]{10,40}$"
+        },
+        "duplicateOf": {
+          "type": "string",
+          "pattern": "^la-[0-9A-Za-z]{10,40}$"
+        },
+        "peopleConsentRequired": {
+          "type": "boolean"
+        },
+        "reasonCode": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "processed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
         }
       }
     }

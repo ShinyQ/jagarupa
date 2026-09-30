@@ -113,5 +113,11 @@ async def test_me_returns_only_own_tenant(env):
         me = (await client.get("/api/v1/me")).json()
         assert me["activeTenant"]["tenantId"] == TENANT_A
         assert me["roles"] == ["owner"]
-        assert set(me["permissions"]) == {"runs.start", "runs.cancel", "settings.update"}
+        assert set(me["permissions"]) == {
+            "runs.start",
+            "runs.cancel",
+            "settings.update",
+            "library.read",
+            "library.write",
+        }
         assert "tier" not in me["activeTenant"]

@@ -15,3 +15,4 @@ plans:
 # Credits per run kind (later kinds add preview 1, final 4 per doc 19).
 runKindPrices:
   self_test: 1
+  library_ingest: 0

@@ -18,6 +18,7 @@ EVENT_TYPES: tuple[str, ...] = (
     "run.succeeded",
     "run.failed",
     "run.cancelled",
+    "library.asset_processed",
 )
 TERMINAL_EVENT_TYPES: frozenset[str] = frozenset({"run.succeeded", "run.failed", "run.cancelled"})
 TERMINAL_EVENT_FOR_STATE = {

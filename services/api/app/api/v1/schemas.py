@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.tenancy.models import Permission
+
 Locale = Literal["id", "en"]
 
 
@@ -47,7 +49,7 @@ class MeResponse(BaseModel):
     demo: bool
     activeTenant: TenantOut
     roles: list[Literal["owner"]]
-    permissions: list[Literal["runs.start", "runs.cancel", "settings.update"]] = []
+    permissions: list[Permission] = []
 
 
 class IdentityResolveRequest(BaseModel):

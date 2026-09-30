@@ -8,13 +8,15 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 Role = Literal["owner"]
-Permission = Literal["runs.start", "runs.cancel", "settings.update"]
+Permission = Literal[
+    "runs.start", "runs.cancel", "settings.update", "library.read", "library.write"
+]
 Locale = Literal["id", "en"]
 Plan = Literal["free", "demo"]
 
 # FR-014: the owner is the only role.
 ROLE_PERMISSIONS: dict[str, tuple[Permission, ...]] = {
-    "owner": ("runs.start", "runs.cancel", "settings.update"),
+    "owner": ("runs.start", "runs.cancel", "settings.update", "library.read", "library.write"),
 }
 
 
