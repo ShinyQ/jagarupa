@@ -1,0 +1,13 @@
+{
+  "period": "month",
+  "computedAt": "2026-10-05T02:10:00Z",
+  "creditsAvailable": 9,
+  "assetsMade": 10,
+  "finalCompliance": {
+    "passed": 9,
+    "total": 10
+  },
+  "moneySavedIdr": 324800,
+  "modelVersion": "value-1",
+  "empty": false
+}

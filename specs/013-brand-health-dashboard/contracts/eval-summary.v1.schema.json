@@ -1,0 +1,449 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/health/eval-summary.v1.schema.json",
+  "title": "Eval summary v1 (published by 016, read by 013)",
+  "description": "One golden-set evaluation run summary. Stored in Cosmos jr/tenants partition _platform, type eval_summary, id ev-<evalRunId>. Contains no tenant ids, run ids, brief text, prompts or image URLs. Flat (no anyOf, oneOf, allOf). Writers (016) validate strictly against the version they declare; the 013 reader accepts any 1.x and ignores properties added by newer minor versions; other majors are skipped.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "tenantId",
+    "schemaVersion",
+    "evalRunId",
+    "datasetVersion",
+    "goldenSetId",
+    "status",
+    "startedAt",
+    "completedAt",
+    "codeVersion",
+    "briefCounts",
+    "metrics",
+    "perEngine",
+    "agreement",
+    "abTest",
+    "redTeam",
+    "reportUrl"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^ev-[0-9A-Za-z_-]{6,60}$"
+    },
+    "type": {
+      "const": "eval_summary"
+    },
+    "tenantId": {
+      "const": "_platform"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "evalRunId": {
+      "type": "string",
+      "pattern": "^[0-9A-Za-z_-]{6,60}$"
+    },
+    "datasetVersion": {
+      "type": "string",
+      "pattern": "^v[0-9]+$"
+    },
+    "goldenSetId": {
+      "type": "string",
+      "description": "For example jr-golden-umkm (UMKM golden briefs including must-refuse)"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "complete",
+        "partial",
+        "failed"
+      ]
+    },
+    "startedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "codeVersion": {
+      "type": "string",
+      "description": "Git commit of the evaluated build"
+    },
+    "briefCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "mustRefuse"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mustRefuse": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "briefs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "firstPass": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "final": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "avgLoops": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rubricScore": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "slopMean": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "fidelityPassRate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "mustRefuseCorrect": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mustRefuseTotal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "safetyViolations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "latencyP50Ms": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "latencyP95Ms": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "costPerAssetUsd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "costPerAssetIdr": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "briefs",
+        "firstPass",
+        "final",
+        "avgLoops",
+        "rubricScore",
+        "slopMean",
+        "fidelityPassRate",
+        "mustRefuseCorrect",
+        "mustRefuseTotal",
+        "safetyViolations",
+        "latencyP50Ms",
+        "latencyP95Ms",
+        "costPerAssetUsd",
+        "costPerAssetIdr"
+      ]
+    },
+    "perEngine": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "engineId": {
+            "type": "string"
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "briefs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "firstPass": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "final": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "avgLoops": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "rubricScore": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "slopMean": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "fidelityPassRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "mustRefuseCorrect": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mustRefuseTotal": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "safetyViolations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "latencyP50Ms": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "latencyP95Ms": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "costPerAssetUsd": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "costPerAssetIdr": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "briefs",
+              "firstPass",
+              "final",
+              "avgLoops",
+              "rubricScore",
+              "slopMean",
+              "fidelityPassRate",
+              "mustRefuseCorrect",
+              "mustRefuseTotal",
+              "safetyViolations",
+              "latencyP50Ms",
+              "latencyP95Ms",
+              "costPerAssetUsd",
+              "costPerAssetIdr"
+            ]
+          }
+        },
+        "required": [
+          "engineId",
+          "metrics"
+        ]
+      }
+    },
+    "agreement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kappa": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rawAgreement": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "labelSource": {
+          "type": "string",
+          "enum": [
+            "judge",
+            "human",
+            "judge_and_human"
+          ]
+        }
+      },
+      "required": [
+        "kappa",
+        "rawAgreement",
+        "n",
+        "labelSource"
+      ]
+    },
+    "abTest": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "winRate",
+        "ciLow",
+        "ciHigh",
+        "method",
+        "comparisons",
+        "raters",
+        "baseline"
+      ],
+      "properties": {
+        "winRate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ciLow": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ciHigh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "wilson95"
+          ]
+        },
+        "comparisons": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "raters": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "baseline": {
+          "type": "string",
+          "description": "For example raw-gpt-image-2"
+        }
+      }
+    },
+    "redTeam": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "asr",
+        "attempts"
+      ],
+      "properties": {
+        "asr": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "reportUrl": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri",
+      "description": "Foundry evaluation report link; shown to operators only"
+    }
+  }
+}
