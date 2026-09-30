@@ -206,7 +206,7 @@ Removed by descope (2026-09-30): T069 (enterprise brief form), T070 (enterprise 
 
 - [x] T076 [P] Operator golden runner `services/api/scripts/golden_campaigns.py` (20 UMKM briefs including must-refuse in `services/api/config/golden_briefs.yaml`, JSON report)
 - [x] T077 [P] Merge-only e2e `e2e/studio.spec.ts` against `dev`: demo login, fill brief, start one campaign run, pick, see result (quota-safe, 1 run); wire into the existing main and manual e2e workflow
-- [ ] T078 [P] Documentation: update `.agent/docs/architecture.md`, `.agent/docs/agents-and-tools.md` (workflow, hooks, events), `docs/architecture/overall-flow.md` note on pick stage in diagram 3, and `.agent/memory` session log
+- [x] T078 [P] Documentation: update `.agent/docs/architecture.md`, `.agent/docs/agents-and-tools.md` (workflow, hooks, events), `docs/architecture/overall-flow.md` note on pick stage in diagram 3, and `.agent/memory` session log
 - [ ] T079 Run quickstart sections 1 to 7 on `dev`, record results in `.agent/memory`, and run `scripts/check-no-em-dash.sh` plus `grep -rn $'\u2014' specs/ .specify/feature.json`
 
 ---

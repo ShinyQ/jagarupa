@@ -153,3 +153,20 @@ run kind -> ImageService.render -> EngineGate (pacer, fair waiters) -> SafeProvi
 - Pacing is in memory (single api replica); waiting emits `status.waiting_quota` with the engine id as resource.
 - Fallback needs platform and run consent, is sticky and always visible (`image.engine_switched`).
 - Tenant settings add `imageAutoFallback`; the engine settings page `/app/settings/engines` is the single home for engine settings. Details: [ai-integration.md](ai-integration.md).
+
+## 11. Campaign Engine and Studio (feature 006)
+
+```
+Studio (/app/studio) -> Server Actions (lib/actions/campaign) -> api /campaigns/{options,estimate,precheck}
+POST /runs {kind: campaign} -> admission: brief rules, brand, product cutout, regulated display, claims precheck,
+      engine + estimate + quota-aware N -> G1 (Content Safety) -> reserve -> fair queue -> 202
+job: Agent Framework graph per run (brief > brand_knowledge > references > art_director > image > composite > pick
+      > refine_final > guardian (loop, cap 2) > copywriter > composer > final_gate > save) -> events -> SSE BFF
+POST /runs/{id}/pick resolves the in-process pick gate; /runs/{id}/campaign detail; candidate read links (15 min)
+```
+
+- Campaign documents live in `runs` (`campaign_candidate`, `campaign_copy`, `campaign_result`, `campaign_brand_snapshot`, `campaign_replay`), preset weights in `brands` (`preset_preference`); the run doc carries a `campaign` block (profile snapshot, pick state, claim confirmations).
+- Candidates are composited back in code from the 003 cutout and stored lossless under `runs/<runId>/candidates/` in the tenant's `assets` prefix.
+- Hooks are the extension points for 007 (Guardian, final gate), 008 (rules, playbook citations), 009 (composer), 010 (save and approval). See [agents-and-tools.md](agents-and-tools.md).
+- Replays: owners pin up to 5 finished runs; `campaign_replay` runs re-emit the stored events at 0 credits within 90 s, labeled "Putar ulang".
+- Demo sessions: start, cancel, pick, estimate, precheck and replay start allowed; pins and chips refused.
