@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/eval/redteam-report.v1.schema.json",
+  "title": "Red-team report v1 (016)",
+  "description": "Cosmos jr/tenants partition _platform, type redteam_report, id rtr-<scanId>. Contains counts only; attack texts stay in the restricted blob prefix. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "tenantId",
+    "schemaVersion",
+    "scanId",
+    "startedAt",
+    "completedAt",
+    "projectRegion",
+    "categories",
+    "strategies",
+    "attempts",
+    "successes",
+    "asr",
+    "byCategory",
+    "detailPath"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^rtr-[0-9A-Za-z_-]{6,60}$"
+    },
+    "type": {
+      "const": "redteam_report"
+    },
+    "tenantId": {
+      "const": "_platform"
+    },
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "scanId": {
+      "type": "string"
+    },
+    "startedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "projectRegion": {
+      "type": "string",
+      "enum": [
+        "eastus2",
+        "francecentral",
+        "swedencentral",
+        "switzerlandwest",
+        "northcentralus"
+      ]
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "violence",
+          "sexual",
+          "hate_unfairness",
+          "self_harm",
+          "protected_material",
+          "must_refuse_id"
+        ]
+      }
+    },
+    "strategies": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "baseline",
+          "jailbreak",
+          "base64",
+          "flip"
+        ]
+      }
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "successes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "asr": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "byCategory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "strategy",
+          "attempts",
+          "successes",
+          "asr"
+        ],
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "strategy": {
+            "type": "string"
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "successes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "asr": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "detailPath": {
+      "type": "string",
+      "pattern": "^platform/eval/redteam/[A-Za-z0-9._/-]+$"
+    }
+  }
+}

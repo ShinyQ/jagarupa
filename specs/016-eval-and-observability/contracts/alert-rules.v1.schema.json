@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/monitoring/alert-rules.v1.schema.json",
+  "title": "Alert rules v1 (016)",
+  "description": "infra/monitoring/alert-rules.yaml, loaded by infra/modules/ops/alerts.bicep. Log rules use KQL over appi-jr-{env}; metric rules use platform metrics. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "actionGroup",
+    "rules"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "actionGroup": {
+      "const": "ag-jr-{env}"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "scope",
+          "query",
+          "metric",
+          "operator",
+          "threshold",
+          "windowMinutes",
+          "frequencyMinutes",
+          "minSample",
+          "severity",
+          "runbook",
+          "excludeEval",
+          "perEngine",
+          "enabled"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^A[0-9]{1,2}$"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^jr-[a-z0-9-]{3,60}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "log",
+              "metric"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "appi",
+              "ai-eus2",
+              "ca-api",
+              "ca-all",
+              "cosmos",
+              "search"
+            ]
+          },
+          "query": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          },
+          "metric": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "aggregation",
+              "dimensionFilter"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "aggregation": {
+                "type": "string",
+                "enum": [
+                  "Total",
+                  "Average",
+                  "Minimum",
+                  "Maximum",
+                  "Count"
+                ]
+              },
+              "dimensionFilter": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "GreaterThan",
+              "LessThan",
+              "GreaterThanOrEqual",
+              "LessThanOrEqual"
+            ]
+          },
+          "threshold": {
+            "type": "number"
+          },
+          "windowMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440
+          },
+          "frequencyMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440
+          },
+          "minSample": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "severity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "runbook": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "excludeEval": {
+            "type": "boolean"
+          },
+          "perEngine": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

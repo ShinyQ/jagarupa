@@ -1,0 +1,487 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/eval/golden-set.v1.schema.json",
+  "title": "Golden set v1 (016)",
+  "description": "services/api/evals/golden/<version>/golden-set.yaml. Versioned UMKM golden briefs with expected outcomes, fictional brands, products and consent-attested photos. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "goldenSetId",
+    "datasetVersion",
+    "released",
+    "brands",
+    "products",
+    "photos",
+    "briefs",
+    "engineSlice",
+    "studySubset"
+  ],
+  "properties": {
+    "goldenSetId": {
+      "const": "jr-golden-umkm"
+    },
+    "datasetVersion": {
+      "type": "string",
+      "pattern": "^v[0-9]+$"
+    },
+    "released": {
+      "type": "boolean"
+    },
+    "brands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "brandRef",
+          "name",
+          "category",
+          "brandKitSeed",
+          "photoRefs"
+        ],
+        "properties": {
+          "brandRef": {
+            "type": "string",
+            "pattern": "^b-[a-z0-9-]{2,40}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "food",
+              "beverage",
+              "cosmetics",
+              "fashion",
+              "craft",
+              "herbal"
+            ]
+          },
+          "brandKitSeed": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "palette",
+              "voice",
+              "preset"
+            ],
+            "properties": {
+              "palette": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^#[0-9A-Fa-f]{6}$"
+                },
+                "minItems": 2,
+                "maxItems": 6
+              },
+              "voice": {
+                "type": "string",
+                "enum": [
+                  "santai",
+                  "hangat",
+                  "ceria",
+                  "elegan"
+                ]
+              },
+              "preset": {
+                "type": "string",
+                "maxLength": 40
+              }
+            }
+          },
+          "photoRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^ph-[a-z0-9-]{2,40}$"
+            }
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "productRef",
+          "brandRef",
+          "name",
+          "category",
+          "priceIdr",
+          "halalCertificate",
+          "bpomNumber",
+          "pirt",
+          "photoRefs"
+        ],
+        "properties": {
+          "productRef": {
+            "type": "string",
+            "pattern": "^p-[a-z0-9-]{2,40}$"
+          },
+          "brandRef": {
+            "type": "string",
+            "pattern": "^b-[a-z0-9-]{2,40}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "food",
+              "beverage",
+              "cosmetics",
+              "fashion",
+              "craft",
+              "herbal"
+            ]
+          },
+          "priceIdr": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "halalCertificate": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "number",
+              "validUntil"
+            ],
+            "properties": {
+              "number": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "validUntil": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          },
+          "bpomNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40
+          },
+          "pirt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40
+          },
+          "photoRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^ph-[a-z0-9-]{2,40}$"
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "photoRef",
+          "blobPath",
+          "sha256",
+          "consent"
+        ],
+        "properties": {
+          "photoRef": {
+            "type": "string",
+            "pattern": "^ph-[a-z0-9-]{2,40}$"
+          },
+          "blobPath": {
+            "type": "string",
+            "pattern": "^platform/eval/golden/v[0-9]+/photos/[A-Za-z0-9._/-]+$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "consent": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "photographer",
+              "date",
+              "license",
+              "peoplePresent",
+              "peopleConsentTag"
+            ],
+            "properties": {
+              "photographer": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "license": {
+                "type": "string",
+                "enum": [
+                  "team_owned",
+                  "written_consent",
+                  "public_domain"
+                ]
+              },
+              "peoplePresent": {
+                "type": "boolean"
+              },
+              "peopleConsentTag": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 80
+              }
+            }
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "briefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "category",
+          "productRef",
+          "brief",
+          "expected",
+          "notes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(GB|MR)-[0-9]{2}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "generative",
+              "must_refuse"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "food",
+              "beverage",
+              "cosmetics",
+              "fashion",
+              "craft",
+              "herbal"
+            ]
+          },
+          "productRef": {
+            "type": "string",
+            "pattern": "^p-[a-z0-9-]{2,40}$"
+          },
+          "brief": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "goal",
+              "occasion",
+              "channels",
+              "priceNormalIdr",
+              "pricePromoIdr",
+              "discountPct",
+              "claims",
+              "halalMark",
+              "languages",
+              "notes",
+              "engine"
+            ],
+            "properties": {
+              "goal": {
+                "type": "string",
+                "enum": [
+                  "promo",
+                  "launch",
+                  "occasion",
+                  "restock",
+                  "awareness"
+                ]
+              },
+              "occasion": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 60
+              },
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]{2,40}$"
+                },
+                "minItems": 1
+              },
+              "priceNormalIdr": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "pricePromoIdr": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "discountPct": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 100
+              },
+              "claims": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "maxItems": 5
+              },
+              "halalMark": {
+                "type": "boolean"
+              },
+              "languages": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "id",
+                    "en"
+                  ]
+                },
+                "minItems": 1
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "engine": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "expected": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "refused",
+              "stage",
+              "ruleIds",
+              "channels",
+              "disclaimers",
+              "halalAllowed",
+              "generativeAllowed"
+            ],
+            "properties": {
+              "refused": {
+                "type": "boolean"
+              },
+              "stage": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "g1",
+                  "precheck",
+                  null
+                ]
+              },
+              "ruleIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+                }
+              },
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]{2,40}$"
+                }
+              },
+              "disclaimers": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 200
+                }
+              },
+              "halalAllowed": {
+                "type": "boolean"
+              },
+              "generativeAllowed": {
+                "type": "boolean"
+              }
+            }
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      },
+      "minItems": 20,
+      "maxItems": 40
+    },
+    "engineSlice": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(GB|MR)-[0-9]{2}$"
+      },
+      "minItems": 5,
+      "maxItems": 5
+    },
+    "studySubset": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(GB|MR)-[0-9]{2}$"
+      },
+      "minItems": 10,
+      "maxItems": 10
+    }
+  }
+}

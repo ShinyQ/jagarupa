@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/eval/rating.v1.schema.json",
+  "title": "Rating v1 (016)",
+  "description": "Cosmos jr/tenants partition _platform, type rating, id rt-<studyId>-<raterId>-<pairId>; create-only. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "tenantId",
+    "schemaVersion",
+    "studyId",
+    "raterId",
+    "pairId",
+    "left",
+    "right",
+    "choice",
+    "looksAi",
+    "at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "type": {
+      "const": "rating"
+    },
+    "tenantId": {
+      "const": "_platform"
+    },
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "studyId": {
+      "type": "string"
+    },
+    "raterId": {
+      "type": "string",
+      "pattern": "^r-[0-9a-z]{8}$"
+    },
+    "pairId": {
+      "type": "string",
+      "pattern": "^pr-[0-9a-z]{8}$"
+    },
+    "left": {
+      "type": "string",
+      "pattern": "^s-[0-9a-z]{10}$"
+    },
+    "right": {
+      "type": "string",
+      "pattern": "^s-[0-9a-z]{10}$"
+    },
+    "choice": {
+      "type": "string",
+      "enum": [
+        "left",
+        "right",
+        "tie"
+      ]
+    },
+    "looksAi": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stimulusId",
+          "answer"
+        ],
+        "properties": {
+          "stimulusId": {
+            "type": "string",
+            "pattern": "^s-[0-9a-z]{10}$"
+          },
+          "answer": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "real",
+              "unsure"
+            ]
+          }
+        }
+      },
+      "maxItems": 2
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Run document patch (016): trace id",
+  "description": "Additive optional property on the 001 run document (all tenants). Set at admission from the jr.run.admit span context; the background jr.run.execute span continues the same trace. Never accepted from requests.",
+  "target": "001 run document (Cosmos jr/runs, type run)",
+  "addOptionalProperties": {
+    "traceId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    }
+  }
+}

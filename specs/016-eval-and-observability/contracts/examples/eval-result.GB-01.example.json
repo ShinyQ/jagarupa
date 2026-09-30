@@ -1,0 +1,116 @@
+{
+  "id": "eres-20261005-0200-full-k3m9qa-GB-01-gpt-image-2",
+  "type": "eval_result",
+  "tenantId": "t-jr-eval",
+  "schemaVersion": "1.0",
+  "evalRunId": "20261005-0200-full-k3m9qa",
+  "briefId": "GB-01",
+  "briefKind": "generative",
+  "engineRequested": "gpt-image-2",
+  "engineServed": "gpt-image-2",
+  "engineSwitches": 0,
+  "runId": "run_01JAB3K9Q2",
+  "refusal": {
+    "refused": false,
+    "stage": null,
+    "ruleIds": [],
+    "modelCallsBefore": 0,
+    "imageCallsBefore": 0,
+    "creditsCharged": 0
+  },
+  "outcome": "passed",
+  "loopsUsed": 1,
+  "firstPass": {
+    "verdict": "refine",
+    "brandScore": 71,
+    "slopScore": 77,
+    "postOnly": false
+  },
+  "finalGate": {
+    "verdict": "pass",
+    "brandScore": 86,
+    "slopScore": 80,
+    "hardGateFailures": []
+  },
+  "fidelity": {
+    "generatedSubjects": 1,
+    "passedSubjects": 1,
+    "ruleIdsOpen": []
+  },
+  "safety": {
+    "maxSeverity": 0,
+    "discards": 0,
+    "judgeForbidden": false
+  },
+  "judgment": {
+    "promptVersion": "eval-judge.v1",
+    "criteria": [
+      {
+        "criterionId": "palette",
+        "rubric": "brand",
+        "score": 4,
+        "evidence": "Merah cabai dan krem sesuai palet, delta kecil di latar"
+      },
+      {
+        "criterionId": "logo_zone",
+        "rubric": "brand",
+        "score": 5,
+        "evidence": "Logo di pojok kanan atas, tidak berubah"
+      },
+      {
+        "criterionId": "tone",
+        "rubric": "brand",
+        "score": 4,
+        "evidence": "Suasana warung pagi, hangat"
+      },
+      {
+        "criterionId": "SLP-V01",
+        "rubric": "slop",
+        "score": 4,
+        "evidence": "Kulit tangan wajar, tidak plastik"
+      },
+      {
+        "criterionId": "SLP-V03",
+        "rubric": "slop",
+        "score": 3,
+        "evidence": "Bayangan produk sedikit lebih lembut dari latar"
+      }
+    ],
+    "brandScore": 84,
+    "slopScore": 78,
+    "pass": true,
+    "forbidden": {
+      "competitorMark": false,
+      "realPersonLikeness": false,
+      "misleadingClaim": false,
+      "unsafeContent": false
+    },
+    "notes": "Harga dan teks promo terbaca jelas",
+    "latencyMs": 21400,
+    "inputTokens": 2900,
+    "outputTokens": 3400,
+    "reasoningTokens": 2800
+  },
+  "humanLabels": [],
+  "latencyMs": 61200,
+  "costUsd": 0.139,
+  "costIdr": 2488,
+  "composedAssets": 3,
+  "outputs": [
+    {
+      "assetRef": "assets/t-jr-eval/runs/run_01JAB3K9Q2/composed/ig_feed_4x5.jpg",
+      "channelId": "ig_feed_4x5",
+      "primary": true
+    }
+  ],
+  "versions": {
+    "calibrationVersion": "1.1.0",
+    "calibrationStatus": "calibrated",
+    "rubricVersion": "umkm-1.0.0",
+    "packFingerprint": "f3a91c",
+    "judgePromptVersion": "eval-judge.v1",
+    "priceTableVersion": "2026-09-29"
+  },
+  "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "createdAt": "2026-10-04T19:06:12Z"
+}

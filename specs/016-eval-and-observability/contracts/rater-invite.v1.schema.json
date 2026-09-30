@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/eval/rater-invite.v1.schema.json",
+  "title": "Rater invite v1 (016)",
+  "description": "Cosmos jr/tenants partition _platform, type rater_invite, id ri-<raterId>. Stores only the SHA-256 of the opaque 256-bit token; no names, emails or phone numbers. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "tenantId",
+    "schemaVersion",
+    "studyId",
+    "raterId",
+    "tokenHash",
+    "expiresAt",
+    "revoked",
+    "segment",
+    "progress",
+    "completedAt",
+    "createdAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^ri-r-[0-9a-z]{8}$"
+    },
+    "type": {
+      "const": "rater_invite"
+    },
+    "tenantId": {
+      "const": "_platform"
+    },
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "studyId": {
+      "type": "string"
+    },
+    "raterId": {
+      "type": "string",
+      "pattern": "^r-[0-9a-z]{8}$"
+    },
+    "tokenHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revoked": {
+      "type": "boolean"
+    },
+    "segment": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "umkm_seller",
+        "instagram_user",
+        "other",
+        null
+      ]
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rated",
+        "total"
+      ],
+      "properties": {
+        "rated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "completedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
