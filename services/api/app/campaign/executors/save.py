@@ -290,6 +290,8 @@ async def run_save(state: CampaignState, wctx: WorkflowContext) -> None:
                 state.ctx, {**result, "runId": state.run_id}, audit_record(state)
             )
         state.result_id = saved.result_id
+        # 010: results without composed assets (or replays) carry `not_applicable`.
+        result["approval"] = saved.approval
     except Exception:  # noqa: BLE001 - FR-065 partial outcome
         logger.exception("save hook failed for run %s", state.run_id)
         state.missing.append("save")

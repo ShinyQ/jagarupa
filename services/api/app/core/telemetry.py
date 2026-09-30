@@ -45,6 +45,17 @@ ALLOWED_ATTRIBUTES = {
     # Campaign planner (feature 014): plan id and counts, never brief text or moment names.
     "plan",
     "items",
+    # Approval and audit (feature 010): ids, states, counts and durations, never notes or reasons.
+    "approval",
+    "state",
+    "action",
+    "round",
+    "open_items",
+    "wait_seconds",
+    "records",
+    "mode",
+    "status",
+    "seq",
 }
 
 _tracer = trace.get_tracer("jagarupa.api")

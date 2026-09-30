@@ -57,6 +57,8 @@ class Settings(BaseSettings):
 
     # Sign-in and tenancy
     seller_allowlist: str = ""
+    # 013 platform operators (user ids, comma separated); 010 operator audit reads require it.
+    platform_ops_allowlist: str = ""
     demo_login_enabled: bool = True
 
     # Image engines (constitution IX, feature 005). Engine ids follow the 002 engine list; the
@@ -103,6 +105,7 @@ class Settings(BaseSettings):
     cosmos_container_assets: str = "assets"
     cosmos_container_brands: str = "brands"
     cosmos_container_rules_packs: str = "rules_packs"
+    cosmos_container_approvals: str = "approvals"
     brand_reconciler_enabled: bool = True
     segmenter_model: str = ""
     u2net_home: str = ""

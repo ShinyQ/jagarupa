@@ -278,6 +278,13 @@
         "structuredBrief": {
           "type": "object",
           "description": "structured-brief.v1 (006)"
+        },
+        "voice": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "015 voice brief provenance copied from the run (campaign.voice: voiceBriefId, transcript, screening rule ids, field outcomes); never audio. Tenant business data."
         }
       }
     },

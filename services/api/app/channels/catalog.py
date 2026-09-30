@@ -48,8 +48,11 @@ class Catalog:
         group_id, _, wanted = ref.partition("@")
         group = self.groups.get(group_id)
         if group is None:
-            return {"groupId": group_id, "version": int(wanted) if wanted.isdigit() else None,
-                    "resolved": False}
+            return {
+                "groupId": group_id,
+                "version": int(wanted) if wanted.isdigit() else None,
+                "resolved": False,
+            }
         resolved = not wanted or (wanted.isdigit() and int(wanted) <= group.version)
         return {"groupId": group_id, "version": group.version, "resolved": resolved}
 

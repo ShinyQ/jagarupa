@@ -243,6 +243,7 @@ function buildBrief(
   fromRunId: string | null,
   style: { pins: PinnedStyleRef[]; styleMemory: boolean } | null,
   voiceBriefId: string | null = null,
+  revisionOf: string | null = null,
 ): Omit<CampaignBrief, "productSkuClusterId"> & { productSkuClusterId?: string } {
   const languages: BriefLanguage[] = state.english && options.languages.includes("en") ? ["id", "en"] : ["id"];
   const promoFields = PROMO_FIELDS[state.promoType];
@@ -285,6 +286,7 @@ function buildBrief(
       : {}),
     ...(style ? { styleMemory: style.styleMemory } : {}),
     ...(voiceBriefId ? { voiceBriefId } : {}),
+    ...(revisionOf ? { revisionOf } : {}),
   };
 }
 
@@ -310,6 +312,7 @@ export function BriefFormUmkm({
   styleRefs = null,
   voiceOptions = null,
   voiceDraft = null,
+  revisionOf = null,
 }: {
   options: CampaignOptions;
   catalog: ImageEngineList | null;
@@ -320,6 +323,8 @@ export function BriefFormUmkm({
   styleRefs?: BriefStyleRefs | null;
   voiceOptions?: VoiceOptions | null;
   voiceDraft?: VoiceBrief | null;
+  /** 010: approval request this brief revises (`?revisionOf=`, FR-014). */
+  revisionOf?: string | null;
 }) {
   const t = useTranslations("studio");
   const tVoice = useTranslations("voice");
@@ -373,6 +378,7 @@ export function BriefFormUmkm({
     fromRunId,
     styleRefs ? { pins, styleMemory } : null,
     voiceBriefId,
+    revisionOf,
   );
   const estimateInput = {
     ...brief,
@@ -384,6 +390,7 @@ export function BriefFormUmkm({
     styleReferenceAssetIds: undefined,
     styleMemory: undefined,
     voiceBriefId: undefined,
+    revisionOf: undefined,
   };
   const estimateKey =
     state.channels.length > 0 && state.productSkuClusterId ? JSON.stringify(estimateInput) : null;

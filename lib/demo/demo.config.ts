@@ -107,6 +107,13 @@ const WRITE_ALLOWLIST: Array<{ method: string; pattern: RegExp }> = [
   // read-equivalent POST; the api mirror lives in
   // services/api/app/tenancy/context.py.
   { method: "POST", pattern: /^\/api\/v1\/campaign-library\/similar$/ },
+  // 010 approval (FR-053): seller decisions, approval-time confirmations, notification reads.
+  // Retention and purge stay refused (no api path).
+  {
+    method: "POST",
+    pattern: /^\/api\/v1\/approvals\/ap-[0-9A-Za-z]{10,40}\/(decisions|clearances)$/,
+  },
+  { method: "POST", pattern: /^\/api\/v1\/notifications\/read$/ },
   // 015 voice brief (FR-047). Consent withdrawal (DELETE /api/v1/voice/consent)
   // stays refused for demo sessions.
   { method: "POST", pattern: /^\/api\/v1\/voice\/consent$/ },

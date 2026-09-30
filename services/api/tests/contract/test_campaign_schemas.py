@@ -75,6 +75,10 @@ ADDITIVE_PATCHES = {
         / "008-rules-packs-compliance"
         / "contracts"
         / "campaign-brief.v1.patch.json",
+        REPO / "specs" / "010-approval-and-audit" / "contracts" / "campaign-brief.v1.patch.json",
+    ],
+    "campaign-result.v1": [
+        REPO / "specs" / "010-approval-and-audit" / "contracts" / "campaign-result.v1.patch.json"
     ],
 }
 
@@ -123,7 +127,10 @@ def _additive(repo: object, spec: object) -> bool:
 def test_repo_copy_matches_spec_contract(name):
     expected = _load(SPEC_CONTRACTS / f"{name}.schema.json")
     for patch in ADDITIVE_PATCHES.get(name, []):
-        expected["properties"].update(_load(patch)["properties"])
+        body = _load(patch)
+        expected["properties"].update(body["properties"])
+        if "approvalEnum" in body:
+            expected["properties"]["approval"]["enum"] = body["approvalEnum"]
     if name == "guardian-verdict.v1":
         expected = with_007_verdict(expected)
     repo = _load(CAMPAIGN / f"{name}.schema.json")

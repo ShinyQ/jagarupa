@@ -254,6 +254,10 @@
         4
       ],
       "description": "Requested candidate count (014); capped by the campaign profile nDefault and still reduced by 006 FR-038. Plan items send 1."
+    },
+    "revisionOf": {
+      "type": "string",
+      "pattern": "^ap-[0-9A-Za-z]{10,40}$"
     }
   }
 }

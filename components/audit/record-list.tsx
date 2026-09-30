@@ -1,0 +1,189 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+import { Button, buttonVariants } from "@/components/ui/button";
+import { inputClassName } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { AUDIT_HREF, auditRecordHref } from "@/lib/nav/seller-menu";
+import { AUDIT_PAGE_SIZE, type AuditRecordFilters, type AuditRecordSummary } from "@/lib/types/audit";
+import { cn } from "@/lib/utils";
+
+import { useAuditText } from "./use-audit-text";
+
+// The desktop grid (Table, PaginationBar with its menu) loads on demand to keep
+// the seller first-load JS budget (FR-032).
+const RecordTable = dynamic(() => import("./record-table"));
+
+export type ChannelOption = { id: string; label: string };
+
+function hrefFor(filters: AuditRecordFilters, page: number): string {
+  const params = new URLSearchParams();
+  for (const key of ["from", "to", "brandId", "channelId", "ruleId"] as const) {
+    const value = filters[key];
+    if (value) params.set(key, value);
+  }
+  if (page > 1) params.set("page", String(page));
+  const query = params.toString();
+  return query ? `${AUDIT_HREF}?${query}` : AUDIT_HREF;
+}
+
+/**
+ * Audit record list (010 US3, FR-042): filters by date range, channel and
+ * rule id (brand through the URL), 20 per page. Cards with page links on
+ * phones, a DataTableShell grid with PaginationBar from `md`.
+ */
+export function RecordList({
+  items,
+  page,
+  total,
+  filters,
+  channels,
+}: {
+  items: AuditRecordSummary[];
+  page: number;
+  total: number;
+  filters: AuditRecordFilters;
+  channels: ChannelOption[];
+}) {
+  const t = useTranslations("audit");
+  const text = useAuditText();
+  const router = useRouter();
+  const title = (r: AuditRecordSummary) => text.title(r.titleKey, r.titleParams);
+
+  const filterForm = (
+    <form method="get" action={AUDIT_HREF} className="flex w-full flex-col gap-3" aria-label={t("filters.label")}>
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="audit-from" className="text-caption">
+            {t("filters.from")}
+          </Label>
+          <input id="audit-from" name="from" type="date" defaultValue={filters.from} className={cn(inputClassName, "min-h-11")} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="audit-to" className="text-caption">
+            {t("filters.to")}
+          </Label>
+          <input id="audit-to" name="to" type="date" defaultValue={filters.to} className={cn(inputClassName, "min-h-11")} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="audit-channel" className="text-caption">
+            {t("filters.channel")}
+          </Label>
+          <select
+            id="audit-channel"
+            name="channelId"
+            defaultValue={filters.channelId ?? ""}
+            className={cn(inputClassName, "min-h-11")}
+          >
+            <option value="">{t("filters.all")}</option>
+            {channels.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="audit-rule" className="text-caption">
+            {t("filters.rule")}
+          </Label>
+          <input
+            id="audit-rule"
+            name="ruleId"
+            maxLength={40}
+            defaultValue={filters.ruleId}
+            placeholder={t("filters.rulePlaceholder")}
+            className={cn(inputClassName, "min-h-11")}
+          />
+        </div>
+      </div>
+      {filters.brandId ? <input type="hidden" name="brandId" value={filters.brandId} /> : null}
+      <div className="flex gap-2">
+        <Button type="submit" className="min-h-11">
+          {t("filters.apply")}
+        </Button>
+        <Link href={AUDIT_HREF} className={buttonVariants({ variant: "outline", className: "min-h-11" })}>
+          {t("filters.reset")}
+        </Link>
+      </div>
+    </form>
+  );
+
+  const pages = Math.max(1, Math.ceil(total / AUDIT_PAGE_SIZE));
+  const pagerLink = "inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline";
+
+  return (
+    <div className="flex flex-col gap-4">
+      <section className="rounded-lg border border-neutral-stroke2 bg-card p-4">{filterForm}</section>
+
+      <div className="flex flex-col overflow-hidden rounded-lg border border-neutral-stroke2 bg-card md:hidden">
+        {items.length === 0 ? (
+          <p className="p-4 text-body text-neutral-fg2">{t("empty")}</p>
+        ) : (
+          <ul className="divide-y divide-neutral-stroke2">
+            {items.map((r) => (
+              <li key={r.recordId}>
+                <Link
+                  href={auditRecordHref(r.recordId)}
+                  className="flex min-h-14 items-center gap-3 px-4 py-3 outline-hidden focus-ring hover:bg-subtle-hover"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-body font-semibold text-neutral-fg1">{title(r)}</span>
+                    <span className="block truncate text-caption text-neutral-fg2">
+                      {text.channelLabel(r.channelId)}
+                    </span>
+                    <span className="block text-caption text-neutral-fg3 tabular-nums">
+                      {t("seqLine", { seq: r.seq, date: text.dateTime(r.sealedAt) })}
+                    </span>
+                  </span>
+                  <ChevronRight aria-hidden strokeWidth={1.5} className="size-4 shrink-0 text-neutral-fg3" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {pages > 1 ? (
+          <nav
+            aria-label={t("pagination.label")}
+            className="flex items-center justify-between gap-2 border-t border-neutral-stroke2 px-2 py-1"
+          >
+            {page > 1 ? (
+              <Link href={hrefFor(filters, page - 1)} className={pagerLink}>
+                <ChevronLeft aria-hidden strokeWidth={1.5} className="size-4" />
+                {t("pagination.previous")}
+              </Link>
+            ) : (
+              <span />
+            )}
+            <span className="text-caption text-neutral-fg3 tabular-nums">
+              {t("pagination.page", { page, pages })}
+            </span>
+            {page < pages ? (
+              <Link href={hrefFor(filters, page + 1)} className={pagerLink}>
+                {t("pagination.next")}
+                <ChevronRight aria-hidden strokeWidth={1.5} className="size-4" />
+              </Link>
+            ) : (
+              <span />
+            )}
+          </nav>
+        ) : null}
+      </div>
+
+      <div className="hidden md:block">
+        <RecordTable
+          items={items}
+          page={page}
+          total={total}
+          onPageChange={(next) => router.push(hrefFor(filters, next))}
+        />
+      </div>
+    </div>
+  );
+}

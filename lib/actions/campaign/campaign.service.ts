@@ -21,6 +21,7 @@ import {
   RULE_ID_PATTERN,
   SKU_ID_PATTERN,
 } from "@/lib/types/campaign";
+import { APPROVAL_ID_PATTERN } from "@/lib/types/approval";
 import { MAX_STYLE_REFS } from "@/lib/types/campaign-library";
 import { ENGINE_ID_PATTERN } from "@/lib/types/images";
 import { VOICE_BRIEF_ID_PATTERN } from "@/lib/types/voice";
@@ -294,6 +295,9 @@ export function sanitizeBrief(
   }
   if (raw.voiceBriefId !== undefined) {
     brief.voiceBriefId = matching(VOICE_BRIEF_ID_PATTERN, raw.voiceBriefId, "voiceBriefId");
+  }
+  if (raw.revisionOf !== undefined) {
+    brief.revisionOf = matching(APPROVAL_ID_PATTERN, raw.revisionOf, "revisionOf");
   }
   return brief;
 }

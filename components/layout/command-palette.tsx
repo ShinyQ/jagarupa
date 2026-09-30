@@ -9,6 +9,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   CornerDownLeft,
   GalleryVerticalEnd,
+  History,
   ImageIcon,
   Languages,
   type LucideIcon,
@@ -30,6 +31,7 @@ import {
 import { setLocaleAction } from "@/lib/actions/preferences/preferences.actions";
 import { isLocale } from "@/lib/i18n/locale";
 import {
+  AUDIT_HREF,
   CAMPAIGNS_HREF,
   ENGINE_SETTINGS_HREF,
   SELLER_MENU,
@@ -57,6 +59,7 @@ export default function CommandPalette({
 }) {
   const t = useTranslations("common.palette");
   const tNav = useTranslations("common.nav");
+  const tAudit = useTranslations("audit");
   const tTheme = useTranslations("common.theme");
   const tLang = useTranslations("common.language");
   const rawLocale = useLocale();
@@ -112,6 +115,13 @@ export default function CommandPalette({
         run: go(ENGINE_SETTINGS_HREF),
       },
       {
+        id: "nav-audit",
+        group: "pages",
+        label: tAudit("nav"),
+        icon: History,
+        run: go(AUDIT_HREF),
+      },
+      {
         id: "action-language",
         group: "actions",
         label: t("switchLanguage", { language: tLang(otherLocale) }),
@@ -135,7 +145,7 @@ export default function CommandPalette({
         },
       },
     ];
-  }, [isDark, onOpenChange, rawLocale, router, t, tLang, tNav, tTheme]);
+  }, [isDark, onOpenChange, rawLocale, router, t, tAudit, tLang, tNav, tTheme]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase();

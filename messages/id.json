@@ -127,7 +127,9 @@
       "enginesLink": "Mesin gambar",
       "enginesHint": "Pilih dan coba mesin gambar toko kamu",
       "rulesLink": "Aturan yang dicek",
-      "rulesHint": "Aturan promosi yang dicek untuk toko kamu"
+      "rulesHint": "Aturan promosi yang dicek untuk toko kamu",
+      "auditLink": "Riwayat audit",
+      "auditHint": "Bukti cek dan persetujuan setiap materi"
     },
     "shell": {
       "loadErrorTitle": "Toko kamu belum bisa dimuat",
@@ -811,7 +813,15 @@
     "CUSTOM_MOMENT_INVALID": "Nama atau tanggal momen belum pas. Cek lagi ya.",
     "CUSTOM_MOMENT_BLOCKED": "Nama momen ditolak pemeriksaan keamanan. Coba nama lain.",
     "CUSTOM_MOMENT_IN_USE": "Momen ini masih dipakai item yang belum selesai.",
-    "PLANNER_PERIOD_INVALID": "Kalender cuma bisa dilihat dari bulan ini sampai 12 bulan ke depan."
+    "PLANNER_PERIOD_INVALID": "Kalender cuma bisa dilihat dari bulan ini sampai 12 bulan ke depan.",
+    "APPROVAL_INVALID_TRANSITION": "Tindakan ini tidak bisa dilakukan pada status persetujuan sekarang.",
+    "APPROVAL_CONFLICT": "Ada keputusan lain yang masuk lebih dulu. Muat ulang lalu coba lagi.",
+    "APPROVAL_OPEN_ITEMS": "Masih ada temuan yang perlu dikonfirmasi.",
+    "APPROVAL_NO_ELIGIBLE_ASSETS": "Belum ada materi yang bisa disetujui.",
+    "APPROVAL_STALE": "Materi berubah. Periksa lagi sebelum menyetujui.",
+    "APPROVAL_COMMENT_REQUIRED": "Pilih minimal satu alasan, dan tulis catatan sesuai batas.",
+    "APPROVAL_NOT_APPLICABLE": "Hasil ini tidak perlu persetujuan.",
+    "APPROVAL_REVISION_INVALID": "Permintaan revisi tidak cocok dengan brief ini."
   },
   "brand": {
     "title": "Merek",
@@ -4021,6 +4031,343 @@
         "body": "Ada item {moment} yang perlu kamu cek di rencana.",
         "action": "Buka rencana"
       }
+    },
+    "title": "Notifikasi",
+    "ready_for_approval": "Promo siap dicek",
+    "readyBody": "{product} siap kamu setujui",
+    "empty": "Belum ada notifikasi",
+    "markAll": "Tandai semua dibaca",
+    "markRead": "Tandai dibaca",
+    "unread": "{count} belum dibaca",
+    "open": "Buka notifikasi",
+    "loadError": "Notifikasi belum bisa dimuat.",
+    "openWithUnread": "Buka notifikasi, {count} belum dibaca",
+    "badgeOverflow": "99+",
+    "moment_upcoming": "{moment} tinggal {daysLeft} hari lagi",
+    "plan_items_waiting": "{count} promo rencana menunggu dicek",
+    "plan_item_attention": "Ada promo rencana yang perlu perhatian"
+  },
+  "approval": {
+    "title": {
+      "campaign": "Promo {product}",
+      "fallback": "Hasil kampanye"
+    },
+    "state": {
+      "pending_approval": "Menunggu persetujuan",
+      "changes_requested": "Perlu revisi",
+      "approved": "Disetujui",
+      "withdrawn": "Ditarik",
+      "not_applicable": "Tanpa persetujuan"
+    },
+    "notApplicable": {
+      "replay": "Putar ulang tidak perlu persetujuan.",
+      "no_composed_assets": "Belum ada materi jadi untuk disetujui.",
+      "run_not_succeeded": "Proses belum selesai dengan baik."
+    },
+    "actions": {
+      "seller_approve": "Setujui",
+      "seller_revise": "Revisi",
+      "withdraw": "Tarik",
+      "confirm": "Konfirmasi",
+      "superseded": "Diganti revisi"
+    },
+    "panel": {
+      "heading": "Cek dan setujui",
+      "summary": "{eligible} materi siap, {excluded} tidak bisa dipakai",
+      "allClear": "Semua cek lolos. Siap disetujui.",
+      "approvedAt": "Disetujui {date}",
+      "loading": "Memuat persetujuan",
+      "safetyAck": "Saya sudah melihat materi ini dan tetap ingin memakainya",
+      "exportUnlocked": "Unduhan dan bagikan sudah terbuka.",
+      "history": "Riwayat keputusan",
+      "advice": "Saran, aturan belum terverifikasi",
+      "approving": "Menyimpan persetujuan",
+      "loadError": "Persetujuan belum bisa dimuat.",
+      "reloaded": "Data persetujuan sudah dimuat ulang. Periksa lagi ya.",
+      "eligibleHeading": "Materi yang disetujui",
+      "revisionRequested": "Kamu sudah minta revisi. Hasil ini masih bisa disetujui kalau materinya tidak berubah.",
+      "openRevision": "Buka revisi di Studio"
+    },
+    "openItems": {
+      "heading": "Perlu dicek dulu",
+      "major_unconfirmed": "Temuan penting belum dikonfirmasi",
+      "safety_review": "Konten perlu dicek manual",
+      "rule": "Aturan {ruleId}"
+    },
+    "excluded": {
+      "heading": "Tidak ikut disetujui",
+      "blocked": "Diblokir oleh cek",
+      "missing": "Materi belum jadi",
+      "blocker_finding": "Ada temuan yang tidak bisa dilewati",
+      "final_gate_missing": "Belum dicek oleh Guardian",
+      "cannotApprove": "Tidak bisa disetujui"
+    },
+    "clearance": {
+      "title": "Konfirmasi temuan",
+      "reason": "Alasan",
+      "reasonOther": "Tulis alasan (10 sampai 300 karakter)",
+      "submit": "Konfirmasi",
+      "cancel": "Batal",
+      "body": "Konfirmasi hanya kalau klaimnya memang benar. Alasanmu tercatat di riwayat audit.",
+      "reasons": {
+        "other": "Lainnya",
+        "approved_by_bpom": "Klaim sudah disetujui BPOM"
+      },
+      "count": "{count}/{max} karakter",
+      "submitting": "Menyimpan konfirmasi"
+    },
+    "revise": {
+      "title": "Apa yang perlu diubah?",
+      "chipsLabel": "Pilih alasan",
+      "note": "Catatan (opsional, maksimal 200 karakter)",
+      "submit": "Kirim revisi",
+      "cancel": "Batal",
+      "prefillBanner": "Revisi dari hasil sebelumnya",
+      "feedback": "Masukan revisi",
+      "description": "Pilih minimal satu alasan. Brief yang sama akan dibuka lagi di Studio.",
+      "chipRequired": "Pilih minimal satu alasan.",
+      "noteRequired": "Tulis catatan untuk alasan Lainnya.",
+      "noteCount": "{count}/{max} karakter",
+      "submitting": "Menyimpan revisi",
+      "feedbackLine": "Masukan revisi: {chips}",
+      "prefillMissing": "Brief revisi tidak ditemukan. Isi brief baru di bawah."
+    },
+    "blocked": {
+      "open_items": "Selesaikan temuan dulu",
+      "no_eligible_assets": "Belum ada materi yang bisa disetujui",
+      "stale": "Materi berubah, muat ulang",
+      "terminal": "Keputusan sudah final"
+    },
+    "history": {
+      "empty": "Belum ada keputusan.",
+      "actor": "{name}, {role}, putaran {round}"
+    },
+    "confirm": {
+      "title": "Setujui materi ini?",
+      "body": "{count, plural, other {# materi}} akan disetujui. Setelah itu kamu bisa langsung unduh dan bagikan.",
+      "cancel": "Batal"
+    }
+  },
+  "revision": {
+    "chips": {
+      "harga_salah": "Harganya salah",
+      "teks_kurang_pas": "Teksnya kurang pas",
+      "ganti_gaya": "Ganti gaya",
+      "lainnya": "Lainnya"
+    }
+  },
+  "audit": {
+    "title": "Riwayat audit",
+    "subtitle": "Catatan tetap untuk setiap materi yang disetujui",
+    "empty": "Belum ada catatan audit.",
+    "nav": "Riwayat audit",
+    "filters": {
+      "from": "Dari",
+      "to": "Sampai",
+      "brand": "Brand",
+      "channel": "Kanal",
+      "rule": "Aturan",
+      "apply": "Terapkan",
+      "reset": "Reset",
+      "label": "Filter riwayat audit",
+      "all": "Semua kanal",
+      "rulePlaceholder": "Contoh: BPOM-FOOD-02"
+    },
+    "columns": {
+      "sealedAt": "Disegel",
+      "channel": "Kanal",
+      "brand": "Brand",
+      "approvers": "Penyetuju",
+      "majorCleared": "Temuan dikonfirmasi",
+      "seq": "Urutan",
+      "title": "Materi"
+    },
+    "sections": {
+      "request": "Permintaan dan keputusan",
+      "run": "Proses",
+      "brief": "Brief",
+      "libraryAssets": "Aset pustaka",
+      "rules": "Aturan dan versi",
+      "models": "Model dan mesin gambar",
+      "guardian": "Hasil Guardian",
+      "clearances": "Konfirmasi",
+      "safety": "Keamanan konten",
+      "asset": "Materi",
+      "provenance": "Asal usul",
+      "cost": "Biaya",
+      "chain": "Rantai audit"
+    },
+    "fields": {
+      "hash": "Hash",
+      "prevHash": "Hash sebelumnya",
+      "seq": "Urutan",
+      "retainUntil": "Disimpan sampai",
+      "deleted": "berkas sudah dihapus",
+      "tenant": "Toko",
+      "brand": "Brand",
+      "approvalId": "ID persetujuan",
+      "runId": "ID proses",
+      "recordId": "ID catatan",
+      "decisions": "Keputusan",
+      "action": "Tindakan",
+      "actor": "Oleh",
+      "role": "Peran",
+      "at": "Waktu",
+      "round": "Putaran",
+      "reason": "Alasan",
+      "rounds": "Jumlah putaran",
+      "finalState": "Status akhir",
+      "policySteps": "Langkah persetujuan",
+      "workflowVersion": "Versi alur",
+      "revisionOf": "Revisi dari",
+      "resultId": "ID hasil",
+      "candidateId": "ID kandidat",
+      "pickedCandidateId": "Kandidat dipilih",
+      "startedBy": "Dimulai oleh",
+      "startedAt": "Mulai",
+      "endedAt": "Selesai",
+      "outcome": "Hasil",
+      "loops": "Putaran perbaikan",
+      "campaignBrief": "Brief kampanye",
+      "structuredBrief": "Brief terstruktur",
+      "assetId": "ID aset",
+      "category": "Kategori",
+      "contentHash": "Hash isi",
+      "consentAtUse": "Izin saat dipakai",
+      "status": "Status",
+      "rulesFingerprint": "Sidik jari aturan",
+      "channelCatalogVersion": "Versi katalog kanal",
+      "packGroups": "Grup paket aturan",
+      "rubric": "Rubrik",
+      "slopDefinitionVersion": "Versi definisi slop",
+      "calibrationVersion": "Versi kalibrasi",
+      "packs": "Paket aturan",
+      "packId": "Paket",
+      "version": "Versi",
+      "verified": "Terverifikasi",
+      "engineRequested": "Mesin gambar diminta",
+      "engineServed": "Mesin gambar dipakai",
+      "modelVersion": "Versi model gambar",
+      "fallback": "Pakai cadangan",
+      "generationIds": "ID pembuatan gambar",
+      "deployment": "Deployment",
+      "model": "Model",
+      "reasoningEffort": "Tingkat penalaran",
+      "verdict": "Putusan",
+      "judge": "Penilai",
+      "score": "Skor",
+      "slopScore": "Skor slop",
+      "gates": "Gerbang cek",
+      "inLoop": "Cek per putaran",
+      "loop": "Putaran",
+      "findings": "Temuan",
+      "ruleId": "Aturan",
+      "severity": "Tingkat",
+      "stage": "Tahap",
+      "evidence": "Bukti",
+      "worstSeverity": "Tingkat terberat",
+      "source": "Sumber",
+      "acknowledgedBy": "Dicek oleh",
+      "acknowledgedAt": "Dicek pada",
+      "composedAssetId": "ID materi",
+      "channel": "Kanal",
+      "size": "Ukuran",
+      "format": "Format",
+      "bytes": "Ukuran berkas (byte)",
+      "generationMode": "Mode pembuatan",
+      "approvedAt": "Disetujui",
+      "rawGenerationRefs": "Gambar mentah",
+      "c2paManifestPresent": "Manifest C2PA ada",
+      "iptcDigitalSourceType": "Jenis sumber digital IPTC",
+      "xmpLineageWritten": "Jejak XMP ditulis",
+      "lineageRef": "Referensi jejak",
+      "composedContentHash": "Hash materi jadi",
+      "fontsUsed": "Font dipakai",
+      "logoVariant": "Varian logo",
+      "operations": "Operasi",
+      "credits": "Kredit",
+      "idr": "Biaya (Rupiah)",
+      "usdEstimate": "Perkiraan biaya (USD)",
+      "sealedAt": "Disegel",
+      "exportId": "ID ekspor",
+      "generator": "Dibuat oleh",
+      "chainStatus": "Status rantai",
+      "chainMode": "Mode verifikasi",
+      "verifiedAt": "Diverifikasi",
+      "headSeq": "Urutan terakhir",
+      "entriesChecked": "Entri dicek"
+    },
+    "chain": {
+      "intact": "Rantai utuh",
+      "broken": "Rantai rusak",
+      "unverified": "Belum diverifikasi",
+      "verify": "Verifikasi rantai",
+      "verifying": "Memverifikasi",
+      "brokenBanner": "Rantai audit rusak di urutan {seq} ({kind}). Hubungi tim JagaRupa.",
+      "headHash": "Hash terakhir",
+      "checked": "{count} entri dicek",
+      "kind": {
+        "content_changed": "isi berubah",
+        "link_broken": "tautan putus",
+        "sequence_gap": "urutan hilang",
+        "duplicate": "duplikat"
+      },
+      "title": "Rantai audit",
+      "checkedLabel": "Entri dicek",
+      "verifiedAt": "Diverifikasi",
+      "mode": {
+        "full": "Penuh",
+        "incremental": "Bertahap"
+      }
+    },
+    "export": {
+      "json": "Unduh JSON",
+      "pdf": "Unduh PDF",
+      "exporting": "Menyiapkan ekspor",
+      "disclaimer": "JSON adalah bukti resmi. PDF adalah tampilan dari JSON yang sama.",
+      "pdfTitle": "Catatan audit JagaRupa",
+      "generatedAt": "Dibuat {date}",
+      "failed": "Ekspor gagal dibuat. Coba lagi.",
+      "recordHeading": "Catatan {n} dari {total}: {channel}",
+      "page": "Halaman {page} dari {pages}"
+    },
+    "back": "Kembali ke riwayat audit",
+    "loadError": "Riwayat audit belum bisa dimuat.",
+    "notFound": "Catatan audit tidak ditemukan.",
+    "recordTitle": "Catatan audit",
+    "seqLine": "Urutan {seq}, {date}",
+    "pagination": {
+      "range": "{from} sampai {to} dari {total}",
+      "page": "Halaman {page} dari {pages}",
+      "previous": "Halaman sebelumnya",
+      "next": "Halaman berikutnya",
+      "label": "Halaman riwayat audit"
+    },
+    "values": {
+      "none": "Tidak ada",
+      "yes": "Ya",
+      "no": "Tidak",
+      "demo": "demo",
+      "available": "Masih ada",
+      "loops": "{used} dari {cap}",
+      "score": "{score} (batas lolos {passMark})",
+      "size": "{width} x {height} px",
+      "brandKit": "{name}, kit versi {version}"
+    },
+    "roles": {
+      "owner": "Pemilik toko",
+      "system": "Sistem"
+    }
+  },
+  "ops": {
+    "audit": {
+      "title": "Audit tenant",
+      "tenant": "Tenant",
+      "pickTenant": "Pilih tenant",
+      "readOnly": "Hanya baca. Setiap akses tercatat di rantai audit tenant.",
+      "records": "Catatan audit",
+      "verify": "Verifikasi rantai",
+      "export": "Ekspor JSON"
     }
   }
 }

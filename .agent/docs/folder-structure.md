@@ -104,6 +104,12 @@ jagarupa/
 - `services/api/config/brand/*.yaml` (fonts, presets, registers, context pack, category and channel packs, rubric template, rule ids, banned phrases, regulated formats, tips, limits, warnings), `services/api/assets/fonts/` (static TTF + `fonts.yaml`)
 - `services/api/seed/brand/`, `services/api/scripts/seed_demo_brand.py`, `infra/hooks/postprovision.d/61-seed-brand.py`
 
+## Feature 010 additions (web)
+
+- `app/(seller)/app/account/audit/` (record list with filters and chain verification, `[recordId]/` record view with decision history and exports); the approval panel mounts in the Studio run view and `?revisionOf=` prefills the Studio brief
+- `components/approval/` (panel, open items, clearance dialog, revise sheet, excluded assets, state badge, request history), `components/audit/` (record list and dynamic grid, record detail, chain status badge, export buttons), `components/layout/notification-bell.tsx` (seller app bar)
+- `lib/actions/{approval,audit,notifications}/`, `lib/types/{approval,audit}.ts`, `lib/approval/revision-chips.ts` (mirror of `services/api/config/revision_reasons.yaml`), `lib/audit/record-view.ts` (shared sections), `lib/audit/pdf.ts` (jsPDF + jspdf-autotable, loaded on demand)
+
 ## Feature 011 additions (infra)
 
 - `infra/modules/app/keyvault-mcp.bicep` (key `mcp-tenant-context-signer`), `infra/modules/rbac/keyvault.bicep` (key-scoped assignments), A17/A18 in `infra/modules/ops/alerts.bicep`

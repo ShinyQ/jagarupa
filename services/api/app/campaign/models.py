@@ -150,6 +150,8 @@ class CampaignBrief(_Contract):
     styleMemory: bool = True
     voiceBriefId: str | None = Field(default=None, pattern=r"^vb-[0-9A-Za-z]{10,40}$")
     candidateCount: Literal[1, 2, 4] | None = None
+    # 010 additive: approval request this brief revises (validated at admission).
+    revisionOf: str | None = Field(default=None, pattern=r"^ap-[0-9A-Za-z]{10,40}$")
 
     @model_validator(mode="after")
     def _unique_items(self) -> CampaignBrief:
@@ -438,7 +440,10 @@ class CampaignResult(_Contract):
     composedAssetIds: list[Annotated[str, Field(pattern=r"^c?a-[0-9A-Za-z]{10,40}$")]] | None = (
         Field(default=None, max_length=20)
     )
-    approval: Literal["pending_approval", "not_applicable"]
+    approval: Literal[
+        "pending_approval", "not_applicable", "changes_requested", "approved", "withdrawn"
+    ]
+    approvalId: str | None = Field(default=None, pattern=r"^ap-[0-9A-Za-z]{10,40}$")
     missing: list[Literal["copy", "composition", "save", "final_gate"]] | None = Field(
         default=None, max_length=5
     )

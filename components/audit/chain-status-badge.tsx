@@ -1,0 +1,109 @@
+"use client";
+
+import { useState, useTransition } from "react";
+
+import { useLocale, useTranslations } from "next-intl";
+
+import { ShieldCheck } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { MessageBar } from "@/components/ui/message-bar";
+import type { ActionErrorPayload } from "@/lib/actions/action-result";
+import { verifyAuditChain } from "@/lib/actions/audit/audit.actions";
+import { formatDateTime, formatNumber } from "@/lib/i18n/format";
+import { localizeError } from "@/lib/i18n/error-message";
+import { isLocale } from "@/lib/i18n/locale";
+import type { AuditChainVerify, ChainBreakKind } from "@/lib/types/audit";
+
+export type ChainBadgeStatus = "intact" | "broken" | "unverified";
+
+/**
+ * Chain status (010 US6, T063): "Rantai utuh", "Rantai rusak" or not yet
+ * verified; a broken chain shows the banner with the first broken position.
+ */
+export function ChainStatusBadge({
+  status,
+  firstBreakSeq,
+  breakKind,
+}: {
+  status: ChainBadgeStatus;
+  firstBreakSeq?: number | null;
+  breakKind?: ChainBreakKind | null;
+}) {
+  const t = useTranslations("audit.chain");
+  return (
+    <div className="flex flex-col gap-2">
+      <Badge
+        appearance="tint"
+        color={status === "intact" ? "success" : status === "broken" ? "danger" : "neutral"}
+        dot
+        className="self-start"
+        data-testid="chain-status"
+      >
+        {t(status)}
+      </Badge>
+      {status === "broken" ? (
+        <MessageBar intent="error" data-testid="chain-broken-banner">
+          {t("brokenBanner", {
+            seq: firstBreakSeq ?? "",
+            kind: breakKind ? t(`kind.${breakKind}`) : "",
+          })}
+        </MessageBar>
+      ) : null}
+    </div>
+  );
+}
+
+/** "Verifikasi rantai": runs a full verification and shows the result. */
+export function ChainVerifyCard({ initial = null }: { initial?: AuditChainVerify | null }) {
+  const t = useTranslations("audit.chain");
+  const te = useTranslations("errors");
+  const rawLocale = useLocale();
+  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const [result, setResult] = useState<AuditChainVerify | null>(initial);
+  const [error, setError] = useState<ActionErrorPayload | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  function verify() {
+    setError(null);
+    startTransition(async () => {
+      const verified = await verifyAuditChain("full");
+      if (verified.ok) setResult(verified.data);
+      else setError(verified.error);
+    });
+  }
+
+  return (
+    <section
+      aria-label={t("title")}
+      className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-body font-semibold text-neutral-fg1">{t("title")}</h2>
+        <Button type="button" variant="outline" className="min-h-11" disabled={pending} onClick={verify}>
+          <ShieldCheck aria-hidden />
+          {pending ? t("verifying") : t("verify")}
+        </Button>
+      </div>
+      <ChainStatusBadge
+        status={result ? result.status : "unverified"}
+        firstBreakSeq={result?.firstBreakSeq}
+        breakKind={result?.breakKind}
+      />
+      {result ? (
+        <dl className="grid gap-1 text-caption text-neutral-fg2 sm:grid-cols-[auto_1fr] sm:gap-x-4">
+          <dt>{t("checkedLabel")}</dt>
+          <dd className="tabular-nums text-neutral-fg1">
+            {t("checked", { count: formatNumber(result.entriesChecked, locale) })}
+          </dd>
+          <dt>{t("headHash")}</dt>
+          <dd className="font-mono break-all text-neutral-fg1">{result.headHash}</dd>
+          <dt>{t("verifiedAt")}</dt>
+          <dd className="tabular-nums text-neutral-fg1">{formatDateTime(result.verifiedAt, locale)}</dd>
+        </dl>
+      ) : null}
+      {error ? <MessageBar intent="error">{localizeError(te, error)}</MessageBar> : null}
+    </section>
+  );
+}

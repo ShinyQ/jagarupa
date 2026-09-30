@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/approval/approval-decision.request.v1.schema.json",
+  "title": "Approval decision request v1",
+  "description": "POST /api/v1/approvals/{approvalId}/decisions body. Tenant and actor come from the session. Validation per action from approval-state-machine.v1.json. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "action",
+    "etag",
+    "round"
+  ],
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": [
+        "withdraw",
+        "seller_approve",
+        "seller_revise"
+      ]
+    },
+    "etag": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "comment": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Optional note for withdraw (up to 200 characters)"
+    },
+    "reasonChips": {
+      "type": "array",
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{2,40}$"
+      }
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "acknowledgeSafetyReview": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^ca-[0-9A-Za-z]{10,40}$"
+      }
+    }
+  }
+}

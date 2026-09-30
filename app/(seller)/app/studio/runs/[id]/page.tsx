@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { ReviewNav } from "@/components/planner/review-nav";
 import { ErrorState } from "@/components/ui/error-state";
 import { MessageBar } from "@/components/ui/message-bar";
+import { getRunApproval } from "@/lib/actions/approval/approval.actions";
 import { getCampaignRun } from "@/lib/actions/campaign/detail.actions";
 import { getPlan } from "@/lib/actions/planner/get-plan";
 import { getRun } from "@/lib/actions/runs/runs.actions";
@@ -22,7 +23,7 @@ export async function generateMetadata() {
   return { title: t("title") };
 }
 
-/** Seller campaign run: live timeline, contact sheet and result (T039, T061). */
+/** Seller campaign run: live timeline, contact sheet, result and approval (006 T039, T061; 010 T036). */
 export default async function StudioRunPage({
   params,
   searchParams,
@@ -35,11 +36,12 @@ export default async function StudioRunPage({
   const rawPlanId = (await searchParams).planId;
   const planId = typeof rawPlanId === "string" && PLAN_ID_PATTERN.test(rawPlanId) ? rawPlanId : null;
   const t = await getTranslations("studio.run");
-  const [ctx, run, detail, plan] = await Promise.all([
+  const [ctx, run, detail, plan, approval] = await Promise.all([
     getTenantContext(),
     getRun(id),
     getCampaignRun(id),
     planId ? getPlan(planId) : Promise.resolve(null),
+    getRunApproval(id),
   ]);
 
   const back = (
@@ -86,6 +88,7 @@ export default async function StudioRunPage({
           canCancel={permissions.includes("runs.cancel")}
           canPin={!demo && permissions.includes("runs.start")}
           demo={demo}
+          initialApproval={approval.ok ? approval.data : null}
         />
       )}
     </PageContainer>

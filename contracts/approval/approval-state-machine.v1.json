@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "workflowVersion": 1,
+  "states": [
+    "pending_approval",
+    "changes_requested",
+    "approved",
+    "withdrawn"
+  ],
+  "terminal": [
+    "approved",
+    "withdrawn"
+  ],
+  "actions": [
+    {
+      "action": "seller_approve",
+      "from": "pending_approval",
+      "to": "approved",
+      "roles": [
+        "owner"
+      ],
+      "comment": "none",
+      "gates": [
+        "eligible_assets",
+        "no_open_items",
+        "hashes_current"
+      ],
+      "demoAllowed": true
+    },
+    {
+      "action": "seller_approve",
+      "from": "changes_requested",
+      "to": "approved",
+      "roles": [
+        "owner"
+      ],
+      "comment": "none",
+      "gates": [
+        "eligible_assets",
+        "no_open_items",
+        "hashes_current"
+      ],
+      "demoAllowed": true
+    },
+    {
+      "action": "seller_revise",
+      "from": "pending_approval",
+      "to": "changes_requested",
+      "roles": [
+        "owner"
+      ],
+      "comment": "optional",
+      "commentMax": 200,
+      "requiresChips": true,
+      "demoAllowed": true
+    },
+    {
+      "action": "seller_revise",
+      "from": "changes_requested",
+      "to": "changes_requested",
+      "roles": [
+        "owner"
+      ],
+      "comment": "optional",
+      "commentMax": 200,
+      "requiresChips": true,
+      "demoAllowed": true
+    },
+    {
+      "action": "withdraw",
+      "from": "pending_approval",
+      "to": "withdrawn",
+      "roles": [
+        "owner"
+      ],
+      "comment": "optional",
+      "commentMax": 200,
+      "demoAllowed": true
+    },
+    {
+      "action": "withdraw",
+      "from": "changes_requested",
+      "to": "withdrawn",
+      "roles": [
+        "owner"
+      ],
+      "comment": "optional",
+      "commentMax": 200,
+      "demoAllowed": true
+    },
+    {
+      "action": "superseded",
+      "from": "pending_approval",
+      "to": "withdrawn",
+      "roles": [
+        "system"
+      ],
+      "comment": "none",
+      "demoAllowed": true
+    },
+    {
+      "action": "superseded",
+      "from": "changes_requested",
+      "to": "withdrawn",
+      "roles": [
+        "system"
+      ],
+      "comment": "none",
+      "demoAllowed": true
+    }
+  ],
+  "policy": {
+    "steps": [
+      "seller_decision"
+    ]
+  }
+}

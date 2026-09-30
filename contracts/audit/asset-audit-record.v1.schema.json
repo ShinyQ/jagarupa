@@ -1,0 +1,1138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/audit/asset-audit-record.v1.schema.json",
+  "title": "Asset audit record v1",
+  "description": "Sealed, immutable, self-contained audit record of one approved composed asset (010 FR-040). Stored in the audit container as a chain entry with action asset.audit_sealed. Personal data limited to person id, display name and role; no emails. Values are copied at seal time. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "recordId",
+    "sealedAt",
+    "tenant",
+    "brand",
+    "request",
+    "decisions",
+    "run",
+    "brief",
+    "libraryAssets",
+    "rules",
+    "models",
+    "imageEngine",
+    "guardian",
+    "clearances",
+    "safety",
+    "asset",
+    "provenance",
+    "cost",
+    "chain"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "recordId": {
+      "type": "string",
+      "pattern": "^aar-[0-9A-Za-z]{10,40}$"
+    },
+    "sealedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tenant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenantId",
+        "name"
+      ],
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "pattern": "^t-[a-z0-9-]{3,60}$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        }
+      }
+    },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brandId",
+        "name"
+      ],
+      "properties": {
+        "brandId": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "kitVersion": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approvalId",
+        "rounds",
+        "finalState",
+        "policySteps"
+      ],
+      "properties": {
+        "approvalId": {
+          "type": "string",
+          "pattern": "^ap-[0-9A-Za-z]{10,40}$"
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "finalState": {
+          "const": "approved"
+        },
+        "policySteps": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "enum": [
+              "seller_decision"
+            ]
+          }
+        },
+        "workflowVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "revisionOf": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 60
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "actorId",
+          "actorName",
+          "actorRole",
+          "at",
+          "round"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "actorId": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "actorName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "actorRole": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "system"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "reasonChips": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "maxLength": 42
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "demo": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "resultId",
+        "startedBy",
+        "startedAt",
+        "outcome",
+        "loopsUsed",
+        "loopCap"
+      ],
+      "properties": {
+        "runId": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "resultId": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "candidateId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 60
+        },
+        "pickedCandidateId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 60
+        },
+        "startedBy": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "needs_review",
+            "partial"
+          ]
+        },
+        "loopsUsed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "loopCap": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        }
+      }
+    },
+    "brief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "campaignBrief",
+        "structuredBrief"
+      ],
+      "properties": {
+        "campaignBrief": {
+          "type": "object",
+          "description": "campaign-brief.v1 as admitted (006)"
+        },
+        "structuredBrief": {
+          "type": "object",
+          "description": "structured-brief.v1 (006)"
+        },
+        "voice": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "015 voice brief provenance copied from the run (campaign.voice: voiceBriefId, transcript, screening rule ids, field outcomes); never audio. Tenant business data."
+        }
+      }
+    },
+    "libraryAssets": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "role",
+          "contentHash",
+          "consentAtUse",
+          "deleted"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "role": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40
+          },
+          "contentHash": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "consentAtUse": {
+            "type": "string",
+            "enum": [
+              "not_applicable",
+              "granted",
+              "unknown",
+              "declined"
+            ]
+          },
+          "deleted": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packs",
+        "rulesFingerprint"
+      ],
+      "properties": {
+        "packs": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "packId",
+              "version"
+            ],
+            "properties": {
+              "packId": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "verified": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "rulesFingerprint": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "channelCatalogVersion": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 20
+        },
+        "packGroups": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "groupId",
+              "version"
+            ],
+            "properties": {
+              "groupId": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "version": {
+                "type": "string",
+                "maxLength": 20
+              }
+            }
+          }
+        },
+        "rubricId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 60
+        },
+        "rubricVersion": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "slopDefinitionVersion": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 20
+        },
+        "calibrationVersion": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 20
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "deployment",
+          "model"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "deployment": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40
+          },
+          "reasoningEffort": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              null
+            ]
+          }
+        }
+      }
+    },
+    "imageEngine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested",
+        "served",
+        "fallback"
+      ],
+      "properties": {
+        "requested": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "served": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "modelVersion": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 40
+        },
+        "fallback": {
+          "type": "boolean"
+        },
+        "generationIds": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "maxLength": 60
+          }
+        }
+      }
+    },
+    "guardian": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "final"
+      ],
+      "properties": {
+        "inLoop": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "loop",
+              "verdict"
+            ],
+            "properties": {
+              "loop": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "refine",
+                  "fail",
+                  "not_evaluated"
+                ]
+              },
+              "score": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "slopScore": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "final": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "verdict",
+            "findings"
+          ],
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "refine",
+                "fail",
+                "not_evaluated"
+              ]
+            },
+            "judge": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 20
+            },
+            "score": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100
+            },
+            "passMark": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "slopScore": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100
+            },
+            "slopBand": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "pass",
+                "refine",
+                "fail",
+                null
+              ]
+            },
+            "gates": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "gateId",
+                  "status"
+                ],
+                "properties": {
+                  "gateId": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pass",
+                      "fail",
+                      "delegated",
+                      "not_evaluated",
+                      "satisfied"
+                    ]
+                  }
+                }
+              }
+            },
+            "findings": {
+              "type": "array",
+              "maxItems": 300,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "ruleId",
+                  "severity",
+                  "stage"
+                ],
+                "properties": {
+                  "ruleId": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "severity": {
+                    "type": "string",
+                    "enum": [
+                      "BLOCKER",
+                      "MAJOR",
+                      "MINOR",
+                      "INFO"
+                    ]
+                  },
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "precheck",
+                      "copy",
+                      "in_loop",
+                      "final"
+                    ]
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "guardian",
+                      "rules",
+                      "channel",
+                      "copy"
+                    ]
+                  },
+                  "messageKey": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "evidenceRef": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "region": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "verified": {
+                    "type": "boolean"
+                  },
+                  "packId": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "packVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "fingerprint": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{16,64}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "runFindings": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ruleId",
+              "severity",
+              "stage"
+            ],
+            "properties": {
+              "ruleId": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "BLOCKER",
+                  "MAJOR",
+                  "MINOR",
+                  "INFO"
+                ]
+              },
+              "stage": {
+                "type": "string",
+                "enum": [
+                  "precheck",
+                  "copy",
+                  "in_loop",
+                  "final"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "guardian",
+                  "rules",
+                  "channel",
+                  "copy"
+                ]
+              },
+              "messageKey": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "evidence": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "evidenceRef": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "region": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "verified": {
+                "type": "boolean"
+              },
+              "packId": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "packVersion": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "fingerprint": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{16,64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "clearances": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "confirmationId",
+          "kind",
+          "ruleId",
+          "packId",
+          "packVersion",
+          "severity",
+          "stage",
+          "fingerprint",
+          "reasonId",
+          "confirmedBy",
+          "confirmedRole",
+          "confirmedAt",
+          "status"
+        ],
+        "properties": {
+          "confirmationId": {
+            "type": "string",
+            "pattern": "^rc-[0-9A-Za-z]{10,40}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "confirmation"
+            ]
+          },
+          "ruleId": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "packId": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "packVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "severity": {
+            "const": "MAJOR"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "precheck",
+              "copy",
+              "in_loop",
+              "final"
+            ]
+          },
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16,64}$"
+          },
+          "reasonId": {
+            "type": "string",
+            "maxLength": 42
+          },
+          "reasonText": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          },
+          "confirmedBy": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "confirmedByName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "confirmedRole": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "system"
+            ]
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "final"
+            ]
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "worstSeverity"
+      ],
+      "properties": {
+        "worstSeverity": {
+          "type": "integer",
+          "enum": [
+            0,
+            2,
+            4,
+            6
+          ]
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 20
+        },
+        "acknowledgedBy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        },
+        "acknowledgedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "composedAssetId",
+        "channelId",
+        "width",
+        "height",
+        "format",
+        "bytes",
+        "contentHash",
+        "generationMode",
+        "approvedAt"
+      ],
+      "properties": {
+        "composedAssetId": {
+          "type": "string",
+          "pattern": "^ca-[0-9A-Za-z]{10,40}$"
+        },
+        "channelId": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "jpg",
+            "png"
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "contentHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "generationMode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "approvedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "c2paManifestPresent",
+        "iptcDigitalSourceType",
+        "composedContentHash"
+      ],
+      "properties": {
+        "rawGenerationRefs": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "maxLength": 512
+          }
+        },
+        "c2paManifestPresent": {
+          "type": "boolean"
+        },
+        "iptcDigitalSourceType": {
+          "type": "string",
+          "enum": [
+            "compositeSynthetic",
+            "trainedAlgorithmicMedia",
+            "none"
+          ]
+        },
+        "xmpLineageWritten": {
+          "type": "boolean"
+        },
+        "lineageRef": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512
+        },
+        "composedContentHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "fontsUsed": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "logoVariant": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 60
+        },
+        "operations": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "credits",
+        "idr"
+      ],
+      "properties": {
+        "credits": {
+          "type": "number",
+          "minimum": 0
+        },
+        "idr": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "usdEstimate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "prevHash",
+        "hash",
+        "retainUntil"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prevHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "retainUntil": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

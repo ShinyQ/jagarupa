@@ -3,11 +3,12 @@ import Link from "next/link";
 
 import { CommandPaletteTrigger } from "@/components/layout/command-palette-trigger";
 import { LanguageToggle } from "@/components/layout/language-toggle";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 import { BrandMark } from "./brand-mark";
 
-/** Seller top bar: brand, active shop name, demo marker, language and theme. */
+/** Seller top bar: brand, active shop name, demo marker, notifications, language and theme. */
 export async function SellerHeader({
   tenantName,
   demo,
@@ -37,6 +38,7 @@ export async function SellerHeader({
         </span>
       ) : null}
       <CommandPaletteTrigger />
+      <NotificationBell />
       <LanguageToggle appearance="appbar" />
       <ThemeToggle />
     </header>

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/approval/notification.v1.schema.json",
+  "title": "Notification v1",
+  "description": "Item of GET /api/v1/notifications. Titles, states, counts and links only; never comments, reasons or finding text. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "notificationId",
+    "kind",
+    "titleKey",
+    "createdAt",
+    "read"
+  ],
+  "properties": {
+    "notificationId": {
+      "type": "string",
+      "pattern": "^n-[0-9A-Za-z]{10,40}$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "ready_for_approval"
+      ]
+    },
+    "approvalId": {
+      "type": "string",
+      "pattern": "^ap-[0-9A-Za-z]{10,40}$"
+    },
+    "runId": {
+      "type": "string",
+      "pattern": "^r-[0-9A-Za-z]{10,40}$"
+    },
+    "titleKey": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "params": {
+      "type": "object",
+      "maxProperties": 8,
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number"
+        ]
+      }
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "read": {
+      "type": "boolean"
+    }
+  }
+}
