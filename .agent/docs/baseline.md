@@ -32,6 +32,11 @@ Every PR runs, without Azure: typecheck, lint (including `i18next/no-literal-str
 
 ## 5. Architectural Change Log
 
+### 2026-09-30 Feature 002 (infra and deploy)
+
+- Replaced the inherited App Service Bicep, ZIP-deploy scripts and `cd.yml` with `azure.yaml`, `infra/` (native-resource Bicep at resource-group scope into `RG-RnD-JagaRupa`, `jrhooks` pre/post-provision hooks, scripts, pipeline identity bootstrap) and `.github/workflows/deploy.yml`; `ci-gate` is the single required check.
+- Web, api and mcp run on Azure Container Apps (`ca-jr-api` internal, 1 replica); sign-in is Entra ID workforce (`jr-web-dev`, federated credential, no secret) plus demo login. ARM role assignments are gated by `JR_DEPLOY_ROLE_ASSIGNMENTS` (default `false`) until an Owner grants them. See `infra/README.md` and `azure-deployment.md`.
+
 ### 2026-09-30 Feature 001 (platform foundation)
 
 - Removed the template chat, agents, playground, example, threads, file search, jobs, items/hello and chat-usage dashboards (home, analytics, models, users, logs) in web and api, plus `SKIP_DATABASE`, the template Cosmos containers and `seed_dummy_data.py`.

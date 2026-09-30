@@ -40,6 +40,14 @@ Terms used below:
 - Q: What Foundry IQ objects does this feature create? → A: Only the single shared UMKM playbook: knowledge source `ks-playbooks` over Blob container `playbooks`, knowledge base `kb-umkm-playbook` (`kb-model` = `gpt-5.6-luna`) and Foundry project connection `jr-kb-playbook-mcp`. `ks-brandbooks`, `kb-brand`, `jr-kb-brand-mcp` and `jr-brand-agent` are removed; the prompt agent `jr-playbook-agent` and playbook content are created by feature 008 through the post-provision extension point.
 - Q: What does seeding create? → A: Only the demo tenant `t-umkm-busari` (with its demo owner membership and credit grant) plus the sign-in allowlist setting. Allowlisted Entra users get their UMKM owner tenant auto-created by 001 at first sign-in.
 
+### Session 2026-09-30 (implementation)
+
+- Q: The Operator has only Contributor (no `Microsoft.Authorization/*/write`); how are role assignments made? → A: All ARM role assignments are behind `JR_DEPLOY_ROLE_ASSIGNMENTS` (default `false`); Cosmos SQL data-plane role assignments are always created. An Owner either grants Role Based Access Control Administrator on the RG (then `JR_DEPLOY_ROLE_ASSIGNMENTS=true`) or runs `infra/scripts/grant-rbac.sh` (then `JR_RBAC_READY=true`). Keys are never a fallback. App deploy and live verification wait for the grant.
+- Q: AI Search Basic failed in `swedencentral` (`ResourcesForSkuUnavailable`); where does Search go? → A: `southeastasia` (user approved; semantic ranker, agentic retrieval and AI enrichment supported). `locationSearch` default changed; FR-003 and FR-021 read `southeastasia`.
+- Q: Which `gpt-image-2.5-flare` version is deployable? → A: `2026-09-08` in `eastus2` (the catalog lists no 2026-09-09).
+- Q: Which engine ids do the `IMAGE_*` settings use? → A: 001's catalog ids, which equal the model names (`FLUX.2-pro`, `FLUX.1-Kontext-pro`, `MAI-Image-2.6-Flash`, ...).
+- Q: AVM modules or native resources? → A: Native resource types in small per-region modules (same layout as R1); AVM registry modules are not used, so builds need no registry restore besides the Graph extension.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Provision the dev foundation from a clean checkout (Priority: P1)
@@ -196,7 +204,7 @@ The inherited App Service infrastructure (subscription-scope Bicep, App Service 
 
 - **FR-001**: The repository MUST contain one azd project definition (`azure.yaml`) with services `web` (repo root Next.js app), `api` (`services/api`) and `mcp` (`services/mcp`), each hosted on a container app, and pre-provision and post-provision hooks for POSIX shells.
 - **FR-002**: Infrastructure MUST be declared as resource-group-scope Bicep under `infra/` using Azure Verified Modules where a module exists, deploying into the existing `RG-RnD-JagaRupa` on subscription `IUR-AI-ML-9K`; it MUST NOT create, rename or delete the resource group.
-- **FR-003**: Each regional module MUST take its own location parameter: `locationApp=indonesiacentral`, `locationAi=eastus2`, `locationVision=eastus`, `locationSearch=swedencentral`, fed from `AZURE_LOCATION`, `AZURE_AI_LOCATION`, `AZURE_VISION_LOCATION`, `AZURE_SEARCH_LOCATION`. Moving a service to a fallback region MUST be a parameter change only.
+- **FR-003**: Each regional module MUST take its own location parameter: `locationApp=indonesiacentral`, `locationAi=eastus2`, `locationVision=eastus`, `locationSearch=southeastasia`, fed from `AZURE_LOCATION`, `AZURE_AI_LOCATION`, `AZURE_VISION_LOCATION`, `AZURE_SEARCH_LOCATION`. Moving a service to a fallback region MUST be a parameter change only.
 - **FR-004**: All names MUST follow `00-conventions.md` (prefix `jr`, `{env}=dev`, `resourceToken = uniqueString(subscription().id, environmentName)`, Key Vault using the first 5 characters). Every resource MUST carry tags `azd-env-name`, `app=jr`, `owner`, `costCenter=hackathon`, and container apps also `azd-service-name`.
 - **FR-005**: Provisioning MUST be idempotent: a second run with unchanged inputs creates, replaces or deletes nothing; role assignment names MUST be deterministic from (scope, principal, role).
 
@@ -211,7 +219,7 @@ The inherited App Service infrastructure (subscription-scope Bicep, App Service 
 - **FR-012**: Provision Key Vault `kv-jr-dev-{token5}` in RBAC mode, 90-day soft delete, purge protection off for `dev`. It holds only `mcp-api-key` and `auth-session-secret` (001 session signing key).
 - **FR-013**: Provision user-assigned identities `id-jr-web`, `id-jr-api`, `id-jr-mcp` and expose their client ids and object ids as provisioning outputs.
 
-**AI layer (East US 2, East US, Sweden Central)**
+**AI layer (East US 2, East US, Southeast Asia)**
 
 - **FR-014**: Provision Foundry resource `ai-jr-eus2-{token}` (AIServices S0, custom subdomain, local auth disabled, system identity, project management enabled) with project `proj-jr-dev` (system identity) in `eastus2`.
 - **FR-015**: Deploy text and embedding models on `ai-jr-eus2-*` exactly as in `00-conventions.md`: `chat` (`gpt-6-luna` 2026-09-22, 200K TPM via `JR_CHAT_CAPACITY`), `vision-judge` (`gpt-6-sol` 2026-09-22, 150K via `JR_JUDGE_CAPACITY`), `chat-fallback` (`gpt-6-sol`, 100K), `kb-model` (`gpt-5.6-luna` 2026-07-09, 50K), `embed` (`text-embedding-3-large` 1). SKU type is `GlobalStandard` via a `textModelSku` parameter that also allows `DataZoneStandard`. No `gpt-6-astra` deployment may exist.
@@ -220,7 +228,7 @@ The inherited App Service infrastructure (subscription-scope Bicep, App Service 
 - **FR-018**: Blocklist items MUST come from versioned files `infra/data/blocklists/jr-id-terms.txt` and `jr-brand-banned.txt` (one term per line, `re:` prefix for patterns, `#` comments) and be synchronized (add, update, remove) to both the guardrail blocklists and the Content Safety text blocklists by post-provision with deterministic item ids.
 - **FR-019**: Content Safety (text, image analysis, Prompt Shields) MUST be served by the `ai-jr-eus2-*` endpoint with keyless access; no separate Content Safety resource is created.
 - **FR-020**: Provision Vision resource `ai-jr-eus-{token}` (AIServices S0, no project, local auth disabled) in `eastus` for multimodal embeddings and Read OCR.
-- **FR-021**: Provision AI Search `srch-jr-dev-{token}` (Basic, 1 replica, 1 partition, semantic ranker free plan, keyless RBAC auth only, system identity) in `swedencentral`.
+- **FR-021**: Provision AI Search `srch-jr-dev-{token}` (Basic, 1 replica, 1 partition, semantic ranker free plan, keyless RBAC auth only, system identity) in `southeastasia` (was `swedencentral`, see Clarifications).
 - **FR-022**: Post-provision MUST create or update idempotently: index `assets-idx` (fields per deployment doc 03 including filterable `tenantId`, 3072-dimension text vector with a keyless `embed` vectorizer, 1024-dimension image vector, semantic configuration `sem`); knowledge source `ks-playbooks` (blob container `playbooks`, `kb-model`, `embed`, minimal extraction); knowledge base `kb-umkm-playbook` (the single shared UMKM playbook: marketplace, BPOM, halal, UU PK guidance; model `kb-model`, extractive output, retrieval effort `low`), with the generally available no-model knowledge base as fallback; Foundry project connection `jr-mcp` (remote tool, API key header from Key Vault, target the mcp app `/mcp`) and `jr-kb-playbook-mcp` (knowledge base as MCP tool, project identity). No per-tenant knowledge source or knowledge base is created. An index recreate MUST require an explicit flag.
 - **FR-023**: The Foundry prompt agent `jr-playbook-agent`, the playbook documents in `playbooks` and the index content are NOT created by this feature (the agent and playbook content are owned by feature 008, which adds them as a `postprovision.d` step; index content by later features); the post-provision hook MUST expose an extension point so later features add their own idempotent data-plane steps without editing core provisioning.
 
@@ -298,7 +306,7 @@ Removed by descope (2026-09-30): none. Rewritten to UMKM-only: FR-010, FR-016, F
 
 - **Environment configuration**: the set of values that define `dev` (subscription, resource group, four locations, owner, engine flags and capacities, effort values, sign-in allowlist, Operator object ids, budget amount). Stored as azd environment values locally and as GitHub environment variables for CD; non-secret.
 - **Resource inventory**: every Azure resource with name, region, SKU, tags and owner module, as listed in `00-conventions.md`; the check script compares deployed state against it.
-- **Model deployment**: name, model, version, format, SKU type, capacity, target account, guardrail, enabled flag. Engine deployments also carry a public engine id (`gpt-image-2`, `gpt-image-2.5-flare`, `flux-2-pro`, `mai-image-2.6-flash`, ...) used in `IMAGE_*` settings.
+- **Model deployment**: name, model, version, format, SKU type, capacity, target account, guardrail, enabled flag. Engine deployments also carry a public engine id (`gpt-image-2`, `gpt-image-2.5-flare`, `FLUX.2-pro`, `MAI-Image-2.6-Flash`, ...) used in `IMAGE_*` settings.
 - **Role assignment**: principal (app identity, service identity, Operator, pipeline identity), role, scope; deterministic name.
 - **App registration**: purpose (api audience, Entra ID sign-in for all users, pipeline), identifier URI or client id, redirect URIs, credential type (federated or secret with expiry).
 - **Secret**: name in Key Vault (`mcp-api-key`, `auth-session-secret`), consumers, rotation rule.

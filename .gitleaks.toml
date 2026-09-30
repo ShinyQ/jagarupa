@@ -1,0 +1,14 @@
+# Gitleaks config for CI (infra job). Extends the default rules; the allowlist only covers
+# known non-secret fixtures (a base64 test key and an example estimate key).
+title = "jagarupa gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known non-secret fixtures"
+paths = [
+  '''^services/api/tests/tenancy/test_blob_paths\.py$''',
+  '''^specs/014-campaign-planner/contracts/examples/plan-estimate\.example\.json$''',
+  '''^\.next/''',
+]

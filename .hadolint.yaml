@@ -1,0 +1,7 @@
+# Hadolint settings for Dockerfile.web, services/api/Dockerfile and services/mcp/Dockerfile.
+# Base images are pinned by tag; OS and pip package versions follow the base image and lockfiles.
+ignored:
+  - DL3008
+  - DL3013
+  - DL3018
+failure-threshold: warning

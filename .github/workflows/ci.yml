@@ -2,7 +2,8 @@ name: CI
 
 # Every PR runs lint, typecheck, build, contract checks, i18n parity and the cross-tenant tests
 # without any cloud credentials (constitution XIII, FR-058). End-to-end tests run only against
-# the real dev environment on main and manual dispatch (workflow owned by feature 002).
+# the real dev environment on main and manual dispatch (deploy.yml, feature 002).
+# `ci-gate` is the single required status check.
 on:
   push:
     branches: [main]
@@ -16,6 +17,37 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      mcp: ${{ steps.filter.outputs.mcp }}
+      infra: ${{ steps.filter.outputs.infra }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            mcp:
+              - 'services/mcp/**'
+              - '.github/workflows/ci.yml'
+            infra:
+              - 'infra/**'
+              - 'azure.yaml'
+              - 'services/mcp/**'
+              - 'Dockerfile*'
+              - '**/Dockerfile'
+              - '.hadolint.yaml'
+              - '.gitleaks.toml'
+              - '.github/**'
+              - 'scripts/**'
+
   frontend:
     name: Web (lint, typecheck, build, i18n, contracts)
     runs-on: ubuntu-24.04
@@ -88,3 +120,153 @@ jobs:
 
       - name: Contract, tenancy, runs, credits and queue tests
         run: uv run pytest -q tests/contract tests/tenancy tests/runs tests/credits tests/queue tests/library tests/brand
+
+  mcp:
+    name: Mcp (ruff, tests)
+    needs: changes
+    if: needs.changes.outputs.mcp == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/mcp
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.2.0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Ruff
+        run: uv run ruff check .
+
+      - name: Tests
+        run: uv run pytest -q tests
+
+  infra:
+    name: Infra (bicep, shellcheck, hadolint, actionlint, conventions, hooks, secret scan)
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BICEP_VERSION: v0.47.16
+      GITLEAKS_VERSION: 8.30.1
+      ACTIONLINT_VERSION: 1.7.12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v10.2.0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install Bicep CLI (pinned)
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL -o "$RUNNER_TEMP/bin/bicep" \
+            "https://github.com/Azure/bicep/releases/download/${BICEP_VERSION}/bicep-linux-x64"
+          chmod +x "$RUNNER_TEMP/bin/bicep"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bin/bicep" --version
+
+      - name: Bicep build
+        run: bicep build infra/main.bicep --stdout > /dev/null
+
+      - name: Bicep lint
+        run: bicep lint infra/main.bicep
+
+      - name: Shellcheck
+        run: |
+          shopt -s globstar nullglob
+          files=(infra/**/*.sh scripts/*.sh)
+          if [ "${#files[@]}" -eq 0 ]; then echo "No shell scripts."; exit 0; fi
+          shellcheck --version
+          shellcheck "${files[@]}"
+
+      - name: Hadolint Dockerfile.web
+        uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: Dockerfile.web
+          config: .hadolint.yaml
+          failure-threshold: warning
+
+      - name: Hadolint services/api/Dockerfile
+        uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: services/api/Dockerfile
+          config: .hadolint.yaml
+          failure-threshold: warning
+
+      - name: Hadolint services/mcp/Dockerfile
+        uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: services/mcp/Dockerfile
+          config: .hadolint.yaml
+          failure-threshold: warning
+
+      - name: Actionlint
+        uses: raven-actions/actionlint@v2
+        with:
+          version: ${{ env.ACTIONLINT_VERSION }}
+
+      - name: Naming and policy conventions
+        run: uv run --project infra/hooks python infra/tools/check_conventions.py
+
+      - name: Hook tests
+        run: uv run --project infra/hooks pytest -q infra/hooks/tests
+
+      - name: Secret scan (gitleaks, pinned)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git . --config .gitleaks.toml --redact --no-banner
+
+  workflow-guard:
+    name: Workflow guard (OIDC only in deploy.yml)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: No Azure login or OIDC token permission outside deploy.yml
+        run: |
+          # Patterns are written so that this file never matches itself.
+          hits=$(grep -niE 'azure/(login)|id-token:[[:space:]]*(write)' \
+            --include='*.yml' --include='*.yaml' -r .github/workflows \
+            | grep -v '^\.github/workflows/deploy\.yml:' || true)
+          if [ -n "$hits" ]; then
+            echo "Azure login and id-token write are only allowed in .github/workflows/deploy.yml:"
+            echo "$hits"
+            exit 1
+          fi
+          echo "Workflow guard passed."
+
+  ci-gate:
+    name: ci-gate
+    if: always()
+    needs: [changes, frontend, api, mcp, infra, workflow-guard]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: All required jobs passed (path-skipped counts as success)
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          bad=$(echo "$RESULTS" | jq -r '[to_entries[] | select(.value.result == "failure" or .value.result == "cancelled") | .key] | join(", ")')
+          if [ -n "$bad" ]; then
+            echo "Failed or cancelled: $bad"
+            exit 1
+          fi

@@ -1,12 +1,16 @@
 import { createHash } from "node:crypto";
 
+import { ManagedIdentityCredential } from "@azure/identity";
 import "server-only";
 
 export type EntraConfig = {
   /** Authority tenant segment; `organizations` unless the 002 app registration pins one. */
   tenantId: string;
   clientId: string;
-  clientSecret: string;
+  /** Developer-owned secret (localhost-only registrations). */
+  clientSecret?: string;
+  /** Client id of the managed identity whose token is the federated client assertion. */
+  assertionIdentityClientId?: string;
   redirectUri: string;
   scopes: string[];
 };
@@ -29,24 +33,34 @@ export class EntraClaimError extends Error {
 export function isEntraConfigured(): boolean {
   return Boolean(
     process.env.ENTRA_CLIENT_ID &&
-    process.env.ENTRA_CLIENT_SECRET &&
-    process.env.ENTRA_REDIRECT_URI,
+    process.env.ENTRA_REDIRECT_URI &&
+    (process.env.ENTRA_ASSERTION_IDENTITY_CLIENT_ID?.trim() ||
+      process.env.ENTRA_CLIENT_SECRET),
   );
 }
 
 export function getEntraConfig(): EntraConfig {
   const clientId = process.env.ENTRA_CLIENT_ID;
-  const clientSecret = process.env.ENTRA_CLIENT_SECRET;
+  const assertionIdentityClientId =
+    process.env.ENTRA_ASSERTION_IDENTITY_CLIENT_ID?.trim() || undefined;
+  const clientSecret = assertionIdentityClientId
+    ? undefined
+    : process.env.ENTRA_CLIENT_SECRET || undefined;
   const redirectUri = process.env.ENTRA_REDIRECT_URI;
-  if (!clientId || !clientSecret || !redirectUri) {
+  if (
+    !clientId ||
+    !redirectUri ||
+    (!clientSecret && !assertionIdentityClientId)
+  ) {
     throw new Error(
-      "Entra ID is not configured. Set ENTRA_CLIENT_ID, ENTRA_CLIENT_SECRET and ENTRA_REDIRECT_URI.",
+      "Entra ID is not configured. Set ENTRA_CLIENT_ID, ENTRA_REDIRECT_URI and either ENTRA_ASSERTION_IDENTITY_CLIENT_ID or ENTRA_CLIENT_SECRET.",
     );
   }
   return {
     tenantId: process.env.ENTRA_TENANT_ID?.trim() || "organizations",
     clientId,
     clientSecret,
+    assertionIdentityClientId,
     redirectUri,
     scopes: ["openid", "profile", "email"],
   };
@@ -76,13 +90,51 @@ type TokenResponse = {
   expires_in: number;
 };
 
+const TOKEN_EXCHANGE_SCOPE = "api://AzureADTokenExchange/.default";
+const JWT_BEARER_ASSERTION_TYPE =
+  "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
+
+let assertionCredential:
+  { clientId: string; credential: ManagedIdentityCredential } | undefined;
+
+/** Managed identity token used as the federated client assertion (no client secret). */
+async function getClientAssertion(identityClientId: string): Promise<string> {
+  if (assertionCredential?.clientId !== identityClientId) {
+    assertionCredential = {
+      clientId: identityClientId,
+      credential: new ManagedIdentityCredential({ clientId: identityClientId }),
+    };
+  }
+  const token =
+    await assertionCredential.credential.getToken(TOKEN_EXCHANGE_SCOPE);
+  if (!token?.token) {
+    throw new Error("Managed identity returned no client assertion token");
+  }
+  return token.token;
+}
+
+async function clientAuthentication(
+  config: EntraConfig,
+): Promise<Record<string, string>> {
+  if (config.assertionIdentityClientId) {
+    return {
+      client_assertion_type: JWT_BEARER_ASSERTION_TYPE,
+      client_assertion: await getClientAssertion(
+        config.assertionIdentityClientId,
+      ),
+    };
+  }
+  if (config.clientSecret) return { client_secret: config.clientSecret };
+  throw new Error("Entra ID has no client credential configured");
+}
+
 export async function exchangeCodeForTokens(
   config: EntraConfig,
   code: string,
 ): Promise<TokenResponse> {
   const body = new URLSearchParams({
     client_id: config.clientId,
-    client_secret: config.clientSecret,
+    ...(await clientAuthentication(config)),
     code,
     redirect_uri: config.redirectUri,
     grant_type: "authorization_code",

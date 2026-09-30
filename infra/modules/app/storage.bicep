@@ -1,0 +1,55 @@
+param location string
+param envName string
+param resourceToken string
+param tags object
+@description('Web origin allowed by blob CORS')
+param webOrigin string
+
+var containers = ['originals', 'library', 'assets', 'brandkits', 'playbooks', 'raw-generations', 'cutouts']
+
+resource st 'Microsoft.Storage/storageAccounts@2023-05-01' = {
+  name: 'stjr${envName}${resourceToken}'
+  location: location
+  tags: tags
+  kind: 'StorageV2'
+  sku: { name: 'Standard_ZRS' }
+  properties: {
+    accessTier: 'Hot'
+    allowSharedKeyAccess: false
+    defaultToOAuthAuthentication: true
+    allowBlobPublicAccess: false
+    minimumTlsVersion: 'TLS1_2'
+    supportsHttpsTrafficOnly: true
+    publicNetworkAccess: 'Enabled'
+  }
+}
+
+resource blob 'Microsoft.Storage/storageAccounts/blobServices@2023-05-01' = {
+  parent: st
+  name: 'default'
+  properties: {
+    cors: {
+      corsRules: [
+        {
+          allowedOrigins: [webOrigin]
+          allowedMethods: ['GET', 'HEAD']
+          allowedHeaders: ['*']
+          exposedHeaders: ['*']
+          maxAgeInSeconds: 3600
+        }
+      ]
+    }
+    deleteRetentionPolicy: { enabled: true, days: 7 }
+  }
+}
+
+resource cont 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = [for c in containers: {
+  parent: blob
+  name: c
+  properties: { publicAccess: 'None' }
+}]
+
+output id string = st.id
+output name string = st.name
+output blobEndpoint string = st.properties.primaryEndpoints.blob
+output blobServiceId string = blob.id

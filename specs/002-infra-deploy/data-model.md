@@ -9,7 +9,7 @@ Schema: [contracts/environment.schema.json](contracts/environment.schema.json). 
 | Group | Keys | Rules |
 |---|---|---|
 | Target | `AZURE_ENV_NAME=dev`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP=RG-RnD-JagaRupa`, `AZURE_TENANT_ID` | subscription must be `IUR-AI-ML-9K` (`c0f8e8db-...`) |
-| Locations | `AZURE_LOCATION=indonesiacentral`, `AZURE_AI_LOCATION=eastus2`, `AZURE_VISION_LOCATION=eastus`, `AZURE_SEARCH_LOCATION=swedencentral` | free text, validated against policy in preflight |
+| Locations | `AZURE_LOCATION=indonesiacentral`, `AZURE_AI_LOCATION=eastus2`, `AZURE_VISION_LOCATION=eastus`, `AZURE_SEARCH_LOCATION=southeastasia` | free text, validated against policy in preflight |
 | Owner and access | `JR_OWNER` (email), `JR_OPERATOR_OIDS` (comma list), `JR_CI_PRINCIPAL_ID`, `AZURE_PRINCIPAL_ID`, `AZURE_PRINCIPAL_TYPE` | `JR_OWNER` required |
 | Models | `JR_TEXT_MODEL_SKU=GlobalStandard`, `JR_CHAT_CAPACITY=200`, `JR_JUDGE_CAPACITY=150`, `JR_FALLBACK_CAPACITY=100`, `JR_KB_CAPACITY=50`, `JR_EMBED_CAPACITY=100` | SKU in {GlobalStandard, DataZoneStandard} |
 | Effort | `CHAT_REASONING_EFFORT=xhigh`, `JUDGE_REASONING_EFFORT=high`, `FALLBACK_REASONING_EFFORT=high`, `JUDGE_BORDERLINE_MARGIN=8` | Luna exactly `xhigh`; Sol at most `high`; never `max` |

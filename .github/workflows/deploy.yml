@@ -1,0 +1,401 @@
+name: Deploy (dev)
+
+# CD for the single `dev` environment (feature 002, research R16 and R17).
+# OIDC federated login as sp-jr-gh-dev (no secrets), azd provision when infra changed or
+# requested, azd deploy per changed or selected service, then the Playwright happy path
+# and the 001 live cross-tenant suite. This is the only workflow allowed to request an
+# OIDC token (checked by the workflow-guard job in ci.yml).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      services:
+        description: "Services to deploy: changed, all, web, api, mcp or a comma list (web,api)"
+        required: false
+        default: changed
+        type: string
+      provision:
+        description: Run azd provision (preview first) even when infra did not change
+        required: false
+        default: false
+        type: boolean
+      skip_e2e:
+        description: Skip the Playwright happy path and the live suite
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: jr-dev-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to dev
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment: dev
+    env:
+      AZURE_ENV_NAME: dev
+      AZURE_RESOURCE_GROUP: RG-RnD-JagaRupa
+      JR_IMAGE_TAG: ${{ github.sha }}
+      E2E_MAX_IMAGE_RUNS: "1"
+      E2E_IMAGE_RUN_KINDS: ""
+    steps:
+      - name: Preflight (pipeline identity bootstrapped?)
+        id: preflight
+        env:
+          CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+        run: |
+          if [ -z "$CLIENT_ID" ]; then
+            {
+              echo "## Deploy skipped"
+              echo ""
+              echo "The GitHub environment \`dev\` has no \`AZURE_CLIENT_ID\` variable yet, so the pipeline"
+              echo "identity \`sp-jr-gh-dev\` is not bootstrapped. Run"
+              echo "\`infra/bootstrap/create-pipeline-identity.sh --repo ShinyQ/jagarupa --env dev\` once, then re-run."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice::Deploy skipped: vars.AZURE_CLIENT_ID is empty (pipeline identity not bootstrapped)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.preflight.outputs.ready == 'true'
+        with:
+          fetch-depth: 0
+
+      - uses: dorny/paths-filter@v4
+        if: steps.preflight.outputs.ready == 'true'
+        id: filter
+        with:
+          filters: |
+            web:
+              - 'app/**'
+              - 'components/**'
+              - 'lib/**'
+              - 'messages/**'
+              - 'public/**'
+              - 'package.json'
+              - 'bun.lock'
+              - 'Dockerfile.web'
+              - 'next.config.ts'
+              - 'proxy.ts'
+              - 'instrumentation.ts'
+            api:
+              - 'services/api/**'
+            mcp:
+              - 'services/mcp/**'
+            infra:
+              - 'infra/**'
+              - 'azure.yaml'
+
+      - name: Plan services and provisioning
+        if: steps.preflight.outputs.ready == 'true'
+        id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_SERVICES: ${{ inputs.services || 'changed' }}
+          INPUT_PROVISION: ${{ inputs.provision || false }}
+          CHANGED_WEB: ${{ steps.filter.outputs.web }}
+          CHANGED_API: ${{ steps.filter.outputs.api }}
+          CHANGED_MCP: ${{ steps.filter.outputs.mcp }}
+          CHANGED_INFRA: ${{ steps.filter.outputs.infra }}
+        run: |
+          selection=$(echo "$INPUT_SERVICES" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+          services=""
+          case "$selection" in
+            ""|changed)
+              [ "$CHANGED_WEB" = "true" ] && services="$services web"
+              [ "$CHANGED_API" = "true" ] && services="$services api"
+              [ "$CHANGED_MCP" = "true" ] && services="$services mcp"
+              ;;
+            all)
+              services="web api mcp"
+              ;;
+            *)
+              IFS=',' read -ra parts <<< "$selection"
+              for svc in "${parts[@]}"; do
+                case "$svc" in
+                  web|api|mcp) services="$services $svc" ;;
+                  "") ;;
+                  *) echo "::error::Unknown service '$svc' (allowed: web, api, mcp)"; exit 1 ;;
+                esac
+              done
+              ;;
+          esac
+          services=$(echo "$services" | xargs -n1 2>/dev/null | awk '!seen[$0]++' | xargs)
+          provision=false
+          if [ "$CHANGED_INFRA" = "true" ] || [ "$INPUT_PROVISION" = "true" ]; then
+            provision=true
+          fi
+          echo "services=$services" >> "$GITHUB_OUTPUT"
+          echo "provision=$provision" >> "$GITHUB_OUTPUT"
+          echo "Trigger: $EVENT_NAME; services: ${services:-none}; provision: $provision"
+
+      - uses: astral-sh/setup-uv@v10.2.0
+        if: steps.preflight.outputs.ready == 'true'
+
+      - name: Set up Python
+        if: steps.preflight.outputs.ready == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - uses: oven-sh/setup-bun@v2
+        if: steps.preflight.outputs.ready == 'true'
+        with:
+          bun-version: 1.3.9
+
+      - uses: actions/setup-node@v7
+        if: steps.preflight.outputs.ready == 'true'
+        with:
+          node-version: 22
+
+      - name: Azure login (OIDC)
+        if: steps.preflight.outputs.ready == 'true'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: Azure/setup-azd@v2
+        if: steps.preflight.outputs.ready == 'true'
+
+      - name: azd login (federated) and az extensions
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+        run: |
+          azd auth login \
+            --client-id "$AZURE_CLIENT_ID" \
+            --federated-credential-provider github \
+            --tenant-id "$AZURE_TENANT_ID"
+          az extension add --name containerapp --upgrade --only-show-errors
+
+      - name: azd environment from GitHub variables
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID || 'c0f8e8db-df85-4636-89a4-6f7f749a9791' }}
+          AZURE_LOCATION: ${{ vars.AZURE_LOCATION || 'indonesiacentral' }}
+          AZURE_AI_LOCATION: ${{ vars.AZURE_AI_LOCATION || 'eastus2' }}
+          AZURE_VISION_LOCATION: ${{ vars.AZURE_VISION_LOCATION || 'eastus' }}
+          AZURE_SEARCH_LOCATION: ${{ vars.AZURE_SEARCH_LOCATION || 'swedencentral' }}
+          JR_OWNER: ${{ vars.JR_OWNER }}
+          JR_OPERATOR_OIDS: ${{ vars.JR_OPERATOR_OIDS }}
+          JR_CI_PRINCIPAL_ID: ${{ vars.JR_CI_PRINCIPAL_ID }}
+          JR_API_APP_ID: ${{ vars.JR_API_APP_ID }}
+          JR_WEB_APP_CLIENT_ID: ${{ vars.JR_WEB_APP_CLIENT_ID }}
+          JR_SELLER_ALLOWLIST: ${{ vars.JR_SELLER_ALLOWLIST }}
+          JR_DEPLOY_ROLE_ASSIGNMENTS: ${{ vars.JR_DEPLOY_ROLE_ASSIGNMENTS || 'false' }}
+          JR_DEMO_LOGIN_ENABLED: ${{ vars.JR_DEMO_LOGIN_ENABLED || 'true' }}
+          JR_TEXT_MODEL_SKU: ${{ vars.JR_TEXT_MODEL_SKU || 'GlobalStandard' }}
+          JR_CHAT_CAPACITY: ${{ vars.JR_CHAT_CAPACITY || '200' }}
+          JR_JUDGE_CAPACITY: ${{ vars.JR_JUDGE_CAPACITY || '150' }}
+          JR_FALLBACK_CAPACITY: ${{ vars.JR_FALLBACK_CAPACITY || '100' }}
+          JR_KB_CAPACITY: ${{ vars.JR_KB_CAPACITY || '50' }}
+          JR_EMBED_CAPACITY: ${{ vars.JR_EMBED_CAPACITY || '100' }}
+          CHAT_REASONING_EFFORT: ${{ vars.CHAT_REASONING_EFFORT || 'xhigh' }}
+          JUDGE_REASONING_EFFORT: ${{ vars.JUDGE_REASONING_EFFORT || 'high' }}
+          FALLBACK_REASONING_EFFORT: ${{ vars.FALLBACK_REASONING_EFFORT || 'high' }}
+          JUDGE_BORDERLINE_MARGIN: ${{ vars.JUDGE_BORDERLINE_MARGIN || '8' }}
+          JR_IMAGE_MODEL_DEFAULT: ${{ vars.JR_IMAGE_MODEL_DEFAULT || 'gpt-image-2' }}
+          JR_IMAGE_GPT2_CAPACITY: ${{ vars.JR_IMAGE_GPT2_CAPACITY || '5' }}
+          JR_DEPLOY_IMAGE_FLARE: ${{ vars.JR_DEPLOY_IMAGE_FLARE || 'true' }}
+          JR_DEPLOY_IMAGE_FLUX: ${{ vars.JR_DEPLOY_IMAGE_FLUX || 'true' }}
+          JR_DEPLOY_IMAGE_KONTEXT: ${{ vars.JR_DEPLOY_IMAGE_KONTEXT || 'false' }}
+          JR_DEPLOY_IMAGE_MINI: ${{ vars.JR_DEPLOY_IMAGE_MINI || 'false' }}
+          JR_DEPLOY_IMAGE_GPT15: ${{ vars.JR_DEPLOY_IMAGE_GPT15 || 'false' }}
+          JR_DEPLOY_IMAGE_MAI: ${{ vars.JR_DEPLOY_IMAGE_MAI || 'false' }}
+          JR_IMAGE_ALLOW_PREVIEW: ${{ vars.JR_IMAGE_ALLOW_PREVIEW || 'false' }}
+          JR_RUN_GLOBAL_CONCURRENCY: ${{ vars.JR_RUN_GLOBAL_CONCURRENCY || '2' }}
+          JR_BUDGET_AMOUNT: ${{ vars.JR_BUDGET_AMOUNT || '150' }}
+          JR_REMOTE_BUILD: ${{ vars.JR_REMOTE_BUILD || 'false' }}
+        run: |
+          if ! azd env select "$AZURE_ENV_NAME" > /dev/null 2>&1; then
+            azd env new "$AZURE_ENV_NAME" --no-prompt \
+              --subscription "$AZURE_SUBSCRIPTION_ID" --location "$AZURE_LOCATION"
+          fi
+          set_value() { azd env set "$1" "$2" -e "$AZURE_ENV_NAME" > /dev/null; }
+          set_value AZURE_SUBSCRIPTION_ID "$AZURE_SUBSCRIPTION_ID"
+          set_value AZURE_RESOURCE_GROUP "$AZURE_RESOURCE_GROUP"
+          set_value AZURE_PRINCIPAL_ID "$JR_CI_PRINCIPAL_ID"
+          set_value AZURE_PRINCIPAL_TYPE ServicePrincipal
+          set_value JR_MANAGE_ENTRA_APPS false
+          set_value JR_IMAGE_TAG "$JR_IMAGE_TAG"
+          for name in AZURE_LOCATION AZURE_AI_LOCATION AZURE_VISION_LOCATION AZURE_SEARCH_LOCATION \
+            JR_OWNER JR_OPERATOR_OIDS JR_CI_PRINCIPAL_ID JR_API_APP_ID JR_WEB_APP_CLIENT_ID \
+            JR_SELLER_ALLOWLIST JR_DEPLOY_ROLE_ASSIGNMENTS JR_DEMO_LOGIN_ENABLED JR_TEXT_MODEL_SKU \
+            JR_CHAT_CAPACITY JR_JUDGE_CAPACITY JR_FALLBACK_CAPACITY JR_KB_CAPACITY JR_EMBED_CAPACITY \
+            CHAT_REASONING_EFFORT JUDGE_REASONING_EFFORT FALLBACK_REASONING_EFFORT JUDGE_BORDERLINE_MARGIN \
+            JR_IMAGE_MODEL_DEFAULT JR_IMAGE_GPT2_CAPACITY JR_DEPLOY_IMAGE_FLARE JR_DEPLOY_IMAGE_FLUX \
+            JR_DEPLOY_IMAGE_KONTEXT JR_DEPLOY_IMAGE_MINI JR_DEPLOY_IMAGE_GPT15 JR_DEPLOY_IMAGE_MAI \
+            JR_IMAGE_ALLOW_PREVIEW JR_RUN_GLOBAL_CONCURRENCY JR_BUDGET_AMOUNT JR_REMOTE_BUILD; do
+            set_value "$name" "${!name}"
+          done
+          echo "azd environment '$AZURE_ENV_NAME' configured (values not printed)."
+
+      - name: Provision preview
+        if: steps.preflight.outputs.ready == 'true' && steps.plan.outputs.provision == 'true'
+        run: |
+          set -o pipefail
+          {
+            echo "## azd provision --preview"
+            echo ""
+            echo '```text'
+          } >> "$GITHUB_STEP_SUMMARY"
+          azd provision --preview --no-prompt 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Provision
+        if: steps.preflight.outputs.ready == 'true' && steps.plan.outputs.provision == 'true'
+        run: azd provision --no-prompt
+
+      - name: Refresh environment outputs
+        if: steps.preflight.outputs.ready == 'true' && steps.plan.outputs.provision != 'true'
+        run: azd env refresh --no-prompt
+
+      - name: Deploy services
+        if: steps.preflight.outputs.ready == 'true' && steps.plan.outputs.services != ''
+        env:
+          SERVICES: ${{ steps.plan.outputs.services }}
+        run: |
+          for svc in $SERVICES; do
+            echo "::group::azd deploy $svc ($JR_IMAGE_TAG)"
+            azd deploy "$svc" --no-prompt
+            echo "::endgroup::"
+          done
+
+      - name: Wait for healthy revisions (10 minutes max)
+        if: steps.preflight.outputs.ready == 'true' && (steps.plan.outputs.services != '' || steps.plan.outputs.provision == 'true')
+        env:
+          SERVICES: ${{ steps.plan.outputs.services }}
+        run: |
+          targets="$SERVICES"
+          [ -z "$targets" ] && targets="web api mcp"
+          deadline=$(( $(date +%s) + 600 ))
+          for svc in $targets; do
+            app="ca-jr-$svc"
+            while :; do
+              revision=$(az containerapp show -n "$app" -g "$AZURE_RESOURCE_GROUP" \
+                --query properties.latestRevisionName -o tsv 2>/dev/null || true)
+              status=""
+              if [ -n "$revision" ]; then
+                status=$(az containerapp revision show -n "$app" -g "$AZURE_RESOURCE_GROUP" \
+                  --revision "$revision" \
+                  --query "[properties.healthState, properties.runningState, properties.provisioningState]" \
+                  -o tsv 2>/dev/null | tr '\t\n' '  ' || true)
+              fi
+              echo "$app $revision: $status"
+              case "$status" in
+                Healthy\ Running*) break ;;
+              esac
+              case "$status" in
+                *Failed*)
+                  echo "::error::$app revision $revision is not healthy: $status"; exit 1 ;;
+              esac
+              if [ "$(date +%s)" -ge "$deadline" ]; then
+                echo "::error::Timed out waiting for $app revision $revision to become healthy ($status)"
+                exit 1
+              fi
+              sleep 15
+            done
+          done
+
+      - name: Resolve web URL
+        if: steps.preflight.outputs.ready == 'true'
+        id: web
+        run: |
+          uri=$(azd env get-value SERVICE_WEB_URI 2>/dev/null || true)
+          echo "uri=$uri" >> "$GITHUB_OUTPUT"
+
+      - name: Install web dependencies and Playwright
+        if: steps.preflight.outputs.ready == 'true' && !inputs.skip_e2e && steps.web.outputs.uri != ''
+        run: |
+          bun install --frozen-lockfile
+          bunx playwright install --with-deps chromium
+
+      - name: Playwright happy path (dev)
+        if: steps.preflight.outputs.ready == 'true' && !inputs.skip_e2e && steps.web.outputs.uri != ''
+        id: e2e
+        env:
+          CI: "true"
+          E2E_BASE_URL: ${{ steps.web.outputs.uri }}
+          E2E_QUOTA_REPORT: test-results/quota-guard.jsonl
+        run: bunx playwright test --project=dev --reporter=list,html
+
+      - name: Live cross-tenant suite (001)
+        if: steps.preflight.outputs.ready == 'true' && !inputs.skip_e2e && steps.web.outputs.uri != ''
+        id: live
+        run: |
+          if ! grep -qE '^[[:space:]]+live:' services/api/pytest.ini 2>/dev/null; then
+            echo "No 'live' pytest marker in services/api/pytest.ini; live suite skipped." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          get() { azd env get-value "$1" 2>/dev/null || true; }
+          AZURE_COSMOS_ENDPOINT=$(get AZURE_COSMOS_ENDPOINT)
+          AZURE_COSMOS_DATABASE=$(get AZURE_COSMOS_DATABASE)
+          AZURE_STORAGE_BLOB_ENDPOINT=$(get AZURE_STORAGE_BLOB_ENDPOINT)
+          export AZURE_COSMOS_ENDPOINT AZURE_STORAGE_BLOB_ENDPOINT
+          export AZURE_COSMOS_DATABASE="${AZURE_COSMOS_DATABASE:-jr}"
+          export JR_LIVE_TESTS=1 APP_ENV=development
+          cd services/api
+          uv sync --frozen
+          uv run pytest -q -m live tests/tenancy
+
+      - name: Upload Playwright report
+        if: always() && steps.preflight.outputs.ready == 'true' && !inputs.skip_e2e
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-dev-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Job summary
+        if: always() && steps.preflight.outputs.ready == 'true'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SHA: ${{ github.sha }}
+          SERVICES: ${{ steps.plan.outputs.services }}
+          PROVISION: ${{ steps.plan.outputs.provision }}
+          WEB_URI: ${{ steps.web.outputs.uri }}
+          SKIP_E2E: ${{ inputs.skip_e2e || false }}
+          E2E_OUTCOME: ${{ steps.e2e.outcome }}
+          LIVE_OUTCOME: ${{ steps.live.outcome }}
+        run: |
+          image_runs=0
+          if [ -f test-results/quota-guard.jsonl ]; then
+            image_runs=$(jq -s 'map(.imageRuns) | add // 0' test-results/quota-guard.jsonl 2>/dev/null || echo 0)
+          fi
+          if [ "$SKIP_E2E" = "true" ]; then e2e="skipped (dispatch input)"; else e2e="${E2E_OUTCOME:-not run}"; fi
+          tags=""
+          for svc in $SERVICES; do tags="$tags $svc:$SHA"; done
+          {
+            echo "## Deploy summary (dev)"
+            echo ""
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Trigger | $EVENT_NAME |"
+            echo "| Commit | \`$SHA\` |"
+            echo "| Services deployed | ${SERVICES:-none} |"
+            echo "| Image tags | ${tags:-none} |"
+            if [ "$PROVISION" = "true" ]; then echo "| Provisioned | yes |"; else echo "| Provisioned | no |"; fi
+            echo "| Web URL | ${WEB_URI:-unknown} |"
+            echo "| E2E result | $e2e |"
+            echo "| Live suite | ${LIVE_OUTCOME:-not run} |"
+            echo "| Image runs used | $image_runs |"
+            echo ""
+            echo "Note: an api redeploy restarts \`ca-jr-api\` (single replica); in-flight runs are dropped,"
+            echo "then failed and refunded by run recovery on startup."
+          } >> "$GITHUB_STEP_SUMMARY"

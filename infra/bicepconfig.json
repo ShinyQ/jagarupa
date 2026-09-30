@@ -1,0 +1,19 @@
+{
+  "experimentalFeaturesEnabled": {},
+  "extensions": {
+    "microsoftGraphV1": "br:mcr.microsoft.com/bicep/extensions/microsoftgraph/v1.0:1.0.0"
+  },
+  "analyzers": {
+    "core": {
+      "enabled": true,
+      "rules": {
+        "no-hardcoded-location": { "level": "error" },
+        "secure-secrets-in-params": { "level": "error" },
+        "outputs-should-not-contain-secrets": { "level": "error" },
+        "use-recent-api-versions": { "level": "off" },
+        "no-unused-params": { "level": "warning" },
+        "no-unused-vars": { "level": "warning" }
+      }
+    }
+  }
+}

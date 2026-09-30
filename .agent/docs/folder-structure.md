@@ -11,7 +11,7 @@ jagarupa/
 ├── .agent/memory/                   # Session memory index (README.md + YYYY-MM-DD.md logs)
 ├── .github/
 │   ├── agents/, prompts/            # Spec Kit agents and prompts (/speckit.*)
-│   └── workflows/                   # ci.yml (PR checks, no Azure), cd.yml (manual-only until 002)
+│   └── workflows/                   # ci.yml (PR checks, no Azure, ci-gate), deploy.yml (azd CD to dev)
 ├── .specify/memory/constitution.md  # JagaRupa constitution (v2.0.0, UMKM only)
 ├── specs/NNN-*/                     # Feature specs, plans, tasks, contracts (001 = platform foundation)
 ├── docs/                            # research/, architecture/, deployment/ (00-conventions.md = names source of truth)
@@ -54,7 +54,8 @@ jagarupa/
 ├── scripts/                         # check-i18n, lint-mcp-schemas (+ test, fixtures), check-no-em-dash.sh,
 │                                    # check-seller-bundle, check-no-stub-todos, generate-icons
 ├── e2e/                             # Playwright happy path against dev (main/manual via 002)
-├── infra/                           # Inherited template Bicep/App Service (replaced by feature 002)
+├── azure.yaml                       # azd project (web, api, mcp on Container Apps; feature 002)
+├── infra/                           # Bicep, azd hooks (jrhooks), scripts, bootstrap (see infra/README.md)
 ├── proxy.ts                         # Optimistic jr_session gate for /app
 └── services/api/                    # FastAPI api
     ├── main.py                      # create_app, lifespan, restart recovery

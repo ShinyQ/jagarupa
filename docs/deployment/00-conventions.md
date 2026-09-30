@@ -13,7 +13,7 @@ All deployment docs in this folder MUST use the names, regions and settings belo
 | `locationApp` | `indonesiacentral` | Tier 1: app + data |
 | `locationAi` | `eastus2` | Tier 2: Foundry, models, Content Safety, evals |
 | `locationVision` | `eastus` | Tier 2: Vision multimodal embeddings + Read OCR |
-| `locationSearch` | `swedencentral` | Tier 3: AI Search + Foundry IQ |
+| `locationSearch` | `southeastasia` | Tier 3: AI Search + Foundry IQ. Changed from `swedencentral` on 2026-09-30: Basic creation there failed with `ResourcesForSkuUnavailable` (no capacity); Southeast Asia has semantic ranker, agentic retrieval and AI enrichment (Search region support page, checked 2026-09-30) and keeps data in APAC (user approved) |
 
 Placement source: [21-region-placement](../research/technical/21-region-placement.md) (approved by the user on 2026-09-29).
 
@@ -21,7 +21,7 @@ Placement source: [21-region-placement](../research/technical/21-region-placemen
 One resource group **`RG-RnD-JagaRupa`** (created 2026-09-30 with the user's `az` login) in `indonesiacentral` on subscription **`IUR-AI-ML-9K`** (`c0f8e8db-df85-4636-89a4-6f7f749a9791`, tenant `4d237fc5-b1dd-42ef-a9e2-64887cb44b21`). Resources inside may live in other regions. RG tags: `app=jr`, `env=dev`, `costCenter=RnD`, `owner=kurniadi.ahmad`.
 
 - Hackathon runs a **single environment `dev`** in this RG (the former `demo` environment is folded into it). The CI/CD identity also lives here (no separate `rg-jr-cicd`).
-- azd: `AZURE_SUBSCRIPTION_ID=c0f8e8db-df85-4636-89a4-6f7f749a9791`, `AZURE_RESOURCE_GROUP=RG-RnD-JagaRupa`, `AZURE_LOCATION=indonesiacentral`, `AZURE_ENV_NAME=dev`. Bicep deploys at **resource-group scope** into the existing RG (`targetScope = 'resourceGroup'`; the RG is not created by Bicep). This overrides the subscription-scope `main.bicep` sketch in [03](03-infrastructure-as-code.md).
+- azd: `AZURE_SUBSCRIPTION_ID=c0f8e8db-df85-4636-89a4-6f7f749a9791`, `AZURE_RESOURCE_GROUP=RG-RnD-JagaRupa`, `AZURE_LOCATION=indonesiacentral`, `AZURE_ENV_NAME=dev`. Bicep deploys at **resource-group scope** into the existing RG (`targetScope = 'resourceGroup'`; the RG is not created by Bicep). This overrides the subscription-scope `main.bicep` sketch in [03](03-infrastructure-as-code.md). As built (feature 002): [`infra/README.md`](../../infra/README.md).
 - A future pilot uses a separate RG (`rg-jr-pilot`).
 
 | Resource | Name | Region | SKU / config |
@@ -33,13 +33,15 @@ One resource group **`RG-RnD-JagaRupa`** (created 2026-09-30 with the user's `az
 | Container App: web (Next.js) | `ca-jr-web` | indonesiacentral | 0.5 vCPU / 1 Gi, min 1 |
 | Container App: api (FastAPI + Agent Framework workflow, SSE) | `ca-jr-api` | indonesiacentral | 1 vCPU / 2 Gi, min 1, max 1 (in-memory run registry) |
 | Container App: mcp (MCP SDK v2 server) | `ca-jr-mcp` | indonesiacentral | 0.5 vCPU / 1 Gi, min 1, EXTERNAL ingress (Foundry Agent Service must reach it) protected by `x-api-key` header; pilot moves to Entra/APIM |
-| Storage account | `stjr{env}{token}` | indonesiacentral | StorageV2, ZRS, no shared key; containers: `originals`, `library`, `assets`, `brandkits` (004 kit files and `brandbook.{id,en}.md`; there is no `brandbooks` container), `playbooks` (UMKM playbook source for Foundry IQ), `raw-generations` (C2PA-signed originals), `cutouts` (segmented product PNGs) |
-| Cosmos DB (NoSQL) | `cosmos-jr-{env}` | indonesiacentral | Serverless, local auth disabled; db `jr`; containers `tenants` (pk `/tenantId`: tenant + membership docs), `users` (pk `/userId`), `runs`, `usage_ledger` (credit balance + entries), `audit` (hierarchical pk `/tenantId,/id`), `events` (SSE run events for resumable streams, TTL 7 days, pk `/runId`), `assets` (003), `brands` (004: brand, kit versions, drafts, regulated profile), later `approvals` (hierarchical `/tenantId,/id`) |
-| Key Vault | `kv-jr-{env}-{token5}` | indonesiacentral | RBAC mode, purge protection on for pilot |
+| Storage account | `stjr{env}{token}` | indonesiacentral | StorageV2, ZRS, no shared key; containers: `originals`, `library`, `assets`, `brandkits` (004 kit files and `brandbook.{id,en}.md`; there is no `brandbooks` container), `playbooks` (UMKM playbook source for Foundry IQ), `raw-generations` (C2PA-signed originals), `cutouts` (segmented product PNGs); blob CORS `GET, HEAD` from the web origin only |
+| Cosmos DB (NoSQL) | `cosmos-jr-{env}` | indonesiacentral | Serverless, local auth disabled; db `jr`; containers `tenants` (pk `/tenantId`: tenant + membership docs), `users` (pk `/userId`), `runs`, `usage_ledger` (credit balance + entries) and `audit` (hierarchical pk `/tenantId,/id`), `events` (SSE run events for resumable streams, pk `/runId`, TTL 7 days, data excluded from indexing), `assets` (003), `brands` (004: brand, kit versions, drafts, regulated profile), `approvals` (later; all hierarchical `/tenantId,/id`) |
+| Key Vault | `kv-jr-{env}-{token5}` | indonesiacentral | RBAC mode, purge protection on for pilot; secrets `mcp-api-key` (api, mcp, Foundry connection `jr-mcp`) and `auth-session-secret` (web `AUTH_SESSION_SECRET`), both generated by the preprovision hook |
 | User-assigned identities | `id-jr-api`, `id-jr-mcp`, `id-jr-web` | indonesiacentral | One per app |
 | Foundry resource (AIServices) | `ai-jr-eus2-{token}` | eastus2 | S0, custom subdomain, local auth disabled, project `proj-jr-{env}` |
 | Vision (AIServices) | `ai-jr-eus-{token}` | eastus | S0, no project |
-| AI Search | `srch-jr-{env}-{token}` | swedencentral | Basic, semantic ranker Free plan, RBAC auth |
+| AI Search | `srch-jr-{env}-{token}` | southeastasia (was swedencentral, see `locationSearch`) | Basic, semantic ranker Free plan, RBAC auth |
+| App registration: api | `jr-api-{env}` | tenant | Identifier URI `api://jr-api-{env}` (`API_AUDIENCE`); created by Bicep (Microsoft Graph) when `JR_MANAGE_ENTRA_APPS=true` |
+| App registration: web | `jr-web-{env}` | tenant | Seller sign-in (Entra ID workforce); no client secret, federated credential `mi-id-jr-web` trusts `id-jr-web` |
 
 ## Model deployments
 Decision (user, 2026-09-29): **GPT-6 family** for all chat, reasoning and vision roles; the **image model is user-selectable** per run with a tenant default. Details, capability matrix and costs: [22-model-selection](../research/technical/22-model-selection.md).
@@ -52,13 +54,12 @@ Decision (user, 2026-09-29): **GPT-6 family** for all chat, reasoning and vision
 | `kb-model` (new) | `gpt-5.6-luna` (2026-07-09) | `ai-jr-eus2-*` | GlobalStandard | 50K TPM | Yes (Foundry IQ KB `kb-umkm-playbook` points here instead of `chat`) |
 | `embed` | `text-embedding-3-large` (1) | `ai-jr-eus2-*` | GlobalStandard | unchanged | Yes |
 | `image-gpt2` (renamed from `image`) | `gpt-image-2` (2026-04-21) | `ai-jr-eus2-*` | GlobalStandard | 5 req/min (raise after quota grant) | Yes |
-| `image-flare` (new) | `gpt-image-2.5-flare` (2026-09-09) | `ai-jr-eus2-*` | GlobalStandard | 5 req/min | `JR_DEPLOY_IMAGE_FLARE=true` |
-| `image-sunburst` (new) | `gpt-image-2.5-sunburst` (2026-09-09) | `ai-jr-eus2-*` | GlobalStandard | 5 req/min | Removed by descope (enterprise engine); never deploy |
+| `image-flare` (new) | `gpt-image-2.5-flare` (2026-09-08) | `ai-jr-eus2-*` | GlobalStandard | 5 req/min | `JR_DEPLOY_IMAGE_FLARE=true` |
 | `image-flux` (new) | `FLUX.2-pro` (1) | `ai-jr-eus2-*` | GlobalStandard | 1 unit (15 RPM low tier) | `JR_DEPLOY_IMAGE_FLUX=true` |
 | `image-kontext` (optional) | `FLUX.1-Kontext-pro` (1) | `ai-jr-eus2-*` | GlobalStandard | 1 unit (6 RPM) | `false` |
 | `image-mini` (optional) | `gpt-image-1-mini` (2025-10-06) | `ai-jr-eus2-*` | GlobalStandard | 5 req/min | `false` (ACCESS) |
 | `image-gpt15` (renamed from `image-fallback`) | `gpt-image-1.5` (2025-12-16) | `ai-jr-eus2-*` | GlobalStandard | 5 req/min | `false` (ACCESS, retires 2026-12-16) |
-| `image-mai` | `MAI-Image-2.6-Flash` (2026-07-31) | `ai-jr-eus-*` | GlobalStandard | 1 unit (6 RPM Tier 1) | `JR_DEPLOY_IMAGE_MAI=true` (renamed from `JR_DEPLOY_MAI_FALLBACK`) |
+| `image-mai` | `MAI-Image-2.6-Flash` (2026-07-31) | `ai-jr-eus-*` | GlobalStandard | 1 unit (6 RPM Tier 1) | `false` (opt in with `JR_DEPLOY_IMAGE_MAI=true`, renamed from `JR_DEPLOY_MAI_FALLBACK`; PREVIEW) |
 
 Removed: `gpt-5.4`, `gpt-5-mini`, `gpt-4.1`. Exception: Foundry IQ does not support GPT-6 as a KB model, so `kb-model` uses `gpt-5.6-luna`.
 
@@ -73,7 +74,7 @@ Role mapping and reasoning effort (user decision 2026-09-29: no `gpt-6-astra`; c
 
 Judge escalation is borderline only (`JUDGE_BORDERLINE_MARGIN=8`); there is no `JUDGE_ESCALATION_MODE` setting and no always-escalate mode. Rules: never use `max` effort or `gpt-6-astra` anywhere (no `judge-premium` deployment). App settings `CHAT_REASONING_EFFORT=xhigh`, `JUDGE_REASONING_EFFORT=high`, `FALLBACK_REASONING_EFFORT=high`; the api rejects any configured effort above `high` for Sol. Reasoning tokens bill as output, so these settings raise text cost versus doc 22 section 2.2 (recomputed in [09](09-cost-and-teardown.md)).
 
-Image engine selection: default `gpt-image-2` (`image-gpt2`). Hackathon shortlist: `gpt-image-2` (Standar, default), `gpt-image-2.5-flare` (fast), `FLUX.2-pro` (alternative style, needs Content Safety on every output: no built-in filter), `MAI-Image-2.6-Flash` (preview, opt-in). Key app settings: `IMAGE_MODELS_ENABLED`, `IMAGE_MODEL_DEFAULT`, `IMAGE_MODELS_ALLOWED_UMKM` (the only allowlist), `IMAGE_MODEL_FALLBACK_ORDER`, `IMAGE_ALLOW_PREVIEW_MODELS`, `IMAGE_AUTO_FALLBACK`, `IMAGE_DEPLOYMENTS`, `IMAGE_ENDPOINTS`, `IMAGE_RATE_LIMITS_RPM`, `AOAI_DEPLOYMENT_KB_MODEL` (see 22 section 5.2). azd flags: `JR_IMAGE_MODEL_DEFAULT`, `JR_DEPLOY_IMAGE_FLARE`, `JR_DEPLOY_IMAGE_FLUX`, `JR_DEPLOY_IMAGE_KONTEXT`, `JR_DEPLOY_IMAGE_MINI`, `JR_DEPLOY_IMAGE_GPT15`, `JR_DEPLOY_IMAGE_MAI`, `JR_IMAGE_GPT2_CAPACITY`, `JR_CHAT_CAPACITY`, `JR_JUDGE_CAPACITY`.
+Image engine ids equal the model names (`gpt-image-2`, `gpt-image-2.5-flare`, `FLUX.2-pro`, `FLUX.1-Kontext-pro`, `gpt-image-1-mini`, `gpt-image-1.5`, `MAI-Image-2.6-Flash`; catalog `infra/contracts/image-engines.json`). Image engine selection: default `gpt-image-2` (`image-gpt2`). Hackathon shortlist: `gpt-image-2` (Standar, default), `gpt-image-2.5-flare` (fast), `FLUX.2-pro` (alternative style, needs Content Safety on every output: no built-in filter), `MAI-Image-2.6-Flash` (preview, opt-in). Key app settings: `IMAGE_MODELS_ENABLED`, `IMAGE_MODEL_DEFAULT`, `IMAGE_MODELS_ALLOWED_UMKM` (the only allowlist), `IMAGE_MODEL_FALLBACK_ORDER`, `IMAGE_ALLOW_PREVIEW_MODELS`, `IMAGE_AUTO_FALLBACK`, `IMAGE_DEPLOYMENTS`, `IMAGE_ENDPOINTS`, `IMAGE_RATE_LIMITS_RPM`, `AOAI_DEPLOYMENT_KB_MODEL` (see 22 section 5.2). azd flags: `JR_IMAGE_MODEL_DEFAULT`, `JR_DEPLOY_IMAGE_FLARE`, `JR_DEPLOY_IMAGE_FLUX`, `JR_DEPLOY_IMAGE_KONTEXT`, `JR_DEPLOY_IMAGE_MINI`, `JR_DEPLOY_IMAGE_GPT15`, `JR_DEPLOY_IMAGE_MAI`, `JR_IMAGE_GPT2_CAPACITY`, `JR_CHAT_CAPACITY`, `JR_JUDGE_CAPACITY`.
 
 `gpt-image-2` and `gpt-image-2.5-*` default quota about 5 requests/min each; request increases on day 0.
 
@@ -107,11 +108,29 @@ Pilot network names (VNet, subnets, private endpoints, DNS zones) are defined in
 | `RUN_GLOBAL_CONCURRENCY` (2) | api | Global run slots of the weighted fair queue |
 | `RUN_STREAM_MAX_SECONDS` (200) | api | SSE self-close under the 240 s ingress cap |
 | `AUTH_SESSION_SECRET` | web | Session cookie signing key (Key Vault reference) |
-| `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_REDIRECT_URI` (+ `ENTRA_CLIENT_SECRET` locally only; deployed apps use the managed-identity federated credential) | web | Seller sign-in (Entra ID workforce) |
+| `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_REDIRECT_URI`, `ENTRA_ASSERTION_IDENTITY_CLIENT_ID` (client id of `id-jr-web`; `ENTRA_CLIENT_SECRET` only for a local developer registration) | web | Seller sign-in (Entra ID workforce plus demo login; no External ID) |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | web, api | OTel export (`jagarupa.*` attributes) |
 
+## azd environment values (feature 002)
+| Value | Default | Purpose |
+|---|---|---|
+| `JR_OWNER` | required | `owner` tag, budget and alert email |
+| `JR_SELLER_ALLOWLIST` | empty | Becomes the api `SELLER_ALLOWLIST` |
+| `JR_OPERATOR_OIDS` | empty | Extra object ids added to `API_TRUSTED_CALLER_OIDS` (developers in `dev`) |
+| `JR_MANAGE_ENTRA_APPS` | `true` | Create `jr-api-{env}` and `jr-web-{env}` in Bicep; `false` needs `JR_API_APP_ID` and `JR_WEB_APP_CLIENT_ID` |
+| `JR_DEPLOY_ROLE_ASSIGNMENTS` | `false` | Gates every ARM role assignment (role matrix rows A, M, W, S, P, D). Off: an Owner runs `infra/scripts/grant-rbac.sh` from the `JR_ROLE_ASSIGNMENT_PLAN` output, or grants the operator Role Based Access Control Administrator on the RG and the flag is set to `true`. Cosmos SQL role assignments are always created |
+| `JR_RBAC_READY` | `false` | Set `true` after an Owner ran `grant-rbac.sh`: apps get the registry and Key Vault references, Bicep does not create assignments |
+| `JR_GUARDRAIL_BLOCKLISTS_READY` | `false` | Set by post-provision after the first run; `jr-guardrail` then references `jr-id-terms` and `jr-brand-banned` in Bicep |
+| `JR_BUDGET_AMOUNT` | `150` (USD) | Monthly `budget-jr-{env}` amount |
+| `JR_DEMO_LOGIN_ENABLED` | `true` | Becomes `DEMO_LOGIN_ENABLED` on web and api |
+| `JR_RUN_GLOBAL_CONCURRENCY` | `2` | Becomes `RUN_GLOBAL_CONCURRENCY` |
+| `JR_REMOTE_BUILD` | unset | `true` builds images in ACR (no local Docker) |
+| `JR_MCP_API_KEY`, `JR_AUTH_SESSION_SECRET` | generated | Written to Key Vault by the preprovision hook; never printed |
+
+Model and image flags are listed under Model deployments. The full schema is `infra/contracts/environment.schema.json`.
+
 ## Conventions
-- Auth: managed identity everywhere; no keys in app settings. Only exception: MCP API key header for the hackathon, stored in Key Vault as `mcp-api-key`.
+- Auth: managed identity everywhere; no keys in app settings and no key fallback when role assignments are pending. Only exception: MCP API key header for the hackathon, stored in Key Vault as `mcp-api-key` (the web session signing key `auth-session-secret` is an app secret, not an Azure key).
 - Tags on every resource: `azd-env-name`, `app=jr`, `owner`, `costCenter=hackathon`.
-- Tooling: `azd`, Bicep with Azure Verified Modules (AVM), GitHub Actions with OIDC.
+- Tooling: `azd`, Bicep with native resource types (feature 002 dropped the AVM registry modules for reliability), GitHub Actions with OIDC (`.github/workflows/deploy.yml`).
 - Writing style: no em dashes.

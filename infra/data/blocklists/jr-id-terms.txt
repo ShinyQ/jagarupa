@@ -1,0 +1,12 @@
+# jr-id-terms: Indonesian terms and claims JagaRupa never generates for UMKM campaigns.
+# One term per line. Lines starting with `re:` are regular expressions. `#` starts a comment.
+# Synced by infra/hooks/jrhooks/steps/10_blocklists.py to the guardrail and Content Safety
+# blocklists with deterministic item ids. Content is owned by the safety feature later.
+dijamin sembuh
+obat segala penyakit
+menyembuhkan kanker
+tanpa efek samping
+100% aman untuk semua
+halal tanpa sertifikat
+re:terdaftar\s+bpom\s+palsu
+re:pasti\s+untung\s+\d+\s*%

@@ -2,9 +2,20 @@
 
 > Scope: how JagaRupa (`jr`) is provisioned with the Azure Developer CLI (`azd`) and Bicep, which Azure Verified Modules (AVM) back each concern, how the four-region placement is expressed, and what stays outside Bicep (data plane) and is created by hooks. Names, regions, SKUs and deployment names come from [00-conventions](00-conventions.md) and are not redefined here. Identity and RBAC details live in [04-identity-rbac-config-secrets](04-identity-rbac-config-secrets.md). Researched 2026-09-29 against Microsoft Learn and the AVM registry (MCR tag lists and `Azure/bicep-registry-modules` main branch). Flags: **PREVIEW**, **UNVERIFIED**.
 
+> **As built (feature 002, 2026-09-30).** The code in `infra/` (quickstart: [`infra/README.md`](../../infra/README.md)) supersedes the research sketch below where they differ:
+> - `targetScope = 'resourceGroup'` into the pre-existing `RG-RnD-JagaRupa`; Bicep does not create the RG.
+> - Native resource types only (no AVM `br/public:` registry modules, for reliability), so the AVM version pins and "AVM defaults to override" list below are historical. Each regional module takes one explicit location param.
+> - The Container Apps environment sends logs to `log-jr-dev` through an Azure Monitor diagnostic setting (no workspace shared key, no `listKeys`).
+> - `ca-jr-api` has internal ingress, 1 vCPU / 2 Gi, min 1 and max 1 replica; `ca-jr-web` and `ca-jr-mcp` are external (`ca-jr-mcp` requires `x-api-key`).
+> - Image engines come from `infra/contracts/image-engines.json`; engine ids equal the model names (`gpt-image-2`, `gpt-image-2.5-flare` 2026-09-08, `FLUX.2-pro`, `FLUX.1-Kontext-pro`, `gpt-image-1-mini`, `gpt-image-1.5`, `MAI-Image-2.6-Flash`). `image-sunburst` and `JUDGE_ESCALATION_MODE` are removed by the descope (borderline escalation only); `JR_DEPLOY_IMAGE_MAI` defaults to `false`.
+> - Every ARM role assignment is behind `JR_DEPLOY_ROLE_ASSIGNMENTS` (default `false`, see [04](04-identity-rbac-config-secrets.md)); Cosmos SQL role assignments are always created. The output `JR_ROLE_ASSIGNMENT_PLAN` lists the assignments for `infra/scripts/grant-rbac.sh`.
+> - App registrations `jr-api-dev` and `jr-web-dev` are created in Bicep (Microsoft Graph) when `JR_MANAGE_ENTRA_APPS=true`.
+> - Hooks are the `jrhooks` Python package in `infra/hooks/` (POSIX `preprovision.sh` / `postprovision.sh` wrappers, run with `uv`). Data-plane names: container `playbooks`, knowledge source `ks-playbooks`, knowledge base `kb-umkm-playbook`, connections `jr-mcp` and `jr-kb-playbook-mcp`; the prompt agent `jr-playbook-agent` is owned by spec 008.
+> - Ops resources (`ag-jr-dev`, alerts, `wb-jr-dev`, `budget-jr-dev`, diagnostic settings) are in `infra/modules/ops/`. Pilot hardening ([11](11-security-hardening-for-pilot.md)) is out of scope.
+
 ## TL;DR
 
-- One `azd` project, three `containerapp` services (`web`, `api`, `mcp`), `infra/main.bicep` at **subscription scope** creating `RG-RnD-JagaRupa` in `indonesiacentral`.
+- One `azd` project, three `containerapp` services (`web`, `api`, `mcp`), `infra/main.bicep` at **resource-group scope** into the pre-existing `RG-RnD-JagaRupa` (`indonesiacentral`).
 - Every module takes an explicit location param: `locationApp` (indonesiacentral), `locationAi` (eastus2), `locationVision` (eastus), `locationSearch` (swedencentral). No module uses `resourceGroup().location` implicitly.
 - AVM (`br/public:avm/res/...`) for everything except the Foundry account + project + model deployments + guardrail, which use native `Microsoft.CognitiveServices/*` resources because the AVM account module has no `projects` child and we need `@batchSize(1)` deployments and a `raiPolicy` dependency.
 - **AVM defaults to override** (they would break the conventions): managed environment `publicNetworkAccess` defaults to `Disabled` and `zoneRedundant` to `true`; ACR defaults to `Premium`; Storage to `Standard_GRS` with shared key allowed; Search to `standard` with 3 replicas; Cosmos to `zoneRedundant: true` and public access `Disabled`; the Cognitive Services account module to public access `Disabled` when no `networkAcls` are given.
@@ -96,8 +107,8 @@ infra/
 │   └── postprovision.py          # data-plane setup (section 7)
 ├── search/
 │   ├── assets-idx.json           # index definition
-│   ├── ks-brandbooks.json        # knowledge source (PREVIEW api-version)
-│   └── kb-brand.json             # knowledge base (PREVIEW api-version)
+│   ├── ks-playbooks.json         # knowledge source (PREVIEW api-version)
+│   └── kb-umkm-playbook.json     # knowledge base (PREVIEW api-version)
 └── data/
     ├── blocklists/jr-id-terms.txt
     └── blocklists/jr-brand-banned.txt
@@ -114,12 +125,12 @@ Versions are the latest stable tags on `mcr.microsoft.com/v2/bicep/avm/<path>/ta
 | `monitoring.bicep` | `appi-jr-{env}` | `br/public:avm/res/insights/component:0.8.0` | `locationApp` | `workspaceResourceId` = workspace |
 | `identity.bicep` | `id-jr-api`, `id-jr-mcp`, `id-jr-web` | `br/public:avm/res/managed-identity/user-assigned-identity:0.6.0` | `locationApp` | none |
 | `registry.bicep` | `crjr{env}{token}` | `br/public:avm/res/container-registry/registry:0.13.1` | `locationApp` | `acrSku: 'Basic'` (default `Premium`), `acrAdminUserEnabled: false` |
-| `storage.bicep` | `stjr{env}{token}` + containers `originals`, `library`, `assets`, `brandkits`, `brandbooks`, `raw-generations` (C2PA-signed originals), `cutouts` (segmented product PNGs) | `br/public:avm/res/storage/storage-account:0.33.1` | `locationApp` | `skuName: 'Standard_ZRS'` (default GRS), `allowSharedKeyAccess: false` (default true), `defaultToOAuthAuthentication: true` |
+| `storage.bicep` | `stjr{env}{token}` + containers `originals`, `library`, `assets`, `brandkits`, `playbooks`, `raw-generations` (C2PA-signed originals), `cutouts` (segmented product PNGs) | `br/public:avm/res/storage/storage-account:0.33.1` | `locationApp` | `skuName: 'Standard_ZRS'` (default GRS), `allowSharedKeyAccess: false` (default true), `defaultToOAuthAuthentication: true` |
 | `cosmos.bicep` | `cosmos-jr-{env}`, db `jr`: `tenants`, `brands`, `assets`, `runs`, `approvals`, `audit` (`/tenantId`) and `events` (`/runId`, TTL 7 days) | `br/public:avm/res/document-db/database-account:0.21.1` | `locationApp` | `capacityMode: 'Serverless'`, `disableLocalAuthentication: true`, `zoneRedundant: false` for dev/demo (default true), `networkRestrictions.publicNetworkAccess: 'Enabled'` (default **Disabled**) |
 | `keyvault.bicep` | `kv-jr-{env}-{token5}` + secret `mcp-api-key` | `br/public:avm/res/key-vault/vault:0.14.2` | `locationApp` | `enableRbacAuthorization: true`, `enablePurgeProtection: env == 'pilot'` (default true) |
 | `aca-env.bicep` | `cae-jr-{env}` | `br/public:avm/res/app/managed-environment:0.16.0` | `locationApp` | `publicNetworkAccess: 'Enabled'` (default **Disabled**), `zoneRedundant: false` (default true needs a VNet), `workloadProfiles: [Consumption]`, `appLogsConfiguration` to Log Analytics |
 | `containerapp.bicep` | `ca-jr-web`, `ca-jr-api`, `ca-jr-mcp` | `br/public:avm/res/app/container-app:0.23.0` | `locationApp` | `ingressAllowInsecure: false` (default true), `scaleSettings`, `workloadProfileName: 'Consumption'`, user-assigned identity, `registries`, Key Vault secret refs |
-| `foundry.bicep` | `ai-jr-eus2-{token}`, `proj-jr-{env}`, deployments `chat`, `vision-judge`, `chat-fallback`, `kb-model`, `embed`, enabled image engines from `imageEngines` (`image-gpt2`, `image-flare`, `image-sunburst`, `image-flux`, `image-kontext`, `image-mini`, `image-gpt15`), `jr-guardrail`, blocklist shells | **Native** `Microsoft.CognitiveServices/accounts`, `/projects`, `/deployments`, `/raiPolicies`, `/raiBlocklists` (API `2025-06-01`). Alternatives: `br/public:avm/res/cognitive-services/account:0.19.1` (account + deployments, `allowProjectManagement`, no project) or `br/public:avm/ptn/ai-ml/ai-foundry:0.7.0` (pattern, brings its own Search/Cosmos/Storage; too opinionated for our split regions) | `locationAi` | n/a |
+| `foundry.bicep` | `ai-jr-eus2-{token}`, `proj-jr-{env}`, deployments `chat`, `vision-judge`, `chat-fallback`, `kb-model`, `embed`, enabled image engines from `imageEngines` (`image-gpt2`, `image-flare`, `image-flux`, `image-kontext`, `image-mini`, `image-gpt15`), `jr-guardrail`, blocklist shells | **Native** `Microsoft.CognitiveServices/accounts`, `/projects`, `/deployments`, `/raiPolicies`, `/raiBlocklists` (API `2025-06-01`). Alternatives: `br/public:avm/res/cognitive-services/account:0.19.1` (account + deployments, `allowProjectManagement`, no project) or `br/public:avm/ptn/ai-ml/ai-foundry:0.7.0` (pattern, brings its own Search/Cosmos/Storage; too opinionated for our split regions) | `locationAi` | n/a |
 | `vision.bicep` | `ai-jr-eus-{token}` (+ optional image engine `image-mai`, `MAI-Image-2.6-Flash`, and a copy of `jr-guardrail` when it is enabled) | `br/public:avm/res/cognitive-services/account:0.19.1` | `locationVision` | `kind: 'AIServices'`, `sku: 'S0'`, `customSubDomainName`, `disableLocalAuth: true` (already default), `publicNetworkAccess: 'Enabled'` (default **Disabled** when no `networkAcls`) |
 | `search.bicep` | `srch-jr-{env}-{token}` | `br/public:avm/res/search/search-service:0.13.0` | `locationSearch` | `sku: 'basic'` (default standard), `replicaCount: 1` (default 3), `partitionCount: 1`, `semanticSearch: 'free'`, `disableLocalAuth: true`, `managedIdentities: { systemAssigned: true }` |
 | `rbac/role.bicep` | ARM role assignments | Native `Microsoft.Authorization/roleAssignments` (AVM `avm/ptn/authorization/resource-role-assignment:0.1.2` exists but deploys a nested deployment per assignment; native is simpler for ~40 assignments) | n/a | see [04](04-identity-rbac-config-secrets.md) |
@@ -160,7 +171,6 @@ Considered and not used: `avm/ptn/azd/container-app-upsert:0.4.0` / `acr-contain
     "imageGpt2Capacity":   { "value": "${JR_IMAGE_GPT2_CAPACITY=5}" },
     "imageModelDefault":   { "value": "${JR_IMAGE_MODEL_DEFAULT=gpt-image-2}" },
     "deployImageFlare":    { "value": "${JR_DEPLOY_IMAGE_FLARE=true}" },
-    "deployImageSunburst": { "value": "${JR_DEPLOY_IMAGE_SUNBURST=false}" },
     "deployImageFlux":     { "value": "${JR_DEPLOY_IMAGE_FLUX=true}" },
     "deployImageKontext":  { "value": "${JR_DEPLOY_IMAGE_KONTEXT=false}" },
     "deployImageMini":     { "value": "${JR_DEPLOY_IMAGE_MINI=false}" },
@@ -207,7 +217,6 @@ param judgeCapacity int = 150              // vision-judge (gpt-6-sol), K TPM
 param imageGpt2Capacity int = 5            // gpt-image-2 default quota 5 to 9 req/min: plan for 5
 param imageModelDefault string = 'gpt-image-2'
 param deployImageFlare bool = true         // gpt-image-2.5-flare (eastus2 availability UNVERIFIED)
-param deployImageSunburst bool = false     // gpt-image-2.5-sunburst (enterprise)
 param deployImageFlux bool = true          // FLUX.2-pro (no built-in content filter)
 param deployImageKontext bool = false      // FLUX.1-Kontext-pro
 param deployImageMini bool = false         // gpt-image-1-mini (ACCESS)
@@ -233,13 +242,12 @@ var token = toLower(uniqueString(subscription().id, environmentName))
 // account: 'ai' = ai-jr-eus2-* (foundry.bicep), 'vision' = ai-jr-eus-* (vision.bicep). provider selects the api adapter (22 section 4.2).
 var imageEngines = [
   { engineId: 'gpt-image-2',            name: 'image-gpt2',     model: 'gpt-image-2',            format: 'OpenAI',            version: '2026-04-21', capacity: imageGpt2Capacity, rpm: 5,  provider: 'aoai', account: 'ai',     enabled: true }
-  { engineId: 'gpt-image-2.5-flare',    name: 'image-flare',    model: 'gpt-image-2.5-flare',    format: 'OpenAI',            version: '2026-09-09', capacity: 5,  rpm: 5,  provider: 'aoai', account: 'ai',     enabled: deployImageFlare }
-  { engineId: 'gpt-image-2.5-sunburst', name: 'image-sunburst', model: 'gpt-image-2.5-sunburst', format: 'OpenAI',            version: '2026-09-09', capacity: 5,  rpm: 5,  provider: 'aoai', account: 'ai',     enabled: deployImageSunburst }
-  { engineId: 'flux-2-pro',             name: 'image-flux',     model: 'FLUX.2-pro',             format: 'Black Forest Labs', version: '1',          capacity: 1,  rpm: 15, provider: 'bfl',  account: 'ai',     enabled: deployImageFlux }     // format UNVERIFIED
-  { engineId: 'flux-1-kontext-pro',     name: 'image-kontext',  model: 'FLUX.1-Kontext-pro',     format: 'Black Forest Labs', version: '1',          capacity: 1,  rpm: 6,  provider: 'bfl',  account: 'ai',     enabled: deployImageKontext }  // format UNVERIFIED
+  { engineId: 'gpt-image-2.5-flare',    name: 'image-flare',    model: 'gpt-image-2.5-flare',    format: 'OpenAI',            version: '2026-09-08', capacity: 5,  rpm: 5,  provider: 'aoai', account: 'ai',     enabled: deployImageFlare }
+  { engineId: 'FLUX.2-pro',             name: 'image-flux',     model: 'FLUX.2-pro',             format: 'Black Forest Labs', version: '1',          capacity: 1,  rpm: 15, provider: 'bfl',  account: 'ai',     enabled: deployImageFlux }     // format UNVERIFIED
+  { engineId: 'FLUX.1-Kontext-pro',     name: 'image-kontext',  model: 'FLUX.1-Kontext-pro',     format: 'Black Forest Labs', version: '1',          capacity: 1,  rpm: 6,  provider: 'bfl',  account: 'ai',     enabled: deployImageKontext }  // format UNVERIFIED
   { engineId: 'gpt-image-1-mini',       name: 'image-mini',     model: 'gpt-image-1-mini',       format: 'OpenAI',            version: '2025-10-06', capacity: 5,  rpm: 5,  provider: 'aoai', account: 'ai',     enabled: deployImageMini }
   { engineId: 'gpt-image-1.5',          name: 'image-gpt15',    model: 'gpt-image-1.5',          format: 'OpenAI',            version: '2025-12-16', capacity: 5,  rpm: 5,  provider: 'aoai', account: 'ai',     enabled: deployImageGpt15 }
-  { engineId: 'mai-image-2.6-flash',    name: 'image-mai',      model: 'MAI-Image-2.6-Flash',    format: 'Microsoft',         version: '2026-07-31', capacity: 1,  rpm: 6,  provider: 'mai',  account: 'vision', enabled: deployImageMai }
+  { engineId: 'MAI-Image-2.6-Flash',    name: 'image-mai',      model: 'MAI-Image-2.6-Flash',    format: 'Microsoft',         version: '2026-07-31', capacity: 1,  rpm: 6,  provider: 'mai',  account: 'vision', enabled: deployImageMai }
 ]
 var enabledImageEngines = filter(imageEngines, e => e.enabled)
 var tags = { 'azd-env-name': environmentName, app: namePrefix, owner: owner, costCenter: 'hackathon' }
@@ -318,7 +326,7 @@ var textDeployments = [
   { name: 'chat',          model: 'gpt-6-luna',             format: 'OpenAI', version: '2026-09-22', sku: textSku,          capacity: chatCapacity }
   { name: 'vision-judge',  model: 'gpt-6-sol',              format: 'OpenAI', version: '2026-09-22', sku: textSku,          capacity: judgeCapacity }
   { name: 'chat-fallback', model: 'gpt-6-sol',              format: 'OpenAI', version: '2026-09-22', sku: textSku,          capacity: 100 }
-  // Foundry IQ does not support GPT-6 as a KB model: kb-brand points here, not at `chat`
+  // Foundry IQ does not support GPT-6 as a KB model: kb-umkm-playbook points here, not at `chat`
   { name: 'kb-model',      model: 'gpt-5.6-luna',           format: 'OpenAI', version: '2026-07-09', sku: 'GlobalStandard', capacity: 50 }
   { name: 'embed',         model: 'text-embedding-3-large', format: 'OpenAI', version: '1',          sku: textSku,          capacity: 100 }
 ]
@@ -406,8 +414,8 @@ Sources: [upgrade Azure OpenAI to Foundry (Bicep, `allowProjectManagement`)](htt
 
 Flags:
 
-- **UNVERIFIED:** model `version` strings are pinned from 00 (`gpt-6-luna` / `gpt-6-sol` 2026-09-22, `gpt-5.6-luna` 2026-07-09, `gpt-image-2` 2026-04-21, `gpt-image-2.5-*` 2026-09-09); confirm them and the capacity unit for image models with `az cognitiveservices account list-models -n <acct> -g <rg>` on day 0.
-- **UNVERIFIED:** `model.format` for FLUX (`Black Forest Labs` assumed); read the `format` column recorded in [02 section 4.2](02-prerequisites-and-subscription.md#42-eastus2-foundry-models-content-safety) and fix the `imageEngines` entry if it differs. `gpt-image-2.5-flare` / `-sunburst` availability in eastus2 is also unverified; disable the flag if the deployment fails.
+- **UNVERIFIED:** model `version` strings are pinned from 00 (`gpt-6-luna` / `gpt-6-sol` 2026-09-22, `gpt-5.6-luna` 2026-07-09, `gpt-image-2` 2026-04-21, `gpt-image-2.5-flare` 2026-09-08, confirmed as the deployable eastus2 version); confirm them and the capacity unit for image models with `az cognitiveservices account list-models -n <acct> -g <rg>` on day 0.
+- **UNVERIFIED:** `model.format` for FLUX (`Black Forest Labs` assumed); read the `format` column recorded in [02 section 4.2](02-prerequisites-and-subscription.md#42-eastus2-foundry-models-content-safety) and fix the `imageEngines` entry if it differs. `gpt-image-2.5-flare` is deployable in eastus2 as version 2026-09-08 (preflight 2026-09-30); disable the flag if the deployment fails.
 - **UNVERIFIED:** exact `contentFilters` names accepted for image deployments and whether `raiPolicies` with API `2025-06-01` accepts the newer guardrail `action` field (present in `2025-12-01`+). Keep the minimal shape above; tune in the Foundry portal and export if needed.
 - **UNVERIFIED:** whether ARM `raiBlocklists` (guardrail blocklists) are the same objects as Content Safety data-plane `text/blocklists` used by `api` in `text:analyze`. Postprovision writes items to both until confirmed.
 
@@ -418,13 +426,12 @@ The image model is a per-run user choice with a tenant default ([22 section 4](.
 | Engine id | Deployment | Model | `model.format` | Account | Flag (default) |
 |---|---|---|---|---|---|
 | `gpt-image-2` | `image-gpt2` | `gpt-image-2` 2026-04-21 | `OpenAI` | `ai-jr-eus2-*` | always on |
-| `gpt-image-2.5-flare` | `image-flare` | `gpt-image-2.5-flare` 2026-09-09 | `OpenAI` | `ai-jr-eus2-*` | `JR_DEPLOY_IMAGE_FLARE` (`true`) |
-| `gpt-image-2.5-sunburst` | `image-sunburst` | `gpt-image-2.5-sunburst` 2026-09-09 | `OpenAI` | `ai-jr-eus2-*` | `JR_DEPLOY_IMAGE_SUNBURST` (`false`) |
-| `flux-2-pro` | `image-flux` | `FLUX.2-pro` 1 | `Black Forest Labs` (**UNVERIFIED**) | `ai-jr-eus2-*` | `JR_DEPLOY_IMAGE_FLUX` (`true`) |
-| `flux-1-kontext-pro` | `image-kontext` | `FLUX.1-Kontext-pro` 1 | `Black Forest Labs` (**UNVERIFIED**) | `ai-jr-eus2-*` | `JR_DEPLOY_IMAGE_KONTEXT` (`false`) |
+| `gpt-image-2.5-flare` | `image-flare` | `gpt-image-2.5-flare` 2026-09-08 | `OpenAI` | `ai-jr-eus2-*` | `JR_DEPLOY_IMAGE_FLARE` (`true`) |
+| `FLUX.2-pro` | `image-flux` | `FLUX.2-pro` 1 | `Black Forest Labs` (**UNVERIFIED**) | `ai-jr-eus2-*` | `JR_DEPLOY_IMAGE_FLUX` (`true`) |
+| `FLUX.1-Kontext-pro` | `image-kontext` | `FLUX.1-Kontext-pro` 1 | `Black Forest Labs` (**UNVERIFIED**) | `ai-jr-eus2-*` | `JR_DEPLOY_IMAGE_KONTEXT` (`false`) |
 | `gpt-image-1-mini` | `image-mini` | `gpt-image-1-mini` 2025-10-06 | `OpenAI` | `ai-jr-eus2-*` | `JR_DEPLOY_IMAGE_MINI` (`false`, ACCESS) |
 | `gpt-image-1.5` | `image-gpt15` | `gpt-image-1.5` 2025-12-16 | `OpenAI` | `ai-jr-eus2-*` | `JR_DEPLOY_IMAGE_GPT15` (`false`, ACCESS, retires 2026-12-16) |
-| `mai-image-2.6-flash` | `image-mai` | `MAI-Image-2.6-Flash` 2026-07-31 | `Microsoft` | `ai-jr-eus-*` | `JR_DEPLOY_IMAGE_MAI` (`true`, **PREVIEW**) |
+| `MAI-Image-2.6-Flash` | `image-mai` | `MAI-Image-2.6-Flash` 2026-07-31 | `Microsoft` | `ai-jr-eus-*` | `JR_DEPLOY_IMAGE_MAI` (`true`, **PREVIEW**) |
 
 MAI-Image is not offered in eastus2 (see [21](../research/technical/21-region-placement.md#21-foundry-models-safety-evaluation)), so `vision.bicep` deploys the `account == 'vision'` entries through the AVM `deployments` param and, when any exist, adds a copy of `jr-guardrail` and the blocklist shells to `ai-jr-eus-*` (native `raiPolicies` / `raiBlocklists` children, same body as 5.3):
 
@@ -575,10 +582,10 @@ Every `output` of `main.bicep` becomes an azd env value (`azd env get-values`) t
 | `AZURE_TENANT_ID` | `tenant().tenantId` | local dev |
 | `AZURE_AI_ACCOUNT_NAME`, `AZURE_AI_ENDPOINT`, `AZURE_OPENAI_ENDPOINT`, `AZURE_AI_PROJECT_ENDPOINT`, `AZURE_AI_PROJECT_ID` | `https://ai-jr-eus2-<token>.services.ai.azure.com/api/projects/proj-jr-dev` | api, postprovision |
 | `AZURE_VISION_ENDPOINT` | `https://ai-jr-eus-<token>.cognitiveservices.azure.com/` | api, mcp |
-| `IMAGE_MODELS_ENABLED`, `IMAGE_MODEL_DEFAULT` | `gpt-image-2,gpt-image-2.5-flare,flux-2-pro,mai-image-2.6-flash`, `gpt-image-2` | api settings (engine selector), preprovision check |
+| `IMAGE_MODELS_ENABLED`, `IMAGE_MODEL_DEFAULT` | `gpt-image-2,gpt-image-2.5-flare,FLUX.2-pro,MAI-Image-2.6-Flash`, `gpt-image-2` | api settings (engine selector), preprovision check |
 | `CHAT_REASONING_EFFORT`, `JUDGE_REASONING_EFFORT`, `FALLBACK_REASONING_EFFORT` | `xhigh`, `high`, `high` | api settings (effort per deployment, 00); api refuses Sol effort above `high` at startup |
 | `JUDGE_ESCALATION_MODE`, `JUDGE_BORDERLINE_MARGIN` | `umkm=borderline,enterprise=always`, `8` | api settings (when the first-pass Luna check escalates to the Sol `vision-judge` verdict) |
-| `IMAGE_DEPLOYMENTS`, `IMAGE_ENDPOINTS`, `IMAGE_RATE_LIMITS_RPM` | `{"gpt-image-2":"image-gpt2",...}`, `{"gpt-image-2":"https://ai-jr-eus2-<token>.openai.azure.com/openai/v1/",...}`, `gpt-image-2=5,flux-2-pro=15,...` | api settings, postprovision smoke test per engine |
+| `IMAGE_DEPLOYMENTS`, `IMAGE_ENDPOINTS`, `IMAGE_RATE_LIMITS_RPM` | `{"gpt-image-2":"image-gpt2",...}`, `{"gpt-image-2":"https://ai-jr-eus2-<token>.openai.azure.com/openai/v1/",...}`, `gpt-image-2=5,FLUX.2-pro=15,...` | api settings, postprovision smoke test per engine |
 | `AZURE_SEARCH_ENDPOINT`, `AZURE_SEARCH_NAME` | `https://srch-jr-dev-<token>.search.windows.net` | api, mcp, postprovision |
 | `AZURE_COSMOS_ENDPOINT` | `https://cosmos-jr-dev.documents.azure.com:443/` | api, mcp |
 | `AZURE_STORAGE_BLOB_ENDPOINT`, `AZURE_STORAGE_ACCOUNT_NAME` | `https://stjrdev<token>.blob.core.windows.net/` | api, mcp, postprovision |
@@ -594,15 +601,15 @@ The full per-app runtime env catalog is in [04 section 4](04-identity-rbac-confi
 | Object | Plane / API | Why not Bicep | Created by | Idempotency |
 |---|---|---|---|---|
 | Search index `assets-idx` | Search data plane `PUT /indexes/assets-idx?api-version=2026-04-01` | No ARM type for indexes | `postprovision.py` step 3 from `infra/search/assets-idx.json` | `PUT` create-or-update; breaking field changes need drop + reindex (guarded by a `--recreate-index` flag) |
-| Knowledge source `ks-brandbooks` (Blob `brandbooks`, `ResourceId=` connection, managed identity) | Search data plane `PUT /knowledgesources/ks-brandbooks?api-version=2026-08-01-preview` (**PREVIEW**) | Foundry IQ objects exist only in the Search data plane; **no ARM/Bicep support** (verified 2026-09-29: the only `Microsoft.Search` child types in the template reference are `privateEndpointConnections`, `sharedPrivateLinkResources`, `networkSecurityPerimeterConfigurations`) | step 4 | `PUT`; generated index/indexer/skillset are owned by the KS |
-| Knowledge base `kb-brand` (model `kb-model` = `gpt-5.6-luna`, because Foundry IQ does not support GPT-6 as a KB model; embeddings `embed`, extractive, effort `low`) | `PUT /knowledgebases/kb-brand?api-version=2026-08-01-preview` (**PREVIEW**) | same | step 5 | `PUT` |
+| Knowledge source `ks-playbooks` (Blob `playbooks`, `ResourceId=` connection, managed identity) | Search data plane `PUT /knowledgesources/ks-playbooks?api-version=2026-08-01-preview` (**PREVIEW**) | Foundry IQ objects exist only in the Search data plane; **no ARM/Bicep support** (verified 2026-09-29: the only `Microsoft.Search` child types in the template reference are `privateEndpointConnections`, `sharedPrivateLinkResources`, `networkSecurityPerimeterConfigurations`) | step 4 | `PUT`; generated index/indexer/skillset are owned by the KS |
+| Knowledge base `kb-umkm-playbook` (model `kb-model` = `gpt-5.6-luna`, because Foundry IQ does not support GPT-6 as a KB model; embeddings `embed`, extractive, effort `low`) | `PUT /knowledgebases/kb-umkm-playbook?api-version=2026-08-01-preview` (**PREVIEW**) | same | step 5 | `PUT` |
 | Guardrail blocklist **items** for `jr-id-terms`, `jr-brand-banned` | ARM `accounts/raiBlocklists/{bl}/raiBlocklistItems` (batch) and Content Safety data plane `text/blocklists/{bl}:addOrUpdateBlocklistItems` | Term lists change often and should not force an infra redeploy; the blocklist **shells** and `jr-guardrail` are in Bicep because deployments reference them | step 2 from `infra/data/blocklists/*.txt` | upsert by item ID = hash(term) |
 | Foundry project connection `jr-mcp` (MCP server, `CustomKeys`, header `x-api-key`) | ARM `accounts/projects/connections` | Would put the API key into the deployment body; kept in the hook that reads it from Key Vault | step 6 via `az rest PUT` | `PUT`; re-run after key rotation |
-| Foundry project connection `jr-kb-brand-mcp` (`RemoteTool`, `ProjectManagedIdentity`, audience `https://search.azure.com/`, target KB MCP URL) | ARM `accounts/projects/connections?api-version=2025-10-01-preview` (**PREVIEW**) | Preview API version; depends on KB existing | step 6 | `PUT` |
-| Foundry prompt agent "Ask the brand book" (`chat` deployment, or `kb-model` if Agent Service does not yet accept GPT-6 (**UNVERIFIED**); MCP tool `knowledge_base_retrieve` via `jr-kb-brand-mcp`) | Foundry Agents data plane (`azure-ai-projects` SDK, `create_version`) | Agents are data plane | step 7 | create new version only if the definition hash changed |
-| Seed brand book files in `brandbooks` | Blob data plane | Content, not infra | step 1 (optional `--seed`) | overwrite by name |
+| Foundry project connection `jr-kb-playbook-mcp` (`RemoteTool`, `ProjectManagedIdentity`, audience `https://search.azure.com/`, target KB MCP URL) | ARM `accounts/projects/connections?api-version=2025-10-01-preview` (**PREVIEW**) | Preview API version; depends on KB existing | step 6 | `PUT` |
+| Foundry prompt agent "Ask the brand book" (`chat` deployment, or `kb-model` if Agent Service does not yet accept GPT-6 (**UNVERIFIED**); MCP tool `knowledge_base_retrieve` via `jr-kb-playbook-mcp`) | Foundry Agents data plane (`azure-ai-projects` SDK, `create_version`) | Agents are data plane | step 7 | create new version only if the definition hash changed |
+| Seed brand book files in `playbooks` | Blob data plane | Content, not infra | step 1 (optional `--seed`) | overwrite by name |
 
-Agent and connection names above (`jr-mcp`, `jr-kb-brand-mcp`, agent name) are **proposed**; they are not yet in 00-conventions.
+Agent and connection names above (`jr-mcp`, `jr-kb-playbook-mcp`, agent name) are **proposed**; they are not yet in 00-conventions.
 
 ### 7.1 `preprovision` (runs before Bicep)
 
@@ -615,12 +622,12 @@ Agent and connection names above (`jr-mcp`, `jr-kb-brand-mcp`, agent name) are *
 ### 7.2 `postprovision.py` (runs after Bicep, as the deployer or CI identity)
 
 0. Wait for RBAC: retry a cheap data-plane call on each endpoint (Search `GET /servicestats`, Foundry `GET deployments`, Cosmos read db) with backoff up to 5 minutes; role propagation takes minutes (see [10-troubleshooting](10-troubleshooting.md)).
-1. (optional) upload seed brand books to `brandbooks`.
+1. (optional) upload seed brand books to `playbooks`.
 2. Blocklist items (both planes, see flag in 5.3).
 3. `PUT` index `assets-idx`.
-4. `PUT` knowledge source `ks-brandbooks`; poll ingestion status.
-5. `PUT` knowledge base `kb-brand`.
-6. Read `mcp-api-key` from Key Vault; `PUT` project connections `jr-mcp` and `jr-kb-brand-mcp`.
+4. `PUT` knowledge source `ks-playbooks`; poll ingestion status.
+5. `PUT` knowledge base `kb-umkm-playbook`.
+6. Read `mcp-api-key` from Key Vault; `PUT` project connections `jr-mcp` and `jr-kb-playbook-mcp`.
 7. Create or update the prompt agent.
 8. Smoke tests (full list in [07-verification-and-smoke-tests](07-verification-and-smoke-tests.md)): one chat call on `chat`, one call on `vision-judge`, one image generate per enabled engine (`image-gpt2`, `image-flare`, `image-flux`, `image-mai`, ...) only with `--smoke-image` (each consumes 1 of that engine's few req/min; FLUX output goes through Content Safety image analysis), one Search query, one KB retrieve (`minimal` effort), `GET /healthz` on each Container App (after `azd deploy`; skipped on first provision).
 
@@ -651,7 +658,7 @@ Cross-region Foundry IQ (KB in swedencentral calling models in eastus2, prompt a
 
 - **mcp ingress (resolved):** external ingress + `x-api-key`, per updated 00-conventions. Foundry Agent Service in Basic setup can only reach a public MCP endpoint ([Foundry MCP tool](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/model-context-protocol)); a private endpoint needs a VNet-integrated environment and Foundry Standard setup (pilot, [11](11-security-hardening-for-pilot.md)).
 - Research 17 proposed one shared identity; 00-conventions (one UAMI per app) wins and is used here and in 04.
-- Research 21 uses `appLocation` style names and `brandbook/` container; this doc follows 00-conventions (`locationApp`, `brandbooks`).
+- Research 21 uses `appLocation` style names and `brandbook/` container; this doc follows 00-conventions (`locationApp`, `playbooks`).
 - **PREVIEW:** knowledge source/base API `2026-08-01-preview`, `RemoteTool` connections (`2025-10-01-preview`), vision vectorizers (not used).
 - **UNVERIFIED:** model versions (incl. `gpt-image-2.5-*`, `gpt-image-1.5`, `MAI-Image-2.6-Flash`) and image capacity unit; FLUX deployment `format` value (`Black Forest Labs` assumed); `gpt-image-2.5-*` availability in eastus2; `jr-guardrail` attachment to FLUX and MAI deployments; GPT-6 support in Foundry Agent Service; `raiBlocklists` vs Content Safety blocklists identity; cross-region Foundry IQ (spike S4).
 
