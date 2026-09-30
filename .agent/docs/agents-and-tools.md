@@ -1,6 +1,6 @@
 # Agents & Tools Catalog
 
-Last updated: 2026-09-30 (features 006, 007, 008 playbook and 011)
+Last updated: 2026-09-30 (features 006, 007, 008 playbook, 011 and 014 planner ports)
 
 The template chat agents were removed in feature 001. Feature 006 (`specs/006-campaign-engine`) adds the campaign engine: one Microsoft Agent Framework `WorkflowBuilder` graph per run, three structured-output agents on Foundry, and hook points that later features (007 to 010) fill without editing the workflow.
 
@@ -81,6 +81,21 @@ Interfaces other features use:
 Web: `components/guardian/` (red-pen overlay, finding groups, Detail toggle, fidelity slider) rendered by `components/campaign/result-view.tsx`; timeline narrates `agent.step.phase`.
 
 ## Tools and MCP server (feature 011)
+
+## Planner ports (feature 014)
+
+`app.planner.ports`: `register(name, impl)`, `get(name)`, `reset()`; defaults never fake a result.
+
+| Port | Owner | Interface | Default |
+|---|---|---|---|
+| `notifications` | 010 | `create_if_absent(ctx, notification_id, kind, *, params, plan_id, moment_id, item_id) -> bool` (kinds `moment_upcoming`, `plan_items_waiting`, `plan_item_attention`; deterministic ids) | records nothing |
+| `approvals` | 010 | `state(ctx, run_id) -> (approvalId, pending/approved/changes_requested/None)` | 006 `campaign_result.approval` |
+| `style_refs` | 011 | `propose(ctx, brand_id, preset_id, limit) -> [assetId]`, `keep_valid(ctx, ids)` | none proposed; own library assets kept |
+| `fingerprints` | 007 | `get(ctx, run_id, candidate_id) -> (embedding, phash)` | none (local pHash) |
+
+Other additive interfaces: `RunService.register_terminal_callback(cb(ctx, run))` (001), `CampaignKind.start_linked(runs, ctx, brief, link)` and `revision_resolver` / `admitted_listener` (010 `revisionOf` revisions of plan items), brief `candidateCount` (1, 2, 4) and `occasionLabel` (006), run `campaign.plan` link (013 dashboards, 016 evals).
+
+## Tools
 
 `services/mcp` (container `ca-jr-mcp`, `mcp==2.2.*`, stateless streamable HTTP with JSON responses at `/mcp`, `allowed_hosts`, `x-api-key`) publishes four flat tools frozen in `contracts/mcp/` (hash `contracts/mcp/tools.sha256`, copy in `services/api/config/mcp/`):
 

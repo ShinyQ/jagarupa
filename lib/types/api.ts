@@ -1,4 +1,4 @@
-/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003 to 006 and 011 additions. */
+/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003 to 006, 011 and 014 additions. */
 export const API_ERROR_CODES = [
   "UNAUTHENTICATED",
   "NO_ACCESS",
@@ -103,6 +103,31 @@ export const API_ERROR_CODES = [
   "ASK_RATE_LIMITED",
   "ASK_UNAVAILABLE",
   "ASK_TIMEOUT",
+  // 014 campaign planner (specs/014-campaign-planner/contracts/error-codes.md)
+  "PLAN_NOT_FOUND",
+  "PLAN_ITEM_NOT_FOUND",
+  "CUSTOM_MOMENT_NOT_FOUND",
+  "PLAN_STALE",
+  "PLAN_LIMIT_REACHED",
+  "PLAN_TOO_MANY_ITEMS",
+  "DEMO_PLAN_LIMIT",
+  "PLAN_NOT_EDITABLE",
+  "PLAN_ITEM_NOT_EDITABLE",
+  "PLAN_ITEM_DUPLICATE",
+  "MOMENT_DATE_UNSET",
+  "MOMENT_OUT_OF_PERIOD",
+  "PLAN_ESTIMATE_STALE",
+  "PLAN_ESTIMATE_UNAVAILABLE",
+  "PLAN_PRECHECK_BLOCKED",
+  "PLAN_MAJOR_UNCONFIRMED",
+  "PLAN_ITEMS_NOT_READY",
+  "PLAN_CREDITS_INSUFFICIENT",
+  "PLAN_PRECHECK_UNAVAILABLE",
+  "CUSTOM_MOMENT_LIMIT",
+  "CUSTOM_MOMENT_INVALID",
+  "CUSTOM_MOMENT_BLOCKED",
+  "CUSTOM_MOMENT_IN_USE",
+  "PLANNER_PERIOD_INVALID",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

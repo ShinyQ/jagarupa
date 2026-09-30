@@ -125,7 +125,7 @@ async def build_options(deps: CampaignDeps, ctx: TenantContext) -> dict[str, Any
             "required": list(profile.brief_fields_required),
         },
         "goals": _items(catalog["goals"]),
-        "occasions": _items(catalog["occasions"]),
+        "occasions": _items([o for o in catalog["occasions"] if not o.get("plannerOnly")]),
         "promoTypes": _items(catalog["promoTypes"]),
         "channels": [
             {

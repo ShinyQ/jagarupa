@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from app.core.config import Settings
@@ -36,6 +37,8 @@ from app.tenancy.audit import AuditWriter
 from app.tenancy.context import TenantContext
 
 logger = logging.getLogger(__name__)
+
+TerminalCallback = Callable[[TenantContext, Run], Awaitable[None]]
 
 
 class RunService:
@@ -64,6 +67,24 @@ class RunService:
         self.registry = RunRegistry()
         # Feature 005 image engine layer; wired by `Services` after construction.
         self.images: Any = None
+        # Called after every terminal write (014 planner reconciliation); errors are isolated.
+        self._terminal_callbacks: list[TerminalCallback] = []
+
+    def register_terminal_callback(self, callback: TerminalCallback) -> None:
+        """Subscribe to run terminal states (after the terminal event and credit settlement)."""
+        if callback not in self._terminal_callbacks:
+            self._terminal_callbacks.append(callback)
+
+    def unregister_terminal_callback(self, callback: TerminalCallback) -> None:
+        if callback in self._terminal_callbacks:
+            self._terminal_callbacks.remove(callback)
+
+    async def _notify_terminal(self, ctx: TenantContext, run: Run) -> None:
+        for callback in list(self._terminal_callbacks):
+            try:
+                await callback(ctx, run)
+            except Exception:  # noqa: BLE001 - a subscriber never changes the run outcome
+                logger.exception("terminal callback failed for run %s", run.id)
 
     # Admission -----------------------------------------------------------------------------
 
@@ -355,6 +376,7 @@ class RunService:
         run.outcome = RunOutcome(reason=reason, code=code) if (reason or code) else None
         run.credits.actual = settlement.actual
         await self.runs.update(ctx, run)
+        await self._notify_terminal(ctx, run)
 
     # Queries and cancel --------------------------------------------------------------------
 

@@ -6,13 +6,16 @@ import { ArrowLeft } from "lucide-react";
 import { CampaignRunView } from "@/components/campaign/run-view";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
+import { ReviewNav } from "@/components/planner/review-nav";
 import { ErrorState } from "@/components/ui/error-state";
 import { MessageBar } from "@/components/ui/message-bar";
 import { getCampaignRun } from "@/lib/actions/campaign/detail.actions";
+import { getPlan } from "@/lib/actions/planner/get-plan";
 import { getRun } from "@/lib/actions/runs/runs.actions";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { STUDIO_HREF } from "@/lib/nav/seller-menu";
 import { CAMPAIGN_RUN_KINDS } from "@/lib/types/campaign";
+import { PLAN_ID_PATTERN } from "@/lib/types/planner";
 
 export async function generateMetadata() {
   const t = await getTranslations("studio.run");
@@ -22,15 +25,21 @@ export async function generateMetadata() {
 /** Seller campaign run: live timeline, contact sheet and result (T039, T061). */
 export default async function StudioRunPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
+  // `?planId=` (014 T059): next and previous "Siap dicek" items of the plan.
+  const rawPlanId = (await searchParams).planId;
+  const planId = typeof rawPlanId === "string" && PLAN_ID_PATTERN.test(rawPlanId) ? rawPlanId : null;
   const t = await getTranslations("studio.run");
-  const [ctx, run, detail] = await Promise.all([
+  const [ctx, run, detail, plan] = await Promise.all([
     getTenantContext(),
     getRun(id),
     getCampaignRun(id),
+    planId ? getPlan(planId) : Promise.resolve(null),
   ]);
 
   const back = (
@@ -52,6 +61,9 @@ export default async function StudioRunPage({
     <PageContainer size="xl" className="pb-24 md:pb-6">
       <div className="pt-3">{back}</div>
       <PageHeader title={t("title")} className="pt-1 md:pt-1" />
+      {plan && plan.ok ? (
+        <ReviewNav className="mb-4" planId={plan.data.planId} items={plan.data.items} currentRunId={id} />
+      ) : null}
       {!run.ok ? (
         <ErrorState
           title={run.error.code === "NOT_FOUND" ? t("notFound") : t("loadError")}

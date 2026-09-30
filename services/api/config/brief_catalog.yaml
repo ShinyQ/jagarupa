@@ -51,6 +51,16 @@ occasions:
   - id: tahun_baru
     labelKey: studio.occasions.tahun_baru
     window: {kind: annual, start: "12-20", end: "01-01"}
+  # 014 campaign planner (research R8). `plannerOnly` occasions are not offered in the Studio form.
+  - id: twin_9_9
+    labelKey: studio.occasions.twin_9_9
+    window: {kind: annual, start: "09-01", end: "09-09"}
+  - id: twin_10_10
+    labelKey: studio.occasions.twin_10_10
+    window: {kind: annual, start: "10-01", end: "10-10"}
+  - id: local_event
+    labelKey: studio.occasions.local_event
+    plannerOnly: true
 promoTypes:
   - {id: none, labelKey: studio.promoTypes.none, fields: []}
   - {id: percent_discount, labelKey: studio.promoTypes.percent_discount, fields: [percent, startDate, endDate]}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/planner/planner-settings.v1.schema.json",
+  "title": "Planner settings v1",
+  "description": "GET/PUT /api/v1/planner/settings. PUT requires If-Match except on first write. Demo sessions: read only. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "timeZone",
+    "province",
+    "momentReminders"
+  ],
+  "properties": {
+    "timeZone": {
+      "type": "string",
+      "enum": [
+        "Asia/Jakarta",
+        "Asia/Makassar",
+        "Asia/Jayapura"
+      ],
+      "default": "Asia/Jakarta"
+    },
+    "province": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^ID-[A-Z]{2}$"
+    },
+    "momentReminders": {
+      "type": "boolean",
+      "default": true
+    },
+    "etag": {
+      "type": "string",
+      "maxLength": 100,
+      "readOnly": true
+    }
+  }
+}

@@ -173,6 +173,10 @@ class CreditLedger:
                 await self._entry(ctx, "refund", reserved, run_id, reason)
                 return Settlement(reserved, 0, reserved)
 
+    async def run_entries(self, ctx: TenantContext, run_id: str) -> list[dict[str, Any]]:
+        """Ledger entries of one run of the context tenant (014 plan totals, FR-031)."""
+        return await self._repo.list_entries(ctx, limit=20, run_id=run_id)
+
     async def has_grant(self, ctx: TenantContext, reason: str) -> bool:
         entries = await self._repo.list_entries(ctx, limit=50)
         return any(e["entryType"] == "grant" and e.get("reason") == reason for e in entries)

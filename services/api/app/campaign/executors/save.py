@@ -209,6 +209,8 @@ def audit_record(state: CampaignState) -> dict[str, Any]:
             for chip in c.chips
         ][:28],
         "chosenCandidateId": state.chosen_id,
+        # 014 FR-054: server-set plan linkage (planId, itemId, attempt, origin, calendarVersion).
+        "plan": state.campaign.get("plan"),
         "finalGate": (
             {
                 "verdict": final.verdict,

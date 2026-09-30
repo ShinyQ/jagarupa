@@ -78,6 +78,7 @@ One category, one home. Do not reintroduce root-level `types/`, `hooks/`, or `co
 | Run lifecycle | `services/api/app/runs/` (`service`, `events`, `sse`, `recovery`, `kinds/self_test`) |
 | Credits ledger, fair queue, G1 gate | `services/api/app/credits/`, `services/api/app/queue/fair_queue.py`, `services/api/app/guardrails/input_gate.py` |
 | Campaign engine (006: workflow, executors, hooks, agents, G3) | `services/api/app/campaign/`, `services/api/app/guardrails/{input_gate,tool_output}.py`, `services/api/app/runs/kinds/{campaign,campaign_replay}.py` |
+| Campaign planner (014; entry from Studio and home, nav stays at 5) | `app/(seller)/app/planner/`, `components/planner/`, `lib/actions/planner/`, `lib/planner/`, `lib/types/planner.ts`, `services/api/app/planner/`, `services/api/config/{moment_calendar,planner}.yaml`, `contracts/planner/` |
 | Studio (006) | `app/(seller)/app/studio/`, `components/campaign/`, `lib/actions/campaign/` |
 | Rules packs and compliance (008: packs, engine, hook, confirmations, playbook) | `services/api/app/rules/` (`playbook/`), `services/api/rules_packs/`, `services/api/app/api/v1/rules.py`, `services/api/scripts/publish_rules_packs.py`, `contracts/rules/` |
 | Platform config (plans, prices, engines) | `services/api/config/{platform,image_engines}.yaml` |

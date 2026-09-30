@@ -702,7 +702,12 @@
       "ENGINE_NOT_ALLOWED_parity_hidden": "Mesin ini disembunyikan dulu karena kualitasnya belum memenuhi standar.",
       "ENGINE_NOT_ALLOWED_default_not_allowed": "Mesin bawaan harus ada di daftar mesin yang boleh dipakai.",
       "ENGINE_UNAVAILABLE_not_deployed": "Mesinnya belum dipasang.",
-      "ENGINE_UNAVAILABLE_no_quota": "Kuota mesinnya lagi habis."
+      "ENGINE_UNAVAILABLE_no_quota": "Kuota mesinnya lagi habis.",
+      "PLAN_LIMIT_REACHED": "Maksimal {max} rencana aktif.",
+      "PLAN_TOO_MANY_ITEMS": "Maksimal {max} item per rencana.",
+      "CUSTOM_MOMENT_LIMIT": "Maksimal {max} momen.",
+      "DEMO_PLAN_LIMIT": "Demo boleh {maxActivePlans} rencana aktif dengan {maxItems} item.",
+      "MOMENT_OUT_OF_PERIOD": "Rencana maksimal {maxMonths} bulan."
     },
     "ENGINE_UNAVAILABLE": "Mesin gambar ini lagi nggak tersedia. Pilih mesin lain ya.",
     "IMAGE_PLAN_INVALID": "Ukuran gambar yang diminta nggak bisa dibuat. Coba ukuran lain.",
@@ -782,7 +787,31 @@
     "RULES_PACK_VERSION_NOT_INCREASING": "Versi paket aturan harus lebih besar dari versi terakhir.",
     "RULES_PACK_WEAKENING": "Paket aturan ini melonggarkan aturan lain, jadi ditolak.",
     "RULES_PACK_ID_COLLISION": "Kode aturan ini sudah dipakai paket lain.",
-    "RULES_BLOCKLIST_NOT_ALLOWED": "Daftar kata ini nggak bisa dipakai untuk blokir otomatis."
+    "RULES_BLOCKLIST_NOT_ALLOWED": "Daftar kata ini nggak bisa dipakai untuk blokir otomatis.",
+    "PLAN_NOT_FOUND": "Rencana ini nggak ketemu di toko kamu.",
+    "PLAN_ITEM_NOT_FOUND": "Item ini nggak ada di rencana.",
+    "CUSTOM_MOMENT_NOT_FOUND": "Momen ini nggak ketemu.",
+    "PLAN_STALE": "Rencana sudah berubah, muat ulang",
+    "PLAN_LIMIT_REACHED": "Rencana aktif kamu sudah mencapai batas.",
+    "PLAN_TOO_MANY_ITEMS": "Item di rencana ini kebanyakan.",
+    "DEMO_PLAN_LIMIT": "Mode demo punya batas rencana dan item.",
+    "PLAN_NOT_EDITABLE": "Rencana ini sudah nggak bisa diubah.",
+    "PLAN_ITEM_NOT_EDITABLE": "Item ini lagi dibuat atau sudah selesai, jadi nggak bisa diubah.",
+    "PLAN_ITEM_DUPLICATE": "Momen dan produk ini sudah ada di rencana.",
+    "MOMENT_DATE_UNSET": "Tanggal belum ditetapkan, jadi momen ini belum bisa direncanakan.",
+    "MOMENT_OUT_OF_PERIOD": "Momen ini di luar periode rencana atau batas mulainya sudah lewat.",
+    "PLAN_ESTIMATE_STALE": "Biaya sudah berubah. Cek perkiraan terbaru lalu konfirmasi lagi.",
+    "PLAN_ESTIMATE_UNAVAILABLE": "Biaya belum bisa dihitung sekarang. Coba lagi sebentar lagi.",
+    "PLAN_PRECHECK_BLOCKED": "Ada item yang melanggar aturan. Ubah dulu item yang bertanda.",
+    "PLAN_MAJOR_UNCONFIRMED": "Ada temuan penting yang belum kamu konfirmasi.",
+    "PLAN_ITEMS_NOT_READY": "Ada item yang belum siap (produk, mesin gambar atau tanggal).",
+    "PLAN_CREDITS_INSUFFICIENT": "Kredit kamu belum cukup untuk item pertama.",
+    "PLAN_PRECHECK_UNAVAILABLE": "Pemeriksaan aturan lagi nggak bisa dipakai. Coba lagi sebentar lagi.",
+    "CUSTOM_MOMENT_LIMIT": "Momen kamu sudah mencapai batas.",
+    "CUSTOM_MOMENT_INVALID": "Nama atau tanggal momen belum pas. Cek lagi ya.",
+    "CUSTOM_MOMENT_BLOCKED": "Nama momen ditolak pemeriksaan keamanan. Coba nama lain.",
+    "CUSTOM_MOMENT_IN_USE": "Momen ini masih dipakai item yang belum selesai.",
+    "PLANNER_PERIOD_INVALID": "Kalender cuma bisa dilihat dari bulan ini sampai 12 bulan ke depan."
   },
   "brand": {
     "title": "Merek",
@@ -1477,7 +1506,10 @@
       "hut_ri_17_agustus": "17 Agustus",
       "natal": "Natal",
       "imlek": "Imlek",
-      "tahun_baru": "Tahun Baru"
+      "tahun_baru": "Tahun Baru",
+      "twin_9_9": "9.9",
+      "twin_10_10": "10.10",
+      "local_event": "Acara lokal"
     },
     "promoTypes": {
       "none": "Tanpa promo",
@@ -3451,6 +3483,544 @@
       "ga_minimal": "Pencarian panduan memakai mode sederhana.",
       "history_truncated": "Cuma 6 percakapan terakhir yang dipakai.",
       "tool_refused": "Permintaan alat lain ditolak demi keamanan data."
+    }
+  },
+  "planner": {
+    "title": "Rencana Promo",
+    "description": "Atur promo buat momen jualan sampai 3 bulan ke depan, sekali jalan.",
+    "entry": {
+      "title": "Rencana Promo",
+      "body": "Siapkan promo gajian, 11.11, Lebaran dan momen lain sekaligus."
+    },
+    "nav": {
+      "settings": "Pengaturan",
+      "moments": "Momen kamu",
+      "calendar": "Kalender"
+    },
+    "common": {
+      "until": "sampai",
+      "close": "Tutup",
+      "cancel": "Batal",
+      "keep": "Jangan",
+      "save": "Simpan",
+      "saving": "Menyimpan...",
+      "yes": "Ya",
+      "no": "Tidak",
+      "reload": "Muat ulang",
+      "stale": "Rencana sudah berubah, muat ulang"
+    },
+    "period": {
+      "label": "Tampilan kalender",
+      "month": "Bulan",
+      "quarter": "Kuartal"
+    },
+    "calendar": {
+      "prev": "Sebelumnya",
+      "next": "Berikutnya",
+      "today": "Hari ini",
+      "empty": "Belum ada momen bulan ini",
+      "emptyBody": "Geser ke bulan lain atau tambah momen kamu sendiri, misalnya bazar.",
+      "addCustom": "Tambah momen kamu",
+      "loadError": "Kalender momen belum bisa dimuat. Coba lagi ya.",
+      "covered": "Sudah ada di rencana",
+      "selected": "Dipilih",
+      "unset": "Tanggal belum ditetapkan",
+      "unverified": "Tanggal perkiraan",
+      "more": "+{count}",
+      "moreLabel": "{count} momen lainnya",
+      "week": "{start} sampai {end}",
+      "selectMoment": "Pilih {name}",
+      "selectedCount": "{count, plural, other {# momen dipilih}}",
+      "selectedHint": "Lanjut buat pilih produk dan channel.",
+      "spanTooLong": "Momen yang dipilih harus dalam {max} bulan mulai bulan ini.",
+      "clear": "Hapus pilihan",
+      "createPlan": "Buat rencana",
+      "provinceHint": "Atur provinsi kamu biar momen daerah ikut muncul.",
+      "beyondHorizon": "Rencana cuma bisa sampai {max} bulan mulai bulan ini. Momen setelah {month} bisa dilihat, tapi belum bisa dipilih."
+    },
+    "kind": {
+      "payday": "Gajian",
+      "shopping_day": "Hari belanja",
+      "religious": "Hari raya",
+      "national_day": "Hari nasional",
+      "new_year": "Tahun baru",
+      "regional": "Momen daerah",
+      "custom": "Momen kamu"
+    },
+    "sheet": {
+      "title": "Detail momen",
+      "description": "Tanggal, waktu persiapan dan batas mulai.",
+      "date": "Tanggal",
+      "window": "Masa promo",
+      "lead": "Mulai siapkan",
+      "latestStart": "Paling lambat mulai",
+      "channels": "Channel yang cocok",
+      "unverifiedNote": "Tanggal ini masih perkiraan dan bisa berubah setelah pengumuman resmi. Kalau berubah, rencanamu ikut disesuaikan.",
+      "unsetBody": "Tanggal momen ini belum ditetapkan, jadi belum bisa masuk rencana.",
+      "tooLate": "Batas mulai momen ini sudah lewat. Coba momen berikutnya ya.",
+      "select": "Pilih momen ini",
+      "unselect": "Batal pilih",
+      "startPlan": "Buat rencana dari momen ini",
+      "beyond": "Momen ini lewat dari batas {max} bulan (sampai {month}). Balik lagi nanti buat merencanakannya."
+    },
+    "plans": {
+      "heading": "Rencana kamu",
+      "empty": "Belum ada rencana",
+      "emptyBody": "Pilih momen di kalender, lalu tap Buat rencana.",
+      "items": "{count, plural, other {# item}}",
+      "progress": "{done} dari {total} selesai",
+      "loadError": "Daftar rencana belum bisa dimuat."
+    },
+    "planState": {
+      "draft": "Draf",
+      "active": "Berjalan",
+      "completed": "Selesai",
+      "cancelled": "Dibatalkan"
+    },
+    "state": {
+      "draft": "Draf",
+      "scheduled": "Terjadwal",
+      "waiting_credits": "Menunggu kredit",
+      "queued": "Dalam antrean",
+      "running": "Sedang dibuat",
+      "ready": "Siap dicek",
+      "approved": "Disetujui",
+      "changes_requested": "Revisi",
+      "needs_attention": "Perlu perhatian",
+      "missed": "Terlewat",
+      "cancelled": "Dibatalkan"
+    },
+    "attention": {
+      "generic": "Item ini perlu kamu cek.",
+      "INSUFFICIENT_CREDITS": "Kredit belum cukup. Item dibuat otomatis begitu saldo cukup.",
+      "G1_BLOCKED": "Isian item ini ditolak pemeriksaan keamanan. Ubah brief-nya dulu.",
+      "RULES_BLOCKER": "Ada klaim yang melanggar aturan. Ubah brief-nya dulu.",
+      "RULES_MAJOR_UNCONFIRMED": "Ada temuan penting yang belum kamu konfirmasi.",
+      "PRODUCT_NOT_READY": "Foto produk belum siap",
+      "BRAND_KIT_NONE": "Brand Kit belum aktif. Aktifkan dulu di menu Merek.",
+      "IMAGE_ENGINE_UNAVAILABLE": "Mesin gambar yang dipilih lagi nggak tersedia.",
+      "MOMENT_REMOVED": "Momen ini sudah dihapus dari kalender.",
+      "WINDOW_MISSED": "Batas mulai sudah lewat. Tap Buat sekarang kalau masih mau dibuat.",
+      "PLAN_ESTIMATE_CHANGED": "Biaya item ini naik dari perkiraan. Cek biaya barunya lewat Buat ulang.",
+      "RUN_FAILED": "Pembuatan gagal. Kredit sudah dikembalikan, kamu bisa Buat ulang.",
+      "SAFETY_BLOCKED": "Hasilnya ditahan pemeriksaan keamanan. Coba ubah brief lalu Buat ulang.",
+      "TENANT_SUSPENDED": "Toko kamu lagi ditangguhkan. Hubungi kami ya."
+    },
+    "notices": {
+      "generic": "Ada perubahan di rencana ini.",
+      "MOMENT_DATE_UPDATED": "Tanggal momen diperbarui, jadwal item ikut disesuaikan.",
+      "MOMENT_REMOVED": "Ada momen yang dihapus dari kalender. Itemnya perlu kamu cek.",
+      "STYLE_REF_DROPPED": "Foto referensi gaya sudah nggak ada, jadi nggak dipakai lagi.",
+      "SERIES_LOOK_CHANGED": "Tampilan seri diubah untuk item yang belum dibuat.",
+      "PRESET_FALLBACK": "Gaya yang dipilih nggak tersedia, dipakai gaya bawaan Brand Kit.",
+      "DUPLICATE_MOMENT_PRODUCT": "Momen dan produk ini sudah ada di rencana lain"
+    },
+    "wizard": {
+      "title": "Buat rencana promo",
+      "description": "Pilih momen, produk, channel dan tampilan. Kredit baru dipakai waktu item dibuat.",
+      "progressLabel": "Langkah rencana",
+      "stepOf": "Langkah {current} dari {total}",
+      "steps": {
+        "moments": "Momen",
+        "products": "Produk",
+        "channels": "Channel",
+        "look": "Tampilan seri",
+        "review": "Cek dan konfirmasi"
+      },
+      "momentsHint": "Momen dari kalender. Tambah atau kurangi di sini.",
+      "noMoments": "Belum ada momen yang bisa dipilih di periode ini.",
+      "backToCalendar": "Pilih dari kalender",
+      "productsHint": "Tiap momen dapat 1 item promo per produk.",
+      "channelsHint": "Channel ini dipakai semua item. Nanti bisa diubah per item.",
+      "tooManyItems": "Maksimal {max} item per rencana. Kurangi momen atau produk.",
+      "itemsCount": "{count, plural, other {# item promo}}",
+      "creditsLater": "Belum ada kredit yang dipakai.",
+      "summary": "{items, plural, other {# item}} untuk {moments}.",
+      "next": "Lanjut",
+      "back": "Kembali",
+      "createDraft": "Lanjut cek rencana",
+      "creating": "Menyiapkan rencana...",
+      "loadError": "Data rencana belum bisa dimuat. Coba lagi ya.",
+      "brandNotReady": "Brand Kit belum aktif",
+      "brandNotReadyBody": "Rencana promo pakai warna dan gaya dari Brand Kit kamu. Aktifkan dulu ya.",
+      "toBrand": "Buka Merek",
+      "noProducts": "Belum ada produk",
+      "noProductsBody": "Unggah foto produk dulu di Pustaka, lalu balik ke sini.",
+      "toLibrary": "Buka Pustaka"
+    },
+    "look": {
+      "title": "Tampilan seri",
+      "hint": "Semua item pakai gaya yang sama biar seri promo kamu kelihatan kompak.",
+      "preset": "Gaya",
+      "storePhotos": "Pakai foto toko saya",
+      "storePhotosHint": "Foto toko yang sudah kamu setujui dipakai sebagai latar.",
+      "engine": "Mesin gambar",
+      "fallback": "Ganti mesin otomatis",
+      "refs": "Referensi gaya",
+      "refsCount": "{count, plural, =0 {Belum ada} other {# foto}}",
+      "edit": "Ubah tampilan",
+      "editHint": "Berlaku untuk item yang belum dibuat.",
+      "refsHint": "Maksimal {max} foto dari Kampanye yang sudah disetujui.",
+      "refsNone": "Belum ada referensi gaya.",
+      "refN": "Referensi {n}",
+      "refRemove": "Hapus referensi {n}",
+      "refsAdd": "Pilih dari Kampanye",
+      "refsLoadError": "Kampanye belum bisa dimuat.",
+      "refsLoading": "Memuat Kampanye...",
+      "refsEmpty": "Belum ada kampanye yang disetujui.",
+      "refsBack": "Kembali ke daftar Kampanye",
+      "refsPick": "Pakai {name} sebagai referensi",
+      "engineUnavailable": "Daftar mesin gambar belum bisa dimuat. Mesin yang sekarang tetap dipakai.",
+      "save": "Simpan tampilan"
+    },
+    "estimate": {
+      "title": "Perkiraan biaya",
+      "perkiraan": "perkiraan",
+      "maxCredits": "Kredit maksimal",
+      "maxCreditsHint": "Batas atas, biasanya lebih hemat",
+      "typical": "Biaya biasanya",
+      "typicalHint": "Total semua item",
+      "available": "Kredit kamu",
+      "duration": "Perkiraan waktu",
+      "durationHint": "Sejak item mulai dibuat",
+      "minutes": "{count, plural, other {# menit}}",
+      "none": "Belum ada",
+      "coverage": "Kredit cukup untuk {covered} dari {total} item",
+      "coverageAll": "Kredit cukup untuk semua item",
+      "coverageAllHint": "Kredit dipakai satu per satu waktu item dibuat.",
+      "coverageShort": "Item lain menunggu kredit dan dibuat otomatis begitu saldo cukup. Item pertama butuh {credits}.",
+      "itemTypical": "biasanya {idr}",
+      "unavailable": "Belum bisa dihitung",
+      "notCovered": "Menunggu kredit"
+    },
+    "review": {
+      "itemsHeading": "{count, plural, other {# item promo}}",
+      "checking": "Mengecek aturan dan biaya...",
+      "recheck": "Cek ulang",
+      "blocked": "Beresin dulu item yang bertanda sebelum konfirmasi.",
+      "ready": "Semua item siap dijadwalkan.",
+      "confirmHint": "Kredit baru dipakai waktu tiap item mulai dibuat.",
+      "confirm": "Konfirmasi rencana",
+      "confirming": "Mengonfirmasi...",
+      "noPermission": "Kamu cuma bisa lihat rencana ini.",
+      "deleteDraft": "Hapus draf",
+      "deleteTitle": "Hapus draf rencana ini?",
+      "deleteBody": "Semua item di draf ini ikut terhapus. Belum ada kredit yang dipakai.",
+      "deleteConfirm": "Ya, hapus"
+    },
+    "item": {
+      "unknownProduct": "Produk",
+      "window": "Jadwal",
+      "windowValue": "Mulai {start}, paling lambat {latest}",
+      "date": "Tanggal",
+      "estimate": "Biaya",
+      "attemptsLabel": "Percobaan",
+      "attempts": "{count, plural, other {# kali}}",
+      "startMode": {
+        "label": "Kapan dibuat",
+        "scheduled": "Sesuai jadwal",
+        "now": "Secepatnya"
+      },
+      "findings": "Hasil cek aturan",
+      "edit": "Ubah",
+      "remove": "Hapus item",
+      "openRun": "Lihat proses",
+      "review": "Cek hasil",
+      "startNow": "Buat sekarang",
+      "retry": "Buat ulang",
+      "cancel": "Batalkan item",
+      "cancelTitle": "Batalkan item ini?",
+      "cancelBody": "Kalau sedang dibuat, prosesnya dihentikan dan sisa kredit dikembalikan.",
+      "cancelConfirm": "Ya, batalkan item",
+      "retryTitle": "Buat ulang item ini?",
+      "retryBody": "Item dibuat lagi pakai brief yang sama. Cek biaya terbarunya dulu ya.",
+      "retryLoading": "Menghitung biaya terbaru...",
+      "retryConfirm": "Buat ulang sekarang",
+      "late": "Mungkin terlambat, bisa dibuat sekarang",
+      "fixProduct": "Beresin foto produk",
+      "fixEngine": "Pilih mesin gambar",
+      "attemptN": "Percobaan {n}",
+      "origin": {
+        "plan": "Sesuai rencana",
+        "revision": "Revisi",
+        "recreate": "Buat ulang"
+      },
+      "outcome": {
+        "succeeded": "Berhasil",
+        "failed": "Gagal",
+        "cancelled": "Dibatalkan",
+        "running": "Berjalan"
+      }
+    },
+    "brief": {
+      "title": "Ubah item",
+      "noPrompt": "Cukup isi kolom di bawah, tanpa perlu nulis prompt.",
+      "keyMessage": "Pesan utama",
+      "keyMessageHint": "Satu kalimat yang paling mau kamu sampaikan.",
+      "promoHeadline": "Judul promo",
+      "promoPercent": "Diskon (%)",
+      "normalPrice": "Harga normal (Rp)",
+      "promoPrice": "Harga promo (Rp)",
+      "channels": "Channel",
+      "recheckHint": "Setelah disimpan, aturan dicek ulang otomatis.",
+      "save": "Simpan perubahan",
+      "saveFor": "Simpan perubahan untuk {name}",
+      "saving": "Menyimpan..."
+    },
+    "progress": {
+      "title": "Progres rencana",
+      "done": "Selesai",
+      "waiting": "Menunggu",
+      "attention": "Perlu perhatian",
+      "credits": "Kredit terpakai",
+      "refunded": "{count, plural, other {# kredit dikembalikan}}",
+      "idr": "Biaya {idr}",
+      "expectedFinish": "Perkiraan selesai {time}"
+    },
+    "live": {
+      "title": "Sedang dibuat",
+      "refreshing": "Diperbarui tiap 15 detik.",
+      "steps": "Langkah terakhir",
+      "empty": "Belum ada item yang sedang dibuat.",
+      "expired": "Riwayat langkah sudah nggak tersedia. Ringkasannya ada di halaman proses.",
+      "openRun": "Buka proses lengkap"
+    },
+    "series": {
+      "title": "Keseragaman seri",
+      "advice": "Ini cuma saran, bukan syarat.",
+      "check": "Cek keseragaman",
+      "checking": "Mengecek...",
+      "status": {
+        "seragam": "Seragam",
+        "kurang_seragam": "Kurang seragam",
+        "not_enough_items": "Belum cukup item"
+      },
+      "stale": "Ada item baru sejak cek terakhir. Cek ulang ya.",
+      "notEnough": "Butuh minimal {min} item yang sudah jadi.",
+      "score": "Skor {score}",
+      "target": "Target {target}",
+      "itemsIncluded": "{count, plural, other {# item dicek}}",
+      "adviceSeragam": "Seri promo kamu sudah kompak.",
+      "adviceKurang": "Beberapa item beda gaya. Coba Buat ulang item yang paling beda.",
+      "metric": {
+        "presetMatch": "Kecocokan gaya (%)",
+        "palette": "Sebaran warna",
+        "brightness": "Sebaran terang",
+        "contrast": "Sebaran kontras"
+      },
+      "noValue": "Belum ada",
+      "noEmbedding": "Kemiripan gambar belum bisa dihitung kali ini.",
+      "tooSimilar": "Terlalu mirip",
+      "pair": "{a} dan {b}"
+    },
+    "cancel": {
+      "action": "Batalkan rencana",
+      "cancelling": "Membatalkan...",
+      "title": "Batalkan rencana ini?",
+      "body": "Item yang belum dibuat dibatalkan. Item yang sedang dibuat dihentikan dan sisa kreditnya dikembalikan. Hasil yang sudah jadi tetap tersimpan.",
+      "confirm": "Ya, batalkan rencana",
+      "settling": "Rencana dibatalkan. Lagi membereskan kredit item yang sedang dibuat...",
+      "settled": "Rencana dibatalkan. {credits, plural, other {# kredit}} dikembalikan, biaya terpakai {idr}."
+    },
+    "reviewNav": {
+      "title": "Siap dicek",
+      "none": "Belum ada item yang siap dicek.",
+      "count": "{count, plural, other {# item siap dicek}}",
+      "position": "Item {current} dari {total} yang siap dicek",
+      "start": "Mulai cek",
+      "prev": "Sebelumnya",
+      "next": "Berikutnya",
+      "backToPlan": "Ke rencana",
+      "oneByOne": "Cek satu per satu ya, biar hasilnya pas."
+    },
+    "detail": {
+      "title": "Rencana promo",
+      "back": "Semua rencana",
+      "draftHint": "Draf ini belum jalan. Cek item lalu konfirmasi.",
+      "notFound": "Rencana ini nggak ketemu di toko kamu.",
+      "loadError": "Rencana ini belum bisa dimuat. Coba lagi ya.",
+      "itemsHeading": "Item promo",
+      "noticesTitle": "Kabar terbaru",
+      "confirmedAt": "Dikonfirmasi {date}.",
+      "cancelledAt": "Dibatalkan {date}.",
+      "rename": "Ganti nama",
+      "nameLabel": "Nama rencana"
+    },
+    "settings": {
+      "title": "Pengaturan kalender",
+      "description": "Zona waktu, provinsi dan pengingat momen.",
+      "loadError": "Pengaturan belum bisa dimuat.",
+      "timeZone": "Zona waktu",
+      "timeZoneHint": "Jadwal dan pengingat ikut zona waktu ini.",
+      "tz": {
+        "wib": "WIB (Asia/Jakarta)",
+        "wita": "WITA (Asia/Makassar)",
+        "wit": "WIT (Asia/Jayapura)"
+      },
+      "province": "Provinsi",
+      "provinceHint": "Dipakai buat momen daerah, misalnya Nyepi di Bali.",
+      "provinceNone": "Belum dipilih",
+      "reminders": "Pengingat momen",
+      "remindersHint": "Kabari aku 14 hari sebelum momen dan kalau ada item yang menunggu.",
+      "saved": "Pengaturan tersimpan.",
+      "demoNote": "Mode demo cuma bisa lihat pengaturan."
+    },
+    "custom": {
+      "title": "Momen kamu",
+      "description": "Tambah momen jualan sendiri, misalnya bazar, pameran atau ulang tahun toko.",
+      "loadError": "Momen kamu belum bisa dimuat.",
+      "listTitle": "Daftar momen",
+      "count": "{count} dari {max}",
+      "empty": "Belum ada momen kamu",
+      "emptyBody": "Tambah momen pertama kamu lewat form di bawah.",
+      "inUse": "Dipakai di rencana",
+      "edit": "Ubah",
+      "editFor": "Ubah {name}",
+      "delete": "Hapus",
+      "deleteFor": "Hapus {name}",
+      "deleteTitle": "Hapus momen ini?",
+      "deleteBody": "{name} dihapus dari kalender kamu.",
+      "deleteConfirm": "Ya, hapus",
+      "addTitle": "Tambah momen",
+      "editTitle": "Ubah momen",
+      "name": "Nama momen",
+      "nameHint": "Maksimal 40 karakter. Nama ini nggak muncul di pengingat.",
+      "date": "Tanggal mulai",
+      "endDate": "Tanggal selesai",
+      "endDateHint": "Boleh dikosongkan. Maksimal {days} hari.",
+      "add": "Tambah momen",
+      "limit": "Sudah {max} momen. Hapus salah satu dulu ya.",
+      "demoNote": "Mode demo cuma bisa lihat momen."
+    },
+    "provinces": {
+      "ID-AC": "Aceh",
+      "ID-SU": "Sumatera Utara",
+      "ID-SB": "Sumatera Barat",
+      "ID-RI": "Riau",
+      "ID-KR": "Kepulauan Riau",
+      "ID-JA": "Jambi",
+      "ID-SS": "Sumatera Selatan",
+      "ID-BB": "Kepulauan Bangka Belitung",
+      "ID-BE": "Bengkulu",
+      "ID-LA": "Lampung",
+      "ID-JK": "DKI Jakarta",
+      "ID-JB": "Jawa Barat",
+      "ID-BT": "Banten",
+      "ID-JT": "Jawa Tengah",
+      "ID-YO": "DI Yogyakarta",
+      "ID-JI": "Jawa Timur",
+      "ID-BA": "Bali",
+      "ID-NB": "Nusa Tenggara Barat",
+      "ID-NT": "Nusa Tenggara Timur",
+      "ID-KB": "Kalimantan Barat",
+      "ID-KT": "Kalimantan Tengah",
+      "ID-KS": "Kalimantan Selatan",
+      "ID-KI": "Kalimantan Timur",
+      "ID-KU": "Kalimantan Utara",
+      "ID-SA": "Sulawesi Utara",
+      "ID-ST": "Sulawesi Tengah",
+      "ID-SN": "Sulawesi Selatan",
+      "ID-SG": "Sulawesi Tenggara",
+      "ID-GO": "Gorontalo",
+      "ID-SR": "Sulawesi Barat",
+      "ID-MA": "Maluku",
+      "ID-MU": "Maluku Utara",
+      "ID-PA": "Papua",
+      "ID-PB": "Papua Barat",
+      "ID-PD": "Papua Barat Daya",
+      "ID-PE": "Papua Pegunungan",
+      "ID-PS": "Papua Selatan",
+      "ID-PT": "Papua Tengah"
+    },
+    "drafts": {
+      "title": "{count, plural, other {# item baru belum dikonfirmasi}}",
+      "hint": "Cek aturan dan biaya item baru dulu, lalu konfirmasi.",
+      "cost": "Item baru butuh maksimal {credits}",
+      "check": "Cek item baru",
+      "confirm": "Konfirmasi item baru"
+    },
+    "add": {
+      "action": "Tambah momen atau produk",
+      "title": "Tambah ke rencana",
+      "hint": "Momen baru dibuat untuk semua produk di rencana, produk baru untuk semua momen. Kalau pilih keduanya, cuma pasangan baru yang dibuat.",
+      "moments": "Momen",
+      "products": "Produk",
+      "loading": "Memuat momen...",
+      "noMoments": "Nggak ada momen lain di periode rencana ini.",
+      "noProducts": "Semua produk sudah ada di rencana.",
+      "save": "{count, plural, =0 {Tambah} other {Tambah # item}}"
+    }
+  },
+  "moments": {
+    "payday": {
+      "name": "Gajian",
+      "hint": "Akhir bulan, dompet lagi tebal. Pas buat promo harga dan bundling."
+    },
+    "twin_9_9": {
+      "name": "9.9",
+      "hint": "Tanggal kembar pertama di musim belanja akhir tahun. Siapkan diskon dari jauh hari."
+    },
+    "twin_10_10": {
+      "name": "10.10",
+      "hint": "Tanggal kembar marketplace. Pembeli sudah nunggu promo, jangan sampai telat."
+    },
+    "harbolnas_11_11": {
+      "name": "Harbolnas 11.11",
+      "hint": "Salah satu hari belanja terbesar. Mulai siapkan konten 10 hari sebelumnya."
+    },
+    "harbolnas_12_12": {
+      "name": "Harbolnas 12.12",
+      "hint": "Puncak belanja online akhir tahun. Pas buat promo gratis ongkir dan paket."
+    },
+    "natal": {
+      "name": "Natal",
+      "hint": "Momen hadiah dan kumpul keluarga. Tonjolkan paket hadiah dan hampers."
+    },
+    "tahun_baru": {
+      "name": "Tahun Baru",
+      "hint": "Semangat mulai baru. Cocok buat promo awal tahun dan produk baru."
+    },
+    "hut_ri_17_agustus": {
+      "name": "17 Agustus",
+      "hint": "Suasana merah putih dan lomba. Pas buat promo tema kemerdekaan."
+    },
+    "imlek": {
+      "name": "Imlek",
+      "hint": "Nuansa merah dan emas, momen berbagi. Cocok buat hampers dan paket keluarga."
+    },
+    "ramadan": {
+      "name": "Ramadan",
+      "hint": "Sebulan penuh belanja buka puasa dan persiapan Lebaran. Mulai konten lebih awal."
+    },
+    "lebaran": {
+      "name": "Lebaran",
+      "hint": "Puncak belanja hampers, baju baru dan oleh-oleh. Siapkan sebelum mudik."
+    },
+    "nyepi": {
+      "name": "Nyepi",
+      "hint": "Hari raya di Bali. Toko tutup sehari, jadi siapkan promo sebelum dan sesudahnya."
+    },
+    "custom": {
+      "name": "Momen kamu"
+    }
+  },
+  "notifications": {
+    "planner": {
+      "moment_upcoming": {
+        "title": "{moment} tinggal {daysLeft} hari lagi",
+        "body": "{moment} jatuh pada {date}. Yuk siapkan promonya dari sekarang.",
+        "action": "Buat rencana"
+      },
+      "plan_items_waiting": {
+        "title": "{count, plural, other {# item}} menunggu kredit",
+        "body": "Item untuk {moment} belum bisa dibuat. Isi kredit supaya siap tepat waktu.",
+        "action": "Buka rencana"
+      },
+      "plan_item_attention": {
+        "title": "{count, plural, other {# item}} perlu perhatian",
+        "body": "Ada item {moment} yang perlu kamu cek di rencana.",
+        "action": "Buka rencana"
+      }
     }
   }
 }

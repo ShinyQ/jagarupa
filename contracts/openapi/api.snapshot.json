@@ -76,6 +76,109 @@
         "title": "AssetPage",
         "type": "object"
       },
+      "Attempt": {
+        "additionalProperties": false,
+        "properties": {
+          "admittedAt": {
+            "title": "Admittedat",
+            "type": "string"
+          },
+          "attempt": {
+            "minimum": 1.0,
+            "title": "Attempt",
+            "type": "integer"
+          },
+          "origin": {
+            "enum": [
+              "plan",
+              "revision",
+              "recreate"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "enum": [
+                  "succeeded",
+                  "failed",
+                  "cancelled"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "reasonCode": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoncode"
+          },
+          "runId": {
+            "pattern": "^r-[0-9A-Za-z]{10,40}$",
+            "title": "Runid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt",
+          "runId",
+          "origin",
+          "admittedAt"
+        ],
+        "title": "Attempt",
+        "type": "object"
+      },
+      "Attention": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[A-Z][A-Z0-9_]{2,60}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "fixHintKey": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixhintkey"
+          },
+          "ruleId": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ruleid"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "Attention",
+        "type": "object"
+      },
       "BatchItemResult": {
         "properties": {
           "action": {
@@ -499,6 +602,63 @@
         "title": "BriefSummary",
         "type": "object"
       },
+      "CalendarMonths": {
+        "enum": [
+          1,
+          3
+        ],
+        "title": "CalendarMonths",
+        "type": "integer"
+      },
+      "CalendarView": {
+        "additionalProperties": false,
+        "properties": {
+          "calendarVersion": {
+            "pattern": "^[0-9]{4}\\.[0-9]{1,2}\\.[0-9]{1,3}$",
+            "title": "Calendarversion",
+            "type": "string"
+          },
+          "fromMonth": {
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Frommonth",
+            "type": "string"
+          },
+          "months": {
+            "enum": [
+              1,
+              3
+            ],
+            "title": "Months",
+            "type": "integer"
+          },
+          "occurrences": {
+            "items": {
+              "$ref": "#/components/schemas/OccurrenceView"
+            },
+            "maxItems": 200,
+            "title": "Occurrences",
+            "type": "array"
+          },
+          "timeZone": {
+            "enum": [
+              "Asia/Jakarta",
+              "Asia/Makassar",
+              "Asia/Jayapura"
+            ],
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "calendarVersion",
+          "timeZone",
+          "fromMonth",
+          "months",
+          "occurrences"
+        ],
+        "title": "CalendarView",
+        "type": "object"
+      },
       "CampaignActions": {
         "additionalProperties": false,
         "properties": {
@@ -587,6 +747,22 @@
               }
             ],
             "title": "Allowfallback"
+          },
+          "candidateCount": {
+            "anyOf": [
+              {
+                "enum": [
+                  1,
+                  2,
+                  4
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidatecount"
           },
           "channels": {
             "items": {
@@ -734,7 +910,10 @@
                   "hut_ri_17_agustus",
                   "natal",
                   "imlek",
-                  "tahun_baru"
+                  "tahun_baru",
+                  "twin_9_9",
+                  "twin_10_10",
+                  "local_event"
                 ],
                 "type": "string"
               },
@@ -743,6 +922,19 @@
               }
             ],
             "title": "Occasion"
+          },
+          "occasionLabel": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occasionlabel"
           },
           "presetId": {
             "default": "auto",
@@ -869,6 +1061,22 @@
             ],
             "title": "Allowfallback"
           },
+          "candidateCount": {
+            "anyOf": [
+              {
+                "enum": [
+                  1,
+                  2,
+                  4
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidatecount"
+          },
           "channels": {
             "items": {
               "pattern": "^[a-z][a-z0-9_]{2,40}$",
@@ -1015,7 +1223,10 @@
                   "hut_ri_17_agustus",
                   "natal",
                   "imlek",
-                  "tahun_baru"
+                  "tahun_baru",
+                  "twin_9_9",
+                  "twin_10_10",
+                  "local_event"
                 ],
                 "type": "string"
               },
@@ -1024,6 +1235,19 @@
               }
             ],
             "title": "Occasion"
+          },
+          "occasionLabel": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occasionlabel"
           },
           "presetId": {
             "default": "auto",
@@ -2329,46 +2553,6 @@
         "title": "ChipsRequest",
         "type": "object"
       },
-      "ConfirmRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "findingFingerprint": {
-            "pattern": "^[a-f0-9]{16,64}$",
-            "title": "Findingfingerprint",
-            "type": "string"
-          },
-          "reasonId": {
-            "pattern": "^[a-z][a-z0-9_]{2,40}$",
-            "title": "Reasonid",
-            "type": "string"
-          },
-          "reasonText": {
-            "anyOf": [
-              {
-                "maxLength": 300,
-                "minLength": 10,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reasontext"
-          },
-          "ruleId": {
-            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$",
-            "title": "Ruleid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "ruleId",
-          "findingFingerprint",
-          "reasonId"
-        ],
-        "title": "ConfirmRequest",
-        "type": "object"
-      },
       "ConfirmationItem": {
         "additionalProperties": false,
         "properties": {
@@ -2681,6 +2865,92 @@
         "title": "CreditSummary",
         "type": "object"
       },
+      "CustomMoment": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Createdat"
+          },
+          "customMomentId": {
+            "anyOf": [
+              {
+                "pattern": "^cm-[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custommomentid"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enddate"
+          },
+          "inUse": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inuse"
+          },
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "date"
+        ],
+        "title": "CustomMoment",
+        "type": "object"
+      },
+      "CustomMomentList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CustomMoment"
+            },
+            "maxItems": 10,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CustomMomentList",
+        "type": "object"
+      },
       "DemoRefusal": {
         "additionalProperties": false,
         "properties": {
@@ -2925,6 +3195,55 @@
           "seller"
         ],
         "title": "Explanation",
+        "type": "object"
+      },
+      "Finding": {
+        "additionalProperties": false,
+        "properties": {
+          "fixHintKey": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixhintkey"
+          },
+          "packVersion": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_./-]+@[0-9]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Packversion"
+          },
+          "ruleId": {
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$",
+            "title": "Ruleid",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "BLOCKER",
+              "MAJOR",
+              "MINOR"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ruleId",
+          "severity"
+        ],
+        "title": "Finding",
         "type": "object"
       },
       "FindingConfirmation": {
@@ -3693,6 +4012,111 @@
           "assetIds"
         ],
         "title": "IngestAccepted",
+        "type": "object"
+      },
+      "ItemEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "brief": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CampaignBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "channels": {
+            "anyOf": [
+              {
+                "items": {
+                  "pattern": "^[a-z][a-z0-9_]{2,40}$",
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channels"
+          },
+          "confirmedMajorRuleIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$",
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmedmajorruleids"
+          },
+          "itemId": {
+            "pattern": "^pi-[0-9A-Za-z]{10,40}$",
+            "title": "Itemid",
+            "type": "string"
+          },
+          "startMode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "scheduled",
+                  "now"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startmode"
+          }
+        },
+        "required": [
+          "itemId"
+        ],
+        "title": "ItemEdit",
+        "type": "object"
+      },
+      "ItemEstimate": {
+        "additionalProperties": false,
+        "properties": {
+          "maxCredits": {
+            "minimum": 0.0,
+            "title": "Maxcredits",
+            "type": "integer"
+          },
+          "perkiraan": {
+            "title": "Perkiraan",
+            "type": "boolean"
+          },
+          "typicalIdr": {
+            "minimum": 0.0,
+            "title": "Typicalidr",
+            "type": "integer"
+          },
+          "typicalUsd": {
+            "minimum": 0.0,
+            "title": "Typicalusd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "maxCredits",
+          "typicalIdr",
+          "typicalUsd",
+          "perkiraan"
+        ],
+        "title": "ItemEstimate",
         "type": "object"
       },
       "KitAnswers": {
@@ -5111,6 +5535,332 @@
         "title": "MergeRequest",
         "type": "object"
       },
+      "NearDuplicate": {
+        "additionalProperties": false,
+        "properties": {
+          "cosine": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": -1.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cosine"
+          },
+          "itemA": {
+            "pattern": "^pi-[0-9A-Za-z]{10,40}$",
+            "title": "Itema",
+            "type": "string"
+          },
+          "itemB": {
+            "pattern": "^pi-[0-9A-Za-z]{10,40}$",
+            "title": "Itemb",
+            "type": "string"
+          },
+          "phashDistance": {
+            "maximum": 64.0,
+            "minimum": 0.0,
+            "title": "Phashdistance",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itemA",
+          "itemB",
+          "phashDistance"
+        ],
+        "title": "NearDuplicate",
+        "type": "object"
+      },
+      "Notice": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "code": {
+            "enum": [
+              "MOMENT_DATE_UPDATED",
+              "MOMENT_REMOVED",
+              "STYLE_REF_DROPPED",
+              "SERIES_LOOK_CHANGED",
+              "PRESET_FALLBACK",
+              "DUPLICATE_MOMENT_PRODUCT"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "itemId": {
+            "anyOf": [
+              {
+                "pattern": "^pi-[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itemid"
+          }
+        },
+        "required": [
+          "code",
+          "at"
+        ],
+        "title": "Notice",
+        "type": "object"
+      },
+      "OccurrenceView": {
+        "additionalProperties": false,
+        "properties": {
+          "coveredByPlan": {
+            "title": "Coveredbyplan",
+            "type": "boolean"
+          },
+          "customMomentId": {
+            "anyOf": [
+              {
+                "pattern": "^cm-[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custommomentid"
+          },
+          "customName": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customname"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "dateStatus": {
+            "enum": [
+              "set",
+              "unverified",
+              "unset"
+            ],
+            "title": "Datestatus",
+            "type": "string"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enddate"
+          },
+          "hintKey": {
+            "anyOf": [
+              {
+                "maxLength": 90,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hintkey"
+          },
+          "kind": {
+            "enum": [
+              "payday",
+              "shopping_day",
+              "religious",
+              "national_day",
+              "new_year",
+              "regional",
+              "custom"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "latestStart": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lateststart"
+          },
+          "leadStart": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leadstart"
+          },
+          "momentId": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]{2,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Momentid"
+          },
+          "nameKey": {
+            "maxLength": 90,
+            "title": "Namekey",
+            "type": "string"
+          },
+          "occasion": {
+            "enum": [
+              "none",
+              "payday",
+              "twin_9_9",
+              "twin_10_10",
+              "harbolnas_11_11",
+              "harbolnas_12_12",
+              "ramadan",
+              "lebaran",
+              "hut_ri_17_agustus",
+              "natal",
+              "imlek",
+              "tahun_baru",
+              "local_event"
+            ],
+            "title": "Occasion",
+            "type": "string"
+          },
+          "occurrenceId": {
+            "pattern": "^([a-z][a-z0-9_]{2,40}|cm-[0-9A-Za-z]{10,40}):[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "title": "Occurrenceid",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "calendar",
+              "custom"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "sourceNote": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourcenote"
+          },
+          "suggestedChannels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestedchannels"
+          },
+          "suggestedGoal": {
+            "anyOf": [
+              {
+                "enum": [
+                  "occasion",
+                  "promo"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestedgoal"
+          },
+          "windowEnd": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Windowend"
+          },
+          "windowStart": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Windowstart"
+          }
+        },
+        "required": [
+          "occurrenceId",
+          "source",
+          "nameKey",
+          "kind",
+          "date",
+          "windowStart",
+          "windowEnd",
+          "leadStart",
+          "latestStart",
+          "dateStatus",
+          "occasion",
+          "coveredByPlan"
+        ],
+        "title": "OccurrenceView",
+        "type": "object"
+      },
       "OptionItem": {
         "additionalProperties": false,
         "properties": {
@@ -5526,6 +6276,28 @@
         "title": "PartialText",
         "type": "object"
       },
+      "Period": {
+        "additionalProperties": false,
+        "properties": {
+          "months": {
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Months",
+            "type": "integer"
+          },
+          "startMonth": {
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Startmonth",
+            "type": "string"
+          }
+        },
+        "required": [
+          "startMonth",
+          "months"
+        ],
+        "title": "Period",
+        "type": "object"
+      },
       "PickRequest": {
         "additionalProperties": false,
         "properties": {
@@ -5622,6 +6394,737 @@
           "runId"
         ],
         "title": "PinRequest",
+        "type": "object"
+      },
+      "Plan": {
+        "additionalProperties": false,
+        "properties": {
+          "brandId": {
+            "pattern": "^b-[0-9A-Za-z]{10,40}$",
+            "title": "Brandid",
+            "type": "string"
+          },
+          "calendarVersion": {
+            "pattern": "^[0-9]{4}\\.[0-9]{1,2}\\.[0-9]{1,3}$",
+            "title": "Calendarversion",
+            "type": "string"
+          },
+          "cancelledAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelledat"
+          },
+          "confirmedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmedat"
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "etag": {
+            "maxLength": 100,
+            "title": "Etag",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanItem"
+            },
+            "maxItems": 24,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "notices": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Notice"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notices"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "planId": {
+            "pattern": "^pl-[0-9A-Za-z]{10,40}$",
+            "title": "Planid",
+            "type": "string"
+          },
+          "seriesCheckStatus": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_enough_items",
+                  "seragam",
+                  "kurang_seragam",
+                  "stale"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seriescheckstatus"
+          },
+          "seriesLook": {
+            "$ref": "#/components/schemas/SeriesLook"
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "active",
+              "completed",
+              "cancelled"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Totals"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "planId",
+          "name",
+          "brandId",
+          "state",
+          "period",
+          "calendarVersion",
+          "seriesLook",
+          "items",
+          "etag",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "Plan",
+        "type": "object"
+      },
+      "PlanCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "brandId": {
+            "pattern": "^b-[0-9A-Za-z]{10,40}$",
+            "title": "Brandid",
+            "type": "string"
+          },
+          "channels": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_]{2,40}$",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Channels",
+            "type": "array"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "occurrenceIds": {
+            "items": {
+              "pattern": "^([a-z][a-z0-9_]{2,40}|cm-[0-9A-Za-z]{10,40}):[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "maxItems": 24,
+            "minItems": 1,
+            "title": "Occurrenceids",
+            "type": "array"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "productSkuClusterIds": {
+            "items": {
+              "pattern": "^sku-[0-9A-Za-z]{10,40}$",
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Productskuclusterids",
+            "type": "array"
+          },
+          "seriesLook": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeriesLook"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "brandId",
+          "period",
+          "occurrenceIds",
+          "productSkuClusterIds",
+          "channels"
+        ],
+        "title": "PlanCreate",
+        "type": "object"
+      },
+      "PlanEstimate": {
+        "additionalProperties": false,
+        "properties": {
+          "availableCredits": {
+            "minimum": 0.0,
+            "title": "Availablecredits",
+            "type": "integer"
+          },
+          "computedAt": {
+            "title": "Computedat",
+            "type": "string"
+          },
+          "coveredCount": {
+            "minimum": 0.0,
+            "title": "Coveredcount",
+            "type": "integer"
+          },
+          "engineServed": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engineserved"
+          },
+          "estimateKey": {
+            "pattern": "^[0-9a-f]{16,64}$",
+            "title": "Estimatekey",
+            "type": "string"
+          },
+          "expectedMinutes": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedminutes"
+          },
+          "firstItemCredits": {
+            "minimum": 0.0,
+            "title": "Firstitemcredits",
+            "type": "integer"
+          },
+          "itemCount": {
+            "minimum": 0.0,
+            "title": "Itemcount",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanEstimateItem"
+            },
+            "maxItems": 24,
+            "title": "Items",
+            "type": "array"
+          },
+          "maxCredits": {
+            "minimum": 0.0,
+            "title": "Maxcredits",
+            "type": "integer"
+          },
+          "perkiraan": {
+            "title": "Perkiraan",
+            "type": "boolean"
+          },
+          "priceTableVersion": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pricetableversion"
+          },
+          "typicalIdr": {
+            "minimum": 0.0,
+            "title": "Typicalidr",
+            "type": "integer"
+          },
+          "typicalUsd": {
+            "minimum": 0.0,
+            "title": "Typicalusd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "estimateKey",
+          "maxCredits",
+          "typicalIdr",
+          "typicalUsd",
+          "perkiraan",
+          "availableCredits",
+          "coveredCount",
+          "itemCount",
+          "firstItemCredits",
+          "items",
+          "computedAt"
+        ],
+        "title": "PlanEstimate",
+        "type": "object"
+      },
+      "PlanEstimateItem": {
+        "additionalProperties": false,
+        "properties": {
+          "covered": {
+            "title": "Covered",
+            "type": "boolean"
+          },
+          "itemId": {
+            "pattern": "^pi-[0-9A-Za-z]{10,40}$",
+            "title": "Itemid",
+            "type": "string"
+          },
+          "maxCredits": {
+            "minimum": 0.0,
+            "title": "Maxcredits",
+            "type": "integer"
+          },
+          "typicalIdr": {
+            "minimum": 0.0,
+            "title": "Typicalidr",
+            "type": "integer"
+          },
+          "typicalUsd": {
+            "minimum": 0.0,
+            "title": "Typicalusd",
+            "type": "number"
+          },
+          "unavailableReason": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z][A-Z0-9_]{2,60}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailablereason"
+          }
+        },
+        "required": [
+          "itemId",
+          "maxCredits",
+          "typicalIdr",
+          "typicalUsd",
+          "covered"
+        ],
+        "title": "PlanEstimateItem",
+        "type": "object"
+      },
+      "PlanItem": {
+        "additionalProperties": false,
+        "properties": {
+          "approvalId": {
+            "anyOf": [
+              {
+                "pattern": "^ap-[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approvalid"
+          },
+          "attempts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Attempt"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempts"
+          },
+          "attention": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Attention"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "brief": {
+            "$ref": "#/components/schemas/CampaignBrief"
+          },
+          "channels": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_]{2,40}$",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Channels",
+            "type": "array"
+          },
+          "confirmedMajorRuleIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$",
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmedmajorruleids"
+          },
+          "dateStatus": {
+            "anyOf": [
+              {
+                "enum": [
+                  "set",
+                  "unverified"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datestatus"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ItemEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "findings": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Finding"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Findings"
+          },
+          "itemId": {
+            "pattern": "^pi-[0-9A-Za-z]{10,40}$",
+            "title": "Itemid",
+            "type": "string"
+          },
+          "latestRunId": {
+            "anyOf": [
+              {
+                "pattern": "^r-[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latestrunid"
+          },
+          "occurrenceDate": {
+            "format": "date",
+            "title": "Occurrencedate",
+            "type": "string"
+          },
+          "occurrenceId": {
+            "pattern": "^([a-z][a-z0-9_]{2,40}|cm-[0-9A-Za-z]{10,40}):[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "title": "Occurrenceid",
+            "type": "string"
+          },
+          "productSkuClusterId": {
+            "pattern": "^sku-[0-9A-Za-z]{10,40}$",
+            "title": "Productskuclusterid",
+            "type": "string"
+          },
+          "startMode": {
+            "enum": [
+              "scheduled",
+              "now"
+            ],
+            "title": "Startmode",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "scheduled",
+              "waiting_credits",
+              "queued",
+              "running",
+              "ready",
+              "approved",
+              "changes_requested",
+              "needs_attention",
+              "missed",
+              "cancelled"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          }
+        },
+        "required": [
+          "itemId",
+          "occurrenceId",
+          "occurrenceDate",
+          "productSkuClusterId",
+          "channels",
+          "brief",
+          "startMode",
+          "window",
+          "state"
+        ],
+        "title": "PlanItem",
+        "type": "object"
+      },
+      "PlanList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Plan"
+            },
+            "maxItems": 50,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PlanList",
+        "type": "object"
+      },
+      "PlanPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "addOccurrenceIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "pattern": "^([a-z][a-z0-9_]{2,40}|cm-[0-9A-Za-z]{10,40}):[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "type": "string"
+                },
+                "maxItems": 24,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Addoccurrenceids"
+          },
+          "addProductSkuClusterIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "pattern": "^sku-[0-9A-Za-z]{10,40}$",
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Addproductskuclusterids"
+          },
+          "editItems": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ItemEdit"
+                },
+                "maxItems": 24,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edititems"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "removeItemIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "pattern": "^pi-[0-9A-Za-z]{10,40}$",
+                  "type": "string"
+                },
+                "maxItems": 24,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Removeitemids"
+          },
+          "seriesLook": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeriesLook"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "PlanPatch",
+        "type": "object"
+      },
+      "PlannerSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "etag": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Etag"
+          },
+          "momentReminders": {
+            "default": true,
+            "title": "Momentreminders",
+            "type": "boolean"
+          },
+          "province": {
+            "anyOf": [
+              {
+                "pattern": "^ID-[A-Z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Province"
+          },
+          "timeZone": {
+            "default": "Asia/Jakarta",
+            "enum": [
+              "Asia/Jakarta",
+              "Asia/Makassar",
+              "Asia/Jayapura"
+            ],
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "title": "PlannerSettings",
         "type": "object"
       },
       "PlaybookAskRequest": {
@@ -8198,6 +9701,177 @@
         "title": "SellerText",
         "type": "object"
       },
+      "SeriesCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "computedAt": {
+            "title": "Computedat",
+            "type": "string"
+          },
+          "itemsIncluded": {
+            "minimum": 0.0,
+            "title": "Itemsincluded",
+            "type": "integer"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/SeriesMetrics"
+          },
+          "nearDuplicates": {
+            "items": {
+              "$ref": "#/components/schemas/NearDuplicate"
+            },
+            "maxItems": 50,
+            "title": "Nearduplicates",
+            "type": "array"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "status": {
+            "enum": [
+              "not_enough_items",
+              "seragam",
+              "kurang_seragam"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Target",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "target",
+          "itemsIncluded",
+          "score",
+          "metrics",
+          "nearDuplicates",
+          "computedAt"
+        ],
+        "title": "SeriesCheck",
+        "type": "object"
+      },
+      "SeriesLook": {
+        "additionalProperties": false,
+        "properties": {
+          "allowFallback": {
+            "default": true,
+            "title": "Allowfallback",
+            "type": "boolean"
+          },
+          "imageEngine": {
+            "pattern": "^[a-z0-9][a-z0-9.-]{2,40}$",
+            "title": "Imageengine",
+            "type": "string"
+          },
+          "presetId": {
+            "pattern": "^[a-z][a-z0-9_]{2,40}$",
+            "title": "Presetid",
+            "type": "string"
+          },
+          "styleReferenceAssetIds": {
+            "items": {
+              "pattern": "^la-[0-9A-Za-z]{10,40}$",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "title": "Stylereferenceassetids",
+            "type": "array"
+          },
+          "useStorePhotos": {
+            "default": false,
+            "title": "Usestorephotos",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "presetId",
+          "imageEngine"
+        ],
+        "title": "SeriesLook",
+        "type": "object"
+      },
+      "SeriesMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "brightnessSpread": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brightnessspread"
+          },
+          "contrastSpread": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contrastspread"
+          },
+          "embeddingAvailable": {
+            "title": "Embeddingavailable",
+            "type": "boolean"
+          },
+          "paletteSpreadDeltaE": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Palettespreaddeltae"
+          },
+          "presetMatch": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presetmatch"
+          }
+        },
+        "required": [
+          "presetMatch",
+          "paletteSpreadDeltaE",
+          "brightnessSpread",
+          "contrastSpread",
+          "embeddingAvailable"
+        ],
+        "title": "SeriesMetrics",
+        "type": "object"
+      },
       "SimilarItem": {
         "additionalProperties": false,
         "properties": {
@@ -8795,6 +10469,62 @@
           }
         },
         "title": "TonePatch",
+        "type": "object"
+      },
+      "Totals": {
+        "additionalProperties": false,
+        "properties": {
+          "attention": {
+            "minimum": 0.0,
+            "title": "Attention",
+            "type": "integer"
+          },
+          "creditsRefunded": {
+            "minimum": 0.0,
+            "title": "Creditsrefunded",
+            "type": "integer"
+          },
+          "creditsSettled": {
+            "minimum": 0.0,
+            "title": "Creditssettled",
+            "type": "integer"
+          },
+          "done": {
+            "minimum": 0.0,
+            "title": "Done",
+            "type": "integer"
+          },
+          "expectedFinishAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedfinishat"
+          },
+          "idrActual": {
+            "minimum": 0.0,
+            "title": "Idractual",
+            "type": "integer"
+          },
+          "waiting": {
+            "minimum": 0.0,
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "creditsSettled",
+          "creditsRefunded",
+          "idrActual",
+          "done",
+          "waiting",
+          "attention"
+        ],
+        "title": "Totals",
         "type": "object"
       },
       "TouchedField": {
@@ -9472,6 +11202,67 @@
         "title": "Warning_",
         "type": "object"
       },
+      "Window": {
+        "additionalProperties": false,
+        "properties": {
+          "latestStart": {
+            "format": "date",
+            "title": "Lateststart",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "latestStart"
+        ],
+        "title": "Window",
+        "type": "object"
+      },
+      "app__api__v1__rules__ConfirmRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "findingFingerprint": {
+            "pattern": "^[a-f0-9]{16,64}$",
+            "title": "Findingfingerprint",
+            "type": "string"
+          },
+          "reasonId": {
+            "pattern": "^[a-z][a-z0-9_]{2,40}$",
+            "title": "Reasonid",
+            "type": "string"
+          },
+          "reasonText": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasontext"
+          },
+          "ruleId": {
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$",
+            "title": "Ruleid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ruleId",
+          "findingFingerprint",
+          "reasonId"
+        ],
+        "title": "ConfirmRequest",
+        "type": "object"
+      },
       "app__api__v1__schemas__ReadLink": {
         "additionalProperties": false,
         "properties": {
@@ -9507,6 +11298,21 @@
           "expiresAt"
         ],
         "title": "ReadLink",
+        "type": "object"
+      },
+      "app__planner__models__ConfirmRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "estimateKey": {
+            "pattern": "^[0-9a-f]{16,64}$",
+            "title": "Estimatekey",
+            "type": "string"
+          }
+        },
+        "required": [
+          "estimateKey"
+        ],
+        "title": "ConfirmRequest",
         "type": "object"
       }
     },
@@ -16991,6 +18797,2989 @@
         ]
       }
     },
+    "/api/v1/planner/calendar": {
+      "get": {
+        "operationId": "getPlannerCalendar",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "months",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/CalendarMonths",
+              "default": 1
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Resolved moment occurrences for a month or quarter in the tenant time zone.",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/custom-moments": {
+      "get": {
+        "operationId": "listCustomMoments",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomMomentList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "List Custom",
+        "tags": [
+          "planner"
+        ]
+      },
+      "post": {
+        "operationId": "createCustomMoment",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomMoment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomMoment"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Create Custom",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/custom-moments/{customMomentId}": {
+      "delete": {
+        "operationId": "deleteCustomMoment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customMomentId",
+            "required": true,
+            "schema": {
+              "pattern": "^cm-[0-9A-Za-z]{10,40}$",
+              "title": "Custommomentid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Delete Custom",
+        "tags": [
+          "planner"
+        ]
+      },
+      "put": {
+        "operationId": "updateCustomMoment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customMomentId",
+            "required": true,
+            "schema": {
+              "pattern": "^cm-[0-9A-Za-z]{10,40}$",
+              "title": "Custommomentid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomMoment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomMoment"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Update Custom",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/plans": {
+      "get": {
+        "operationId": "listPlans",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "active",
+                    "completed",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "List Plans",
+        "tags": [
+          "planner"
+        ]
+      },
+      "post": {
+        "operationId": "createPlan",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Create a draft plan with one item per occurrence and product (max 24; demo 3).",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/plans/{planId}": {
+      "delete": {
+        "operationId": "deleteDraftPlan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "pattern": "^pl-[0-9A-Za-z]{10,40}$",
+              "title": "Planid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "title": "If-Match",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted (drafts only)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Delete Plan",
+        "tags": [
+          "planner"
+        ]
+      },
+      "get": {
+        "operationId": "getPlan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "pattern": "^pl-[0-9A-Za-z]{10,40}$",
+              "title": "Planid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Plan with item states reconciled from runs and approvals and totals from the ledger.",
+        "tags": [
+          "planner"
+        ]
+      },
+      "patch": {
+        "operationId": "patchPlan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "pattern": "^pl-[0-9A-Za-z]{10,40}$",
+              "title": "Planid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "title": "If-Match",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Patch Plan",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/plans/{planId}/cancel": {
+      "post": {
+        "operationId": "cancelPlan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "pattern": "^pl-[0-9A-Za-z]{10,40}$",
+              "title": "Planid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "title": "If-Match",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Cancel unstarted items and queued or running item runs; the plan becomes read-only.",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/plans/{planId}/confirm": {
+      "post": {
+        "operationId": "confirmPlan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "pattern": "^pl-[0-9A-Za-z]{10,40}$",
+              "title": "Planid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "title": "If-Match",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__planner__models__ConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Confirm a draft plan or newly added draft items. No credits reserved, no runs.",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/plans/{planId}/estimate": {
+      "post": {
+        "operationId": "estimatePlan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "pattern": "^pl-[0-9A-Za-z]{10,40}$",
+              "title": "Planid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanEstimate"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Per-item and total estimate (005/006 semantics, N = 1, plan engine) and coverage.",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/plans/{planId}/items/{itemId}/cancel": {
+      "post": {
+        "operationId": "cancelPlanItem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "pattern": "^pl-[0-9A-Za-z]{10,40}$",
+              "title": "Planid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "required": true,
+            "schema": {
+              "pattern": "^pi-[0-9A-Za-z]{10,40}$",
+              "title": "Itemid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "title": "If-Match",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Cancel Item",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/plans/{planId}/items/{itemId}/retry": {
+      "post": {
+        "operationId": "retryPlanItem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "pattern": "^pl-[0-9A-Za-z]{10,40}$",
+              "title": "Planid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "required": true,
+            "schema": {
+              "pattern": "^pi-[0-9A-Za-z]{10,40}$",
+              "title": "Itemid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "title": "If-Match",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__planner__models__ConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "\"Buat ulang\": new attempt with a re-confirmed estimate; previous attempts kept.",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/plans/{planId}/items/{itemId}/start-now": {
+      "post": {
+        "operationId": "startPlanItemNow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "pattern": "^pl-[0-9A-Za-z]{10,40}$",
+              "title": "Planid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "required": true,
+            "schema": {
+              "pattern": "^pi-[0-9A-Za-z]{10,40}$",
+              "title": "Itemid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "title": "If-Match",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Make an item eligible immediately (next dispatch cycle, still one per tenant).",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/plans/{planId}/precheck": {
+      "post": {
+        "operationId": "precheckPlan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "pattern": "^pl-[0-9A-Za-z]{10,40}$",
+              "title": "Planid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "title": "If-Match",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "G1 input gate and rules pre-check for every draft or changed item.",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/plans/{planId}/series-check": {
+      "get": {
+        "operationId": "getPlanSeriesCheck",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "planId",
+            "required": true,
+            "schema": {
+              "pattern": "^pl-[0-9A-Za-z]{10,40}$",
+              "title": "Planid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesCheck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Advisory code-only series consistency score and near-duplicate pairs.",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/settings": {
+      "get": {
+        "operationId": "getPlannerSettings",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlannerSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Settings",
+        "tags": [
+          "planner"
+        ]
+      },
+      "put": {
+        "operationId": "putPlannerSettings",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlannerSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlannerSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Put Settings",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
     "/api/v1/playbook/ask": {
       "post": {
         "operationId": "askPlaybook",
@@ -19989,7 +24778,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ConfirmRequest"
+                "$ref": "#/components/schemas/app__api__v1__rules__ConfirmRequest"
               }
             }
           },

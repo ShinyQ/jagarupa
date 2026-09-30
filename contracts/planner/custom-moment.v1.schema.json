@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/planner/custom-moment.v1.schema.json",
+  "title": "Custom moment v1",
+  "description": "Tenant-owned local moment. POST/PUT bodies omit readOnly fields. Name screened by the 001 input gate (G1); endDate at most 13 days after date; at most 10 per tenant; demo sessions refused. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "date"
+  ],
+  "properties": {
+    "customMomentId": {
+      "type": "string",
+      "pattern": "^cm-[0-9A-Za-z]{10,40}$",
+      "readOnly": true
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "endDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "inUse": {
+      "type": "boolean",
+      "readOnly": true
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "readOnly": true
+    }
+  }
+}

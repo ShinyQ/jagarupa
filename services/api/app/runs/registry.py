@@ -40,6 +40,10 @@ class RunRegistry:
     def remove(self, run_id: str) -> None:
         self._runs.pop(run_id, None)
 
+    def active(self) -> list[ActiveRun]:
+        """Snapshot of every run tracked in memory (014 dispatcher idle and in-flight checks)."""
+        return list(self._runs.values())
+
     def __len__(self) -> int:
         return len(self._runs)
 

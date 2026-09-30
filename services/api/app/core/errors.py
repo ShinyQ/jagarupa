@@ -107,6 +107,31 @@ ERROR_STATUS: dict[str, int] = {
     "ASK_INPUT_BLOCKED": 422,
     "ASK_RATE_LIMITED": 429,
     "ASK_UNAVAILABLE": 503,
+    # 014 campaign planner
+    "PLAN_NOT_FOUND": 404,
+    "PLAN_ITEM_NOT_FOUND": 404,
+    "CUSTOM_MOMENT_NOT_FOUND": 404,
+    "PLAN_STALE": 412,
+    "PLAN_LIMIT_REACHED": 409,
+    "PLAN_TOO_MANY_ITEMS": 422,
+    "DEMO_PLAN_LIMIT": 409,
+    "PLAN_NOT_EDITABLE": 409,
+    "PLAN_ITEM_NOT_EDITABLE": 409,
+    "PLAN_ITEM_DUPLICATE": 422,
+    "MOMENT_DATE_UNSET": 422,
+    "MOMENT_OUT_OF_PERIOD": 422,
+    "PLAN_ESTIMATE_STALE": 409,
+    "PLAN_ESTIMATE_UNAVAILABLE": 503,
+    "PLAN_PRECHECK_BLOCKED": 422,
+    "PLAN_MAJOR_UNCONFIRMED": 422,
+    "PLAN_ITEMS_NOT_READY": 422,
+    "PLAN_CREDITS_INSUFFICIENT": 402,
+    "PLAN_PRECHECK_UNAVAILABLE": 503,
+    "CUSTOM_MOMENT_LIMIT": 409,
+    "CUSTOM_MOMENT_INVALID": 422,
+    "CUSTOM_MOMENT_BLOCKED": 422,
+    "CUSTOM_MOMENT_IN_USE": 409,
+    "PLANNER_PERIOD_INVALID": 422,
     # Startup refusal (model policy guard); never returned to a seller request.
     "MODEL_POLICY_VIOLATION": 500,
     "INTERNAL_ERROR": 500,
@@ -153,6 +178,11 @@ CAMPAIGN_CODES = frozenset(
         "RUN_DEADLINE_EXCEEDED",
         "MODEL_POLICY_VIOLATION",
     }
+)
+
+# 014 campaign planner (specs/014-campaign-planner/contracts/error-codes.md).
+PLANNER_CODES = frozenset(
+    c for c in ERROR_STATUS if c.startswith(("PLAN", "CUSTOM_MOMENT", "MOMENT_", "DEMO_PLAN"))
 )
 
 ALL_CODES = set(ERROR_STATUS) | EVENT_ONLY_CODES
@@ -246,6 +276,30 @@ _DEFAULT_MESSAGES = {
     "ASK_RATE_LIMITED": "Too many questions; try again shortly.",
     "ASK_UNAVAILABLE": "The rules guide is unavailable right now.",
     "ASK_TIMEOUT": "The answer took too long; try again.",
+    "PLAN_NOT_FOUND": "Plan not found.",
+    "PLAN_ITEM_NOT_FOUND": "Plan item not found.",
+    "CUSTOM_MOMENT_NOT_FOUND": "Custom moment not found.",
+    "PLAN_STALE": "The plan was changed elsewhere; reload and try again.",
+    "PLAN_LIMIT_REACHED": "The active plan limit has been reached.",
+    "PLAN_TOO_MANY_ITEMS": "Too many items in one plan.",
+    "DEMO_PLAN_LIMIT": "Demo sessions have a smaller plan limit.",
+    "PLAN_NOT_EDITABLE": "This plan can no longer be changed.",
+    "PLAN_ITEM_NOT_EDITABLE": "This plan item can no longer be changed.",
+    "PLAN_ITEM_DUPLICATE": "The same moment and product appear twice in the plan.",
+    "MOMENT_DATE_UNSET": "The date of this moment is not set for that year.",
+    "MOMENT_OUT_OF_PERIOD": "The moment is outside the plan period.",
+    "PLAN_ESTIMATE_STALE": "The estimate changed; review the new estimate before confirming.",
+    "PLAN_ESTIMATE_UNAVAILABLE": "An item estimate is unavailable.",
+    "PLAN_PRECHECK_BLOCKED": "Some items have blocked claims or input.",
+    "PLAN_MAJOR_UNCONFIRMED": "Confirm the flagged claims of every item first.",
+    "PLAN_ITEMS_NOT_READY": "Some items are not ready (product, engine or date).",
+    "PLAN_CREDITS_INSUFFICIENT": "Not enough credits for the first item of the plan.",
+    "PLAN_PRECHECK_UNAVAILABLE": "The pre-check is unavailable; the plan cannot be confirmed.",
+    "CUSTOM_MOMENT_LIMIT": "The custom moment limit has been reached.",
+    "CUSTOM_MOMENT_INVALID": "The custom moment is invalid.",
+    "CUSTOM_MOMENT_BLOCKED": "The custom moment name was blocked by the input gate.",
+    "CUSTOM_MOMENT_IN_USE": "The custom moment is used by an unfinished plan item.",
+    "PLANNER_PERIOD_INVALID": "The calendar period is invalid.",
     "MODEL_POLICY_VIOLATION": "The configured model or reasoning effort breaks the model policy.",
     "INTERNAL_ERROR": "Unexpected error.",
 }

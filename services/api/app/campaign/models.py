@@ -77,6 +77,9 @@ Occasion = Literal[
     "natal",
     "imlek",
     "tahun_baru",
+    "twin_9_9",
+    "twin_10_10",
+    "local_event",
 ]
 PromoType = Literal["none", "percent_discount", "price_cut", "free_shipping", "bundle"]
 Goal = Literal["promo", "new_product", "occasion"]
@@ -117,6 +120,7 @@ class CampaignBrief(_Contract):
     productAssetId: str | None = Field(default=None, pattern=r"^la-[0-9A-Za-z]{10,40}$")
     goal: Goal
     occasion: Occasion | None = None
+    occasionLabel: str | None = Field(default=None, min_length=1, max_length=40)
     promo: Promo | None = None
     priceIdr: int | None = Field(default=None, ge=0, le=1_000_000_000)
     channels: list[Slug] = Field(min_length=1, max_length=8)
@@ -145,6 +149,7 @@ class CampaignBrief(_Contract):
     )
     styleMemory: bool = True
     voiceBriefId: str | None = Field(default=None, pattern=r"^vb-[0-9A-Za-z]{10,40}$")
+    candidateCount: Literal[1, 2, 4] | None = None
 
     @model_validator(mode="after")
     def _unique_items(self) -> CampaignBrief:

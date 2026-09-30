@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "version": "2026.10.1",
+  "publishedAt": "2026-10-01",
+  "moments": [
+    {
+      "id": "payday",
+      "nameKey": "moments.payday.name",
+      "hintKey": "moments.payday.hint",
+      "kind": "payday",
+      "rule": "monthly_window",
+      "startDay": 25,
+      "endDay": 1,
+      "endMonthOffset": 1,
+      "windowDaysBefore": 0,
+      "windowDaysAfter": 0,
+      "leadDays": 5,
+      "occasion": "payday",
+      "suggestedGoal": "promo",
+      "suggestedChannels": [
+        "wa_status_9x16",
+        "shopee_main"
+      ],
+      "sourceNote": "Common payroll window (doc 08); seller-facing convention, not a legal date"
+    },
+    {
+      "id": "twin_9_9",
+      "nameKey": "moments.twin_9_9.name",
+      "kind": "shopping_day",
+      "rule": "fixed",
+      "month": 9,
+      "day": 9,
+      "windowDaysBefore": 3,
+      "windowDaysAfter": 0,
+      "leadDays": 10,
+      "occasion": "twin_9_9",
+      "suggestedGoal": "promo",
+      "suggestedChannels": [
+        "shopee_main",
+        "wa_status_9x16"
+      ],
+      "sourceNote": "Marketplace twin date"
+    },
+    {
+      "id": "twin_10_10",
+      "nameKey": "moments.twin_10_10.name",
+      "kind": "shopping_day",
+      "rule": "fixed",
+      "month": 10,
+      "day": 10,
+      "windowDaysBefore": 3,
+      "windowDaysAfter": 0,
+      "leadDays": 10,
+      "occasion": "twin_10_10",
+      "suggestedGoal": "promo",
+      "suggestedChannels": [
+        "shopee_main",
+        "wa_status_9x16"
+      ],
+      "sourceNote": "Marketplace twin date"
+    },
+    {
+      "id": "harbolnas_11_11",
+      "nameKey": "moments.harbolnas_11_11.name",
+      "kind": "shopping_day",
+      "rule": "fixed",
+      "month": 11,
+      "day": 11,
+      "windowDaysBefore": 3,
+      "windowDaysAfter": 0,
+      "leadDays": 10,
+      "occasion": "harbolnas_11_11",
+      "suggestedGoal": "promo",
+      "suggestedChannels": [
+        "shopee_main",
+        "wa_status_9x16"
+      ],
+      "sourceNote": "Harbolnas lead-up twin date"
+    },
+    {
+      "id": "harbolnas_12_12",
+      "nameKey": "moments.harbolnas_12_12.name",
+      "kind": "shopping_day",
+      "rule": "fixed",
+      "month": 12,
+      "day": 12,
+      "windowDaysBefore": 3,
+      "windowDaysAfter": 0,
+      "leadDays": 10,
+      "occasion": "harbolnas_12_12",
+      "suggestedGoal": "promo",
+      "suggestedChannels": [
+        "shopee_main",
+        "wa_status_9x16"
+      ],
+      "sourceNote": "Harbolnas (Hari Belanja Online Nasional)"
+    },
+    {
+      "id": "natal",
+      "nameKey": "moments.natal.name",
+      "kind": "religious",
+      "rule": "fixed",
+      "month": 12,
+      "day": 25,
+      "windowDaysBefore": 7,
+      "windowDaysAfter": 1,
+      "leadDays": 14,
+      "occasion": "natal",
+      "suggestedGoal": "occasion",
+      "suggestedChannels": [
+        "wa_status_9x16",
+        "ig_feed_4x5"
+      ],
+      "sourceNote": "National holiday, fixed date"
+    },
+    {
+      "id": "tahun_baru",
+      "nameKey": "moments.tahun_baru.name",
+      "kind": "new_year",
+      "rule": "fixed",
+      "month": 1,
+      "day": 1,
+      "windowDaysBefore": 5,
+      "windowDaysAfter": 1,
+      "leadDays": 14,
+      "occasion": "tahun_baru",
+      "suggestedGoal": "occasion",
+      "suggestedChannels": [
+        "wa_status_9x16",
+        "ig_feed_4x5"
+      ],
+      "sourceNote": "National holiday, fixed date"
+    },
+    {
+      "id": "imlek",
+      "nameKey": "moments.imlek.name",
+      "kind": "religious",
+      "rule": "configured",
+      "dates": [
+        {
+          "year": 2027,
+          "date": "2027-02-06",
+          "verified": false,
+          "source": "Planned 2027 holiday list; confirm with SKB 3 Menteri 2027"
+        }
+      ],
+      "windowDaysBefore": 7,
+      "windowDaysAfter": 0,
+      "leadDays": 14,
+      "occasion": "imlek",
+      "suggestedGoal": "occasion",
+      "sourceNote": "Lunar date, configured per year"
+    },
+    {
+      "id": "ramadan",
+      "nameKey": "moments.ramadan.name",
+      "kind": "religious",
+      "rule": "configured",
+      "dates": [],
+      "windowDaysBefore": 7,
+      "windowDaysAfter": 29,
+      "leadDays": 14,
+      "occasion": "ramadan",
+      "suggestedGoal": "occasion",
+      "sourceNote": "Hijri date, configured per year from Kemenag isbat or SKB; empty means Tanggal belum ditetapkan"
+    },
+    {
+      "id": "lebaran",
+      "nameKey": "moments.lebaran.name",
+      "kind": "religious",
+      "rule": "configured",
+      "dates": [],
+      "windowDaysBefore": 21,
+      "windowDaysAfter": 3,
+      "leadDays": 21,
+      "occasion": "lebaran",
+      "suggestedGoal": "occasion",
+      "suggestedChannels": [
+        "wa_status_9x16",
+        "shopee_main"
+      ],
+      "sourceNote": "Hijri date (Idul Fitri), configured per year from SKB 3 Menteri"
+    },
+    {
+      "id": "hut_ri_17_agustus",
+      "nameKey": "moments.hut_ri_17_agustus.name",
+      "kind": "national_day",
+      "rule": "fixed",
+      "month": 8,
+      "day": 17,
+      "windowDaysBefore": 7,
+      "windowDaysAfter": 0,
+      "leadDays": 10,
+      "occasion": "hut_ri_17_agustus",
+      "suggestedGoal": "occasion",
+      "sourceNote": "Independence Day, fixed date"
+    },
+    {
+      "id": "nyepi",
+      "nameKey": "moments.nyepi.name",
+      "kind": "regional",
+      "rule": "configured",
+      "dates": [],
+      "provinces": [
+        "ID-BA"
+      ],
+      "windowDaysBefore": 7,
+      "windowDaysAfter": 0,
+      "leadDays": 7,
+      "occasion": "local_event",
+      "suggestedGoal": "occasion",
+      "sourceNote": "Saka calendar, configured per year from SKB 3 Menteri"
+    }
+  ]
+}

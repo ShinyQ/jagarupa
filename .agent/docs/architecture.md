@@ -213,3 +213,21 @@ both:       ca-jr-mcp -> POST {INTERNAL_API_URL}/internal/v1/tools/{tool}  Entra
 - Mapping: the 006 `StructuredAgent` (`chat` Luna xhigh, fallback Sol high, strict `brief-mapping.v1`) then code validation (`normalize.py`: verbatim quotes, caller-tenant product ids with RapidFuzz, amount words, dates, regulated display, not-usable list) and highlights. The form keeps typed values (suggestions instead) and "Mulai" stays disabled while highlights are open.
 - Admission: `CampaignBrief.voiceBriefId` must be the caller's confirmed, unused draft (`VOICE_BRIEF_UNCONFIRMED`, `VOICE_BRIEF_USED`, `NOT_FOUND`); the run stores `campaign.voice` provenance (transcript, screening rule ids, field actions, no audio). Voice steps are not runs and cost 0 credits (`speech_usage` and `text_usage` role `voice_mapping` in `usage_ledger`).
 - Interfaces for later features: `RulesHook.scan_text(ctx, text, brand, product_category) -> ScanResult` (008 registers a claims-lexicon implementation; default is the 006 seed scan), `GateDecision.blocklist_hits` (internal), `VoiceBriefService.admission_check` / `provenance()` (010 audit record builder can read `run.campaign.voice`).
+## 12. Campaign Planner (feature 014)
+
+```
+/app/planner (calendar, wizard, plan detail) -> Server Actions (lib/actions/planner) -> api /planner/*
+confirm: G1 + rules pre-check per item, estimate key (006 quote, N = 1), balance covers the first item;
+      no reservation, no run
+PlanDispatcher (lifespan task, 60 s tick + kick on run end): due plans -> skip tenants with any active run
+      -> global cap PLANNER_GLOBAL_MAX_INFLIGHT (1) -> owner membership re-check -> re-price (PLAN_ESTIMATE_CHANGED)
+      -> etag claim -> CampaignKind.start_linked (normal 001/006 admission, credits reserved per item)
+RunService terminal callback -> item ready | retry once (SYSTEM_RESTART, transient 005) | needs_attention | cancelled
+```
+
+- `campaign_plan` (`pl-`, items `pi-` embedded, max 24) lives in `runs`; `planner_settings` and `custom_moment` (`cm-`) in `tenants`. Plan mutations need `If-Match` (412 `PLAN_STALE`).
+- Moments come from the versioned `config/moment_calendar.yaml` (schema `contracts/planner/moment-calendar.v1`): `fixed`, `monthly_window` and `configured` (Hijri and lunar dates entered per year with `verified`; never computed).
+- Item runs carry the server-set `campaign.plan` link (planId, itemId, attempt, origin, calendarVersion), also in the 006 audit record; `POST /runs` never accepts it.
+- Series check: code-only advice (palette CIEDE2000, L* spreads, preset match, near duplicates); never a gate.
+- Ports (`app.planner.ports`) for later features: `notifications` and `approvals` (010), `style_refs` (011), `fingerprints` (007).
+- Demo sessions: plans within 3 items and 1 active plan; settings and custom moments refused.

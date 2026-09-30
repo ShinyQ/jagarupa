@@ -119,6 +119,21 @@ const WRITE_ALLOWLIST: Array<{ method: string; pattern: RegExp }> = [
   // 008 "Tanya aturan" (FR-066, FR-077), mirrored in services/api/app/tenancy/context.py.
   // The standalone MAJOR confirmation (POST /runs/{id}/rules/confirmations) stays refused.
   { method: "POST", pattern: /^\/api\/v1\/playbook\/ask$/ },
+  // 014 campaign planner (research R15). The api caps demo plans (DEMO_PLAN_LIMIT);
+  // PUT /api/v1/planner/settings and custom moment writes stay refused.
+  { method: "POST", pattern: /^\/api\/v1\/planner\/plans$/ },
+  { method: "PATCH", pattern: /^\/api\/v1\/planner\/plans\/pl-[0-9A-Za-z]{10,40}$/ },
+  { method: "DELETE", pattern: /^\/api\/v1\/planner\/plans\/pl-[0-9A-Za-z]{10,40}$/ },
+  {
+    method: "POST",
+    pattern:
+      /^\/api\/v1\/planner\/plans\/pl-[0-9A-Za-z]{10,40}\/(estimate|precheck|confirm|cancel)$/,
+  },
+  {
+    method: "POST",
+    pattern:
+      /^\/api\/v1\/planner\/plans\/pl-[0-9A-Za-z]{10,40}\/items\/pi-[0-9A-Za-z]{10,40}\/(start-now|cancel|retry)$/,
+  },
 ];
 
 /** True when a demo session is permitted to issue this request. */

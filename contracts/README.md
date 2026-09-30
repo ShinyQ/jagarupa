@@ -10,6 +10,7 @@ their first version: `specs/001-platform-foundation/contracts/`.
 | `events/examples/*.json` | one valid example per event type (006 adds the campaign types plus `run.succeeded.campaign` and `guardrail.blocked.g3`) | validated against the schema |
 | `images/*.schema.json` + `images/examples/` | 005 image engine contracts: capabilities, generation record, provenance summary, parity report | `services/api/tests/contract/test_image_schemas.py`, `test_capabilities_registry.py`; flat lint in `scripts/lint-mcp-schemas.mjs` |
 | `campaign/*.schema.json` + `campaign/examples/` | 006 campaign engine contracts: brief, structured brief, shot spec, guardian verdict, campaign result (terminal `data.result` of kinds `campaign` and `campaign_replay`), replay chunk | `services/api/tests/contract/test_campaign_schemas.py`, `test_campaign_models.py`; flat lint in `scripts/lint-mcp-schemas.mjs` |
+| `planner/*.schema.json` + `planner/examples/` + `planner/patches/` | 014 campaign planner: moment calendar, calendar view, plan, estimate, series check, settings, custom moment; notification and audit patches for 010 | `services/api/tests/contract/test_planner_contracts.py`, `test_moment_calendar_data.py`, `test_notification_audit_patch_014.py`; flat lint |
 | `mcp/**/*.json` | MCP tool schemas (none yet) | `node scripts/lint-mcp-schemas.mjs` fails on `anyOf`, `oneOf`, `allOf` |
 
 Evolution rules:

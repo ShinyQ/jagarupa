@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/planner/calendar-view.v1.schema.json",
+  "title": "Calendar view v1",
+  "description": "Response of GET /api/v1/planner/calendar: resolved moment occurrences for a month or quarter in the tenant time zone. Dates are null only when dateStatus is unset. No tenant id. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "calendarVersion",
+    "timeZone",
+    "fromMonth",
+    "months",
+    "occurrences"
+  ],
+  "properties": {
+    "calendarVersion": {
+      "type": "string",
+      "pattern": "^[0-9]{4}\\.[0-9]{1,2}\\.[0-9]{1,3}$"
+    },
+    "timeZone": {
+      "type": "string",
+      "enum": [
+        "Asia/Jakarta",
+        "Asia/Makassar",
+        "Asia/Jayapura"
+      ]
+    },
+    "fromMonth": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+    },
+    "months": {
+      "type": "integer",
+      "enum": [
+        1,
+        3
+      ]
+    },
+    "occurrences": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/Occurrence"
+      }
+    }
+  },
+  "$defs": {
+    "Occurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "occurrenceId",
+        "source",
+        "nameKey",
+        "kind",
+        "date",
+        "windowStart",
+        "windowEnd",
+        "leadStart",
+        "latestStart",
+        "dateStatus",
+        "occasion",
+        "coveredByPlan"
+      ],
+      "properties": {
+        "occurrenceId": {
+          "type": "string",
+          "pattern": "^([a-z][a-z0-9_]{2,40}|cm-[0-9A-Za-z]{10,40}):[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "calendar",
+            "custom"
+          ]
+        },
+        "momentId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{2,40}$"
+        },
+        "customMomentId": {
+          "type": "string",
+          "pattern": "^cm-[0-9A-Za-z]{10,40}$"
+        },
+        "nameKey": {
+          "type": "string",
+          "maxLength": 90
+        },
+        "customName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "payday",
+            "shopping_day",
+            "religious",
+            "national_day",
+            "new_year",
+            "regional",
+            "custom"
+          ]
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "endDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "windowStart": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "windowEnd": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "leadStart": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "latestStart": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "dateStatus": {
+          "type": "string",
+          "enum": [
+            "set",
+            "unverified",
+            "unset"
+          ]
+        },
+        "sourceNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "hintKey": {
+          "type": "string",
+          "maxLength": 90
+        },
+        "occasion": {
+          "type": "string",
+          "enum": [
+            "none",
+            "payday",
+            "twin_9_9",
+            "twin_10_10",
+            "harbolnas_11_11",
+            "harbolnas_12_12",
+            "ramadan",
+            "lebaran",
+            "hut_ri_17_agustus",
+            "natal",
+            "imlek",
+            "tahun_baru",
+            "local_event"
+          ]
+        },
+        "suggestedGoal": {
+          "type": "string",
+          "enum": [
+            "occasion",
+            "promo"
+          ]
+        },
+        "suggestedChannels": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string"
+          }
+        },
+        "coveredByPlan": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

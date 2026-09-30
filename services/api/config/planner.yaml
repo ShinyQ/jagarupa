@@ -1,0 +1,54 @@
+# Campaign planner defaults (feature 014, data-model section 10). Rules as data: limits, demo
+# caps, dispatcher, schedule, reminders, series check and estimate. Loaded and validated by
+# app/planner/config.py; checked in CI by tests/contract/test_planner_config.py.
+
+limits:
+  maxItemsPerPlan: 24
+  maxActivePlans: 3
+  maxMonths: 3
+  viewMonthsAhead: 12
+  maxCustomMoments: 10
+  customRangeMaxDays: 14
+
+demo:
+  maxItemsPerPlan: 3
+  maxActivePlans: 1
+
+dispatch:
+  tickSeconds: 60
+  globalMaxInflight: 1
+  claimStaleTicks: 2
+  # Run outcome codes that get one automatic retry (001 restart, 005 transient engine failures).
+  retryableReasons: [SYSTEM_RESTART, IMAGE_ENGINE_ERROR, IMAGE_QUOTA_EXHAUSTED]
+  maxRetries: 1
+
+schedule:
+  approvalBufferDays: 2
+  typicalItemMinutes: 4
+  # Custom moments (US7): selling window and lead time before the seller's date.
+  customWindowDaysBefore: 3
+  customLeadDays: 7
+
+reminders:
+  momentUpcomingDays: 14
+  itemsWaitingDays: 3
+  notBeforeLocalHour: 8
+
+seriesCheck:
+  target: 70
+  minItems: 2
+  weights:
+    preset: 0.3
+    palette: 0.35
+    brightness: 0.2
+    contrast: 0.15
+  caps:
+    paletteDeltaE: 25
+    brightness: 20
+    contrast: 15
+  nearDuplicate:
+    cosineMin: 0.92
+    phashMax: 10
+
+estimate:
+  concurrency: 6
