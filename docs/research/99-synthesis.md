@@ -1,5 +1,7 @@
 # 99. Synthesis: research phase
 
+> **Descoped 2026-09-30:** banking/enterprise removed, see [constitution v2.0.0](../../.specify/memory/constitution.md). Historical research; bank-tier content in sections 2, 5, 6, 8 (and elsewhere) is no longer in scope. Do not implement bank, enterprise-tier or OJK features from this document.
+
 > Consolidates every research doc (00, 01 to 08, 10 to 22, brand book) into one position. **Product name: JagaRupa** (chosen by the user on 2026-09-29; trademark check pending, see L13). "BrandForge" was the earlier working name. Demo brands are fictional: bank **Nusantara Prima** (enterprise tier) and a UMKM food seller (hero demo). Date: 2026-09-29. Not legal advice.
 
 ## 1. Executive summary

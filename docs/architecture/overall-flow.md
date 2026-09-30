@@ -1,5 +1,7 @@
 # JagaRupa: overall flow diagrams
 
+> **Descoped 2026-09-30:** banking/enterprise removed, see [constitution v2.0.0](../../.specify/memory/constitution.md). Diagram 6 (enterprise tier) and all bank labels are historical and out of scope. Do not implement bank, enterprise-tier or OJK features from this document.
+
 Visual summary of how JagaRupa works end to end. Diagrams are Mermaid (render on GitHub and in VS Code); rendered SVGs are in [diagrams/](diagrams). Source decisions: [99-synthesis](../research/99-synthesis.md), [00-conventions](../deployment/00-conventions.md), [21-region-placement](../research/technical/21-region-placement.md), [22-model-selection](../research/technical/22-model-selection.md), [09-channel-image-specs](../research/business/09-channel-image-specs.md).
 
 | # | Diagram | Question it answers |

@@ -1,5 +1,7 @@
 # 04. Regulatory and Brand Rules for Bank Marketing Content (Indonesia)
 
+> **Descoped 2026-09-30:** banking/enterprise removed, see [constitution v2.0.0](../../../.specify/memory/constitution.md). The bank rules (OJK, LPS, REG-*, LF footers) are historical and out of scope. Do not implement bank, enterprise-tier or OJK features from this document.
+
 > **Not legal advice.** This document is hackathon research by an engineer, prepared to design automated pre-checks. It summarizes public sources as of 29 Sep 2026, may be incomplete or out of date, and must be validated by the bank's Compliance (Kepatuhan) and Legal functions before any production use. JagaRupa checks are an aid to human review, never a substitute.
 
 Legend: ✅ verified against primary text · ⚠️ secondary source or partially verified · ❓ unverified / needs confirmation

@@ -1,5 +1,7 @@
 # Bank Nusantara Prima: Brand Book (Specification v1.0)
 
+> **Descoped 2026-09-30:** banking/enterprise removed, see [constitution v2.0.0](../../../.specify/memory/constitution.md). The Nusantara Prima bank brand book is historical and out of scope; do not build it. Do not implement bank, enterprise-tier or OJK features from this document.
+
 > **FICTIONAL BRAND.** Bank Nusantara Prima (BNP) is a fictional Indonesian bank created for the JagaRupa hackathon demo. Any resemblance to real institutions, products, people, logos or domains is unintended. Web addresses use the reserved `.example` domain. Legal wording follows public Indonesian regulation as researched in `research/business/04-regulatory-and-brand-rules.md` and is **not legal advice**.
 
 Document purpose: this is the single, self-contained source of truth for how BNP looks, sounds and complies. It will be converted to PDF and ingested by Foundry IQ for the JagaRupa agents (Brief, Brand Knowledge, Art Director, Brand Guardian, Copywriter, Composer). Section 12 contains the machine-readable rubric used by the Brand Guardian.
