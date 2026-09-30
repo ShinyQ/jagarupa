@@ -27,6 +27,10 @@ export default async function NoAccessPage({
   const session = await readSession();
   // A platform operator without a seller tenant lands in the operator area (016).
   if (!suspended && hasPlatformOps(session)) redirect(OPS_HOME_HREF);
+  // Operators not on the seller allowlist continue to the operator area (013 T071).
+  if (session?.platformOps && !session.activeTenantId && !suspended) {
+    redirect("/ops/health");
+  }
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-neutral-fg1">

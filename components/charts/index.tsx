@@ -21,6 +21,7 @@ import {
   Line,
   Pie,
   PieChart,
+  ReferenceLine,
   AreaChart as RAreaChart,
   BarChart as RBarChart,
   ResponsiveContainer,
@@ -187,9 +188,16 @@ function SrTable({
         {labels.map((label, i) => (
           <tr key={label + i}>
             <th>{label}</th>
-            {series.map((s) => (
-              <td key={s.name}>{format(s.values[i] ?? 0)}</td>
-            ))}
+            {series.map((s) => {
+              const value = s.values[i];
+              return (
+                <td key={s.name}>
+                  {value === undefined || Number.isNaN(value)
+                    ? "-"
+                    : format(value)}
+                </td>
+              );
+            })}
           </tr>
         ))}
       </tbody>
@@ -230,10 +238,13 @@ function Frame({
   );
 }
 
+/** Missing points stay missing (NaN renders as "-") instead of reading as zero. */
 function srSeries(data: ChartPoint[], series: Series[]) {
   return series.map((s) => ({
     name: s.name,
-    values: data.map((d) => Number(d[s.key] ?? 0)),
+    values: data.map((d) =>
+      d[s.key] === undefined ? Number.NaN : Number(d[s.key]),
+    ),
   }));
 }
 
@@ -349,6 +360,9 @@ export function ChartArea({
 
 /* ------------------------------ Line ------------------------------ */
 
+/** Horizontal marker at a value (e.g. the 60 and 75 slop thresholds), drawn in the axis color. */
+export type ChartReferenceLine = { y: number; label?: string };
+
 export function ChartLine({
   data,
   xKey,
@@ -360,7 +374,16 @@ export function ChartLine({
   showGrid = true,
   showLegend = true,
   hideValueAxis = false,
-}: CartesianCommon) {
+  referenceLines = [],
+  yDomain,
+  connectNulls = false,
+}: CartesianCommon & {
+  referenceLines?: ChartReferenceLine[];
+  /** Fixed value axis range, e.g. `[0, 100]` for scores or `[0, 1]` for rates. */
+  yDomain?: [number, number];
+  /** Draw across missing points instead of leaving a gap. */
+  connectNulls?: boolean;
+}) {
   const reduced = usePrefersReducedMotion();
   return (
     <>
@@ -389,11 +412,32 @@ export function ChartLine({
             {...axisProps}
             hide={hideValueAxis}
             width={56}
+            domain={yDomain}
             tickFormatter={(v) => valueFormat(Number(v))}
           />
           {tooltipFor(valueFormat)}
+          {referenceLines.map((line) => (
+            <ReferenceLine
+              key={line.y}
+              y={line.y}
+              stroke={CHART_AXIS}
+              strokeDasharray="4 4"
+              ifOverflow="extendDomain"
+              label={
+                line.label
+                  ? {
+                      value: line.label,
+                      position: "insideTopRight",
+                      fill: CHART_AXIS,
+                      fontSize: 12,
+                    }
+                  : undefined
+              }
+            />
+          ))}
           {series.map((s, i) => (
             <Line
+              connectNulls={connectNulls}
               key={s.key}
               type="monotone"
               dataKey={s.key}

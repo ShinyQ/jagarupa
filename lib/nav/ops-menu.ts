@@ -82,3 +82,5 @@ export function isOpsNavActive(pathname: string, item: OpsNavItem): boolean {
   }
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
+/** Operator area (013 US9): platform operators only, outside the seller surface. */
+export const OPS_HEALTH_HREF = "/ops/health";

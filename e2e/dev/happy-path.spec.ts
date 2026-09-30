@@ -52,4 +52,42 @@ test("demo seller opens the approved campaign library", async ({ page }) => {
   ).toHaveAttribute("aria-current", "page");
 });
 
+const HEALTH_VIEWPORTS = [
+  { name: "phone", width: 360, height: 740 },
+  { name: "desktop", width: 1280, height: 800 },
+] as const;
+
+for (const viewport of HEALTH_VIEWPORTS) {
+  test(`demo seller sees the brand health card and dashboard (${viewport.name})`, async ({
+    page,
+  }) => {
+    // Read-only: the card and dashboard start no runs and spend no image quota (013 T088).
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto("/login");
+    await page.getByRole("button", { name: id.auth.login.demo }).click();
+    await expect(page).toHaveURL(/\/app\/?$/);
+
+    const card = page.getByRole("region", { name: id.healthCard.title });
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    await expect(card.getByText(id.healthCard.credits)).toBeVisible();
+
+    await card.getByRole("link", { name: id.healthCard.viewDetail }).click();
+    await expect(page).toHaveURL(/\/app\/health\/?$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      id.health.title,
+    );
+    await expect(page.getByLabel(id.health.filters.period)).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: id.health.eval.title }),
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(id.health.sectionError)).toHaveCount(0);
+
+    await page.getByLabel(id.health.filters.period).selectOption("7");
+    await expect(page).toHaveURL(/[?&]period=7/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      id.health.title,
+    );
+  });
+}
+
 test.skip("Application Insights has mcp.server save_asset for the approved run", () => {});

@@ -1,4 +1,5 @@
 import {
+  Activity,
   History,
   ImageIcon,
   Images,
@@ -30,6 +31,9 @@ export function studioRestoreHref(runId: string): string {
 export function studioRevisionHref(approvalId: string): string {
   return `${STUDIO_HREF}?revisionOf=${encodeURIComponent(approvalId)}`;
 }
+
+/** Brand health dashboard (013), reached from the home card and the Akun menu (no bottom nav slot). */
+export const HEALTH_HREF = "/app/health";
 
 export const LIBRARY_HREF = "/app/library";
 export const CAMPAIGNS_HREF = "/app/campaigns";
@@ -109,19 +113,26 @@ export function auditRecordHref(recordId: string): string {
 }
 
 export type SettingsNavItem = {
-  id: "shop" | "engines" | "rules" | "audit";
+  id: "health" | "shop" | "engines" | "rules" | "audit";
   href: string;
   /** Keys under `seller.account`. */
-  labelKey: "settingsLink" | "enginesLink" | "rulesLink" | "auditLink";
-  hintKey: "settingsHint" | "enginesHint" | "rulesHint" | "auditHint";
+  labelKey: "healthLink" | "settingsLink" | "enginesLink" | "rulesLink" | "auditLink";
+  hintKey: "healthHint" | "settingsHint" | "enginesHint" | "rulesHint" | "auditHint";
   icon: LucideIcon;
 };
 
 /**
- * Settings pages opened from Akun (the bottom nav stays at 5 items), including
- * "Riwayat audit" (010 T061).
+ * Pages opened from Akun (the bottom nav stays at 5 items): Kesehatan Brand
+ * (013 FR-039), the settings pages and "Riwayat audit" (010 T061).
  */
 export const SETTINGS_MENU: readonly SettingsNavItem[] = [
+  {
+    id: "health",
+    href: HEALTH_HREF,
+    labelKey: "healthLink",
+    hintKey: "healthHint",
+    icon: Activity,
+  },
   {
     id: "shop",
     href: SHOP_SETTINGS_HREF,

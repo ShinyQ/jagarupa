@@ -21,7 +21,10 @@ export default async function SellerLayout({
 }) {
   const session = await readSession();
   if (!session) redirect("/login");
-  if (!session.activeTenantId) redirect("/no-access");
+  // A platform operator without a seller tenant works in the operator area (013).
+  if (!session.activeTenantId) {
+    redirect(session.platformOps ? "/ops/health" : "/no-access");
+  }
 
   const ctx = await getTenantContext();
   if (!ctx.ok) {

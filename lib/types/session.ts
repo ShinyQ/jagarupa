@@ -13,6 +13,7 @@ export type SessionPayload = {
    * Platform operator (016, 013 allowlist). Set only at Entra ID sign-in when
    * the user id is in `PLATFORM_OPS_ALLOWLIST`; never for demo sessions.
    */
+  /** Platform operator (013 FR-005): set only at Entra ID sign-in from `PLATFORM_OPS_ALLOWLIST`, never for demo. */
   platformOps?: boolean;
   iat: number;
   exp: number;

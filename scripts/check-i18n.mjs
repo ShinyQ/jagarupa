@@ -19,6 +19,7 @@
  *  - every 007 error code has `errors.<CODE>` and every Guardian-owned rule id in
  *    services/api/config/guardian_messages.yaml and slop_detector.yaml has
  *    `guardian.rules.<ruleId>.seller`, plus the `REG-SAFE-01` review and block variants (feature 007)
+ *  - every 013 error code (specs/013-brand-health-dashboard/contracts/error-codes.md) has `errors.<CODE>`
  *  - no em dash (U+2014) in any message
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -37,6 +38,7 @@ const CODE_SOURCES = [
   "specs/014-campaign-planner/contracts/error-codes.md",
   "specs/010-approval-and-audit/contracts/error-codes.md",
   "specs/016-eval-and-observability/contracts/error-codes.md",
+  "specs/013-brand-health-dashboard/contracts/error-codes.md",
   "contracts/error-codes.md",
 ];
 const LIBRARY_CONFIG = "services/api/config/library.yaml";
