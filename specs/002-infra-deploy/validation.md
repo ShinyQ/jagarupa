@@ -44,6 +44,11 @@ Caller trust channel (001 issue #19), local path against dev Cosmos with `az log
 
 Live tenancy suite (001 issue #21): `JR_LIVE_TESTS=1 pytest -m live` 1 passed (tenancy), 2 skipped (003 placeholders); `sync_cosmos --dry-run` layout matches.
 
+## Later-feature follow-ups folded in
+
+- #24 (003): `assets` container, Blob Delegator and AI/Search roles in the plan, api settings, segmenter weights in the api image, base index aligned with the library fields; `31_library_index` and `60_seed_library` run through the extension point.
+- #31 (004): `brands` container, `brandkits` covered by the api Blob roles and web-origin CORS, fonts and brand config shipped in the api image (`COPY . .`), `COSMOS_CONTAINER_BRANDS` and `BRAND_RECONCILER_ENABLED`, `61_seed_brand` runs after `60_seed_library` (warns until library seed images exist).
+
 ## CI and CD (T056 to T064)
 
 Local: actionlint, shellcheck, hadolint, Bicep build and lint, convention check, 24 hook tests, 9 mcp tests, 170 api tests, typecheck, lint, build, seller bundle, i18n, MCP lint, em dash check all pass. `sp-jr-gh-dev` created (appId `f83745c9-a38b-468f-ae3b-e69aa4638845`) with federated credential for `environment:dev`; GitHub environment `dev` (main only) and variables set; its RG roles are blocked (RBAC), so CD is gated by `JR_CD_ENABLED=false`. T064 blocked.

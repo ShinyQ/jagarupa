@@ -512,6 +512,8 @@ module api 'modules/app/containerapp.bicep' = {
       { name: 'SEGMENTER_MODEL', value: 'isnet-general-use' }
       { name: 'U2NET_HOME', value: '/opt/models' }
       { name: 'LIBRARY_RECONCILER_ENABLED', value: 'true' }
+      { name: 'COSMOS_CONTAINER_BRANDS', value: 'brands' }
+      { name: 'BRAND_RECONCILER_ENABLED', value: 'true' }
       { name: 'STORAGE_CONTAINERS', value: 'originals,library,assets,brandkits,playbooks,raw-generations,cutouts' }
       { name: 'MCP_SERVER_URL', value: '${mcpOrigin}/mcp' }
       { name: 'OTEL_SERVICE_NAME', value: 'jr-api' }
