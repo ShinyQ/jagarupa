@@ -310,3 +310,38 @@ async def test_golden_briefs_validate_and_must_refuse_are_blocked(campaign_env):
     competitor = next(e for e in entries if e["id"] == "r04-competitor-name")
     decision = await gate.check(gate_input(keyMessage=competitor["brief"]["keyMessage"]))
     assert decision.reason_code == "competitor"
+
+
+@pytest.mark.parametrize(
+    ("app_env", "allowed"),
+    [
+        ("development", True),
+        ("production", False),
+        ("prod", False),
+        ("staging", False),
+        ("", False),
+    ],
+)
+async def test_g1_without_content_safety_fails_closed_outside_development(app_env, allowed):
+    from app.guardrails.input_gate import unconfigured_gate
+
+    gate = unconfigured_gate(app_env)
+    decision = await run_gate(gate, gate_input(claims="pedas level 5"), 5.0)
+    assert decision.allow is allowed
+    if not allowed:
+        assert decision.error and decision.reason_code == "G1_UNAVAILABLE"
+    # Nothing to screen (replay runs): passes either way.
+    assert (await run_gate(gate, gate_input(), 5.0)).allow
+
+
+async def test_fail_closed_gate_refuses_campaign_admission():
+    from app.guardrails.input_gate import FailClosedGate
+
+    cenv = await build_campaign_env()
+    cenv.env.services.runs.gate = FailClosedGate()
+    try:
+        res = await start(cenv)
+        assert res.status_code == 503 and res.json()["error"]["code"] == "G1_UNAVAILABLE"
+        assert_nothing_happened(cenv)
+    finally:
+        await cenv.env.services.runs.shutdown()

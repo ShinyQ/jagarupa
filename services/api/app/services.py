@@ -31,7 +31,7 @@ from app.credits.ledger import CreditLedger
 from app.credits.pricing import PlatformConfig
 from app.credits.repository import CosmosLedgerRepository, LedgerRepository
 from app.db.cosmos import CosmosDb
-from app.guardrails.input_gate import AllowAllGate, InputGate
+from app.guardrails.input_gate import AllowAllGate, InputGate, unconfigured_gate
 from app.guardrails.tool_output import PromptShield, ToolOutputGuard
 from app.images.catalog import ImageCatalog
 from app.images.limiter import GateRegistry
@@ -296,7 +296,7 @@ class Services:
         db = CosmosDb.connect(settings)
         content_safety = None
         prompt_shield = None
-        gate: InputGate = AllowAllGate()
+        gate: InputGate = unconfigured_gate(settings.app_env)
         if settings.azure_content_safety_endpoint:
             from azure.identity.aio import DefaultAzureCredential
 
@@ -312,8 +312,12 @@ class Services:
                 ContentSafetyTextClient(settings.azure_content_safety_endpoint),
                 blocklists=settings.content_safety_blocklist_names,
             )
+        elif isinstance(gate, AllowAllGate):
+            logger.warning("AZURE_CONTENT_SAFETY_ENDPOINT not set; G1 allows all input (dev)")
         else:
-            logger.warning("AZURE_CONTENT_SAFETY_ENDPOINT not set; G1 allows all input")
+            logger.error(
+                "AZURE_CONTENT_SAFETY_ENDPOINT not set; G1 fails closed and refuses free-text runs"
+            )
         campaign_agents = None
         if settings.azure_ai_project_endpoint:
             campaign_agents = build_agents(settings)

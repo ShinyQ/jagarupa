@@ -87,6 +87,28 @@ class AllowAllGate:
         return GateDecision(allow=True, reason_code="ALLOWED", gate_version=self.version)
 
 
+class FailClosedGate:
+    """Used when no Content Safety endpoint is configured outside development: every input with
+    free text is refused with `G1_UNAVAILABLE` (FR-009 fail closed). Runs without free text (for
+    example replays) have nothing to screen and pass."""
+
+    version = "g1-unconfigured-1"
+
+    async def check(self, data: GateInput) -> GateDecision:
+        if not any(v and v.strip() for v in data.text_fields.values()):
+            return GateDecision(allow=True, reason_code="ALLOWED", gate_version=self.version)
+        return GateDecision(
+            allow=False, reason_code="G1_UNAVAILABLE", gate_version=self.version, error=True
+        )
+
+
+def unconfigured_gate(app_env: str) -> InputGate:
+    """G1 without Content Safety: allow all only in development, else fail closed."""
+    if (app_env or "").strip().lower() == "development":
+        return AllowAllGate()
+    return FailClosedGate()
+
+
 async def run_gate(gate: InputGate, data: GateInput, timeout_seconds: float) -> GateDecision:
     """Run the gate with a timeout; any error or timeout blocks with `G1_UNAVAILABLE`."""
     try:
