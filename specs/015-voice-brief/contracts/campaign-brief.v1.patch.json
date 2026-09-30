@@ -1,0 +1,9 @@
+{
+  "$comment": "Additive patch to contracts/campaign/campaign-brief.v1.schema.json (006, after 008, 010, 011, 014). Apply: add property voiceBriefId. Admission (006) verifies it belongs to the caller tenant and user, is confirmed and unused (VOICE_BRIEF_UNCONFIRMED, VOICE_BRIEF_USED, NOT_FOUND), then stores campaign.voice provenance on the run. Every earlier brief example stays valid. Flat: no anyOf, oneOf or allOf.",
+  "properties": {
+    "voiceBriefId": {
+      "type": "string",
+      "pattern": "^vb-[0-9A-Za-z]{10,40}$"
+    }
+  }
+}

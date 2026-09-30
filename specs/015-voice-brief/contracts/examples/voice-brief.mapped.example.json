@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "voiceBriefId": "vb-01JAGARUPAVOICE00001",
+  "status": "mapped",
+  "createdAt": "2026-12-01T03:12:05Z",
+  "expiresAt": "2026-12-02T03:12:05Z",
+  "spokenLocale": "id-ID",
+  "durationMs": 9400,
+  "sample": true,
+  "transcript": {
+    "text": "Bikin promo 12.12 keripik pedas level 5, pakai foto toko saya, tulis bisa bikin langsing.",
+    "edited": false,
+    "confidence": 0.91,
+    "lowConfidence": false,
+    "phrases": [
+      {
+        "start": 0,
+        "end": 40,
+        "confidence": 0.93
+      },
+      {
+        "start": 41,
+        "end": 89,
+        "confidence": 0.89
+      }
+    ],
+    "maskedSpans": []
+  },
+  "screening": {
+    "decision": "allow",
+    "reasonCode": "",
+    "gateVersion": "g1-2026.10.1",
+    "findings": [
+      {
+        "ruleId": "BPOM-FOOD-01",
+        "severity": "BLOCKER",
+        "ruleSeverity": "BLOCKER",
+        "field": "transcript",
+        "messageKey": "rules.BPOM-FOOD-01",
+        "params": {
+          "term": "bikin langsing"
+        },
+        "checkType": "text",
+        "detector": "deterministic",
+        "evidence": {
+          "quote": "bikin langsing",
+          "start": 74,
+          "end": 88
+        },
+        "suggestion": "camilan pedas favorit keluarga",
+        "fixHintKey": "rules.BPOM-FOOD-01.fix",
+        "fix": "input",
+        "target": "user",
+        "sourceCitations": [
+          "Peraturan BPOM tentang label pangan olahan (klaim kesehatan)"
+        ],
+        "packId": "reg/bpom-food-id",
+        "packVersion": 1,
+        "verified": false,
+        "confirmable": false,
+        "fingerprint": "8a41c0d2e97b1f35",
+        "explanation": {
+          "seller": {
+            "id": "Makanan tidak boleh diiklankan bisa melangsingkan atau menyembuhkan. Ceritakan rasa atau momennya saja.",
+            "en": "Food must not be advertised as slimming or curing. Talk about taste or the moment instead."
+          }
+        }
+      }
+    ],
+    "packVersions": [
+      {
+        "packId": "global/umkm-id",
+        "version": 1
+      },
+      {
+        "packId": "category/food-id",
+        "version": 1
+      },
+      {
+        "packId": "reg/bpom-food-id",
+        "version": 1
+      }
+    ],
+    "adviceLabel": true
+  },
+  "mapping": {
+    "proposedBrief": {
+      "schemaVersion": 1,
+      "productSkuClusterId": "sku-01JAGARUPASKU000001",
+      "goal": "promo",
+      "occasion": "harbolnas_12_12",
+      "promo": {
+        "type": "price_cut"
+      },
+      "channels": [
+        "shopee_gallery",
+        "ig_feed_4x5",
+        "wa_status_9x16"
+      ],
+      "facts": [
+        "pedas level 5"
+      ],
+      "claims": [
+        "bisa bikin langsing"
+      ],
+      "useStorePhotos": true,
+      "presetId": "auto",
+      "languages": [
+        "id"
+      ],
+      "imageEngine": "gpt-image-2",
+      "voiceBriefId": "vb-01JAGARUPAVOICE00001"
+    },
+    "fieldStates": [
+      {
+        "field": "product",
+        "status": "said",
+        "confidence": 0.93,
+        "quote": "keripik pedas level 5",
+        "highlight": false,
+        "highlightReason": "none",
+        "suggestion": false,
+        "confirmed": "no"
+      },
+      {
+        "field": "goal",
+        "status": "said",
+        "confidence": 0.95,
+        "quote": "Bikin promo",
+        "highlight": false,
+        "highlightReason": "none",
+        "suggestion": false,
+        "confirmed": "no"
+      },
+      {
+        "field": "occasion",
+        "status": "said",
+        "confidence": 0.94,
+        "quote": "promo 12.12",
+        "highlight": false,
+        "highlightReason": "none",
+        "suggestion": false,
+        "confirmed": "no"
+      },
+      {
+        "field": "useStorePhotos",
+        "status": "said",
+        "confidence": 0.96,
+        "quote": "pakai foto toko saya",
+        "highlight": false,
+        "highlightReason": "none",
+        "suggestion": false,
+        "confirmed": "no"
+      },
+      {
+        "field": "facts",
+        "status": "said",
+        "confidence": 0.9,
+        "quote": "pedas level 5",
+        "highlight": false,
+        "highlightReason": "none",
+        "suggestion": false,
+        "confirmed": "no"
+      },
+      {
+        "field": "claims",
+        "status": "said",
+        "confidence": 0.92,
+        "quote": "bisa bikin langsing",
+        "highlight": false,
+        "highlightReason": "none",
+        "suggestion": false,
+        "confirmed": "no"
+      },
+      {
+        "field": "normalPriceIdr",
+        "status": "missing",
+        "confidence": 0,
+        "quote": "",
+        "highlight": true,
+        "highlightReason": "missing_required",
+        "suggestion": false,
+        "confirmed": "no"
+      },
+      {
+        "field": "promoPriceIdr",
+        "status": "missing",
+        "confidence": 0,
+        "quote": "",
+        "highlight": true,
+        "highlightReason": "missing_required",
+        "suggestion": false,
+        "confirmed": "no"
+      },
+      {
+        "field": "startDate",
+        "status": "missing",
+        "confidence": 0,
+        "quote": "",
+        "highlight": true,
+        "highlightReason": "missing_required",
+        "suggestion": false,
+        "confirmed": "no"
+      },
+      {
+        "field": "endDate",
+        "status": "missing",
+        "confidence": 0,
+        "quote": "",
+        "highlight": true,
+        "highlightReason": "missing_required",
+        "suggestion": false,
+        "confirmed": "no"
+      },
+      {
+        "field": "channels",
+        "status": "from_settings",
+        "confidence": 1,
+        "quote": "",
+        "highlight": false,
+        "highlightReason": "none",
+        "suggestion": false,
+        "confirmed": "no"
+      },
+      {
+        "field": "languages",
+        "status": "from_settings",
+        "confidence": 1,
+        "quote": "",
+        "highlight": false,
+        "highlightReason": "none",
+        "suggestion": false,
+        "confirmed": "no"
+      },
+      {
+        "field": "presetId",
+        "status": "from_settings",
+        "confidence": 1,
+        "quote": "",
+        "highlight": false,
+        "highlightReason": "none",
+        "suggestion": false,
+        "confirmed": "no"
+      },
+      {
+        "field": "imageEngine",
+        "status": "from_settings",
+        "confidence": 1,
+        "quote": "",
+        "highlight": false,
+        "highlightReason": "none",
+        "suggestion": false,
+        "confirmed": "no"
+      }
+    ],
+    "productCandidates": [
+      {
+        "skuClusterId": "sku-01JAGARUPASKU000001",
+        "name": "Keripik Pedas Level 5",
+        "confidence": 0.93,
+        "cutoutReady": true
+      }
+    ],
+    "notUsable": [],
+    "degraded": false,
+    "openHighlights": 4
+  }
+}
