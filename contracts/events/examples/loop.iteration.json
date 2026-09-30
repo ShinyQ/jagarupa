@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "id": "29",
+  "runId": "r-01JAGARUPARUN00006A",
+  "seq": 29,
+  "type": "loop.iteration",
+  "ts": "2026-10-12T03:15:29.000Z",
+  "data": {
+    "loop": 1,
+    "cap": 2,
+    "reason": "guardian_regenerate",
+    "ruleIds": [
+      "PROD-02"
+    ]
+  }
+}

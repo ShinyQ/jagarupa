@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/campaign/campaign-replay.v1.schema.json",
+  "title": "Campaign replay v1",
+  "description": "Stored replay chunk (runs container, no TTL). Events keep type and data exactly as emitted; offsets are milliseconds from the source run start.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "replayId",
+    "sourceRunId",
+    "chunk",
+    "events"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "replayId": {
+      "type": "string",
+      "pattern": "^rp-[0-9A-Za-z]{10,40}$"
+    },
+    "sourceRunId": {
+      "type": "string",
+      "pattern": "^r-[0-9A-Za-z]{10,40}$"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "chunk": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 50
+    },
+    "events": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "offsetMs",
+          "type",
+          "data"
+        ],
+        "properties": {
+          "offsetMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "data": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

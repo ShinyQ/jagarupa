@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "id": "27",
+  "runId": "r-01JAGARUPARUN00006A",
+  "seq": 27,
+  "type": "guardian.finding",
+  "ts": "2026-10-12T03:15:27.000Z",
+  "data": {
+    "candidateId": "cand-01JAGARUPACAND00005",
+    "stage": "in_loop",
+    "loop": 0,
+    "ruleId": "SLP-C03",
+    "severity": "MINOR",
+    "fix": "post",
+    "targetAgent": "composer",
+    "messageKey": "findings.SLP-C03",
+    "region": [
+      0.1,
+      0.05,
+      0.8,
+      0.3
+    ],
+    "verified": false
+  }
+}

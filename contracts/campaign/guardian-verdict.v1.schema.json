@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/campaign/guardian-verdict.v1.schema.json",
+  "title": "GuardianVerdict v1",
+  "description": "Return shape of the Guardian gate hook (implemented by 007) for one candidate and stage. The engine routes only on verdict and finding fix routes. not_evaluated means no Guardian ran and must never be treated as a pass.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "verdict",
+    "judge",
+    "findings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "refine",
+        "fail",
+        "not_evaluated"
+      ]
+    },
+    "score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "slopScore": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "judge": {
+      "type": "string",
+      "enum": [
+        "first_pass",
+        "final",
+        "code_only",
+        "none"
+      ]
+    },
+    "borderline": {
+      "type": "boolean"
+    },
+    "rubricId": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "rubricVersion": {
+      "type": "string",
+      "maxLength": 20
+    },
+    "packVersions": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "packId",
+          "version"
+        ],
+        "properties": {
+          "packId": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ruleId",
+          "severity",
+          "fix",
+          "targetAgent",
+          "messageKey"
+        ],
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "BLOCKER",
+              "MAJOR",
+              "MINOR",
+              "INFO"
+            ]
+          },
+          "fix": {
+            "type": "string",
+            "enum": [
+              "post",
+              "regenerate",
+              "rewrite",
+              "none"
+            ]
+          },
+          "targetAgent": {
+            "type": "string",
+            "enum": [
+              "art_director",
+              "copywriter",
+              "composer",
+              "none"
+            ]
+          },
+          "messageKey": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[a-z][a-zA-Z0-9_.-]{2,127}$"
+          },
+          "params": {
+            "type": "object",
+            "maxProperties": 8,
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          },
+          "region": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "description": "x, y, w, h normalized"
+          },
+          "evidenceRef": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "Blob path relative to the tenant storage root; the web requests a read link"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "fixHint": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Instruction for the target agent; never shown raw to users"
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Short evidence summary (quote, metric) for the report"
+          },
+          "shotSpecFields": {
+            "type": "array",
+            "maxItems": 11,
+            "items": {
+              "type": "string",
+              "enum": [
+                "presetId",
+                "composition",
+                "scene",
+                "subject",
+                "people",
+                "props",
+                "camera",
+                "lighting",
+                "grade",
+                "negativeSpace",
+                "imperfections"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

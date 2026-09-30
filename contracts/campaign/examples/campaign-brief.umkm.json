@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "productSkuClusterId": "sku-01JAGARUPASKU000001",
+  "goal": "promo",
+  "occasion": "harbolnas_12_12",
+  "promo": {
+    "type": "price_cut",
+    "normalPriceIdr": 25000,
+    "promoPriceIdr": 20000,
+    "startDate": "2026-12-10",
+    "endDate": "2026-12-12"
+  },
+  "priceIdr": 25000,
+  "channels": [
+    "shopee_gallery",
+    "ig_feed_4x5",
+    "wa_status_9x16"
+  ],
+  "facts": [
+    "pedas level 5",
+    "250 gram"
+  ],
+  "claims": [],
+  "showHalalMark": true,
+  "showRegistration": "PIRT",
+  "useStorePhotos": true,
+  "presetId": "auto",
+  "languages": [
+    "id"
+  ],
+  "imageEngine": "gpt-image-2",
+  "allowFallback": true
+}
