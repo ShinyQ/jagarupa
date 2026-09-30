@@ -108,3 +108,15 @@ def test_no_approved_property_in_011_schemas():
         walk(json.loads(path.read_text(encoding="utf-8")))
     save = json.loads((REPO / "contracts" / "mcp" / "save_asset.json").read_text())
     assert "approved" not in save["outputSchema"]["properties"]["reviewStatus"]["enum"]
+
+
+async def test_new_content_resets_approval_state(tools):
+    ctx = tools.env.ctx(TENANT_A)
+    services = tools.env.services
+    first = await services.final_assets.save(ctx, A["composed"], KEY)
+    await services.campaign_library.on_decision(ctx, A["composed"], A["run"], "approved")
+    assert tools.repo.assets[(TENANT_A, first.doc["id"])]["approvalState"] == "approved"
+    tools.repo.runs[(TENANT_A, A["composed"])]["file"]["contentHash"] = "h2"
+    second = await services.final_assets.save(ctx, A["composed"], KEY)
+    assert second.doc["version"] == 2
+    assert tools.repo.assets[(TENANT_A, first.doc["id"])]["approvalState"] == "pending_approval"

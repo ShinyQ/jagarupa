@@ -188,7 +188,8 @@ class FinalAssetService:
             prior, etag = existing
             doc["version"] = min(10, int(prior.get("version", 1)) + 1)
             doc["createdAt"] = prior.get("createdAt", doc["createdAt"])
-            doc["approvalState"] = prior.get("approvalState", "pending_approval")
+            # New content was never reviewed: a decision on the old bytes does not carry over.
+            doc["approvalState"] = "pending_approval"
         else:
             etag = None
         try:

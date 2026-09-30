@@ -74,17 +74,18 @@ async def test_workflow_token_tid_mismatch_refused(tools):
 @pytest.mark.parametrize(
     "claims",
     [
-        {"aud": "someone-else"},
-        {"cls": "connection"},
-        {"iss": "jr-web"},
-        {"exp": int(time.time()) - 120},
-        {"nbf": int(time.time()) + 120},
-        {"exp": int(time.time()) + 3600},
+        lambda now: {"aud": "someone-else"},
+        lambda now: {"cls": "connection"},
+        lambda now: {"iss": "jr-web"},
+        lambda now: {"exp": now - 120},
+        lambda now: {"nbf": now + 120},
+        lambda now: {"exp": now + 3600},
     ],
     ids=["audience", "class", "issuer", "expired", "not-yet-valid", "lifetime"],
 )
 async def test_invalid_workflow_tokens_refused(tools, claims):
-    response = await _call(tools, _headers(token=forge_token(tools.signer, **claims)))
+    token = forge_token(tools.signer, **claims(int(time.time())))
+    response = await _call(tools, _headers(token=token))
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "TENANT_CONTEXT_INVALID"
 

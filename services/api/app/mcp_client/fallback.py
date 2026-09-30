@@ -56,6 +56,8 @@ class McpBackedServices:
                     return output, "mcp"
                 except McpUnavailable as exc:
                     record_fallback(current, "save_asset", exc.reason)
+                except Exception as exc:  # noqa: BLE001 - FR-023: never fail for the MCP hop
+                    record_fallback(current, "save_asset", type(exc).__name__)
             else:
                 record_fallback(current, "save_asset", "not_configured")
             try:
@@ -95,6 +97,8 @@ class McpBackedServices:
                     return output, "mcp"
                 except McpUnavailable as exc:
                     record_fallback(current, "find_similar_assets", exc.reason)
+                except Exception as exc:  # noqa: BLE001 - FR-023: never fail for the MCP hop
+                    record_fallback(current, "find_similar_assets", type(exc).__name__)
             else:
                 record_fallback(current, "find_similar_assets", "not_configured")
             try:

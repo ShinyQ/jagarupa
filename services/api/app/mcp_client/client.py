@@ -161,7 +161,11 @@ class McpClient:
             body["params"] = params
         if not notify:
             body["id"] = next(self._ids)
-        headers = await self._headers(ctx, run_id)
+        try:
+            headers = await self._headers(ctx, run_id)
+        except Exception as exc:  # noqa: BLE001 - signing failures fall back in process
+            logger.warning("tenant context token unavailable: %s", type(exc).__name__)
+            raise McpUnavailable("token_error") from exc
         for attempt in range(2):
             try:
                 response = await self._http().post(self.url, json=body, headers=headers)

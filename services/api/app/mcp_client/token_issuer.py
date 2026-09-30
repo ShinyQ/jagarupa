@@ -157,6 +157,7 @@ class TenantTokenIssuer:
         )
         signature = await self.signer.sign(hashlib.sha256(signing_input.encode("ascii")).digest())
         token = f"{signing_input}.{b64url(signature)}"
+        self._cache = {k: v for k, v in self._cache.items() if v.exp > now}
         self._cache[key] = _Cached(token=token, exp=claims["exp"])
         self.signed += 1
         return token
@@ -225,8 +226,7 @@ async def verify_token(token: str, keys: PublicKeys, *, now: float | None = None
         public = await keys.get(str(header.get("kid") or ""))
         if public is None:
             raise ValueError("unknown kid")
-        options = {"require": ["exp", "iat", "nbf", "iss", "aud"]}
-        kwargs: dict[str, Any] = {}
+        options: dict[str, Any] = {"require": ["exp", "iat", "nbf", "iss", "aud"]}
         if now is not None:
             options["verify_exp"] = False
             options["verify_nbf"] = False
@@ -239,7 +239,6 @@ async def verify_token(token: str, keys: PublicKeys, *, now: float | None = None
             issuer=ISSUER,
             leeway=SKEW_SECONDS,
             options=options,
-            **kwargs,
         )
         if now is not None:
             if claims["nbf"] - SKEW_SECONDS > now or claims["exp"] + SKEW_SECONDS < now:

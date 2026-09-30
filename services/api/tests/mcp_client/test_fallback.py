@@ -137,3 +137,14 @@ async def test_token_is_cached_per_tenant_and_run(tools):
     assert issuer.signed == 1
     await issuer.token(ctx, None)
     assert issuer.signed == 2
+
+
+class BrokenSigner(LocalSigner):
+    async def sign(self, digest: bytes) -> bytes:
+        raise RuntimeError("key vault down")
+
+
+async def test_signing_failure_falls_back(tools):
+    services = _services(tools, FakeServer(), BrokenSigner())
+    output, via = await services.save_asset(tools.env.ctx(TENANT_A), A["composed"], A["run"])
+    assert via == "in_process" and output["ok"] is True

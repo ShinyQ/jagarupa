@@ -143,6 +143,9 @@ async def _campaign_style(
             picked.append((record, "pinned"))
     via = "in_process"
     brand_id = state.brand.brand_id if state.brand else ""
+    # The MCP tool route reads the brand from the stored run (never from tool arguments), so
+    # the brand snapshot id must be persisted before style memory searches.
+    await state.save_run()
     if state.brief.styleMemory and len(picked) < slots:
         from app.campaign_library.style_memory import StyleBrief, StyleMemory
 
