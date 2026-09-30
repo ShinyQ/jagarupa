@@ -1,5 +1,5 @@
-import id from "../messages/id.json";
-import { expect, test } from "./fixtures/quota-guard";
+import id from "../../messages/id.json";
+import { expect, test } from "../fixtures/quota-guard";
 
 /**
  * Studio happy path on `dev` (006 T077): demo sign-in, fill a structured
