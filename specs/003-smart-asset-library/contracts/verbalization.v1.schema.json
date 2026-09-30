@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "required": ["category", "categoryConfidence", "productNameGuess", "variant", "scene", "props", "peopleCount", "hasText", "ocrText", "captionId", "captionEn", "tags", "framingScore", "framingIssues", "retakeTipIds"],
   "properties": {
-    "category": {"type": "string", "enum": ["product", "packaging", "logo", "store_front", "store_interior", "staff", "owner", "prop", "background", "lifestyle", "menu", "campaign_visual", "other"]},
+    "category": {"type": "string", "enum": ["product", "packaging", "logo", "store_front", "store_interior", "staff", "owner", "prop", "background", "lifestyle", "menu", "other"]},
     "categoryConfidence": {"type": "number", "minimum": 0, "maximum": 1},
     "productNameGuess": {"type": ["string", "null"], "maxLength": 80},
     "variant": {"type": ["string", "null"], "maxLength": 80},

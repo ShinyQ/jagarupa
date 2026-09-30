@@ -28,9 +28,9 @@
 ## Tenancy
 
 - [x] CHK014 Are all tenant-owned Cosmos containers required to start their partition key with `/tenantId` (events by `/runId`)? [Consistency, Spec §FR-011, Constitution II]
-- [x] CHK015 Is seeding restricted to fixed demo tenants and the first Admin, and required never to overwrite user changes? [Clarity, Spec §FR-038]
+- [x] CHK015 Is seeding restricted to the fixed demo tenant `t-umkm-busari`, and required never to overwrite user changes? [Clarity, Spec §FR-038]
 - [x] CHK016 Is running 001's live cross-tenant suite against dev after deploy required by the spec, not only the plan? [Coverage, Plan Testing]
-- [x] CHK017 Is the deferred External ID impact on 001's allowlist flow documented with a follow-up? [Traceability, Spec §FR-029]
+- [x] CHK017 Is it explicit that External ID and Google sign-in are never provisioned and that the allowlist applies to Entra ID accounts? [Traceability, Spec §FR-029]
 
 ## Model, Safety and Cost Ceilings
 

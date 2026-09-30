@@ -10,14 +10,14 @@ cd services/api && uv run pytest tests/brand -q -m "not live"  # CIEDE2000 and W
 bun run typecheck && bun run lint && node scripts/check-i18n.mjs   # brand.* and errors.BRANDKIT_* parity
 ```
 
-Expected: all green; the enterprise rubric fixture validates against `rubric.v1` unchanged.
+Expected: all green; the UMKM rubric validates against `rubric.v1` (pass 75, loop cap 2, no `tier` field).
 
 ## B. Seeded demo kit (US2, US3)
 
 1. Sign in with demo login as `t-umkm-busari` on the phone viewport; open "Merek".
 2. Expect version 1 active: logo variants, 5 named colors with contrast badges, font pairing, "Santai, kak", 4 presets with previews on Bu Sari's own photo, 5 do and 5 don't, "Aturan" summary (lulus 75, maksimal 2 putaran).
 3. Tap "Ubah", swap accent to another candidate, choose pairing 2, set sapaan "kamu", tap "Pakai Brand Kit ini". Expect version 2 active and a downloadable `brandbook.id.md`.
-4. `GET /api/v1/brand/resolved` (console debug page or api test client with a demo token) validates against `contracts/resolved-brand.v1.schema.json`; `rubric.refine.max_loops == 2`, `scoring.pass_threshold == 75`.
+4. `GET /api/v1/brand/resolved` (api test client with a demo token) validates against `contracts/resolved-brand.v1.schema.json`; `rubric.refine.max_loops == 2`, `scoring.pass_threshold == 75`.
 
 ## C. Live kit run (US1, SC-002)
 

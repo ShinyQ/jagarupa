@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "approvalId": "ap-01JAPPROVALBUSARI0001",
+  "state": "pending_approval",
+  "runId": "r-01JRUNBUSARI000000001",
+  "resultId": "cr-01JRESULTBUSARI0001",
+  "brandId": "b-busari-main",
+  "titleKey": "approval.title.campaign",
+  "titleParams": {
+    "product": "Keripik Singkong Pedas",
+    "goal": "Promo"
+  },
+  "round": 1,
+  "etag": "\"0a00b1c2-0000-0d00-0000-66fa00000000\"",
+  "runStartedBy": "u-demo",
+  "createdAt": "2026-09-30T03:05:00Z",
+  "decidedAt": null,
+  "revisionOf": null,
+  "supersededBy": null,
+  "allowedActions": [
+    "seller_approve",
+    "seller_revise",
+    "withdraw",
+    "confirm"
+  ],
+  "blockedReason": "open_items",
+  "eligibleAssets": [
+    {
+      "composedAssetId": "ca-01JCAIGFEED000000001",
+      "channelId": "ig_feed_4x5",
+      "contentHash": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+      "current": true,
+      "approved": false,
+      "auditRecordId": null
+    },
+    {
+      "composedAssetId": "ca-01JCAWASTATUS0000001",
+      "channelId": "wa_status_9x16",
+      "contentHash": "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
+      "current": true,
+      "approved": false,
+      "auditRecordId": null
+    }
+  ],
+  "excludedAssets": [
+    {
+      "composedAssetId": "ca-01JCASHOPEEMAIN00001",
+      "channelId": "shopee_main",
+      "reason": "blocker_finding",
+      "ruleIds": [
+        "CH-005"
+      ]
+    }
+  ],
+  "openItems": [
+    {
+      "kind": "major_unconfirmed",
+      "composedAssetId": "ca-01JCAIGFEED000000001",
+      "ruleId": "BPOM-FOOD-02",
+      "findingFingerprint": "9f2c4b7a1d3e5f60",
+      "stage": "final",
+      "messageKey": "rules.BPOM-FOOD-02.title"
+    }
+  ],
+  "decisions": [],
+  "libraryIndexing": "none",
+  "chainStatus": "intact"
+}

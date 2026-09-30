@@ -9,7 +9,6 @@
     "aud": "jr-mcp",
     "cls": "workflow",
     "tid": "t-umkm-busari",
-    "tier": "umkm",
     "run": "r-01JRUN0000000000000001",
     "iat": 1790720000,
     "nbf": 1790720000,

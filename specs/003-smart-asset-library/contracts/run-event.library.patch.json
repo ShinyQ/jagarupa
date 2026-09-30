@@ -13,7 +13,7 @@
       "properties": {
         "assetId": {"type": "string", "pattern": "^la-[0-9A-Za-z]{10,40}$"},
         "status": {"type": "string", "enum": ["ready", "needs_review", "duplicate", "quarantined", "failed"]},
-        "category": {"type": "string", "enum": ["product", "packaging", "logo", "store_front", "store_interior", "staff", "owner", "prop", "background", "lifestyle", "menu", "campaign_visual", "other"]},
+        "category": {"type": "string", "enum": ["product", "packaging", "logo", "store_front", "store_interior", "staff", "owner", "prop", "background", "lifestyle", "menu", "other"]},
         "qualityBand": {"type": "string", "enum": ["good", "fair", "poor"]},
         "skuClusterId": {"type": "string", "pattern": "^sku-[0-9A-Za-z]{10,40}$"},
         "duplicateOf": {"type": "string", "pattern": "^la-[0-9A-Za-z]{10,40}$"},

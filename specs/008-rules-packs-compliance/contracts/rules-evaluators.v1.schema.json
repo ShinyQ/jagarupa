@@ -44,9 +44,7 @@
           "type": "string",
           "enum": [
             "none",
-            "brief_no_conditions",
             "promo_matches_free_offer",
-            "source_and_period_supplied",
             "valid_halal_certificate"
           ],
           "default": "none",
@@ -189,38 +187,6 @@
               "no_bpom_when_pirt_only"
             ]
           }
-        }
-      }
-    },
-    "language": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "required",
-        "supplementOnly"
-      ],
-      "properties": {
-        "required": {
-          "type": "string",
-          "enum": [
-            "id"
-          ]
-        },
-        "supplementOnly": {
-          "type": "array",
-          "maxItems": 3,
-          "items": {
-            "type": "string",
-            "enum": [
-              "en"
-            ]
-          }
-        },
-        "minConfidence": {
-          "type": "number",
-          "minimum": 0.5,
-          "maximum": 1,
-          "default": 0.8
         }
       }
     },
@@ -384,7 +350,7 @@
         "generationConstraint": {
           "type": "string",
           "maxLength": 200,
-          "description": "Negative constraint handed to the Art Director shot spec, for example 'no banknotes or coins'."
+          "description": "Negative constraint handed to the Art Director shot spec, for example 'no halal logo'."
         }
       }
     },
@@ -400,8 +366,7 @@
           "enum": [
             "003",
             "007",
-            "009",
-            "010"
+            "009"
           ]
         },
         "ownerRuleIds": {

@@ -6,10 +6,9 @@ Extends the 001 and 003 data models. Cosmos database `jr`, container `brands` (h
 
 | Field | Type | Rules |
 |---|---|---|
-| `id`, `tenantId` | string | one brand per UMKM tenant in this feature; `tenantId` from `TenantContext` only, never returned to the browser |
+| `id`, `tenantId` | string | one brand per tenant (no sub-brands); `tenantId` from `TenantContext` only, never returned to the browser |
 | `name` | string | 1 to 80 chars; defaults to tenant display name |
-| `tier` | enum `umkm`, `enterprise` | copied from tenant at creation |
-| `source` | enum `auto_brand_kit`, `brand_book_pdf` | this feature writes `auto_brand_kit` only |
+| `source` | enum `auto_brand_kit` | the only brand source (no tier field; `brand_book_pdf` removed by descope) |
 | `status` | enum `none`, `draft_only`, `active` | derived: `active` iff `activeVersion != null` |
 | `activeVersion` | int or null | points to a `brand_kit_version` |
 | `latestVersion` | int | 0 before the first confirm; monotonic |
@@ -30,7 +29,7 @@ Immutable after create. Shape: [brand-kit-version.v1](contracts/brand-kit-versio
 |---|---|---|
 | `schemaVersion` | const 1 | |
 | `brandId`, `version` | string, int >= 1 | `version == n` in the id |
-| `tier`, `source` | enums | as Brand |
+| `source` | enum | as Brand |
 | `profile` | Profile | below |
 | `rubric` | Rubric | [rubric.v1](contracts/rubric.v1.schema.json), section 12 shape |
 | `rulesPacks` | RulesPackRef[] | 1 to 30 |
@@ -52,7 +51,7 @@ Immutable after create. Shape: [brand-kit-version.v1](contracts/brand-kit-versio
 | `logo` | object | `{source upload|wordmark, assetId|null, quality {status ok|needs_retake, tipIds[], shortEdgePx, foregroundRatio}, lettering geometric_sans|humanist_sans|rounded|serif|script|handwritten|none}` |
 | `palette` | object | `{colors: [{key, role primary|secondary|accent|neutral, hex ^#[0-9A-F]{6}$, nameId, nameEn, provenance extracted|derived|seller, areaShare}], candidates: [{index, hex, areaShare, from logo|product|both}] (<= 8), approvedPairs: [{text key, background key, ratio >= 4.5}]}`; 5 to 8 colors; 1 or 2 primary; exactly 2 neutrals derived unless seller replaced |
 | `typography` | object | `{headline {family, weight}, body {family, weight}, legal {family, weight}, alternates: [{headline, body, legal}] (2)}`; families in the whitelist enum |
-| `tone` | object | `{principles [{id, en}] (3), register santai_umkm|formal_bank|gaul_muda, sapaan kak|kamu|Anda, emojiMax 0..3, exclamationMax 1, captionMaxWords 60, samples [{id, en}] (3), voiceSamples string[] (0..10), reviewFlag bool}` |
+| `tone` | object | `{principles [{id, en}] (3), register santai_umkm|formal_baku|gaul_muda, sapaan kak|kamu|Anda, emojiMax 0..3, exclamationMax 1, captionMaxWords 60, samples [{id, en}] (3), voiceSamples string[] (0..10), reviewFlag bool}` |
 | `photography` | object | `{lighting, backgrounds[], props[], angle, grade, sceneLibrary [{id, en}] (5)}` (Bahasa text with EN rendering) |
 | `stylePresets` | array | 4 to 6 `{presetId, default bool, lut LutRecipe}`; exactly one default; includes `hp_jujur` |
 | `do`, `dont` | `{id, en}[]` | exactly 5 each |
@@ -61,7 +60,7 @@ Immutable after create. Shape: [brand-kit-version.v1](contracts/brand-kit-versio
 
 LutRecipe: `{base warm_natural|neutral_muted|warm_lifted|minimal|brand_paper, temperatureK -800..800, tint -20..20, saturation 0.7..1.1, contrast 0.85..1.15, blackLift 0..0.08, grainSigma 0..4, vignettePct 0..15, sharpenPercent 0..80, paperColorKey|null}`.
 
-RulesPackRef: `{packId ^[a-z]+/[a-z0-9-]+$, version int >= 1, scope global|tier|category|channel|brand, reason string, resolved bool}` (resolved is always false until 008).
+RulesPackRef: `{packId ^[a-z]+/[a-z0-9-]+$, version int >= 1, scope global|category|channel|brand, reason string, resolved bool}` (resolved is always false until 008).
 
 ## Brand Kit Draft (`brands`, `type: "brand_kit_draft"`, `id: "bkd-<ulid>"`)
 
@@ -97,7 +96,7 @@ Derived at read time per product: `halal: {status valid|expiring|expired|none, c
 
 ## Resolved Brand (not stored; [resolved-brand.v1](contracts/resolved-brand.v1.schema.json))
 
-`{schemaVersion 1, brandId, kitVersion, tier, source, profile, rubric, rules_packs, regulated {revision, products [{skuClusterId, halal {...}, registrations []}]}, warnings []}`. The field name `rules_packs` matches the constitution and doc 19 wording.
+`{schemaVersion 1, brandId, kitVersion, source, profile, rubric, rules_packs, regulated {revision, products [{skuClusterId, halal {...}, registrations []}]}, warnings []}`. The field name `rules_packs` matches the constitution and doc 19 wording.
 
 ## Run event addition
 
@@ -105,8 +104,8 @@ Derived at read time per product: `halal: {status valid|expiring|expired|none, c
 
 ## Configuration data
 
-- `services/api/config/tiers.yaml` additions: `runKindPrices.brand_kit: 0`; per tier `brandKit: {autoEnabled (umkm true, enterprise false), maxActiveRuns 1, maxRunsPer24h (umkm 5, enterprise 10), minProducts 3, maxProducts 10}`.
-- `services/api/config/brand/`: `fonts.yaml`, `style_presets.yaml`, `registers.yaml`, `context_pack.id.yaml`, `category_packs.yaml`, `channel_packs_refs.yaml`, `rubric_templates/umkm-default.v1.yaml`, `rule_ids.yaml`, `banned_phrases.yaml` (doc 20 EN and ID lists), `regulated.yaml`, `tips.yaml`.
+- 001 pricing config (`config/platform.yaml`) addition: `runKindPrices.brand_kit: 0`. Kit limits (one set, no tier) in `services/api/config/brand/limits.yaml`: `{maxActiveRuns 1, maxRunsPer24h 5, minProducts 3, maxProducts 10}`.
+- `services/api/config/brand/`: `fonts.yaml`, `style_presets.yaml`, `registers.yaml`, `context_pack.id.yaml`, `category_packs.yaml`, `channel_packs_refs.yaml`, `rubric_templates/umkm-default.v1.yaml`, `rule_ids.yaml`, `banned_phrases.yaml` (doc 20 EN and ID lists), `regulated.yaml`, `tips.yaml`, `limits.yaml`.
 
 ## Blob layout (`brandkits`)
 
@@ -118,7 +117,7 @@ Derived at read time per product: `halal: {status valid|expiring|expired|none, c
 
 ## Relationships
 
-- Tenant 1..1 Brand (UMKM, this feature); Brand 1..n Brand Kit Version; Brand 0..1 Brand Kit Draft; Brand 1..1 Brand Regulated.
+- Tenant 1..1 Brand; Brand 1..n Brand Kit Version; Brand 0..1 Brand Kit Draft; Brand 1..1 Brand Regulated.
 - Profile products n..1 SkuCluster (003); logo 0..1 LibraryAsset (003); halal certificate n..n SkuCluster; registration n..1 SkuCluster; certificate photo 0..1 LibraryAsset.
 - Kit Run 0..1 Draft; Version 0..1 source run.
-- Later: runs of 006 pin `{brandId, kitVersion, regulatedRevision}`; 008 resolves `rules_packs`; 012 writes Brand and Version documents with `source: brand_book_pdf` in the same container and schema.
+- Later: runs of 006 pin `{brandId, kitVersion, regulatedRevision}`; 008 resolves `rules_packs`.

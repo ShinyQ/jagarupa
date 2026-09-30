@@ -12,7 +12,7 @@ Chosen focus and assumptions (autonomous run, no user questions): audience is th
 - [x] CHK002 Does the cross-tenant requirement enumerate every operation, including kit start with foreign asset ids, resolve, brand book links and regulated data? [Coverage, Spec §FR-054]
 - [x] CHK003 Is the response for another tenant's resources defined as indistinguishable from nonexistent? [Clarity, Spec §FR-053, contracts/error-codes.md]
 - [x] CHK004 Are kit input assets required to be re-checked for tenant ownership and eligibility at admission and again at run start? [Completeness, Spec §FR-002, contracts/error-codes.md BRANDKIT_INPUT_INELIGIBLE]
-- [x] CHK005 Is it specified where brand kit files live so that UMKM files never enter the shared enterprise knowledge source? [Completeness, Spec §FR-047, Research R9]
+- [x] CHK005 Is it specified where brand kit files live and that no per-tenant knowledge source receives them? [Completeness, Spec §FR-047, Research R9]
 - [x] CHK006 Are events required to exclude tenant ids, colors, text and links? [Clarity, contracts/run-event.brandkit.patch.json]
 
 ## Privacy and residency
@@ -36,7 +36,7 @@ Chosen focus and assumptions (autonomous run, no user questions): audience is th
 
 ## Rules as data and model ceilings
 
-- [x] CHK020 Are the UMKM rubric values (weights, pass mark, loop cap, gates, forbidden colors) specified as template data with tier differences only in data? [Consistency, Spec §FR-025 to §FR-028, Constitution III]
+- [x] CHK020 Are the UMKM rubric values (weights, pass mark, loop cap, gates, forbidden colors) specified as template data with no tier field? [Consistency, Spec §FR-025 to §FR-028, Constitution III]
 - [x] CHK021 Is the behavior for rules packs not yet authored by 008 defined (unresolved placeholders, not dropped)? [Edge Case, Spec §FR-030]
 - [x] CHK022 Are model deployments and efforts for both calls pinned, with fallback, and is any image model call excluded? [Clarity, Spec §FR-015, Plan Constraints]
 - [x] CHK023 Is it specified that models cannot introduce colors or fonts and that the validator enforces it? [Measurability, Spec §FR-016, §FR-024, SC-003]

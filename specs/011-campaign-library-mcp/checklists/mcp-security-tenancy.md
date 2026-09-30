@@ -4,7 +4,7 @@
 **Created**: 2026-09-30
 **Feature**: [spec.md](../spec.md)
 
-Chosen focus (autonomous, no user input): security and tenancy of an externally reachable MCP server (constitution II, XI; doc 15 risks), contract flatness and freezing (XIII), approval boundary (V, 010 FR-032), style reference safety (VI), observability (X) and the campaign library UX with i18n and accessibility (VII, XII). Depth: formal release gate. Audience: PR reviewers and implementers of 011 and consumers in 006, 010 and 012. Assumptions: Foundry agent definition (012) is judged only as an interface; rate limit values are judged for completeness and configurability, not for capacity sizing.
+Chosen focus (autonomous, no user input): security and tenancy of an externally reachable MCP server (constitution II, XI; doc 15 risks), contract flatness and freezing (XIII), approval boundary (V, 010 FR-032), style reference safety (VI), observability (X) and the campaign library UX with i18n and accessibility (VII, XII). Depth: formal release gate. Audience: PR reviewers and implementers of 011 and consumers in 006, 008 and 010. Assumptions: Foundry agent definition (`jr-playbook-agent`, 008) is judged only as an interface; rate limit values are judged for completeness and configurability, not for capacity sizing.
 
 ## Requirement Completeness
 
@@ -15,7 +15,7 @@ Chosen focus (autonomous, no user input): security and tenancy of an externally 
 - [ ] CHK005 Are audit entries listed for every write and security-relevant event (save, G3 drop, key rotation, style reference use)? [Completeness, Spec §FR-033]
 - [ ] CHK006 Are index field additions and their writers (011 save, 010 add_approved) specified? [Completeness, Spec §FR-046, contracts/assets-idx.campaign-fields.json]
 - [ ] CHK007 Are empty, loading, error and unavailable-search states defined for the grid, detail, "Mirip ini" and the Studio style section? [Completeness, Spec §FR-035, US3-4, US4-6, Edge Cases]
-- [ ] CHK008 Are role permissions for viewing, reusing and opening the audit link specified for both tiers and demo sessions? [Completeness, Spec §FR-040]
+- [ ] CHK008 Are permissions for viewing, reusing and opening the audit link specified for the tenant owner and demo sessions? [Completeness, Spec §FR-040]
 
 ## Requirement Clarity
 
@@ -47,7 +47,7 @@ Chosen focus (autonomous, no user input): security and tenancy of an externally 
 - [ ] CHK025 Are requirements defined for approved assets later deleted, consent changes and approval withdrawal reaching all tool results and the UI? [Coverage, Edge Cases, Spec §FR-047]
 - [ ] CHK026 Are replay runs and re-composed assets addressed for save and idempotency? [Coverage, Edge Cases, data-model §1]
 - [ ] CHK027 Are oversized inputs (4 MiB transport cap versus the 009 inline image limit) addressed? [Coverage, Spec §FR-007, US7-3]
-- [ ] CHK028 Is behavior defined for tenants with several brands in style memory and pins? [Coverage, Edge Cases, Spec §FR-041]
+- [ ] CHK028 Is it specified that style memory and pins are limited to the brief's brand? [Coverage, Spec §FR-041, §FR-042]
 
 ## Security and Privacy
 
@@ -67,5 +67,5 @@ Chosen focus (autonomous, no user input): security and tenancy of an externally 
 
 ## Dependencies and Assumptions
 
-- [ ] CHK039 Is the dependency on 012 for `jr-brand-agent` creation and guardrail attachment stated with a fallback verification path? [Dependency, Assumptions, quickstart §5]
+- [ ] CHK039 Is the dependency on 008 for `jr-playbook-agent` creation, guardrail attachment and the in-app approval denial stated with a fallback verification path? [Dependency, Assumptions, Spec §FR-048, quickstart §5]
 - [ ] CHK040 Is the assumption that demo library content comes only from real human approvals stated and reflected in the quickstart? [Assumption, Assumptions, quickstart Prerequisites]

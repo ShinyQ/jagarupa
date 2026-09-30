@@ -42,7 +42,7 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 - [ ] T010 Update `infra/modules/app/mcp.bicep` (max replicas 1 on `dev`, settings `MCP_TENANT_KEY_SECRETS`, `MCP_SIGNER_KEY_ID`, `INTERNAL_API_URL`, `API_AUDIENCE`, `AZURE_KEY_VAULT_ENDPOINT`) and the api settings (`API_TOOL_CALLER_OIDS`, `MCP_SIGNER_KEY_ID`) in `infra/modules/app/api.bicep`; update the app settings tables in `docs/deployment/04-*.md`
 - [ ] T011 Create `infra/modules/security/keyvault-mcp.bicep`: EC P-256 key `mcp-tenant-context-signer` (non-exportable), Key Vault Crypto User on the key for `id-jr-api` and `id-jr-mcp`, Key Vault Secrets User on `mcp-key-*` for `id-jr-mcp`; Key Vault Crypto User on the key for the Operator principal (`dev` only, used by the live check); remove the `id-jr-mcp` data role assignments M1 to M5 from the 002 role module and update the role matrix in `docs/deployment/04-*.md`
 - [ ] T012 [P] Implement post-provision step `infra/hooks/postprovision.d/33_campaign_index.py` merging `assets-idx.campaign-fields.json` into `infra/data/search/assets-idx.json` and updating the index additively (no recreate)
-- [ ] T013 [P] Implement post-provision step `infra/hooks/postprovision.d/34_mcp_tenant_keys.py` creating `mcp-key-t-bank-nusantara-prima` when absent (value never printed) and the operator script `infra/scripts/mcp-tenant-key.sh create|rotate|list <tenantId>` (dual window, audit via api operator route)
+- [ ] T013 [P] Implement post-provision step `infra/hooks/postprovision.d/34_mcp_tenant_keys.py` creating `mcp-key-t-umkm-busari` when absent (value never printed) and the operator script `infra/scripts/mcp-tenant-key.sh create|rotate|list <tenantId>` (dual window, audit via api operator route)
 - [ ] T014 Implement `services/api/app/mcp_client/token_issuer.py` (ES256 via `CryptographyClient.sign` with `id-jr-api`, claims per `tenant-context-token.v1`, cache per (tenant, run) until 60 s before expiry, only from a `TenantContext`) and `services/api/app/tenancy/tool_context.py` (`ToolContext` from internal headers, caller oid in `API_TOOL_CALLER_OIDS`, workflow token re-verify with `tid` equal to `X-JR-Tool-Tenant`, tenant active check, system actor `mcp:<class>`)
 - [ ] T015 Add the caller guard to the api auth middleware in `services/api/app/tenancy/caller_trust.py`: MCP identity allowed only on `/internal/v1/tools/*`, web identity refused there (`TOOL_CALLER_FORBIDDEN`)
 - [ ] T016 Create `services/api/app/api/internal/tools.py` (four thin POST routes validating bodies against the frozen input schemas, returning output schemas) wired to service stubs that raise `NotImplementedError` until each story lands
@@ -100,7 +100,7 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 
 - [ ] T042 [P] [US2] Extend `services/api/tests/tenancy/test_tools_cross_tenant.py` to `list_campaigns`, `validate_channel_spec` (foreign image reference, path traversal, foreign composed asset id) and `find_similar_assets` scopes `library` and `saved`, for both caller classes
 - [ ] T043 [P] [US2] End-to-end in-process test `services/mcp/tests/tenancy/test_tools_via_mcp.py` running the MCP app against the api tool routes in process (ASGI transport) with the harness from T028, proving the tenant flows only from token or key for every tool
-- [ ] T044 [US2] Implement `services/api/scripts/mcp_live_check.py` (live matrix on `dev`: workflow token of one demo tenant and tenant key of the other against every tool, refusal cases, p95 latency per tool and caller class reported against SC-005, no image generation, `--plant-injection` mode for US6) and add it to the CD workflow's post-deploy smoke step in `.github/workflows/deploy.yml` (merge and manual only)
+- [ ] T044 [US2] Implement `services/api/scripts/mcp_live_check.py` (live matrix on `dev`: tenant key of `t-umkm-busari` and workflow token of tenant B (the second UMKM test tenant), plus tenant B's `dev`-only tenant key and a workflow token of `t-umkm-busari`, against every tool, refusal cases, p95 latency per tool and caller class reported against SC-005, no image generation, `--plant-injection` mode for US6) and add it to the CD workflow's post-deploy smoke step in `.github/workflows/deploy.yml` (merge and manual only)
 
 **Checkpoint**: SC-001 and SC-002 verified on PR and on `dev`.
 
@@ -108,7 +108,7 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 
 ## Phase 5: User Story 3 - People browse the approved campaign library with filters (Priority: P1)
 
-**Goal**: "Kampanye" grid, filters and detail on both surfaces.
+**Goal**: "Kampanye" grid, filters and detail in the seller app (mobile-first, also on desktop).
 
 **Independent Test**: quickstart section 4 steps 1 and 2.
 
@@ -122,11 +122,11 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 - [ ] T047 [US3] Implement public routes in `services/api/app/api/v1/campaign_library.py` (list, detail with allowed actions and audit link per 010 permissions, read links via the 001 helper)
 - [ ] T048 [US3] Implement the `list_campaigns` internal route and MCP handler `services/mcp/app/tools/list_campaigns.py` over the same service (no links in output)
 - [ ] T049 [P] [US3] Implement Server Actions `lib/actions/campaign-library/{campaigns,detail}.actions.ts` returning `ActionResult` via `internalFetch`
-- [ ] T050 [P] [US3] Build components `components/campaign-library/{campaign-card,campaign-grid,campaign-filters,campaign-detail,empty-state}.tsx` (Fluent 2 pure flat, `data-table-shell` and `pagination-bar` for the console list view, filter sheet on mobile, alt text from captions, badges with text not color alone)
-- [ ] T051 [US3] Add pages `app/(seller)/app/campaigns/{page.tsx,[campaignId]/page.tsx}` (reached from the library "Foto | Kampanye" tab switcher) and `app/(console)/console/campaigns/{page.tsx,[campaignId]/page.tsx}`, plus nav entries in `lib/nav/`
+- [ ] T050 [P] [US3] Build components `components/campaign-library/{campaign-card,campaign-grid,campaign-filters,campaign-detail,empty-state}.tsx` (Fluent 2 pure flat, `data-table-shell` and `pagination-bar` for the wide-screen list view, filter sheet on mobile, alt text from captions, badges with text not color alone)
+- [ ] T051 [US3] Add pages `app/(seller)/app/campaigns/{page.tsx,[campaignId]/page.tsx}` (reached from the library "Foto | Kampanye" tab switcher; responsive for desktop, no console route), plus nav entries in `lib/nav/`
 - [ ] T052 [US3] Extend 010 `services/api/app/library/approved.py` (`add_approved`) to fill `approvedRole`, `campaignId`, `runId`, `candidateId`, `composedAssetId`, `channelId`, `occasion`, `goal`, `brandId`, `presetId`, `approvedAt`, `finalScore`, `campaignLabel` on both entries
 
-**Checkpoint**: both surfaces list, filter and open approved campaigns of the session tenant only.
+**Checkpoint**: the seller app lists, filters and opens approved campaigns of the session tenant only, on phone and desktop.
 
 ---
 
@@ -147,24 +147,24 @@ Web app at repo root (`app/`, `components/`, `lib/`, `messages/`), api in `servi
 - [ ] T056 [US4] Implement brief pin validation and base mapping in `services/api/app/campaign/admission.py` (006 additive: `styleReferenceAssetIds`, `styleMemory`)
 - [ ] T057 [P] [US4] Implement Server Actions `lib/actions/campaign-library/{similar,style-memory}.actions.ts` and add `POST /api/v1/campaign-library/similar` to the read-equivalent list in `lib/demo/demo.config.ts`
 - [ ] T058 [P] [US4] Build `components/campaign-library/{similar-strip,reuse-style-button}.tsx` (reason labels from `campaignLibrary.reasons.*`, scope switch to library, reuse visible only with campaign create permission)
-- [ ] T059 [US4] Build `components/campaign/brief/style-references.tsx` in the 006 Studio brief on both surfaces (pinned thumbnails "Dipilih", memory preview "Dari kampanye sebelumnya", toggle, remove pin, no-approved state) and prefill from "Pakai gayanya" via a `styleRef` query parameter resolved server-side
+- [ ] T059 [US4] Build `components/campaign/brief/style-references.tsx` in the 006 Studio brief (mobile-first, also on desktop; pinned thumbnails "Dipilih", memory preview "Dari kampanye sebelumnya", toggle, remove pin, no-approved state) and prefill from "Pakai gayanya" via a `styleRef` query parameter resolved server-side
 - [ ] T060 [US4] Show style references and their source in the 006 run timeline and result views (`components/campaign/timeline/*`) from `campaign.style_refs_selected`
 
 **Checkpoint**: a new brief with one pin and memory on produces the expected reference set.
 
 ---
 
-## Phase 7: User Story 5 - Foundry brand agent and other MCP clients (Priority: P2)
+## Phase 7: User Story 5 - Foundry playbook agent and other MCP clients (Priority: P2)
 
-**Goal**: `jr-mcp` bound to the bank tenant key with read-only tools.
+**Goal**: `jr-mcp` bound to the `t-umkm-busari` tenant key with read-only tools, attached to `jr-playbook-agent` (008) behind approval `always`.
 
 **Independent Test**: quickstart section 5.
 
-- [ ] T061 [US5] Implement `infra/hooks/postprovision.d/35_foundry_jr_mcp.py` (update `jr-mcp` connection to target `/mcp` with custom key `x-api-key` from `mcp-key-t-bank-nusantara-prima`; if `jr-brand-agent` exists, set its MCP tool `server_label=jagarupa_campaigns`, `allowed_tools` = three read tools, `require_approval=never`; otherwise print a warn line), idempotent
+- [ ] T061 [US5] Implement `infra/hooks/postprovision.d/35_foundry_jr_mcp.py` (update `jr-mcp` connection to target `/mcp` with custom key `x-api-key` from `mcp-key-t-umkm-busari`; if `jr-playbook-agent` (008) exists, set its MCP tool `server_label=jagarupa_campaigns`, `allowed_tools` = three read tools, `require_approval=always`; otherwise print a warn line), idempotent; add a test in `services/api/tests/campaign_library/test_playbook_approval_gate.py` that the 008 in-app agent client answers every `jagarupa_campaigns` approval request with `approve=false` (US5 scenario 6)
 - [ ] T062 [US5] Implement connection-class screening in `services/api/app/campaign_library/screening.py` (Prompt Shields `text:shieldPrompt` over captions, labels and product names as documents, chunked, drop attacked items with `droppedForSafety`, fail closed by withholding text, usage ledger entries) and apply it in the internal routes for caller class `connection`
-- [ ] T063 [US5] Document the agent attachment and `jr-guardrail` tool controls for 012 in `docs/deployment/05-*.md` and `.agent/docs/agents-and-tools.md` (MCP section: tools, caller classes, keys, connection)
+- [ ] T063 [US5] Document the `jr-playbook-agent` (008) attachment, the approval gate and `jr-guardrail` tool controls in `docs/deployment/05-*.md` and `.agent/docs/agents-and-tools.md` (MCP section: tools, caller classes, keys, connection)
 
-**Checkpoint**: Foundry (or an MCP client with the tenant key) lists 3 tools and reads only the bank tenant's campaigns.
+**Checkpoint**: Foundry (or an MCP client with the tenant key) lists 3 tools and reads only `t-umkm-busari`'s campaigns; the in-app "Tanya aturan" path never calls them.
 
 ---
 
@@ -238,7 +238,7 @@ then T046 service > T047 routes > T048 tool > T051 pages
 1. Phases 1 and 2.
 2. US1: save and style memory through MCP with fallback and trace.
 3. US2: isolation proof on PR and `dev`.
-4. US3: "Kampanye" on both surfaces.
+4. US3: "Kampanye" in the seller app (phone and desktop).
 5. Stop and validate with quickstart sections 1, 3, 4 and 6.
 
 ### Incremental Delivery

@@ -6,20 +6,20 @@
 
 **Status**: Draft
 
-**Input**: User description: "Smart Asset Library for both tiers (UMKM hero). Mobile bulk upload of 3 to 20+ phone photos plus logo; originals stored in Blob (Indonesia Central) with consent tags; ingest pipeline as background job with progress events: GPT-6 Luna vision verbalization and auto-categorization (product, logo, store, staff, prop, packaging, lifestyle...) using the 08 section 2.1 tag schema, SKU clustering, dedupe (pHash + Azure Vision multimodal embeddings 4.0), quality score (blur, light, resolution, framing) with Bahasa retake tips, product segmentation to cutouts (rembg/BiRefNet CPU in api) stored in `cutouts`, people consent tags; push-mode AI Search index `assets-idx` (tenant_id filter injected server-side, hybrid + semantic ranker, text-embedding-3-large on verbalization, image vector); library UI (grid by category/SKU, filters, detail with tags edit, merge/split SKU cluster, delete, retake guidance), find-similar ("more like this") in-app; LibraryAsset record contract frozen for later features (composition references, brand kit, MCP find_similar_assets in 011). Enterprise tier: same library for campaign assets. Cross-tenant isolation tests. Out of scope: brand kit synthesis (004), MCP server (011)."
+**Input**: User description: "Smart Asset Library for UMKM sellers. Mobile bulk upload of 3 to 20+ phone photos plus logo; originals stored in Blob (Indonesia Central) with consent tags; ingest pipeline as background job with progress events: GPT-6 Luna vision verbalization and auto-categorization (product, logo, store, staff, prop, packaging, lifestyle...) using the 08 section 2.1 tag schema, SKU clustering, dedupe (pHash + Azure Vision multimodal embeddings 4.0), quality score (blur, light, resolution, framing) with Bahasa retake tips, product segmentation to cutouts (rembg/BiRefNet CPU in api) stored in `cutouts`, people consent tags; push-mode AI Search index `assets-idx` (tenant_id filter injected server-side, hybrid + semantic ranker, text-embedding-3-large on verbalization, image vector); library UI (grid by category/SKU, filters, detail with tags edit, merge/split SKU cluster, delete, retake guidance), find-similar ("more like this") in-app; LibraryAsset record contract frozen for later features (composition references, brand kit, MCP find_similar_assets in 011). Cross-tenant isolation tests. Out of scope: brand kit synthesis (004), MCP server (011)."
 
 ## Context
 
-The Smart Asset Library is the seller's reusable, searchable "brand memory": the UMKM hero moment of the demo ("dump the gallery") and the library-first foundation that every later generating feature composes from (constitution VII, IV). It depends on feature 001 (tenancy from the session, roles, the run lifecycle with resumable progress events, credits ledger, fair queue, tenant-scoped storage path helper with short-lived per-file read links, audit entries, i18n, the two surfaces) and feature 002 (the `dev` environment: storage containers `originals`, `library`, `cutouts`; data container `assets` partitioned by tenant then id; the search index `assets-idx` in Sweden Central with a filterable tenant field, a text vector and an image vector; the Vision resource in East US; the `chat` and `chat-fallback` model deployments and `embed`; app identities and roles; the post-provision extension point).
+The Smart Asset Library is the seller's reusable, searchable "brand memory": the UMKM hero moment of the demo ("dump the gallery") and the library-first foundation that every later generating feature composes from (constitution VII, IV). It depends on feature 001 (tenancy from the session, roles, the run lifecycle with resumable progress events, credits ledger, fair queue, tenant-scoped storage path helper with short-lived per-file read links, audit entries, i18n, the seller app) and feature 002 (the `dev` environment: storage containers `originals`, `library`, `cutouts`; data container `assets` partitioned by tenant then id; the search index `assets-idx` in Sweden Central with a filterable tenant field, a text vector and an image vector; the Vision resource in East US; the `chat` and `chat-fallback` model deployments and `embed`; app identities and roles; the post-provision extension point).
 
-Sources of truth: `docs/research/business/08-differentiation.md` section 2.1 (tag schema), `docs/research/technical/14-multimodal-rag.md` (push-mode index, hybrid plus semantic, image vector), `19-auto-brand-kit-and-umkm-flow.md` (ingest, segmentation, fidelity inputs, isolation), `20-anti-ai-slop.md` (library-first), `21-region-placement.md` (Vision East US, Search Sweden Central, what leaves Indonesia), `docs/research/business/07-umkm-segment.md` and `03-personas-and-jtbd.md` (personas, UX, consent), `docs/deployment/00-conventions.md`, constitution v1.0.0.
+Sources of truth: `docs/research/business/08-differentiation.md` section 2.1 (tag schema), `docs/research/technical/14-multimodal-rag.md` (push-mode index, hybrid plus semantic, image vector), `19-auto-brand-kit-and-umkm-flow.md` (ingest, segmentation, fidelity inputs, isolation), `20-anti-ai-slop.md` (library-first), `21-region-placement.md` (Vision East US, Search Sweden Central, what leaves Indonesia), `docs/research/business/07-umkm-segment.md` and `03-personas-and-jtbd.md` (personas, UX, consent), `docs/deployment/00-conventions.md`, constitution v2.0.0 (UMKM only; banking / enterprise hard-removed 2026-09-30).
 
 Terms used below:
 
 - **Library asset**: one uploaded image (photo or logo) in a tenant's library, with its derived working copy, thumbnail, tags, scores and optional product cutout.
 - **Ingest**: the background processing of newly uploaded assets (normalize, safety screen, describe and categorize, score quality, fingerprint, find duplicates, cut out products, group into products, make searchable), reported live as run progress events.
 - **Verbalization**: a short structured description of the image written by the vision model in Bahasa Indonesia and English, used for categorization, search and later composition.
-- **SKU cluster** ("Produk" in the UI): a group of library assets that show the same sellable product (same item, possibly different angles or variants); for enterprise it groups assets of the same product line or campaign.
+- **SKU cluster** ("Produk" in the UI): a group of library assets that show the same sellable product (same item, possibly different angles or variants).
 - **Duplicate group**: assets that are the same photo or a near-identical shot; one is the primary, the others are hidden duplicates.
 - **Cutout**: the product's original pixels with a transparent background, produced by segmentation, stored for later composite-back.
 - **Retake tip**: a stable, catalogued, localized piece of advice (for example "Foto ulang dekat jendela, pagi hari") attached to a low-quality asset.
@@ -30,11 +30,17 @@ Terms used below:
 
 ### Session 2026-09-30
 
-- Q: How are photos that show people handled by default, and how is consent recorded? → A: Assets with detected people get consent status `unknown` and are visible in the library but excluded from composition references and find-similar results offered for composition until the seller (or an enterprise Marketing or Designer member) confirms consent per asset with an attestation tap; `declined` assets stay excluded; no face identification or face embeddings are ever created (assumed, pending user review).
-- Q: Does library ingest consume credits, and what bounds its cost? → A: Ingest costs 0 credits (like the brand kit in doc 19) but is bounded by configurable per-tier caps: at most 30 files per upload batch, UMKM at most 300 active library assets and 150 ingested photos per rolling 30 days, enterprise at most 5000 active assets and 2000 per 30 days; actual model usage is still recorded on the run (assumed, pending user review).
+- Q: How are photos that show people handled by default, and how is consent recorded? → A: Assets with detected people get consent status `unknown` and are visible in the library but excluded from composition references and find-similar results offered for composition until the seller (tenant owner) confirms consent per asset with an attestation tap; `declined` assets stay excluded; no face identification or face embeddings are ever created (assumed, pending user review).
+- Q: Does library ingest consume credits, and what bounds its cost? → A: Ingest costs 0 credits (like the brand kit in doc 19) but is bounded by configurable caps: at most 30 files per upload batch, at most 300 active library assets and 150 ingested photos per rolling 30 days (the enterprise caps were removed by the 2026-09-30 descope); actual model usage is still recorded on the run (assumed, pending user review).
 - Q: What does deleting a library asset remove? → A: Hard delete of every stored file (original, working copy, thumbnail, cutout) and the search entry within 1 minute, keeping only a minimal tombstone record (id, content hash, category, deleted by, deleted at) so audit lineage of already approved outputs stays resolvable; no restore (assumed, pending user review).
 - Q: What may demo sessions do in the library? → A: Demo sessions may upload, re-ingest, edit tags, set consent, and merge or split products (needed for the live "dump the gallery" demo); deleting assets stays refused with the demo read-only message; each demo tenant is seeded with a fictional, consented starter library (assumed, pending user review).
 - Q: How are duplicates handled automatically? → A: Exact and near-identical duplicates are grouped automatically and reversibly: the best-quality shot stays primary and visible, the others are hidden behind a "n duplikat" badge, excluded from search and find-similar, and never deleted without the user's action; the user can mark "bukan duplikat" to split them out (assumed, pending user review).
+
+### Session 2026-09-30 (descope)
+
+- Q: Does the library still serve a banking / enterprise tier? → A: No. Banking / enterprise is hard-removed from the product: no enterprise console library, no bank tenant (`t-bank-nusantara-prima`), no bank roles, no campaign-visual category, no enterprise blob container layout. User Story 8 is removed.
+- Q: Is there still a tier concept for library caps? → A: No. There is a single UMKM product with one set of caps held in `config/library.yaml` (30 files per batch, 10 MB per file, 300 active assets, 150 ingested photos per rolling 30 days); no `tier` field anywhere.
+- Q: Who may change the library? → A: The tenant `owner` only (single-seller tenant, signed in with Microsoft Entra ID or the demo login for `t-umkm-busari`); the in-app members screen and the Marketing, Designer, Compliance and Admin roles are removed.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -162,19 +168,7 @@ From any asset the user taps "Mirip ini" and sees up to 12 assets from their own
 
 ---
 
-### User Story 8 - Enterprise console library for campaign assets (Priority: P3)
-
-A bank Marketing or Designer member uses the same library in the desktop console to upload past campaign visuals, product photos, branch photos and people photos for campaigns, with the same categorization, quality, duplicates, products (used as product lines), cutouts, consent, search and find similar. Compliance and Admin members can browse and search but not change the library.
-
-**Why this priority**: One engine, two tiers; the enterprise library matters for style references later but the UMKM flow is the hero.
-
-**Independent Test**: Sign in as the demo enterprise tenant, upload a few campaign visuals from the desktop console, verify ingest and the grid, and verify role restrictions for a Compliance-only member.
-
-**Acceptance Scenarios**:
-
-1. **Given** an enterprise Marketing member in the console, **When** they drag and drop 10 files, **Then** ingest runs with the same live progress and results as the seller app, and past campaign visuals are categorized as campaign visuals.
-2. **Given** an enterprise Compliance-only member, **When** they open the library, **Then** they can browse, search and use "Mirip ini", but upload, edit, merge, split, consent and delete controls are absent and the service refuses those actions with a role error.
-3. **Given** enterprise and UMKM tenants, **When** the same library screens are used, **Then** behavior differs only through configuration (caps, labels, allowed roles), not separate code paths.
+User Story 8 removed by descope (2026-09-30): the enterprise console library for campaign assets and its role restrictions no longer exist.
 
 ### Edge Cases
 
@@ -186,7 +180,7 @@ A bank Marketing or Designer member uses the same library in the desktop console
 - Image similarity service (East US) unavailable: the asset is processed without the image fingerprint (duplicates by content hash and perceptual hash only; find similar falls back to descriptions) and a background retry fills it later.
 - Search index unavailable: the asset is stored and visible from the primary record (grid still works); search and find similar show a temporary unavailable message; a reconcile job re-pushes missing entries.
 - Api restart during ingest: the run fails with the platform restart code (001), processed assets keep their results, unprocessed assets show `failed` with "Proses ulang".
-- Two users (enterprise) edit the same asset concurrently: the second save is refused with a "data sudah berubah, muat ulang" conflict message.
+- The same seller edits the same asset from two devices concurrently: the second save is refused with a "data sudah berubah, muat ulang" conflict message.
 - Merge where one product was user-named and one AI-named: the target's name wins; user-edited flags are preserved.
 - Photo with prominent text (menu board, banner): the text is captured in the description and marked; categorized as menu or background as appropriate.
 - Photos containing customer data (phone numbers, addresses, faces of customers): people consent applies; detected phone numbers or addresses in text are not copied into the search entry.
@@ -201,11 +195,11 @@ A bank Marketing or Designer member uses the same library in the desktop console
 
 **Upload and storage**
 
-- **FR-001**: The seller app MUST offer "Ambil foto" (camera) and "Pilih dari galeri" (multi-select) plus a dedicated logo slot; the console MUST offer drag-and-drop and a file picker. Both MUST accept JPEG, PNG, WebP and HEIC/HEIF.
+- **FR-001**: The seller app MUST offer "Ambil foto" (camera) and "Pilih dari galeri" (multi-select) plus a dedicated logo slot; on wider (desktop) viewports it MUST also offer drag-and-drop and a file picker. It MUST accept JPEG, PNG, WebP and HEIC/HEIF.
 - **FR-002**: The client MUST downscale images it can decode to at most 2048 px on the long edge and re-encode photos as JPEG before sending (PNG kept for images with transparency); formats the browser cannot decode (typically HEIC outside Safari) are sent as received and normalized server-side. Files over 25 MB before downscale or of unsupported type MUST be rejected per file with a localized message.
-- **FR-003**: A batch MUST contain 1 to 30 files; the service MUST enforce the batch size, per-file size (at most 10 MB as sent) and the tier caps from FR-005 again server-side, refusing before any file bytes are transferred (the batch is declared first with file names, sizes, types and content hashes, then files are sent one by one).
+- **FR-003**: A batch MUST contain 1 to 30 files; the service MUST enforce the batch size, per-file size (at most 10 MB as sent) and the caps from FR-005 again server-side, refusing before any file bytes are transferred (the batch is declared first with file names, sizes, types and content hashes, then files are sent one by one).
 - **FR-004**: Uploads MUST reach the business service only through the web tier (never directly to storage) and MUST show per-file progress; a failed file transfer MUST retry automatically up to 3 times and then offer manual retry, and leaving the upload screen with transfers pending MUST ask for confirmation; the tenant MUST come only from the session (constitution I, II).
-- **FR-005**: Per-tier caps MUST be configuration data: UMKM at most 300 active assets and 150 ingested files per rolling 30 days; enterprise at most 5000 active assets and 2000 per rolling 30 days. Exceeding a cap MUST return a specific error with the limit and current usage.
+- **FR-005**: Library caps MUST be configuration data (one set, no tier): at most 300 active assets and 150 ingested files per rolling 30 days. Exceeding a cap MUST return a specific error with the limit and current usage.
 - **FR-006**: Accepted files MUST be stored as the original (as received), a normalized working copy (orientation applied, HEIC converted, GPS and camera serial metadata removed, max 2048 px) and a thumbnail (512 px long edge), all under the tenant's storage location in Indonesia Central using the 001 path rules: containers `originals` (original) and `library` (working copy, thumbnail). The original MUST also have location metadata removed before storage.
 - **FR-007**: Each accepted file MUST create a library asset record immediately with status `uploaded`, the content hash of the received bytes, file name, uploader and batch, then start one ingest run for the batch through the shared run lifecycle (admission, fair queue, progress events, terminal event); the upload response MUST return the run id and asset ids.
 - **FR-008**: Ingest MUST cost 0 credits; the run MUST still record actual model and service usage (calls, tokens, images) on the run and in telemetry.
@@ -217,7 +211,7 @@ A bank Marketing or Designer member uses the same library in the desktop console
 - **FR-011**: Assets MUST be processed with bounded parallelism per run and per service so a 20-photo batch completes within SC-001 without exceeding model rate limits; model calls MUST retry with backoff on throttling and fall back from `chat` to `chat-fallback`.
 - **FR-012**: The safety screen MUST analyze every image before any other model call: severity 0 passes, severity 2 flags the asset `needs_review` (usable only after the user confirms), severity 4 or above quarantines it (no thumbnail shown, not indexed, not usable, original kept only until the user deletes it or 30 days pass). Quarantine MUST be recorded in the audit log.
 - **FR-013**: Verbalization MUST use the `chat` deployment (`gpt-6-luna`, effort `xhigh`) with a strict structured output following the 08 section 2.1 tag schema: category, product name guess, variant, scene, props, people count, has text, text read from the image (label, menu), caption in Bahasa Indonesia and English, framing assessment and suggested retake tip ids. Images sent to the model MUST be downscaled to at most 1536 px. Descriptions MUST NOT identify people or include names, phone numbers or addresses of individuals.
-- **FR-014**: Categories MUST be a fixed, versioned list shared by both tiers: `product`, `packaging`, `logo`, `store_front`, `store_interior`, `staff`, `owner`, `prop`, `background`, `lifestyle`, `menu`, `campaign_visual`, `other`, each with localized labels. Assets uploaded through the logo slot MUST be categorized `logo` unless the user changes it.
+- **FR-014**: Categories MUST be a fixed, versioned list: `product`, `packaging`, `logo`, `store_front`, `store_interior`, `staff`, `owner`, `prop`, `background`, `lifestyle`, `menu`, `other`, each with localized labels. Assets uploaded through the logo slot MUST be categorized `logo` unless the user changes it.
 - **FR-015**: Quality MUST be a 0 to 100 score combining code metrics for blur (sharpness), exposure (light) and resolution with a framing score (subject fill and cut-off from segmentation and the vision assessment), with bands `good` (70 to 100), `fair` (50 to 69) and `poor` (0 to 49); thresholds and weights MUST be configuration data calibrated on the demo photo set.
 - **FR-016**: Assets banded `fair` or `poor` MUST carry one to three retake tip ids from a versioned tip catalog (at minimum: blur, too dark, overexposed or backlit, low resolution, product cut off, product too small, cluttered background, tilted, glare or reflection, text unreadable); tip text MUST live in the i18n message files in Bahasa Indonesia and English.
 - **FR-017**: Dominant colors (up to 5 hex values with proportions) MUST be computed in code over the image (and over the cutout when present), never invented by a model, so the brand kit feature can reuse them.
@@ -239,7 +233,7 @@ A bank Marketing or Designer member uses the same library in the desktop console
 
 **Library UI and operations**
 
-- **FR-030**: The seller app MUST provide a mobile-first library screen reachable from the bottom navigation, and the console a desktop library page, both following Fluent 2 pure-flat design and the anti AI-slop UI rules, with all copy in i18n message files (Bahasa default, English toggle), light and dark themes, WCAG 2.1 AA (keyboard operable in the console, visible focus, touch targets at least 44 px, thumbnails with alternative text from the caption, status never conveyed by color alone).
+- **FR-030**: The seller app MUST provide a mobile-first library screen reachable from the bottom navigation that also works on desktop viewports, following Fluent 2 pure-flat design and the anti AI-slop UI rules, with all copy in i18n message files (Bahasa default, English toggle), light and dark themes, WCAG 2.1 AA (keyboard operable on desktop, visible focus, touch targets at least 44 px, thumbnails with alternative text from the caption, status never conveyed by color alone).
 - **FR-031**: The library MUST show a paged grid (thumbnails only) grouped by category or by product, with counts per group, badges for quality band, duplicates, people and consent, cutout status and processing state, and an empty state that explains what to upload (with an example using real phone photos, not illustrations) and a single upload action.
 - **FR-032**: Filters MUST include category, product, quality band, cutout status, people present, consent status, processing status, and show or hide duplicates; filters and text search MUST combine.
 - **FR-033**: The asset detail MUST show the working image, cutout preview (checkerboard), captions, text read from the image, dominant colors, quality sub-scores, retake tips with a "Foto ulang" action, product membership, duplicates, people and consent, tags, source, and processing history, and MUST let authorized users edit category, product name, variant and tags.
@@ -265,18 +259,20 @@ A bank Marketing or Designer member uses the same library in the desktop console
 
 **Roles, demo, tenancy, audit**
 
-- **FR-047**: Library permissions MUST follow the 001 matrix: all active members can view, search and find similar; upload, re-ingest, edit, product and duplicate operations, consent and delete are allowed for `owner`, `marketing` and `designer`; `admin` and `compliance` are read-only for the library.
+- **FR-047**: Library permissions MUST follow the 001 model: the tenant `owner` (the only tenant role) can view, search, find similar, upload, re-ingest, edit, run product and duplicate operations, set consent and delete; demo sessions are limited per FR-048.
 - **FR-048**: Demo sessions MUST be allowed to upload, re-ingest, edit tags, set consent, and run product and duplicate operations on the demo tenants (explicit additions to the 001 demo allowlist); delete MUST remain refused with the demo read-only error.
 - **FR-049**: Every read and write MUST be tenant-scoped server-side: records by tenant partition, files by tenant path or container, index queries by injected tenant filter, read links per file after a tenant check. Accessing another tenant's asset or product MUST return not found (no disclosure).
 - **FR-050**: The feature MUST ship cross-tenant negative tests proving tenant A cannot list, get, search, find similar, obtain read links for, edit, merge into, split, set consent on, re-ingest or delete tenant B assets or products, and that index queries always carry the tenant filter.
 - **FR-051**: Audit entries MUST be written for asset deletion, consent changes, quarantine, product merge and split, and duplicate overrides, using the 001 audit entry shape.
-- **FR-052**: Ingest runs and library operations MUST emit telemetry spans with `jagarupa.*` attributes (tenant, tier, run, assets count, per-step latency, model deployment, usage) per constitution X.
+- **FR-052**: Ingest runs and library operations MUST emit telemetry spans with `jagarupa.*` attributes (tenant, run, assets count, per-step latency, model deployment, usage) per constitution X.
 
 **Contract**
 
 - **FR-053**: The LibraryAsset record MUST be frozen as a versioned JSON Schema (flat, no `anyOf`/`oneOf`/`allOf`) before implementation and validated by contract tests, including: ids, category, cluster, captions, text read, tags, dominant colors, quality with sub-scores and tip ids, fingerprints, duplicate info, people and consent, cutout info with file reference, safety result, file references, lineage (batch, run, uploader, retake of), user-edited fields, model and segmenter versions, timestamps and status. Later changes MUST be additive within version 1.
 - **FR-054**: The library api surface (upload, list, get, update, delete, re-ingest, products, duplicates, consent, search, find similar, read links) MUST be added to the OpenAPI contract, and the new progress event type MUST be added to the run event schema additively with an example; both MUST pass the 001 contract tests.
-- **FR-055**: A seed step MUST load a fictional, consented starter library (about 20 photos plus a logo for `t-umkm-busari`, about 10 campaign visuals for `t-bank-nusantara-prima`) through the normal ingest path, idempotently (skip when the tenant already has seeded assets).
+- **FR-055**: A seed step MUST load a fictional, consented starter library (about 20 photos plus a logo for `t-umkm-busari`, the only demo tenant) through the normal ingest path, idempotently (skip when the tenant already has seeded assets).
+
+Removed by descope (2026-09-30): no FR removed; FR-001, FR-003, FR-005, FR-014, FR-030, FR-047, FR-052 and FR-055 rewritten UMKM-only (no console, tier, bank roles, `campaign_visual` category or bank tenant).
 
 ### Key Entities
 
@@ -285,7 +281,7 @@ A bank Marketing or Designer member uses the same library in the desktop console
 - **Ingest run**: a run of kind `library_ingest` from the 001 lifecycle with input asset ids and batch id; emits per-asset and batch progress events; records usage; costs 0 credits.
 - **Retake tip**: catalog entry with stable id, trigger (which sub-score), severity and localized text keys.
 - **Library search document**: derived, tenant-filtered entry in `assets-idx` with descriptive fields, filters and vectors; no pixels, paths or personal data.
-- **Tier library limits**: configuration per tier: batch size, file size, active asset cap, rolling 30-day ingest cap, parallelism.
+- **Library limits**: one configuration set (no tier): batch size, file size, active asset cap, rolling 30-day ingest cap, parallelism.
 
 ## Success Criteria *(mandatory)*
 
@@ -306,11 +302,10 @@ A bank Marketing or Designer member uses the same library in the desktop console
 
 ## Assumptions
 
-- 001 and 002 are implemented as specified: session-only tenancy, run lifecycle with the `events` store and resumable stream, credits (0-credit kinds allowed), fair queue, the storage path helper and read links, audit entries, i18n, the two surfaces; `dev` has the `originals`, `library`, `cutouts` containers, the `assets` data container (partition `/tenantId`, `/id`), `assets-idx` with filterable `tenantId`, text vector 3072 and image vector 1024 and semantic configuration `sem`, the Vision resource in East US, and `chat`, `chat-fallback`, `embed` deployments with the app identity roles.
+- 001 and 002 are implemented as specified: session-only tenancy, run lifecycle with the `events` store and resumable stream, credits (0-credit kinds allowed), fair queue, the storage path helper and read links, audit entries, i18n, the seller app; `dev` has the `originals`, `library`, `cutouts` containers, the `assets` data container (partition `/tenantId`, `/id`), `assets-idx` with filterable `tenantId`, text vector 3072 and image vector 1024 and semantic configuration `sem`, the Vision resource in East US, and `chat`, `chat-fallback`, `embed` deployments with the app identity roles.
 - The index field for the tenant is named `tenantId` (as provisioned by 002 and in 00-conventions); "tenant_id filter" in the research means the same field.
 - The shared index `assets-idx` will later also hold approved final assets (006); library documents are distinguished by a kind field.
 - Segmentation runs on the single api replica's CPU (1 vCPU, 2 GiB); estimated 1 to 3 seconds per image; if measured latency breaks SC-001, parallelism is tuned or the lighter model is used (a separate segmenter container is a pilot option).
-- Enterprise "SKU cluster" is shown as "Produk / lini produk"; the same grouping logic applies.
 - Thresholds (quality bands, duplicate and cluster similarity, cutout checks) start from doc 19 and 20 values and are calibrated on the demo set on day 1.
 - Demo photos are fictional or consented; no customer data in demo tenants.
 - Library assets are retained until the user deletes them; tenant offboarding and bulk export are out of scope (a later feature defines them).

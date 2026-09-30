@@ -18,13 +18,13 @@ uv run pytest tests/tenancy -k images -q   # cross-tenant: generations, links, u
 cd ../.. && bun run check:i18n && scripts/check-no-em-dash.sh
 ```
 
-Expected: every adapter's capabilities validate against `image-capabilities.v1`; sizing gives 1088x1088, 1088x1360, 1088x1920, 1216x640, 1504x1504 for `gpt-image-2` targets from doc 09; the `gpt-image-2` UMKM default plan estimate is within 10% of USD 0.094 (IDR about 1,690); no UMKM stage resolves to `high`; the limiter never starts more than `rpm` operations in a rolling 60 s window; any engine with filter `no` or `unverified` yields no image without a safety decision.
+Expected: every adapter's capabilities validate against `image-capabilities.v1`; sizing gives 1088x1088, 1088x1360, 1088x1920, 1216x640, 1504x1504 for `gpt-image-2` targets from doc 09; the `gpt-image-2` default plan estimate is within 10% of USD 0.094 (IDR about 1,690); no stage resolves to `high`; the limiter never starts more than `rpm` operations in a rolling 60 s window; any engine with filter `no` or `unverified` yields no image without a safety decision.
 
 ## 2. Catalog and estimate (US1, US5)
 
 1. `bun run dev` (web) and `uv run uvicorn main:app --port 8000` (api) with dev settings; sign in with demo login (`t-umkm-busari`).
-2. Open Pengaturan > Mesin gambar: Standar (default), Cepat, Gaya alternatif are listed with badges and Rupiah estimates; Premium and Eksperimental are absent.
-3. Switch tenant to `t-bank-nusantara-prima`: Premium is listed; Eksperimental appears only with previews enabled.
+2. Open Pengaturan > Mesin gambar: Standar (default), Cepat, Gaya alternatif are listed with badges and Rupiah estimates; Eksperimental is absent.
+3. With previews enabled and `mai-image-2.6-flash` added to the dev allowlist, Eksperimental is listed.
 4. As demo, try to change the default: refused (`DEMO_READ_ONLY`). With a non-demo owner in a dev test tenant: allow Gaya alternatif, set it default, toggle "Ganti mesin otomatis"; confirm audit entries.
 
 ## 3. Engine probe per engine (US2)
@@ -39,10 +39,10 @@ Expected: every adapter's capabilities validate against `image-capabilities.v1`;
 
 ```bash
 cd services/api
-uv run python -m scripts.engine_burst --engine gpt-image-2 --ops 7 --tenants t-umkm-busari,t-bank-nusantara-prima
+uv run python -m scripts.engine_burst --engine gpt-image-2 --ops 7 --tenants t-umkm-busari,t-umkm-devtest
 ```
 
-Expected (dev, quota cost 7 draft images): at most 5 starts in any 60 s window, at most 2 in flight, `status.waiting_quota` events with `resource: gpt-image-2` and positions, both tenants progress; a 429 (if hit) is retried after `retry-after`.
+Expected (dev, quota cost 7 draft images): at most 5 starts in any 60 s window, at most 2 in flight, `status.waiting_quota` events with `resource: gpt-image-2` and positions, both tenants progress (equal weights); a 429 (if hit) is retried after `retry-after`.
 
 ## 5. Fallback (US4)
 
@@ -60,4 +60,4 @@ Expected: report validates against `engine-parity-report.v1`; after an operator 
 
 ## 7. Live per-engine smoke (manual dispatch)
 
-Run the `engines-live` workflow: one probe per enabled engine on `t-bank-nusantara-prima`; the job asserts generation records, usage entries, Content Safety decisions for FLUX/MAI and SSE events.
+Run the `engines-live` workflow: one probe per enabled engine on a dev test tenant whose allowed list covers the dev allowlist (`IMAGE_MODELS_ALLOWED_UMKM=*` on dev); the job asserts generation records, usage entries, Content Safety decisions for FLUX/MAI and SSE events.

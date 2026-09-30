@@ -17,7 +17,7 @@
     "loop": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 3
+      "maximum": 2
     },
     "attempt": {
       "type": "integer",

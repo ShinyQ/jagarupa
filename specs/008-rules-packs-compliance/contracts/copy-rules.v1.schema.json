@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jagarupa.dev/contracts/rules/copy-rules.v1.schema.json",
   "title": "RulesCheckResult v1 (CopyRules)",
-  "description": "Return shape of RulesHook.copy_checks and RulesHook.text_checks (008), the required-disclaimer injection contract for the Copywriter (006) and Composer (009), the rule results the Guardian (007) maps to gates, and the vision rule instructions for the Guardian judges. Required disclaimers are exact strings, never paraphrased. Flat: no anyOf, oneOf or allOf.",
+  "description": "Return shape of RulesHook.copy_checks and RulesHook.text_checks (008), the required-disclaimer injection contract for the Copywriter (006) and Composer (009), the rule results the Guardian (007) maps to gates, and the vision rule instructions for the Guardian judges, and the playbook guidance status of the stage (Foundry IQ UMKM playbook, cited, advisory only). Required disclaimers are exact strings, never paraphrased. Flat: no anyOf, oneOf or allOf.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -111,7 +111,7 @@
           }
         }
       },
-      "description": "Negative constraints for the Art Director shot spec (for example no banknotes, no halal logo, no OJK or LPS logo, no marketplace badges)."
+      "description": "Negative constraints for the Art Director shot spec (for example no halal logo, no marketplace badges, no competitor logos, no text)."
     },
     "bannedLists": {
       "type": "array",
@@ -177,6 +177,47 @@
     "adviceLabel": {
       "type": "boolean",
       "description": "True when any rule or finding involved is verified false; the UI shows the advice label."
+    },
+    "playbook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "citationCount"
+      ],
+      "description": "Status of the cited UMKM playbook guidance attached to findings of this stage (playbook-guidance.v1). Guidance never creates, clears or changes a finding.",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "reused",
+            "degraded",
+            "disabled",
+            "skipped"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "minimal",
+            "ga_minimal",
+            "none"
+          ]
+        },
+        "playbookVersion": {
+          "type": "string",
+          "pattern": "^pb-[0-9]{8}-[a-f0-9]{8}$"
+        },
+        "citationCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "droppedForSafety": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
     }
   },
   "$defs": {
@@ -225,8 +266,7 @@
             "footer",
             "caption",
             "on_image",
-            "label",
-            "mark"
+            "label"
           ]
         },
         "alsoInCaption": {
@@ -272,9 +312,7 @@
           "enum": [
             "halal_mark",
             "registration_text",
-            "ai_label",
-            "specimen_on_money",
-            "no_regulator_logo"
+            "ai_label"
           ]
         },
         "ruleId": {
@@ -341,8 +379,7 @@
           "enum": [
             "003",
             "007",
-            "009",
-            "010"
+            "009"
           ]
         },
         "reason": {

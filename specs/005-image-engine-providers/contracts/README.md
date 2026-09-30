@@ -1,6 +1,6 @@
 # Contracts: 005 Image Engine Providers
 
-Frozen before implementation (constitution XIII). Implementation copies them into the repo-level `contracts/` directory checked by CI on every pull request without Azure. `image-provenance.v1` and `ImageService` signatures are consumed by 006, 009 and 012: changes are additive within v1.
+Frozen before implementation (constitution XIII). Implementation copies them into the repo-level `contracts/` directory checked by CI on every pull request without Azure. `image-provenance.v1` and `ImageService` signatures are consumed by 006 and 009: changes are additive within v1.
 
 | File | Repo location | CI check |
 |---|---|---|

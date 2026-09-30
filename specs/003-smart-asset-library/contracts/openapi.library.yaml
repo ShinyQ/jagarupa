@@ -6,7 +6,7 @@ info:
     Additive fragment merged into the 001 api surface. Same security and headers as 001
     (webCaller token plus server-built X-JR-User-Id, X-JR-Tenant-Id, X-JR-Demo, X-Request-Id).
     Tenant is never accepted in bodies or queries; other-tenant ids return 404 NOT_FOUND.
-    Read permission: all active roles. Write permission (library.write): owner, marketing, designer.
+    Read and write permission (library.read, library.write): owner (the only tenant role).
     Demo sessions: writes allowed except DELETE (DEMO_READ_ONLY). Errors: 001 error-codes.md plus error-codes.md here.
     $ref targets under #/components/parameters/UserId, TenantId, RunId and responses/Error and schemas/ErrorEnvelope are the 001 components.
 servers:
@@ -17,7 +17,7 @@ paths:
   /api/v1/library/batches:
     post:
       operationId: createLibraryBatch
-      summary: Declare an upload batch (1 to 30 files). Checks role, demo policy, sizes, types and caps before any bytes move; skips files whose sha256 already exists in the tenant.
+      summary: Declare an upload batch (1 to 30 files). Checks permission, demo policy, sizes, types and caps before any bytes move; skips files whose sha256 already exists in the tenant.
       parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
       requestBody:
         required: true
@@ -225,7 +225,7 @@ paths:
       operationId: getLibraryLimits
       parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }]
       responses:
-        "200": { description: Tier caps and current usage, content: { application/json: { schema: { $ref: "#/components/schemas/LibraryLimits" } } } }
+        "200": { description: Library caps and current usage, content: { application/json: { schema: { $ref: "#/components/schemas/LibraryLimits" } } } }
 components:
   parameters:
     BatchId: { name: batchId, in: path, required: true, schema: { type: string, pattern: "^lb-[0-9A-Za-z]{10,40}$" } }
@@ -233,7 +233,7 @@ components:
     SkuId: { name: skuId, in: path, required: true, schema: { type: string, pattern: "^sku-[0-9A-Za-z]{10,40}$" } }
     IfMatch: { name: If-Match, in: header, required: true, schema: { type: string } }
   schemas:
-    Category: { type: string, enum: [product, packaging, logo, store_front, store_interior, staff, owner, prop, background, lifestyle, menu, campaign_visual, other] }
+    Category: { type: string, enum: [product, packaging, logo, store_front, store_interior, staff, owner, prop, background, lifestyle, menu, other] }
     CreateBatchRequest:
       type: object
       additionalProperties: false

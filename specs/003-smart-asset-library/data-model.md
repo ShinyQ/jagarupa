@@ -8,10 +8,10 @@ Extends the 001 data model. Cosmos database `jr`, container `assets` (hierarchic
 |---|---|---|
 | `schemaVersion` | const 1 | additive changes only within 1 |
 | `id`, `tenantId` | string | `tenantId` from `TenantContext` only; never returned to the browser |
-| `brandId` | string or null | reserved for 004 (sub-brands); null in this feature |
+| `brandId` | string or null | reserved for 004 (link to the tenant brand); null in this feature |
 | `status` | enum | see state machine below |
 | `slot` | enum `photo`, `logo` | from the upload form |
-| `category` | enum (13) | `product`, `packaging`, `logo`, `store_front`, `store_interior`, `staff`, `owner`, `prop`, `background`, `lifestyle`, `menu`, `campaign_visual`, `other` |
+| `category` | enum (12) | `product`, `packaging`, `logo`, `store_front`, `store_interior`, `staff`, `owner`, `prop`, `background`, `lifestyle`, `menu`, `other` (`campaign_visual` removed by descope 2026-09-30) |
 | `categoryConfidence` | number 0..1 | from verbalization |
 | `skuClusterId` | string or null | `sku-<ulid>`; only for `product`, `packaging` (null otherwise) |
 | `productName`, `variant` | string or null | max 80 chars each |
@@ -85,8 +85,8 @@ Fields: [contracts/assets-idx.library-fields.json](contracts/assets-idx.library-
 
 ## Configuration data
 
-- `services/api/config/tiers.yaml` additions: `runKindPrices.library_ingest: 0`; per tier `library: {maxBatchFiles: 30, maxFileBytes: 10485760, maxActiveAssets (umkm 300, enterprise 5000), maxIngestPer30Days (umkm 150, enterprise 2000)}`.
-- `services/api/config/library.yaml`: category list and labels keys, quality weights (`blur 0.35, exposure 0.25, resolution 0.15, framing 0.25`) and band limits (70, 50), sub-score thresholds per tip, retake tip catalog, duplicate thresholds (`phashMax 6`, `imageCosMin 0.95`, `phashOnlyMax 4`), cluster thresholds (`imageCosJoin 0.80`, `nameSimMin 0.6`, `imageCosAlone 0.88`), cutout checks (`fgMin 0.05`, `fgMax 0.90`, `dominantComponentMin 0.85`, `holesMax 0.02`), concurrency values, segmenter model.
+- 001 pricing config (`config/platform.yaml`) addition: `runKindPrices.library_ingest: 0`. Library caps (one set, no tier) in `services/api/config/library.yaml` `caps: {maxBatchFiles: 30, maxFileBytes: 10485760, maxActiveAssets: 300, maxIngestPer30Days: 150}`.
+- `services/api/config/library.yaml` (also): category list and labels keys, quality weights (`blur 0.35, exposure 0.25, resolution 0.15, framing 0.25`) and band limits (70, 50), sub-score thresholds per tip, retake tip catalog, duplicate thresholds (`phashMax 6`, `imageCosMin 0.95`, `phashOnlyMax 4`), cluster thresholds (`imageCosJoin 0.80`, `nameSimMin 0.6`, `imageCosAlone 0.88`), cutout checks (`fgMin 0.05`, `fgMax 0.90`, `dominantComponentMin 0.85`, `holesMax 0.02`), concurrency values, segmenter model.
 - Retake tip catalog: [contracts/retake-tips.md](contracts/retake-tips.md).
 
 ## Audit entries (001 shape)

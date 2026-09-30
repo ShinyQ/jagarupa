@@ -2,11 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jagarupa.dev/contracts/campaign/campaign-brief.v1.schema.json",
   "title": "CampaignBrief v1",
-  "description": "Structured campaign brief submitted by the Studio. No free scene prompt. Tier-specific visibility and required fields come from the tier campaign profile (validated server-side); the enterprise object is ignored for UMKM tenants.",
+  "description": "Structured campaign brief submitted by the Studio. No free scene prompt. Visibility and required fields come from the single campaign profile (validated server-side); exactly 1 product per run.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schemaVersion",
+    "productSkuClusterId",
     "goal",
     "channels",
     "languages"
@@ -29,8 +30,7 @@
       "enum": [
         "promo",
         "new_product",
-        "occasion",
-        "awareness"
+        "occasion"
       ]
     },
     "occasion": {
@@ -186,45 +186,6 @@
     "fromRunId": {
       "type": "string",
       "pattern": "^r-[0-9A-Za-z]{10,40}$"
-    },
-    "enterprise": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "productType": {
-          "type": "string",
-          "enum": [
-            "tabungan",
-            "kartu_kredit",
-            "pinjaman",
-            "kpr",
-            "qris_merchant",
-            "other"
-          ]
-        },
-        "ratePercent": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 100
-        },
-        "rateAboveLps": {
-          "type": "boolean"
-        },
-        "termsUrl": {
-          "type": "string",
-          "format": "uri",
-          "maxLength": 300,
-          "pattern": "^https://"
-        },
-        "rewardMechanics": {
-          "type": "string",
-          "maxLength": 200
-        },
-        "audience": {
-          "type": "string",
-          "maxLength": 120
-        }
-      }
     }
   }
 }

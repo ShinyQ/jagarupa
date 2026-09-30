@@ -9,7 +9,7 @@ All documents are tenant-owned and keyed `/tenantId` first (constitution II). Id
 | `campaign.brief` | CampaignBrief v1 | As submitted (validated); `lineage.fromRunId` when restored (FR-007) |
 | `campaign.claimConfirmations` | array | MAJOR claim findings confirmed by the user at start: `{ruleId, confirmedBy, at}` |
 | `campaign.g1` | object | 001 input gate decision (allow/block, reasonCode, gateVersion) |
-| `campaign.profile` | CampaignProfile | Snapshot: `loopCap`, `nDefault`, `nChosen`, `nReason`, `draftQuality`, `finalQuality`, `judgeEscalation`, `productRequired`, `maxProducts`, `languages`, `copyLimits`, `pickTimeoutS`, `activeDeadlineS`, `draftDeadlineS`, `profileVersion` |
+| `campaign.profile` | CampaignProfile | Snapshot: `loopCap`, `nDefault`, `nChosen`, `nReason`, `draftQuality`, `finalQuality`, `productRequired`, `maxProducts`, `languages`, `copyLimits`, `pickTimeoutS`, `activeDeadlineS`, `draftDeadlineS`, `profileVersion` |
 | `campaign.structuredBrief` | StructuredBrief v1 | Output of the Brief agent |
 | `campaign.brandSnapshotId` | string | Points to the `campaign_brand_snapshot` doc |
 | `campaign.renderPlan` | 005 RenderPlan summary | Targets, masters, drafts, finals, refine cap |
@@ -26,16 +26,16 @@ State: 001 run states. Campaign sub-state for the UI is derived from events (no 
 
 ## 2. `campaign_brand_snapshot` (runs container)
 
-`{id: bs-..., tenantId, runId, brandId, kitVersion, source, rubricId, rubricVersion, rulesPacks[] (packId, version, resolved), register, sapaan, emojiBudget, presets[] (presetId, default, lut, weight), bannedTerms[], product: {skuClusterId, halal: {status, certNumberRef}, registrations[]}, citations[] (enterprise: sourceId, locator, excerptHash), createdAt}`. Full brand is not duplicated; `kitVersion` pins it (004 versions are immutable).
+`{id: bs-..., tenantId, runId, brandId, kitVersion, source, rubricId, rubricVersion, rulesPacks[] (packId, version, resolved), register, sapaan, emojiBudget, presets[] (presetId, default, lut, weight), bannedTerms[], product: {skuClusterId, halal: {status, certNumberRef}, registrations[]}, playbookCitations[] (optional, from the 008 UMKM playbook guidance: sourceId, locator, excerptHash), createdAt}`. Full brand is not duplicated; `kitVersion` pins it (004 versions are immutable).
 
 ## 3. `campaign_candidate` (runs container, id `cand-...`)
 
 | Field | Type | Notes |
 |---|---|---|
-| `runId`, `index` (0..3), `loop` (0..3), `stage` | | `draft`, `refine`, `final` |
+| `runId`, `index` (0..3), `loop` (0..2), `stage` | | `draft`, `refine`, `final` |
 | `shotSpec` | ShotSpec v1 | Validated; `promptHash` (sha256 of the rendered prompt) |
 | `references` | array | `{assetId, role: product_cutout, style, store, prop, previous_candidate, cutoutId?}` in send order |
-| `path` | enum | `edit_mask`, `edit_refs`, `generate`, `none` (scene-only enterprise, non-generative channels) |
+| `path` | enum | `edit_mask`, `edit_refs`, `generate`, `none` (non-generative channels) |
 | `generationId` | string | 005 `g-...` |
 | `composite` | CompositeRecord | `{cutoutId, box: [x,y,w,h], scale, featherPx, coreErodePx, shadowSource: model, code, none, colorMatch: {method: reinhard_edge, ringPx, deltaECap, applied}, rawGenerationId}`; null when no product |
 | `workingRef` | string | Blob path of the composited candidate |
@@ -71,8 +71,8 @@ Matches `campaign-result.v1`: `{runId, outcome, candidateId, pickedCandidateId, 
 
 | File | Content |
 |---|---|
-| `campaign_profiles.yaml` | Per tier: `nDefault`, `draftQuality`, `finalQuality`, `judgeEscalation`, `productRequired`, `maxProducts`, `languages`, `copyLimits {captionWords, exclamations, hashtagsMax}`, `pickTimeoutS: 600`, `activeDeadlineS: 600`, `draftDeadlineS: 180`, `briefFields` (visible, required); `loopCap` default overridden by rubric `refine.max_loops` |
-| `brief_catalog.yaml` | Goals, occasions (with date windows), promo types, enterprise product types, field length limits |
+| `campaign_profile.yaml` | Single profile for every tenant (no tier): `nDefault: 4`, `draftQuality: low`, `finalQuality: medium`, `productRequired: true`, `maxProducts: 1`, `languages`, `copyLimits {captionWords, exclamations, hashtagsMax}`, `pickTimeoutS: 600`, `activeDeadlineS: 600`, `draftDeadlineS: 180`, `briefFields` (visible, required); `loopCap: 2` (rubric `refine.max_loops` may lower it, never raise it) |
+| `brief_catalog.yaml` | Goals, occasions (with date windows), promo types, field length limits |
 | `context_pack_id.yaml` | Settings, props, light, negative list (doc 20 technique 4), per category |
 | `reason_chips.yaml` | Chip ids, label keys, weight effects |
 | `banned_phrases_copy.yaml` | Seed EN and ID lists (doc 20 section 3) until 008 packs install |
@@ -86,6 +86,6 @@ Matches `campaign-result.v1`: `{runId, outcome, candidateId, pickedCandidateId, 
 ## 11. Validation rules (from spec)
 
 - Brief: FR-001 to FR-005 (lengths, enums, price and period rules, halal and registration toggles only from regulated data).
-- Candidate count N in {1, 2, 4}; loop in 0..cap; cap in {2, 3} from data (any positive integer allowed by schema up to 3).
-- Findings: `ruleId` pattern `^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$` (for example `PROD-01`, `SLP-C09`, `REG-OJK-02`, `BPOM-FOOD-01`).
+- Candidate count N in {1, 2, 4}; loop in 0..cap; cap 2 from data (schema allows 1 to 2).
+- Findings: `ruleId` pattern `^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$` (for example `PROD-01`, `SLP-C09`, `HAL-01`, `BPOM-FOOD-01`).
 - Copy: FR-053 limits from profile.

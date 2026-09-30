@@ -1,13 +1,13 @@
 # Data Model: Platform Foundation
 
-Cosmos DB database `jr` (Indonesia Central). All tenant-owned documents carry `tenantId`. Timestamps are ISO 8601 UTC. Ids use ULIDs unless stated. See [research.md](research.md) R5 for partitioning rationale.
+Cosmos DB database `jr` (Indonesia Central). All tenant-owned documents carry `tenantId`. Timestamps are ISO 8601 UTC. Ids use ULIDs unless stated. See [research.md](research.md) R5 for partitioning rationale. Descope 2026-09-30: no `tier` field anywhere, owner-only single-seller tenants, no pending memberships, no tenant switch, one demo tenant.
 
 ## Container summary
 
 | Container | Partition key | TTL | Documents |
 |---|---|---|---|
 | `tenants` | `/tenantId` | none | `tenant`, `membership` |
-| `users` | `/userId` | none | `user`, `pending_index` |
+| `users` | `/userId` | none | `user` |
 | `runs` | `/tenantId`, `/id` (hierarchical) | none | `run` |
 | `events` | `/runId` | 604800 s | `run_event` |
 | `usage_ledger` | `/tenantId`, `/id` (hierarchical) | none | `credit_balance`, `credit_entry` |
@@ -17,56 +17,49 @@ Cosmos DB database `jr` (Indonesia Central). All tenant-owned documents carry `t
 
 | Field | Type | Rules |
 |---|---|---|
-| `tenantId` | string | `t-` prefix, `^t-[a-z0-9-]{3,60}$`; demo: `t-umkm-busari`, `t-bank-nusantara-prima`; self-provisioned: `t-u-<ulid lowercase>` |
+| `tenantId` | string | `t-` prefix, `^t-[a-z0-9-]{3,60}$`; demo: `t-umkm-busari`; self-provisioned: `t-u-<ulid lowercase>` |
 | `displayName` | string | 1 to 80 chars |
-| `tier` | enum `umkm`, `enterprise` | immutable by members (FR-024) |
-| `plan` | string | `free` (default UMKM), `demo`, `enterprise` |
+| `plan` | string | `free` (default), `demo`; selects queue weight, limits and grant in `platform.yaml` |
 | `status` | enum `active`, `suspended` | suspended tenants reject all requests except sign-out |
 | `settings.imageEngineDefault` | string | must be in `imageEnginesAllowed`; default `gpt-image-2` |
-| `settings.imageEnginesAllowed` | string[] | non-empty subset of the tier catalog; preview engines only if `IMAGE_ALLOW_PREVIEW_MODELS=true` |
+| `settings.imageEnginesAllowed` | string[] | non-empty subset of the platform engine catalog; preview engines only if `IMAGE_ALLOW_PREVIEW_MODELS=true` |
 | `settings.locale` | enum `id`, `en` | default `id` |
-| `demo` | bool | true only for the two demo tenants |
+| `demo` | bool | true only for the demo tenant `t-umkm-busari` |
 | `createdAt`, `updatedAt`, `createdBy` | | |
 
-## Membership (`tenants`, `type: "membership"`, `id: "m-" + userId` or `"m-email-" + sha256(email)[:24]` while pending)
+## Membership (`tenants`, `type: "membership"`, `id: "m-" + userId`)
 
 | Field | Type | Rules |
 |---|---|---|
 | `tenantId` | string | partition |
-| `userId` | string or null | null while `pending` |
-| `email` | string | normalized lowercase; used to match pending memberships |
-| `roles` | string[] | UMKM: exactly `["owner"]`; enterprise: non-empty subset of `marketing`, `designer`, `compliance`, `admin` |
-| `status` | enum `pending`, `active`, `removed` | transitions below |
-| `addedBy`, `createdAt`, `updatedAt`, `activatedAt` | | |
+| `userId` | string | the owner |
+| `email` | string | normalized lowercase |
+| `roles` | string[] | exactly `["owner"]` |
+| `status` | enum `active`, `removed` | `active -> removed` and back only by platform operators (seeding or support scripts); no in-app member management |
+| `createdAt`, `updatedAt` | | |
 
-State transitions: `pending -> active` (first sign-in with matching verified work email, R4); `active -> removed` (Admin removes); `removed -> active` (Admin re-adds, same doc). Invariants: at least one `active` membership with `admin` per enterprise tenant (FR-015a); one membership per (tenant, email) (re-add updates roles).
+Invariants: one membership per tenant (single seller) and at most one membership per person.
 
-Permission matrix (FR-014, FR-015):
+Permission matrix (FR-014):
 
-| Action | owner | admin | marketing | designer | compliance |
-|---|---|---|---|---|---|
-| View home, runs, settings, credits | yes | yes | yes | yes | yes |
-| Start or cancel runs | yes | no | yes | yes | no |
-| Change settings | yes | yes | no | no | no |
-| Manage members | n/a | yes | no | no | no |
+| Action | owner |
+|---|---|
+| View home, runs, settings, credits | yes |
+| Start or cancel runs | yes |
+| Change settings | yes |
 
 ## User (`users`, `type: "user"`, `userId == id`)
 
 | Field | Type | Rules |
 |---|---|---|
 | `userId` | string | `u-` + hash of issuer and subject (R3); demo `u-demo` |
-| `provider` | enum `entra`, `external-id`, `demo` | |
+| `provider` | enum `entra`, `demo` | |
 | `issuer`, `subject` | string | from verified id token |
-| `email`, `emailVerified` | string, bool | only verified emails match allowlist or pending memberships |
+| `email`, `emailVerified` | string, bool | only verified emails match the allowlist |
 | `displayName` | string | |
-| `memberships` | `{tenantId, roles, status, tier, displayName}[]` | denormalized index for the switcher, updated with membership changes |
-| `lastActiveTenantId` | string or null | chosen on sign-in when valid |
+| `tenantId` | string or null | the person's one tenant (active tenant on sign-in) |
 | `provisionedTenantId` | string or null | idempotency guard for allowlist provisioning |
 | `createdAt`, `lastSignInAt` | | |
-
-## Pending index (`users`, `type: "pending_index"`, `userId == id == "email:" + normalized email`)
-
-`{pendingTenantIds: string[]}`; written when an Admin adds a member by email, cleared on activation.
 
 ## Run (`runs`, `type: "run"`)
 
@@ -110,7 +103,7 @@ Invariant: `available = sum(grant) + sum(adjust) - sum(settle) - (sum(reserve) -
 
 ## Queue Ticket (in memory)
 
-`{runId, tenantId, tier, weight, enqueuedAt, virtualFinish, position}`; not persisted (runs in `queued` state are recovered as failed on restart, R9).
+`{runId, tenantId, plan, weight, enqueuedAt, virtualFinish, position}`; not persisted (runs in `queued` state are recovered as failed on restart, R9).
 
 ## Input Gate Decision
 
@@ -118,10 +111,10 @@ Embedded in `run.gate`; for refused admissions recorded only in traces and, when
 
 ## Audit Entry (`audit`, `type: "audit_entry"`, `id: "a-<ulid>"`)
 
-`{tenantId, actor, actorProvider, demo, action, target, before, after, requestId, createdAt}`. Actions: `tenant.created`, `tenant.switched`, `settings.updated`, `membership.added`, `membership.roles_changed`, `membership.removed`, `membership.activated`, `demo.refused`, `g1.blocked`.
+`{tenantId, actor, actorProvider, demo, action, target, before, after, requestId, createdAt}`. Actions: `tenant.created`, `settings.updated`, `demo.refused`, `g1.blocked`.
 
 ## Configuration data (not in Cosmos)
 
-- `services/api/config/tiers.yaml`: per tier `weight`, `maxActiveRuns`, `maxQueuedRuns`, `freeGrantCredits`, `runKindPrices`.
-- `services/api/config/image_engines.yaml`: engines `{id, label_key, tiers[], preview, default}`: `gpt-image-2` (both, default), `gpt-image-2.5-flare` (both), `FLUX.2-pro` (both), `MAI-Image-2.6-Flash` (both, preview), `gpt-image-2.5-sunburst` (enterprise).
+- `services/api/config/platform.yaml`: per plan (`free`, `demo`) `weight`, `maxActiveRuns`, `maxQueuedRuns`, `grantCredits`; `runKindPrices`. No tier keys.
+- `services/api/config/image_engines.yaml`: one catalog for every tenant, engines `{id, label_key, preview, default}`: `gpt-image-2` (default), `gpt-image-2.5-flare`, `FLUX.2-pro`, `MAI-Image-2.6-Flash` (preview). One allowlist (`IMAGE_MODELS_ENABLED`); there is no enterprise allowlist.
 - `SELLER_ALLOWLIST` app setting (R4).

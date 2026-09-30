@@ -25,7 +25,7 @@ Expected: all green. Negative checks: set `maxReplicas: 2` on `ca-jr-api` or add
 ```bash
 azd env new dev --subscription c0f8e8db-df85-4636-89a4-6f7f749a9791 --location indonesiacentral
 azd env set AZURE_RESOURCE_GROUP RG-RnD-JagaRupa
-azd env set JR_OWNER you@company && azd env set JR_FIRST_ADMIN_EMAIL you@company
+azd env set JR_OWNER you@company && azd env set JR_SELLER_ALLOWLIST you@company
 azd env set JR_OPERATOR_OIDS "$(az ad signed-in-user show --query id -o tsv)"
 azd provision --preview
 azd provision
@@ -47,11 +47,11 @@ azd deploy --all
 azd env get-values | grep -E 'SERVICE_(WEB|MCP)_URI'
 ```
 
-1. Open `SERVICE_WEB_URI`, choose demo login. Expected: Bu Sari seller home in Bahasa; switch to Nusantara Prima; start a 10 s self-test run; it succeeds.
+1. Open `SERVICE_WEB_URI`, choose demo login. Expected: Bu Sari seller home in Bahasa; start a 10 s self-test run; it succeeds.
 2. `curl -sS -o /dev/null -w '%{http_code}' https://ca-jr-api.internal.<defaultDomain>/health` from your laptop: DNS failure or refused.
 3. `curl -s -o /dev/null -w '%{http_code}' $SERVICE_MCP_URI/mcp` returns 401; with `-H "x-api-key: $(az keyvault secret show --vault-name <kv> -n mcp-api-key --query value -o tsv)"` it is served; `http://` is redirected or refused.
-4. Sign in with Microsoft as `JR_FIRST_ADMIN_EMAIL`: you are an active Admin of Nusantara Prima.
-5. Login page shows no seller email or Google option (External ID deferred).
+4. Sign in with Microsoft as an email in `JR_SELLER_ALLOWLIST`: your UMKM owner tenant is auto-created with the free-plan credits; a non-allowlisted account sees "no access yet".
+5. Login page offers only Microsoft sign-in and demo login; no `EXTERNAL_ID_*` setting exists.
 6. `az containerapp show -n ca-jr-api -g RG-RnD-JagaRupa --query "properties.template.scale"` shows min 1, max 1; app settings contain no literal secret (`secretRef` / Key Vault URLs only).
 
 ## D. Pipeline identity and CD (US5, SC-007)

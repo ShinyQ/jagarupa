@@ -6,42 +6,50 @@
 
 **Status**: Draft
 
-**Input**: User description: "The shared, tier-agnostic campaign engine and Studio. CampaignBrief form (UMKM: product/SKU from library, promo/occasion, channels, price, claims, halal/registration fields, image engine with IDR cost preview; no free prompt box; enterprise: richer brief), G1 input gate (Prompt Shields, moderation, jr-id-terms, jr-brand-banned) with Bahasa refusal, admission (credits reserve, fair queue, 202 runId). Agent Framework graph workflow (new per run): Brief agent (gpt-6-luna xhigh, structured brief JSON) > Brand Knowledge (UMKM kit from Cosmos; enterprise Foundry IQ hook defined in 012) > reference picking from library (top 2 approved style refs, real product cutouts, store/props; logo never sent) > Art Director validated ShotSpec (angle, lens, light, props, negative space, style preset) > image step via ImageProvider (edit with refs or generate scene) > composite-back (paste original product pixels, feathered edge, keep shadow, color match) > Guardian gate hook (007) with conditional loop edge, per-tier loop cap (UMKM 2, enterprise 3), fix:post routing, best-candidate return > Copywriter (Luna xhigh, Bahasa native, EN optional, register presets, banned phrases; disclaimers added via rules in 008) > Composer hook (009) > final gate hook > save + approval hook (010). G3 middleware on tool outputs. Pick 1 of 4 contact sheet with reason chips feeding presets (quota-aware n). Full SSE event catalog (agent step, partial image, finding, engine switched, loop, completed, failed) frozen as JSON Schema extending the 001 envelope; live run timeline UI (mobile + desktop) with reconnect; cancellation; failure/refund; cached run replay for demo fallback. Out of scope: Guardian scoring internals (007), rules packs (008), Composer rendering (009), approval (010)."
+**Input**: User description: "The campaign engine and Studio. CampaignBrief form (UMKM: product/SKU from library, promo/occasion, channels, price, claims, halal/registration fields, image engine with IDR cost preview; no free prompt box), G1 input gate (Prompt Shields, moderation, jr-id-terms, jr-brand-banned) with Bahasa refusal, admission (credits reserve, fair queue, 202 runId). Agent Framework graph workflow (new per run): Brief agent (gpt-6-luna xhigh, structured brief JSON) > Brand Knowledge (UMKM kit from Cosmos; optional UMKM playbook guidance from 008) > reference picking from library (top 2 approved style refs, real product cutouts, store/props; logo never sent) > Art Director validated ShotSpec (angle, lens, light, props, negative space, style preset) > image step via ImageProvider (edit with refs or generate scene) > composite-back (paste original product pixels, feathered edge, keep shadow, color match) > Guardian gate hook (007) with conditional loop edge, loop cap 2, fix:post routing, best-candidate return > Copywriter (Luna xhigh, Bahasa native, EN optional, register presets, banned phrases; disclaimers added via rules in 008) > Composer hook (009) > final gate hook > save + approval hook (010). G3 middleware on tool outputs. Pick 1 of 4 contact sheet with reason chips feeding presets (quota-aware n). Full SSE event catalog (agent step, partial image, finding, engine switched, loop, completed, failed) frozen as JSON Schema extending the 001 envelope; live run timeline UI (mobile + desktop) with reconnect; cancellation; failure/refund; cached run replay for demo fallback. Out of scope: Guardian scoring internals (007), rules packs (008), Composer rendering (009), approval (010)."
 
 ## Context
 
-The campaign engine is the heart of JagaRupa: one engine, two tiers (constitution, synthesis section 7). A UMKM seller on a phone or a bank marketer on a desktop fills a structured brief, and the engine turns it into a checked, on-brand base image built around the seller's real product plus native Bahasa copy, streaming every step live. Tier differences (loop cap, qualities, candidate count, judge escalation, required fields) are data resolved from the brand and tier profile; the engine never branches on tier (constitution III).
+The campaign engine is the heart of JagaRupa, a single UMKM product (constitution v2.0.0, Product Scope). A UMKM seller on a phone or a desktop fills a structured brief, and the engine turns it into a checked, on-brand base image built around the seller's real product plus native Bahasa copy, streaming every step live. Engine policy (loop cap 2, draft `low` and final `medium` qualities, candidate count, required fields) is data resolved from the brand and one campaign profile; there is no tier field (constitution III). Judge escalation is fixed 007 policy (borderline only), not a setting here.
 
-Depends on: feature 001 (tenancy from the session, roles and permissions, run lifecycle `202 {runId}`, frozen run event envelope v1 with `run.*`, `status.waiting_quota`, `guardrail.blocked`, resumable SSE through `app/api/v1/runs/[id]/events`, credits ledger reserve/settle/refund, weighted fair queue, G1 input gate hook, demo policy, i18n, seller PWA and console shells, cancellation, restart recovery), feature 002 (`dev` environment: `chat`, `chat-fallback`, `vision-judge` deployments, `jr-guardrail`, blocklists `jr-id-terms` and `jr-brand-banned`, Content Safety, Cosmos `runs`, `events`, `assets`, `audit`, Blob `cutouts`, `raw-generations`, `assets`), feature 003 (LibraryAsset v1: categories, SKU clusters, cutouts, quality bands, consent, safety status, composition eligibility, `LibraryService.find_similar`), feature 004 (resolved Brand `{profile, rubric, rules_packs}` via `BrandService.resolve`, style presets with LUT recipes, register presets, banned terms, regulated profile via `BrandService.product_regulated`) and feature 005 (`ImageService.resolve_engine`, `estimate`, `render`, `capabilities`, render plan, tier quality policy, engine selector component, `image.engine_switched`, `image.partial`, `image.generated` events, mandatory image Content Safety for engines without a verified filter, usage and cost capture).
+Depends on: feature 001 (tenancy from the session, the tenant `owner` role, run lifecycle `202 {runId}`, frozen run event envelope v1 with `run.*`, `status.waiting_quota`, `guardrail.blocked`, resumable SSE through `app/api/v1/runs/[id]/events`, credits ledger reserve/settle/refund, weighted fair queue, G1 input gate hook, demo policy, i18n, seller PWA shell, cancellation, restart recovery), feature 002 (`dev` environment: `chat`, `chat-fallback`, `vision-judge` deployments, `jr-guardrail`, blocklists `jr-id-terms` and `jr-brand-banned`, Content Safety, Cosmos `runs`, `events`, `assets`, `audit`, Blob `cutouts`, `raw-generations`, `assets`), feature 003 (LibraryAsset v1: categories, SKU clusters, cutouts, quality bands, consent, safety status, composition eligibility, `LibraryService.find_similar`), feature 004 (resolved Brand `{profile, rubric, rules_packs}` via `BrandService.resolve`, style presets with LUT recipes, register presets, banned terms, regulated profile via `BrandService.product_regulated`) and feature 005 (`ImageService.resolve_engine`, `estimate`, `render`, `capabilities`, render plan, quality policy, engine selector component, `image.engine_switched`, `image.partial`, `image.generated` events, mandatory image Content Safety for engines without a verified filter, usage and cost capture).
 
-Later features plug into hooks defined here: 007 (Brand Guardian and Slop Detector scoring behind the Guardian gate hook), 008 (rules packs: claim pre-checks, required disclaimers, banned phrase packs), 009 (Composer rendering, channel export, final-asset checks), 010 (save and human approval), 011 (MCP tools wrapping library and save), 012 (enterprise brand books through the Brand Knowledge hook and Foundry IQ).
+Later features plug into hooks defined here: 007 (Brand Guardian and Slop Detector scoring behind the Guardian gate hook), 008 (rules packs: claim pre-checks, required disclaimers, banned phrase packs; optional cited UMKM playbook guidance from `kb-umkm-playbook` through the Brand Knowledge hook), 009 (Composer rendering, channel export, final-asset checks), 010 (save and human approval), 011 (MCP tools wrapping library and save).
 
-Sources of truth: `docs/research/technical/12-agent-framework-and-service.md` (graph workflow, loop pattern, new workflow per run, streaming to SSE, structured output), `17-platform-and-deploy.md` section 2 (background job, resumable SSE, 240 s cap), `20-anti-ai-slop.md` sections 2 and 5 (library-first, shot spec 2.1, style presets 2.2, register presets, banned phrases, pick 1 of 4, reason chips, fix-in-post, UI rules), `19-auto-brand-kit-and-umkm-flow.md` sections 2 and 5 (modes A, B, C, Mode B pipeline, composite-back, fidelity checks 2.5, cost levers, credits), `13-guardrails-and-safety.md` (G1, G3 middleware, handling blocks), `22-model-selection.md` (roles, effort, fallback, capability adaptation, costs), `docs/architecture/overall-flow.md` diagrams 2, 3, 4 and 5, `docs/research/business/07-umkm-segment.md` (Bu Sari, 4-screen flow, UMKM rules), `03-personas-and-jtbd.md` (enterprise brief fields, Guardian report), `docs/research/99-synthesis.md`, `docs/deployment/00-conventions.md`, constitution v1.0.0.
+Sources of truth: `docs/research/technical/12-agent-framework-and-service.md` (graph workflow, loop pattern, new workflow per run, streaming to SSE, structured output), `17-platform-and-deploy.md` section 2 (background job, resumable SSE, 240 s cap), `20-anti-ai-slop.md` sections 2 and 5 (library-first, shot spec 2.1, style presets 2.2, register presets, banned phrases, pick 1 of 4, reason chips, fix-in-post, UI rules), `19-auto-brand-kit-and-umkm-flow.md` sections 2 and 5 (modes A, B, C, Mode B pipeline, composite-back, fidelity checks 2.5, cost levers, credits), `13-guardrails-and-safety.md` (G1, G3 middleware, handling blocks), `22-model-selection.md` (roles, effort, fallback, capability adaptation, costs), `docs/architecture/overall-flow.md` diagrams 2, 3, 4 and 5, `docs/research/business/07-umkm-segment.md` (Bu Sari, 4-screen flow, UMKM rules), `docs/research/99-synthesis.md`, `docs/deployment/00-conventions.md`, constitution v2.0.0.
 
 Terms used below:
 
-- **Studio**: the create-and-run surface: brief form, live run timeline, contact sheet, result view. Seller PWA (mobile-first) and enterprise console (desktop-first) share one engine.
-- **Campaign brief**: the structured form input of one campaign run. No free scene prompt exists for any tier.
+- **Studio**: the create-and-run surface: brief form, live run timeline, contact sheet, result view. Seller PWA (mobile-first, also works on desktop).
+- **Campaign brief**: the structured form input of one campaign run. No free scene prompt exists.
 - **Structured brief**: the normalized brief produced by the Brief agent (objective, audience, key message, product facts, promo, occasion, channels, languages, register, constraints, detected risks).
-- **Brand context**: the resolved Brand (004 or 012) plus the chosen product's regulated facts and any cited brand-book passages (enterprise), cached for the run.
+- **Brand context**: the resolved Brand (004, UMKM kit from Cosmos) plus the chosen product's regulated facts and optional cited UMKM playbook passages (008), cached for the run.
 - **Reference set**: the library images sent to the image engine for one candidate: product cutout, up to 2 style references, optional store or prop photos. The logo is never part of it.
 - **Shot spec**: the Art Director's validated structured description of one image (doc 20 section 2.1): intended use, style preset, scene, subject placement, people, props, camera, lighting, grade, negative space, imperfections and constraints. It is rendered into the engine prompt by code in a fixed order.
 - **Candidate**: one base image produced by the image step and composited back with the real product, with its lineage (shot spec, references, generation, composite record).
 - **Contact sheet**: the pick-1-of-N screen showing candidates side by side with reason chips.
 - **Reason chips**: short feedback tags on candidates ("terlalu AI", "warna norak", "produknya beda", "kurang lokal", "terlalu ramai", "ini bagus") stored per brand and used to weight style presets for future runs.
 - **Loop**: one regeneration attempt ordered by the Guardian gate (`fix: regenerate`). `fix: post` findings do not consume a loop.
-- **Hook**: a stable interface this feature calls and defines, whose full implementation belongs to a later feature (Guardian gate 007, rules 008, Composer 009, save and approval 010, enterprise brand knowledge 012). Each hook ships a default here that never silently passes.
+- **Hook**: a stable interface this feature calls and defines, whose full implementation belongs to a later feature (Guardian gate 007, rules 008, Composer 009, save and approval 010, UMKM playbook guidance 008). Each hook ships a default here that never silently passes.
 - **Replay**: a zero-cost run that re-emits a pinned, completed campaign run's recorded events for demo fallback, clearly labeled as a replay.
 
 ## Clarifications
 
 ### Session 2026-09-30
 
-- Q: When does the seller pick 1 of N candidates, and what if nobody picks? → A: The contact sheet appears after the draft stage: N candidates (default 4, reduced by quota awareness) are rendered at the tier's draft quality, each composited back and safety-checked; the run pauses up to 10 minutes awaiting the pick (releasing shared image capacity); the chosen candidate is then refined at final quality and enters the Guardian loop. With no pick after 10 minutes the run continues with the candidate that uses the brand's default preset (lowest index among eligible candidates), recorded as an automatic pick; with N = 1 the contact sheet is skipped (assumed, pending user review).
+- Q: When does the seller pick 1 of N candidates, and what if nobody picks? → A: The contact sheet appears after the draft stage: N candidates (default 4, reduced by quota awareness) are rendered at draft quality (`low`), each composited back and safety-checked; the run pauses up to 10 minutes awaiting the pick (releasing shared image capacity); the chosen candidate is then refined at final quality and enters the Guardian loop. With no pick after 10 minutes the run continues with the candidate that uses the brand's default preset (lowest index among eligible candidates), recorded as an automatic pick; with N = 1 the contact sheet is skipped (assumed, pending user review).
 - Q: What is the maximum duration of a campaign run? → A: 10 minutes of active processing, excluding time waiting in the fair queue, waiting for quota and waiting for the pick; at the deadline the run ends as succeeded with outcome `needs_review` if a composited candidate exists, otherwise it fails with `RUN_DEADLINE_EXCEEDED`, and unused credits are refunded (assumed, pending user review).
-- Q: How is the cached run replay for demo fallback retained and who can use it? → A: The UMKM owner or an enterprise admin can pin up to 5 completed campaign runs per tenant as replays; pinning copies the run's events and result references into a durable replay record without the 7-day event expiry until unpinned; any member (and demo sessions) can start a replay, which is a 0-credit run kind that re-emits the recorded events with their relative timing compressed to at most 90 seconds, makes no model calls, is labeled "Putar ulang" throughout and cannot be picked, approved or exported as new work (assumed, pending user review).
-- Q: How many products can one campaign run feature? → A: Tier data `productRequired` and `maxProducts`: UMKM exactly 1 product (SKU cluster with a ready cutout) per run; enterprise 0 or 1 product (for example a merchant's product), with scene-only generation allowed when no product is chosen; bundles of several products are out of scope (assumed, pending user review).
+- Q: How is the cached run replay for demo fallback retained and who can use it? → A: The tenant owner can pin up to 5 completed campaign runs per tenant as replays; pinning copies the run's events and result references into a durable replay record without the 7-day event expiry until unpinned; the owner (and demo sessions) can start a replay, which is a 0-credit run kind that re-emits the recorded events with their relative timing compressed to at most 90 seconds, makes no model calls, is labeled "Putar ulang" throughout and cannot be picked, approved or exported as new work (assumed, pending user review).
+- Q: How many products can one campaign run feature? → A: Tier data `productRequired` and `maxProducts`: UMKM exactly 1 product (SKU cluster with a ready cutout) per run; enterprise 0 or 1 product (for example a merchant's product), with scene-only generation allowed when no product is chosen; bundles of several products are out of scope (assumed; removed by descope 2026-09-30, superseded below: exactly 1 product, no scene-only runs).
 - Q: What do reason chips change? → A: Chips on picked and non-picked candidates are stored per brand as preference signals and update bounded per-preset weights (a simple bandit with a floor so no brand preset drops below 10% selection share) used when rotating presets for future contact sheets; they never create a new Brand Kit version, and picked candidates become style-reference eligible only after approval (010) (assumed, pending user review).
+
+### Session 2026-09-30 (descope)
+
+- Q: Is the banking / enterprise tier kept in the campaign engine? → A: No. It is hard removed: single UMKM product, no tier field or tier campaign profile, no enterprise brief, no enterprise console Studio, no bank tenant or bank roles; the tenant `owner` is the only role.
+- Q: Where does Brand Knowledge come from? → A: The UMKM Brand Kit from Cosmos (004) only; optionally, when 008 installs it, cited UMKM playbook guidance from `kb-umkm-playbook` (marketplace, BPOM, halal, UU PK). There is no Foundry IQ brand-book hook, no per-tenant knowledge base and no dependency on 012 (deleted).
+- Q: What is the loop cap and judge escalation? → A: Loop cap 2 from the campaign profile; judge escalation is fixed `borderline`-only policy inside 007 (no `judgeEscalation` profile field, no `JUDGE_ESCALATION_MODE` setting); the enterprise loop cap 3 and `always` escalation are removed.
+- Q: How many products can a campaign run feature? → A: Exactly 1 product (SKU cluster with a ready cutout) per run; scene-only enterprise runs are removed.
+- Q: Who can pin replays and approve results? → A: The tenant owner pins and unpins replays (no enterprise admin pinning); approval is the seller's own approval through the 010 hook; there are no Marketing or Compliance approval hooks or console roles.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -58,7 +66,7 @@ Bu Sari opens "Buat Promo" in the seller app. The form is pre-filled from her Br
 1. **Given** a UMKM owner with a confirmed Brand Kit and at least one SKU with a ready cutout, **When** she opens the Studio, **Then** the brief form shows only structured fields (product, goal, occasion, promo, price, channels, facts, claims, halal and registration display, store photo toggle, style preset, language, image engine with IDR estimate) and no free-text scene prompt.
 2. **Given** a complete brief, **When** she taps "Mulai", **Then** the request is admitted within 2 seconds with a run id, credits for the maximum plan are reserved, and the timeline shows the run as queued then running.
 3. **Given** a running campaign with the default candidate count of 4 and enough quota, **When** the draft stage finishes, **Then** a contact sheet with 4 candidates appears, each built from a different style preset or composition, each containing the original product pixels.
-4. **Given** the contact sheet, **When** the seller picks a candidate and optionally adds reason chips, **Then** the pick is recorded, the chosen candidate is refined at the tier's final quality, composited back again and passed to the Guardian gate.
+4. **Given** the contact sheet, **When** the seller picks a candidate and optionally adds reason chips, **Then** the pick is recorded, the chosen candidate is refined at final quality (`medium`), composited back again and passed to the Guardian gate.
 5. **Given** the Guardian gate returns pass, **When** the Copywriter finishes, **Then** the result shows the base image, the Bahasa caption, headline and call to action, and the run ends `run.succeeded` with outcome `passed`.
 6. **Given** a finished run, **When** the seller opens the credits view, **Then** the reservation is settled to the actual operations used and the difference is back in her balance.
 
@@ -79,7 +87,7 @@ Before any model or image call, admission checks the brief: permission, the G1 i
 3. **Given** the G1 service errors or times out, **When** a brief is submitted, **Then** admission fails closed with `G1_UNAVAILABLE` and no run starts.
 4. **Given** a product without a valid halal certificate on file, **When** the seller views the brief, **Then** the "Tampilkan logo halal" option is disabled with an explanation, and a claim "100% halal" in the claims field is refused.
 5. **Given** a tenant whose available credits are below the run's maximum estimate, **When** the seller starts, **Then** the run is refused with `INSUFFICIENT_CREDITS` showing available and required credits in Bahasa.
-6. **Given** a UMKM tenant that already has an active run, **When** another run is started, **Then** it waits in the queue with a visible waiting status (or is refused when the queue cap is reached).
+6. **Given** a tenant that already has an active run, **When** another run is started, **Then** it waits in the queue with a visible waiting status (or is refused when the queue cap is reached).
 
 ---
 
@@ -102,20 +110,20 @@ For each candidate the engine picks references from the tenant's own library (th
 
 ---
 
-### User Story 4 - Guardian loop with per-tier cap, fix-in-post and honest best-candidate return (Priority: P1)
+### User Story 4 - Guardian loop with loop cap 2, fix-in-post and honest best-candidate return (Priority: P1)
 
-After the pick, the refined candidate goes through the Guardian gate hook (implemented by 007). A pass continues to copy. Findings marked `fix: post` go to the Composer hook without using a loop. Findings marked `fix: regenerate` send the candidate back to the Art Director with rule ids and fix hints while loops remain (UMKM 2, enterprise 3). When loops run out, the best candidate is returned with its violations flagged, never as a silent pass.
+After the pick, the refined candidate goes through the Guardian gate hook (implemented by 007). A pass continues to copy. Findings marked `fix: post` go to the Composer hook without using a loop. Findings marked `fix: regenerate` send the candidate back to the Art Director with rule ids and fix hints while loops remain (cap 2). When loops run out, the best candidate is returned with its violations flagged, never as a silent pass.
 
 **Why this priority**: The bounded, explainable loop is the "rules enforced" half of the hero promise and a constitution rule (V).
 
-**Independent Test**: With a Guardian gate that returns regenerate findings on every attempt, run a UMKM campaign and verify exactly 2 loops, then a result with outcome `needs_review`, the best candidate selected, and every finding shown with rule id and fix hint.
+**Independent Test**: With a Guardian gate that returns regenerate findings on every attempt, run a campaign and verify exactly 2 loops, then a result with outcome `needs_review`, the best candidate selected, and every finding shown with rule id and fix hint.
 
 **Acceptance Scenarios**:
 
-1. **Given** a Guardian verdict `refine` with regenerate findings and loops left, **When** the loop edge fires, **Then** the timeline shows "Putaran 2 dari 2" (UMKM) and the Art Director receives the rule ids and fix hints and must change the fields they point to.
+1. **Given** a Guardian verdict `refine` with regenerate findings and loops left, **When** the loop edge fires, **Then** the timeline shows "Putaran 2 dari 2" and the Art Director receives the rule ids and fix hints and must change the fields they point to.
 2. **Given** only `fix: post` findings, **When** the verdict arrives, **Then** no loop is consumed and the findings are forwarded to the Composer hook as post fixes.
 3. **Given** the loop cap is reached without a pass, **When** the run ends, **Then** the candidate with the highest Guardian score (earliest on ties) is returned with outcome `needs_review` and all its findings flagged.
-4. **Given** an enterprise tenant, **When** a campaign runs, **Then** the cap is 3 loops, taken from resolved tier data, with no code branch on tier.
+4. *(Removed by descope 2026-09-30: enterprise loop cap 3.)*
 5. **Given** no Guardian implementation is installed yet, **When** the gate hook runs, **Then** it returns `not_evaluated`, the run does not loop and ends with outcome `needs_review` stating the Guardian did not evaluate the candidate.
 6. **Given** the image engine blocks an output by its content filter, **When** that happens, **Then** it is retried once with a safer instruction and that retry counts as a loop; a second block ends the candidate as blocked.
 
@@ -136,7 +144,7 @@ On the phone and on the desktop, the run timeline narrates each real step (agent
 3. **Given** a running or queued campaign, **When** the user taps "Batalkan" and confirms, **Then** no new model or image call starts after at most 5 seconds, the run ends `run.cancelled`, completed operations are settled and the rest is refunded.
 4. **Given** an unrecoverable failure (for example the image engine unavailable and no consented fallback), **When** the run fails, **Then** the timeline shows the Bahasa reason and "Kredit dikembalikan" with the refunded amount.
 5. **Given** the engine switched to a fallback engine, **When** that happens, **Then** the timeline shows from and to engine labels, the reason and the new estimate.
-6. **Given** the desktop console, **When** a Compliance or Marketing member opens a run, **Then** the same timeline appears in a two-pane layout with rule ids and evidence for every finding.
+6. **Given** the seller app on a desktop browser, **When** the owner opens a run, **Then** the same timeline appears in a two-pane layout with rule ids and evidence for every finding.
 
 ---
 
@@ -160,7 +168,7 @@ The contact sheet shows N candidates like a photographer's contact sheet (no car
 
 ### User Story 7 - Native Bahasa copy with register presets and banned phrases (Priority: P2)
 
-The Copywriter writes Bahasa Indonesia natively in the brand's register preset (`santai_umkm`, `formal_bank`, optional `gaul_muda`), fact-first (at least 2 concrete facts from the brief), within length and punctuation limits, with optional English derived from the Bahasa. Banned phrases (EN and ID lists plus the brand's banned terms) are checked in code; required disclaimers are appended by the rules hook (008), never invented by the model.
+The Copywriter writes Bahasa Indonesia natively in the brand's register preset (`santai_umkm`, optional `gaul_muda`), fact-first (at least 2 concrete facts from the brief), within length and punctuation limits, with optional English derived from the Bahasa. Banned phrases (EN and ID lists plus the brand's banned terms) are checked in code; required disclaimers are appended by the rules hook (008), never invented by the model.
 
 **Why this priority**: Copy is half of the output and a common slop tell; it depends on the P1 run.
 
@@ -171,31 +179,18 @@ The Copywriter writes Bahasa Indonesia natively in the brand's register preset (
 1. **Given** a UMKM brand with register `santai_umkm` and sapaan "kak", **When** copy is written, **Then** the caption uses "kak", at most 2 emoji, at most 1 exclamation mark and 0 em dashes, and stays under 60 words.
 2. **Given** a copy draft containing a banned phrase ("di era digital saat ini", "unleash"), **When** it is checked, **Then** it is rewritten once; if it still fails, the copy is returned flagged with the phrase highlighted.
 3. **Given** English requested, **When** copy is produced, **Then** English is derived from the final Bahasa text, never the reverse.
-4. **Given** a rules hook that requires a disclaimer (for example the OJK footer text for a bank), **When** copy is finalized, **Then** the exact disclaimer string from the rules pack is attached as a separate field, never paraphrased by the model.
+4. **Given** a rules hook that requires a disclaimer (for example the AI disclosure line or a BPOM-required statement), **When** copy is finalized, **Then** the exact disclaimer string from the rules pack is attached as a separate field, never paraphrased by the model.
 5. **Given** a price, promo price or registration number in the brief, **When** copy is written, **Then** those values appear only as placeholders filled from the brief fields (typeset later by the Composer), never retyped by the model.
 
 ---
 
-### User Story 8 - Enterprise marketer runs the same engine with a richer brief (Priority: P2)
-
-A Nusantara Prima marketer uses the desktop console Studio with a richer brief: product type (tabungan, kartu kredit, pinjaman, KPR, QRIS merchant), rate and whether it exceeds the LPS guarantee rate, promo period, terms URL, reward mechanics, audience, channels, key message, languages ID plus EN, and an optional featured product from the library. Brand Knowledge comes from the enterprise brand hook (Foundry IQ brand book in 012); the loop cap is 3, the final verdict always escalates, qualities follow the enterprise profile, and the result carries cited brand rules.
-
-**Why this priority**: Act 2 of the demo ("same engine, the bank") and the B2B business case; depends on the P1 engine.
-
-**Independent Test**: Switch to the demo enterprise tenant, run a campaign from the enterprise brief without a product, and verify scene-only generation, loop cap 3, enterprise qualities, and brand context citations recorded on the run.
-
-**Acceptance Scenarios**:
-
-1. **Given** an enterprise tenant, **When** a Marketing or Designer member opens the Studio, **Then** the enterprise brief fields appear and the UMKM-only fields (halal display, store photo toggle) are hidden by tier data.
-2. **Given** an enterprise brief without a product, **When** the run executes, **Then** the image step generates a scene-only candidate (fictional adult Indonesian people allowed per brand rules) and composite-back is skipped with the reason recorded.
-3. **Given** the enterprise Brand Knowledge hook returns cited passages, **When** the Art Director and Copywriter run, **Then** the citations are passed as screened documents and stored on the run.
-4. **Given** a Compliance-only member, **When** they open the Studio, **Then** they can view runs and timelines but cannot start or cancel runs.
+### User Story 8 - *(Removed by descope 2026-09-30: enterprise marketer richer brief, scene-only runs, Foundry IQ brand context, Compliance-only viewer.)*
 
 ---
 
 ### User Story 9 - Cached run replay as demo fallback (Priority: P3)
 
-The owner or an admin pins a good completed run as a replay. If the live demo fails (quota, network, model outage), anyone in the tenant, including a demo session, starts "Putar ulang" and the timeline plays back the recorded run end to end, clearly labeled, with no model calls and no credits.
+The owner pins a good completed run as a replay. If the live demo fails (quota, network, model outage), the owner or a demo session starts "Putar ulang" and the timeline plays back the recorded run end to end, clearly labeled, with no model calls and no credits.
 
 **Why this priority**: The synthesis demo plan requires a cached run fallback; it is not part of the product value for sellers.
 
@@ -204,14 +199,14 @@ The owner or an admin pins a good completed run as a replay. If the live demo fa
 **Acceptance Scenarios**:
 
 1. **Given** a completed campaign run, **When** the owner taps "Simpan sebagai putar ulang", **Then** the run's events and result references are copied into a durable replay record (at most 5 per tenant).
-2. **Given** a pinned replay, **When** any member starts it, **Then** a 0-credit replay run re-emits the recorded events with compressed timing (at most 90 seconds total) and every screen shows the "Putar ulang" label.
+2. **Given** a pinned replay, **When** the owner or a demo session starts it, **Then** a 0-credit replay run re-emits the recorded events with compressed timing (at most 90 seconds total) and every screen shows the "Putar ulang" label.
 3. **Given** a replay run, **When** the user tries to pick, approve or export, **Then** those actions are unavailable.
 4. **Given** 5 replays already pinned, **When** a sixth is pinned, **Then** it is refused with a coded limit message.
 
 ### Edge Cases
 
 - The chosen SKU has no ready cutout (segmentation failed or pending): the product is not selectable for generative channels; the form explains and links to a retake tip; non-generative channels still work with the real photo.
-- The brand has no confirmed Brand Kit: UMKM admission fails with `BRAND_KIT_NONE` and links to the kit flow.
+- The brand has no confirmed Brand Kit: admission fails with `BRAND_KIT_NONE` and links to the kit flow.
 - The tenant's allowed engines are all unavailable: the create action stays disabled with the 005 reason; no estimate means no start.
 - Only non-generative channels are selected (food delivery, marketplace main): no image, pick or Guardian loop step; the run costs 0 image credits and hands the real photo or cutout to the Composer hook.
 - Quota waits during the pick-drafts stage: drafts are rendered as capacity allows; the contact sheet appears when all planned drafts are ready or when the draft stage deadline (3 minutes) passes with at least 1 candidate.
@@ -234,27 +229,26 @@ The owner or an admin pins a good completed run as a replay. If the live demo fa
 
 **Studio and brief**
 
-- **FR-001**: The Studio MUST offer a structured campaign brief with no free-text scene or image prompt field for any tier; all free text is limited to short, bounded items (product facts, claims, key message, promo headline) with per-field length limits (at most 80 characters per fact, claim and promo headline, at most 120 for the key message and audience, at most 200 for enterprise reward mechanics, at most 5 facts, at most 3 claims).
-- **FR-002**: The UMKM brief MUST include: product (one SKU cluster from the tenant's library, required by tier data), goal (Promo, Produk baru, Hari besar), occasion (catalog including Payday, Harbolnas 11.11, Harbolnas 12.12, Ramadan, Lebaran, 17 Agustus, Natal, Imlek, Tahun Baru, none), promo details (type: percent discount, price cut, free shipping, bundle, none; normal price and promo price in IDR; period start and end), channels (from the tier's channel catalog), product facts, claims, halal mark display toggle, registration number display toggle, "Pakai foto toko saya" toggle, style preset (brand default pre-selected, plus "Biar JagaRupa pilih"), languages (Bahasa always, English optional) and the image engine selector with the IDR estimate (005).
-- **FR-003**: The enterprise brief MUST add the goal Awareness to the goal list and add: product type (tabungan, kartu kredit, pinjaman, KPR, QRIS merchant, other), rate value and a flag whether it exceeds the LPS guarantee rate, promo period, terms and conditions URL, reward mechanics, target audience, key message and an optional featured product from the library; which fields are shown and required MUST come from tier data, not code branches.
+- **FR-001**: The Studio MUST offer a structured campaign brief with no free-text scene or image prompt field; all free text is limited to short, bounded items (product facts, claims, key message, promo headline) with per-field length limits (at most 80 characters per fact, claim and promo headline, at most 120 for the key message, at most 5 facts, at most 3 claims).
+- **FR-002**: The brief MUST include: product (exactly one SKU cluster from the tenant's library, required), goal (Promo, Produk baru, Hari besar), occasion (catalog including Payday, Harbolnas 11.11, Harbolnas 12.12, Ramadan, Lebaran, 17 Agustus, Natal, Imlek, Tahun Baru, none), promo details (type: percent discount, price cut, free shipping, bundle, none; normal price and promo price in IDR; period start and end), channels (from the channel catalog), product facts, claims, halal mark display toggle, registration number display toggle, "Pakai foto toko saya" toggle, style preset (brand default pre-selected, plus "Biar JagaRupa pilih"), languages (Bahasa always, English optional) and the image engine selector with the IDR estimate (005).
 - **FR-004**: The halal display toggle MUST be enabled only when the chosen product has a valid, unexpired halal certificate on file (004 regulated profile); the registration display toggle MUST list only registration numbers on file for that product; neither value is typed in the brief.
-- **FR-005**: The brief MUST validate prices (promo price lower than normal price, whole Rupiah), promo period (end after start, not in the past) and URL format before submit, with localized field errors.
+- **FR-005**: The brief MUST validate prices (promo price lower than normal price, whole Rupiah), promo period (end after start, not in the past) before submit, with localized field errors.
 - **FR-006**: The Studio MUST show, before start, the cost estimate for the selected engine and plan in IDR with credits (maximum plan credits and typical IDR, 005 semantics), the candidate count N and the loop cap; the start action MUST stay disabled while no estimate is available.
 - **FR-007**: A brief MUST be restorable: "Buat ulang dari brief ini" on any finished run MUST open the Studio pre-filled with that run's brief as a new run (new admission and credits), linked by lineage.
 
 **Admission and input gate**
 
-- **FR-008**: Admission MUST follow the 001 order (tenant context, permission `runs.start`, G1, credit reservation, queue) and additionally check, before the credit reservation: brand resolved (UMKM `BRAND_KIT_NONE` if none), product readiness (cutout ready for generative channels), engine resolution (005 `resolve_engine`) and a successful estimate; each refusal returns a coded, localized reason and creates no run.
+- **FR-008**: Admission MUST follow the 001 order (tenant context, permission `runs.start`, G1, credit reservation, queue) and additionally check, before the credit reservation: brand resolved (`BRAND_KIT_NONE` if none), product readiness (cutout ready for generative channels), engine resolution (005 `resolve_engine`) and a successful estimate; each refusal returns a coded, localized reason and creates no run.
 - **FR-009**: The G1 input gate MUST screen every free-text brief field (Bahasa and, when entered, English) with prompt attack detection, text moderation, the `jr-id-terms` and `jr-brand-banned` blocklists and a real-person and competitor name check; it MUST fail closed (`G1_UNAVAILABLE`) and record its decision (allow or block, reason code, gate version) on the run.
 - **FR-010**: Admission MUST call the rules pre-check hook (008) on claims and promo fields; BLOCKER findings MUST refuse the run with rule id and fix hint; MAJOR findings MUST require an explicit recorded confirmation by the user before start. Until 008 provides packs, the default pre-check MUST at least block the golden must-refuse terms through `jr-brand-banned`. The Studio MUST also offer the same pre-check on demand while the form is filled, so findings appear next to the claims field before start.
 - **FR-011**: Refusals MUST be shown in Bahasa (English on toggle) with the field to change and a suggested fix, never with raw model or service output.
-- **FR-012**: A campaign run MUST be created with kind `campaign`, return `202 {runId}` within 2 seconds, reserve the maximum-plan credits from the 005 estimate, and enter the 001 weighted fair queue with per-tenant concurrency from tier data.
+- **FR-012**: A campaign run MUST be created with kind `campaign`, return `202 {runId}` within 2 seconds, reserve the maximum-plan credits from the 005 estimate, and enter the 001 weighted fair queue with per-tenant concurrency from the campaign profile.
 
 **Workflow orchestration**
 
 - **FR-013**: Each campaign run MUST execute as a new graph workflow instance in the background job, with nodes: Brief, Brand Knowledge, Reference picking, Art Director, Image, Composite-back, Pick, Refine final, Guardian gate, Copywriter, Composer hook, Final gate hook, Save and approval hook; it MUST never reuse a workflow instance across runs.
 - **FR-014**: The loop MUST be expressed as mutually exclusive conditional edges from the Guardian gate (regenerate with loops left to Art Director; pass, post-only or loops exhausted to Copywriter), with the loop counter carried in the message and a runaway guard on total workflow steps.
-- **FR-015**: Tier behavior (loop cap, candidate count default, draft and final qualities, judge escalation mode, product requirement, languages offered, pick timeout, active-run deadline) MUST come from one resolved profile built from the Brand rubric and tier configuration; the workflow MUST NOT branch on tier.
+- **FR-015**: Engine policy (loop cap 2, candidate count default 4, draft `low` and final `medium` qualities, exactly 1 product, languages offered, pick timeout, active-run deadline) MUST come from one resolved profile built from the Brand rubric and the single campaign profile configuration; there is no tier field and the workflow MUST NOT branch on tenant type.
 - **FR-016**: Every agent step MUST emit `agent.step` events (started, completed, skipped, retrying, failed) with an i18n message key narrating the real step.
 - **FR-017**: A campaign run MUST end within 10 minutes of active processing (excluding queue, quota and pick waiting); at the deadline it MUST end succeeded with outcome `needs_review` if a composited candidate exists, else fail with `RUN_DEADLINE_EXCEEDED`, refunding unused credits.
 
@@ -265,8 +259,8 @@ The owner or an admin pins a good completed run as a replay. If the live demo fa
 
 **Brand Knowledge**
 
-- **FR-020**: Brand Knowledge MUST obtain the brand through a Brand Knowledge hook: the default implementation calls `BrandService.resolve` (004) and `BrandService.product_regulated` for the chosen product; the enterprise implementation (Foundry IQ retrieval with citations) is defined in 012 and returns the same resolved shape plus cited passages.
-- **FR-021**: The brand context (resolved brand version, rules pack references, register preset, style presets with preset weights, banned terms, regulated facts, citations) MUST be snapshotted on the run at this step and reused by all later steps; later kit changes MUST NOT affect a running campaign.
+- **FR-020**: Brand Knowledge MUST obtain the brand through a Brand Knowledge hook: the default implementation calls `BrandService.resolve` (004, UMKM kit from Cosmos) and `BrandService.product_regulated` for the chosen product; when 008 registers UMKM playbook guidance (retrieval from the shared `kb-umkm-playbook` with citations), the hook adds the cited passages to the same resolved shape. There is no per-tenant knowledge base or brand-book retrieval.
+- **FR-021**: The brand context (resolved brand version, rules pack references, register preset, style presets with preset weights, banned terms, regulated facts, optional playbook citations) MUST be snapshotted on the run at this step and reused by all later steps; later kit changes MUST NOT affect a running campaign.
 
 **Reference picking**
 
@@ -298,23 +292,23 @@ The owner or an admin pins a good completed run as a replay. If the live demo fa
 
 **Pick 1 of N**
 
-- **FR-038**: The candidate count N MUST default to the tier value (4) and be reduced to 2 or 1 when the engine's remaining rate budget, the tenant's available credits after reservation, or the engine capability cannot support it; the reduction and its reason MUST be shown.
+- **FR-038**: The candidate count N MUST default to 4 (campaign profile) and be reduced to 2 or 1 when the engine's remaining rate budget, the tenant's available credits after reservation, or the engine capability cannot support it; the reduction and its reason MUST be shown.
 - **FR-039**: After the draft stage the run MUST emit `pick.requested` with the candidate ids and expiry and wait up to 10 minutes for a pick, releasing its shared image capacity while waiting and re-entering the fair queue on resume; with N = 1 the pick step MUST be skipped.
-- **FR-040**: A pick MUST be accepted only from a member with `runs.start` in the run's tenant, only while the run awaits it, and only once; duplicates or late picks MUST be refused with `PICK_NOT_AWAITED`.
+- **FR-040**: A pick MUST be accepted only from a user with `runs.start` in the run's tenant (the owner or a demo session), only while the run awaits it, and only once; duplicates or late picks MUST be refused with `PICK_NOT_AWAITED`.
 - **FR-041**: Without a pick at expiry the run MUST continue with the brand-default-preset candidate (lowest eligible index) and record the pick as automatic.
-- **FR-042**: The picked draft MUST be refined at the tier's final quality using the picked draft and the product canvas as references, then composited back again before the Guardian gate.
+- **FR-042**: The picked draft MUST be refined at final quality (`medium`) using the picked draft and the product canvas as references, then composited back again before the Guardian gate.
 
 **Guardian gate hook and loop**
 
 - **FR-043**: The engine MUST call a Guardian gate hook with the candidate, structured brief, brand context, stage (`in_loop` or `final`) and loop number, and receive a verdict (`pass`, `refine`, `fail`, `not_evaluated`), optional score (0 to 100) and slop score, the judge used, and findings with rule id, severity, fix route (`post`, `regenerate`, `rewrite`, `none`), target agent, fix hint, evidence reference and optional region; the verdict shape MUST be the frozen Guardian verdict v1 contract so 007 can implement it.
 - **FR-044**: Routing MUST be: `pass` to Copywriter; `refine` or `fail` with any `regenerate` finding and loops left to Art Director (consuming one loop); findings with only `post` routes to Copywriter with post fixes queued for the Composer hook (no loop); loops exhausted to Copywriter with the best candidate; `not_evaluated` to Copywriter with outcome `needs_review`.
-- **FR-045**: The loop cap MUST be the resolved tier value (UMKM 2, enterprise 3); content-filter retries count as loops; waits for quota MUST NOT count.
+- **FR-045**: The loop cap MUST be 2, from the resolved campaign profile; content-filter retries count as loops; waits for quota MUST NOT count.
 - **FR-046**: When loops run out, the engine MUST return the candidate with the highest score (earliest on ties, unscored candidates last) with every finding flagged and outcome `needs_review`; it MUST never report a pass that the gate did not return.
 - **FR-047**: Every finding and verdict MUST be emitted as `guardian.finding` and `guardian.verdict` events and stored on the run; BLOCKER findings MUST remain visible on the result and MUST NOT be overridable in this feature.
 
 **G3 middleware**
 
-- **FR-048**: Every tool, library, knowledge base or MCP output that reaches a model (library verbalizations and tags, brand-book passages, similar-asset results) MUST pass G3 middleware: schema validation to typed data first, then prompt attack screening as documents (chunked within service limits), and document delimiters before the model sees it.
+- **FR-048**: Every tool, library, knowledge base or MCP output that reaches a model (library verbalizations and tags, UMKM playbook passages, similar-asset results) MUST pass G3 middleware: schema validation to typed data first, then prompt attack screening as documents (chunked within service limits), and document delimiters before the model sees it.
 - **FR-049**: A G3 detection MUST drop that payload, continue the run without it, emit `guardrail.blocked` with stage `G3` (non-terminal) and record a safety event; tools MUST be allowlisted per agent (for example the Art Director cannot call copy tools).
 
 **Reason chips and preferences**
@@ -325,7 +319,7 @@ The owner or an admin pins a good completed run as a replay. If the live demo fa
 **Copywriter**
 
 - **FR-052**: The Copywriter MUST run on `chat` (`gpt-6-luna`, effort `xhigh`, fallback as FR-019) and write Bahasa Indonesia natively in the brand register preset (sapaan, formality, emoji budget), fact-first with at least 2 concrete facts from the brief, producing headline, caption, call to action and 0 to 5 hashtags; English, when requested, MUST be derived from the final Bahasa.
-- **FR-053**: Copy MUST be checked in code for: banned phrases (EN and ID lists from the Slop Detector pack plus brand banned terms), 0 em dashes, at most 1 exclamation mark, caption under 60 words for UMKM and under 25 words for enterprise social copy (limits from tier data), emoji budget; a violation MUST trigger one rewrite, then the copy is returned flagged.
+- **FR-053**: Copy MUST be checked in code for: banned phrases (EN and ID lists from the Slop Detector pack plus brand banned terms), 0 em dashes, at most 1 exclamation mark, caption under 60 words (limit from the campaign profile), emoji budget; a violation MUST trigger one rewrite, then the copy is returned flagged.
 - **FR-054**: Prices, promo values, registration numbers and legal text MUST appear in copy only as typed placeholders filled from brief or rules data; required disclaimers MUST be attached by the rules hook (008) as exact strings in a separate field.
 - **FR-055**: Copy MUST pass text checks through the rules hook (claims, banned phrases, disclaimers present) and its findings MUST be emitted like Guardian findings with stage `copy`.
 
@@ -338,36 +332,38 @@ The owner or an admin pins a good completed run as a replay. If the live demo fa
 **Events and timeline**
 
 - **FR-059**: The feature MUST freeze additive event types on the 001 envelope v1: `agent.step`, `candidate.ready`, `pick.requested`, `pick.received`, `guardian.finding`, `guardian.verdict`, `loop.iteration`, `copy.ready`, and the `campaign` terminal result shape, reusing `image.partial`, `image.generated`, `image.engine_switched` (005), `status.waiting_quota`, `guardrail.blocked` and `run.*` (001); payloads MUST carry no tenant ids, prompts, free text from users, URLs or binaries (blob path references only).
-- **FR-060**: The live timeline MUST render every event type on the seller app (single column, mobile-first) and the console (two-pane), with Bahasa narration keys, partial image previews, the contact sheet, findings drawn on the image as outlined regions with short notes, loop progress ("Putaran n dari cap"), waiting states, engine switch notices, the estimate versus actual cost and the final result.
+- **FR-060**: The live timeline MUST render every event type on the seller app (single column on mobile, two-pane on desktop widths), with Bahasa narration keys, partial image previews, the contact sheet, findings drawn on the image as outlined regions with short notes, loop progress ("Putaran n dari cap"), waiting states, engine switch notices, the estimate versus actual cost and the final result.
 - **FR-061**: The timeline MUST resume after disconnects and the 200-second stream close using the last event id, deduplicate by sequence number, rebuild from stored events after a reload, and show the run summary when events have expired.
 - **FR-062**: Motion MUST be restrained (150 to 250 ms, only on state changes, respecting reduced motion); the UI MUST follow the anti-slop rules (Fluent 2 pure flat, no gradients, sparkle icons, emoji-as-icons, shimmer "AI is thinking" skeletons).
 
 **Cancellation, failure and credits**
 
-- **FR-063**: Members with `runs.cancel` MUST be able to cancel queued, running or pick-waiting campaign runs; after the request no new model or image call may start, in-flight outputs are discarded, and the run ends `run.cancelled` with completed operations settled and the rest refunded.
+- **FR-063**: The owner (`runs.cancel`) and demo sessions MUST be able to cancel queued, running or pick-waiting campaign runs; after the request no new model or image call may start, in-flight outputs are discarded, and the run ends `run.cancelled` with completed operations settled and the rest refunded.
 - **FR-064**: Failures MUST end with `run.failed` and a coded reason (`BRIEF_AGENT_FAILED`, `ART_DIRECTOR_FAILED`, `NO_CANDIDATES`, `RUN_DEADLINE_EXCEEDED`, 005 `IMAGE_*` codes, `SYSTEM_RESTART`); unused reservations MUST be refunded; safety blocks MUST refund in full.
 - **FR-065**: When a later step (Copywriter, Composer hook, save hook) fails after a composited candidate exists, the run MUST end succeeded with outcome `partial`, listing what is missing.
 - **FR-066**: Actual usage (text tokens per deployment and effort, image operations, safety calls) MUST be recorded in the usage ledger per run and reconciled into the settlement; the result MUST show the actual IDR cost next to the estimate.
 
 **Replay**
 
-- **FR-067**: The UMKM owner or an enterprise admin MUST be able to pin a completed campaign run as a replay (at most 5 per tenant, `REPLAY_PIN_LIMIT` beyond), copying its events and result references into a durable record without the event expiry, and unpin it.
-- **FR-068**: Any member, including demo sessions, MUST be able to start a replay as run kind `campaign_replay` costing 0 credits and making no model or image calls; it re-emits the recorded event sequence with relative timing compressed to at most 90 seconds, and every surface MUST label it "Putar ulang"; pick, approval and export MUST be unavailable on replays.
+- **FR-067**: The tenant owner MUST be able to pin a completed campaign run as a replay (at most 5 per tenant, `REPLAY_PIN_LIMIT` beyond), copying its events and result references into a durable record without the event expiry, and unpin it.
+- **FR-068**: The owner and demo sessions MUST be able to start a replay as run kind `campaign_replay` costing 0 credits and making no model or image calls; it re-emits the recorded event sequence with relative timing compressed to at most 90 seconds, and every surface MUST label it "Putar ulang"; pick, approval and export MUST be unavailable on replays.
 
 **Tenancy, security and observability**
 
 - **FR-069**: All campaign data (runs, candidates, picks, chips, replays, audit) MUST be tenant-scoped with the tenant taken only from the session; every read, pick, link, pin and replay MUST verify ownership and return not-found for other tenants; a cross-tenant negative test suite MUST cover brief options, estimate, run detail, candidate links, pick, chips, pin and replay.
-- **FR-070**: Every agent step, image step, hook call and loop MUST emit OTel GenAI spans with `jagarupa.tenant`, `jagarupa.tier`, `jagarupa.run`, `jagarupa.engine`, `jagarupa.loop`, `jagarupa.verdict`, `jagarupa.cost` and latency attributes, and text calls MUST record deployment and reasoning effort; traces and logs MUST NOT contain free-text brief content, prompts or personal data.
+- **FR-070**: Every agent step, image step, hook call and loop MUST emit OTel GenAI spans with `jagarupa.tenant`, `jagarupa.run`, `jagarupa.engine`, `jagarupa.loop`, `jagarupa.verdict`, `jagarupa.cost` and latency attributes, and text calls MUST record deployment and reasoning effort; traces and logs MUST NOT contain free-text brief content, prompts or personal data.
 - **FR-071**: The engine MUST use only the deployments `chat` (Luna `xhigh`), `chat-fallback` (Sol `high`) and, through the 007 hook, `vision-judge` (Sol `high`); it MUST refuse to start if configured effort exceeds `high` for Sol and MUST never use `gpt-6-astra` or `max` effort.
-- **FR-072**: Demo sessions MUST be able to start and cancel campaign runs and replays and submit picks for the demo tenants (demo allowlist extended explicitly); pins and reason chip storage MUST be refused for demo sessions.
-- **FR-073**: All Studio, timeline, contact sheet, chip, refusal, error and progress copy MUST live in the Bahasa and English message files from the first commit, Bahasa default, casual register for the seller app and formal for the console where copy differs.
+- **FR-072**: Demo sessions MUST be able to start and cancel campaign runs and replays and submit picks for the demo tenant `t-umkm-busari` (demo allowlist extended explicitly); pins and reason chip storage MUST be refused for demo sessions.
+- **FR-073**: All Studio, timeline, contact sheet, chip, refusal, error and progress copy MUST live in the Bahasa and English message files from the first commit, Bahasa default, casual seller register.
+
+Removed by descope (2026-09-30): FR-003 (enterprise brief fields).
 
 ### Key Entities *(include if feature involves data)*
 
-- **Campaign brief**: the form input of a run (tier-shaped fields per FR-002 and FR-003), stored on the run; lineage to a previous run when restored.
+- **Campaign brief**: the form input of a run (fields per FR-002), stored on the run; lineage to a previous run when restored.
 - **Structured brief**: normalized output of the Brief agent (FR-018), versioned schema, stored on the run.
 - **Campaign run**: a 001 run of kind `campaign` with brief, resolved profile snapshot (loop cap, N, qualities, deadline, pick timeout), brand context snapshot reference, engine fields (005), pick state, loop count, outcome (`passed`, `needs_review`, `partial`), result references, credits and cost.
-- **Brand context snapshot**: resolved brand version, rules pack references, presets and weights, register, banned terms, regulated facts for the product, citations (enterprise); stored once per run.
+- **Brand context snapshot**: resolved brand version, rules pack references, presets and weights, register, banned terms, regulated facts for the product, optional UMKM playbook citations (008); stored once per run.
 - **Reference set**: per candidate: product cutout id, style reference ids, store and prop ids, with roles and order.
 - **Shot spec**: validated per candidate and per loop (FR-025, FR-026), with the rendered prompt hash (not the prompt text in events).
 - **Candidate**: id, run, index, loop, stage (`draft`, `refine`, `final`), shot spec, reference set, generation id, composite record, working image reference, safety status, Guardian verdict, status (`ready`, `blocked`, `discarded`, `picked`, `best`).
@@ -378,7 +374,7 @@ The owner or an admin pins a good completed run as a replay. If the live demo fa
 - **Copy pack**: per language: headline, caption, call to action, hashtags, placeholders, attached disclaimers, check results, flags.
 - **Campaign result**: outcome, chosen or best candidate, copy pack, composed asset references (when 009 exists), approval status (`pending_approval`), audit reference.
 - **Replay**: pinned source run, copied event sequence and references, pinned by, time; replay runs of kind `campaign_replay` reference it.
-- **Tier campaign profile**: configuration per tier: loop cap, N default, draft and final qualities, judge escalation, product requirement and max products, languages, copy limits, pick timeout, active deadline, brief field sets.
+- **Campaign profile**: single configuration for every tenant: loop cap 2, N default 4, draft `low` and final `medium` qualities, exactly 1 product, languages, copy limits, pick timeout, active deadline, brief field set.
 
 ## Success Criteria *(mandatory)*
 
@@ -388,7 +384,7 @@ The owner or an admin pins a good completed run as a replay. If the live demo fa
 - **SC-002**: With the default engine on `dev`, the contact sheet appears within 60 seconds (p50) and 120 seconds (p95) of start, and a UMKM run reaches its result within 3 minutes (p50) and 5 minutes (p95), excluding time waiting for the pick.
 - **SC-003**: 100% of candidates that feature a product carry a composite record showing the original cutout pasted, and 0 image requests include a logo asset (audited over all runs of a test day).
 - **SC-004**: 100% of the must-refuse golden briefs are refused before any model or image call, and 0 credits are charged for them.
-- **SC-005**: 0 runs exceed the tier loop cap, and 0 runs report a pass that the Guardian gate did not return (every run ends `passed`, `needs_review` or `partial` with reasons).
+- **SC-005**: 0 runs exceed the loop cap of 2, and 0 runs report a pass that the Guardian gate did not return (every run ends `passed`, `needs_review` or `partial` with reasons).
 - **SC-006**: Across 20 forced disconnects and 3 page reloads during runs, the timeline shows every event exactly once and in order.
 - **SC-007**: 100% of runs show an IDR estimate before start; the average actual UMKM run cost with the default engine is at most about USD 0.16 (target 0.14), recorded in the usage ledger.
 - **SC-008**: After cancellation, no new model or image call starts later than 5 seconds after the request, and credits reconcile to 0 difference for 100% of cancelled and failed runs.
@@ -401,11 +397,11 @@ The owner or an admin pins a good completed run as a replay. If the live demo fa
 
 - Features 001 to 005 are merged: run lifecycle, envelope and SSE proxy; `dev` deployments and blocklists; library with cutouts; resolved Brand with presets and regulated facts; `ImageService` with render plan, pricing, qualities, fallback and image safety.
 - Credits follow 005: image credits by stage quality times the engine multiplier; text calls are covered by a fixed per-run credit from configuration (seeded 0 for the hackathon) while their actual USD is recorded.
-- The tier campaign profile is configuration seeded as: UMKM loop cap 2, N 4, draft `low`, final `medium`, escalation `borderline`, product required, max products 1, caption under 60 words; enterprise loop cap 3, N 4, draft `medium`, final `high`, escalation `always`, product optional, max products 1, social copy under 25 words; both: pick timeout 10 minutes, active deadline 10 minutes, draft stage deadline 3 minutes.
+- The campaign profile is one configuration seeded as: loop cap 2, N 4, draft `low`, final `medium` (never `high`), product required, max products 1, caption under 60 words, pick timeout 10 minutes, active deadline 10 minutes, draft stage deadline 3 minutes.
 - Channel ids, ratios, generation request sizes, safe zones and generation mode (`generate`, `cutout_on_white`, `real_photo_only`) are read from the versioned channel pack catalog (doc 09); this feature seeds only these fields for the packs it offers, and 009 extends the same packs with export rules.
 - The Indonesian context pack (settings, props, light, negative list) and the reason chip catalog are versioned configuration seeded from doc 20.
 - Style references prefer approved final assets; until 010 approvals exist, library photos are used (FR-022).
-- The UMKM playbook knowledge base and enterprise brand books are consumed only through the Brand Knowledge hook; Foundry IQ wiring is 012.
+- The UMKM playbook knowledge base (`kb-umkm-playbook`, Foundry IQ) is owned by 008; this engine consumes its cited guidance only optionally through the Brand Knowledge hook.
 - Voice brief (speech to text into the form) is a later enhancement; the form is typed or tapped.
 - The api runs as a single replica (001, 002), so pick waits and live fan-out are in-process with events persisted.
 
@@ -415,5 +411,5 @@ The owner or an admin pins a good completed run as a replay. If the live demo fa
 - Rules pack content, claim lexicons, disclaimer texts and pack resolution (008).
 - Composer rendering (text, logo, halal mark, footer, LUT, grain, crops, JPEG fit), channel export and final-asset content safety (009).
 - Saving to the approved library and index, human approval workflow, waivers, export and sharing (010).
-- MCP tools (011) and enterprise brand-book ingestion and Foundry IQ retrieval (012).
-- Campaign planner, series look, co-brand composer, bundles of several products, voice brief, performance feedback loop.
+- MCP tools (011); the UMKM playbook knowledge base, its Foundry IQ retrieval and the "Tanya aturan" panel (008).
+- Campaign planner, series look, bundles of several products, voice brief, performance feedback loop.

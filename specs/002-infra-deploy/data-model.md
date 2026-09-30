@@ -12,9 +12,9 @@ Schema: [contracts/environment.schema.json](contracts/environment.schema.json). 
 | Locations | `AZURE_LOCATION=indonesiacentral`, `AZURE_AI_LOCATION=eastus2`, `AZURE_VISION_LOCATION=eastus`, `AZURE_SEARCH_LOCATION=swedencentral` | free text, validated against policy in preflight |
 | Owner and access | `JR_OWNER` (email), `JR_OPERATOR_OIDS` (comma list), `JR_CI_PRINCIPAL_ID`, `AZURE_PRINCIPAL_ID`, `AZURE_PRINCIPAL_TYPE` | `JR_OWNER` required |
 | Models | `JR_TEXT_MODEL_SKU=GlobalStandard`, `JR_CHAT_CAPACITY=200`, `JR_JUDGE_CAPACITY=150`, `JR_FALLBACK_CAPACITY=100`, `JR_KB_CAPACITY=50`, `JR_EMBED_CAPACITY=100` | SKU in {GlobalStandard, DataZoneStandard} |
-| Effort | `CHAT_REASONING_EFFORT=xhigh`, `JUDGE_REASONING_EFFORT=high`, `FALLBACK_REASONING_EFFORT=high`, `JUDGE_ESCALATION_MODE`, `JUDGE_BORDERLINE_MARGIN=8` | Luna exactly `xhigh`; Sol at most `high`; never `max` |
-| Image engines | `JR_IMAGE_MODEL_DEFAULT=gpt-image-2`, `JR_IMAGE_GPT2_CAPACITY=5`, `JR_DEPLOY_IMAGE_{FLARE,FLUX}=true`, `JR_DEPLOY_IMAGE_{SUNBURST,KONTEXT,MINI,GPT15,MAI}=false`, `JR_IMAGE_ALLOW_PREVIEW=false` | default engine must be enabled |
-| Identity (001) | `JR_MANAGE_ENTRA_APPS` (true locally, false in CD), `JR_API_APP_ID`, `JR_WEB_APP_CLIENT_ID`, `JR_FIRST_ADMIN_EMAIL`, `JR_SELLER_ALLOWLIST`, `JR_DEMO_LOGIN_ENABLED=true` | app ids required when `JR_MANAGE_ENTRA_APPS=false` |
+| Effort | `CHAT_REASONING_EFFORT=xhigh`, `JUDGE_REASONING_EFFORT=high`, `FALLBACK_REASONING_EFFORT=high`, `JUDGE_BORDERLINE_MARGIN=8` | Luna exactly `xhigh`; Sol at most `high`; never `max` |
+| Image engines | `JR_IMAGE_MODEL_DEFAULT=gpt-image-2`, `JR_IMAGE_GPT2_CAPACITY=5`, `JR_DEPLOY_IMAGE_{FLARE,FLUX}=true`, `JR_DEPLOY_IMAGE_{KONTEXT,MINI,GPT15,MAI}=false`, `JR_IMAGE_ALLOW_PREVIEW=false` | default engine must be enabled |
+| Identity (001) | `JR_MANAGE_ENTRA_APPS` (true locally, false in CD), `JR_API_APP_ID`, `JR_WEB_APP_CLIENT_ID`, `JR_SELLER_ALLOWLIST` (allowlisted Entra emails), `JR_DEMO_LOGIN_ENABLED=true` | app ids required when `JR_MANAGE_ENTRA_APPS=false` |
 | Ops | `JR_BUDGET_AMOUNT=150`, `JR_ALERT_TEAMS_WEBHOOK` (optional), `JR_RUN_GLOBAL_CONCURRENCY=2` | |
 | Delivery | `JR_IMAGE_TAG`, `JR_REMOTE_BUILD=false` | tag = commit SHA in CD |
 | Secrets (generated) | `JR_MCP_API_KEY`, `JR_AUTH_SESSION_SECRET` | never in GitHub; read back from Key Vault or generated (research R8) |
@@ -41,7 +41,7 @@ Indexing: default consistent policy; `events` excludes `/data/*` from indexing (
 
 ## 4. Blob containers (`stjrdev{token}`)
 
-`originals`, `library`, `assets`, `brandkits`, `brandbooks`, `raw-generations`, `cutouts`; private access; CORS `GET, HEAD` from `https://ca-jr-web.<defaultDomain>` only. Per-enterprise containers `ent-<tenantId>` are created at runtime by the api (001 R6), which has Blob Data Contributor at account scope.
+`originals`, `library`, `assets`, `brandkits`, `playbooks` (shared UMKM playbook documents for `ks-playbooks`), `raw-generations`, `cutouts`; private access; CORS `GET, HEAD` from `https://ca-jr-web.<defaultDomain>` only. No per-tenant containers.
 
 ## 5. Model deployment
 
@@ -56,9 +56,8 @@ Indexing: default consistent policy; `events` excludes `/data/*` from indexing (
 | Unique name | Purpose | Identifier / redirect | Credential | Managed by |
 |---|---|---|---|---|
 | `jr-api-dev` | api audience | `api://jr-api-dev`; Azure CLI pre-authorized | none (resource app) | Graph Bicep (Operator run) |
-| `jr-web-dev` | workforce sign-in | `https://ca-jr-web.<defaultDomain>/api/auth/callback/azure-ad`, localhost | federated credential `mi-id-jr-web` | Graph Bicep (Operator run) |
+| `jr-web-dev` | Entra ID sign-in for all users (sellers included) | `https://ca-jr-web.<defaultDomain>/api/auth/callback/azure-ad`, localhost | federated credential `mi-id-jr-web` | Graph Bicep (Operator run) |
 | `sp-jr-gh-dev` | CD pipeline | n/a | federated credential `gh-env-dev` (`repo:ShinyQ/jagarupa:environment:dev`) | bootstrap script |
-| External ID seller app | deferred | n/a | n/a | follow-up |
 
 ## 8. Secret
 
@@ -75,16 +74,15 @@ Indexing: default consistent policy; `events` excludes `/data/*` from indexing (
 |---|---|---|
 | `jr-id-terms`, `jr-brand-banned` items | `infra/data/blocklists/*.txt` | diff by item id (add, remove) |
 | `assets-idx` | `infra/data/search/assets-idx.json` | PUT; field removal needs `--recreate-index` |
-| `ks-brandbooks`, `kb-brand` | `infra/data/search/*.json` | PUT |
-| `jr-mcp`, `jr-kb-brand-mcp`, App Insights connection | `infra/data/foundry/connections.json` | PUT |
+| `ks-playbooks`, `kb-umkm-playbook` | `infra/data/search/*.json` | PUT |
+| `jr-mcp`, `jr-kb-playbook-mcp`, App Insights connection | `infra/data/foundry/connections.json` | PUT |
 | Seed | 001 `services/api/scripts/seed_demo_tenants.py` | create-if-absent (never overwrite balances, memberships, settings) |
 
 ## 10. Seed records (001 data model)
 
-- Tenants `t-umkm-busari` (tier `umkm`, plan `demo`, `demo: true`, balance 200) and `t-bank-nusantara-prima` (tier `enterprise`, plan `demo`, `demo: true`, balance 1000), with `settings.imageEngineDefault=gpt-image-2`.
-- User `u-demo`; memberships owner in Bu Sari, `marketing`+`compliance` in Nusantara Prima.
-- Pending `admin` membership for `JR_FIRST_ADMIN_EMAIL` in `t-bank-nusantara-prima` (plus `pending_index` doc).
-- `SELLER_ALLOWLIST` app setting from `JR_SELLER_ALLOWLIST` (not a Cosmos record).
+- Tenant `t-umkm-busari` (plan `demo`, `demo: true`, balance 200, `settings.imageEngineDefault=gpt-image-2`); no other tenant.
+- User `u-demo`; membership `owner` in Bu Sari.
+- `SELLER_ALLOWLIST` app setting from `JR_SELLER_ALLOWLIST` (not a Cosmos record); 001 auto-creates an allowlisted Entra user's UMKM owner tenant at first sign-in.
 
 ## 11. Pipeline run (summary contract)
 

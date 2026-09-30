@@ -4,7 +4,7 @@ Frozen before implementation (constitution XIII). Every schema is flat: no `anyO
 
 | File | Purpose | Consumed by |
 |---|---|---|
-| `mcp/find_similar_assets.json` | MCP tool: name, description, annotations, input and output schemas | `services/mcp`, api client, Foundry `jr-brand-agent`, lint |
+| `mcp/find_similar_assets.json` | MCP tool: name, description, annotations, input and output schemas | `services/mcp`, api client, Foundry `jr-playbook-agent` (008), lint |
 | `mcp/list_campaigns.json` | MCP tool | same |
 | `mcp/save_asset.json` | MCP tool (workflow only) | `services/mcp`, api save step |
 | `mcp/validate_channel_spec.json` | MCP tool, byte copy of 009 `contracts/mcp/validate_channel_spec.json` | `services/mcp`, 009 service |

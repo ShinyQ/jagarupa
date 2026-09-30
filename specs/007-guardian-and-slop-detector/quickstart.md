@@ -5,8 +5,8 @@ Validation guide for [plan.md](plan.md). Everything runs against the real `dev` 
 ## Prerequisites
 
 - Features 001 to 006 merged; `azd env` `dev` provisioned by 002 (`chat`, `vision-judge`, `chat-fallback`, Content Safety in `ai-jr-eus2-*`; Read and embeddings in `ai-jr-eus-*`).
-- Demo tenants seeded: `t-umkm-busari` (confirmed Brand Kit, SKU "Keripik Pedas Level 5" with a ready cutout) and `t-bank-nusantara-prima` (enterprise fixture rubric, 22 gates).
-- App settings on `ca-jr-api`: `GUARDIAN_FIRST_PASS_DEPLOYMENT=chat`, `JUDGE_ESCALATION_MODE=umkm=borderline,enterprise=always`, `JUDGE_BORDERLINE_MARGIN=8`, `JUDGE_REASONING_EFFORT=high`, `CHAT_REASONING_EFFORT=xhigh`, `GUARDIAN_CALIBRATION_FILE=config/guardian_calibration.yaml`, `GUARDIAN_CODE_WORKERS=2`.
+- Demo tenant seeded: `t-umkm-busari` (confirmed Brand Kit, UMKM rubric pass 75, SKU "Keripik Pedas Level 5" with a ready cutout); a second UMKM test tenant from the cross-tenant fixture.
+- App settings on `ca-jr-api`: `GUARDIAN_FIRST_PASS_DEPLOYMENT=chat`, `JUDGE_BORDERLINE_MARGIN=8`, `JUDGE_REASONING_EFFORT=high`, `CHAT_REASONING_EFFORT=xhigh`, `GUARDIAN_CALIBRATION_FILE=config/guardian_calibration.yaml`, `GUARDIAN_CODE_WORKERS=2`.
 
 ## 1. Pull-request checks (no Azure)
 
@@ -16,7 +16,7 @@ uv run pytest tests/contract/test_guardian_contracts.py tests/guardian tests/ten
 cd ../.. && bun run check:contracts && bun run check:i18n && bash scripts/check-no-em-dash.sh
 ```
 
-Expected: merged verdict and event schemas accept all examples; aggregation and escalation truth tables pass; synthetic fixtures (palette, saturation, fidelity identical, recolored and warped, clutter) produce the expected findings; no tier comparisons in `app/guardian/`; every Guardian rule id has seller and console messages in `id` and `en`.
+Expected: merged verdict and event schemas accept all examples; aggregation and escalation truth tables pass; synthetic fixtures (palette, saturation, fidelity identical, recolored and warped, clutter) produce the expected findings; no `tier` identifier in `app/guardian/`; every Guardian rule id has seller messages in `id` and `en`.
 
 ## 2. Live Guardian smoke on dev (manual dispatch)
 
@@ -25,7 +25,7 @@ cd services/api
 uv run pytest tests/live/test_guardian_live.py -q   # 3 fixed images, about 6 vision calls
 ```
 
-Checks: Read OCR finds the seeded signboard text (`SLP-G01` fails, vision skipped); the recolored product fails `SLP-C09` with fix `post`; a clean composite passes for UMKM without escalation; the enterprise profile escalates the passing candidate to `vision-judge`; usage entries exist in `usage_ledger`; spans `jr.guardian.*` appear in Application Insights.
+Checks: Read OCR finds the seeded signboard text (`SLP-G01` fails, vision skipped); the recolored product fails `SLP-C09` with fix `post`; a clean composite passes without escalation; a borderline composite escalates to `vision-judge`; usage entries exist in `usage_ledger`; spans `jr.guardian.*` appear in Application Insights.
 
 ## 3. End-to-end in the Studio
 
@@ -33,8 +33,8 @@ Checks: Read OCR finds the seeded signboard text (`SLP-G01` fails, vision skippe
 2. Watch the timeline: `agent.step` for `guardian` with phases `code`, `vision_first` (and `vision_final` when borderline), `guardian.finding` events with red-pen marks, `guardian.verdict`.
 3. Open the result: numbered red-pen outlines, groups "Sudah dirapikan otomatis", "Perlu dibuat ulang", "Perlu kamu cek", and "Cek produk" slider comparing the original jar and the result.
 4. Switch to English: all Guardian texts switch.
-5. Sign in as the bank Compliance demo member, open a bank run, tab "Guardian": criteria table, gates (`REG-HITL-01` shown as delegated), findings filters, evidence links.
-6. Cross-tenant: request the bank run's report as the UMKM tenant through the Server Action: not found.
+5. Open "Detail": rule ids, criterion scores, hard gates (delegated gates shown as delegated, not passed), judges and versions.
+6. Cross-tenant: request the demo run's report as the second UMKM test tenant through the Server Action: not found.
 
 ## 4. Day-1 calibration
 

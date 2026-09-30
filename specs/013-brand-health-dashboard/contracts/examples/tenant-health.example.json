@@ -141,7 +141,7 @@
     "precheck": 2,
     "topRules": [
       {
-        "key": "REG-OJK-02",
+        "key": "HAL-01",
         "count": 2
       }
     ]

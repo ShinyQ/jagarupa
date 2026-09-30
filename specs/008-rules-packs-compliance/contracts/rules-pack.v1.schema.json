@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jagarupa.dev/contracts/rules/rules-pack.v1.schema.json",
   "title": "RulesPack v1",
-  "description": "One immutable version of a compliance rules pack (008). Authored as YAML, parsed to JSON and validated against this schema. Rule params are validated per evaluator against rules-evaluators.v1.schema.json $defs (by the contract test and the publish step). Tenant and brand packs may only add rules and tighten platform rules through ruleExtensions. Flat: no anyOf, oneOf or allOf.",
+  "description": "One immutable version of a compliance rules pack (008). Authored as YAML, parsed to JSON and validated against this schema. Rule params are validated per evaluator against rules-evaluators.v1.schema.json $defs (by the contract test and the publish step). Resolution order is global > category > tenant > brand (no tier layer). Tenant and brand packs may only add rules and tighten platform rules through ruleExtensions. Flat: no anyOf, oneOf or allOf.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -24,7 +24,7 @@
     "packId": {
       "type": "string",
       "pattern": "^[a-z]+/[a-z0-9-]{2,60}$",
-      "description": "namespace/name, for example reg/halal-id, global/uupk-id, tenant/t-bank-nusantara-prima. Matches the 004 rules pack reference pattern."
+      "description": "namespace/name, for example reg/halal-id, global/uupk-id, tenant/t-umkm-busari. Matches the 004 rules pack reference pattern."
     },
     "version": {
       "type": "integer",
@@ -34,7 +34,6 @@
       "type": "string",
       "enum": [
         "global",
-        "tier",
         "category",
         "tenant",
         "brand"
@@ -104,29 +103,9 @@
       "additionalProperties": false,
       "description": "When the pack applies (used by the pack selection step). Absent arrays mean any.",
       "properties": {
-        "tiers": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
-              "umkm",
-              "enterprise"
-            ]
-          },
-          "uniqueItems": true
-        },
         "categories": {
           "type": "array",
           "maxItems": 20,
-          "items": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]{2,40}$"
-          },
-          "uniqueItems": true
-        },
-        "sectors": {
-          "type": "array",
-          "maxItems": 10,
           "items": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9_]{2,40}$"
@@ -146,29 +125,9 @@
     "parameters": {
       "type": "object",
       "maxProperties": 30,
-      "description": "Pack-level typed values used by evaluators and disclaimers, for example lpsGuaranteeRatePercent.",
+      "description": "Pack-level typed values used by evaluators and disclaimers, for example halalMandatoryFrom.",
       "additionalProperties": {
         "$ref": "#/$defs/parameter"
-      }
-    },
-    "tenantData": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Tenant layer only: values that fill disclaimer placeholders.",
-      "properties": {
-        "legalName": {
-          "type": "string",
-          "maxLength": 120
-        },
-        "termsUrlPrefixes": {
-          "type": "array",
-          "maxItems": 5,
-          "items": {
-            "type": "string",
-            "pattern": "^https://",
-            "maxLength": 120
-          }
-        }
       }
     },
     "lexicons": {
@@ -202,7 +161,7 @@
     "ruleExtensions": {
       "type": "array",
       "maxItems": 60,
-      "description": "Tighten-only changes to rules defined in lower layers (tenant and brand layers; also allowed for category over tier and global). Checked by the tighten-only validator.",
+      "description": "Tighten-only changes to rules defined in lower layers (tenant and brand layers; also allowed for category over global). Checked by the tighten-only validator.",
       "items": {
         "$ref": "#/$defs/ruleExtension"
       }
@@ -262,7 +221,7 @@
         "citation": {
           "type": "string",
           "maxLength": 200,
-          "description": "Short legal citation, for example 'POJK 22/2023 Pasal 35 ayat (1)'."
+          "description": "Short legal citation, for example 'UU 33/2014 tentang Jaminan Produk Halal'."
         },
         "url": {
           "type": "string",
@@ -277,7 +236,7 @@
             "unverified",
             "house_rule"
           ],
-          "description": "Doc 04 legend: verified against primary text, secondary source, unverified, or JagaRupa house/brand rule."
+          "description": "Source legend: verified against primary text, secondary source, unverified, or JagaRupa house rule."
         }
       }
     },
@@ -420,8 +379,8 @@
         },
         "from": {
           "type": "string",
-          "pattern": "^(brief|tenant|pack|profile)\\.[A-Za-z0-9_.]{2,80}$",
-          "description": "Data path, for example brief.enterprise.termsUrl, tenant.legalName, pack.lpsGuaranteeRatePercent."
+          "pattern": "^(brief|pack|profile)\\.[A-Za-z0-9_.]{2,80}$",
+          "description": "Data path, for example profile.registrationNumber, brief.promo.endDate, pack.halalMandatoryFrom."
         }
       }
     },
@@ -438,7 +397,7 @@
         "id": {
           "type": "string",
           "pattern": "^[A-Z]{2,5}-[0-9]{2}$",
-          "description": "Catalog id, for example LF-01."
+          "description": "Catalog id, for example UL-01."
         },
         "text": {
           "$ref": "#/$defs/i18nText"
@@ -456,8 +415,7 @@
             "footer",
             "caption",
             "on_image",
-            "label",
-            "mark"
+            "label"
           ]
         },
         "alsoInCaption": {
@@ -501,29 +459,9 @@
       "additionalProperties": false,
       "description": "Activation conditions. Absent arrays mean any. All present conditions must hold.",
       "properties": {
-        "tiers": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
-              "umkm",
-              "enterprise"
-            ]
-          },
-          "uniqueItems": true
-        },
         "categories": {
           "type": "array",
           "maxItems": 20,
-          "items": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]{2,40}$"
-          },
-          "uniqueItems": true
-        },
-        "productTypes": {
-          "type": "array",
-          "maxItems": 10,
           "items": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9_]{2,40}$"
@@ -554,19 +492,10 @@
         },
         "briefFlags": {
           "type": "array",
-          "maxItems": 10,
+          "maxItems": 4,
           "items": {
             "type": "string",
             "enum": [
-              "has_conditions",
-              "has_asterisk",
-              "has_prize",
-              "has_cashback",
-              "has_rate",
-              "rate_above_lps",
-              "has_past_performance",
-              "has_ranking_claim",
-              "has_money_visual",
               "show_halal_mark",
               "show_registration",
               "ai_generated_pixels",
@@ -611,10 +540,7 @@
             "halal",
             "registration",
             "marketplace",
-            "legal_footer",
-            "language",
             "promo",
-            "money",
             "people",
             "personal_data",
             "ai_disclosure",
@@ -656,7 +582,6 @@
             "profile_halal",
             "profile_halal_mandatory",
             "profile_registration",
-            "language",
             "required_disclaimer",
             "llm_text",
             "vision",
@@ -750,15 +675,11 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "seller",
-            "console"
+            "seller"
           ],
-          "description": "User-facing explanation per audience (seller casual Bahasa, console formal), with {param} placeholders filled from finding params. Rule text is data: adding or rewording a rule never requires a web rebuild.",
+          "description": "User-facing explanation for the seller (casual Bahasa and English), with {param} placeholders filled from finding params. Rule text is data: adding or rewording a rule never requires a web rebuild.",
           "properties": {
             "seller": {
-              "$ref": "#/$defs/i18nText"
-            },
-            "console": {
               "$ref": "#/$defs/i18nText"
             }
           }

@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/rules/playbook-guidance.v1.schema.json",
+  "title": "PlaybookGuidance v1",
+  "description": "Return shape of PlaybookRetriever.guidance_for_findings (008): cited UMKM playbook guidance per rule id from the shared Foundry IQ knowledge base kb-umkm-playbook (platform content only, no tenant data). Used by the Copywriter rewrite loop (006) and the Guardian report (007) to show fix hints with citations. Guidance is advisory: it never creates, clears or changes a finding, a severity, a legal string or a rule parameter. Retrieval is extractive at effort minimal (no model); ga_minimal records the S4 fallback; degraded means no passages. Flat: no anyOf, oneOf or allOf. No tenant ids.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "status",
+    "mode",
+    "items",
+    "droppedForSafety",
+    "latencyMs"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "reused",
+        "degraded",
+        "disabled"
+      ],
+      "description": "reused: served from the 24-hour platform cache; degraded: KB not ready, error or timeout (the run continues without guidance); disabled: PLAYBOOK_ENABLED=false."
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "minimal",
+        "ga_minimal",
+        "none"
+      ]
+    },
+    "playbookVersion": {
+      "type": "string",
+      "pattern": "^pb-[0-9]{8}-[a-f0-9]{8}$",
+      "description": "Version of the playbook files in Blob container playbooks (date plus content hash from manifest.json)."
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ruleId",
+          "citations"
+        ],
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          },
+          "citations": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/$defs/playbookCitation"
+            }
+          }
+        }
+      }
+    },
+    "droppedForSafety": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Passages dropped by G3 screening (Prompt Shields document analysis) before any model or user saw them."
+    },
+    "latencyMs": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "playbookCitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refId",
+        "sourceFile",
+        "section",
+        "ruleIds",
+        "excerpt",
+        "playbookVersion"
+      ],
+      "properties": {
+        "refId": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Retrieval ref_id of the passage."
+        },
+        "sourceFile": {
+          "type": "string",
+          "pattern": "^umkm/[a-z0-9-]{3,60}\\.md$",
+          "description": "Playbook file path inside the playbooks container."
+        },
+        "section": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        },
+        "ruleIds": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          },
+          "description": "Pack rule ids found in the passage headings (the playbook tags every section with the rule ids it explains)."
+        },
+        "excerpt": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "playbookVersion": {
+          "type": "string",
+          "pattern": "^pb-[0-9]{8}-[a-f0-9]{8}$"
+        }
+      }
+    }
+  }
+}

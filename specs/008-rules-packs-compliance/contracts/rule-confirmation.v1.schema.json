@@ -80,11 +80,7 @@
     "confirmedRole": {
       "type": "string",
       "enum": [
-        "owner",
-        "marketing",
-        "designer",
-        "compliance",
-        "admin"
+        "owner"
       ]
     },
     "confirmedAt": {
@@ -94,18 +90,8 @@
     "status": {
       "type": "string",
       "enum": [
-        "final",
-        "pending_countersign",
-        "countersigned"
+        "final"
       ]
-    },
-    "countersignedBy": {
-      "type": "string",
-      "maxLength": 80
-    },
-    "countersignedAt": {
-      "type": "string",
-      "format": "date-time"
     },
     "verified": {
       "type": "boolean",

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "status": "ok",
+  "mode": "minimal",
+  "playbookVersion": "pb-20260930-3fa1c2d4",
+  "items": [
+    {
+      "ruleId": "BPOM-FOOD-01",
+      "citations": [
+        {
+          "refId": "0",
+          "sourceFile": "umkm/klaim-pangan.md",
+          "section": "Klaim kesehatan pada makanan",
+          "ruleIds": ["BPOM-FOOD-01"],
+          "excerpt": "Hindari kata menyembuhkan, mengobati, mencegah penyakit atau bikin langsing untuk makanan. Contoh aman: renyah, gurih, cocok untuk kumpul keluarga.",
+          "playbookVersion": "pb-20260930-3fa1c2d4"
+        }
+      ]
+    },
+    {
+      "ruleId": "HAL-01",
+      "citations": [
+        {
+          "refId": "3",
+          "sourceFile": "umkm/halal.md",
+          "section": "Kapan logo halal boleh dipakai",
+          "ruleIds": ["HAL-01", "HAL-03"],
+          "excerpt": "Logo halal resmi BPJPH hanya untuk produk yang sertifikatnya tercatat dan masih berlaku. JagaRupa menempelkan logo dari berkas resmi, bukan digambar AI.",
+          "playbookVersion": "pb-20260930-3fa1c2d4"
+        }
+      ]
+    }
+  ],
+  "droppedForSafety": 0,
+  "latencyMs": 1840
+}

@@ -41,7 +41,7 @@ paths:
         "409": { description: EXPORT_NOTHING_EXPORTABLE }
   /api/v1/channel-packs:
     get:
-      summary: Channel pack catalog view for the caller's tier (ids, labels, sizes, modes, verified flags, upload guide keys, catalog version)
+      summary: Channel pack catalog view (ids, labels, sizes, modes, verified flags, upload guide keys, catalog version)
       parameters:
         - { name: lang, in: query, required: false, schema: { type: string, enum: [id, en] } }
       responses:
@@ -57,25 +57,6 @@ paths:
         "404": { description: NOT_FOUND (imageRef or composedAssetId not in the caller tenant) }
         "413": { description: IMAGE_TOO_LARGE }
         "422": { description: VALIDATION_ERROR or CHANNEL_UNKNOWN }
-  /api/v1/library/assets/{assetId}/partner:
-    put:
-      summary: Mark a library asset as a partner brand asset with a recorded usage permission (enterprise roles marketing, admin). Audited.
-      parameters:
-        - { name: assetId, in: path, required: true, schema: { type: string } }
-      requestBody:
-        required: true
-        content: { application/json: { schema: { $ref: "#/components/schemas/PartnerPermission" } } }
-      responses:
-        "200": { description: OK }
-        "403": { description: ROLE_FORBIDDEN or TIER_NOT_ALLOWED or DEMO_READ_ONLY }
-        "404": { description: NOT_FOUND }
-    delete:
-      summary: Remove partner marking and permission (enterprise roles marketing, admin). Audited.
-      parameters:
-        - { name: assetId, in: path, required: true, schema: { type: string } }
-      responses:
-        "204": { description: Removed }
-        "404": { description: NOT_FOUND }
 components:
   schemas:
     ListingPackRef: { type: object, description: "listing-pack.v1 (contracts/composer/listing-pack.v1.schema.json)" }
@@ -116,12 +97,3 @@ components:
               confidence: { type: string, enum: [Official, Official-edu, Secondary, UNVERIFIED] }
               uploadGuideKey: { type: string }
               apiPublishable: { type: boolean }
-    PartnerPermission:
-      type: object
-      additionalProperties: false
-      required: [partnerId, name, role]
-      properties:
-        partnerId: { type: string, pattern: "^pt-[a-z0-9-]{2,40}$" }
-        name: { type: string, maxLength: 80 }
-        role: { type: string, enum: [logo, product] }
-        evidenceAssetId: { type: string, description: "Optional library asset in the same tenant (for example a signed consent letter photo)" }

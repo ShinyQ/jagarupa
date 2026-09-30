@@ -33,3 +33,4 @@
 
 - Validation pass 1 (2026-09-30): all items pass. Named standards and formats (JPEG, IPTC `DigitalSourceType`, C2PA, WCAG, Web Share, `wa.me`) are part of the user-facing contract from doc 09 and the constitution, not implementation choices. Contract names from earlier features (`composed-asset-input.v1`, `RulesHook.channel_checks`) are referenced as dependencies only.
 - Clarify session 2026-09-30 (autonomous): 5 questions answered with assumed recommended options (co-brand asset source, export gated by approval, C2PA handling, text overflow, composed-asset Content Safety); re-validated, all items still pass.
+- Descope 2026-09-30 (user decision): banking and enterprise hard-removed (User Story 7, FR-030, bank legal footers, co-brand layouts, enterprise formats, tier); the co-brand clarification is moot; re-validated, all items still pass.

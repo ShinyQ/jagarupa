@@ -28,7 +28,7 @@ description: "Task list for 002 infra-deploy"
 - [ ] T002 [P] Create `infra/bicepconfig.json` (linter rules as errors for `no-hardcoded-location`, `secure-secrets-in-params`, `outputs-should-not-contain-secrets`, `use-recent-api-versions` as warning; `extensions.microsoftGraphV1` pinned)
 - [ ] T003 [P] Create uv package `infra/hooks/pyproject.toml` (`jrhooks`, deps `azure-identity`, `httpx`, `pyyaml`, `jsonschema`; dev `pytest`, `ruff`) and `infra/hooks/jrhooks/__init__.py`
 - [ ] T004 [P] Copy contracts into the repo: `infra/contracts/{environment.schema.json,resource-inventory.yaml,image-engines.json,postprovision-step.schema.json}` from `specs/002-infra-deploy/contracts/` (runtime copies read by hooks and tools)
-- [ ] T005 [P] Create `infra/README.md` quickstart (prerequisites, `azd env new dev`, provision, deploy, bootstrap pipeline identity, teardown, External ID follow-up pointer, doc 11 out-of-scope pointer)
+- [ ] T005 [P] Create `infra/README.md` quickstart (prerequisites, `azd env new dev`, provision, deploy, bootstrap pipeline identity, teardown, sign-in note (Entra ID plus demo login only; no External ID or Google), doc 11 out-of-scope pointer)
 - [ ] T006 [P] Add `.dockerignore` at repo root and `services/api/.dockerignore` (exclude `.env*`, `.azure`, `node_modules`, `.next`, `.venv`, `tests`, `e2e`, `specs`, `docs`)
 
 ---
@@ -41,9 +41,9 @@ description: "Task list for 002 infra-deploy"
 - [ ] T008 Create `infra/main.parameters.json` mapping every param to azd env values with defaults from [data-model.md](data-model.md) section 1
 - [ ] T009 [P] Implement `infra/hooks/jrhooks/context.py` (load azd env via `azd env get-values`, validate against `infra/contracts/environment.schema.json`, redact values whose key contains `KEY` or `SECRET` in all logging)
 - [ ] T010 [P] Implement `infra/hooks/jrhooks/azure.py` (DefaultAzureCredential, ARM and data-plane REST helpers with retry and backoff, `az` subprocess wrapper that never echoes secrets)
-- [ ] T011 [P] Implement `infra/hooks/jrhooks/engines.py` (load `image-engines.json`, filter by flags, compute `IMAGE_MODELS_ENABLED`, `IMAGE_DEPLOYMENTS`, `IMAGE_ENDPOINTS`, `IMAGE_RATE_LIMITS_RPM`, filtered fallback order and UMKM allowlist; mirror of the Bicep lambdas for tests)
+- [ ] T011 [P] Implement `infra/hooks/jrhooks/engines.py` (load `image-engines.json`, filter by flags, compute `IMAGE_MODELS_ENABLED`, `IMAGE_DEPLOYMENTS`, `IMAGE_ENDPOINTS`, `IMAGE_RATE_LIMITS_RPM`, filtered fallback order and the single engine allowlist `IMAGE_MODELS_ALLOWED_UMKM` (no enterprise allowlist); mirror of the Bicep lambdas for tests)
 - [ ] T012 Implement `infra/tools/check_conventions.py` (runs `bicep build`, checks names against `resource-inventory.yaml` patterns, required tags, `ca-jr-api` internal ingress and replicas 1/1, `ca-jr-mcp` `allowInsecure=false`, forbidden strings, Cosmos keys and TTL, deployment list; `--live` mode compares against Azure state)
-- [ ] T013 [P] Contract test `infra/hooks/tests/test_contracts.py`: environment schema accepts the defaults and rejects `JUDGE_REASONING_EFFORT=xhigh`, `CHAT_REASONING_EFFORT=high` and a wrong subscription; `image-engines.json` engine ids equal 001's `services/api/config/image_engines.yaml` ids (skip with a clear message until 001 lands); post-provision step schema validates sample results; all schemas contain no `anyOf`, `oneOf`, `allOf`
+- [ ] T013 [P] Contract test `infra/hooks/tests/test_contracts.py`: environment schema accepts the defaults and rejects `JUDGE_REASONING_EFFORT=xhigh`, `CHAT_REASONING_EFFORT=high`, `JR_IMAGE_MODEL_DEFAULT=gpt-image-2.5-sunburst` and a wrong subscription; `image-engines.json` engine ids equal 001's `services/api/config/image_engines.yaml` ids (skip with a clear message until 001 lands); post-provision step schema validates sample results; all schemas contain no `anyOf`, `oneOf`, `allOf`
 - [ ] T014 [P] Unit tests `infra/hooks/tests/test_engines.py` for engine output computation (default flags, all off except `gpt-image-2`, MAI on, fallback order filtering)
 
 **Checkpoint**: `bicep build infra/main.bicep` and `pytest infra/hooks/tests` pass.
@@ -52,7 +52,7 @@ description: "Task list for 002 infra-deploy"
 
 ## Phase 3: User Story 1 - Provision the dev foundation (Priority: P1) 🎯 MVP
 
-**Goal**: App and data tier in Indonesia Central plus preflight, idempotent.
+**Goal**: App and data layer in Indonesia Central plus preflight, idempotent.
 
 **Independent Test**: quickstart section B (foundation resources, Cosmos and blob containers, preflight negatives, no-op re-run).
 
@@ -60,7 +60,7 @@ description: "Task list for 002 infra-deploy"
 - [ ] T016 [P] [US1] `infra/modules/app/identities.bicep` (AVM UAMIs `id-jr-web`, `id-jr-api`, `id-jr-mcp`; outputs client and principal ids)
 - [ ] T017 [P] [US1] `infra/modules/app/registry.bicep` (AVM ACR `crjr{env}{token}` Basic, admin disabled)
 - [ ] T018 [P] [US1] `infra/modules/app/keyvault.bicep` (AVM vault `kv-jr-{env}-{token5}`, RBAC, soft delete 90, purge protection param false; secrets `mcp-api-key` and `auth-session-secret` from secure params)
-- [ ] T019 [P] [US1] `infra/modules/app/storage.bicep` (AVM StorageV2 ZRS, `allowSharedKeyAccess=false`, OAuth default, 7 containers, blob CORS from the computed web origin only)
+- [ ] T019 [P] [US1] `infra/modules/app/storage.bicep` (AVM StorageV2 ZRS, `allowSharedKeyAccess=false`, OAuth default, 7 containers incl. `playbooks` (no `brandbooks`, no per-tenant containers), blob CORS from the computed web origin only)
 - [ ] T020 [P] [US1] `infra/modules/app/cosmos.bicep` (AVM serverless account, local auth and key metadata writes disabled, db `jr`, 9 containers with keys and TTL per data-model section 3, `events` indexing excludes `/data/*`, SQL role assignments for listed principals)
 - [ ] T021 [P] [US1] `infra/modules/app/containerapps-env.bicep` (AVM `cae-jr-{env}` Consumption profile, logs to `log-jr-{env}`; output `defaultDomain`)
 - [ ] T022 [US1] `infra/modules/app/containerapp.bicep` wrapper (AVM container app with UAMI, registry identity, ingress params, probes, scale, Key Vault secret references, env list, placeholder image unless `resourceExists`; tag `azd-service-name`)
@@ -76,7 +76,7 @@ description: "Task list for 002 infra-deploy"
 
 ---
 
-## Phase 4: User Story 2 - AI tier (Priority: P1)
+## Phase 4: User Story 2 - AI layer (Priority: P1)
 
 **Goal**: Foundry, models with flags, guardrail and blocklists, Vision, Search, post-provision data-plane objects.
 
@@ -92,14 +92,14 @@ description: "Task list for 002 infra-deploy"
 - [ ] T037 [P] [US2] Blocklist source files `infra/data/blocklists/jr-id-terms.txt` and `jr-brand-banned.txt` (terms from docs 13 and 05, `re:` patterns, header comments)
 - [ ] T038 [P] [US2] `infra/hooks/jrhooks/blocklists.py` (parse files, deterministic `i-` + sha1[:12] ids, diff and sync ARM `raiBlocklistItems` 2024-10-01 and Content Safety text blocklists 2024-09-01 on every account holding the guardrail)
 - [ ] T039 [P] [US2] Unit tests `infra/hooks/tests/test_blocklists.py` (parsing, comments, regex prefix, stable ids, diff add/remove)
-- [ ] T040 [P] [US2] Definitions `infra/data/search/assets-idx.json`, `ks-brandbooks.json`, `kb-brand.json`, `infra/data/foundry/connections.json` (templated placeholders for endpoints and names)
-- [ ] T041 [US2] `infra/hooks/jrhooks/postprovision.py` runner + `infra/hooks/postprovision.sh` (ordered core steps, then `infra/hooks/postprovision.d/NN-*.py` extension modules; validate each result against the step schema; summary table; non-zero exit if any fail) and `infra/hooks/postprovision.d/README.md` describing the extension contract
+- [ ] T040 [P] [US2] Definitions `infra/data/search/assets-idx.json`, `ks-playbooks.json` (container `playbooks`), `kb-umkm-playbook.json` (`kb-model`), `infra/data/foundry/connections.json` (templated placeholders for endpoints and names)
+- [ ] T041 [US2] `infra/hooks/jrhooks/postprovision.py` runner + `infra/hooks/postprovision.sh` (ordered core steps, then `infra/hooks/postprovision.d/NN-*.py` extension modules; validate each result against the step schema; summary table; non-zero exit if any fail) and `infra/hooks/postprovision.d/README.md` describing the extension contract (first consumer: 008's playbook upload and `jr-playbook-agent` step)
 - [ ] T042 [US2] Steps `jrhooks/steps/00_wait_rbac.py` (probe Cosmos, Blob, Search, Foundry data planes with backoff up to 10 minutes) and `10_blocklists.py`
 - [ ] T043 [US2] Steps `jrhooks/steps/20_search_index.py` (PUT `assets-idx` 2026-04-01; `--recreate-index` guard) and `30_knowledge.py` (KS then KB on 2026-08-01-preview, poll status, fallback GA 2026-04-01 no-model KB with `fallbackApplied`)
-- [ ] T044 [US2] Step `jrhooks/steps/40_connections.py` (ARM 2025-10-01-preview project connections `jr-mcp` with the key read from Key Vault, `jr-kb-brand-mcp` with project identity, App Insights tracing connection; named warnings if preview APIs or cross-region link are rejected)
+- [ ] T044 [US2] Step `jrhooks/steps/40_connections.py` (ARM 2025-10-01-preview project connections `jr-mcp` with the key read from Key Vault, `jr-kb-playbook-mcp` (knowledge base `kb-umkm-playbook` as MCP tool) with project identity, App Insights tracing connection; named warnings if preview APIs or cross-region link are rejected)
 - [ ] T045 [US2] Live validation on dev: deployments and guardrail attachment per engine, blocklist term round trip (add, re-run no duplicates, remove), index and knowledge objects, api settings match contracts/app-settings.md; record in `specs/002-infra-deploy/validation.md`
 
-**Checkpoint**: AI tier ready for later features.
+**Checkpoint**: AI layer ready for later features.
 
 ---
 
@@ -115,10 +115,10 @@ description: "Task list for 002 infra-deploy"
 - [ ] T049 [P] [US3] Contract and unit tests `services/mcp/tests/test_auth.py` and `test_tools_contract.py` (401 without or with wrong key, served with either key during rotation, `/healthz` open, `tools/list` empty and every tool schema free of `anyOf`/`oneOf`/`allOf` via 001's `scripts/lint-mcp-schemas.mjs` target `services/mcp/**/schemas`)
 - [ ] T050 [US3] `infra/modules/entra/apps.bicep` (Graph extension: `jr-api-dev` with `api://jr-api-dev`, scope, Azure CLI pre-authorized, service principal; `jr-web-dev` multi-tenant with redirect URIs from `defaultDomain` and localhost, federated credential `mi-id-jr-web` trusting `id-jr-web`; no passwords) called when `manageEntraApps`, else ids from params; outputs `JR_API_APP_ID`, `JR_WEB_APP_CLIENT_ID`, `API_AUDIENCE`
 - [ ] T051 [US3] Web and api identity settings in `infra/main.bicep`: `API_AUDIENCE`, `API_TRUSTED_CALLER_OIDS` (web principal id plus `operatorOids`), `ENTRA_*` including `ENTRA_ASSERTION_IDENTITY_CLIENT_ID`, `INTERNAL_API_URL`, `APP_URL`, `AUTH_SESSION_SECRET` Key Vault reference, `DEMO_LOGIN_ENABLED`, `SELLER_ALLOWLIST`, no `EXTERNAL_ID_*`
-- [ ] T052 [US3] Cross-feature check in 001 code: `lib/auth/entra.ts` supports a managed-identity client assertion when `ENTRA_ASSERTION_IDENTITY_CLIENT_ID` is set (no `ENTRA_CLIENT_SECRET` needed) and the login page renders seller email/Google options only when `EXTERNAL_ID_*` settings exist; add the minimal change if 001 did not (strings via i18n files, no em dashes)
-- [ ] T053 [US3] Step `jrhooks/steps/90_seed.py` calling 001's `services/api/scripts/seed_demo_tenants.py --admin $JR_FIRST_ADMIN_EMAIL` with the signed-in identity (create-if-absent semantics; report counts created vs existing)
-- [ ] T054 [US3] Step `jrhooks/steps/99_summary.py` (URLs, deployed image tags, step results, External ID deferred notice)
-- [ ] T055 [US3] Live validation on dev (quickstart C 1 to 6): demo login and self-test run, api unreachable from the internet, mcp 401 without key, first Admin via Microsoft sign-in, no literal secrets in app settings; record in `validation.md`
+- [ ] T052 [US3] Cross-feature check in 001 code: `lib/auth/entra.ts` supports a managed-identity client assertion when `ENTRA_ASSERTION_IDENTITY_CLIENT_ID` is set (no `ENTRA_CLIENT_SECRET` needed) and the login page offers only Microsoft sign-in and demo login (no External ID or Google option); add the minimal change if 001 did not (strings via i18n files, no em dashes)
+- [ ] T053 [US3] Step `jrhooks/steps/90_seed.py` calling 001's `services/api/scripts/seed_demo_tenants.py` (demo tenant `t-umkm-busari` and its demo owner membership only) with the signed-in identity (create-if-absent semantics; report counts created vs existing)
+- [ ] T054 [US3] Step `jrhooks/steps/99_summary.py` (URLs, deployed image tags, step results)
+- [ ] T055 [US3] Live validation on dev (quickstart C 1 to 6): demo login and self-test run, api unreachable from the internet, mcp 401 without key, allowlisted Microsoft sign-in auto-creates a UMKM owner tenant, no literal secrets in app settings; record in `validation.md`
 
 **Checkpoint**: dev is demoable with demo login and Microsoft sign-in.
 
@@ -145,7 +145,7 @@ description: "Task list for 002 infra-deploy"
 - [ ] T059 [US5] `infra/bootstrap/create-pipeline-identity.sh` (idempotent: app registration and SP `sp-jr-gh-dev`; federated credential `gh-env-dev` subject `repo:ShinyQ/jagarupa:environment:dev`; Contributor, ABAC-conditioned RBAC Administrator and AcrPush on `RG-RnD-JagaRupa`; Cognitive Services Usages Reader on the subscription; GitHub environment `dev` limited to `main` and its variables via `gh`; prints no secret)
 - [ ] T060 [US5] `.github/workflows/deploy.yml` per [contracts/workflows.md](contracts/workflows.md) and research R16 (triggers, inputs, permissions, `environment: dev`, concurrency `jr-dev-deploy` no cancel, paths filter, OIDC login, azd env from `vars` with `JR_MANAGE_ENTRA_APPS=false`, preview to summary then provision when infra changed or requested, else `azd env refresh`, `azd deploy` per changed or selected service with `JR_IMAGE_TAG=${{ github.sha }}`, wait for healthy revision)
 - [ ] T061 [P] [US5] Playwright `dev` project in `playwright.config.ts` (`baseURL` from `E2E_BASE_URL`, no local web server for this project, trace on failure) and `e2e/fixtures/quota-guard.ts` (counts image-run admissions for kinds in `E2E_IMAGE_RUN_KINDS`, aborts before exceeding `E2E_MAX_IMAGE_RUNS=1`, marks 429 as a quota finding annotation)
-- [ ] T062 [US5] `e2e/dev/happy-path.spec.ts` (demo login, Bahasa seller home for Bu Sari, switch to Nusantara Prima and back, 10 s self-test run reaches `run.succeeded` in the timeline; image step gated behind `E2E_IMAGE_RUN_KINDS` being non-empty, `retries: 0`)
+- [ ] T062 [US5] `e2e/dev/happy-path.spec.ts` (demo login, Bahasa seller home for Bu Sari, 10 s self-test run reaches `run.succeeded` in the timeline; image step gated behind `E2E_IMAGE_RUN_KINDS` being non-empty, `retries: 0`)
 - [ ] T063 [US5] CD post-deploy steps in `deploy.yml`: run the happy path (skippable only on dispatch), then 001's live cross-tenant suite `uv run pytest -m live tests/tenancy` (FR-048, constitution II), upload `playwright-dev-report`, write the job summary fields from contracts/workflows.md including the in-flight run note
 - [ ] T064 [US5] Live validation: bootstrap, merge-triggered deploy of a single service, manual dispatch with `provision=true`, two quick merges serialize; record in `validation.md`
 
@@ -182,8 +182,8 @@ description: "Task list for 002 infra-deploy"
 
 ## Phase 10: Polish & Cross-Cutting Concerns
 
-- [ ] T076 [P] Update `docs/deployment/00-conventions.md` (Cosmos containers and keys incl. `users`, `usage_ledger`, `brands/assets/approvals` HPK; Key Vault secrets; 001 settings `API_AUDIENCE`, `API_TRUSTED_CALLER_OIDS`, `SELLER_ALLOWLIST`, `RUN_GLOBAL_CONCURRENCY`, `RUN_STREAM_MAX_SECONDS`; app registrations `jr-api-dev`, `jr-web-dev`; env values `JR_MANAGE_ENTRA_APPS`, `JR_OPERATOR_OIDS`, `JR_FIRST_ADMIN_EMAIL`, `JR_SELLER_ALLOWLIST`, `JR_BUDGET_AMOUNT`)
-- [ ] T077 [P] Align `docs/deployment/03-infrastructure-as-code.md`, `04-identity-rbac-config-secrets.md`, `05-deployment-runbook.md` (add "Follow-up: External ID" section), `06-cicd-github-actions.md`, `08-observability-and-operations.md`, `09-cost-and-teardown.md` with what is built (RG scope, api internal, role resolutions, `deploy.yml`, A14 replaced by budget forecast, teardown keeps RG); note doc 11 as out of scope
+- [ ] T076 [P] Update `docs/deployment/00-conventions.md` (Cosmos containers and keys incl. `users`, `usage_ledger`, `brands/assets/approvals` HPK; Key Vault secrets; 001 settings `API_AUDIENCE`, `API_TRUSTED_CALLER_OIDS`, `SELLER_ALLOWLIST`, `RUN_GLOBAL_CONCURRENCY`, `RUN_STREAM_MAX_SECONDS`; app registrations `jr-api-dev`, `jr-web-dev`; env values `JR_MANAGE_ENTRA_APPS`, `JR_OPERATOR_OIDS`, `JR_SELLER_ALLOWLIST`, `JR_BUDGET_AMOUNT`; blob container `playbooks` and Foundry IQ names `ks-playbooks`, `kb-umkm-playbook`, `jr-kb-playbook-mcp`; remove `brandbooks`, `ks-brandbooks`, `kb-brand`, `jr-kb-brand-mcp`, `jr-brand-agent`, `image-sunburst`, `IMAGE_MODELS_ALLOWED_ENTERPRISE`, External ID settings and the enterprise demo tenant)
+- [ ] T077 [P] Align `docs/deployment/03-infrastructure-as-code.md`, `04-identity-rbac-config-secrets.md`, `05-deployment-runbook.md` (sign-in is Entra ID plus demo login only; no External ID follow-up), `06-cicd-github-actions.md`, `08-observability-and-operations.md`, `09-cost-and-teardown.md` with what is built (RG scope, api internal, role resolutions, `deploy.yml`, A14 replaced by budget forecast, teardown keeps RG); note doc 11 as out of scope
 - [ ] T078 Run the em dash check and 001 CI locally over `infra/`, workflows, docs and `specs/002-infra-deploy/`; fix every hit
 - [ ] T079 Run quickstart A to G end to end on dev and mark SC-001 to SC-011 in `specs/002-infra-deploy/validation.md`
 - [ ] T080 Update `.agent/memory/YYYY-MM-DD.md` and `.agent/memory/README.md` session log
@@ -241,7 +241,7 @@ Task: "infra/hooks/jrhooks/quota.py" (T026)
 ### MVP First
 
 1. Phase 1 and 2.
-2. US1, then US2 and US3 (all P1): dev provisioned, AI tier ready, demo login works on real Azure.
+2. US1, then US2 and US3 (all P1): dev provisioned, AI layer ready, demo login works on real Azure.
 3. Stop and validate with quickstart B and C; unblock 001 live validation and later features.
 
 ### Incremental Delivery
@@ -262,3 +262,4 @@ Task: "infra/hooks/jrhooks/quota.py" (T026)
 - Never add a mock mode or emulator; live checks target dev.
 - Never print secret values in hooks, scripts or workflow logs.
 - No em dashes anywhere.
+- Descope 2026-09-30: no task removed (80 active); T005, T011, T013, T019, T040, T041, T044, T052 to T055, T062, T076, T077 rewritten to UMKM-only.

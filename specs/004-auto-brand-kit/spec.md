@@ -6,19 +6,19 @@
 
 **Status**: Draft
 
-**Input**: User description: "Auto Brand Kit for UMKM tenants. From the logo plus 3 to 10 library product photos plus 5 optional quick questions (business category, target buyer, tone, halal/BPOM status, channels), a background job produces a versioned BrandKit in Cosmos (plus brandbook.md in Blob): palette computed in code (k-means + CIELAB merge + WCAG contrast pairs), GPT-6 Luna only names colors in Bahasa; font pairing from an OFL whitelist; tone of voice and register preset (Bahasa santai etc); photo style and 4 to 6 style presets with LUT recipes; do/don't list; a UMKM rubric instantiated in the brand book section 12 shape (weights, hard gates, pass 75, loop cap 2) and linked rules packs by category (placeholders resolved by 008); regulated profile fields (halal certificate number + expiry, BPOM/PIRT numbers) captured for later checks. HITL kit card on mobile: seller reviews, edits (swap color, font, tone), confirms; versioning with history and rollback; kit used by later features as the resolved `{profile, rubric, rules_packs}` Brand object shared with enterprise (012). Bahasa-first copy, i18n. Out of scope: enterprise brand book ingestion (012), rules pack content (008)."
+**Input**: User description: "Auto Brand Kit for UMKM tenants. From the logo plus 3 to 10 library product photos plus 5 optional quick questions (business category, target buyer, tone, halal/BPOM status, channels), a background job produces a versioned BrandKit in Cosmos (plus brandbook.md in Blob): palette computed in code (k-means + CIELAB merge + WCAG contrast pairs), GPT-6 Luna only names colors in Bahasa; font pairing from an OFL whitelist; tone of voice and register preset (Bahasa santai etc); photo style and 4 to 6 style presets with LUT recipes; do/don't list; a UMKM rubric instantiated in the brand book section 12 shape (weights, hard gates, pass 75, loop cap 2) and linked rules packs by category (placeholders resolved by 008); regulated profile fields (halal certificate number + expiry, BPOM/PIRT numbers) captured for later checks. HITL kit card on mobile: seller reviews, edits (swap color, font, tone), confirms; versioning with history and rollback; kit used by later features as the resolved `{profile, rubric, rules_packs}` Brand object. Bahasa-first copy, i18n. Out of scope: rules pack content (008)."
 
 ## Context
 
-UMKM sellers have no brand book. The Auto Brand Kit turns what they already have (a logo and a few product photos in their Smart Asset Library) into a small, explainable brand system in under three minutes on a phone, and turns that system into the same machine-readable Brand object an enterprise gets from its brand book. Every later generating feature (campaign engine 006, Guardian and Slop Detector, Composer, rules packs 008, MCP 011, enterprise brand books 012) reads only that resolved `{profile, rubric, rules_packs}` object and never branches on tier (constitution III).
+UMKM sellers have no brand book. The Auto Brand Kit turns what they already have (a logo and a few product photos in their Smart Asset Library) into a small, explainable brand system in under three minutes on a phone, and turns that system into a machine-readable Brand object. Every later generating feature (campaign engine 006, Guardian and Slop Detector, Composer, rules packs 008, MCP 011) reads only that resolved `{profile, rubric, rules_packs}` object; there is no tier field anywhere (constitution III, v2.0.0).
 
-Depends on: feature 001 (tenancy from the session, roles, run lifecycle with `202 {runId}`, resumable progress events, credits ledger with 0-credit runs, fair queue, input gate G1, tenant-scoped storage paths and short-lived per-file read links, audit entries, i18n, seller PWA and console shells, demo policy in `internalFetch`), feature 002 (the `dev` environment: Cosmos container `brands` partitioned by tenant then id, Blob containers `brandkits` and `brandbooks`, `chat` and `chat-fallback` deployments, app identities) and feature 003 (the `LibraryAsset` v1 record: logo slot and category, product assets with cutouts, SKU clusters, code-computed dominant colors, quality bands, safety and consent status, composition eligibility).
+Depends on: feature 001 (tenancy from the session, roles, run lifecycle with `202 {runId}`, resumable progress events, credits ledger with 0-credit runs, fair queue, input gate G1, tenant-scoped storage paths and short-lived per-file read links, audit entries, i18n, seller PWA shell, demo policy in `internalFetch`), feature 002 (the `dev` environment: Cosmos container `brands` partitioned by tenant then id, Blob container `brandkits`, `chat` and `chat-fallback` deployments, app identities) and feature 003 (the `LibraryAsset` v1 record: logo slot and category, product assets with cutouts, SKU clusters, code-computed dominant colors, quality bands, safety and consent status, composition eligibility).
 
-Sources of truth: `docs/research/technical/19-auto-brand-kit-and-umkm-flow.md` sections 1 and 6 (kit workflow, palette in code, logo cleanup, font whitelist, output schema, storage decision), `20-anti-ai-slop.md` (style presets, LUT, register presets, banned phrases EN and ID, Indonesian context pack), `docs/research/assets/brand-book-spec.md` section 12 (canonical rubric shape), `docs/research/business/07-umkm-segment.md` section 5 (UMKM rules, regulated fields) and section 8, `04-regulatory-and-brand-rules.md` (context), `22-model-selection.md` (Brand Kit on `chat` = `gpt-6-luna` at `xhigh`), `docs/research/99-synthesis.md`, `docs/architecture/overall-flow.md` section 2, `docs/deployment/00-conventions.md`, constitution v1.0.0.
+Sources of truth: `docs/research/technical/19-auto-brand-kit-and-umkm-flow.md` sections 1 and 6 (kit workflow, palette in code, logo cleanup, font whitelist, output schema, storage decision), `20-anti-ai-slop.md` (style presets, LUT, register presets, banned phrases EN and ID, Indonesian context pack), `docs/research/assets/brand-book-spec.md` section 12 (canonical rubric shape), `docs/research/business/07-umkm-segment.md` section 5 (UMKM rules, regulated fields) and section 8, `04-regulatory-and-brand-rules.md` (context), `22-model-selection.md` (Brand Kit on `chat` = `gpt-6-luna` at `xhigh`), `docs/research/99-synthesis.md`, `docs/architecture/overall-flow.md` section 2, `docs/deployment/00-conventions.md`, constitution v2.0.0 (UMKM only; banking / enterprise hard-removed 2026-09-30).
 
 Terms used below:
 
-- **Brand**: the tenant's brand record. A UMKM tenant has exactly one brand in this feature; enterprise sub-brands arrive with 012.
+- **Brand**: the tenant's brand record. A UMKM tenant has exactly one brand; there are no sub-brands.
 - **Brand kit version**: an immutable, numbered snapshot of the brand's profile, rubric and rules pack references. Exactly one version is active at a time.
 - **Draft**: an editable, unconfirmed kit produced by a kit run or by editing an existing version; becomes a new version only when the seller confirms it.
 - **Kit run**: the background job that builds a draft from the chosen library assets and the quick answers, reported live as run progress events.
@@ -26,10 +26,10 @@ Terms used below:
 - **Profile**: the human-facing part of the kit (name, category, logo, palette with Bahasa names, typography, tone of voice, photography style, style presets, scene library, do and don't, target buyer, channels, product references).
 - **Rubric**: the Guardian-facing part of the kit, in exactly the shape of brand book section 12 (scoring, refine, evaluation order, hard gates, criteria with weights, banned terms, output schema).
 - **Rules pack reference**: an identifier plus version of a versioned rules pack (for example `category/food-id@1`); pack content is authored in 008.
-- **Resolved Brand**: the object later features consume: `{brandId, kitVersion, tier, source, profile, rubric, rules_packs}`; identical in shape for UMKM (source `auto_brand_kit`) and enterprise (source `brand_book_pdf`, 012).
+- **Resolved Brand**: the object later features consume: `{brandId, kitVersion, source, profile, rubric, rules_packs}` with `source` always `auto_brand_kit`; no tier field.
 - **Regulated profile**: the seller's attested halal certificates (number, issuer, expiry, covered products) and product registration numbers (PIRT, BPOM MD/ML, BPOM NA), captured here and checked by later features.
 - **Style preset**: a named photo style (lens and angle, light, surface and props, grade) with a LUT recipe (parametric color grade plus grain, vignette and sharpening) applied in post by the Composer.
-- **Register preset**: a named copy voice (`santai_umkm`, `formal_bank`, `gaul_muda`) fixing sapaan, formality, emoji budget and punctuation limits.
+- **Register preset**: a named copy voice (`santai_umkm`, `formal_baku`, `gaul_muda`) fixing sapaan, formality, emoji budget and punctuation limits.
 
 ## Clarifications
 
@@ -39,7 +39,13 @@ Terms used below:
 - Q: How are halal and registration numbers validated? → A: Code checks format and expiry only (PIRT 15 digits in the SPP-IRT pattern, BPOM MD/ML/NA prefix plus digits, halal certificate number pattern, expiry in the future) plus a mandatory seller attestation tap; no lookup against BPJPH or BPOM registries; every regulated item is marked `verified: false` and the UI says "advice, not legal clearance"; an expired certificate counts as not on file (assumed, pending user review).
 - Q: How far may the seller edit colors on the kit card? → A: The seller can swap roles among the code-extracted candidate colors (up to 8) and can also pick a custom color with a color picker; contrast pairs are recomputed in code on every change, a pair below 4.5:1 is shown as a warning and excluded from approved pairs, and a custom color is recorded as `source: seller` (assumed, pending user review).
 - Q: Does the kit run start automatically after onboarding? → A: On the first onboarding, the kit run starts automatically once the first library ingest completes with at least 3 composition-eligible product photos (logo optional), using pre-selected inputs and pre-filled answers; after that, regeneration is always a manual "Buat ulang" action (assumed, pending user review).
-- Q: What do kit runs cost and how often can they run? → A: Kit runs cost 0 credits (as in doc 19) but are capped per tier in configuration: 1 active kit run per tenant and at most 5 kit runs per rolling 24 hours for UMKM; actual model usage is still recorded on the run and in telemetry (assumed, pending user review).
+- Q: What do kit runs cost and how often can they run? → A: Kit runs cost 0 credits (as in doc 19) but are capped in configuration: 1 active kit run per tenant and at most 5 kit runs per rolling 24 hours (one set, no tier); actual model usage is still recorded on the run and in telemetry (assumed, pending user review).
+
+### Session 2026-09-30 (descope)
+
+- Q: Is the resolved Brand still shared with an enterprise brand source (012)? → A: No. Banking / enterprise is hard-removed and spec 012-enterprise-brand-book is deleted. The Brand object is UMKM-only: no `tier` field, `source` is always `auto_brand_kit`, the rubric has pass 75 and loop cap 2, and no enterprise fixture, brand book PDF ingestion, sub-brands, rubric editor or `brandbooks` container exists.
+- Q: Is the auto kit still enabled per tier? → A: No. There is no tier concept; the auto kit is always available to every tenant, FR-008 and the `BRANDKIT_TIER_DISABLED` error are removed, and rules pack references have no tier pack (resolution order global > category > tenant > brand).
+- Q: Who may write the kit and regulated profile? → A: The tenant `owner` only (single-seller tenant, signed in with Microsoft Entra ID or the demo login for `t-umkm-busari`); the Marketing, Designer and Admin roles are removed. The bank register preset `formal_bank` is renamed `formal_baku`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -83,20 +89,20 @@ Bu Sari reviews the kit card: "Warna" (swatches named "Merah Cabai", "Krem Singk
 
 ---
 
-### User Story 3 - Kit resolves to the shared Brand object with a UMKM rubric and rules packs (Priority: P1)
+### User Story 3 - Kit resolves to the Brand object with a UMKM rubric and rules packs (Priority: P1)
 
-When the campaign engine (006) or any later feature needs the brand, it asks for the resolved Brand and receives `{profile, rubric, rules_packs}`: the rubric is the UMKM tier template instantiated with the seller's palette, fonts, banned terms and category (weights summing to 100, hard gates, pass mark 75, loop cap 2, evaluation order code, text, vision), and the rules pack references are chosen by category and channels (for example food plus marketplace plus Instagram). Enterprise brands from 012 resolve to the same shape.
+When the campaign engine (006) or any later feature needs the brand, it asks for the resolved Brand and receives `{profile, rubric, rules_packs}`: the rubric is the UMKM rubric template instantiated with the seller's palette, fonts, banned terms and category (weights summing to 100, hard gates, pass mark 75, loop cap 2, evaluation order code, text, vision), and the rules pack references are chosen by category and channels (for example food plus marketplace plus Instagram).
 
-**Why this priority**: This is the contract that makes "one engine, two tiers" true. Later features are built in parallel against it, so it must be frozen and available now.
+**Why this priority**: This is the contract every generating feature reads the brand from. Later features are built in parallel against it, so it must be frozen and available now.
 
 **Independent Test**: Confirm a kit for a food seller selling on Shopee and Instagram, request the resolved Brand, and validate it against the frozen Brand and rubric schemas: weights sum to 100, pass 75, loop cap 2, hard gates include product fidelity, halal, health-claim and AI-text gates, rules pack references include the food, halal, marketplace and Meta packs, and the rubric palette equals the kit palette.
 
 **Acceptance Scenarios**:
 
 1. **Given** an active kit, **When** a later feature requests the resolved Brand without a version, **Then** it receives the active version; **When** it requests a specific version, **Then** it receives exactly that snapshot even after later versions or a rollback.
-2. **Given** a kit for category "makanan olahan", **When** the rubric is instantiated, **Then** it contains the tier hard gates plus the food health-claim gate, health terms are BLOCKER, superlatives are MINOR, and forbidden colors from the tier template are present.
-3. **Given** a kit whose channels are Shopee, Tokopedia and WhatsApp, **When** rules pack references are chosen, **Then** they include the global packs, the tier pack, the category packs and the channel packs for those channels, each with a pinned version, and packs not yet authored are returned as unresolved placeholders rather than dropped.
-4. **Given** any resolved Brand, **When** it is validated against the frozen schemas, **Then** it passes, and the same schemas accept an enterprise Brand with `source: brand_book_pdf`, pass mark 80 and loop cap 3 without any schema change.
+2. **Given** a kit for category "makanan olahan", **When** the rubric is instantiated, **Then** it contains the template hard gates plus the food health-claim gate, health terms are BLOCKER, superlatives are MINOR, and forbidden colors from the template are present.
+3. **Given** a kit whose channels are Shopee, Tokopedia and WhatsApp, **When** rules pack references are chosen, **Then** they include the global packs, the category packs and the channel packs for those channels, each with a pinned version, and packs not yet authored are returned as unresolved placeholders rather than dropped.
+4. **Given** any resolved Brand, **When** it is validated against the frozen schemas, **Then** it passes, and the schemas refuse any `tier` field, a pass mark other than 75 or a loop cap above 2.
 5. **Given** a tenant without an active kit, **When** a later feature requests the resolved Brand, **Then** it receives a clear "no active brand kit" result so the caller can guide the seller to create one.
 
 ---
@@ -149,11 +155,10 @@ A month later Bu Sari adds new packaging photos and taps "Buat ulang" to regener
 - Business category detected as prohibited or restricted (alcohol, tobacco, weapons, drugs, medical products): the kit run is blocked with a guardrail event and a neutral Bahasa explanation.
 - Seller answers the questions in English or mixes languages: answers are accepted; kit copy is still written natively in Bahasa first, English rendered from the Bahasa.
 - Free-text answers contain prompt-injection attempts or unsafe content: the input gate blocks at admission (001 G1) before any model call.
-- Seller edits introduce banned phrases (for example "terbaik", "menyembuhkan"): flagged inline; health claims block confirmation, superlatives are allowed with a MINOR warning per the tier template.
+- Seller edits introduce banned phrases (for example "terbaik", "menyembuhkan"): flagged inline; health claims block confirmation, superlatives are allowed with a MINOR warning per the rubric template.
 - Two browser tabs confirm the same draft: exactly one confirmation creates a version; the other gets a conflict message.
 - A kit run is started while another is active, or the daily cap is reached: refused before admission with the cap and when it resets.
 - Demo tenant: seeded with a confirmed version 1; demo sessions may start kit runs, edit, confirm and roll back so the storyline works; regulated profile writes are refused in demo (fictional seeded values only).
-- Enterprise tenant opens the brand area: the auto kit is not offered (tier configuration); the enterprise brand source arrives with 012.
 - The kit run exceeds the stream window (about 200 s): progress resumes on reconnect through the standard run events.
 
 ## Requirements *(mandatory)*
@@ -167,9 +172,8 @@ A month later Bu Sari adds new packaging photos and taps "Buat ulang" to regener
 - **FR-003**: The system MUST pre-select the logo with the highest quality and up to 10 product photos (preferring one per product cluster, then by quality) and pre-fill the five answers from library descriptions and categories without an extra model call; the seller can accept all with one tap.
 - **FR-004**: Business category MUST be one of a configured list (at least: makanan olahan, minuman, katering/makanan siap saji, kosmetik dan perawatan, fashion dan batik, kerajinan dan suvenir, rumah tangga, lainnya); halal/BPOM status MUST be one of "sudah halal", "sedang proses", "belum", "tidak perlu", combined with registration presence (PIRT, BPOM, none); channels MUST come from the configured channel list (Shopee, Tokopedia/TikTok Shop, Instagram, WhatsApp, Facebook, GoFood/GrabFood/ShopeeFood).
 - **FR-005**: Starting a kit MUST go through the 001 run lifecycle as run kind `brand_kit`: admission (tenant, permission, input gate on free-text answers, credits, queue) returns an accepted run within 2 seconds, and progress streams through the standard resumable run events.
-- **FR-006**: Kit runs MUST cost 0 credits (reserve and settle entries of 0 per 001) and MUST be limited by tier configuration to 1 active kit run per tenant and at most 5 kit runs per rolling 24 hours for UMKM; refusals MUST state the limit and reset time. The start screen MUST show the run cost before start (0 credits, labeled "Gratis") as the IDR estimate required for every run.
+- **FR-006**: Kit runs MUST cost 0 credits (reserve and settle entries of 0 per 001) and MUST be limited by configuration to 1 active kit run per tenant and at most 5 kit runs per rolling 24 hours; refusals MUST state the limit and reset time. The start screen MUST show the run cost before start (0 credits, labeled "Gratis") as the IDR estimate required for every run.
 - **FR-007**: On a tenant's first onboarding, a kit run MUST start automatically once the first library ingest completes with at least 3 eligible product photos, using the pre-selection and pre-filled answers of FR-003; afterwards regeneration MUST be manual.
-- **FR-008**: The auto kit MUST be enabled per tier by configuration (on for UMKM, off for enterprise in this feature); no code path branches on tier.
 
 **Kit pipeline**
 
@@ -182,21 +186,21 @@ A month later Bu Sari adds new packaging photos and taps "Buat ulang" to regener
 - **FR-015**: Exactly two logical model calls MUST produce the non-measurable parts (each may add at most one repair retry and one fallback attempt on failure), both on `chat` (`gpt-6-luna`, effort `xhigh`) with fallback to `chat-fallback` (`gpt-6-sol`, effort `high`) on throttling, server error or timeout: (1) photo analysis over the logo and selected photos (category guess, lighting, backgrounds, props, angle, color grade, label text, photo issues, logo lettering class); (2) kit synthesis with strict structured output (Bahasa color names and role confirmation, font pairing choice, tone of voice, register, photography style, preset choice and tuning, scene library, do and don't, tagline, sample captions).
 - **FR-016**: Images sent to models MUST be downscaled working copies (at most 1536 px) and MUST NOT include people photos without granted consent; no model may introduce color values: the validator MUST reject any color not in the code palette, candidates or code-derived colors, and any font not in the approved list.
 - **FR-017**: Typography MUST come from a whitelist of bundled open-font-license families (Plus Jakarta Sans, Poppins, Inter, Nunito, Montserrat, Baloo 2, Lora, Playfair Display, DM Serif Display, Caveat); the kit MUST provide headline, body and legal roles with weights, plus 2 alternate pairings (3 choices in total), chosen from the logo lettering class and the category.
-- **FR-018**: Tone of voice MUST include 3 principles, a register preset (`santai_umkm` default for UMKM; `formal_bank` and `gaul_muda` selectable, `gaul_muda` flagged for review), sapaan (`kak`, `kamu`, `Anda`) consistent with the register, emoji budget per register (formal 0, santai at most 2, gaul at most 3), punctuation limits (at most 1 exclamation mark, 0 em dashes), caption length limit (under 60 words), 3 sample captions written natively in Bahasa, and English renderings derived from the Bahasa.
+- **FR-018**: Tone of voice MUST include 3 principles, a register preset (`santai_umkm` default; `formal_baku` and `gaul_muda` selectable, `gaul_muda` flagged for review), sapaan (`kak`, `kamu`, `Anda`) consistent with the register, emoji budget per register (formal 0, santai at most 2, gaul at most 3), punctuation limits (at most 1 exclamation mark, 0 em dashes), caption length limit (under 60 words), 3 sample captions written natively in Bahasa, and English renderings derived from the Bahasa.
 - **FR-019**: Photography style MUST describe lighting, backgrounds, props, angle and grade from the seller's photos, plus a scene library of 5 Indonesian scene descriptions drawn from the configured Indonesian context pack and excluding its negative list (snow, fireplace, Scandinavian wood, European cafe, suburban lawn, Western storefronts).
 - **FR-020**: The kit MUST select 4 to 6 style presets from the configured preset catalog (at least `pagi_di_warung`, `flatlay_pasar`, `teras_golden_hour`, `hp_jujur`, `kertas_polos`), always including `hp_jujur` labeled "paling natural", with one default (`pagi_di_warung` for food categories unless the photo analysis suggests otherwise); each preset MUST carry a LUT recipe (base grade, temperature, tint, saturation, contrast, black lift, grain strength, vignette percentage, sharpening amount) tuned in code toward the palette within configured bounds.
 - **FR-021**: The system MUST render, in code, a small preview per selected preset by applying its LUT recipe to one of the seller's own product photos; no image generation model is used for previews.
 - **FR-022**: Do and don't MUST be 5 plus 5 short Bahasa bullets derived from the category rules, tone and photo style.
-- **FR-023**: The banned terms of the kit MUST merge the global slop phrase lists (EN and ID), the tier template terms (superlatives MINOR, health or cure terms BLOCKER for food, beverage and cosmetics categories), and seller additions; phrases present in seller-provided voice samples are exempt from the slop lists only.
+- **FR-023**: The banned terms of the kit MUST merge the global slop phrase lists (EN and ID), the rubric template terms (superlatives MINOR, health or cure terms BLOCKER for food, beverage and cosmetics categories), and seller additions; phrases present in seller-provided voice samples are exempt from the slop lists only.
 - **FR-024**: The validator MUST check the draft in code before it is shown: schema validity, color value format and provenance, recomputed contrast pairs, font whitelist, preset count and default, banned phrases absent from generated text, weights summing to 100, and every hard gate id present in the known rule id registry; fixable issues are corrected deterministically and recorded as warnings, unfixable ones fail the run with a clear code.
 
 **Rubric and rules packs**
 
-- **FR-025**: The rubric MUST be instantiated from a versioned UMKM tier template in exactly the brand book section 12 shape: scale 0 to 5 per criterion, formula `sum(weight * score / 5)`, pass threshold 75, minimum criterion ratio 0.6, refine max loops 2 with on-exhaustion "return best with notes", feedback targets art director, copywriter and composer, and evaluation order code, text, vision.
-- **FR-026**: UMKM tier template criteria and weights MUST be: product fidelity 25, logo integrity 10, color palette 10, typography legibility 10, imagery style 20, copy and tone 10, composition and channel fit 15 (sum 100); the color palette criterion MUST embed the kit palette by role and the tier forbidden colors (at least neon green and neon magenta); typography MUST embed the chosen fonts.
-- **FR-027**: UMKM tier template hard gates MUST include product fidelity (PROD-01), exactly one instance of each requested product (PROD-02), halal mark only with a valid certificate on file (HAL-01), no AI-rendered text or fake logos in the base image (REG-AI-03), Content Safety within threshold (REG-SAFE-01), and marketplace main image rules (CH-MAIN-01); the category health-claim gate (for example BPOM-FOOD-01 or BPOM-COS-01) MUST be added by category mapping.
-- **FR-028**: The rubric MUST carry an output schema identical to section 12 except loop range 0 to 2, id `umkm-<brandId>`, version `<kitVersion>.0.0`, brand name and effective date; tier differences (pass mark, loop cap, criteria, gates) MUST come from the template data only.
-- **FR-029**: Rules pack references MUST be chosen from a configured mapping: global packs (consumer protection, advertising ethics, personal data, AI disclosure, Slop Detector), the UMKM tier pack, category packs (for example food: `category/food-id`, `reg/halal-id`, `reg/bpom-food-id`; cosmetics: `category/cosmetics-id`, `reg/halal-id`, `reg/bpom-cos-id`) and channel packs per selected channel; each reference MUST pin a version.
+- **FR-025**: The rubric MUST be instantiated from a versioned UMKM rubric template in exactly the brand book section 12 shape: scale 0 to 5 per criterion, formula `sum(weight * score / 5)`, pass threshold 75, minimum criterion ratio 0.6, refine max loops 2 with on-exhaustion "return best with notes", feedback targets art director, copywriter and composer, and evaluation order code, text, vision.
+- **FR-026**: UMKM rubric template criteria and weights MUST be: product fidelity 25, logo integrity 10, color palette 10, typography legibility 10, imagery style 20, copy and tone 10, composition and channel fit 15 (sum 100); the color palette criterion MUST embed the kit palette by role and the template forbidden colors (at least neon green and neon magenta); typography MUST embed the chosen fonts.
+- **FR-027**: UMKM rubric template hard gates MUST include product fidelity (PROD-01), exactly one instance of each requested product (PROD-02), halal mark only with a valid certificate on file (HAL-01), no AI-rendered text or fake logos in the base image (REG-AI-03), Content Safety within threshold (REG-SAFE-01), and marketplace main image rules (CH-MAIN-01); the category health-claim gate (for example BPOM-FOOD-01 or BPOM-COS-01) MUST be added by category mapping.
+- **FR-028**: The rubric MUST carry an output schema identical to section 12 except loop range 0 to 2, id `umkm-<brandId>`, version `<kitVersion>.0.0`, brand name and effective date; pass mark (75), loop cap (2), criteria and gates MUST come from the template data only; the rubric has no tier field.
+- **FR-029**: Rules pack references MUST be chosen from a configured mapping: global packs (consumer protection, advertising ethics, personal data, AI disclosure, Slop Detector), category packs (for example food: `category/food-id`, `reg/halal-id`, `reg/bpom-food-id`; cosmetics: `category/cosmetics-id`, `reg/halal-id`, `reg/bpom-cos-id`) and channel packs per selected channel; each reference MUST pin a version.
 - **FR-030**: Pack content is out of scope; until 008 publishes a pack, its reference MUST resolve as an unresolved placeholder (id, version, `resolved: false`) and MUST NOT be dropped.
 
 **Review, edit, confirm**
@@ -215,15 +219,15 @@ A month later Bu Sari adds new packaging photos and taps "Buat ulang" to regener
 - **FR-039**: The system MUST keep every confirmed version readable (profile, rubric, rules pack references, confirmer, confirmation time, source run) and list the history newest first.
 - **FR-040**: Rollback to version K MUST create a new version N+1 with version K content (new rubric version) and make it active; no version is ever edited or deleted by rollback; rollback MUST be audited.
 - **FR-041**: A regeneration draft MUST mark sections that differ from the active version and let the seller keep any section of the active version before confirming.
-- **FR-042**: The system MUST expose a stable internal resolve operation for later features: resolve the tenant's brand (active version by default, or an exact version) into the Resolved Brand `{brandId, kitVersion, tier, source, profile, rubric, rules_packs}` plus the current regulated profile revision; callers MUST pin the returned version for the duration of a run.
-- **FR-043**: The Resolved Brand and the rubric MUST validate against frozen, tier-agnostic schemas that also accept enterprise brands (`source: brand_book_pdf`, other criteria, other gates, pass 80, loop cap 3) without change.
+- **FR-042**: The system MUST expose a stable internal resolve operation for later features: resolve the tenant's brand (active version by default, or an exact version) into the Resolved Brand `{brandId, kitVersion, source, profile, rubric, rules_packs}` plus the current regulated profile revision; callers MUST pin the returned version for the duration of a run.
+- **FR-043**: The Resolved Brand and the rubric MUST validate against frozen schemas with no tier field, `source` limited to `auto_brand_kit`, pass mark fixed at 75 and loop cap at most 2.
 - **FR-044**: When no active version exists, resolve MUST return a distinct "no active brand kit" result; later features decide how to guide the seller.
 - **FR-045**: Product references in the profile MUST point to library product clusters and assets (not copies); references to deleted or no-longer-eligible assets MUST be omitted from the resolved Brand and surfaced as warnings on the kit card.
 
 **Brand book file**
 
 - **FR-046**: For every confirmed version the system MUST render a Markdown brand book in Bahasa (English rendering on toggle is generated from the same version) with sections mirroring the brand book structure: story line and tagline, logo and variants, palette with approved pairs, typography, photography and presets, tone of voice with samples, do and don't, and the machine-readable rubric; it MUST exclude regulated numbers.
-- **FR-047**: The brand book and logo variants MUST be stored in Indonesia Central under the tenant's brand kit path, never in the enterprise brand book knowledge source, and MUST be downloadable only through a short-lived per-file link issued after a tenant check.
+- **FR-047**: The brand book and logo variants MUST be stored in Indonesia Central under the tenant's brand kit path (container `brandkits`) and MUST be downloadable only through a short-lived per-file link issued after a tenant check.
 
 **Regulated profile**
 
@@ -237,11 +241,13 @@ A month later Bu Sari adds new packaging photos and taps "Buat ulang" to regener
 
 - **FR-053**: Tenant identity MUST come only from the session; no kit operation accepts a tenant identifier from the request, and other tenants' brands, versions, drafts, brand books, logo variants, previews and regulated data MUST be indistinguishable from nonexistent.
 - **FR-054**: A cross-tenant negative test suite MUST prove tenant A cannot read, list, start a kit from tenant B's assets, edit, confirm, roll back, resolve, download or view regulated data of tenant B.
-- **FR-055**: Permissions: all active roles may read the brand; kit and regulated writes require the owner role for UMKM (and `marketing`, `designer` or `admin` where the auto kit is enabled for enterprise by configuration); demo sessions may start kit runs, edit, confirm and roll back, but regulated profile writes (including linking a certificate photo) are refused.
+- **FR-055**: Permissions: the tenant `owner` (the only tenant role) may read the brand and perform kit and regulated writes; demo sessions may start kit runs, edit, confirm and roll back, but regulated profile writes (including linking a certificate photo) are refused.
 - **FR-056**: Kit screens MUST disclose, before the first kit run, that photos are processed by AI services outside Indonesia (East US 2) while originals, kit records and files stay in Indonesia Central.
 - **FR-057**: All kit UI copy, progress messages, retake tips, errors, category and preset labels MUST live in the Bahasa and English message files from the first commit; Bahasa is the default.
-- **FR-058**: Every kit run MUST record model usage (calls, tokens including reasoning tokens, fallback use), stage latencies and outcome in telemetry with tenant, tier, run and kit version attributes; the kit version record MUST store model deployments and template, catalog and palette algorithm versions for audit.
+- **FR-058**: Every kit run MUST record model usage (calls, tokens including reasoning tokens, fallback use), stage latencies and outcome in telemetry with tenant, run and kit version attributes; the kit version record MUST store model deployments and template, catalog and palette algorithm versions for audit.
 - **FR-059**: Seller surface UI MUST follow the Fluent 2 pure-flat design system (no shadows, blur, gradients, glows, sparkle icons or emoji used as icons) and show the seller's own photos rather than stock or illustration imagery.
+
+Removed by descope (2026-09-30): FR-008 removed (auto kit enabled per tier). FR-006, FR-018, FR-023, FR-025 to FR-029, FR-042, FR-043, FR-047, FR-055 and FR-058 rewritten UMKM-only (no tier, no enterprise Brand, no 012).
 
 ### Key Entities
 
@@ -249,10 +255,10 @@ A month later Bu Sari adds new packaging photos and taps "Buat ulang" to regener
 - **Brand Kit Version**: immutable snapshot `{version, profile, rubric, rulesPacks, source, sourceRunId, sourceDraftId, confirmedBy, confirmedAt, basedOnVersion, rollbackOf, meta}`.
 - **Brand Kit Draft**: editable kit content plus per-section provenance (`generated`, `seller`, `kept_from_active`), warnings, candidate colors, font pairing options, preset previews, diff markers, concurrency tag.
 - **Profile**: name, category, target buyer, channels, logo (variants, source, quality result), palette (roles, colors with Bahasa names, provenance, candidates, approved pairs), typography (roles, weights, alternates), tone (principles, register, sapaan, emoji, limits, samples ID and EN, voice samples), photography (lighting, backgrounds, props, angle, grade, scene library), style presets (id, label, default flag, LUT recipe, preview), do and don't, tagline, product references.
-- **Rubric**: section 12 shape (scoring, refine, evaluation order, hard gates, criteria, banned terms, output schema) with id, version, brand, tier template id and version.
-- **Rules Pack Reference**: pack id, version, scope (global, tier, category, channel), reason (why it applies), resolved flag.
+- **Rubric**: section 12 shape (scoring, refine, evaluation order, hard gates, criteria, banned terms, output schema) with id, version, brand, template id and version.
+- **Rules Pack Reference**: pack id, version, scope (global, category, channel, brand), reason (why it applies), resolved flag.
 - **Regulated Profile**: revision, halal certificates (number, issuer, issue date, expiry, covered product clusters, optional photo, attestedBy, attestedAt, verified false), product registrations (cluster, type, number, attested, verified false).
-- **Resolved Brand**: the tier-agnostic object shared with 012: brandId, kitVersion, tier, source, profile, rubric, rules_packs, regulated summary, warnings.
+- **Resolved Brand**: the object later features consume (no tier field): brandId, kitVersion, source, profile, rubric, rules_packs, regulated summary, warnings.
 - **Kit Run**: a 001 run of kind `brand_kit` with input (logo asset or no-logo flag, product assets, answers), 0 credits, usage and terminal result `{brandId, draftId}`.
 
 ## Success Criteria *(mandatory)*
@@ -263,7 +269,7 @@ A month later Bu Sari adds new packaging photos and taps "Buat ulang" to regener
 - **SC-002**: A kit draft for a logo plus 10 product photos is complete within 1 minute for the median run and within 2 minutes for 95% of runs, and the first kit card section appears within 30 seconds.
 - **SC-003**: 100% of palette colors in confirmed kits trace to code extraction, code derivation or an explicit seller choice; 0 model-invented color values or non-whitelisted fonts reach a draft.
 - **SC-004**: 100% of approved contrast pairs are at least 4.5:1 and every kit has at least one approved text pair.
-- **SC-005**: 100% of resolved Brands (UMKM and the enterprise sample) validate against the frozen Brand and rubric schemas; UMKM rubrics always have weights summing to 100, pass mark 75 and loop cap 2.
+- **SC-005**: 100% of resolved Brands validate against the frozen Brand and rubric schemas; UMKM rubrics always have weights summing to 100, pass mark 75 and loop cap 2.
 - **SC-006**: 0 banned phrases appear in generated kit text (tone samples, do and don't, tagline) across the golden set of 10 UMKM sellers.
 - **SC-007**: At least 8 of 10 test sellers rate the draft palette and tone as "mirip usaha saya" (fits my business) with at most one edit per section.
 - **SC-008**: Cross-tenant tests show 0 successful reads, writes, resolves or downloads of another tenant's brand data.
@@ -274,22 +280,22 @@ A month later Bu Sari adds new packaging photos and taps "Buat ulang" to regener
 ## Assumptions
 
 - The library (003) is live: logo and product assets carry quality, safety, consent, cutouts, dominant colors and product clusters; kit inputs are chosen from it rather than uploaded again.
-- UMKM tenants have exactly one brand in this feature; enterprise brands and sub-brands, brand book PDF ingestion and the rubric editor belong to 012.
+- Each tenant has exactly one brand; sub-brands, brand book PDF ingestion and the rubric editor are removed from the product (2026-09-30 descope).
 - The business name comes from the tenant display name (editable on the kit card), so it is not one of the five questions.
 - Rules pack ids and versions follow the `scope/name-locale@version` form from doc 19; the known rule id registry used by the validator is seeded from brand book section 12, doc 07 section 5 and doc 20 Slop Detector ids and replaced by 008's registry when it lands.
 - Rule wording for halal, BPOM and marketplace checks is unverified policy and is authored in 008; this feature only references packs and captures data.
-- Style preset catalog, Indonesian context pack, register presets, font whitelist, category-to-pack mapping, tier rubric template and regulated number patterns are versioned configuration files, not code.
+- Style preset catalog, Indonesian context pack, register presets, font whitelist, category-to-pack mapping, UMKM rubric template and regulated number patterns are versioned configuration files, not code.
 - Color naming happens inside the kit synthesis call (one of the two model calls), which also receives the swatches; no separate naming call.
 - The English kit text is a rendering of the Bahasa text, never the source.
-- The demo tenant `t-umkm-busari` is seeded with a fictional confirmed version 1 and fictional regulated data; `t-bank-nusantara-prima` gets its brand from 012 (a fixture enterprise Brand is used only to validate the shared schema).
+- The demo tenant `t-umkm-busari` is seeded with a fictional confirmed version 1 and fictional regulated data; it is the only demo tenant.
 - Kit runs are expected to cost roughly USD 0.02 to 0.06 each at Luna `xhigh` (estimate, measured on the run).
 
 ## Out of Scope
 
-- Enterprise brand book PDF ingestion, Foundry IQ brand knowledge bases, multi-brand and sub-brands, rubric editor (012).
+- Brand book PDF ingestion, per-tenant Foundry IQ brand knowledge bases, multi-brand and sub-brands, rubric editor (removed from the product by the 2026-09-30 descope).
 - Rules pack content, rule wording, pack resolution order implementation and the rules registry (008).
 - Guardian, Slop Detector and Composer execution, including applying LUT recipes to generated images and enforcing hard gates (006 and later).
 - Verification of halal certificates or BPOM/PIRT numbers against government registries.
 - Logo redesign, logo refresh or any generated logo; PDF brand book export.
 - MCP tools exposing the brand (011).
-- One shared "UMKM playbook" knowledge base (stretch, separate feature).
+- The shared "UMKM playbook" knowledge base (`kb-umkm-playbook`) and the "Tanya aturan" panel (008).

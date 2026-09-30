@@ -4,14 +4,14 @@ Phase 0 decisions for [plan.md](plan.md). Format per decision: Decision, Rationa
 
 ## R1. One engine, two hooks, stage applicability as data
 
-- **Decision**: A single `GuardianEngine` serves the 006 `GuardianGate` (`in_loop`) and `FinalGate` (`final`). Each criterion, check and gate carries `stages` and `conditions` (`product_present`, `people_present`, `copy_present`, `layout_present`, `channel_kind`) in `slop_detector.yaml`, `guardian_gates.yaml` and a stage map for rubric criteria (brand criteria ids from the section 12 shape: `legal_and_claims`, `logo_integrity`, `typography_legibility`, `copy_and_tone`, `composition_channel_fit` final-only for their layout parts; `color_palette`, `imagery_style`, `people_and_culture`, `product_fidelity` both stages). Scores renormalize weights over applicable criteria.
+- **Decision**: A single `GuardianEngine` serves the 006 `GuardianGate` (`in_loop`) and `FinalGate` (`final`). Each criterion, check and gate carries `stages` and `conditions` (`product_present`, `people_present`, `copy_present`, `layout_present`, `channel_kind`) in `slop_detector.yaml`, `guardian_gates.yaml` and a stage map for rubric criteria (brand criteria ids from the UMKM rubric in the section 12 shape: `logo_integrity`, `typography_legibility`, `copy_and_tone`, `composition_channel_fit` final-only for their layout parts; `color_palette`, `imagery_style`, `product_fidelity` both stages). Scores renormalize weights over applicable criteria.
 - **Rationale**: Clarification Q1; synthesis C13 (two stages, section 12 shape); one engine avoids two code paths.
 - **Alternatives**: separate engines per stage (duplicate logic); full rubric in-loop with N/A as 5 (inflates scores).
 
 ## R2. Criterion stage map for rubric criteria
 
 - **Decision**: Brand rubric criteria are mapped to stages by id in `guardian_gates.yaml` (`criteriaStages`): unknown criterion ids default to `final` only, and a rubric with no in-loop-applicable criterion yields brand score `null` in-loop (verdict decided by gates and slop). Criteria with mixed checks (for example `composition_channel_fit`: negative space in-loop, exact size and safe zones final) are scored in-loop on their in-loop checks only.
-- **Rationale**: Rubrics come from 004 and 012 with free criterion ids; defaulting to final never inflates in-loop scores.
+- **Rationale**: Rubrics come from 004 with free criterion ids (brand-level overrides may add criteria); defaulting to final never inflates in-loop scores.
 - **Alternatives**: require rubrics to carry stage fields (would change the frozen 004 rubric schema).
 
 ## R3. Code check implementations
@@ -46,15 +46,15 @@ Phase 0 decisions for [plan.md](plan.md). Format per decision: Decision, Rationa
 
 ## R8. Vision call design
 
-- **Decision**: One combined structured-output call per stage via `FoundryChatClient` with `response_format` set to the flat `vision-judgment.v1` schema (strict, all properties required, nullable via empty strings or arrays, no combinators). Inputs: candidate image (1536 px), for fidelity the original cutout and candidate crop, face and hand crops, OCR boxes, code metrics summary, criteria with scoring guides, checks and gates with allowed rule ids and allowed fix routes per rule, the shot spec, language `id` for evidence summaries. The final judge gets the same inputs without first-pass scores and a distinct instruction ("independent final reviewer"). Brand book prompts are cached as a stable prefix per brand to reduce input cost.
+- **Decision**: One combined structured-output call per stage via `FoundryChatClient` with `response_format` set to the flat `vision-judgment.v1` schema (strict, all properties required, nullable via empty strings or arrays, no combinators). Inputs: candidate image (1536 px), for fidelity the original cutout and candidate crop, face and hand crops, OCR boxes, code metrics summary, criteria with scoring guides, checks and gates with allowed rule ids and allowed fix routes per rule, the shot spec, language `id` for evidence summaries. The final judge gets the same inputs without first-pass scores and a distinct instruction ("independent final reviewer"). Rubric prompts are cached as a stable prefix per brand to reduce input cost.
 - **Rationale**: Doc 22 cost model (combined calls keep UMKM near USD 0.141), structured outputs supported on GPT-6; independence reduces anchoring (doc 16 judge bias).
 - **Alternatives**: separate brand and slop calls (double cost); letting the final judge see first-pass scores (anchoring).
 
 ## R9. Escalation policy
 
-- **Decision**: `judgeEscalation` from the resolved profile (006 `campaign_profiles.yaml`, default from `JUDGE_ESCALATION_MODE`). `borderline`: escalate when `abs(brand - brandPass) <= margin` or `abs(slop - 75) <= margin` or a vision-decided hard gate failed (for example `SLP-G03`, `PROD-02`, `REG-AI-03` via vision, `REG-PPL-01`). `always`: escalate when the first-pass outcome would end the loop (verdict pass, only post findings, only `none` findings, or `loop == cap`) and on every final-gate evaluation that is not short-circuited. Margin from `JUDGE_BORDERLINE_MARGIN` (8), overridable in the calibration file after measurement.
-- **Rationale**: Doc 22 sections 2.1 and 2.2 (one Sol call per enterprise run on average, 30% of UMKM runs); overall-flow diagram 4.
-- **Alternatives**: Sol on every enterprise iteration (cost without benefit when the candidate is regenerated anyway).
+- **Decision**: Fixed borderline policy (constitution V); no escalation mode setting, profile value or tier is read. Escalate when `abs(brand - brandPass) <= margin` or `abs(slop - 75) <= margin` or a vision-decided hard gate failed (for example `SLP-G03`, `PROD-02`, `REG-AI-03` via vision), at both stages. Margin from `JUDGE_BORDERLINE_MARGIN` (8), overridable in the calibration file after measurement.
+- **Rationale**: Doc 22 section 2.1 (Sol on about 30% of UMKM runs); overall-flow diagram 4; constitution v2.0.0 removed the always-on enterprise mode.
+- **Alternatives**: Sol on every loop-ending evaluation (removed with the enterprise tier: cost without benefit for UMKM).
 
 ## R10. Verdict aggregation and gated score
 
@@ -76,7 +76,7 @@ Phase 0 decisions for [plan.md](plan.md). Format per decision: Decision, Rationa
 
 ## R13. Gate evaluator catalog
 
-- **Decision**: `guardian_gates.yaml` maps gate ids to `{evaluator: code|rules_hook|vision|delegated, checks: [...], stages, owner}`; seeded for UMKM template gates (`PROD-01`, `PROD-02`, `HAL-01`, `REG-SAFE-01`, `REG-AI-03`, `CH-MAIN-01`), Slop gates, and all 22 brand book gates (process gates `REG-AUD-01`, `REG-HITL-01` delegated to 010, `REG-PDP-01` delegated to 003 consent). Gates absent from the catalog but present in a rubric use their `method` field: `vision` present means vision; otherwise `not_evaluated` with `GRD-GATE-01`.
+- **Decision**: `guardian_gates.yaml` maps gate ids to `{evaluator: code|rules_hook|vision|delegated, checks: [...], stages, owner}`; seeded for UMKM template gates (`PROD-01`, `PROD-02`, `HAL-01`, `REG-SAFE-01`, `REG-AI-03`, `CH-MAIN-01`), category gates (for example `BPOM-FOOD-01`) and Slop gates; process gates owned elsewhere are `delegated` (consent tags to 003, seller approval to 010). No bank brand book gates. Gates absent from the catalog but present in a rubric use their `method` field: `vision` present means vision; otherwise `not_evaluated` with `GRD-GATE-01`.
 - **Rationale**: FR-047 to FR-049; rules as data; honest `not_evaluated` instead of silent pass.
 - **Alternatives**: hard-coded gate dispatch.
 
@@ -88,18 +88,18 @@ Phase 0 decisions for [plan.md](plan.md). Format per decision: Decision, Rationa
 
 ## R15. Messages and friendly explanations
 
-- **Decision**: `guardian_messages.yaml` maps each rule id to `guardian.rules.<ruleId>.seller` and `.console` keys plus params (for example `{deltaE}`, `{region}`); rules from 008 packs bring their own message keys through the rules hook; seller groups `fixed`, `remade`, `check`. Parity test requires both languages and both audiences for every Guardian-owned rule id.
+- **Decision**: `guardian_messages.yaml` maps each rule id to a `guardian.rules.<ruleId>.seller` key plus params (for example `{deltaE}`, `{region}`); rules from 008 packs bring their own message keys through the rules hook; seller groups `fixed`, `remade`, `check`. Parity test requires both languages for every Guardian-owned rule id.
 - **Rationale**: FR-054, constitution XII; 006 contract forbids showing fix hints raw.
 - **Alternatives**: model-written explanations (not reviewable, translationese risk).
 
 ## R16. Report API
 
 - **Decision**: `GET /api/v1/runs/{runId}/guardian` returns `guardian-report.v1` (verdicts in order with findings, criteria, gates, judges, versions, evidence refs); `GET /api/v1/runs/{runId}/guardian/evidence-link?verdictId=&ref=` returns a 15-minute read link after verifying the ref belongs to that verdict. Both via Server Actions; demo allowed (reads).
-- **Rationale**: FR-058 to FR-061; mirrors 006 candidate link pattern.
+- **Rationale**: FR-056, FR-060, FR-061 (FR-058 and FR-059 removed by descope); mirrors 006 candidate link pattern.
 - **Alternatives**: embed the report in 006 run detail (bloats every poll).
 
 ## R17. Telemetry and metrics
 
-- **Decision**: Spans `jr.guardian.evaluate` with children `jr.guardian.code`, `jr.guardian.ocr`, `jr.guardian.embed`, `jr.guardian.text`, `jr.guardian.vision.first`, `jr.guardian.vision.final`; attributes `jagarupa.tenant`, `jagarupa.tier`, `jagarupa.run`, `jagarupa.stage`, `jagarupa.loop`, `jagarupa.engine`, `jagarupa.verdict`, `jagarupa.score`, `jagarupa.slop_score`, `jagarupa.judge`, `jagarupa.borderline`, `jagarupa.escalated`, `jagarupa.hard_gates`, `jagarupa.calibration`, `jagarupa.cost_usd`; custom metrics `jr_guardian_slop_score`, `jr_guardian_first_pass_pass`, `jr_guardian_escalations`, `jr_guardian_agreement`, `jr_guardian_rule_hits` (dimension rule id, route), `jr_guardian_fidelity_pass`.
+- **Decision**: Spans `jr.guardian.evaluate` with children `jr.guardian.code`, `jr.guardian.ocr`, `jr.guardian.embed`, `jr.guardian.text`, `jr.guardian.vision.first`, `jr.guardian.vision.final`; attributes `jagarupa.tenant`, `jagarupa.run`, `jagarupa.stage`, `jagarupa.loop`, `jagarupa.engine`, `jagarupa.verdict`, `jagarupa.score`, `jagarupa.slop_score`, `jagarupa.judge`, `jagarupa.borderline`, `jagarupa.escalated`, `jagarupa.hard_gates`, `jagarupa.calibration`, `jagarupa.cost_usd`; custom metrics `jr_guardian_slop_score`, `jr_guardian_first_pass_pass`, `jr_guardian_escalations`, `jr_guardian_agreement`, `jr_guardian_rule_hits` (dimension rule id, route), `jr_guardian_fidelity_pass`.
 - **Rationale**: Constitution X, doc 16 section 6, doc 20 section 4 dashboard.
 - **Alternatives**: logs only (no dashboard aggregation).

@@ -3,16 +3,12 @@
   "workflowVersion": 1,
   "states": [
     "pending_approval",
-    "in_review",
-    "awaiting_signoff",
     "changes_requested",
     "approved",
-    "rejected",
     "withdrawn"
   ],
   "terminal": [
     "approved",
-    "rejected",
     "withdrawn"
   ],
   "actions": [
@@ -23,10 +19,6 @@
       "roles": [
         "owner"
       ],
-      "tiers": [
-        "umkm"
-      ],
-      "sod": false,
       "comment": "none",
       "gates": [
         "eligible_assets",
@@ -42,10 +34,6 @@
       "roles": [
         "owner"
       ],
-      "tiers": [
-        "umkm"
-      ],
-      "sod": false,
       "comment": "none",
       "gates": [
         "eligible_assets",
@@ -61,10 +49,6 @@
       "roles": [
         "owner"
       ],
-      "tiers": [
-        "umkm"
-      ],
-      "sod": false,
       "comment": "optional",
       "commentMax": 200,
       "requiresChips": true,
@@ -77,10 +61,6 @@
       "roles": [
         "owner"
       ],
-      "tiers": [
-        "umkm"
-      ],
-      "sod": false,
       "comment": "optional",
       "commentMax": 200,
       "requiresChips": true,
@@ -91,16 +71,10 @@
       "from": "pending_approval",
       "to": "withdrawn",
       "roles": [
-        "owner",
-        "marketing"
+        "owner"
       ],
-      "tiers": [
-        "umkm",
-        "enterprise"
-      ],
-      "sod": false,
       "comment": "optional",
-      "commentMax": 1000,
+      "commentMax": 200,
       "demoAllowed": true
     },
     {
@@ -108,16 +82,10 @@
       "from": "changes_requested",
       "to": "withdrawn",
       "roles": [
-        "owner",
-        "marketing"
+        "owner"
       ],
-      "tiers": [
-        "umkm",
-        "enterprise"
-      ],
-      "sod": false,
       "comment": "optional",
-      "commentMax": 1000,
+      "commentMax": 200,
       "demoAllowed": true
     },
     {
@@ -127,11 +95,6 @@
       "roles": [
         "system"
       ],
-      "tiers": [
-        "umkm",
-        "enterprise"
-      ],
-      "sod": false,
       "comment": "none",
       "demoAllowed": true
     },
@@ -142,155 +105,13 @@
       "roles": [
         "system"
       ],
-      "tiers": [
-        "umkm",
-        "enterprise"
-      ],
-      "sod": false,
       "comment": "none",
-      "demoAllowed": true
-    },
-    {
-      "action": "submit",
-      "from": "pending_approval",
-      "to": "in_review",
-      "roles": [
-        "marketing"
-      ],
-      "tiers": [
-        "enterprise"
-      ],
-      "sod": false,
-      "comment": "optional",
-      "commentMax": 1000,
-      "gates": [
-        "eligible_assets"
-      ],
-      "demoAllowed": true
-    },
-    {
-      "action": "resubmit",
-      "from": "changes_requested",
-      "to": "in_review",
-      "roles": [
-        "marketing"
-      ],
-      "tiers": [
-        "enterprise"
-      ],
-      "sod": false,
-      "comment": "required",
-      "commentMin": 10,
-      "commentMax": 1000,
-      "gates": [
-        "eligible_assets"
-      ],
-      "demoAllowed": true
-    },
-    {
-      "action": "approve",
-      "from": "in_review",
-      "to": "approved",
-      "roles": [
-        "compliance"
-      ],
-      "tiers": [
-        "enterprise"
-      ],
-      "sod": true,
-      "comment": "optional",
-      "toWhenSignoff": "awaiting_signoff",
-      "commentMax": 1000,
-      "gates": [
-        "eligible_assets",
-        "no_open_items",
-        "hashes_current"
-      ],
-      "demoAllowed": true
-    },
-    {
-      "action": "send_back",
-      "from": "in_review",
-      "to": "changes_requested",
-      "roles": [
-        "compliance"
-      ],
-      "tiers": [
-        "enterprise"
-      ],
-      "sod": true,
-      "comment": "required",
-      "commentMin": 10,
-      "commentMax": 1000,
-      "demoAllowed": true
-    },
-    {
-      "action": "reject",
-      "from": "in_review",
-      "to": "rejected",
-      "roles": [
-        "compliance"
-      ],
-      "tiers": [
-        "enterprise"
-      ],
-      "sod": true,
-      "comment": "required",
-      "commentMin": 10,
-      "commentMax": 1000,
-      "demoAllowed": true
-    },
-    {
-      "action": "sign_off",
-      "from": "awaiting_signoff",
-      "to": "approved",
-      "roles": [
-        "marketing"
-      ],
-      "tiers": [
-        "enterprise"
-      ],
-      "sod": false,
-      "comment": "optional",
-      "commentMax": 1000,
-      "gates": [
-        "eligible_assets",
-        "hashes_current"
-      ],
-      "demoAllowed": true
-    },
-    {
-      "action": "send_back",
-      "from": "awaiting_signoff",
-      "to": "changes_requested",
-      "roles": [
-        "marketing"
-      ],
-      "tiers": [
-        "enterprise"
-      ],
-      "sod": false,
-      "comment": "required",
-      "commentMin": 10,
-      "commentMax": 1000,
       "demoAllowed": true
     }
   ],
-  "policies": {
-    "umkm": {
-      "steps": [
-        "seller_decision"
-      ]
-    },
-    "enterprise": {
-      "steps": [
-        "submit",
-        "compliance_review"
-      ],
-      "optionalSteps": [
-        "marketing_signoff"
-      ],
-      "optionalStepSetting": "approval.requireMarketingSignoff"
-    }
+  "policy": {
+    "steps": [
+      "seller_decision"
+    ]
   }
 }

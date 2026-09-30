@@ -32,5 +32,6 @@
 ## Notes
 
 - Validation iteration 1: all items pass. The feature description itself names the MCP SDK major version, streamable HTTP, `x-api-key`, `allowed_hosts`, flat JSON schemas and Prompt Shields; these are the product's integration contract (the "MCP tools with guardrails" module) and are kept as named constraints, not implementation choices. Tool names, rule ids, state names and error codes reuse vocabulary from features 001 to 010.
+- Descope 2026-09-30 (constitution v2.0.0): bank tenant, desktop console, bank roles, multi-brand filter and the `tier` claim removed; `jr-mcp` re-attached from `jr-brand-agent` (012, deleted) to `jr-playbook-agent` (008) with approval `always`, bound to `t-umkm-busari`. No FR or task id removed; all items still pass.
 - Five clarifications were answered autonomously and are tagged "(assumed, pending user review)" in the spec and listed in `specs/ASSUMED-DECISIONS.md`.
 - Re-validated after clarification integration: no contradictions; FR-010 to FR-013, FR-016, FR-029 and FR-041 to FR-044 reflect the answers.

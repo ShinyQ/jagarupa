@@ -1,6 +1,6 @@
 # Data Model: Composer and Channel Export (009)
 
-All Cosmos documents live in database `jr` with hierarchical partition keys starting at `/tenantId` (constitution II). Blob paths go through the 001 helper `blob_paths.resolve(ctx, purpose, relative)` (UMKM `<purpose>/<tenantId>/<relative>`, enterprise `ent-<tenantId>/<purpose>/<relative>`). No tenant id is ever returned to clients.
+All Cosmos documents live in database `jr` with hierarchical partition keys starting at `/tenantId` (constitution II). Blob paths go through the 001 helper `blob_paths.resolve(ctx, purpose, relative)` (`<purpose>/<tenantId>/<relative>`). No tenant id is ever returned to clients.
 
 ## 1. Channel pack catalog (`services/api/config/channel_packs.yaml`)
 
@@ -16,11 +16,11 @@ Extends the 006 seed (R16) additively. Schema: [contracts/channel-pack-catalog.v
 | `checks[]` | array | CH-001 to CH-027 definitions (section 2) |
 | `openItems[]` | array | doc 09 open questions `{id 1..12, what, where, channelIds[], status open|confirmed}` |
 
-Pack fields. Seed fields from 006 (unchanged names and values): `channelId`, `tiers[]`, `labelKey`, `ratio`, `genRequest [w, h] | null`, `safeZone {top, bottom, left, right}`, `generationMode generate|cutout_on_white|real_photo_only`, `version`. Added by 009:
+Pack fields. Seed fields from 006 (unchanged names and values, UMKM entries only after the 2026-09-30 descope): `channelId`, `labelKey`, `ratio`, `genRequest [w, h] | null`, `safeZone {top, bottom, left, right}`, `generationMode generate|cutout_on_white|real_photo_only`, `version`. Added by 009:
 
 | Field | Type | Rule |
 |---|---|---|
-| `specRef` | string | doc 09 id (for example `tts.main`) or `brandbook.<format>` |
+| `specRef` | string | doc 09 id (for example `tts.main`) |
 | `group` | string | `channel/*` group id |
 | `platform`, `placement` | string | doc 09 values |
 | `width`, `height` | int | exact output size |
@@ -38,8 +38,8 @@ Pack fields. Seed fields from 006 (unchanged names and values): `channelId`, `ti
 | `maxCount` | int or null | CH-025 |
 | `apiPublishable` | bool | false for `ig_feed_3x4` (CH-027) |
 | `platformCrops[]` | enum `ig_grid_3x4, reel_feed_1x1, meta_catalog_80, story_ui_meta, story_ui_tiktok, story_ui_wa` | CH-016 and preview outlines |
-| `legalMinPx`, `headlineMinPx` | int or null | override of defaults (enterprise brand book: 22 feed, 26 story, 18 link and banner) |
-| `logoWidthPct` | `[min, max]` or null | enterprise brand book (22 to 30 social) |
+| `legalMinPx`, `headlineMinPx` | int or null | override of defaults for one pack |
+| `logoWidthPct` | `[min, max]` or null | override of the default logo width range for one pack |
 | `layoutClass` | enum `square, portrait, story, landscape, banner` | template selection |
 | `uploadGuideKey` | string or null | `channels.upload.<channelId>` (i18n) |
 | `sources` | string | doc 09 source ids |
@@ -49,12 +49,12 @@ Pack fields. Seed fields from 006 (unchanged names and values): `channelId`, `ti
 
 ## 2. CH check definitions (`checks[]` in the catalog)
 
-`{ruleId "CH-0nn", titleId, titleEn, sellerKey, consoleKey, fixKey, severity BLOCKER|MAJOR|MINOR, severityOverrides [{when, severity}] (for example CH-007 BLOCKER when pure_white_ffffff, CH-018 BLOCKER for google group), method code|vision|code_vision, activation {always | packField + value}, params {...}, fix post|regenerate|input|none, target composer|art_director|user|none, mapsTo[] (MKT-*, AI-01, REG-AI-02), verified bool}`. Thresholds (for example CH-005 text area 0.5%, CH-007 band 5% with mean 250 and std 3 or 12, CH-022 mean L 85 and clipped 2%, CH-020 SSIM 0.95, contact regex, platform lexicon, Google promo lexicon, fake badge lexicon) are `params`. Registered in the 008 rule id registry as owner `009`.
+`{ruleId "CH-0nn", titleId, titleEn, sellerKey, consoleKey, fixKey, severity BLOCKER|MAJOR|MINOR, severityOverrides [{when, severity}] (for example CH-007 BLOCKER when pure_white_ffffff, CH-018 BLOCKER for google group), method code|vision|code_vision, activation {always | packField + value}, params {...}, fix post|regenerate|input|none, target composer|art_director|user|none, mapsTo[] (MKT-*, AI-01), verified bool}`. Thresholds (for example CH-005 text area 0.5%, CH-007 band 5% with mean 250 and std 3 or 12, CH-022 mean L 85 and clipped 2%, CH-020 SSIM 0.95, contact regex, platform lexicon, Google promo lexicon, fake badge lexicon) are `params`. Registered in the 008 rule id registry as owner `009`.
 
 ## 3. Composer configuration
 
-- `config/composer.yaml` (`version`): contrast thresholds (`legal 4.5`, `body 4.5`, `largeHeadline 3.0`, `largeHeadlineMinPxAt1080 24`), percentile 5, dilation 4 px; `maxUpscale 1.25`; quality search bounds; halal mark `minShortPx 64`, `widthPct 9`; UMKM logo `widthPct [18, 24]`; clear space default 12% of logo height; busy-background thresholds (Laplacian variance, luminance std); Mode A shadow (opacity 0.35, radius 3%), fill default 80%; grain shadow boost 1.2; composition thread pool 2; Content Safety retry 1.
-- `config/composer_layouts.yaml` (`version`, schema `composer-layouts.v1`): templates `{layoutClass, variant standard|bank_footer_strip|cobrand|outlet_card, slots [{role, box [x, y, w, h] fractions of the safe area, align, fontRole headline|body|legal, sizePctOfWidth, maxLines, optional bool, dropPriority}], footerStrip {heightPct [10, 14], colorKey, textColorKey, aiLabelAlign right}, plate {paddingX 1.0, radiusPx [0, 4]}}`.
+- `config/composer.yaml` (`version`): contrast thresholds (`legal 4.5`, `body 4.5`, `largeHeadline 3.0`, `largeHeadlineMinPxAt1080 24`), percentile 5, dilation 4 px; `maxUpscale 1.25`; quality search bounds; halal mark `minShortPx 64`, `widthPct 9`; default logo `widthPct [18, 24]`; clear space default 12% of logo height; busy-background thresholds (Laplacian variance, luminance std); Mode A shadow (opacity 0.35, radius 3%), fill default 80%; grain shadow boost 1.2; composition thread pool 2; Content Safety retry 1.
+- `config/composer_layouts.yaml` (`version`, schema `composer-layouts.v1`): templates `{layoutClass, variant standard|footer_strip|outlet_card, slots [{role, box [x, y, w, h] fractions of the safe area, align, fontRole headline|body|legal, sizePctOfWidth, maxLines, optional bool, dropPriority}], footerStrip {heightPct [10, 14], colorKey, textColorKey, aiLabelAlign right}, plate {paddingX 1.0, radiusPx [0, 4]}}`.
 - `config/post_fix_ops.yaml` (`version`, schema `post-fix-ops.v1`): `ops [{ruleIds[], op, stage master|channel, params}]` per R17.
 
 ## 4. `composed_asset` (`jr/runs`, HPK `/tenantId,/id`, id `ca-<ulid>`)
@@ -65,18 +65,18 @@ Pack fields. Seed fields from 006 (unchanged names and values): `channelId`, `ti
 | `channelId` | string | catalog id |
 | `generationMode` | enum | from the pack |
 | `status` | enum `composed, blocked, missing` | `blocked`: an open BLOCKER from pre-flight or final gate; `missing`: no file |
-| `missingReason` | enum `cutout_missing, source_too_small, no_compatible_master, source_asset_deleted, compose_failed, cobrand_permission_missing` or null | |
+| `missingReason` | enum `cutout_missing, source_too_small, no_compatible_master, source_asset_deleted, compose_failed` or null | |
 | `file` | object | `{ref (relative blob path), width, height, bytes, format, qualityUsed, contentHash sha256}` |
 | `versions` | object | `{catalogVersion, groupId, groupVersion, layoutsVersion, postFixVersion, composerConfigVersion}` |
 | `layout` | array | layout boxes (role, box normalized, text, fontFamily, fontPx, contrast, plateColor) as in `composed-asset-input.v1` |
 | `logo` | object or null | `{box, variant primary|on_dark|mono_white|mono_black|wordmark, widthPx}` |
-| `marks` | array | `{type halal_mark|partner_mark|registration_text|ai_label, box, source, certId?}` |
+| `marks` | array | `{type halal_mark|registration_text|ai_label, box, source, certId?}` |
 | `skipped` | array | `{element, reason overlays_not_allowed|no_directive|certificate_expired|text_area_budget|glyphs_missing}` |
 | `postFixesApplied`, `postFixesNotApplied` | array of rule ids | |
 | `preflight` | array | channel check results (code-decided only) |
 | `safety` | object or null | `{worstSeverity 0|2|4|6, categories, analyzedAt}` |
 | `metadata` | object | `{digitalSourceType compositeSynthetic|trainedAlgorithmicMedia|none, xmpWritten bool, forbiddenFound []}` |
-| `lineage` | object | `{rawGenerationIds[], c2paPresent bool, masterId, libraryAssetIds[], cutoutIds[], gradeRecipeHash, presetId, fonts[], logoVariant, partnerAssetIds[]}` |
+| `lineage` | object | `{rawGenerationIds[], c2paPresent bool, masterId, libraryAssetIds[], cutoutIds[], gradeRecipeHash, presetId, fonts[], logoVariant}` |
 | `finalVerdictRef` | string or null | 007 `guardian_verdict` id of the latest final stage |
 | `attempt` | int 1..2 | 2 after a re-compose |
 | `createdAt`, `updatedAt` | datetime | |
@@ -98,11 +98,10 @@ Projection `composed-asset-input.v1` (007) is built from this document plus the 
 
 - `composer.asset_composed` per asset: FR-058 fields (references and hashes only).
 - `listing_pack.download` / `listing_pack.download_zip` / `listing_pack.share_started`: `{runId, channelIds[], contentHashes[], actor, at}`.
-- `library.partner_permission_set`: `{assetId, partnerId, grantedBy, grantedAt, evidenceAssetId?}`.
 
-## 8. Partner brand assets (003 LibraryAsset additive, enterprise only)
+## 8. Partner brand assets (removed)
 
-`partner {partnerId "pt-<slug>", name (<= 80), role logo|product, permission {grantedBy member id, grantedAt datetime, evidenceAssetId? (library asset in the same tenant)}}`. Brief (006 patch): `enterprise.partnerId` optional; co-brand layout variant only when present and every partner asset used has `permission`.
+Removed by descope (2026-09-30): no partner brand assets, no 003 LibraryAsset `partner` field and no 006 brief `enterprise.partnerId`.
 
 ## 9. Events (additive on the 001 envelope v1)
 
@@ -116,7 +115,7 @@ Projection `composed-asset-input.v1` (007) is built from this document plus the 
 
 ## 11. Validation rules (from spec)
 
-- Exact size (FR-013), upscale at most 1.25x (FR-010), overlays skipped on overlay-free packs (FR-011, FR-025), effective safe zone per side max(pack, brand) (FR-020), legal minimum sizes (FR-021), contrast thresholds (FR-023), text budget priorities (FR-024), cap search (FR-031), metadata (FR-032, FR-033, FR-035), halal validity on composition date (FR-028), partner permission (FR-030).
+- Exact size (FR-013), upscale at most 1.25x (FR-010), overlays skipped on overlay-free packs (FR-011, FR-025), effective safe zone per side max(pack, brand) (FR-020), legal minimum sizes (FR-021), contrast thresholds (FR-023), text budget priorities (FR-024), cap search (FR-031), metadata (FR-032, FR-033, FR-035), halal validity on composition date (FR-028).
 - Ids: `composedAssetId ^ca-[0-9A-Za-z]{10,40}$`; `channelId ^[a-z][a-z0-9_]{2,40}$`; rule ids `^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$` (`CH-005`, `CMP-TXT-01`).
 
 ## 12. Composer rule ids owned by 009

@@ -1,6 +1,6 @@
 # Data Model: Brand Guardian and Slop Detector
 
-Entities, configuration and rules for [plan.md](plan.md). Reuses 001 (TenantContext, runs, usage ledger, audit, blob path helper), 003 (LibraryAsset, cutouts), 004 (Resolved Brand, rubric v1), 005 (generation record, safety result, provenance) and 006 (Candidate, CompositeRecord, ShotSpec, GuardianVerdict v1, CopyPack, hooks). Field names are camelCase in api and contracts; YAML keys follow the section 12 snake_case where they mirror the rubric.
+Entities, configuration and rules for [plan.md](plan.md). Reuses 001 (TenantContext, runs, usage ledger, audit, blob path helper), 003 (LibraryAsset, cutouts), 004 (Resolved Brand, UMKM rubric v1, pass 75, loop cap 2), 005 (generation record, safety result, provenance) and 006 (Candidate, CompositeRecord, ShotSpec, GuardianVerdict v1, CopyPack, hooks). Field names are camelCase in api and contracts; YAML keys follow the section 12 snake_case where they mirror the rubric.
 
 ## 1. Guardian verdict (Cosmos `jr/runs`, type `guardian_verdict`)
 
@@ -12,7 +12,7 @@ Key: `/tenantId`, `/id` with `id = gv-<runId>-<subjectId>-<stage>-<attempt>`. `s
 | `id`, `type` | string | `type = guardian_verdict` |
 | `runId`, `subjectId`, `candidateId` | string | `candidateId` equals `subjectId` in-loop; the source candidate at final |
 | `stage` | `in_loop` or `final` | |
-| `loop` | int 0..3 | from 006 |
+| `loop` | int 0..2 | from 006 (loop cap 2) |
 | `attempt` | int 1..2 | final stage: 2 after re-compose |
 | `channelId` | string or null | final stage only |
 | `engineId` | string | engine that served the candidate (thresholds) |
@@ -74,7 +74,7 @@ Stage map for Slop checks: in-loop `SLP-C01` to `SLP-C05`, `SLP-C07` (base varia
 
 ## 8. Gate evaluator catalog (`services/api/config/guardian_gates.yaml`)
 
-`{version, criteriaStages {<criterionId>: [in_loop, final] or [final]}, gates [{id, evaluator: code|rules_hook|vision|delegated, checks, stages, conditions, owner}]}`. Delegated owners: `REG-AUD-01` and `REG-HITL-01` to 010, `REG-PDP-01` to 003.
+`{version, criteriaStages {<criterionId>: [in_loop, final] or [final]}, gates [{id, evaluator: code|rules_hook|vision|delegated, checks, stages, conditions, owner}]}`. Delegated owners (enum `003`, `008`, `009`, `010`): for example consent tags for people photos to 003 and seller approval before export to 010. Seeded for the UMKM template gates (`PROD-01`, `PROD-02`, `HAL-01`, `REG-SAFE-01`, `REG-AI-03`, `CH-MAIN-01`), category gates (for example `BPOM-FOOD-01`) and the Slop gates; no bank or enterprise gates.
 
 ## 9. Aggregation rules
 
@@ -89,11 +89,10 @@ Stage map for Slop checks: in-loop `SLP-C01` to `SLP-C05`, `SLP-C07` (base varia
 
 ## 10. Escalation rules
 
-Inputs: `mode` from profile, `margin`, first-pass brand and slop, vision gate failures, `loop`, `cap`, stage.
+Inputs: `margin` (calibration file, else `JUDGE_BORDERLINE_MARGIN` 8), first-pass brand and slop scores, pass marks, vision gate failures. The policy is fixed to borderline at both stages; no mode, profile value or tier is read.
 
 - Code short-circuit (regenerate gate failed): no vision phases.
-- `borderline`: escalate if `abs(brandRaw - pass) <= margin` or `abs(slop - 75) <= margin` or a vision-decided gate failed.
-- `always`: escalate if first-pass verdict would be `pass`, or every open finding is `post` or `none`, or `loop == cap`, or stage is `final`.
+- Borderline: escalate if `abs(brandRaw - pass) <= margin` or `abs(slop - 75) <= margin` or a vision-decided gate failed.
 - Judge failure path: repair once, fallback once; still failed: verdict at most `refine`, `GRD-JUDGE-01` INFO.
 
 ## 11. Report projection (`guardian-report.v1`)

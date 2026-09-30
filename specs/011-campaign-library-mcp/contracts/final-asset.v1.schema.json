@@ -72,7 +72,7 @@
     },
     "skuClusterId": {
       "type": "string",
-      "description": "Empty for scene-only enterprise campaigns"
+      "description": "SKU cluster of the run's single product (every UMKM run has exactly one)"
     },
     "productNameAtSave": {
       "type": "string",

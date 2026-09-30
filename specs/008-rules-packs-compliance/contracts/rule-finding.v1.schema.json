@@ -46,7 +46,7 @@
     "field": {
       "type": "string",
       "maxLength": 60,
-      "description": "Brief field (claims[0], promo, showHalalMark, languages, enterprise.termsUrl), copy field (copy.id.caption), ocr, image, or profile."
+      "description": "Brief field (claims[0], promo, showHalalMark, registrationDisplay), copy field (copy.id.caption), ocr, image, or profile."
     },
     "messageKey": {
       "type": "string",
@@ -124,7 +124,7 @@
     "suggestion": {
       "type": "string",
       "maxLength": 120,
-      "description": "Replacement suggestion from the pack (for example 'hadiah'); rendered through the message template."
+      "description": "Replacement suggestion from the pack (for example 'nikmat untuk keluarga'); rendered through the message template."
     },
     "fixHintKey": {
       "type": "string",
@@ -201,9 +201,7 @@
         "status": {
           "type": "string",
           "enum": [
-            "final",
-            "pending_countersign",
-            "countersigned"
+            "final"
           ]
         }
       }
@@ -217,10 +215,9 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "seller",
-        "console"
+        "seller"
       ],
-      "description": "Pack explain texts with params filled, both languages; the web picks locale and audience.",
+      "description": "Pack seller explain text with params filled, both languages; the web picks the locale.",
       "properties": {
         "seller": {
           "type": "object",
@@ -239,24 +236,62 @@
               "maxLength": 500
             }
           }
+        }
+      }
+    },
+    "playbookCitations": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/playbookCitation"
+      },
+      "description": "Cited UMKM playbook guidance for this finding (Foundry IQ kb-umkm-playbook, labelled 'Panduan JagaRupa'); advisory only, never changes severity, evidence or the pack fix hint. Absent when guidance is degraded or not requested (pre-check)."
+    }
+  },
+  "$defs": {
+    "playbookCitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refId",
+        "sourceFile",
+        "section",
+        "ruleIds",
+        "excerpt",
+        "playbookVersion"
+      ],
+      "description": "Same shape as playbook-guidance.v1 $defs.playbookCitation.",
+      "properties": {
+        "refId": {
+          "type": "string",
+          "maxLength": 20
         },
-        "console": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "id",
-            "en"
+        "sourceFile": {
+          "type": "string",
+          "pattern": "^umkm/[a-z0-9-]{3,60}\\.md$"
+        },
+        "section": {
+          "type": [
+            "string",
+            "null"
           ],
-          "properties": {
-            "id": {
-              "type": "string",
-              "maxLength": 500
-            },
-            "en": {
-              "type": "string",
-              "maxLength": 500
-            }
+          "maxLength": 200
+        },
+        "ruleIds": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
           }
+        },
+        "excerpt": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "playbookVersion": {
+          "type": "string",
+          "pattern": "^pb-[0-9]{8}-[a-f0-9]{8}$"
         }
       }
     }

@@ -1,10 +1,10 @@
 # Quickstart: Human Approval and Audit Trail (010)
 
-Validation guide for the `dev` environment. There is no mock mode (constitution XIII). Quota-safe: at most 1 image run per section that needs a fresh result; sections 3 to 7 reuse results.
+Validation guide for the `dev` environment. There is no mock mode (constitution XIII). Quota-safe: at most 1 image run per section that needs a fresh result; sections 4 to 7 reuse results.
 
 ## Prerequisites
 
-- Features 001 to 009 deployed to `dev` (`azd deploy`), demo login on, demo tenants seeded (`t-umkm-busari`, `t-bank-nusantara-prima`) with the 010 demo personas `u-demo-rina` and `u-demo-sari` (`uv run python -m scripts.seed_demo` from `services/api`).
+- Features 001 to 009 deployed to `dev` (`azd deploy`), demo login on, demo tenant `t-umkm-busari` seeded (001); an MII operator identity on `PLATFORM_OPS_ALLOWLIST` (013) for section 4.
 - Audit chain genesis run once per tenant: `cd services/api && uv run python -m scripts.audit_genesis` (idempotent; prints `genesis seq=1` per tenant or `already chained`).
 - Web: `bun install && bun run dev` against `dev` api through the BFF; api local runs use the operator's Entra login for Cosmos (no keys).
 
@@ -23,28 +23,24 @@ Expected: workflow YAML equals `contracts/approval/approval-state-machine.v1.jso
 3. Tap "Setujui". Expected: state `approved` (`getRunApproval`), listing pack download and share unlocked (009), two asset audit records (`listAuditRecords`), library shows the approved assets as "Kampanye disetujui".
 4. Open a second result (or an earlier run's result) and tap "Revisi" with chips "warna norak" and "teks kurang pas". Expected: `changes_requested`, Studio opens prefilled with feedback; starting a run there (optional, 1 image run) creates a request with `revisionOf`.
 
-## 3. Bank submit, review, separation of duties (US2, US4, US8)
+## 3. Bank flows (removed)
 
-1. Switch to `t-bank-nusantara-prima` (persona Rina), start one campaign (or reuse an existing completed run of that tenant) and open the result; "Ajukan ke Compliance".
-2. As Rina, call approve through the UI: controls hidden; a direct Server Action call returns `APPROVAL_SELF_REVIEW_FORBIDDEN`; an audit entry `approval.self_review_refused` exists.
-3. Switch persona to Sari; open "Antrean Persetujuan"; the request is listed with open MAJOR count.
-4. In the review page: countersign the pending confirmation, waive the unconfirmed MAJOR with a reason, try the BLOCKER (no action; api returns `RULE_NOT_OVERRIDABLE`), then "Setujui". Expected: `approved`, export unlocked for eligible assets only, excluded asset stays locked.
-5. Repeat with "Kembalikan" (comment 10 or more characters), then as Rina "Ajukan ulang" with a reply: round 2 in `in_review`.
+Removed by descope (2026-09-30): bank submit and Compliance review, separation of duties, waivers, Marketing sign-off and demo personas.
 
-## 4. Marketing final sign-off (US7)
+## 4. Operator audit access (013 operator area)
 
-As a real (non-demo) Admin of a test enterprise tenant, turn on "Wajib tanda tangan akhir Marketing" (demo sessions are refused). Submit and approve a request: `awaiting_signoff`; sign off as Marketing: `approved`. Verify the settings audit entry and that a request submitted before the change kept the old policy.
+Sign in with an allowlisted operator identity (Entra ID), open `/ops/audit`, pick `t-umkm-busari` from the operator tenant list: records list, record detail, "Periksa ulang penuh" and JSON export work read-only; each call appends `audit.ops_accessed` to the tenant chain, visible to the owner in "Jejak Audit". A tenant session calling `/api/v1/ops/audit/*` gets `ROLE_FORBIDDEN`.
 
 ## 5. Audit viewer, export, chain (US3, US6)
 
-1. As Sari, open "Jejak Audit", filter by today, open a record: every FR-040 section present.
+1. As the owner of `t-umkm-busari` (demo login), open "Jejak Audit", filter by today, open a record: every FR-040 section present.
 2. "Ekspor JSON": file validates against `audit-export.v1`; `chain.status` is `intact`. "Ekspor PDF": readable Bahasa PDF with the same hashes.
 3. Tamper test on a dedicated test tenant only: `uv run python -m scripts.audit_tamper_drill --tenant t-test-chain --seed 200` (writes 200 entries through the service, then alters entry 120 and deletes entry 150 directly). Run "Periksa ulang penuh": reports first break at 120 (`content_changed`). The drill cleans up its tenant afterwards.
 4. Purge dry run: `uv run python -m scripts.audit_purge --dry-run` lists 0 expired entries and writes nothing.
 
-## 6. Notifications and queue (US5)
+## 6. Notifications
 
-Seed 25 requests in the bank demo tenant (`uv run python -m scripts.seed_approvals --tenant t-bank-nusantara-prima --count 25`, no model calls). As Sari, verify queue order, filters, overdue markers and paging; submit one more as Rina and verify Sari's unread count increases within 10 seconds.
+After a run finishes on `t-umkm-busari`, the bell shows "Promo siap dicek" within 10 seconds and links to the result; mark it read. The approval queue was removed by the 2026-09-30 descope.
 
 ## 7. Cross-tenant suite (every PR for the in-process part, `dev` for the live part)
 
@@ -52,7 +48,7 @@ Seed 25 requests in the bank demo tenant (`uv run python -m scripts.seed_approva
 cd services/api && uv run pytest tests/tenancy -k approval -q
 ```
 
-Expected: tenant A cannot get, list, decide, clear, comment, export, verify, read notifications or audit records of tenant B; all return `NOT_FOUND` or empty lists identical to missing ids.
+Expected: tenant A cannot get, list, decide, clear, export, verify, read notifications or audit records of tenant B, and tenant sessions cannot call operator audit operations; all return `NOT_FOUND` or empty lists identical to missing ids.
 
 ## 8. E2E (merge to `main` and manual dispatch only)
 

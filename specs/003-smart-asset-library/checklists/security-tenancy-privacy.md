@@ -40,12 +40,12 @@
 ## Demo and Roles
 
 - [x] CHK023 Are the demo allowlist additions enumerated and is delete explicitly refused? [Completeness, Spec §FR-048, Research R13]
-- [x] CHK024 Are library permissions per role consistent with the 001 permission matrix? [Consistency, Spec §FR-047]
+- [x] CHK024 Are library permissions (owner only, demo limits) consistent with the 001 permission model? [Consistency, Spec §FR-047]
 - [x] CHK025 Is demo seed data required to be fictional or consented with no customer data? [Completeness, Spec §FR-055, Assumptions]
 
 ## Cost and Abuse Bounds
 
-- [x] CHK026 Are per-tier batch, file-size, active-asset and rolling ingest caps quantified and configuration-driven? [Measurability, Spec §FR-003, §FR-005]
+- [x] CHK026 Are batch, file-size, active-asset and rolling ingest caps quantified and configuration-driven? [Measurability, Spec §FR-003, §FR-005]
 - [x] CHK027 Is it required that caps are enforced before file bytes are transferred? [Clarity, Spec §FR-003]
 - [x] CHK028 Is model usage required to be recorded even though ingest costs 0 credits? [Completeness, Spec §FR-008]
 - [x] CHK029 Are model and effort choices consistent with constitution IX (Luna `xhigh`, Sol `high` fallback only)? [Consistency, Spec §FR-011, §FR-013]

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jagarupa.dev/contracts/approval/approval-workflow.v1.schema.json",
   "title": "Approval workflow definition v1",
-  "description": "Frozen approval states, actions, transitions and tier policies. Instance: services/api/config/approval_workflow.yaml, equal to approval-state-machine.v1.json. Flat.",
+  "description": "Frozen approval states, actions and transitions for the single seller-confirm workflow (no tier; enterprise workflow removed by the 2026-09-30 descope). Instance: services/api/config/approval_workflow.yaml, equal to approval-state-machine.v1.json. Flat.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,7 +11,7 @@
     "states",
     "terminal",
     "actions",
-    "policies"
+    "policy"
   ],
   "properties": {
     "schemaVersion": {
@@ -27,16 +27,13 @@
         "type": "string",
         "enum": [
           "pending_approval",
-          "in_review",
-          "awaiting_signoff",
           "changes_requested",
           "approved",
-          "rejected",
           "withdrawn"
         ]
       },
-      "minItems": 7,
-      "maxItems": 7,
+      "minItems": 4,
+      "maxItems": 4,
       "uniqueItems": true
     },
     "terminal": {
@@ -45,11 +42,8 @@
         "type": "string",
         "enum": [
           "pending_approval",
-          "in_review",
-          "awaiting_signoff",
           "changes_requested",
           "approved",
-          "rejected",
           "withdrawn"
         ]
       },
@@ -57,26 +51,13 @@
     },
     "actions": {
       "type": "array",
-      "maxItems": 40,
+      "maxItems": 10,
       "items": {
         "$ref": "#/$defs/transition"
       }
     },
-    "policies": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "umkm",
-        "enterprise"
-      ],
-      "properties": {
-        "umkm": {
-          "$ref": "#/$defs/policy"
-        },
-        "enterprise": {
-          "$ref": "#/$defs/policy"
-        }
-      }
+    "policy": {
+      "$ref": "#/$defs/policy"
     }
   },
   "$defs": {
@@ -88,20 +69,12 @@
         "from",
         "to",
         "roles",
-        "tiers",
-        "sod",
         "comment"
       ],
       "properties": {
         "action": {
           "type": "string",
           "enum": [
-            "submit",
-            "resubmit",
-            "approve",
-            "sign_off",
-            "send_back",
-            "reject",
             "withdraw",
             "seller_approve",
             "seller_revise",
@@ -112,11 +85,8 @@
           "type": "string",
           "enum": [
             "pending_approval",
-            "in_review",
-            "awaiting_signoff",
             "changes_requested",
             "approved",
-            "rejected",
             "withdrawn"
           ]
         },
@@ -124,26 +94,10 @@
           "type": "string",
           "enum": [
             "pending_approval",
-            "in_review",
-            "awaiting_signoff",
             "changes_requested",
             "approved",
-            "rejected",
             "withdrawn"
           ]
-        },
-        "toWhenSignoff": {
-          "type": "string",
-          "enum": [
-            "pending_approval",
-            "in_review",
-            "awaiting_signoff",
-            "changes_requested",
-            "approved",
-            "rejected",
-            "withdrawn"
-          ],
-          "description": "Target when the request policy requires Marketing final sign-off"
         },
         "roles": {
           "type": "array",
@@ -151,31 +105,11 @@
             "type": "string",
             "enum": [
               "owner",
-              "marketing",
-              "designer",
-              "compliance",
-              "admin",
               "system"
             ]
           },
           "minItems": 1,
           "uniqueItems": true
-        },
-        "tiers": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
-              "umkm",
-              "enterprise"
-            ]
-          },
-          "minItems": 1,
-          "uniqueItems": true
-        },
-        "sod": {
-          "type": "boolean",
-          "description": "Refused for submitters and the run starter"
         },
         "comment": {
           "type": "string",
@@ -227,25 +161,10 @@
           "items": {
             "type": "string",
             "enum": [
-              "seller_decision",
-              "submit",
-              "compliance_review",
-              "marketing_signoff"
+              "seller_decision"
             ]
-          }
-        },
-        "optionalSteps": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
-              "marketing_signoff"
-            ]
-          }
-        },
-        "optionalStepSetting": {
-          "type": "string",
-          "maxLength": 80
+          },
+          "maxItems": 1
         }
       }
     }

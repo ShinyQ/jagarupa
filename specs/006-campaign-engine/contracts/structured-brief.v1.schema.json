@@ -71,7 +71,6 @@
       "type": "string",
       "enum": [
         "santai_umkm",
-        "formal_bank",
         "gaul_muda"
       ]
     },

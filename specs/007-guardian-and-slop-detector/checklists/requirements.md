@@ -34,3 +34,4 @@
 - Named platform services and models (Read OCR 4.0, multimodal embeddings, Content Safety, `gpt-6-luna`, `gpt-6-sol`, deployments and effort values) are locked project decisions from the constitution and `docs/deployment/00-conventions.md`, not implementation choices of this spec; metric names (CIEDE2000, perceptual hash, structural similarity, Cohen's kappa) define testable thresholds from docs 19 and 20.
 - Five clarifications were resolved autonomously (assumed, pending user review) and recorded in the spec and `specs/ASSUMED-DECISIONS.md`.
 - Validation iteration 1: all items pass.
+- Descope 2026-09-30 (constitution v2.0.0): enterprise tier, always-on escalation, bank rubric and gates, and the console report (US6, FR-058, FR-059, SC-008) removed; all items still pass.

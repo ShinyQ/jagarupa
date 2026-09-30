@@ -208,7 +208,7 @@
           "type": "string",
           "enum": [
             "santai_umkm",
-            "formal_bank",
+            "formal_baku",
             "gaul_muda"
           ]
         },

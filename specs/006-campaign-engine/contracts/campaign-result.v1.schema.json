@@ -42,12 +42,12 @@
     "loopsUsed": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 3
+      "maximum": 2
     },
     "loopCap": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 3
+      "maximum": 2
     },
     "copyId": {
       "type": "string",

@@ -32,6 +32,7 @@
 ## Notes
 
 - Named models, deployments, effort values, Content Safety blocklists and "JSON Schema" for the frozen pack schema are locked project decisions (constitution III, IX, XIII and `docs/deployment/00-conventions.md`) and explicit parts of the feature request, not implementation choices of this spec.
-- Rule ids, severities and legal sources come from docs 04 and 07 and the brand book; all rules ship `verified: false` (advice, not legal clearance).
-- Five clarifications were resolved autonomously (assumed, pending user review) and recorded in the spec and `specs/ASSUMED-DECISIONS.md`: tighten-only tenant and brand layers, latest effective pack version snapshotted per run, `HAL-05` mandatory-halal severity, enterprise countersign for MAJOR confirmations, LLM findings capped at MAJOR.
+- Rule ids, severities and legal sources come from doc 07; all rules ship `verified: false` (advice, not legal clearance). Named Foundry IQ objects and the `kb-model` exception are locked project decisions (constitution IX, `docs/deployment/00-conventions.md`).
+- Five clarifications were resolved autonomously (assumed, pending user review) and recorded in the spec and `specs/ASSUMED-DECISIONS.md`: tighten-only tenant and brand layers, latest effective pack version snapshotted per run, `HAL-05` mandatory-halal severity, enterprise countersign for MAJOR confirmations (now moot, removed by descope), LLM findings capped at MAJOR.
+- Descope 2026-09-30 (user decision, not assumed): bank rules, tier layer, countersign and console view removed; the Foundry IQ UMKM playbook and "Tanya aturan" (US8, FR-070 to FR-087) folded in. Re-validated after descope: all items pass.
 - Validation iteration 1: all items pass. Re-validated after clarifications: all items pass.

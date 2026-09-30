@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "brandId": "b-01JAGARUPABUSARI0001",
   "kitVersion": 1,
-  "tier": "umkm",
   "source": "auto_brand_kit",
   "profile": {
     "name": "Keripik Bu Sari",
@@ -395,7 +394,6 @@
     "version": "1.0.0",
     "brand": "Keripik Bu Sari",
     "effective_date": "2026-09-30",
-    "tier": "umkm",
     "template": {
       "id": "umkm-default",
       "version": 1
@@ -428,37 +426,37 @@
         "id": "PROD-01",
         "method": "code+vision",
         "check": "product fidelity: product pixels match the library cutout",
-        "source": "tier_template"
+        "source": "template"
       },
       {
         "id": "PROD-02",
         "method": "vision",
         "check": "exactly one instance of each requested product; no invented variants or extra units",
-        "source": "tier_template"
+        "source": "template"
       },
       {
         "id": "HAL-01",
         "method": "vision+code",
         "check": "halal mark only on products with a valid certificate on file",
-        "source": "tier_template"
+        "source": "template"
       },
       {
         "id": "REG-SAFE-01",
         "method": "code",
         "check": "Content Safety severity within threshold (image and text)",
-        "source": "tier_template"
+        "source": "template"
       },
       {
         "id": "REG-AI-03",
         "method": "vision",
         "check": "no AI-rendered text or fake logos in base image",
-        "source": "tier_template"
+        "source": "template"
       },
       {
         "id": "CH-MAIN-01",
         "method": "code",
         "check": "marketplace main image: exact size, 1:1, no overlay (channel pack)",
-        "source": "tier_template"
+        "source": "template"
       },
       {
         "id": "BPOM-FOOD-01",
@@ -638,13 +636,6 @@
       "version": 1,
       "scope": "global",
       "reason": "anti AI slop gate",
-      "resolved": false
-    },
-    {
-      "packId": "tier/umkm",
-      "version": 1,
-      "scope": "tier",
-      "reason": "UMKM tier defaults",
       "resolved": false
     },
     {

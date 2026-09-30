@@ -45,11 +45,11 @@ Additive fields on the 003 record and its search entry: `approvedRole` (`compose
 
 ## 4. Campaign (read model, not stored)
 
-`{campaignId, runId, brandId, label, goal, occasion, skuClusterId, productName, channelIds[], approvedAssetCount, approvedAt, bestFinalScore, coverAssetId, assets: [{assetId (composed role), baseAssetId, channelId, finalScore, width, height}], approverRoles[]}` built from 006 `campaign_result`, 009 `composed_asset` (`approved == true`), 010 request decisions (roles only) and the `approved_campaign` library entries.
+`{campaignId, runId, brandId, label, goal, occasion, skuClusterId, productName, channelIds[], approvedAssetCount, approvedAt, bestFinalScore, coverAssetId, assets: [{assetId (composed role), baseAssetId, channelId, finalScore, width, height}], approverRoles[]}` built from 006 `campaign_result`, 009 `composed_asset` (`approved == true`), 010 request decisions (role only, always `owner`) and the `approved_campaign` library entries.
 
 ## 5. Tenant Context Token (not stored)
 
-Compact JWS per [contracts/tenant-context-token.v1.schema.json](contracts/tenant-context-token.v1.schema.json): header `{alg: ES256, kid, typ: "jr-tct+jwt"}`, claims `{iss: "jr-api", aud: "jr-mcp", cls: "workflow", tid, tier, run?, iat, nbf, exp (<= iat + 300), jti}`. Held in api memory only, cached per (tenant, run) until 60 s before expiry.
+Compact JWS per [contracts/tenant-context-token.v1.schema.json](contracts/tenant-context-token.v1.schema.json): header `{alg: ES256, kid, typ: "jr-tct+jwt"}`, claims `{iss: "jr-api", aud: "jr-mcp", cls: "workflow", tid, run?, iat, nbf, exp (<= iat + 300), jti}`. Held in api memory only, cached per (tenant, run) until 60 s before expiry.
 
 ## 6. Tenant Key Mapping (Key Vault, not Cosmos)
 
@@ -79,7 +79,8 @@ Secret `mcp-key-<tenantId>` (value: 1 or 2 comma-separated 64-hex keys), tags `{
 
 ## 11. Additive changes to earlier features
 
-- 002: `ca-jr-mcp` max replicas 1 on `dev`; settings `MCP_TENANT_KEY_SECRETS`, `MCP_SIGNER_KEY_ID`, `INTERNAL_API_URL` (api internal URL), `API_AUDIENCE` on mcp; `API_TOOL_CALLER_OIDS`, `MCP_SIGNER_KEY_ID` on api; Key Vault key `mcp-tenant-context-signer`; secret `mcp-key-t-bank-nusantara-prima`; role matrix: add api and mcp Key Vault Crypto User on the key, mcp Secrets User on `mcp-key-*`; remove mcp M1 to M5 data roles (no direct data access). `jr-mcp` connection points at the tenant key.
+- 002: `ca-jr-mcp` max replicas 1 on `dev`; settings `MCP_TENANT_KEY_SECRETS`, `MCP_SIGNER_KEY_ID`, `INTERNAL_API_URL` (api internal URL), `API_AUDIENCE` on mcp; `API_TOOL_CALLER_OIDS`, `MCP_SIGNER_KEY_ID` on api; Key Vault key `mcp-tenant-context-signer`; secret `mcp-key-t-umkm-busari`; role matrix: add api and mcp Key Vault Crypto User on the key, mcp Secrets User on `mcp-key-*`; remove mcp M1 to M5 data roles (no direct data access). `jr-mcp` connection points at the tenant key and is attached to `jr-playbook-agent` (008) with approval `always`.
+- 008: the in-app "Tanya aturan" client denies every MCP approval request for server label `jagarupa_campaigns`.
 - 003: index fields and `kind` value `approved_campaign`; reconciler covers `final` and `approved_campaign`.
 - 006: brief patch, style slot filling (FR-042), G3 middleware registered for MCP tools, save step calls `save_asset` before the 010 approval request.
 - 010: `library.add_approved` fills the campaign fields; decision listener updates `final_asset.approvalState`.

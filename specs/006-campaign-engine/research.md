@@ -64,7 +64,7 @@ Phase 0 decisions for [plan.md](plan.md). Every Technical Context unknown is res
 
 ## R11. Copywriter checks
 
-- **Decision**: Copy produced as `CopyPack` structured output per language with placeholder tokens `{harga}`, `{harga_promo}`, `{periode}`, `{no_registrasi}` only where brief data exists. Code checks: banned phrases (seed list from doc 20 section 3 EN and ID in `banned_phrases_copy.yaml`, replaced by the 008 pack when installed, plus brand `bannedTerms`), em dash U+2014 and en dash used as a dash, exclamation count, word count by tier limit, emoji count by register budget, at least 2 brief facts present (normalized substring match), sapaan consistency. One rewrite with the violations; then flagged. English derived from final Bahasa in a second call only when requested.
+- **Decision**: Copy produced as `CopyPack` structured output per language with placeholder tokens `{harga}`, `{harga_promo}`, `{periode}`, `{no_registrasi}` only where brief data exists. Code checks: banned phrases (seed list from doc 20 section 3 EN and ID in `banned_phrases_copy.yaml`, replaced by the 008 pack when installed, plus brand `bannedTerms`), em dash U+2014 and en dash used as a dash, exclamation count, word count by the campaign profile limit, emoji count by register budget, at least 2 brief facts present (normalized substring match), sapaan consistency. One rewrite with the violations; then flagged. English derived from final Bahasa in a second call only when requested.
 - **Rationale**: Doc 20 techniques 21 to 25; 004 register presets.
 - **Alternatives**: LLM self-check only (non-deterministic).
 
@@ -88,18 +88,18 @@ Phase 0 decisions for [plan.md](plan.md). Every Technical Context unknown is res
 
 ## R15. Timeline UI and reconnect
 
-- **Decision**: Reuse `use-run-events.ts` (EventSource, Last-Event-ID, dedupe by `seq`); a renderer registry keyed by event type; seller layout is a single vertical timeline with a sticky step header and the contact sheet as a full-width strip; console is two-pane (timeline left, candidate and findings right). Findings with `region` draw outlined boxes with short notes (red-pen metaphor, solid 2px outline, no glow). After reload the hook replays from `seq` 0; on `410` the page loads the stored result summary.
+- **Decision**: Reuse `use-run-events.ts` (EventSource, Last-Event-ID, dedupe by `seq`); a renderer registry keyed by event type; seller layout is a single vertical timeline with a sticky step header and the contact sheet as a full-width strip; on desktop widths the same seller page is two-pane (timeline left, candidate and findings right). Findings with `region` draw outlined boxes with short notes (red-pen metaphor, solid 2px outline, no glow). After reload the hook replays from `seq` 0; on `410` the page loads the stored result summary.
 - **Rationale**: Doc 20 section 5, doc 17 SSE, 001 hook.
 - **Alternatives**: AG-UI protocol (extra dependency, custom progress UI simpler).
 
 ## R16. Channel packs seed
 
-- **Decision**: Seed `config/channel_packs.yaml` with only the fields 006 needs (`channelId`, `tiers`, `labelKey`, `ratio`, `genRequest`, `safeZone`, `generationMode`, `version`) for: `shopee_main`, `shopee_gallery`, `tokopedia_main`, `tiktokshop_main`, `ig_feed_4x5`, `ig_story_9x16`, `wa_status_9x16`, `shopeefood_menu`, `gofood_menu`, `grabfood_menu` (UMKM) and `social_feed_4x5`, `social_story_9x16`, `web_banner_16x9` (enterprise), values from doc 09; 009 extends the same file and schema additively.
+- **Decision**: Seed `config/channel_packs.yaml` with only the fields 006 needs (`channelId`, `labelKey`, `ratio`, `genRequest`, `safeZone`, `generationMode`, `version`) for: `shopee_main`, `shopee_gallery`, `tokopedia_main`, `tiktokshop_main`, `ig_feed_4x5`, `ig_story_9x16`, `wa_status_9x16`, `shopeefood_menu`, `gofood_menu`, `grabfood_menu`, values from doc 09; 009 extends the same file and schema additively.
 - **Rationale**: Principle VIII; 009 not yet specified; avoid a second catalog.
 - **Alternatives**: Hard-coded channels (violates III and VIII).
 
 ## R17. Golden set runner
 
-- **Decision**: Operator script `scripts/golden_campaigns.py` runs the 10 UMKM and 10 enterprise golden briefs (must-refuse included) against `dev` submitting the pick for the first candidate itself, writes a JSON report (refused, outcome, loops, cost, latency, copy check results) for the brand health dashboard; not part of CI.
+- **Decision**: Operator script `scripts/golden_campaigns.py` runs the 20 UMKM golden briefs (must-refuse included) against `dev` submitting the pick for the first candidate itself, writes a JSON report (refused, outcome, loops, cost, latency, copy check results) for the brand health dashboard; not part of CI.
 - **Rationale**: Constitution X quality bar; quota-safe.
 - **Alternatives**: CI golden runs (quota and cost on every PR).
