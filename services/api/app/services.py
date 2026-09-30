@@ -19,6 +19,11 @@ from app.brand.reconciler import BrandReconciler
 from app.brand.repository import BrandRepository
 from app.brand.service import BrandService
 from app.brand.storage import BrandBlobStore
+from app.campaign.agents import CampaignAgents, StructuredAgent, StructuredChat, check_model_policy
+from app.campaign.deps import CampaignDeps
+from app.campaign.hooks.defaults import install_defaults as install_campaign_hooks
+from app.campaign.repository import CampaignRepository
+from app.campaign.storage import CandidateStorage
 from app.core.caller_auth import CallerVerifier, EntraCallerVerifier
 from app.core.config import Settings
 from app.credits.ledger import CreditLedger
@@ -26,6 +31,7 @@ from app.credits.pricing import PlatformConfig
 from app.credits.repository import CosmosLedgerRepository, LedgerRepository
 from app.db.cosmos import CosmosDb
 from app.guardrails.input_gate import AllowAllGate, InputGate
+from app.guardrails.tool_output import PromptShield, ToolOutputGuard
 from app.images.catalog import ImageCatalog
 from app.images.limiter import GateRegistry
 from app.images.pricing import PriceTable, Pricing
@@ -52,6 +58,7 @@ from app.runs.events import EventStore
 from app.runs.kinds import self_test  # noqa: F401 - registers the self_test kind
 from app.runs.kinds.base import Sleep, register
 from app.runs.kinds.brand_kit import BrandKitKind
+from app.runs.kinds.campaign import CampaignKind
 from app.runs.kinds.image_probe import ImageProbeKind
 from app.runs.kinds.library_ingest import LibraryIngestKind
 from app.runs.repository import (
@@ -98,6 +105,11 @@ class Services:
     image_blobs: ImageBlobStore | None = None
     content_safety: ContentSafetyPort | None = None
     image_registry_options: dict[str, Any] = field(default_factory=dict)
+    campaign_repo: CampaignRepository | None = None
+    campaign_storage: CandidateStorage | None = None
+    campaign_agents: CampaignAgents | None = None
+    campaign_chat: StructuredChat | None = None
+    prompt_shield: PromptShield | None = None
 
     def __post_init__(self) -> None:
         self.platform = PlatformConfig.load(self.settings.platform_config_path)
@@ -159,6 +171,8 @@ class Services:
             ingest_kind = LibraryIngestKind(self.library_deps)
             register(ingest_kind)
             self._wire_brand(ingest_kind)
+        self.campaign_deps: CampaignDeps | None = None
+        self._wire_campaign()
 
     def _wire_images(self) -> None:
         """Feature 005: the image engine layer and the `image_probe` run kind."""
@@ -210,13 +224,62 @@ class Services:
         register(BrandKitKind(self.brand_deps, self.brand))
         ingest_kind.after_success = self.brand.on_library_ingest_succeeded
 
+    def _wire_campaign(self) -> None:
+        """Feature 006: the campaign engine needs images, brand, library, campaign storage and
+        the agents (`campaign_agents`, or a `campaign_chat` transport wrapped here)."""
+        check_model_policy(self.settings)
+        agents = self.campaign_agents
+        if agents is None and self.campaign_chat is not None:
+            agents = StructuredAgent(
+                self.campaign_chat,
+                deployment=self.settings.aoai_deployment_chat,
+                effort=self.settings.chat_reasoning_effort,
+                fallback_deployment=self.settings.aoai_deployment_chat_fallback,
+                fallback_effort=self.settings.fallback_reasoning_effort,
+                timeout=self.settings.campaign_agent_timeout_seconds,
+            )
+        if (
+            self.images is None
+            or self.brand is None
+            or self.library is None
+            or self.campaign_repo is None
+            or self.campaign_storage is None
+            or agents is None
+        ):
+            return
+        install_campaign_hooks(
+            brand=self.brand,
+            repo=self.campaign_repo,
+            content_safety=self.content_safety,
+            blocklists=self.settings.content_safety_blocklist_names,
+        )
+        self.campaign_deps = CampaignDeps(
+            settings=self.settings,
+            repo=self.campaign_repo,
+            storage=self.campaign_storage,
+            images=self.images,
+            brand=self.brand,
+            library=self.library,
+            runs=self.runs,
+            audit=self.audit,
+            events=self.events,
+            agents=agents,
+            g3=ToolOutputGuard(self.prompt_shield, self.audit),
+            usage=self.image_usage,
+        )
+        register(CampaignKind(self.campaign_deps))
+
     @classmethod
     def from_cosmos(cls, settings: Settings) -> Services:
         settings.require_runtime()
         from app.brand.ai import build_brand_model
         from app.brand.repository import CosmosBrandRepository
         from app.brand.storage import AzureBrandBlobStore
+        from app.campaign.agents import build_agents
+        from app.campaign.repository import CosmosCampaignRepository
+        from app.campaign.storage import AzureCandidateStorage
         from app.guardrails.image_safety import ContentSafetyScreen
+        from app.guardrails.tool_output import ContentSafetyPromptShield
         from app.images.repository import CosmosGenerationRepository
         from app.images.storage import AzureImageBlobStore
         from app.images.usage import CosmosUsageRepository
@@ -227,12 +290,19 @@ class Services:
 
         db = CosmosDb.connect(settings)
         content_safety = None
+        prompt_shield = None
         if settings.azure_content_safety_endpoint:
             from azure.identity.aio import DefaultAzureCredential
 
             content_safety = ContentSafetyScreen(
                 settings.azure_content_safety_endpoint, DefaultAzureCredential()
             )
+            prompt_shield = ContentSafetyPromptShield(settings.azure_content_safety_endpoint)
+        campaign_agents = None
+        if settings.azure_ai_project_endpoint:
+            campaign_agents = build_agents(settings)
+        else:
+            logger.warning("AZURE_AI_PROJECT_ENDPOINT not set; the campaign run kind is disabled")
         return cls(
             settings=settings,
             tenants=CosmosTenantRepository(db["tenants"]),
@@ -254,6 +324,10 @@ class Services:
             image_usage=CosmosUsageRepository(db["usage_ledger"]),
             image_blobs=AzureImageBlobStore(settings),
             content_safety=content_safety,
+            campaign_repo=CosmosCampaignRepository(db["runs"], db["brands"]),
+            campaign_storage=AzureCandidateStorage(settings),
+            campaign_agents=campaign_agents,
+            prompt_shield=prompt_shield,
         )
 
     async def close(self) -> None:
@@ -270,6 +344,9 @@ class Services:
             self.brand_blobs,
             self.image_blobs,
             self.content_safety,
+            self.campaign_storage,
+            self.prompt_shield,
+            getattr(self.campaign_agents, "chat", None),
         ]
         if self.library_ai is not None:
             clients.extend(vars(self.library_ai).values())

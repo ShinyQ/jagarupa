@@ -1,0 +1,201 @@
+"""Default rules hook (FR-010, FR-054, FR-055) until 008 installs rules packs.
+
+`precheck` scans the claim and promo fields with the seed claim rules
+(`config/campaign_rules_seed.yaml`: cure claims, fake returns, fake halal as BLOCKER), the brand
+rubric banned groups (except the copy-level `slop` group) and, when Content Safety is configured,
+the `jr-brand-banned` blocklist. `copy_checks` returns the banned phrase lists for the Copywriter
+(seed `banned_phrases_copy.yaml` plus brand banned terms) and BLOCKER findings found in the copy.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+from functools import lru_cache
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+import yaml
+
+from app.campaign.hooks.base import BrandContext, CopyRules
+from app.campaign.models import CampaignBrief, Finding, PrecheckFinding
+
+if TYPE_CHECKING:
+    from app.tenancy.context import TenantContext
+
+logger = logging.getLogger(__name__)
+
+SEED_PATH = Path(__file__).resolve().parents[3] / "config" / "campaign_rules_seed.yaml"
+BRAND_BLOCKLIST = "jr-brand-banned"
+COPY_LEVEL_GROUPS = frozenset({"slop"})
+VALID_HALAL = frozenset({"valid", "expiring"})
+
+
+@lru_cache
+def seed_rules() -> dict[str, Any]:
+    with SEED_PATH.open(encoding="utf-8") as handle:
+        data = yaml.safe_load(handle) or {}
+    if not isinstance(data.get("rules"), list):
+        raise ValueError("campaign_rules_seed.yaml: missing rules")
+    return data
+
+
+@lru_cache(maxsize=512)
+def _pattern(term: str) -> re.Pattern[str]:
+    return re.compile(r"(?<!\w)" + re.escape(term.lower()) + r"(?!\w)")
+
+
+def matches(text: str, term: str) -> bool:
+    return bool(term.strip()) and _pattern(term.strip()).search(text.lower()) is not None
+
+
+def group_rule_id(group: str) -> str:
+    slug = re.sub(r"[^A-Z0-9]", "", group.upper())[:10] or "TERM"
+    return f"BAN-{slug}"
+
+
+def brief_fields(brief: CampaignBrief) -> dict[str, str]:
+    """User-provided claim and promo text by field path (never logged or emitted)."""
+    fields: dict[str, str] = {}
+    for name in ("claims", "facts"):
+        for i, value in enumerate(getattr(brief, name) or []):
+            fields[f"{name}.{i}"] = value
+    if brief.keyMessage:
+        fields["keyMessage"] = brief.keyMessage
+    if brief.promo and brief.promo.headline:
+        fields["promo.headline"] = brief.promo.headline
+    return fields
+
+
+def _base_field(path: str) -> str:
+    return path.split(".")[0] if path.startswith(("claims", "facts")) else path
+
+
+class DefaultRules:
+    def __init__(self, content_safety: Any = None, blocklists: list[str] | None = None) -> None:
+        self.content_safety = content_safety
+        self.blocklists = [b for b in (blocklists or []) if b == BRAND_BLOCKLIST]
+
+    def _scan(
+        self, fields: dict[str, str], brand: BrandContext | None, halal_valid: bool
+    ) -> list[PrecheckFinding]:
+        found: dict[tuple[str, str], PrecheckFinding] = {}
+        seed = seed_rules()
+        allowed = set(seed.get("fields") or [])
+        for path, text in fields.items():
+            if _base_field(path) not in allowed:
+                continue
+            for rule in seed["rules"]:
+                if rule.get("when") == "halal_not_valid" and halal_valid:
+                    continue
+                terms = [*rule["terms"].get("id", []), *rule["terms"].get("en", [])]
+                if any(matches(text, t) for t in terms):
+                    key = (rule["ruleId"], _base_field(path))
+                    found.setdefault(
+                        key,
+                        PrecheckFinding(
+                            ruleId=rule["ruleId"],
+                            severity=rule["severity"],
+                            field=_base_field(path),
+                            messageKey=rule["messageKey"],
+                            verified=False,
+                        ),
+                    )
+            for group, spec in ((brand.banned_groups if brand else {}) or {}).items():
+                if group in COPY_LEVEL_GROUPS:
+                    continue
+                terms = [*(spec.get("id") or []), *(spec.get("en") or [])]
+                if any(matches(text, t) for t in terms):
+                    rule_id = group_rule_id(group)
+                    found.setdefault(
+                        (rule_id, _base_field(path)),
+                        PrecheckFinding(
+                            ruleId=rule_id,
+                            severity=spec.get("severity", "MAJOR"),
+                            field=_base_field(path),
+                            messageKey="findings.banned_term",
+                            params={"group": group},
+                            verified=False,
+                        ),
+                    )
+        return list(found.values())
+
+    async def _blocklist(self, fields: dict[str, str]) -> list[PrecheckFinding]:
+        if self.content_safety is None or not self.blocklists or not fields:
+            return []
+        out: list[PrecheckFinding] = []
+        for field_name in dict.fromkeys(_base_field(p) for p in fields):
+            text = "\n".join(v for p, v in fields.items() if _base_field(p) == field_name)
+            try:
+                result = await self.content_safety.analyze_text(text, self.blocklists)
+            except Exception as exc:  # noqa: BLE001 - G1 checks the same blocklist fail-closed
+                logger.warning("rules precheck blocklist call failed: %s", type(exc).__name__)
+                return out
+            if getattr(result, "blocklist_hit", False):
+                out.append(
+                    PrecheckFinding(
+                        ruleId="BAN-BRAND-01",
+                        severity="BLOCKER",
+                        field=field_name,
+                        messageKey="findings.BAN-BRAND-01",
+                        verified=False,
+                    )
+                )
+        return out
+
+    async def precheck(
+        self, ctx: TenantContext, brief: CampaignBrief, brand: BrandContext | None
+    ) -> list[PrecheckFinding]:
+        del ctx  # tenant scope is carried by the brand snapshot and the brief
+        halal = ((brand.product if brand else {}) or {}).get("halal") or {}
+        fields = brief_fields(brief)
+        findings = self._scan(fields, brand, halal.get("status") in VALID_HALAL)
+        findings.extend(await self._blocklist(fields))
+        return findings
+
+    async def copy_checks(
+        self, ctx: TenantContext, copy: Any, brief: Any, brand: BrandContext
+    ) -> CopyRules:
+        from app.campaign.config import banned_phrases_copy
+
+        del ctx, brief
+        seed = banned_phrases_copy()
+        banned = {
+            "id": list(dict.fromkeys([*seed.get("id", []), *brand.banned_terms])),
+            "en": list(dict.fromkeys([*seed.get("en", []), *brand.banned_terms])),
+        }
+        texts = _copy_texts(copy)
+        findings: list[Finding] = []
+        halal_valid = ((brand.product or {}).get("halal") or {}).get("status") in VALID_HALAL
+        seen: set[str] = set()
+        for rule in seed_rules()["rules"]:
+            if rule.get("when") == "halal_not_valid" and halal_valid:
+                continue
+            terms = [*rule["terms"].get("id", []), *rule["terms"].get("en", [])]
+            hit = any(matches(t, term) for t in texts for term in terms)
+            if hit and rule["ruleId"] not in seen:
+                seen.add(rule["ruleId"])
+                findings.append(
+                    Finding(
+                        ruleId=rule["ruleId"],
+                        severity=rule["severity"],
+                        fix="rewrite",
+                        targetAgent="copywriter",
+                        messageKey=rule["messageKey"],
+                        verified=False,
+                    )
+                )
+        return CopyRules(disclaimers=[], banned=banned, findings=findings)
+
+
+def _copy_texts(copy: Any) -> list[str]:
+    if copy is None:
+        return []
+    data = copy.model_dump(by_alias=True) if hasattr(copy, "model_dump") else dict(copy)
+    out: list[str] = []
+    for variant in (data.get("languages") or {}).values():
+        for key in ("headline", "caption", "cta"):
+            if variant.get(key):
+                out.append(str(variant[key]))
+        out.extend(str(h) for h in variant.get("hashtags") or [])
+    return out
