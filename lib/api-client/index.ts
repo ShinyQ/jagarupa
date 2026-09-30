@@ -1,5 +1,7 @@
 export {
+  apiJson,
+  type CallerIdentity,
   internalFetch,
-  internalJson,
   type InternalFetchInit,
+  toApiError,
 } from "./internal-fetch";

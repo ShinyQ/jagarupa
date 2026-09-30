@@ -1,0 +1,355 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/events/run-event.v1.schema.json",
+  "title": "JagaRupa run event envelope v1",
+  "description": "Frozen SSE envelope for every run event. SSE 'id' equals seq, SSE 'event' equals type. Payload per type is selected by a nested if/then/else chain on 'type' (no anyOf, oneOf or allOf). Later features add a type by extending the enum and inserting one if/then block.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "id",
+    "runId",
+    "seq",
+    "type",
+    "ts",
+    "data"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "runId": {
+      "type": "string",
+      "pattern": "^r-[0-9A-Za-z]{10,40}$"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "run.accepted",
+        "run.started",
+        "run.progress",
+        "status.waiting_quota",
+        "guardrail.blocked",
+        "run.succeeded",
+        "run.failed",
+        "run.cancelled"
+      ]
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "if": {
+    "properties": {
+      "type": {
+        "const": "run.accepted"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "data": {
+        "$ref": "#/$defs/accepted"
+      }
+    }
+  },
+  "else": {
+    "if": {
+      "properties": {
+        "type": {
+          "const": "run.started"
+        }
+      }
+    },
+    "then": {
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/started"
+        }
+      }
+    },
+    "else": {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "run.progress"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/progress"
+          }
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "type": {
+              "const": "status.waiting_quota"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "data": {
+              "$ref": "#/$defs/waitingQuota"
+            }
+          }
+        },
+        "else": {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "guardrail.blocked"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/guardrailBlocked"
+              }
+            }
+          },
+          "else": {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "run.succeeded"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "$ref": "#/$defs/terminal"
+                }
+              }
+            },
+            "else": {
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "run.failed"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "data": {
+                    "$ref": "#/$defs/terminal"
+                  }
+                }
+              },
+              "else": {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "run.cancelled"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/$defs/terminal"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "accepted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "state",
+        "estimatedCredits"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "state": {
+          "const": "queued"
+        },
+        "estimatedCredits": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "started": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "const": "running"
+        }
+      }
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "messageKey"
+      ],
+      "properties": {
+        "step": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "messageKey": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "i18n key rendered by the web"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "ref": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Reference (for example a blob path) instead of binary content"
+        }
+      }
+    },
+    "waitingQuota": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "position"
+      ],
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "resource": {
+          "type": "string",
+          "maxLength": 64
+        }
+      }
+    },
+    "guardrailBlocked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage",
+        "reasonCode"
+      ],
+      "properties": {
+        "stage": {
+          "type": "string",
+          "enum": [
+            "G1",
+            "G2",
+            "G3",
+            "G4",
+            "G5",
+            "G6",
+            "G7"
+          ]
+        },
+        "reasonCode": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64
+        }
+      }
+    },
+    "terminal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "credits"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "succeeded",
+            "failed",
+            "cancelled",
+            "blocked"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "credits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reserved",
+            "actual",
+            "refunded"
+          ],
+          "properties": {
+            "reserved": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "actual": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "refunded": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "description": "Kind-specific references, no binary data"
+        }
+      }
+    }
+  }
+}

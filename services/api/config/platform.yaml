@@ -1,0 +1,17 @@
+# Platform configuration data (research R10, R11). No tier keys: plans select queue weight,
+# concurrency, queue caps and grants. Changing values needs no code change (FR-052).
+plans:
+  free:
+    weight: 1
+    maxActiveRuns: 1
+    maxQueuedRuns: 3
+    grantCredits: 20
+  demo:
+    weight: 1
+    maxActiveRuns: 1
+    maxQueuedRuns: 3
+    grantCredits: 200
+
+# Credits per run kind (later kinds add preview 1, final 4 per doc 19).
+runKindPrices:
+  self_test: 1

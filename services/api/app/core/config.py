@@ -1,183 +1,172 @@
-import logging
-from functools import lru_cache
-from typing import Literal
+"""JagaRupa api settings.
 
-from pydantic import AliasChoices, Field, field_validator, model_validator
+Names follow `docs/deployment/00-conventions.md`. There is no mock or database-less mode
+(constitution XIII): `require_runtime()` fails fast when Azure settings are missing. The only
+relaxation is `JR_EXPORT_OPENAPI=1`, used to generate the OpenAPI snapshot without cloud access.
+"""
+
+from __future__ import annotations
+
+import os
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-logger = logging.getLogger(__name__)
+SERVICE_ROOT = Path(__file__).resolve().parents[2]
+
+DEMO_TENANT_ID = "t-umkm-busari"
+DEMO_USER_ID = "u-demo"
+
+CHAT_EFFORTS = {"low", "medium", "high", "xhigh"}
+SOL_EFFORTS = {"low", "medium", "high"}
+FORBIDDEN_MODEL = "gpt-6-astra"
+
+
+def _csv(value: str) -> list[str]:
+    return [item.strip() for item in value.split(",") if item.strip()]
 
 
 class Settings(BaseSettings):
-    """
-    Application settings loaded from environment variables / .env file.
-
-    Required in production:
-        CORS_ORIGINS  — comma-separated list of allowed origins
-        APP_ENV       — must be "production"
-
-    Optional (defaults shown):
-        APP_PORT      — 8000
-    """
-
     model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        extra="ignore",
+        env_file=".env", env_file_encoding="utf-8", extra="ignore", populate_by_name=True
     )
 
     app_env: str = "development"
-    app_port: int = 8000
-    cors_origins: str = "http://localhost:3000"
+    app_version: str = "0.1.0"
+    export_openapi: bool = Field(default=False, alias="JR_EXPORT_OPENAPI")
 
-    # AI Provider Configuration
-    default_provider: str = "azure-foundry"
-    default_model: str = "model-router"
-    # Reasoning effort for reasoning models (e.g. gpt-6-luna / gpt-6-sol) on the
-    # OpenAI-compatible providers. Sent as ``reasoning={"effort": ...}``. Leave
-    # unset for non-reasoning deployments such as ``model-router``.
-    model_reasoning_effort: Literal["minimal", "low", "medium", "high"] | None = None
+    # Cosmos DB (keyless, managed identity)
+    azure_cosmos_endpoint: str = ""
+    azure_cosmos_database: str = "jr"
+    cosmos_container_tenants: str = "tenants"
+    cosmos_container_users: str = "users"
+    cosmos_container_runs: str = "runs"
+    cosmos_container_events: str = "events"
+    cosmos_container_usage_ledger: str = "usage_ledger"
+    cosmos_container_audit: str = "audit"
 
-    # Blended $/1K tokens used to estimate cost in logs & analytics. Leave 0 to
-    # report cost as 0 (honest default when you have no pricing configured).
-    usage_cost_per_1k_tokens: float = 0.0
+    # Blob Storage (keyless)
+    azure_storage_blob_endpoint: str = ""
 
-    # Azure Foundry
-    azure_foundry_endpoint: str | None = None
-    azure_foundry_api_key: str | None = None
+    # Web caller trust (research R1)
+    azure_tenant_id: str = ""
+    api_audience: str = ""
+    api_trusted_caller_oids: str = ""
 
-    # Azure OpenAI
-    azure_openai_endpoint: str | None = None
-    azure_openai_api_key: str | None = None
-    azure_openai_model: str | None = None
+    # Sign-in and tenancy
+    seller_allowlist: str = ""
+    demo_login_enabled: bool = True
 
-    # Standard OpenAI
-    openai_api_key: str | None = None
-    openai_model: str | None = None
+    # Image engines (constitution IX)
+    image_models_enabled: str = "gpt-image-2,gpt-image-2.5-flare,FLUX.2-pro,MAI-Image-2.6-Flash"
+    image_model_default: str = "gpt-image-2"
+    # The only engine allowlist (conventions, descope 2026-09-30); seeds new tenant settings.
+    image_models_allowed_umkm: str = "gpt-image-2,gpt-image-2.5-flare,FLUX.2-pro"
+    image_allow_preview_models: bool = False
+    image_deployments: str = ""
 
-    # Anthropic
-    anthropic_api_key: str | None = None
-    anthropic_model: str | None = None
+    # Text model deployments and reasoning effort ceilings (FR-061, research R16)
+    aoai_deployment_chat: str = "chat"
+    aoai_deployment_vision_judge: str = "vision-judge"
+    aoai_deployment_chat_fallback: str = "chat-fallback"
+    aoai_deployment_kb_model: str = "kb-model"
+    chat_reasoning_effort: str = "xhigh"
+    judge_reasoning_effort: str = "high"
+    fallback_reasoning_effort: str = "high"
 
-    # Amazon Bedrock
-    bedrock_region: str | None = None
-    bedrock_access_key: str | None = None
-    bedrock_secret_key: str | None = None
-    bedrock_session_token: str | None = None
-    bedrock_model: str | None = None
+    # Run lifecycle
+    run_global_concurrency: int = Field(default=2, ge=1, le=32)
+    run_stream_max_seconds: int = Field(default=200, ge=5, le=230)
+    run_stream_ping_seconds: int = Field(default=15, ge=1, le=60)
+    g1_timeout_seconds: float = Field(default=5.0, gt=0, le=30)
 
-    # Agent Configuration
-    agent_system_prompt: str = (
-        "You are a helpful AI assistant. Answer questions accurately and concisely. "
-        "When you need external information, use the available tools."
-    )
+    # Observability
+    applicationinsights_connection_string: str = ""
 
-    # Multi-agent YAML configuration
-    agents_dir: str = "./agents"
-    default_agent: str = "default"
+    # Configuration data
+    platform_config_path: Path = SERVICE_ROOT / "config" / "platform.yaml"
+    image_engines_path: Path = SERVICE_ROOT / "config" / "image_engines.yaml"
 
-    # Runtime flags
-    # When true, Cosmos persistence is bypassed and chat/thread data remains local-only.
-    skip_database: bool = False
-
-    # Multimodal attachments
-    multimodal_enabled: bool = True
-    max_attachment_size_mb: int = 10
-    allowed_mime_types: str = (
-        "image/png,image/jpeg,image/webp,image/gif,application/pdf"
-    )
-
-    # Thread-scoped Foundry file search
-    file_search_enabled: bool = False
-    azure_ai_foundry_project_endpoint: str | None = None
-    azure_ai_foundry_model_deployment_name: str | None = None
-    azure_ai_foundry_auth: str = "api-key"
-    azure_ai_foundry_api_key: str | None = None
-    file_search_vector_store_ttl_days: int = 7
-    max_thread_file_items: int = 3
-    file_search_allowed_mime_types: str = (
-        "application/pdf,"
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document,"
-        "application/vnd.ms-powerpoint,"
-        "text/plain,text/markdown"
-    )
-
-    # Cosmos DB (chat history + thread metadata)
-    cosmos_db_url: str | None = None
-    cosmos_db_key: str | None = Field(
-        default=None,
-        validation_alias=AliasChoices("cosmos_db_key", "cosmos_db_primary_key"),
-    )
-    cosmos_db_database: str = Field(
-        default="ai-me-chat",
-        validation_alias=AliasChoices("cosmos_db_database", "cosmos_db_database_name"),
-    )
-    cosmos_chat_container: str = Field(
-        default="chat_history",
-        validation_alias=AliasChoices("cosmos_chat_container", "cosmos_db_container_name"),
-    )
-    cosmos_threads_container: str = "thread_metadata"
-    cosmos_thread_files_container: str = "thread_file_resources"
-    cosmos_agents_container: str = "agent_definitions"
-    cosmos_usage_container: str = "chat_usage"
-    cosmos_users_container: str = "user_directory"
-    cosmos_partition_key_path: str = Field(
-        default="/conversationId",
-        validation_alias=AliasChoices("cosmos_partition_key_path", "partition_key_path"),
-    )
-
-    @field_validator("model_reasoning_effort", mode="before")
+    @field_validator("chat_reasoning_effort")
     @classmethod
-    def _blank_reasoning_effort_is_none(cls, value: object) -> object:
-        if isinstance(value, str) and not value.strip():
-            return None
+    def _chat_effort(cls, value: str) -> str:
+        value = value.strip().lower()
+        if value not in CHAT_EFFORTS:
+            raise ValueError(
+                f"CHAT_REASONING_EFFORT must be one of {sorted(CHAT_EFFORTS)}; 'max' is forbidden"
+            )
         return value
 
-    @property
-    def allowed_mime_type_list(self) -> list[str]:
-        return [m.strip() for m in self.allowed_mime_types.split(",") if m.strip()]
+    @field_validator("judge_reasoning_effort", "fallback_reasoning_effort")
+    @classmethod
+    def _sol_effort(cls, value: str) -> str:
+        value = value.strip().lower()
+        if value not in SOL_EFFORTS:
+            raise ValueError(
+                "JUDGE_REASONING_EFFORT and FALLBACK_REASONING_EFFORT must be at most 'high' "
+                "(gpt-6-sol ceiling)"
+            )
+        return value
 
-    @property
-    def max_attachment_size_bytes(self) -> int:
-        return self.max_attachment_size_mb * 1024 * 1024
-
-    @property
-    def file_search_allowed_mime_type_list(self) -> list[str]:
-        return [m.strip() for m in self.file_search_allowed_mime_types.split(",") if m.strip()]
-
-    @property
-    def file_search_is_configured(self) -> bool:
-        if not self.file_search_enabled:
-            return False
-        if not self.azure_ai_foundry_project_endpoint:
-            return False
-        if not self.azure_ai_foundry_model_deployment_name:
-            return False
-        if self.azure_ai_foundry_auth == "managed-identity":
-            return True
-        return bool(self.azure_ai_foundry_api_key)
+    @model_validator(mode="after")
+    def _no_astra(self) -> Settings:
+        candidates = {
+            "AOAI_DEPLOYMENT_CHAT": self.aoai_deployment_chat,
+            "AOAI_DEPLOYMENT_VISION_JUDGE": self.aoai_deployment_vision_judge,
+            "AOAI_DEPLOYMENT_CHAT_FALLBACK": self.aoai_deployment_chat_fallback,
+            "AOAI_DEPLOYMENT_KB_MODEL": self.aoai_deployment_kb_model,
+            "IMAGE_DEPLOYMENTS": self.image_deployments,
+        }
+        for key, value in os.environ.items():
+            if key.startswith(("AOAI_DEPLOYMENT_", "AOAI_MODEL_")):
+                candidates[key] = value
+        for key, value in candidates.items():
+            if FORBIDDEN_MODEL in (value or "").lower():
+                raise ValueError(f"{key} references {FORBIDDEN_MODEL}, which is not allowed")
+        return self
 
     @property
     def is_production(self) -> bool:
-        return self.app_env == "production"
+        return self.app_env.lower() in {"production", "prod"}
 
     @property
-    def cors_origin_list(self) -> list[str]:
-        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+    def trusted_caller_oids(self) -> set[str]:
+        return {oid.lower() for oid in _csv(self.api_trusted_caller_oids)}
 
-    @model_validator(mode="after")
-    def _validate_production_settings(self) -> "Settings":
-        if self.is_production and self.cors_origins == "http://localhost:3000":
-            raise ValueError(
-                "CORS_ORIGINS is still set to localhost default in production. "
-                "Set it to your actual frontend origin(s)."
+    @property
+    def api_audiences(self) -> list[str]:
+        return _csv(self.api_audience)
+
+    @property
+    def enabled_image_models(self) -> list[str]:
+        return _csv(self.image_models_enabled)
+
+    @property
+    def allowed_image_models_umkm(self) -> list[str]:
+        return _csv(self.image_models_allowed_umkm)
+
+    def require_runtime(self) -> None:
+        """Fail fast when settings needed to serve real traffic are missing (FR-060)."""
+        if self.export_openapi:
+            return
+        missing = [
+            name
+            for name, value in {
+                "AZURE_COSMOS_ENDPOINT": self.azure_cosmos_endpoint,
+                "AZURE_TENANT_ID": self.azure_tenant_id,
+                "API_AUDIENCE": self.api_audience,
+                "API_TRUSTED_CALLER_OIDS": self.api_trusted_caller_oids,
+            }.items()
+            if not value
+        ]
+        if missing:
+            raise RuntimeError(
+                "Missing required settings: "
+                + ", ".join(missing)
+                + ". JagaRupa has no mock mode; fill services/api/.env from `azd env get-values`."
             )
-        if not self.is_production and self.cors_origins == "http://localhost:3000":
-            logger.warning(
-                "CORS_ORIGINS is using the default localhost value. "
-                "Set CORS_ORIGINS in .env for non-local environments."
-            )
-        return self
 
 
 @lru_cache

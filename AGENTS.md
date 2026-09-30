@@ -1,6 +1,6 @@
 # AGENTS.md: JagaRupa
 
-**Read first:** this repo is JagaRupa, seeded from the MII Template Dashboard. The template playbook below still describes the inherited code; JagaRupa-specific rules take precedence:
+**Read first:** this repo is JagaRupa, seeded from the MII Template Dashboard. Feature 001 (platform foundation) replaced the template chat, agents, playground and dashboards with the JagaRupa seller surface, tenancy and run lifecycle; the playbook below describes that code. JagaRupa-specific rules take precedence:
 
 - Spec-driven: every feature goes through GitHub Spec Kit (`/speckit.*` in `.github/agents` and `.github/prompts`); follow `.specify/memory/constitution.md` and the active `specs/NNN-*/` artifacts.
 - Names, regions, models, env vars: `docs/deployment/00-conventions.md` is the source of truth (prefix `jr`, RG `RG-RnD-JagaRupa`).
@@ -11,155 +11,149 @@
 
 ---
 
-## Inherited template playbook
+## Project playbook
 
 Agent assistant playbook for working on this repository.
 
 ## Project Overview
 
-**MII Template Dashboard** is a production-ready, full-stack boilerplate for building scalable, authenticated AI applications with enterprise-grade security. It uses a strict frontend/backend separation enforced by a Backend-for-Frontend (BFF) proxy.
+**JagaRupa** is an on-brand campaign image studio for Indonesian UMKM sellers (single-seller tenants, phone first). Feature 001 delivers the platform skeleton every later feature builds on: sign-in, tenancy, the seller PWA, Bahasa-first i18n, the shared run lifecycle (admission, fair queue, credits, resumable SSE) and frozen contracts checked in CI. It generates no imagery yet (campaign generation arrives with feature 006).
 
-- **Brand:** MII (Mitra Integrasi Informatika): primary color `#037EC5` (brand-500), MII green `#72BE46` (brand-green-500) reserved for success/positive states. **Fluent 2** design language (Microsoft 365 admin center / Azure portal look): **pure flat** neutral surfaces (no shadows or blur; solid fills and 1px borders only), 4px control and 8px card radii, Fluent type ramp. Fonts: Segoe UI Variable system stack (UI) + Cascadia Code / Consolas / Geist Mono (code, IDs, metrics).
-- **Purpose:** Multi-agent streaming chat with tool calling, thread persistence, file search, analytics export, and role-based access — ready to clone and customise.
+- **Brand:** MII blue `#037EC5` (brand-500) as primary, green `#72BE46` (brand-green-500) for success only. **Fluent 2** design language, **pure flat** (no shadows or blur; solid fills and 1px borders), 4px control and 8px card radii, Fluent type ramp. Fonts: Segoe UI Variable system stack (UI) + Cascadia Code / Consolas / Geist Mono (code, IDs, metrics).
+- **Surface:** one seller surface under `/app` (mobile-first PWA with bottom nav, side nav from `md` up). No enterprise console, no tenant switch, no members screen.
 
 ## Architecture
 
 ```
-Browser  →  Next.js UI  →  Next.js BFF (app/api/v1/*)  →  FastAPI  →  Cosmos DB / AI Provider
+Browser  ->  Next.js UI  ->  Server Actions / BFF (app/api/v1/*)  ->  FastAPI (internal)  ->  Cosmos DB / Blob
 ```
 
-Three tiers:
+1. **Presentation (Next.js 16 App Router)**: React 19, Tailwind CSS v4, Radix primitives, `next-intl`.
+2. **Server transport**: Server Actions in `lib/actions/<domain>/` and a few Route Handlers in `app/api/v1/*`. Both call FastAPI only through `internalFetch` (`lib/api-client/internal-fetch.ts`), which drops inbound identity headers and builds fresh ones from the signed `jr_session` cookie: `Authorization: Bearer <Entra token of the web identity for API_AUDIENCE>`, `X-JR-User-Id`, `X-JR-Tenant-Id`, `X-JR-Demo`, `X-Request-Id`.
+3. **Api (FastAPI, `services/api`)**: verifies the caller token (JWKS, issuer, audience, trusted `oid`) before reading any `X-JR-*` header, then builds a `TenantContext` that re-checks the membership on every request. Vertical slices: `tenancy`, `runs`, `credits`, `queue`, `guardrails`.
 
-1. **Presentation (Browser + Next.js App Router)** — React 19, Tailwind CSS v4, Radix UI, `assistant-ui`.
-2. **Proxy / BFF (Next.js `app/api/v1/*`)** — validates the session cookie, injects `X-User-Id` / `X-User-Email` headers, forwards to FastAPI. The browser **never** calls FastAPI directly.
-3. **Business Logic (FastAPI + Microsoft Agent Framework)** — streaming chat, multi-agent orchestration, Cosmos DB sync, file search.
-
-Azure deployment uses separate Linux B2 App Service plans for frontend and backend so they can scale independently. The backend uses its system-assigned managed identity for Cosmos DB and Azure OpenAI by default; key auth is an explicit `useManagedIdentity=false` fallback.
+Target hosting is Azure Container Apps (`ca-jr-web` external, `ca-jr-api` internal ingress, max 1 replica) provisioned by feature 002 with azd. Automatic deploys are disabled: `.github/workflows/cd.yml` is manual-only (inherited App Service target) until 002 replaces it. Access to Cosmos and Blob is keyless (managed identity or `az login`).
 
 ### Guardrails
 
-1. Browser never calls FastAPI directly — always route through the BFF (`app/api/v1/*`) or a Server Action.
-2. Keep BFF routes thin — transport/proxy only, no business logic. Use the shared `proxyToBackend()` helper (`lib/bff/`).
-3. Keep business logic in vertical slices: `lib/actions/*` (Next.js Server Actions) and `services/api/app/*` (FastAPI domains).
-4. Do not move backend credentials to client code.
+1. Browser never calls FastAPI directly: always a Server Action or a BFF route.
+2. Tenant comes only from the verified session. Never read tenant ids from bodies, queries, browser headers or tool args; the api ignores anything but the server-built headers behind a verified caller token.
+3. Keep BFF routes thin: transport only via `proxyToBackend()` (`lib/bff/proxy.ts`).
+4. Business logic lives in `lib/actions/<domain>/` (web orchestration) and `services/api/app/<slice>/` (api).
+5. No credentials in client code. No mock mode at runtime: test doubles live only in `services/api/tests`.
+6. All UI copy lives in `messages/id.json` and `messages/en.json` (no literal JSX strings outside `components/ui/`).
+7. Contracts in `contracts/` are frozen; change them deliberately and regenerate (see Contracts).
 
 ### Data access convention (BFF route vs Server Action)
 
-Both reach FastAPI through `internalFetch`. Pick by **how the browser consumes the data**, not by feature:
-
-- **Server Action (default)** — internal page reads + mutations consumed by RSC/forms. Type-safe end
-  to end, no route boilerplate. Lives in `lib/actions/<domain>/`. Used by: users, logs, models,
-  analytics, playground.
-- **BFF Route Handler** — only when a **URL is required**: SSE/streaming (`chat`, `jobs/[id]/stream`),
-  OAuth callbacks, adapters that must `fetch()` a URL (e.g. `assistant-ui`), or any future
-  external/mobile consumer. Lives in `app/api/v1/<resource>/route.ts`.
-
-When unsure, default to a Server Action. Reach for a BFF route only when something outside RSC must
-address it by URL.
+- **Server Action (default)**: page reads and mutations (`auth`, `tenancy`, `runs`, `credits`, `preferences`). Returns `ActionResult<T>`.
+- **BFF Route Handler**: only when a URL is required: the run SSE proxy `app/api/v1/runs/[id]/events`, OAuth start/callback, demo sign-in, logout and web health.
 
 ### Where code lives (single-home rule)
 
-One category → one home. Do not reintroduce root-level `types/`, `hooks/`, or `contexts/`.
+One category, one home. Do not reintroduce root-level `types/`, `hooks/`, or `contexts/`.
 
-- Shared types → `lib/types/` · Shared React hooks → `lib/hooks/` · Shared contexts → `lib/` (or the feature that owns them)
-- Feature server logic → `lib/actions/<domain>/` · Feature UI → `components/<domain>/`
-- Design-system primitives → `components/ui/` (must not import app/feature code) · App shell → `components/layout/`
-- Cross-cutting plumbing (no domain logic) → `lib/` (`api-client`, `auth`, `bff`, `config`, `nav`)
+- Shared types: `lib/types/` · Shared hooks: `lib/hooks/` · i18n helpers: `lib/i18n/` · Nav: `lib/nav/`
+- Feature server logic: `lib/actions/<domain>/` · Feature UI: `components/<domain>/` (`seller`, `runs`, `tenancy`)
+- Design-system primitives: `components/ui/` (must not import app/feature code) · App shell: `components/layout/`
+- Cross-cutting plumbing: `lib/` (`api-client`, `auth`, `bff`, `config`, `demo`)
 
 ## Key Paths
 
-| Area                               | Path                                                                     |
-| ---------------------------------- | ------------------------------------------------------------------------ |
-| Chat UI shell                      | `components/chat/chat-shell.tsx`                                         |
-| BFF route handlers                 | `app/api/v1/*/route.ts`                                                  |
-| Thread list context                | `lib/chat/chat-threads-context.tsx`                                      |
-| Thread history adapter + sanitizer | `lib/chat/thread-history-adapter.ts`, `lib/chat/thread-sanitizer.ts`     |
-| Agent picker + showcase            | `components/chat/agent-picker.tsx`, `components/assistant-ui/thread.tsx` |
-| Agent CRUD UI                      | `app/(authenticated)/agents/`                                            |
-| Agent CRUD BFF routes              | `app/api/v1/admin/agents/`                                               |
-| Entra ID auth helper               | `lib/auth/entra.ts`                                                      |
-| Demo auth flag and write policy    | `lib/demo/demo.config.ts`, `lib/demo/demo.ts`                            |
-| Demo login endpoint                | `app/api/v1/auth/demo/route.ts`                                          |
-| Backend chat router                | `services/api/app/domains/chat/router.py`                                |
-| Backend thread router              | `services/api/app/api/v1/threads.py`                                     |
-| Backend agent registry             | `services/api/app/domains/chat/agent_registry.py`                        |
-| Backend bootstrapper               | `services/api/scripts/sync_cosmos.py`                                    |
-| Infrastructure (Bicep)             | `infra/bicep/`                                                           |
-| Deploy scripts                     | `infra/scripts/`                                                         |
+| Area | Path |
+| --- | --- |
+| Seller surface (home, runs, run detail, account, settings) | `app/(seller)/app/` |
+| Seller layout guard (session, tenant, redirects) | `app/(seller)/app/layout.tsx` |
+| Sign-in, no-access, offline | `app/(public)/login/`, `app/(public)/no-access/`, `app/offline/` |
+| Optimistic cookie gate for `/app` | `proxy.ts` |
+| Auth routes | `app/api/v1/auth/{demo,entra/start,logout}/`, `app/api/auth/callback/azure-ad/` |
+| Run SSE BFF proxy | `app/api/v1/runs/[id]/events/route.ts` |
+| PWA manifest, service worker | `app/manifest.ts`, `public/sw.js`, `components/seller/sw-register.tsx` |
+| Session cookie (`jr_session`) | `lib/actions/auth/auth.repository.ts` |
+| Caller headers + demo policy | `lib/api-client/internal-fetch.ts`, `lib/api-client/caller-token.ts`, `lib/demo/demo.config.ts` |
+| Run events hook (Last-Event-ID resume) | `lib/hooks/use-run-events.ts` |
+| i18n config and messages | `lib/i18n/`, `messages/{id,en}.json` |
+| Api entry, routers | `services/api/main.py`, `services/api/app/api/v1/` |
+| Tenant context | `services/api/app/tenancy/context.py`, `services/api/app/core/caller_auth.py` |
+| Run lifecycle | `services/api/app/runs/` (`service`, `events`, `sse`, `recovery`, `kinds/self_test`) |
+| Credits ledger, fair queue, G1 gate | `services/api/app/credits/`, `services/api/app/queue/fair_queue.py`, `services/api/app/guardrails/input_gate.py` |
+| Platform config (plans, prices, engines) | `services/api/config/{platform,image_engines}.yaml` |
+| Frozen contracts | `contracts/` (`openapi/`, `events/`, `mcp/`) |
+| CI | `.github/workflows/ci.yml` |
 
 ## Commands
 
-**Frontend (Bun):**
+**Web (bun):**
 
 ```bash
 bun install
 bun run dev
 bun run typecheck
 bun run lint
+bun run build
+node scripts/check-i18n.mjs          # id/en key parity, error codes present, no em dashes
+node scripts/lint-mcp-schemas.mjs    # no anyOf/oneOf/allOf in contracts/mcp
+bash scripts/check-no-em-dash.sh     # em-dash check over code, docs, specs, messages
+node scripts/check-seller-bundle.mjs # seller first-load JS <= 200 KB (after build)
+bun run gen:api                      # regenerate lib/api-client/generated/schema.d.ts from the snapshot
 ```
 
-**Backend (uv):**
+**Api (uv):**
 
 ```bash
 cd services/api
 uv sync
 uv run uvicorn main:app --reload --port 8000
-uv run ruff check app
+uv run ruff check . && uv run pytest -q
+uv run python -m scripts.export_openapi       # regenerate contracts/openapi/api.snapshot.json
+uv run python -m scripts.seed_demo_tenants    # idempotent demo tenant t-umkm-busari + u-demo
 uv run python -m scripts.sync_cosmos --dry-run
-uv run python -m scripts.seed_dummy_data   # seed realistic users + usage telemetry
 ```
 
-**Infrastructure:**
-
-```bash
-./infra/scripts/deploy.sh validate   # validate Bicep
-./infra/scripts/deploy.sh what-if    # preview changes
-./infra/scripts/deploy.sh create     # provision (billable)
-./infra/scripts/deploy-frontend.sh  # ZIP-deploy Next.js
-./infra/scripts/deploy-backend.sh   # ZIP-deploy FastAPI
-```
-
-CD: `.github/workflows/cd.yml` deploys on push to `main` (path-filtered per app) or via `workflow_dispatch`, using the `AZURE_WEBAPP_PUBLISH_PROFILE_{FRONTEND,BACKEND}` secrets, then smoke-checks `/login` and `/health`. It is deploy-only; `ci.yml` owns lint, typecheck, build and e2e.
+CI (`.github/workflows/ci.yml`) runs on every PR without Azure: web job (em-dash check, i18n parity, MCP lint, typecheck, lint, build, seller bundle budget) and api job (ruff, pytest over `tests/contract`, `tests/tenancy`, `tests/runs`, `tests/credits`, `tests/queue` with `JR_EXPORT_OPENAPI=1`). Deployment moves to feature 002 (Azure Container Apps via azd).
 
 ## Environment Variables
 
-**Frontend (`.env.local`):**
+Names follow `docs/deployment/00-conventions.md`.
 
-| Variable              | Purpose                                          |
-| --------------------- | ------------------------------------------------ |
-| `INTERNAL_API_URL`    | Private URL to FastAPI host                      |
-| `AUTH_SESSION_SECRET` | HMAC key for signed session cookies              |
-| `DEMO_LOGIN_ENABLED`  | Demo login; enabled unless set to `false` or `0` |
-| `NEXT_PUBLIC_APP_URL` | Public URL of the frontend                       |
-| `ENTRA_TENANT_ID`     | Azure AD tenant ID (Entra auth, optional)        |
-| `ENTRA_CLIENT_ID`     | Azure AD app registration client ID              |
-| `ENTRA_CLIENT_SECRET` | Azure AD app registration client secret          |
-| `ENTRA_REDIRECT_URI`  | Must match Azure AD redirect URI                 |
+**Web (`.env.local`, from `.env.example`):**
 
-**Backend (`services/api/.env`):**
+| Variable | Purpose |
+| --- | --- |
+| `INTERNAL_API_URL` | Private URL of the FastAPI api |
+| `AUTH_SESSION_SECRET` | HMAC key for the `jr_session` cookie (required in production) |
+| `DEMO_LOGIN_ENABLED` | Demo login; on unless `false` or `0` |
+| `NEXT_PUBLIC_APP_URL` | Public URL of the web app |
+| `API_AUDIENCE` | Api App ID URI; the web requests `${API_AUDIENCE}/.default` with `DefaultAzureCredential` |
+| `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET`, `ENTRA_REDIRECT_URI` | Entra ID (workforce) seller sign-in |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | Optional OTel export |
 
-| Variable                                 | Purpose                                               |
-| ---------------------------------------- | ----------------------------------------------------- |
-| `DEFAULT_PROVIDER`                       | AI provider (`azure_openai`, `foundry`, …)            |
-| `COSMOS_DB_URL`                          | Cosmos DB endpoint                                    |
-| `COSMOS_DB_KEY`                          | Cosmos DB primary key                                 |
-| `COSMOS_CHAT_CONTAINER`                  | Container for chat history                            |
-| `COSMOS_THREADS_CONTAINER`               | Container for thread metadata                         |
-| `COSMOS_THREAD_FILES_CONTAINER`          | Container for thread file resources                   |
-| `COSMOS_AGENTS_CONTAINER`                | Container for user-managed agent definitions          |
-| `COSMOS_USAGE_CONTAINER`                 | Container for per-turn usage telemetry (`chat_usage`) |
-| `COSMOS_USERS_CONTAINER`                 | Container for the Users directory (`user_directory`)  |
-| `SKIP_DATABASE`                          | `true` to run in local-only mode                      |
-| `FILE_SEARCH_ENABLED`                    | `true` to enable thread file search                   |
-| `AZURE_AI_FOUNDRY_PROJECT_ENDPOINT`      | AI Foundry project endpoint                           |
-| `AZURE_AI_FOUNDRY_MODEL_DEPLOYMENT_NAME` | Model deployment name                                 |
-| `AZURE_AI_FOUNDRY_API_KEY`               | Foundry API key (or managed identity)                 |
+**Api (`services/api/.env`, from `.env.example`):**
+
+| Variable | Purpose |
+| --- | --- |
+| `APP_ENV` | `development` or `production` |
+| `AZURE_COSMOS_ENDPOINT`, `AZURE_COSMOS_DATABASE` | Keyless Cosmos (db `jr`: `tenants`, `users`, `runs`, `events`, `usage_ledger`, `audit`) |
+| `AZURE_STORAGE_BLOB_ENDPOINT` | Tenant-prefixed blob paths, per-blob user delegation SAS |
+| `AZURE_TENANT_ID`, `API_AUDIENCE`, `API_TRUSTED_CALLER_OIDS` | Caller token verification (issuer, audience, trusted object ids) |
+| `SELLER_ALLOWLIST` | Emails and `@domain` entries provisioned a tenant on first Entra ID sign-in |
+| `DEMO_LOGIN_ENABLED` | Accept demo callers (tenant `t-umkm-busari`) |
+| `IMAGE_MODELS_ENABLED`, `IMAGE_MODEL_DEFAULT`, `IMAGE_MODELS_ALLOWED_UMKM`, `IMAGE_ALLOW_PREVIEW_MODELS` | Image engine catalog and allowlist |
+| `CHAT_REASONING_EFFORT`, `JUDGE_REASONING_EFFORT`, `FALLBACK_REASONING_EFFORT` | Effort ceilings validated at startup (never `max`, Sol at most `high`, no `gpt-6-astra`) |
+| `RUN_GLOBAL_CONCURRENCY`, `RUN_STREAM_MAX_SECONDS` | Fair queue slots (2), SSE self-close (200 s) |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | Optional OTel export |
+
+The api refuses to start without Cosmos and caller-trust settings; there is no `SKIP_DATABASE` or mock mode.
 
 ### Demo-session policy
 
-`DEMO_LOGIN_ENABLED` is default-on. Setting it to `false` or `0` hides the Demo Login button, makes `POST /api/v1/auth/demo` return 403, and invalidates previously issued cookies carrying `demo: true`.
+`DEMO_LOGIN_ENABLED` is default-on. Setting it to `false` or `0` hides the demo option, makes `POST /api/v1/auth/demo` return 403, invalidates issued demo cookies, and makes the api reject demo callers.
 
-Demo sessions use the fixed `user:demo` identity and admin navigation role. `internalFetch()` allows all reads plus only `POST /api/v1/chat`, `POST /api/v1/threads`, and `POST /api/v1/threads/{id}/messages`. Agent CRUD, dashboard mutations, thread deletion, file upload/deletion, and every other mutation return 403.
+Demo sessions use user `u-demo` bound to the single seeded tenant `t-umkm-busari` (12 hour cookie). Reads are allowed; the write allowlist (web `lib/demo/demo.config.ts`, mirrored in `services/api/app/tenancy/context.py`) is only `POST /api/v1/runs`, `POST /api/v1/runs/{id}/cancel` and `POST /api/v1/audit/demo-refusal`. Every other write returns 403 `DEMO_READ_ONLY` and is audited.
+
+### Contracts
+
+`contracts/openapi/api.snapshot.json` (diffed by `tests/contract/test_openapi_snapshot.py`), `contracts/events/run-event.v1.schema.json` + `examples/` (validated by `tests/contract/test_event_schema.py`), `contracts/mcp/` (linted, flat schemas only). Error codes: `specs/001-platform-foundation/contracts/error-codes.md`, `services/api/app/core/errors.py`, `messages/*.json` (`errors.*`). After changing the api surface run `export_openapi` then `bun run gen:api`. See `contracts/README.md`.
 
 ## Memories
 
@@ -168,11 +162,13 @@ You have a long term memory in `.agent/memory`. If you need to search past works
 ## Conventions
 
 - **Development phase.** No need to think about supporting old features or preparing backward compatibility.
-- **Data persistence.** Keep it simple: use JSON-backed interfaces (Cosmos DB). Maintain a swappable interface so backends can be exchanged (see `FileSearchProvider` ABC pattern in `services/api/app/domains/chat/file_search_base.py` as a model).
+- **Data persistence.** Cosmos DB behind repository protocols (see `services/api/app/tenancy/repository.py`, `runs/repository.py`, `credits/repository.py`); tests swap in in-process doubles. Tenant-owned containers use hierarchical pk `/tenantId,/id`.
+- **Rules as data.** Queue weights, concurrency, credit prices, grants and the engine catalog live in `services/api/config/*.yaml`. No tier field anywhere.
 - **Package managers.** For JavaScript/TypeScript use `bun` (`bun help`); for Python use `uv` (`uv help`).
 - **Session logging.** After each meaningful work session, update both `.agent/memory/YYYY-MM-DD.md` and `.agent/memory/README.md` to keep the daily index in sync with the log file.
 - **UI components.** Prefer ShadCN/Radix UI primitives. Use the `shadcn` CLI to add new components. Reuse existing `components/ui/*` before creating variants.
-- **Design system (mandated building blocks).** Build summary rows from `components/ui/stat-card.tsx`, data lists from `components/data/data-table-shell.tsx` + `pagination-bar.tsx`, and charts from the theme-aware wrappers in `components/charts/` (read `--chart-*` tokens, never hardcode colors). Follow Fluent 2 tokens with **pure flat** surfaces: no `shadow-*`, `backdrop-blur`, `glass`/`acrylic` or inline `boxShadow` (all shadow tokens are `none`); cards use `bg-card` + 1px `border-border`, floating overlays use a solid surface + 1px `border-border-strong`, modal backdrops use `bg-scrim`; hover = fill change, pressed = darker fill, selected = brand fill or border; type ramp `text-caption|body|subtitle|title3|title2|title1|large-title`, `focus-ring` (outline-based) for keyboard focus, no gradients, glows or heavy glass. Use `PageContainer`/`PageHeader` for page rhythm. Support both light + dark themes. See `.agent/docs/brand-guidelines.md`.
+- **i18n.** `next-intl`, Bahasa Indonesia (`id`) default, English (`en`) toggle stored in the `jr_locale` cookie (fallback: tenant locale, then `id`). Add every key to both message files.
+- **Design system (mandated building blocks).** Build summary rows from `components/ui/stat-card.tsx`, data lists from `components/data/data-table-shell.tsx` + `pagination-bar.tsx`, and charts from the theme-aware wrappers in `components/charts/` (read `--chart-*` tokens, never hardcode colors). Follow Fluent 2 tokens with **pure flat** surfaces: no `shadow-*`, `backdrop-blur`, `glass`/`acrylic` or inline `boxShadow` (all shadow tokens are `none`); cards use `bg-card` + 1px `border-border`, floating overlays use a solid surface + 1px `border-border-strong`, modal backdrops use `bg-scrim`; hover = fill change, pressed = darker fill, selected = brand fill or border; type ramp `text-caption|body|subtitle|title3|title2|title1|large-title`, `focus-ring` (outline-based) for keyboard focus, no gradients, glows, sparkle icons or heavy glass. Use `PageContainer`/`PageHeader` for page rhythm. Support both light + dark themes. See `.agent/docs/brand-guidelines.md`.
 - **Before starting work.** Read `.agent/guidelines/README.md` for application patterns (realtime integration, secrets, RBAC, etc.) if it exists.
 - **[MUST FOLLOW]** Before giving a final response, use `ask_user` tool to get feedback from the user for further enhancements. ALWAYS `ask_user` until the user says it is DONE.
 
@@ -180,21 +176,21 @@ You have a long term memory in `.agent/memory`. If you need to search past works
 
 Detailed architecture and integration documentation lives in `.agent/docs/`:
 
-| File                  | Topic                                                                   |
-| --------------------- | ----------------------------------------------------------------------- |
-| `overview.md`         | High-level feature and architecture summary                             |
-| `architecture.md`     | Three-tier topology, BFF pattern, request flows, thread sanitizer       |
-| `tech-stack.md`       | Frontend and backend technology choices                                 |
-| `authentication.md`   | Demo auth, route protection, BFF identity propagation, Entra ID OAuth2  |
-| `agents-and-tools.md` | Agent catalog, CRUD lifecycle, Tool Registry, extending                 |
-| `ai-integration.md`   | Microsoft Agent Framework, streaming, tool calling, file search         |
-| `backend.md`          | FastAPI service layout, API surface, Cosmos DB integration              |
-| `server-actions.md`   | Vertical Slice Architecture, ActionResult envelope, error codes         |
-| `brand-guidelines.md` | Fluent 2 tokens, MII colors, typography, shell, page patterns, UI rules |
-| `development.md`      | Local setup, daily dev commands                                         |
-| `folder-structure.md` | Full directory tree + important file quick-reference                    |
-| `azure-deployment.md` | Bicep IaC, Cosmos setup, deployment scripts, app settings               |
-| `baseline.md`         | Product and technical baseline, architectural changelog                 |
+| File | Topic |
+| --- | --- |
+| `overview.md` | What JagaRupa feature 001 delivers, request flow |
+| `architecture.md` | Tiers, caller headers, tenancy, run lifecycle, SSE, demo policy |
+| `tech-stack.md` | Web and api technology choices |
+| `authentication.md` | Entra ID and demo sign-in, `jr_session`, caller token, `TenantContext` |
+| `agents-and-tools.md` | Removed in feature 001 (Agent Framework workflows arrive with 006) |
+| `ai-integration.md` | Removed in feature 001 (Agent Framework workflows arrive with 006) |
+| `backend.md` | FastAPI slices, api surface, Cosmos layout, credits, queue, G1 gate |
+| `server-actions.md` | Action slices, `ActionResult` envelope, error codes, Action vs BFF route |
+| `brand-guidelines.md` | Fluent 2 tokens, MII colors, typography, shell, UI rules |
+| `development.md` | Local setup, commands, tests, contracts, CI |
+| `folder-structure.md` | Directory tree and important files |
+| `azure-deployment.md` | Inherited template App Service guide (superseded by feature 002) |
+| `baseline.md` | Product and technical baseline, architectural changelog |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

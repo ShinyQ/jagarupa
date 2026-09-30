@@ -1,26 +1,19 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Smoke suite for the dependency upgrade.
+ * Happy-path suite for the `dev` environment (demo login, short self-test
+ * run). It needs the real api and the seeded demo tenant, so it runs on main
+ * or manually through feature 002, never in PR CI.
  *
- * This runs against the *production* build, not `next dev`, because several of
- * the things it guards only exist there: Tailwind's source scanning, the
- * `output: "standalone"` bundle, and the CSP headers from `next.config.ts`.
- *
- * The backend runs with `SKIP_DATABASE=true`, so no Cosmos or Azure
- * credentials are needed. The AI provider is never called: `chat.spec.ts`
- * intercepts `/api/v1/chat` and replays a canned SSE stream, which keeps the
- * suite deterministic while still exercising the assistant-ui data-stream
- * parsing path that the upgrade puts at risk.
+ * Set E2E_BASE_URL to the deployed web app. Without it, a local production
+ * build is started on E2E_PORT and talks to INTERNAL_API_URL.
  */
-// Deliberately not 3000: a dev server is often already running there, and
-// reusing it would silently test `next dev` instead of the production build.
 const PORT = Number(process.env.E2E_PORT ?? 3100);
-const BASE_URL = `http://localhost:${PORT}`;
+const BASE_URL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: "./e2e",
-  // Serial: the specs share a session cookie and localStorage-backed threads.
+  // Serial: the specs share one demo session and start runs on one tenant.
   workers: 1,
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
@@ -32,8 +25,6 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: "on-first-retry",
-    // The login route rejects requests without a client IP.
-    extraHTTPHeaders: { "x-forwarded-for": "127.0.0.1" },
   },
 
   projects: [
@@ -48,26 +39,14 @@ export default defineConfig({
     },
   ],
 
-  webServer: [
-    {
-      command: `bun run build && bun run start --port ${PORT}`,
-      url: `${BASE_URL}/api/v1/health`,
-      // Never reuse: an existing listener on this port is not guaranteed to be
-      // the production build this suite is meant to exercise.
-      reuseExistingServer: false,
-      timeout: 300_000,
-      stdout: "pipe",
-      stderr: "pipe",
-    },
-    {
-      command: "uv run uvicorn main:app --port 8000",
-      cwd: "services/api",
-      url: "http://127.0.0.1:8000/health",
-      reuseExistingServer: !process.env.CI,
-      timeout: 120_000,
-      env: { SKIP_DATABASE: "true" },
-      stdout: "pipe",
-      stderr: "pipe",
-    },
-  ],
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : {
+        command: `bun run build && bun run start --port ${PORT}`,
+        url: `${BASE_URL}/api/v1/health`,
+        reuseExistingServer: false,
+        timeout: 300_000,
+        stdout: "pipe",
+        stderr: "pipe",
+      },
 });

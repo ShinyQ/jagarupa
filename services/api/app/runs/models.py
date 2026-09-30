@@ -1,0 +1,122 @@
+"""Run models (data-model.md, contracts/openapi.yaml)."""
+
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+RunState = Literal["queued", "running", "succeeded", "failed", "blocked", "cancelled"]
+TERMINAL_STATES: frozenset[str] = frozenset({"succeeded", "failed", "blocked", "cancelled"})
+
+EVENT_TYPES: tuple[str, ...] = (
+    "run.accepted",
+    "run.started",
+    "run.progress",
+    "status.waiting_quota",
+    "guardrail.blocked",
+    "run.succeeded",
+    "run.failed",
+    "run.cancelled",
+)
+TERMINAL_EVENT_TYPES: frozenset[str] = frozenset({"run.succeeded", "run.failed", "run.cancelled"})
+TERMINAL_EVENT_FOR_STATE = {
+    "succeeded": "run.succeeded",
+    "failed": "run.failed",
+    "cancelled": "run.cancelled",
+    "blocked": "run.failed",
+}
+
+
+class SelfTestInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    duration_seconds: int = Field(default=30, ge=5, le=900, alias="durationSeconds")
+    interval_seconds: int = Field(default=5, ge=1, le=30, alias="intervalSeconds")
+    note: str | None = Field(
+        default=None, max_length=200, description="Free text passed to the G1 input gate"
+    )
+
+
+class CreateRunRequest(BaseModel):
+    """Tenant never appears here (FR-016); unknown fields are rejected."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["self_test"] = Field(description="Later features extend the enum")
+    input: SelfTestInput
+
+
+class RunAccepted(BaseModel):
+    runId: str
+    state: Literal["queued"] = "queued"
+    estimatedCredits: int = Field(ge=0)
+
+
+class RunOutcome(BaseModel):
+    reason: str | None = None
+    code: str | None = None
+
+
+class RunCredits(BaseModel):
+    estimated: int = 0
+    reserved: int = 0
+    actual: int = 0
+
+
+class RunView(BaseModel):
+    runId: str
+    kind: str
+    state: RunState
+    requestedBy: str
+    createdAt: str
+    startedAt: str | None = None
+    endedAt: str | None = None
+    lastSeq: int = Field(ge=0)
+    outcome: RunOutcome | None = None
+    credits: RunCredits | None = None
+
+
+class RunList(BaseModel):
+    items: list[RunView]
+
+
+class Run(BaseModel):
+    """Stored run document (`runs`, HPK `/tenantId,/id`)."""
+
+    model_config = ConfigDict(populate_by_name=True, extra="ignore")
+
+    id: str
+    tenantId: str
+    type: Literal["run"] = "run"
+    kind: str
+    input: dict[str, Any]
+    requestedBy: str
+    state: RunState = "queued"
+    gate: dict[str, Any] | None = None
+    credits: RunCredits = Field(default_factory=RunCredits)
+    reserveEntryId: str | None = None
+    lastSeq: int = 0
+    outcome: RunOutcome | None = None
+    cancelRequested: bool = False
+    createdAt: str
+    startedAt: str | None = None
+    endedAt: str | None = None
+
+    @property
+    def terminal(self) -> bool:
+        return self.state in TERMINAL_STATES
+
+    def view(self, last_seq: int | None = None) -> RunView:
+        return RunView(
+            runId=self.id,
+            kind=self.kind,
+            state=self.state,
+            requestedBy=self.requestedBy,
+            createdAt=self.createdAt,
+            startedAt=self.startedAt,
+            endedAt=self.endedAt,
+            lastSeq=max(self.lastSeq, last_seq or 0),
+            outcome=self.outcome,
+            credits=self.credits,
+        )

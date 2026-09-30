@@ -1,124 +1,110 @@
 # Architecture & System Topology
 
-Last updated: 2026-09-19
+Last updated: 2026-09-30
 
-This document provides a highly detailed description of the structural topology of the **MII Template Dashboard**. The architecture is explicitly designed around a rigorous **Separation of Concerns (SoC)**, ensuring that AI orchestration, database logic, and provider secrets remain isolated within a secure backend, while the frontend acts as a high-performance presentation layer.
+JagaRupa keeps the template's strict separation: the browser talks only to the Next.js web app, and the web app talks to an internal FastAPI api on the user's behalf. Feature 001 adds tenancy from the token, the shared run lifecycle, credits, a fair queue and frozen contracts.
 
-## 1. High-Level Runtime Topology
-
-The application operates across three distinct tiers:
-
-1. **Presentation Layer (Browser & Next.js UI)**
-2. **Server Transport Layer (BFF Route Handlers and Server Actions)**
-3. **Business Logic & AI Layer (FastAPI Service)**
+## 1. Runtime Topology
 
 ```mermaid
 graph TD
-    Browser[Web Browser]
+    Browser[Browser / installed PWA]
 
-    subgraph NextJS["Next.js 16 (Frontend & BFF)"]
-        UI["App Router UI Components\n(React 19, Tailwind)"]
-        SA["Server Actions\n(Form & UI Mutations)"]
-        Proxy["Backend-for-Frontend Route Handlers\n(app/api/v1/*)"]
+    subgraph Web["Next.js 16 (web + BFF)"]
+        UI["Seller surface /app\n(RSC, next-intl)"]
+        SA["Server Actions\nlib/actions/{auth,tenancy,runs,credits,preferences}"]
+        BFF["Route Handlers\napp/api/v1/runs/[id]/events, auth/*, health"]
+        IF["internalFetch\ncaller token + X-JR-* headers"]
     end
 
-    subgraph FastAPI["FastAPI Service (Backend)"]
-        ChatAPI["/api/v1/chat\n(Streaming Agent Runtime)"]
-        ThreadsAPI["/api/v1/threads\n(Metadata & Message Sync)"]
-        ThreadFilesAPI["/api/v1/threads/{id}/files\n(Thread File Search Resources)"]
-        AgentsAPI["/api/v1/agents\n(Registry & Discovery)"]
+    subgraph Api["FastAPI (internal ingress)"]
+        CA["get_caller\nverify Entra token"]
+        TC["TenantContext\nmembership re-check"]
+        RUNS["runs: service, event store, SSE, recovery"]
+        CR["credits ledger"]
+        Q["weighted fair queue"]
+        G1["G1 input gate"]
     end
 
-    subgraph Persistence["Hybrid Persistence"]
-        Local["Browser localStorage\n(Zero-latency Cache)"]
-        Cosmos["Azure Cosmos DB\n(Persistent Sync Storage)"]
-    end
+    Cosmos[(Cosmos DB jr)]
+    Blob[(Blob Storage)]
 
-    Browser -->|Renders & Interacts| UI
-    UI -->|Mutates State| SA
-    UI -->|API Fetch| Proxy
-    SA -->|Direct internalFetch| ChatAPI
-    SA -->|Direct internalFetch| ThreadsAPI
-    Proxy -->|Authenticated Forwarding| ChatAPI
-    Proxy -->|Authenticated Forwarding| ThreadsAPI
-    Proxy -->|Authenticated Forwarding| ThreadFilesAPI
-    Proxy -->|Authenticated Forwarding| AgentsAPI
-
-    UI -.->|Immediate Fallback| Local
-    ThreadsAPI -->|Sync & Hydrate| Cosmos
-    ChatAPI -->|Usage Telemetry| Cosmos
-    ThreadFilesAPI -->|Upload Metadata| Cosmos
+    Browser --> UI
+    Browser -->|EventSource| BFF
+    UI --> SA
+    SA --> IF
+    BFF --> IF
+    IF --> CA --> TC
+    TC --> RUNS
+    RUNS --> G1
+    RUNS --> CR
+    RUNS --> Q
+    RUNS --> Cosmos
+    CR --> Cosmos
+    TC --> Cosmos
+    TC -.tenant path helper.-> Blob
 ```
 
-## 2. Core Architectural Patterns
+Target hosting (feature 002): Azure Container Apps `ca-jr-web` (external) and `ca-jr-api` (internal ingress, max 1 replica because the run registry, queue and live fan-out are in-process). Data stores live in Indonesia Central.
 
-### The Backend-for-Frontend (BFF) Pattern
+## 2. Transport and Identity
 
-The Next.js application does not expose the FastAPI backend directly to the browser. Client-side API calls use `app/api/v1/*` Route Handlers as the BFF (there is no root proxy middleware). Server Actions do **not** call those browser-facing handlers: their service layer calls FastAPI directly through the server-only `lib/api-client/internal-fetch.ts`.
+- **Server Actions are the default** for page data and mutations. Route Handlers exist only where a URL is required: the run SSE proxy, Entra start/callback, demo sign-in, logout and `app/api/v1/health`.
+- **`internalFetch`** (`lib/api-client/internal-fetch.ts`, server-only) is the single path to the api. It rejects absolute URLs, drops inbound `Authorization`, `X-JR-*`, `X-User-*` and `X-Tenant-*` headers, and builds fresh ones from the signed `jr_session` cookie:
+  - `Authorization: Bearer <token>`: Entra access token of the web identity for `${API_AUDIENCE}/.default` (`DefaultAzureCredential`, cached in `caller-token.ts`).
+  - `X-JR-User-Id`, `X-JR-Tenant-Id` (when the session has an active tenant), `X-JR-Demo` (`0` or `1`), `X-Request-Id`.
+  - It also enforces the demo write policy before any request leaves the web tier.
+- **`proxyToBackend()`** (`lib/bff/proxy.ts`) wraps `internalFetch` for Route Handlers: auth check, timeout, error envelope, and a `stream` mode that passes SSE through unbuffered and forwards `Last-Event-ID` (header or `?lastEventId=`).
+- **Api side**: `get_caller` (`app/core/caller_auth.py`) verifies the token signature (JWKS), issuer, audience and trusted `oid` (`API_TRUSTED_CALLER_OIDS`) before parsing the `X-JR-*` headers. `get_tenant_context` (`app/tenancy/context.py`) then loads the tenant and membership on every request, so removal or suspension takes effect immediately.
 
-- **Security:** Each BFF handler validates the session cookie (via `requireAuthenticatedUser`), extracts the authenticated user's identity, and injects secure headers (e.g., `X-User-Id`, `X-User-Email`) before forwarding through `internalFetch`. Server-side service calls use the same internal transport and mutation policy without a browser/BFF round trip.
-- **Credential Hiding:** Azure OpenAI keys, Cosmos DB credentials, and the internal FastAPI URL are never exposed to browser code.
+## 3. Tenancy
 
-### Hybrid "Local-First" Chat Persistence
+- Tenant identity comes only from the verified session. Request bodies, query strings, browser headers and tool args never carry it, and event payloads sent to clients never include it.
+- Tenants are single-seller: one `owner` membership per person, no tenant switch, no members screen. Permissions come from roles (`owner`: `runs.start`, `runs.cancel`, `settings.update`).
+- Cosmos partition keys start at `/tenantId` (hierarchical `/tenantId,/id` for `runs`, `usage_ledger`, `audit`); `events` is keyed by `/runId` and read only after the run's ownership check.
+- Blob paths are `<container>/<tenantId>/<relative>` via `app/tenancy/blob_paths.py`; read SAS is per blob, user delegation, at most 15 minutes.
+- The seller layout (`app/(seller)/app/layout.tsx`) resolves the tenant context once per render and redirects to `/login` (`UNAUTHENTICATED`) or `/no-access` (`NO_ACCESS`, `TENANT_FORBIDDEN`). `proxy.ts` is only an optimistic cookie-presence gate for `/app`.
 
-To guarantee an uninterrupted user experience, the system implements a resilient dual-storage mechanism:
-
-- **Local Storage (Immediate):** Every chat thread and message is immediately stored in `localStorage` via `lib/chat/thread-store.ts`. If the backend database is unreachable or disabled (`SKIP_DATABASE=true`), the user can continue chatting without interruption.
-- **Cosmos DB Synchronization (Persistent):** When enabled, the frontend history adapter persists each message to Azure Cosmos DB via `POST /api/v1/threads/{threadId}/messages`. Failed writes are queued in a durable outbox (`lib/chat/sync-outbox.ts`) and replayed on reconnect. Separately, the backend records a per-turn usage/telemetry record (model, tokens, latency) to the `chat_usage` container for the logs/analytics domains. The frontend periodically hydrates its local cache from `/api/v1/threads/{threadId}/messages`, ensuring cross-device continuity.
-
-### Vertical Slices for UI Domains
-
-While the AI logic lives in Python, the Next.js frontend handles non-chat UI mutations (e.g., Analytics exports, User Management, Jobs) using strictly typed Server Actions located in `lib/actions/{domain}`. Each domain contains its own `.actions.ts`, `.service.ts`, `.repository.ts`, and `.types.ts`.
-
-## 3. Key Request Flows
-
-### Streaming a Chat Message
-
-1. **User Input:** The user submits a prompt in the Next.js UI (`chat-shell.tsx`).
-2. **Proxy Forwarding:** The Next.js BFF Route Handler (`app/api/v1/chat/route.ts`) receives the POST request, appends the `X-User-Id` header based on the active session, and forwards it to FastAPI's `POST /api/v1/chat`.
-3. **Agent Orchestration:** FastAPI instantiates the requested Agent (from YAML definition), binds the required tools, and initiates a request to the configured AI Provider (e.g., Azure OpenAI).
-4. **SSE Streaming:** The AI Provider streams tokens back to FastAPI, which formats them into Server-Sent Events (SSE) and pipes them through the Next.js BFF route directly to the browser via `assistant-ui`.
-5. **Persistence and Telemetry:** FastAPI emits `[DONE]` and records a best-effort per-turn telemetry row in `chat_usage`; it does **not** write the completed conversation turn. The assistant-ui history adapter appends each user/assistant message through `POST /api/v1/threads/{threadId}/messages`, with local cache and outbox retry handled in `lib/chat/thread-history-adapter.ts`.
-
-### Thread Hydration (Opening an Existing Chat)
-
-1. **Client Adapter Call:** The frontend's `thread-history-adapter.ts` attempts to fetch history via `GET /api/v1/threads/{threadId}/messages`.
-2. **Thread Sanitization:** Before the messages are handed to the AssistantUI runtime, `lib/chat/thread-sanitizer.ts` normalises the raw data — it strips tool-call residue, deduplicates messages by ID, repairs broken assistant turns, and enforces a strict alternating user/assistant pattern. This prevents runtime errors when Cosmos history contains partial or malformed turns.
-3. **Server Resolution:** If Cosmos DB is active, the backend returns the canonical message history. The frontend updates its `localStorage` with this definitive truth.
-4. **Fallback:** If the request fails (e.g., 503 Service Unavailable because `SKIP_DATABASE=true`), the adapter gracefully falls back to reading strictly from `localStorage`.
-
-### Demo Session and Mutation Policy
-
-Demo login is enabled unless `DEMO_LOGIN_ENABLED` is explicitly `false` or `0`. The signed session carries `demo: true`; session decoding rejects an existing demo cookie after the flag is disabled. All FastAPI calls converge on `internalFetch`, which permits reads and only the chat conversation writes listed in `lib/demo/demo.config.ts`. Other mutations, including agent management, thread deletion, and file upload, fail with `DemoReadOnlyError` before reaching FastAPI.
+## 4. Run Lifecycle
 
 ```mermaid
 sequenceDiagram
-    participant Browser
-    participant Auth as Session decoder
-    participant Transport as internalFetch
-    participant Policy as Demo mutation policy
+    participant UI as Seller UI
+    participant SA as Server Action
     participant API as FastAPI
+    participant Q as Fair queue
+    participant EV as Event store (Cosmos events)
 
-    Browser->>Auth: Send signed session cookie
-    Auth->>Auth: Verify signature, expiry, and demo flag
-    Browser->>Transport: BFF request or Server Action mutation
-    Transport->>Policy: Check method and FastAPI path
-    alt Read or allowlisted chat write
-        Policy-->>Transport: Allow
-        Transport->>API: Forward request
-    else Other mutation
-        Policy-->>Browser: 403 Demo mode is read-only
-    end
+    UI->>SA: startSelfTestRun()
+    SA->>API: POST /api/v1/runs
+    API->>API: permission, G1 gate, queue check, reserve credits
+    API->>EV: run.accepted (seq 1)
+    API-->>SA: 202 {runId}
+    API->>Q: wait for slot (status.waiting_quota with position)
+    Q-->>API: slot granted
+    API->>EV: run.started, run.progress ...
+    API->>API: settle or refund credits
+    API->>EV: exactly one terminal event
 ```
 
-### Direct Thread URL Access
+- **Admission order**: `TenantContext`, permission, G1 input gate (fail closed), queue placement check, credit reservation, run document `queued`, `run.accepted`. The call returns `202 {runId}` immediately; a background task waits for a fair-queue slot and runs the kind.
+- **States**: `queued`, `running`, `succeeded`, `failed`, `blocked`, `cancelled`. Terminal events: `run.succeeded`, `run.failed`, `run.cancelled`, `guardrail.blocked`.
+- **Event store**: each event is persisted before delivery with `seq = last + 1` under a per-run lock; the document id `<runId>:<seq>` makes duplicates impossible. TTL 7 days. Envelope fields `v, id, runId, seq, type, ts, data` (frozen in `contracts/events/run-event.v1.schema.json`).
+- **SSE** (`app/runs/sse.py`): ownership check first (404 for other tenants, 410 `RUN_HISTORY_EXPIRED` after TTL), replay of stored events with `seq > Last-Event-ID`, then live tail, ping every 15 s, `retry: 1000`, close after the terminal event or after `RUN_STREAM_MAX_SECONDS` (200 s, under the 240 s ingress cap). The BFF proxy allows 210 s.
+- **Client**: `lib/hooks/use-run-events.ts` uses `EventSource`, dedupes by `seq`, and after a hard failure reopens with `?lastEventId=<lastSeq>` with backoff.
+- **Restart recovery** (`app/runs/recovery.py`): on startup, runs left `queued` or `running` are refunded and failed with `SYSTEM_RESTART` plus a terminal event, so open streams end cleanly.
+- **Cancel**: `POST /api/v1/runs/{id}/cancel` (`RUN_NOT_CANCELLABLE` once ended); refunds when cancelled before start.
 
-A dynamic route at `app/(authenticated)/chat/[threadId]/page.tsx` enables deep-linking to any thread by ID. The route hydrates the thread from localStorage or Cosmos and scrolls to the active conversation — users can share or bookmark chat permalinks.
+## 5. Credits, Queue and Guardrails
 
-### Thread File Search Flow
+- **Credits** (`app/credits/`): balance doc `{available, reserved}` updated with ETag `If-Match` and a per-tenant lock, plus append-only entries (grant, reserve, settle, refund, adjust). `available` never goes negative; `INSUFFICIENT_CREDITS` carries `{available, required}`. Prices per run kind and plan grants come from `services/api/config/platform.yaml`.
+- **Weighted fair queue** (`app/queue/fair_queue.py`): virtual-time WFQ across tenants with `RUN_GLOBAL_CONCURRENCY` global slots, per-plan `weight`, `maxActiveRuns` and `maxQueuedRuns` (`QUEUE_FULL`). Waiting runs get their position via `status.waiting_quota`.
+- **G1 input gate** (`app/guardrails/input_gate.py`): protocol called at admission before any credit is reserved. The default gate allows and records its decision; a block returns 422 `INPUT_BLOCKED` (audited as `g1.blocked`), and gate errors or timeouts fail closed with `G1_UNAVAILABLE`.
 
-1. **Upload via BFF:** The chat composer uploads file payloads to `POST /api/v1/threads/{threadId}/files`.
-2. **Provider Ingestion:** FastAPI routes the upload through `app/domains/chat/file_search.py` — a provider-agnostic facade backed by a `FileSearchProvider` ABC (`file_search_base.py`). The current implementation delegates to `FoundryFileSearchProvider` (`file_search_foundry.py`), which stores files in a thread-scoped Foundry vector store and persists metadata in Cosmos (`thread_file_resources`).
-3. **Tool Grounding:** During chat streaming, the `search_uploaded_thread_files` tool reads per-request context (`thread_id`, `user_id` set via `request_context.py`) and queries the active file search provider.
-4. **Cleanup:** Deleting a thread triggers provider-level cleanup (files and vector stores) and removes the corresponding Cosmos metadata.
-5. **Extensibility:** A new vector store backend only requires implementing `FileSearchProvider` and adding an `elif` branch in `get_file_search_provider()` in `file_search.py`.
+## 6. Demo Policy
+
+Demo login (on unless `DEMO_LOGIN_ENABLED` is `false` or `0`) signs in `u-demo` bound to `t-umkm-busari`. The allowlist is enforced in the web (`lib/demo/demo.config.ts`, checked by `internalFetch`) and mirrored in the api (`DEMO_WRITE_ALLOWLIST` in `app/tenancy/context.py`): reads plus `POST /api/v1/runs`, `POST /api/v1/runs/{id}/cancel`, `POST /api/v1/audit/demo-refusal`. Other writes fail with 403 `DEMO_READ_ONLY`; the web reports refusals to the audit endpoint and the api audits its own refusals. The api also rejects demo callers whose user or tenant is not the demo pair.
+
+## 7. Contracts and CI
+
+Frozen contracts live in `contracts/` (OpenAPI snapshot, run event schema v1 with examples, MCP schemas). CI checks them on every PR without Azure; see [development.md](development.md) and `contracts/README.md`.

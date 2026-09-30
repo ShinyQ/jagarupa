@@ -4,1533 +4,1123 @@
  */
 
 export interface paths {
-  "/health": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/audit/demo-refusal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Demo sessions only. Records a web-tier demo-policy refusal in the audit record of the active demo tenant. Never blocks. */
+        post: operations["recordDemoRefusal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Health Check */
-    get: operations["health_check_health_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/hello": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Credits */
+        get: operations["getCredits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Hello */
-    get: operations["hello_api_v1_hello_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/items": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/identity/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upsert the signed-in person, provision an allowlisted seller tenant on first Entra ID sign-in, resolve the person's one tenant. */
+        post: operations["resolveIdentity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * List Items
-     * @description Paged list sample — wire format matches baseline §8.1 (camelCase aliases).
-     */
-    get: operations["list_items_api_v1_items_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/chat": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/image-engines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Platform engine catalog (one for every tenant), with allowed/default flags for the active tenant. */
+        get: operations["listImageEngines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Chat Endpoint
-     * @description Chat endpoint that streams agent responses as SSE events.
-     */
-    post: operations["chat_endpoint_api_v1_chat_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/agents": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current person and active tenant context (roles, permissions, settings). */
+        get: operations["getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * List Agents
-     * @description Return metadata for every agent known to the registry.
-     */
-    get: operations["list_agents_api_v1_agents_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/capabilities": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Runs */
+        get: operations["listRuns"];
+        put?: never;
+        /** Admission (tenant, permission, G1, credits, queue); returns 202 within 2 s. */
+        post: operations["createRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Get Capabilities
-     * @description Expose runtime feature flags (e.g. multimodal) for the frontend.
-     */
-    get: operations["get_capabilities_api_v1_capabilities_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/threads": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/runs/{runId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["getRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * List Threads
-     * @description Return all non-deleted threads for the current user.
-     */
-    get: operations["list_threads_api_v1_threads_get"];
-    put?: never;
-    /**
-     * Upsert Thread
-     * @description Create or update a thread metadata record for the current user.
-     */
-    post: operations["upsert_thread_api_v1_threads_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/threads/{thread_id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/runs/{runId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Run */
+        post: operations["cancelRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post?: never;
-    /**
-     * Delete Thread
-     * @description Soft-delete a thread metadata record while preserving analytics history.
-     */
-    delete: operations["delete_thread_api_v1_threads__thread_id__delete"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/threads/{thread_id}/messages": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/runs/{runId}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resumable SSE. Replays events with seq > Last-Event-ID, then live; ping every 15 s; closes at about 200 s (retry 1000) or after the terminal event. */
+        get: operations["streamRunEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Get Thread Messages
-     * @description Return persisted messages for a thread, ordered by timestamp ascending.
-     */
-    get: operations["get_thread_messages_api_v1_threads__thread_id__messages_get"];
-    put?: never;
-    /**
-     * Upsert Thread Message
-     * @description Upsert one assistant-ui message with branch metadata and rich content.
-     *
-     *     This is the single source of truth for chat history persistence — the
-     *     assistant-ui history adapter calls it for every appended message (keyed by
-     *     the stable message id, so retries/regenerations are idempotent).
-     */
-    post: operations["upsert_thread_message_api_v1_threads__thread_id__messages_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/threads/{thread_id}/files": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/tenant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tenant */
+        get: operations["getTenant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /** Get Thread Files */
-    get: operations["get_thread_files_api_v1_threads__thread_id__files_get"];
-    put?: never;
-    /** Post Thread File */
-    post: operations["post_thread_file_api_v1_threads__thread_id__files_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/threads/{thread_id}/files/{file_id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/api/v1/tenant/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Owner only; audited. */
+        patch: operations["updateTenantSettings"];
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Remove Thread File */
-    delete: operations["remove_thread_file_api_v1_threads__thread_id__files__file_id__delete"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/admin/agents/available-tools": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Health Check */
+        get: operations["health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    /**
-     * Available Tools
-     * @description List tool keys exposed to agents, with a short description each.
-     */
-    get: operations["available_tools_api_v1_admin_agents_available_tools_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/admin/agents": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Agents */
-    get: operations["list_agents_api_v1_admin_agents_get"];
-    put?: never;
-    /** Create Agent */
-    post: operations["create_agent_api_v1_admin_agents_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/admin/agents/{name}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get Agent */
-    get: operations["get_agent_api_v1_admin_agents__name__get"];
-    /** Update Agent */
-    put: operations["update_agent_api_v1_admin_agents__name__put"];
-    post?: never;
-    /** Delete Agent */
-    delete: operations["delete_agent_api_v1_admin_agents__name__delete"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/logs": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Search Logs */
-    get: operations["search_logs_api_v1_logs_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/analytics/overview": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get Overview */
-    get: operations["get_overview_api_v1_analytics_overview_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/analytics/models": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get Model Usage */
-    get: operations["get_model_usage_api_v1_analytics_models_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/users": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Search Users */
-    get: operations["search_users_api_v1_users_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/models": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List Models */
-    get: operations["list_models_api_v1_models_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    /** AgentCreateRequest */
-    AgentCreateRequest: {
-      /** Displayname */
-      displayName?: string | null;
-      /** Description */
-      description?: string | null;
-      /**
-       * Instructions
-       * @default
-       */
-      instructions: string;
-      /** Tools */
-      tools?: string[];
-      /** Provider */
-      provider?: string | null;
-      /** Model */
-      model?: string | null;
-      /** Name */
-      name: string;
+    schemas: {
+        /**
+         * CreateRunRequest
+         * @description Tenant never appears here (FR-016); unknown fields are rejected.
+         */
+        CreateRunRequest: {
+            input: components["schemas"]["SelfTestInput"];
+            /**
+             * Kind
+             * @description Later features extend the enum
+             * @constant
+             */
+            kind: "self_test";
+        };
+        /** CreditEntry */
+        CreditEntry: {
+            /** Amount */
+            amount: number;
+            /** Createdat */
+            createdAt: string;
+            /**
+             * Entrytype
+             * @enum {string}
+             */
+            entryType: "grant" | "reserve" | "settle" | "refund" | "adjust";
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /** Runid */
+            runId?: string | null;
+        };
+        /** CreditSummary */
+        CreditSummary: {
+            /** Available */
+            available: number;
+            /** Recent */
+            recent: components["schemas"]["CreditEntry"][];
+            /** Reserved */
+            reserved: number;
+        };
+        /** DemoRefusal */
+        DemoRefusal: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "POST" | "PUT" | "PATCH" | "DELETE";
+            /** Path */
+            path: string;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Health */
+        Health: {
+            /**
+             * Status
+             * @default ok
+             * @constant
+             */
+            status: "ok";
+            /** Version */
+            version?: string | null;
+        };
+        /** IdentityResolveRequest */
+        IdentityResolveRequest: {
+            /** Displayname */
+            displayName: string;
+            /** Email */
+            email: string;
+            /** Emailverified */
+            emailVerified: boolean;
+            /** Issuer */
+            issuer: string;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "entra" | "demo";
+            /** Subject */
+            subject: string;
+        };
+        /** IdentityResolveResponse */
+        IdentityResolveResponse: {
+            /**
+             * Activetenantid
+             * @description null means no access
+             */
+            activeTenantId: string | null;
+            /**
+             * Provisioned
+             * @description true when an allowlisted seller tenant was created now
+             */
+            provisioned: boolean;
+            /** Userid */
+            userId: string;
+        };
+        /** ImageEngine */
+        ImageEngine: {
+            /** Allowed */
+            allowed: boolean;
+            /** Id */
+            id: string;
+            /** Isdefault */
+            isDefault: boolean;
+            /** Labelkey */
+            labelKey: string;
+            /** Preview */
+            preview: boolean;
+        };
+        /** ImageEngineList */
+        ImageEngineList: {
+            /** Items */
+            items: components["schemas"]["ImageEngine"][];
+        };
+        /** MeResponse */
+        MeResponse: {
+            activeTenant: components["schemas"]["TenantOut"];
+            /** Demo */
+            demo: boolean;
+            /** Displayname */
+            displayName: string;
+            /** Email */
+            email?: string | null;
+            /**
+             * Permissions
+             * @default []
+             */
+            permissions: ("runs.start" | "runs.cancel" | "settings.update")[];
+            /** Roles */
+            roles: "owner"[];
+            /** Userid */
+            userId: string;
+        };
+        /** RunAccepted */
+        RunAccepted: {
+            /** Estimatedcredits */
+            estimatedCredits: number;
+            /** Runid */
+            runId: string;
+            /**
+             * State
+             * @default queued
+             * @constant
+             */
+            state: "queued";
+        };
+        /** RunCredits */
+        RunCredits: {
+            /**
+             * Actual
+             * @default 0
+             */
+            actual: number;
+            /**
+             * Estimated
+             * @default 0
+             */
+            estimated: number;
+            /**
+             * Reserved
+             * @default 0
+             */
+            reserved: number;
+        };
+        /** RunList */
+        RunList: {
+            /** Items */
+            items: components["schemas"]["RunView"][];
+        };
+        /** RunOutcome */
+        RunOutcome: {
+            /** Code */
+            code?: string | null;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** RunView */
+        RunView: {
+            /** Createdat */
+            createdAt: string;
+            credits?: components["schemas"]["RunCredits"] | null;
+            /** Endedat */
+            endedAt?: string | null;
+            /** Kind */
+            kind: string;
+            /** Lastseq */
+            lastSeq: number;
+            outcome?: components["schemas"]["RunOutcome"] | null;
+            /** Requestedby */
+            requestedBy: string;
+            /** Runid */
+            runId: string;
+            /** Startedat */
+            startedAt?: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "queued" | "running" | "succeeded" | "failed" | "blocked" | "cancelled";
+        };
+        /** SelfTestInput */
+        SelfTestInput: {
+            /**
+             * Durationseconds
+             * @default 30
+             */
+            durationSeconds: number;
+            /**
+             * Intervalseconds
+             * @default 5
+             */
+            intervalSeconds: number;
+            /**
+             * Note
+             * @description Free text passed to the G1 input gate
+             */
+            note?: string | null;
+        };
+        /** TenantOut */
+        TenantOut: {
+            /** Demo */
+            demo: boolean;
+            /** Displayname */
+            displayName: string;
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "free" | "demo";
+            settings: components["schemas"]["TenantSettingsOut"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "suspended";
+            /** Tenantid */
+            tenantId: string;
+        };
+        /** TenantSettingsOut */
+        TenantSettingsOut: {
+            /** Imageenginedefault */
+            imageEngineDefault: string;
+            /** Imageenginesallowed */
+            imageEnginesAllowed: string[];
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "id" | "en";
+        };
+        /** TenantSettingsPatch */
+        TenantSettingsPatch: {
+            /** Imageenginedefault */
+            imageEngineDefault?: string | null;
+            /** Imageenginesallowed */
+            imageEnginesAllowed?: string[] | null;
+            /** Locale */
+            locale?: ("id" | "en") | null;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Context */
+            ctx?: Record<string, never>;
+            /** Input */
+            input?: unknown;
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+        };
     };
-    /**
-     * AgentSummary
-     * @description Public metadata exposed by GET /agents for UI pickers.
-     */
-    AgentSummary: {
-      /** Name */
-      name: string;
-      /** Displayname */
-      displayName?: string | null;
-      /** Description */
-      description?: string | null;
-      /** Tools */
-      tools?:
-        | {
-            [key: string]: unknown;
-          }[]
-        | null;
-    };
-    /** AgentUpdateRequest */
-    AgentUpdateRequest: {
-      /** Displayname */
-      displayName?: string | null;
-      /** Description */
-      description?: string | null;
-      /**
-       * Instructions
-       * @default
-       */
-      instructions: string;
-      /** Tools */
-      tools?: string[];
-      /** Provider */
-      provider?: string | null;
-      /** Model */
-      model?: string | null;
-    };
-    /** AnalyticsOverview */
-    AnalyticsOverview: {
-      /** Totalcalls */
-      totalCalls: number;
-      /** Avglatency */
-      avgLatency: number;
-      /** Errorrate */
-      errorRate: number;
-      /** Totalcost */
-      totalCost: number;
-    };
-    /** AvailableTool */
-    AvailableTool: {
-      /** Name */
-      name: string;
-      /** Description */
-      description: string;
-    };
-    /** Body_post_thread_file_api_v1_threads__thread_id__files_post */
-    Body_post_thread_file_api_v1_threads__thread_id__files_post: {
-      /** File */
-      file: string;
-    };
-    /**
-     * Capabilities
-     * @description Runtime feature flags exposed by GET /capabilities for the frontend.
-     */
-    Capabilities: {
-      multimodal: components["schemas"]["MultimodalCapabilities"];
-      fileSearch: components["schemas"]["FileSearchCapabilities"];
-    };
-    /** ChatMessage */
-    ChatMessage: {
-      /**
-       * Role
-       * @default user
-       */
-      role: string;
-      /** Content */
-      content?: string | components["schemas"]["ChatMessageContent"][] | null;
-      /** Parts */
-      parts?: components["schemas"]["ChatMessageContent"][] | null;
-    };
-    /**
-     * ChatMessageContent
-     * @description A single content part of a message.
-     *
-     *     Text parts use ``type="text"`` with ``text``. Attachment parts use
-     *     ``type="image"`` or ``type="file"`` and supply either a ``url`` (which may
-     *     be a ``data:`` URI) or raw base64 in ``data`` alongside a MIME type in
-     *     ``mediaType`` / ``mimeType`` / ``contentType``. The permissive aliasing
-     *     matches what the assistant-ui data-stream protocol can send.
-     */
-    ChatMessageContent: {
-      /**
-       * Type
-       * @default text
-       */
-      type: string;
-      /**
-       * Text
-       * @default
-       */
-      text: string;
-      /** Url */
-      url?: string | null;
-      /** Data */
-      data?: string | null;
-      /** Image */
-      image?: string | null;
-      /** Mediatype */
-      mediaType?: string | null;
-      /** Mimetype */
-      mimeType?: string | null;
-      /** Contenttype */
-      contentType?: string | null;
-      /** Name */
-      name?: string | null;
-      /** Filename */
-      filename?: string | null;
-    };
-    /** ChatMessageRecord */
-    ChatMessageRecord: {
-      /** Id */
-      id: string;
-      /** Conversation Id */
-      conversation_id: string;
-      /**
-       * Role
-       * @enum {string}
-       */
-      role: "user" | "assistant";
-      /** Message */
-      message: string;
-      /** Timestamp */
-      timestamp: string;
-      /** Parent Id */
-      parent_id?: string | null;
-      /** Head Id */
-      head_id?: string | null;
-      /** Content */
-      content?:
-        | {
-            [key: string]: unknown;
-          }[]
-        | null;
-      /** Metadata */
-      metadata?: {
-        [key: string]: unknown;
-      } | null;
-      /** Status */
-      status?: {
-        [key: string]: unknown;
-      } | null;
-      /** Attachments */
-      attachments?:
-        | {
-            [key: string]: unknown;
-          }[]
-        | null;
-    };
-    /** ChatMessageUpsertRequest */
-    ChatMessageUpsertRequest: {
-      /** Id */
-      id: string;
-      /** Conversation Id */
-      conversation_id?: string | null;
-      /**
-       * Role
-       * @enum {string}
-       */
-      role: "user" | "assistant";
-      /** Message */
-      message: string;
-      /** Timestamp */
-      timestamp: string;
-      /** Parent Id */
-      parent_id?: string | null;
-      /** Head Id */
-      head_id?: string | null;
-      /** Content */
-      content?:
-        | {
-            [key: string]: unknown;
-          }[]
-        | null;
-      /** Metadata */
-      metadata?: {
-        [key: string]: unknown;
-      } | null;
-      /** Status */
-      status?: {
-        [key: string]: unknown;
-      } | null;
-      /** Attachments */
-      attachments?:
-        | {
-            [key: string]: unknown;
-          }[]
-        | null;
-    } & {
-      [key: string]: unknown;
-    };
-    /** ChatRequest */
-    ChatRequest: {
-      /** Messages */
-      messages: components["schemas"]["ChatMessage"][];
-      /** Model */
-      model?: string | null;
-      /** Agent */
-      agent?: string | null;
-      /** Thread Id */
-      thread_id?: string | null;
-    };
-    /** ConversationLog */
-    ConversationLog: {
-      /** Id */
-      id: string;
-      /** Timestamp */
-      timestamp: string;
-      /** Userid */
-      userId: string;
-      /** Model */
-      model: string;
-      /** Status */
-      status: string;
-      /** Inputtokens */
-      inputTokens: number;
-      /** Outputtokens */
-      outputTokens: number;
-      /** Latencyms */
-      latencyMs: number;
-      /** Cost */
-      cost: number;
-      /** Input */
-      input: string;
-      /** Output */
-      output: string;
-    };
-    /** FileSearchCapabilities */
-    FileSearchCapabilities: {
-      /** Enabled */
-      enabled: boolean;
-      /** Allowedmimetypes */
-      allowedMimeTypes: string[];
-      /** Maxsizemb */
-      maxSizeMb: number;
-      /** Maxfilesperthread */
-      maxFilesPerThread: number;
-    };
-    /** HTTPValidationError */
-    HTTPValidationError: {
-      /** Detail */
-      detail?: components["schemas"]["ValidationError"][];
-    };
-    /** LogsResponse */
-    LogsResponse: {
-      /** Logs */
-      logs: components["schemas"]["ConversationLog"][];
-      /** Total */
-      total: number;
-    };
-    /** Model */
-    Model: {
-      /** Id */
-      id: string;
-      /** Name */
-      name: string;
-      /** Provider */
-      provider: string;
-      /** Version */
-      version: string;
-      /** Status */
-      status: string;
-      /** Latencyms */
-      latencyMs: number;
-      /** Throughput */
-      throughput: number;
-      /** Uptime */
-      uptime: number;
-      /** Totalrequests */
-      totalRequests: number;
-      /** Costpertoken */
-      costPerToken: number;
-    };
-    /** ModelUsage */
-    ModelUsage: {
-      /** Model */
-      model: string;
-      /** Calls */
-      calls: number;
-      /** Tokens */
-      tokens: number;
-      /** Cost */
-      cost: number;
-    };
-    /** MultimodalCapabilities */
-    MultimodalCapabilities: {
-      /** Enabled */
-      enabled: boolean;
-      /** Maxsizemb */
-      maxSizeMb: number;
-      /** Allowedmimetypes */
-      allowedMimeTypes: string[];
-    };
-    /** ThreadFileResponse */
-    ThreadFileResponse: {
-      /** Id */
-      id: string;
-      /** Filename */
-      filename: string;
-      /** Contenttype */
-      contentType: string;
-      /** Sizebytes */
-      sizeBytes: number;
-      /** Uploadedat */
-      uploadedAt: string;
-    };
-    /** ThreadRecord */
-    ThreadRecord: {
-      /** Id */
-      id: string;
-      /** User Id */
-      user_id: string;
-      /** Title */
-      title: string;
-      /** Created At */
-      created_at: number;
-      /** Updated At */
-      updated_at: number;
-      /**
-       * Is Pinned
-       * @default false
-       */
-      is_pinned: boolean;
-      /** Pinned At */
-      pinned_at?: number | null;
-    };
-    /** ThreadUpsertRequest */
-    ThreadUpsertRequest: {
-      /** Id */
-      id: string;
-      /** Title */
-      title: string;
-      /** Created At */
-      created_at: number;
-      /** Updated At */
-      updated_at: number;
-      /**
-       * Is Pinned
-       * @default false
-       */
-      is_pinned: boolean;
-      /** Pinned At */
-      pinned_at?: number | null;
-    };
-    /** UserRecord */
-    UserRecord: {
-      /** Id */
-      id: string;
-      /** Name */
-      name: string;
-      /** Email */
-      email: string;
-      /** Role */
-      role: string;
-      /** Status */
-      status: string;
-      /** Lastactive */
-      lastActive: string;
-      /** Joined */
-      joined: string;
-    };
-    /** UsersResponse */
-    UsersResponse: {
-      /** Users */
-      users: components["schemas"]["UserRecord"][];
-      /** Total */
-      total: number;
-    };
-    /** ValidationError */
-    ValidationError: {
-      /** Location */
-      loc: (string | number)[];
-      /** Message */
-      msg: string;
-      /** Error Type */
-      type: string;
-      /** Input */
-      input?: unknown;
-      /** Context */
-      ctx?: Record<string, never>;
-    };
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  health_check_health_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    recordDemoRefusal: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DemoRefusal"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    getCredits: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": unknown;
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
     };
-  };
-  hello_api_v1_hello_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    resolveIdentity: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentityResolveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityResolveResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    listImageEngines: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": unknown;
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageEngineList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
     };
-  };
-  list_items_api_v1_items_get: {
-    parameters: {
-      query?: {
-        page?: number;
-        pageSize?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    listRuns: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": unknown;
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  chat_endpoint_api_v1_chat_post: {
-    parameters: {
-      query?: never;
-      header?: {
-        "X-User-Email"?: string;
-        "X-User-Id"?: string;
-      };
-      path?: never;
-      cookie?: never;
+    createRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunAccepted"];
+                };
+            };
+            /** @description Error */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
     };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ChatRequest"];
-      };
+    getRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    cancelRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
         };
-        content: {
-          "application/json": unknown;
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
     };
-  };
-  list_agents_api_v1_agents_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    streamRunEvents: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Last-Event-ID"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description text/event-stream; each message: id = seq, event = type, data = run-event.v1 envelope */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "text/event-stream": string;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    getTenant: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["AgentSummary"][];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
-      };
     };
-  };
-  get_capabilities_api_v1_capabilities_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    updateTenantSettings: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenantSettingsPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
     };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
+    health: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        content: {
-          "application/json": components["schemas"]["Capabilities"];
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Health"];
+                };
+            };
         };
-      };
     };
-  };
-  list_threads_api_v1_threads_get: {
-    parameters: {
-      query?: never;
-      header?: {
-        "X-User-Id"?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ThreadRecord"][];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  upsert_thread_api_v1_threads_post: {
-    parameters: {
-      query?: never;
-      header?: {
-        "X-User-Id"?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ThreadUpsertRequest"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ThreadRecord"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  delete_thread_api_v1_threads__thread_id__delete: {
-    parameters: {
-      query?: never;
-      header?: {
-        "X-User-Id"?: string;
-      };
-      path: {
-        thread_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  get_thread_messages_api_v1_threads__thread_id__messages_get: {
-    parameters: {
-      query?: never;
-      header?: {
-        "X-User-Id"?: string;
-      };
-      path: {
-        thread_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ChatMessageRecord"][];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  upsert_thread_message_api_v1_threads__thread_id__messages_post: {
-    parameters: {
-      query?: never;
-      header?: {
-        "X-User-Id"?: string;
-      };
-      path: {
-        thread_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ChatMessageUpsertRequest"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ChatMessageRecord"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  get_thread_files_api_v1_threads__thread_id__files_get: {
-    parameters: {
-      query?: never;
-      header?: {
-        "X-User-Id"?: string;
-      };
-      path: {
-        thread_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ThreadFileResponse"][];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  post_thread_file_api_v1_threads__thread_id__files_post: {
-    parameters: {
-      query?: never;
-      header?: {
-        "X-User-Id"?: string;
-      };
-      path: {
-        thread_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "multipart/form-data": components["schemas"]["Body_post_thread_file_api_v1_threads__thread_id__files_post"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ThreadFileResponse"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  remove_thread_file_api_v1_threads__thread_id__files__file_id__delete: {
-    parameters: {
-      query?: never;
-      header?: {
-        "X-User-Id"?: string;
-      };
-      path: {
-        thread_id: string;
-        file_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  available_tools_api_v1_admin_agents_available_tools_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AvailableTool"][];
-        };
-      };
-    };
-  };
-  list_agents_api_v1_admin_agents_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            [key: string]: unknown;
-          }[];
-        };
-      };
-    };
-  };
-  create_agent_api_v1_admin_agents_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AgentCreateRequest"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  get_agent_api_v1_admin_agents__name__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        name: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  update_agent_api_v1_admin_agents__name__put: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        name: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AgentUpdateRequest"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            [key: string]: unknown;
-          };
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  delete_agent_api_v1_admin_agents__name__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        name: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  search_logs_api_v1_logs_get: {
-    parameters: {
-      query?: {
-        query?: string | null;
-        status?: string | null;
-        page?: number;
-        pageSize?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["LogsResponse"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  get_overview_api_v1_analytics_overview_get: {
-    parameters: {
-      query?: {
-        range?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AnalyticsOverview"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  get_model_usage_api_v1_analytics_models_get: {
-    parameters: {
-      query?: {
-        range?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ModelUsage"][];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  search_users_api_v1_users_get: {
-    parameters: {
-      query?: {
-        query?: string | null;
-        role?: string | null;
-        status?: string | null;
-        page?: number;
-        pageSize?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["UsersResponse"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  list_models_api_v1_models_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["Model"][];
-        };
-      };
-    };
-  };
 }

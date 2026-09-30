@@ -17,12 +17,12 @@ function getInternalApiUrl(): string {
   if (isDev) {
     return process.env.INTERNAL_API_URL ?? "http://127.0.0.1:8000";
   }
-  // In production, require an explicit value — silent localhost fallback is a footgun.
+  // In production, require an explicit value; a silent localhost fallback is a footgun.
   return requireEnv("INTERNAL_API_URL");
 }
 
 /**
- * Validated environment config — evaluated once on module load.
+ * Validated environment config, evaluated once on module load.
  * In production, missing required vars will throw at startup rather than
  * silently falling back to localhost.
  */

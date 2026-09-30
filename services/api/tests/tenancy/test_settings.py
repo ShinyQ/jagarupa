@@ -1,0 +1,69 @@
+"""FR-024 to FR-026: settings validation, owner only, demo refused, audited, tenant scoped."""
+
+from __future__ import annotations
+
+import pytest
+
+from tests.conftest import TENANT_A, TENANT_B, build_env, demo_client, make_settings
+
+
+@pytest.mark.parametrize(
+    ("patch", "reason"),
+    [
+        (
+            {"imageEngineDefault": "FLUX.2-pro", "imageEnginesAllowed": ["gpt-image-2"]},
+            "default_not_allowed",
+        ),
+        ({"imageEnginesAllowed": ["gpt-image-2", "dall-e-9"]}, "not_in_catalog"),
+        ({"imageEnginesAllowed": ["gpt-image-2", "MAI-Image-2.6-Flash"]}, "preview_disabled"),
+    ],
+)
+async def test_invalid_engine_settings_refused(env, patch, reason):
+    async with env.client_for() as client:
+        res = await client.patch("/api/v1/tenant/settings", json=patch)
+        assert res.status_code == 422
+        err = res.json()["error"]
+        assert err["code"] == "ENGINE_NOT_ALLOWED" and err["details"]["reason"] == reason
+
+
+async def test_valid_change_saved_and_audited(env):
+    async with env.client_for() as client:
+        res = await client.patch(
+            "/api/v1/tenant/settings",
+            json={"imageEngineDefault": "gpt-image-2.5-flare", "locale": "en"},
+        )
+        assert res.status_code == 200, res.text
+        settings = res.json()["settings"]
+        assert (
+            settings["imageEngineDefault"] == "gpt-image-2.5-flare" and settings["locale"] == "en"
+        )
+        assert (await client.get("/api/v1/tenant")).json()["settings"]["locale"] == "en"
+        engines = (await client.get("/api/v1/image-engines")).json()["items"]
+        assert [e["id"] for e in engines if e["isDefault"]] == ["gpt-image-2.5-flare"]
+        assert all(not e["preview"] for e in engines)
+    audit = [e for e in env.audit.entries if e["action"] == "settings.updated"]
+    assert len(audit) == 1 and audit[0]["tenantId"] == TENANT_A
+    assert audit[0]["before"]["locale"] == "id" and audit[0]["after"]["locale"] == "en"
+    assert env.tenants.tenants[TENANT_B]["settings"]["locale"] == "id"
+
+
+async def test_preview_engine_allowed_when_enabled():
+    env = await build_env(make_settings(image_allow_preview_models=True))
+    async with env.client_for() as client:
+        res = await client.patch(
+            "/api/v1/tenant/settings",
+            json={"imageEnginesAllowed": ["gpt-image-2", "MAI-Image-2.6-Flash"]},
+        )
+        assert res.status_code == 200
+
+
+async def test_demo_cannot_change_settings(env):
+    async with demo_client(env) as demo:
+        res = await demo.patch("/api/v1/tenant/settings", json={"locale": "en"})
+        assert res.status_code == 403 and res.json()["error"]["code"] == "DEMO_READ_ONLY"
+    assert env.tenants.tenants["t-umkm-busari"]["settings"]["locale"] == "id"
+
+
+async def test_empty_patch_rejected(env):
+    async with env.client_for() as client:
+        assert (await client.patch("/api/v1/tenant/settings", json={})).status_code == 422

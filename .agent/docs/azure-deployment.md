@@ -1,6 +1,8 @@
-# Azure Deployment Guide
+# Azure Deployment Guide (inherited template, superseded)
 
-Last updated: 2026-09-19
+Last updated: 2026-09-30
+
+> **Superseded.** This page describes the removed MII Template Dashboard deployment (App Service plans, `cosmos-mii-dashboard-ai`, database `ai-me-chat` with chat, thread, agent and usage containers, key-based settings, chat smoke checks). None of that matches JagaRupa after feature 001: automatic deploys are disabled (`.github/workflows/cd.yml` is manual-only) and deployment moves to feature 002 (`specs/002-infra-deploy`): Azure Container Apps (`ca-jr-web`, `ca-jr-api`) via azd and Bicep in `RG-RnD-JagaRupa`, Cosmos db `jr` (`tenants`, `users`, `runs`, `events`, `usage_ledger`, `audit`), keyless managed identity. Use `docs/deployment/00-conventions.md` (including "Platform app settings (feature 001)") and `docs/deployment/*` as the source of truth. The content below is kept only as a reference for the inherited `infra/` folder until 002 replaces it.
 
 This guide covers the Azure resources needed to run the dashboard with chat persistence.
 

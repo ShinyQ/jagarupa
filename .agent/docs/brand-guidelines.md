@@ -1,10 +1,12 @@
 # Brand & UI Guidelines
 
-Last updated: 2026-09-27
+Last updated: 2026-09-30
+
+> JagaRupa (feature 001) keeps every design rule below. What changed is the shell: the template admin-center navigation (Chat, Playground, Agents, Models, Analytics, Logs, Users) is gone and the only surface is the seller app under `/app` (see "Shell" and "Page patterns"). All UI copy comes from `messages/{id,en}.json`; no emoji or sparkle / AI-magic icons.
 
 ## Visual direction
 
-The dashboard follows **Microsoft Fluent 2**, in the style of the Microsoft 365 admin
+The app follows **Microsoft Fluent 2**, in the style of the Microsoft 365 admin
 center, Azure portal, and Azure AI Foundry portal, carrying the **MII (Mitra Integrasi
 Informatika)** brand:
 
@@ -223,38 +225,43 @@ chrome: no axis lines, light gridlines, no gradient fills.
 - Theme is resolved **server-side** in `app/layout.tsx` from the `theme` cookie so the
   `.dark` class is present in the initial HTML (no flash, no inline script). **Light is the
   default**; dark applies only when `theme === 'dark'`. The toggle in
-  `components/layout/theme-toggle.tsx` and Settings > Appearance persist the choice via
+  `components/layout/theme-toggle.tsx` (seller header and Account page) persists the choice via
   `persistTheme()` (cookie + `localStorage`).
 - Alias tokens are declared on `:root, .dark` so they resolve per theme wherever `.dark` sits.
 
 ## Shell
 
-- **Top app bar**: full width, 48px, solid brand `bg-appbar-bg` with white content. Left: waffle / app
-  launcher icon + product name. Center: search box that opens the Cmd+K palette. Right:
-  notifications bell, settings gear, help, user avatar persona flyout.
-- **Left nav (Fluent NavDrawer)**: `bg-nav-bg` (light blue tint), section headers **Workspace** (Home, Chat,
-  Playground), **Build** (Agents, Models), **Insights** (Analytics, Logs), **Admin** (Users,
-  Settings) from `lib/nav/sections.ts` (RBAC filtering in `lib/nav/resolve-menu.ts`). The
-  selected item gets a 4px wide x 16-20px tall rounded brand bar at its left (`nav-pill`)
-  and a brand-tinted selected background (`nav-pill-surface` / `bg-nav-active-bg`) with
-  `text-nav-active-fg`. Collapse
-  hamburger at the top; collapses to a 48px icon rail; off-canvas drawer on mobile.
-- **Pages**: breadcrumb row, page title (`text-title2`), then a command bar (Fluent Toolbar:
-  New, Refresh, Export, Filter, ...) instead of scattered buttons.
+Seller surface frame (`components/layout/app-shell.tsx`), mobile first, usable on desktop:
 
-## Page patterns (admin center)
+- **Top app bar** (`components/seller/seller-header.tsx`): solid brand `bg-appbar-bg` with white
+  content: brand mark + product name, active shop (tenant) name, a demo badge for demo sessions,
+  the Ctrl/Cmd+K command palette trigger (md and wider; palette lazy loaded from
+  `components/layout/command-palette.tsx`), language toggle and theme toggle.
+- **Bottom nav** (`components/seller/bottom-nav.tsx`, below `md`): at most 5 destinations from
+  `lib/nav/seller-menu.ts` (today Beranda, Proses, Akun), 24px icons, labels always visible,
+  safe-area padding.
+- **Side nav** (`components/layout/sidebar.tsx`, `md` and wider): `bg-nav-bg` with the same
+  `SELLER_MENU`. The selected item gets a 4px wide x 16-20px tall rounded brand bar at its left
+  (`nav-pill`) and a brand-tinted selected background (`nav-pill-surface` /
+  `bg-nav-active-bg`) with `text-nav-active-fg`.
+- A skip link to `#main-content`; touch targets at least 44px.
+- **Pages**: `PageContainer` + `PageHeader` (title `text-title2`), one primary action per screen.
 
-- **Dashboards**: card-based, KPI tiles (`components/ui/stat-card.tsx`), "Recommended" and
-  "Quick actions" cards, card headers with a "View all" link.
+## Page patterns (seller surface)
+
+- **Home**: credit balance card, self-test launcher, recent runs list.
+- **Run detail**: status badge plus a live timeline from the run event stream, with a cancel
+  action while the run is open.
+- **Settings / Account**: plain forms and list rows (Fluent cards with 1px borders).
 - **Tables** (Fluent DataGrid via `components/data/data-table-shell.tsx` +
-  `pagination-bar.tsx`): 44px rows, row selection checkbox column, sortable headers, hover
-  background (`subtle-hover`), column-header command bar with a search box.
+  `pagination-bar.tsx`) and **KPI tiles** (`components/ui/stat-card.tsx`) remain the mandated
+  building blocks when a screen needs them.
 - **Details** open in right-side panels / drawers (Fluent OverlayDrawer,
-  `animate-drawer-in-right`, solid surface + `border-border-strong`), e.g. users, logs, agents.
+  `animate-drawer-in-right`, solid surface + `border-border-strong`).
 - **MessageBar** banners (status tint tokens) for info, warning, and demo read-only mode.
 - **Charts** (`components/charts/`): Fluent palette, minimal chrome, `sr-only` data fallback.
 - **Login**: Microsoft sign-in card look: centered 440px card, logo top-left inside the card,
-  "Sign in" title.
+  Entra ID and demo options, language toggle.
 - Consistent empty / loading / error states (`components/ui/state-shell.tsx`), skeletons via
   `skeleton-shimmer`. Verify light + dark, mobile widths, and long text.
 

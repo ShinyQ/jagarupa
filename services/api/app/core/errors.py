@@ -1,0 +1,127 @@
+"""Error envelope and stable error codes (contracts/error-codes.md)."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+logger = logging.getLogger(__name__)
+
+ERROR_STATUS: dict[str, int] = {
+    "UNAUTHENTICATED": 401,
+    "NO_ACCESS": 403,
+    "TENANT_FORBIDDEN": 403,
+    "ROLE_FORBIDDEN": 403,
+    "DEMO_READ_ONLY": 403,
+    "NOT_FOUND": 404,
+    "VALIDATION_ERROR": 422,
+    "INPUT_BLOCKED": 422,
+    "G1_UNAVAILABLE": 503,
+    "INSUFFICIENT_CREDITS": 402,
+    "QUEUE_FULL": 429,
+    "ENGINE_NOT_ALLOWED": 422,
+    "RUN_NOT_CANCELLABLE": 409,
+    "RUN_HISTORY_EXPIRED": 410,
+    "INTERNAL_ERROR": 500,
+}
+
+# Terminal-event codes that never appear as HTTP errors.
+EVENT_ONLY_CODES = {"SYSTEM_RESTART"}
+
+ALL_CODES = set(ERROR_STATUS) | EVENT_ONLY_CODES
+
+_DEFAULT_MESSAGES = {
+    "UNAUTHENTICATED": "Missing or invalid caller token or identity headers.",
+    "NO_ACCESS": "No active membership in any tenant.",
+    "TENANT_FORBIDDEN": "Membership missing, removed, or tenant suspended.",
+    "ROLE_FORBIDDEN": "Your role does not allow this operation.",
+    "DEMO_READ_ONLY": "Demo sessions are read-mostly; this change is not allowed.",
+    "NOT_FOUND": "Not found.",
+    "VALIDATION_ERROR": "The request is invalid.",
+    "INPUT_BLOCKED": "The input was blocked by the input gate.",
+    "G1_UNAVAILABLE": "The input gate is unavailable; the run was refused.",
+    "INSUFFICIENT_CREDITS": "Not enough credits for this run.",
+    "QUEUE_FULL": "Too many queued runs for this tenant.",
+    "ENGINE_NOT_ALLOWED": "Image engine not allowed.",
+    "RUN_NOT_CANCELLABLE": "The run already ended.",
+    "RUN_HISTORY_EXPIRED": "The run history has expired.",
+    "INTERNAL_ERROR": "Unexpected error.",
+}
+
+
+class JrError(Exception):
+    """Raised anywhere in the api; rendered as the frozen error envelope."""
+
+    def __init__(
+        self, code: str, message: str | None = None, details: dict[str, Any] | None = None
+    ) -> None:
+        if code not in ERROR_STATUS:
+            raise ValueError(f"Unknown error code {code}")
+        self.code = code
+        self.status = ERROR_STATUS[code]
+        self.message = message or _DEFAULT_MESSAGES[code]
+        self.details = details or {}
+        super().__init__(f"{code}: {self.message}")
+
+
+def error_body(code: str, message: str, details: dict[str, Any] | None = None) -> dict[str, Any]:
+    body: dict[str, Any] = {"code": code, "message": message}
+    if details:
+        body["details"] = details
+    return {"error": body}
+
+
+def _request_id(request: Request) -> str:
+    return getattr(request.state, "request_id", "") or ""
+
+
+def install_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(JrError)
+    async def _jr_error(_: Request, exc: JrError) -> JSONResponse:
+        return JSONResponse(
+            status_code=exc.status, content=error_body(exc.code, exc.message, exc.details)
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def _validation(_: Request, exc: RequestValidationError) -> JSONResponse:
+        fields: dict[str, str] = {}
+        for err in exc.errors():
+            loc = ".".join(str(part) for part in err.get("loc", ()) if part != "body")
+            fields[loc or "body"] = str(err.get("msg", "invalid"))
+        return JSONResponse(
+            status_code=422,
+            content=error_body(
+                "VALIDATION_ERROR", _DEFAULT_MESSAGES["VALIDATION_ERROR"], {"fields": fields}
+            ),
+        )
+
+    @app.exception_handler(StarletteHTTPException)
+    async def _http(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+        code = {
+            401: "UNAUTHENTICATED",
+            403: "ROLE_FORBIDDEN",
+            404: "NOT_FOUND",
+            405: "NOT_FOUND",
+            422: "VALIDATION_ERROR",
+        }.get(exc.status_code, "INTERNAL_ERROR")
+        return JSONResponse(
+            status_code=exc.status_code if exc.status_code != 405 else 404,
+            content=error_body(code, _DEFAULT_MESSAGES[code]),
+        )
+
+    @app.exception_handler(Exception)
+    async def _unexpected(request: Request, exc: Exception) -> JSONResponse:
+        logger.exception("Unhandled error", exc_info=exc)
+        return JSONResponse(
+            status_code=500,
+            content=error_body(
+                "INTERNAL_ERROR",
+                _DEFAULT_MESSAGES["INTERNAL_ERROR"],
+                {"requestId": _request_id(request)},
+            ),
+        )

@@ -1,78 +1,54 @@
-# Project Overview — MII Template Dashboard
+# Project Overview: JagaRupa
 
-Last updated: 2026-09-19
+Last updated: 2026-09-30
 
 ## Introduction
 
-**MII Template Dashboard** is a production-ready, full-stack boilerplate designed for building scalable, authenticated AI applications. It provides a robust foundation for enterprise-grade AI chat interfaces, operational dashboards, and multi-agent systems, tailored specifically for deployment on Azure infrastructure.
-
-Unlike simple AI wrappers, this project implements a true separated-frontend-backend architecture. It ensures that sensitive AI provider credentials, prompts, and database logic remain secure on the backend, while the frontend delivers a highly responsive, modern user experience.
+**JagaRupa** is an on-brand campaign image studio for Indonesian UMKM sellers only (single-seller tenants, phone first). Banking / enterprise features and any tier concept were removed by constitution v2.0.0. The repository was seeded from the MII Template Dashboard; feature 001 (`specs/001-platform-foundation`) removed the template chat, agents, playground, threads, file search and chat-usage dashboards (home, analytics, models, users, logs) and built the platform skeleton that later features extend. Feature 001 produces no imagery; campaign generation arrives with feature 006.
 
 ## Core Architecture
 
-The system is composed of three primary layers:
+1. **Web (Next.js 16 App Router)**: React 19, Tailwind CSS v4, Radix primitives, `next-intl`. One seller surface under `/app`: a mobile-first installable PWA with bottom navigation that also works on desktop (side navigation from `md` up). Server Actions serve page data; a few Route Handlers under `app/api/v1/*` exist only where a URL is required.
+2. **Api (FastAPI, Python 3.11+, `services/api`)**: internal ingress only. Vertical slices for tenancy, runs, credits, the fair queue and the G1 input gate.
+3. **Data**: Azure Cosmos DB NoSQL serverless (db `jr`) and Blob Storage with tenant-prefixed paths, accessed keyless (managed identity, or `az login` locally).
 
-1. **Frontend (Next.js 16 App Router)**
-   - Delivers a highly interactive UI built with React 19, Tailwind CSS v4, and Radix UI.
-   - Provides an authenticated dashboard shell, complex data tables, and a rich streaming chat interface using `assistant-ui`.
-   - Incorporates a Backend-for-Frontend (BFF) via `app/api/v1/*` Route Handlers, ensuring the browser never communicates directly with the backend.
+## What feature 001 delivers
 
-2. **Backend (FastAPI & Python 3.11+)**
-   - Handles all complex business logic, agent orchestration, and database interactions.
-   - Leverages the **Microsoft Agent Framework** to support multiple AI providers (Azure OpenAI, Azure AI Foundry, Anthropic, Bedrock) via a declarative YAML-based agent registry.
-   - Exposes versioned endpoints (`/api/v1/*`) tailored for the frontend proxy.
-
-3. **Data & Persistence (Azure Cosmos DB & LocalStorage)**
-   - Implements a hybrid "local-first" storage mechanism.
-   - Thread metadata and chat history are instantly saved to the browser's `localStorage` for zero-latency UX.
-   - The assistant-ui history adapter synchronizes messages through the thread API to Azure Cosmos DB, allowing cross-device continuity. The chat endpoint separately writes per-turn usage telemetry.
-
-## Key Features & Capabilities
-
-- **Multi-Agent Streaming Chat:** A flexible chat interface capable of streaming responses, rendering Markdown/Mermaid diagrams, and handling multimodal file attachments. An agent showcase welcome screen lets users discover and select from all YAML-defined agents via interactive cards with contextual starter prompts. The header `AgentPicker` dropdown allows switching agents at any time.
-- **Streaming Loading Indicators:** A three-dot bouncing animation inside the assistant bubble signals when the agent is thinking or executing a tool call. Tool calls are rendered as collapsible cards with a spinner during execution, check/error icons on completion, and expandable args/result sections.
-- **Functional Playground:** The `/playground` page runs one-shot completions against the real streaming chat backend (`POST /api/v1/chat`). Users pick an agent, supply an optional system prompt (prepended as a leading `system` message), and the SSE stream is aggregated server-side into a single response with latency timing. See `lib/actions/playground/`.
-- **Dynamic Tool Calling:** The AI agents have access to a rich `TOOL_REGISTRY` in the backend, enabling them to execute functions like generating Risk Matrices, SWOT analyses, and fetching real-time data dynamically.
-- **Robust Persistence Strategy:** The application functions smoothly even if the database is offline, automatically falling back to local cache, and seamlessly hydrating from Cosmos DB when reconnected. Failed writes queue in a durable outbox (`lib/chat/sync-outbox.ts`) and replay on reconnect.
-- **Operational Dashboards:** Redesigned Home, Analytics, Models, Users, and Logs pages built on a shared design system — KPI `StatCard` tiles, theme-aware Recharts wrappers (`components/charts/`), and a standardized data-table shell with server-side pagination. FastAPI records per-turn usage/telemetry (model, tokens, latency, estimated cost) to `chat_usage`; Analytics exposes `/overview` and `/models` aggregations over those records.
-- **Data Export & Analytics:** The analytics dashboard exports multi-format reports (Excel, PDF, consolidated CSV) via robust server-side utilities (`lib/export-utils.ts`).
-- **Enterprise Design System:** Full **light + dark** themes (initialized server-side from the `theme` cookie in `app/layout.tsx`), a ⌘K **command palette** for RBAC-filtered nav wayfinding (`components/layout/command-palette.tsx`), a named elevation scale (`shadow-elevation-1|2|3`), and section-grouped sidebar navigation (Workspace → AI → Observability → Administration → Developer). See [Brand & UI Guidelines](brand-guidelines.md).
-- **Settings:** A dedicated `/settings` page with Profile, Appearance (theme picker), API Keys, and Notifications tabs.
-- **Security & Authentication:** Features a robust authentication wrapper with signed HTTP-only cookies plus optional Entra ID (Azure AD) OAuth2. Protected routes ensure that only authorized sessions can access the dashboard and API endpoints. User identity is securely forwarded from the BFF to the backend for scoped data access.
-- **Controlled Demo Access:** The optional one-click demo session has full read access and can create a thread, persist chat messages, and stream chat. Central policy in `lib/demo/` blocks other writes (including agent CRUD, thread deletion, and file upload); disabling `DEMO_LOGIN_ENABLED` also invalidates previously issued demo sessions.
+- **Sign-in**: Microsoft Entra ID (workforce). Emails or domains in `SELLER_ALLOWLIST` get a UMKM tenant (owner membership, plan `free`) on first sign-in; others land on `/no-access`. Demo login is a flag-gated judge fallback into the seeded tenant `t-umkm-busari`.
+- **Tenancy from the token**: the active tenant lives only in the signed `jr_session` cookie. The web sends an Entra caller token plus `X-JR-*` headers; the api verifies the token and re-checks the membership on every request (`TenantContext`).
+- **Seller surface**: home (credit balance, self-test launcher, recent runs), runs list, run detail with live timeline, account (language, theme, sign out) and settings (tenant locale, image engine default and allowed engines). Plus `/login`, `/no-access` and `/offline`.
+- **Run lifecycle**: `POST /api/v1/runs` returns `202 {runId}`; events persisted with a monotonic `seq`; resumable SSE through the BFF, self-closing at about 200 s; restart recovery; cancel. The `self_test` run kind exercises the lifecycle without any model call.
+- **Credits and fair queue**: per-tenant ledger (reserve, settle, refund) and a weighted fair queue driven by YAML plan data.
+- **G1 input gate hook**: called at admission, fails closed; real checks plug in later.
+- **i18n**: Bahasa Indonesia default, English toggle, all copy in `messages/{id,en}.json`.
+- **Frozen contracts and CI**: OpenAPI snapshot, run event schema v1, MCP schema lint, i18n parity, em-dash check, seller bundle budget and cross-tenant tests on every PR, no Azure needed.
 
 ## Interaction Flow
 
 ```mermaid
 sequenceDiagram
     participant User
-    participant NextJS as Next.js UI
-    participant Proxy as Next.js BFF (app/api/v1/*)
-    participant FastAPI as FastAPI Backend
-    participant DB as Azure Cosmos DB
-    participant AI as Azure OpenAI / Foundry
+    participant Web as Next.js (Server Action / BFF)
+    participant Api as FastAPI
+    participant DB as Cosmos DB
 
-    User->>NextJS: Opens Dashboard / Chat
-    NextJS->>Proxy: Authenticated Request
-    Proxy->>FastAPI: Forwards with X-User-Id
-    FastAPI->>DB: Fetch/Persist Thread Data
-    FastAPI->>AI: Agent Execution (Tools + LLM)
-    AI-->>FastAPI: Streaming Tokens
-    FastAPI-->>Proxy: SSE Stream
-    Proxy-->>NextJS: Forward Stream
-    NextJS-->>User: Rendered Response
+    User->>Web: Start self-test on /app
+    Web->>Api: POST /api/v1/runs (caller token + X-JR-* from jr_session)
+    Api->>Api: Verify token, TenantContext, G1 gate, reserve credits
+    Api->>DB: runs + run.accepted event
+    Api-->>Web: 202 {runId}
+    User->>Web: Open /app/runs/{id} (EventSource)
+    Web->>Api: GET /api/v1/runs/{id}/events (Last-Event-ID)
+    Api-->>Web: SSE replay + live events, close at about 200 s
+    Web-->>User: Timeline updates, reconnects resume by seq
 ```
-
-## Why This Template?
-
-1. **Enterprise-Ready Defaults:** Pre-configured for Azure environments with idempotency scripts (`sync_cosmos.py`) and robust error handling.
-2. **Developer Experience:** Enforces strict type-checking, formatting (`ruff`, `eslint`), and clear folder segregation (Vertical Slices for Server Actions).
-3. **Extensibility:** The bundled default agent is YAML-backed with a code fallback, while non-default agents are managed through Cosmos-backed runtime CRUD. New features follow a predictable `Action -> Service -> Repository` pattern.
 
 ## Further Reading
 
-- [Architecture Details](architecture.md)
-- [Backend & FastAPI](backend.md)
-- [AI & Agent Integration](ai-integration.md)
+- [Architecture](architecture.md)
+- [Authentication](authentication.md)
+- [Backend](backend.md)
+- [Server Actions](server-actions.md)
+- [Development](development.md)
 - [Brand & UI Guidelines](brand-guidelines.md)
-- [Deployment Guide](azure-deployment.md)
+- Deployment conventions: `docs/deployment/00-conventions.md`

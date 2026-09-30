@@ -1,0 +1,121 @@
+"""Tenant context: the only source of tenant identity inside the api (FR-016 to FR-018).
+
+Built per request from the verified caller headers (never from bodies, queries or tool args). The
+membership is re-read on every request so removal or suspension takes effect immediately.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Annotated
+
+from fastapi import Depends, Request
+
+from app.core.caller_auth import CallerIdentity, get_caller
+from app.core.config import DEMO_TENANT_ID, DEMO_USER_ID
+from app.core.errors import JrError
+from app.tenancy.models import ROLE_PERMISSIONS, Permission, Tenant
+
+if TYPE_CHECKING:
+    from app.services import Services
+
+logger = logging.getLogger(__name__)
+
+# Writes a demo session may perform (research R17). Mirrors lib/demo/demo.config.ts.
+DEMO_WRITE_ALLOWLIST: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("POST", re.compile(r"^/api/v1/runs$")),
+    ("POST", re.compile(r"^/api/v1/runs/r-[0-9A-Za-z]{10,40}/cancel$")),
+    ("POST", re.compile(r"^/api/v1/audit/demo-refusal$")),
+)
+READ_METHODS = {"GET", "HEAD", "OPTIONS"}
+
+
+@dataclass(frozen=True)
+class TenantContext:
+    tenant_id: str
+    user_id: str
+    tenant: Tenant
+    roles: tuple[str, ...] = ("owner",)
+    demo: bool = False
+    request_id: str = ""
+    system: bool = False
+    permissions: frozenset[str] = field(default=frozenset())
+
+    @classmethod
+    def for_member(
+        cls, tenant: Tenant, user_id: str, roles: list[str], demo: bool, request_id: str
+    ) -> TenantContext:
+        perms = frozenset(p for role in roles for p in ROLE_PERMISSIONS.get(role, ()))
+        return cls(
+            tenant_id=tenant.tenant_id,
+            user_id=user_id,
+            tenant=tenant,
+            roles=tuple(roles),
+            demo=demo,
+            request_id=request_id,
+            permissions=perms,
+        )
+
+    @classmethod
+    def system_for(cls, tenant: Tenant) -> TenantContext:
+        """Context for platform jobs (restart recovery, provisioning); actor `system`."""
+        return cls(
+            tenant_id=tenant.tenant_id,
+            user_id="system",
+            tenant=tenant,
+            roles=(),
+            system=True,
+            permissions=frozenset(p for perms in ROLE_PERMISSIONS.values() for p in perms),
+        )
+
+    def require(self, permission: Permission) -> None:
+        if permission not in self.permissions:
+            raise JrError("ROLE_FORBIDDEN", details={"required": [permission]})
+
+
+def demo_may_write(method: str, path: str) -> bool:
+    return any(method == m and pattern.match(path) for m, pattern in DEMO_WRITE_ALLOWLIST)
+
+
+async def resolve_tenant_context(
+    services: Services, caller: CallerIdentity, method: str, route: str
+) -> TenantContext:
+    settings = services.settings
+    if caller.demo:
+        if not settings.demo_login_enabled:
+            raise JrError("UNAUTHENTICATED", "Demo login is disabled.")
+        if caller.user_id != DEMO_USER_ID or caller.tenant_id != DEMO_TENANT_ID:
+            raise JrError("TENANT_FORBIDDEN")
+    if caller.tenant_id is None:
+        raise JrError("NO_ACCESS")
+
+    tenant = await services.tenants.system_get_tenant(caller.tenant_id)
+    membership = await services.tenants.system_get_membership(caller.tenant_id, caller.user_id)
+    if tenant is None or membership is None or membership.status != "active":
+        raise JrError("TENANT_FORBIDDEN")
+    if tenant.status == "suspended":
+        raise JrError("TENANT_FORBIDDEN", "Tenant suspended.", {"reason": "suspended"})
+    if caller.demo and not tenant.demo:
+        raise JrError("TENANT_FORBIDDEN")
+
+    ctx = TenantContext.for_member(
+        tenant, caller.user_id, list(membership.roles), caller.demo, caller.request_id
+    )
+    if ctx.demo and method not in READ_METHODS and not demo_may_write(method, route):
+        await services.audit.record(
+            ctx, "demo.refused", target=f"{method} {route}", after={"layer": "api"}
+        )
+        raise JrError("DEMO_READ_ONLY")
+    return ctx
+
+
+async def get_tenant_context(
+    request: Request, caller: Annotated[CallerIdentity, Depends(get_caller)]
+) -> TenantContext:
+    services: Services = request.app.state.services
+    return await resolve_tenant_context(services, caller, request.method.upper(), request.url.path)
+
+
+TenantCtx = Annotated[TenantContext, Depends(get_tenant_context)]

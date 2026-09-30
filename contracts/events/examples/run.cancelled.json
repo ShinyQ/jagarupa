@@ -1,0 +1,1 @@
+{"v":1,"id":"7","runId":"r-01J9ZK3Q7M8N2P4R6T8V0X2Y4A","seq":7,"type":"run.cancelled","ts":"2026-09-30T02:01:30Z","data":{"state":"cancelled","reason":"user_cancelled","credits":{"reserved":1,"actual":0,"refunded":1}}}

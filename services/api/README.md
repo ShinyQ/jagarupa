@@ -1,56 +1,28 @@
-# AI-ME Template API (FastAPI)
+# JagaRupa api (FastAPI)
 
-Python stack: **[uv](https://docs.astral.sh/uv/)** for environments and lockfile, **[ruff](https://docs.astral.sh/ruff/)** for linting and formatting.
-
-## Setup
-
-```bash
-cd services/api
-uv sync                    # creates .venv and installs deps + dev (ruff)
-cp .env.example .env
-```
-
-For local-only development, set `SKIP_DATABASE=true`; thread persistence, agent CRUD, analytics, logs, models, and users require Cosmos DB. Real chat still requires one configured AI provider (`DEFAULT_PROVIDER`, `DEFAULT_MODEL`, and its endpoint/credentials or managed identity). When Cosmos is enabled, configure its endpoint/database/container settings and credentials or managed identity. Never expose database or provider credentials to the frontend.
-
-## Run
+Internal service behind the Next.js BFF (browsers never call it). Feature 001 provides tenancy,
+the run lifecycle with resumable SSE, credits, the fair queue and the G1 input gate hook.
 
 ```bash
-uv run uvicorn main:app --reload --port 8000
+uv sync
+uv run uvicorn main:app --reload --port 8000     # needs services/api/.env (see .env.example)
+uv run ruff check app
+uv run pytest -q                                  # contract, tenancy, runs, credits, queue (no Azure)
+uv run python -m scripts.export_openapi           # regenerate contracts/openapi/api.snapshot.json
+uv run python -m scripts.seed_demo_tenants        # idempotent demo tenant t-umkm-busari
+uv run python -m scripts.sync_cosmos --dry-run    # expected Cosmos layout
+JR_LIVE_TESTS=1 uv run pytest -q -m live          # same guarantees against dev Cosmos (after 002)
 ```
 
-## HTTP API
+Layout (vertical slices):
 
-Browser-facing BFF handlers authenticate the signed session and send `X-User-Id` (plus `X-User-Email` where needed) to FastAPI. Most data endpoints require this BFF-provided `X-User-Id` header.
-
-| Method and path                                      | Notes                                                                           |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `GET /health`                                        | Unversioned probe                                                               |
-| `GET /api/v1/hello`                                  | Sample envelope with `data` + `meta.requestId`                                  |
-| `GET /api/v1/items`                                  | Paged sample list                                                               |
-| `POST /api/v1/chat`                                  | Agent Framework SSE chat; records usage telemetry but does not persist messages |
-| `GET /api/v1/agents`                                 | Active agent summaries                                                          |
-| `GET /api/v1/capabilities`                           | Multimodal and file-search limits                                               |
-| `GET /api/v1/admin/agents/available-tools`           | Registered tool metadata                                                        |
-| `GET, POST /api/v1/admin/agents`                     | List/create non-default agents                                                  |
-| `GET, PUT, DELETE /api/v1/admin/agents/{name}`       | Read/update/delete a non-default agent                                          |
-| `GET, POST /api/v1/threads`                          | List or upsert user-scoped thread metadata                                      |
-| `DELETE /api/v1/threads/{thread_id}`                 | Soft-delete metadata and clean file-search resources; analytics remain          |
-| `GET, POST /api/v1/threads/{thread_id}/messages`     | List or idempotently upsert rich message history                                |
-| `GET, POST /api/v1/threads/{thread_id}/files`        | List/upload thread-search files                                                 |
-| `DELETE /api/v1/threads/{thread_id}/files/{file_id}` | Remove a thread-search file                                                     |
-| `GET /api/v1/analytics/overview?range=30d`           | Usage KPI summary                                                               |
-| `GET /api/v1/analytics/models?range=30d`             | Model usage/token/cost summary                                                  |
-| `GET /api/v1/logs`                                   | Paginated per-turn usage logs                                                   |
-| `GET /api/v1/models`                                 | Observed/configured model summaries                                             |
-| `GET /api/v1/users`                                  | Paginated user directory                                                        |
-
-## Lint and format
-
-```bash
-uv run ruff check .
-uv run ruff format .
-```
-
-## Lockfile
-
-- **`uv.lock`** — commit this; reproduce installs with `uv sync --frozen` in CI.
+| Path | Purpose |
+|---|---|
+| `app/core/` | settings with model guardrails, error envelope, caller token verification, telemetry |
+| `app/tenancy/` | `TenantContext` dependency, repositories, allowlist provisioning, settings, audit, blob paths, engine catalog |
+| `app/runs/` | run models, event store, SSE, service, registry, restart recovery, run kinds (`self_test`) |
+| `app/credits/` | ledger (reserve, settle, refund) and plan/price config |
+| `app/queue/` | weighted fair queue |
+| `app/guardrails/` | G1 input gate hook (fail closed) |
+| `config/` | `platform.yaml` (plans, prices), `image_engines.yaml` (catalog) |
+| `tests/` | contract and cross-tenant suites with in-process repository doubles (tests only) |

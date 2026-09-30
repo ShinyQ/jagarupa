@@ -1,6 +1,3 @@
-@import "@assistant-ui/react-markdown/styles/dot.css" layer(base);
-@import "katex/dist/katex.min.css" layer(base);
-
 @import "tailwindcss";
 
 @plugin "tailwindcss-animate";
@@ -306,7 +303,7 @@
   --animate-accordion-down: accordion-down 200ms cubic-bezier(0.1, 0.9, 0.2, 1);
   --animate-accordion-up: accordion-up 150ms cubic-bezier(0.9, 0.1, 1, 0.2);
   --animate-fade-in: fade-in 200ms cubic-bezier(0.33, 0, 0.67, 1) both;
-  --animate-login-enter: login-enter 280ms cubic-bezier(0.1, 0.9, 0.2, 1) both;
+  --animate-login-enter: login-enter 240ms cubic-bezier(0.1, 0.9, 0.2, 1) both;
   --animate-fade-out: fade-out 150ms cubic-bezier(0.9, 0.1, 1, 0.2) both;
   --animate-enter: ds-enter 200ms cubic-bezier(0.1, 0.9, 0.2, 1) both;
   --animate-slide-in-right: drawer-in-right 300ms cubic-bezier(0.1, 0.9, 0.2, 1)
@@ -1040,35 +1037,6 @@
   }
 }
 
-@keyframes chat-dot-bounce {
-  0%,
-  80%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.35;
-  }
-  40% {
-    transform: translateY(-4px);
-    opacity: 1;
-  }
-}
-
-/* Suppress the default assistant-ui streaming cursor. We render our own
-   AssistantRunningIndicator (three bouncing dots) inside the bubble. */
-:where(.aui-md[data-status="running"]):empty::after {
-  content: none !important;
-  animation: none !important;
-  margin: 0 !important;
-}
-
-.chat-loading-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background-color: hsl(var(--muted-foreground));
-  animation: chat-dot-bounce 1.2s var(--curve-easy-ease) infinite;
-}
-
 /* Respect the user's reduced-motion preference (WCAG 2.3.3). Animations and
    transitions collapse to a near-instant tick so essential state changes still
    resolve, but no looping/translating motion plays. */
@@ -1086,7 +1054,6 @@
 
   .shimmer,
   .skeleton-shimmer,
-  .chat-loading-dot,
   .stagger > *,
   .animate-enter,
   .animate-fade-in,
@@ -1095,4 +1062,12 @@
   .nav-pill {
     animation: none !important;
   }
+}
+
+/* Native controls (select, checkbox, radio, scrollbars) follow the theme. */
+:root {
+  color-scheme: light;
+}
+.dark {
+  color-scheme: dark;
 }

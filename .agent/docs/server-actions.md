@@ -1,56 +1,57 @@
 # Server Actions & Mutation Patterns
 
-Last updated: 2026-09-19
+Last updated: 2026-09-30
 
-Next.js Server Actions are the default interface for page-oriented reads and mutations. Their domain slices call FastAPI directly through server-only `internalFetch`/`internalJson`; they do not loop through the browser-facing BFF.
+Server Actions are the default interface for seller page reads and mutations. They call the api directly through server-only `internalFetch` / `apiJson` (`lib/api-client/`); they never loop through the browser-facing BFF.
 
 ## 1. Vertical Slices
 
-Domains live under `lib/actions/<domain>/`, such as `analytics`, `auth`, `logs`, `models`, `playground`, and `users`:
+| Slice | Files | Exposes |
+| --- | --- | --- |
+| `auth` | `auth.actions.ts`, `auth.service.ts`, `auth.repository.ts` (`jr_session`), `auth.types.ts` | `signOutAction`, `getCurrentUser`, `readSession` / `writeSession` / `clearSession` |
+| `tenancy` | `tenancy.actions.ts`, `settings.actions.ts`, `tenancy.service.ts`, `tenancy.types.ts` | `getTenantContext`, `getSettingsData`, `updateTenantSettings`; `resolveIdentity` (sign-in only) |
+| `runs` | `runs.actions.ts`, `runs.types.ts` | `startSelfTestRun`, `getRun`, `listRuns`, `cancelRun`; run and event types, `RUN_ID_PATTERN` |
+| `credits` | `credits.actions.ts`, `credits.types.ts` | `getCredits` |
+| `preferences` | `preferences.actions.ts` | `setLocaleAction` (writes the `jr_locale` cookie) |
 
-1. `{domain}.actions.ts` exposes `use server` functions and wraps results.
-2. `{domain}.service.ts` owns orchestration and calls `internalFetch` or `internalJson` when FastAPI owns the data.
-3. `{domain}.repository.ts` is optional and is used only when the domain has a distinct persistence boundary; not every slice has one.
-4. `{domain}.types.ts` defines domain contracts.
+Pattern: `{domain}.actions.ts` holds `"use server"` functions wrapped in `withActionResult()`; a `{domain}.service.ts` holds orchestration when needed; `{domain}.types.ts` holds contracts (aligned with `lib/api-client/generated/schema.d.ts`). A repository file exists only when the slice owns persistence (the session cookie). `lib/actions/index.ts` re-exports the shared infrastructure only.
 
-The existing actions cover reads and mutations: analytics/log/model/user reads, authentication, playground chat, example data, and demo background jobs.
+Actions never accept a tenant id; `internalFetch` adds identity from the session. Validate and clamp inputs in the action (for example the self-test duration) and call `revalidatePath` after mutations.
 
 ## 2. `ActionResult<T>`
 
-`lib/actions/action-result.ts` defines the actual discriminated union:
+`lib/actions/action-result.ts`:
 
 ```typescript
 export type ActionResult<T> =
   | { ok: true; data: T }
-  | {
-      ok: false;
-      error: {
-        message: string;
-        code:
-          "VALIDATION" | "NOT_FOUND" | "CONFLICT" | "FORBIDDEN" | "INTERNAL";
-        referenceId?: string;
-        fieldErrors?: Record<string, string[]>;
-      };
-    };
+  | { ok: false; error: ActionErrorPayload };
+
+export interface ActionErrorPayload {
+  code: ActionErrorCode; // = ApiErrorCode (UNAUTHENTICATED, NO_ACCESS, DEMO_READ_ONLY, INSUFFICIENT_CREDITS, ...)
+  message: string;       // developer fallback only
+  details?: Record<string, unknown>;
+  referenceId?: string;
+}
 ```
 
-`withActionResult()` maps thrown errors into this envelope. Unexpected failures receive an `INTERNAL` code and server-side reference ID; clients use `unwrapActionResult()` only when exception-style handling is appropriate.
-
-`withRequiredScopes()` composes the same result handling with an RBAC check. It loads the authenticated user, verifies every required scope through `requireScopes()`, and invokes the action callback only after authorization succeeds.
+- `withActionResult(fn)` (`middleware.actions.ts`) never throws to the client. `ApiError` (from `apiJson`) and `ActionError` keep their code and details; `DemoReadOnlyError` becomes `DEMO_READ_ONLY`; anything else becomes `INTERNAL_ERROR` with a logged `referenceId`.
+- Throw `ActionError(code)` from a service to return a specific code without calling the api.
+- The UI renders errors from the `errors.<CODE>` message keys via `localizeError()` (`lib/i18n/error-message.ts`), with detail lines such as `{available, required}` for `INSUFFICIENT_CREDITS`. Every code in `specs/001-platform-foundation/contracts/error-codes.md` must exist in both message files (checked by `scripts/check-i18n.mjs`).
 
 ## 3. Server Action vs BFF Route
 
-- **Server Action:** Use for internal RSC/form reads and mutations. Services call FastAPI directly through `internalFetch`/`internalJson`, which reject absolute URLs, add `X-Request-Id`, disable caching, and enforce the demo-session mutation policy.
-- **BFF Route Handler:** Use when the browser or a library requires an addressable URL, including SSE chat, OAuth callbacks, thread-history adapters, uploads, and job streams. Shared proxy handlers use `proxyToBackend()`.
+- **Server Action**: RSC and form reads and mutations (everything on `/app`).
+- **BFF Route Handler**: only when a URL is required: the run SSE proxy `app/api/v1/runs/[id]/events` (consumed by `EventSource`), Entra start/callback, demo sign-in, logout and `app/api/v1/health`. Use `proxyToBackend()`; keep handlers thin.
 
 ```mermaid
 flowchart LR
     Page[RSC or form] --> Action[Server Action]
-    Action --> Service[Domain service]
-    Service --> Client[internalFetch/internalJson]
+    Action --> Client[internalFetch / apiJson]
+    ES[EventSource in use-run-events] --> BFF[app/api/v1/runs/id/events]
+    BFF --> Proxy[proxyToBackend stream mode]
+    Proxy --> Client
     Client --> API[FastAPI]
-    Browser[Browser adapter/SSE] --> BFF[app/api/v1 route]
-    BFF --> Client
 ```
 
 ## Related Documentation

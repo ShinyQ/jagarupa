@@ -1,72 +1,73 @@
 # Authentication & Authorization
 
-Last updated: 2026-09-19
+Last updated: 2026-09-30
 
-The Next.js server owns all browser sessions and forwards trusted identity to FastAPI. Three sign-in paths share the same signed `template_session` cookie but produce distinct identities and permissions.
+The Next.js server owns every browser session. FastAPI never reads browser cookies: it trusts only calls from the web identity (verified Entra token) and derives the tenant from headers the web builds out of the signed session.
 
-## 1. Session Types
+## 1. Sign-in Paths
 
-| Flow               | Entry point                                                 | Session identity and role                                  | Notes                                                                                              |
-| ------------------ | ----------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Email              | `loginResultAction()` in `lib/actions/auth/auth.actions.ts` | `user:<normalized-email>`, `user`                          | Template-only email flow; it validates email format but does not verify the submitted password.    |
-| Microsoft Entra ID | `GET /api/v1/auth/entra/start` and callback                 | `entra:<oid>`, `admin`                                     | Requires all `ENTRA_*` settings; callback exchanges the code and writes the common session cookie. |
-| Demo Login         | `POST /api/v1/auth/demo`                                    | Fixed `user:demo`, `demo@mii.co.id`, `admin`, `demo: true` | Default-on controlled demo access with centralized mutation restrictions.                          |
+| Flow | Entry point | Session identity | Notes |
+| --- | --- | --- | --- |
+| Microsoft Entra ID (workforce) | `GET /api/v1/auth/entra/start`, callback `app/api/auth/callback/azure-ad/route.ts` | `u-<hash of issuer and subject>`, provider `entra` | Needs `ENTRA_*` settings; without them the login page shows the option as unavailable and the start route redirects with `entra_unavailable`. |
+| Demo login | `POST /api/v1/auth/demo` | `u-demo`, tenant `t-umkm-busari`, `demo: true` | Judge fallback; same-origin POST; flag-gated. |
 
-`lib/actions/auth/auth.repository.ts` signs HMAC session payloads with `AUTH_SESSION_SECRET`, writes an HTTP-only, same-site cookie, and applies a seven-day TTL. Production startup paths that read or write a session fail if `AUTH_SESSION_SECRET` is absent; development derives a process-local fallback and logs a warning.
+There is no email/password, External ID or Google sign-in.
 
-## 2. Demo Flag and Enforcement
+Both flows call `resolveIdentity()` (`lib/actions/tenancy/tenancy.service.ts`), which posts to the api `POST /api/v1/identity/resolve` (the only call allowed before a session exists). The api upserts the user and, on first Entra ID sign-in of an email or domain in `SELLER_ALLOWLIST`, provisions a single-seller tenant (owner membership, plan `free`, starting grant) and audits it. The web then writes `jr_session` and redirects to `/app`, or to `/no-access` when there is no active tenant. The callback validates `state` and `nonce` cookies and requires a verified email (`unverified_email` otherwise).
 
-`DEMO_LOGIN_ENABLED` is enabled unless its trimmed, case-insensitive value is `false` or `0`. Disabling it has three effects:
+## 2. Session Cookie
 
-1. `app/(public)/login/page.tsx` hides the Demo Login button.
-2. `app/api/v1/auth/demo/route.ts` returns 403.
-3. `decodeSession()` rejects already-issued cookies marked `demo: true`.
+`lib/actions/auth/auth.repository.ts` writes the HTTP-only, same-site `jr_session` cookie: a base64url JSON payload plus an HMAC-SHA256 signature with `AUTH_SESSION_SECRET`.
 
-The demo endpoint enforces same-origin requests before issuing the cookie. The fixed admin role exposes the complete navigation for evaluation; it does not grant unrestricted writes.
+- Payload (`lib/types/session.ts`): `v: 1`, `userId`, `provider` (`entra` or `demo`), `email`, `name`, `activeTenantId` (or `null`), `demo`, `iat`, `exp`.
+- TTL: 7 days, demo 12 hours. Roles are never stored in the cookie; read them from `GET /api/v1/me`.
+- Production fails without `AUTH_SESSION_SECRET`; development derives a process-local fallback and logs a warning.
+- `POST /api/v1/auth/logout` (same-origin) clears the cookie and returns to `/login`.
 
-`lib/api-client/internal-fetch.ts` calls `assertDemoCanWrite()` for every backend request, including calls made directly by Server Actions. Demo sessions may use `GET`, `HEAD`, and `OPTIONS`, plus only these writes:
+## 3. Route Protection
 
-- `POST /api/v1/chat`
-- `POST /api/v1/threads`
-- `POST /api/v1/threads/{id}/messages`
+- `proxy.ts` redirects `/app` requests without a `jr_session` cookie to `/login` (optimistic only).
+- `app/(seller)/app/layout.tsx` verifies the session and loads the tenant context through `getTenantContext()`; `UNAUTHENTICATED` goes to `/login`, `NO_ACCESS` or `TENANT_FORBIDDEN` go to `/no-access`.
+- Route Handlers use `requireAuthenticatedUser()` (`lib/auth/require-auth.ts`), usually through `proxyToBackend()`.
 
-Agent CRUD, thread deletion, file upload/deletion, and all other mutations throw `DemoReadOnlyError` and surface as HTTP/ActionResult 403 responses.
+## 4. Web to Api Trust
 
 ```mermaid
 sequenceDiagram
-    participant Browser
-    participant DemoRoute as POST /api/v1/auth/demo
-    participant Session as auth.repository.ts
-    participant Internal as internalFetch
-    participant API as FastAPI
-    Browser->>DemoRoute: same-origin POST
-    DemoRoute->>Session: writeDemoSession()
-    Session-->>Browser: signed cookie with demo=true
-    Browser->>Internal: authenticated read or write
-    Internal->>Session: decode and validate flag
-    alt read or allowlisted POST
-        Internal->>API: forward request
-    else other mutation
-        Internal-->>Browser: 403 Demo mode is read-only
+    participant Web as internalFetch (web)
+    participant Caller as get_caller (api)
+    participant Ctx as get_tenant_context (api)
+    participant DB as Cosmos tenants
+
+    Web->>Web: read jr_session, drop inbound identity headers
+    Web->>Caller: Bearer token (API_AUDIENCE) + X-JR-User-Id, X-JR-Tenant-Id, X-JR-Demo, X-Request-Id
+    Caller->>Caller: verify JWKS signature, issuer, audience, trusted oid
+    Caller->>Ctx: CallerIdentity (only after the token is valid)
+    Ctx->>DB: load tenant + membership (every request)
+    alt active member, tenant active
+        Ctx-->>Web: handler runs with TenantContext
+    else missing, removed or suspended
+        Ctx-->>Web: 403 TENANT_FORBIDDEN (or NO_ACCESS without tenant)
     end
 ```
 
-## 3. Route Protection and Identity Propagation
+- The web acquires the token with `DefaultAzureCredential` for `${API_AUDIENCE}/.default` (managed identity `id-jr-web` in Azure, `az login` locally) and caches it (`lib/api-client/caller-token.ts`). Without `API_AUDIENCE` calls go without a token and the api answers 401.
+- The api accepts only object ids in `API_TRUSTED_CALLER_OIDS` for issuer `AZURE_TENANT_ID` and audience `API_AUDIENCE`. Header formats are validated (`u-...`, `t-...`, `0|1`).
+- Permissions: `TenantContext.require()` checks role permissions (`owner`: `runs.start`, `runs.cancel`, `settings.update`), else 403 `ROLE_FORBIDDEN`.
 
-`app/(authenticated)/layout.tsx` redirects missing or invalid sessions to `/login`. Server Actions use the shared auth/action wrappers as required by their domain. BFF handlers call `requireAuthenticatedUser()` and forward identity as `X-User-Id` and, where needed, `X-User-Email`; FastAPI does not read browser cookies.
+## 5. Demo Flag and Write Policy
 
-Backend ingress must therefore be restricted to trusted callers. User-scoped repositories use `X-User-Id` to isolate thread and message records.
+`DEMO_LOGIN_ENABLED` is on unless its trimmed, case-insensitive value is `false` or `0` (web and api read it). Turning it off:
 
-## 4. Microsoft Entra ID
+1. hides the demo option on `/login`;
+2. makes `POST /api/v1/auth/demo` return 403;
+3. makes the session decoder reject cookies with `demo: true`;
+4. makes the api reject demo callers.
 
-The Microsoft button is always rendered by `app/(public)/login/login-client.tsx`. Configuration is validated only when `app/api/v1/auth/entra/start/route.ts` is requested; missing settings produce a `CONFIG_ERROR` response rather than hiding the button.
-
-`lib/auth/entra.ts` builds the authorization URL, exchanges the callback code, and decodes identity claims. `app/api/auth/callback/azure-ad/route.ts` validates the state cookie, completes the exchange, writes the standard session, and redirects to `/home`.
-
-Required frontend settings are `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET`, and `ENTRA_REDIRECT_URI`.
+Demo sessions may read everything their tenant can read. Writes are limited to the allowlist in `lib/demo/demo.config.ts` (mirrored in `services/api/app/tenancy/context.py`): `POST /api/v1/runs`, `POST /api/v1/runs/{id}/cancel`, `POST /api/v1/audit/demo-refusal`. `internalFetch` throws `DemoReadOnlyError` for any other write (surfaced as 403 `DEMO_READ_ONLY` in `ActionResult` or BFF responses) and reports it to the audit endpoint; the api refuses and audits the same writes independently. The api also rejects demo callers whose user or tenant is not `u-demo` / `t-umkm-busari`.
 
 ## Related Documentation
 
 - [Architecture](architecture.md)
 - [Server Actions](server-actions.md)
-- [Development](development.md)
+- [Backend](backend.md)

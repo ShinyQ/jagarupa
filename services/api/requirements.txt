@@ -2,26 +2,15 @@
 #    uv export --no-hashes --no-dev --format requirements-txt
 agent-detector==2.0.0
     # via fastapi-cloud-cli
-agent-framework-anthropic==1.0.0b260918
-    # via ai-me-template-api
-agent-framework-bedrock==1.0.0b260918
-    # via ai-me-template-api
 agent-framework-core==1.19.0
     # via
-    #   agent-framework-anthropic
-    #   agent-framework-bedrock
-    #   agent-framework-declarative
     #   agent-framework-foundry
     #   agent-framework-openai
-    #   ai-me-template-api
-agent-framework-declarative==1.1.0
-    # via ai-me-template-api
+    #   jagarupa-api
 agent-framework-foundry==1.13.1
-    # via ai-me-template-api
+    # via jagarupa-api
 agent-framework-openai==1.14.4
-    # via
-    #   agent-framework-foundry
-    #   ai-me-template-api
+    # via agent-framework-foundry
 aiohappyeyeballs==2.7.1
     # via aiohttp
 aiohttp==3.14.3
@@ -34,19 +23,21 @@ annotated-doc==0.0.5
     #   typer
 annotated-types==0.8.0
     # via pydantic
-anthropic==0.116.0
-    # via agent-framework-anthropic
 anyio==4.15.1
     # via
-    #   anthropic
     #   httpx
     #   httpx2
     #   openai
     #   sse-starlette
     #   starlette
     #   watchfiles
+asgiref==3.12.1
+    # via opentelemetry-instrumentation-asgi
 attrs==26.1.0
-    # via aiohttp
+    # via
+    #   aiohttp
+    #   jsonschema
+    #   referencing
 azure-ai-inference==1.0.0b9
     # via agent-framework-foundry
 azure-ai-projects==2.6.1
@@ -55,43 +46,45 @@ azure-core==1.41.0
     # via
     #   azure-ai-inference
     #   azure-ai-projects
+    #   azure-core-tracing-opentelemetry
     #   azure-cosmos
     #   azure-identity
+    #   azure-monitor-opentelemetry
+    #   azure-monitor-opentelemetry-exporter
     #   azure-storage-blob
+    #   msrest
+azure-core-tracing-opentelemetry==1.0.0b13
+    # via azure-monitor-opentelemetry
 azure-cosmos==4.17.1
-    # via ai-me-template-api
+    # via jagarupa-api
 azure-identity==1.25.3
     # via
-    #   ai-me-template-api
     #   azure-ai-projects
+    #   azure-monitor-opentelemetry-exporter
+    #   jagarupa-api
+azure-monitor-opentelemetry==1.8.10
+    # via jagarupa-api
+azure-monitor-opentelemetry-exporter==1.0.0b57
+    # via azure-monitor-opentelemetry
 azure-storage-blob==12.30.3
-    # via azure-ai-projects
-boto3==1.43.103
-    # via agent-framework-bedrock
-botocore==1.43.103
     # via
-    #   agent-framework-bedrock
-    #   boto3
-    #   s3transfer
+    #   azure-ai-projects
+    #   jagarupa-api
 certifi==2026.7.22
     # via
     #   httpcore
     #   httpx
+    #   msrest
     #   requests
     #   sentry-sdk
-cffi==2.0.0 ; python_full_version < '3.14' or platform_python_implementation != 'PyPy'
-    # via
-    #   clr-loader
-    #   cryptography
-    #   powerfx
+cffi==2.0.0 ; platform_python_implementation != 'PyPy'
+    # via cryptography
 charset-normalizer==3.5.1
     # via requests
 click==8.5.0
     # via
     #   rich-toolkit
     #   uvicorn
-clr-loader==0.2.10 ; python_full_version < '3.14'
-    # via pythonnet
 colorama==0.4.6 ; sys_platform == 'win32'
     # via typer
 cryptography==50.0.1
@@ -102,18 +95,14 @@ cryptography==50.0.1
     #   pyjwt
 detect-installer==0.2.1
     # via fastapi-cloud-cli
-distro==1.9.0
-    # via anthropic
 dnspython==2.8.0
     # via email-validator
-docstring-parser==0.18.0
-    # via anthropic
 email-validator==2.3.0
     # via
     #   fastapi
     #   pydantic
 fastapi==0.141.1
-    # via ai-me-template-api
+    # via jagarupa-api
 fastapi-cli==0.0.32
     # via fastapi
 fastapi-cloud-cli==0.26.0
@@ -139,9 +128,7 @@ httptools==0.8.0
     # via uvicorn
 httpx==0.28.1
     # via
-    #   agent-framework-declarative
     #   agent-framework-foundry
-    #   anthropic
     #   fastapi
     #   fastapi-cloud-cli
 httpx2==2.13.1
@@ -161,16 +148,15 @@ isodate==0.7.2
     #   azure-ai-inference
     #   azure-ai-projects
     #   azure-storage-blob
+    #   msrest
 jinja2==3.1.6
     # via fastapi
 jiter==0.17.0
-    # via
-    #   anthropic
-    #   openai
-jmespath==1.1.0
-    # via
-    #   boto3
-    #   botocore
+    # via openai
+jsonschema==4.26.0
+    # via jagarupa-api
+jsonschema-specifications==2025.9.1
+    # via jsonschema
 markdown-it-py==4.2.0
     # via rich
 markupsafe==3.0.3
@@ -185,28 +171,127 @@ msal-extensions==1.3.1
     # via azure-identity
 msgspec==0.21.1
     # via agent-framework-core
+msrest==0.7.1
+    # via azure-monitor-opentelemetry-exporter
 multidict==6.9.1
     # via
     #   aiohttp
     #   yarl
+oauthlib==4.0.0
+    # via requests-oauthlib
 openai==3.19.2
     # via
     #   agent-framework-openai
     #   azure-ai-projects
-opentelemetry-api==1.45.0
-    # via agent-framework-core
-powerfx==0.0.34 ; python_full_version < '3.14'
-    # via agent-framework-declarative
+opentelemetry-api==1.44.0
+    # via
+    #   agent-framework-core
+    #   azure-core-tracing-opentelemetry
+    #   azure-monitor-opentelemetry-exporter
+    #   opentelemetry-instrumentation
+    #   opentelemetry-instrumentation-asgi
+    #   opentelemetry-instrumentation-dbapi
+    #   opentelemetry-instrumentation-django
+    #   opentelemetry-instrumentation-fastapi
+    #   opentelemetry-instrumentation-flask
+    #   opentelemetry-instrumentation-httpx
+    #   opentelemetry-instrumentation-logging
+    #   opentelemetry-instrumentation-psycopg2
+    #   opentelemetry-instrumentation-requests
+    #   opentelemetry-instrumentation-urllib
+    #   opentelemetry-instrumentation-urllib3
+    #   opentelemetry-instrumentation-wsgi
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
+opentelemetry-instrumentation==0.65b0
+    # via
+    #   opentelemetry-instrumentation-asgi
+    #   opentelemetry-instrumentation-dbapi
+    #   opentelemetry-instrumentation-django
+    #   opentelemetry-instrumentation-fastapi
+    #   opentelemetry-instrumentation-flask
+    #   opentelemetry-instrumentation-httpx
+    #   opentelemetry-instrumentation-logging
+    #   opentelemetry-instrumentation-psycopg2
+    #   opentelemetry-instrumentation-requests
+    #   opentelemetry-instrumentation-urllib
+    #   opentelemetry-instrumentation-urllib3
+    #   opentelemetry-instrumentation-wsgi
+    #   opentelemetry-resource-detector-azure
+opentelemetry-instrumentation-asgi==0.65b0
+    # via opentelemetry-instrumentation-fastapi
+opentelemetry-instrumentation-dbapi==0.65b0
+    # via opentelemetry-instrumentation-psycopg2
+opentelemetry-instrumentation-django==0.65b0
+    # via azure-monitor-opentelemetry
+opentelemetry-instrumentation-fastapi==0.65b0
+    # via azure-monitor-opentelemetry
+opentelemetry-instrumentation-flask==0.65b0
+    # via azure-monitor-opentelemetry
+opentelemetry-instrumentation-httpx==0.65b0
+    # via azure-monitor-opentelemetry
+opentelemetry-instrumentation-logging==0.65b0
+    # via azure-monitor-opentelemetry
+opentelemetry-instrumentation-psycopg2==0.65b0
+    # via azure-monitor-opentelemetry
+opentelemetry-instrumentation-requests==0.65b0
+    # via azure-monitor-opentelemetry
+opentelemetry-instrumentation-urllib==0.65b0
+    # via azure-monitor-opentelemetry
+opentelemetry-instrumentation-urllib3==0.65b0
+    # via azure-monitor-opentelemetry
+opentelemetry-instrumentation-wsgi==0.65b0
+    # via
+    #   opentelemetry-instrumentation-django
+    #   opentelemetry-instrumentation-flask
+opentelemetry-resource-detector-azure==0.3.0
+    # via azure-monitor-opentelemetry
+opentelemetry-sdk==1.44.0
+    # via
+    #   azure-monitor-opentelemetry
+    #   azure-monitor-opentelemetry-exporter
+    #   opentelemetry-resource-detector-azure
+opentelemetry-semantic-conventions==0.65b0
+    # via
+    #   opentelemetry-instrumentation
+    #   opentelemetry-instrumentation-asgi
+    #   opentelemetry-instrumentation-dbapi
+    #   opentelemetry-instrumentation-django
+    #   opentelemetry-instrumentation-fastapi
+    #   opentelemetry-instrumentation-flask
+    #   opentelemetry-instrumentation-httpx
+    #   opentelemetry-instrumentation-logging
+    #   opentelemetry-instrumentation-requests
+    #   opentelemetry-instrumentation-urllib
+    #   opentelemetry-instrumentation-urllib3
+    #   opentelemetry-instrumentation-wsgi
+    #   opentelemetry-sdk
+opentelemetry-util-http==0.65b0
+    # via
+    #   opentelemetry-instrumentation-asgi
+    #   opentelemetry-instrumentation-django
+    #   opentelemetry-instrumentation-fastapi
+    #   opentelemetry-instrumentation-flask
+    #   opentelemetry-instrumentation-httpx
+    #   opentelemetry-instrumentation-requests
+    #   opentelemetry-instrumentation-urllib
+    #   opentelemetry-instrumentation-urllib3
+    #   opentelemetry-instrumentation-wsgi
+packaging==26.3
+    # via
+    #   opentelemetry-instrumentation
+    #   opentelemetry-instrumentation-flask
 propcache==0.5.4
     # via
     #   aiohttp
     #   yarl
-pycparser==3.0 ; (python_full_version < '3.14' and implementation_name != 'PyPy') or (implementation_name != 'PyPy' and platform_python_implementation != 'PyPy')
+psutil==7.2.2
+    # via azure-monitor-opentelemetry-exporter
+pycparser==3.0 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
     # via cffi
 pydantic==2.13.5
     # via
     #   agent-framework-core
-    #   anthropic
     #   fastapi
     #   fastapi-cloud-cli
     #   openai
@@ -218,35 +303,38 @@ pydantic-extra-types==2.11.1
     # via fastapi
 pydantic-settings==2.15.0
     # via
-    #   ai-me-template-api
     #   fastapi
+    #   jagarupa-api
 pygments==2.21.0
     # via rich
 pyjwt==2.15.0
-    # via msal
-python-dateutil==2.9.0.post0
-    # via botocore
+    # via
+    #   jagarupa-api
+    #   msal
 python-dotenv==1.2.3
     # via
     #   agent-framework-core
     #   pydantic-settings
     #   uvicorn
 python-multipart==0.0.32
-    # via
-    #   ai-me-template-api
-    #   fastapi
-pythonnet==3.0.5 ; python_full_version < '3.14'
-    # via powerfx
+    # via fastapi
 pyyaml==6.0.3
     # via
     #   agent-framework-core
-    #   agent-framework-declarative
-    #   ai-me-template-api
+    #   jagarupa-api
     #   uvicorn
+referencing==0.37.0
+    # via
+    #   jsonschema
+    #   jsonschema-specifications
 requests==2.34.2
     # via
     #   azure-core
     #   msal
+    #   msrest
+    #   requests-oauthlib
+requests-oauthlib==2.0.0
+    # via msrest
 rich==15.0.0
     # via
     #   rich-toolkit
@@ -257,20 +345,18 @@ rich-toolkit==0.20.5
     #   fastapi-cloud-cli
 rignore==0.8.1
     # via fastapi-cloud-cli
-s3transfer==0.19.2
-    # via boto3
+rpds-py==2026.6.3
+    # via
+    #   jsonschema
+    #   referencing
 sentry-sdk==2.70.0
     # via fastapi-cloud-cli
 shellingham==1.5.4
     # via typer
-six==1.17.0
-    # via python-dateutil
 sniffio==1.3.1
-    # via
-    #   anthropic
-    #   openai
+    # via openai
 sse-starlette==3.4.11
-    # via ai-me-template-api
+    # via jagarupa-api
 starlette==1.7.0
     # via
     #   fastapi
@@ -288,7 +374,6 @@ typing-extensions==4.16.0
     #   agent-framework-core
     #   aiohttp
     #   aiosignal
-    #   anthropic
     #   anyio
     #   azure-ai-inference
     #   azure-ai-projects
@@ -300,9 +385,12 @@ typing-extensions==4.16.0
     #   httpx2
     #   openai
     #   opentelemetry-api
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
     #   pydantic
     #   pydantic-core
     #   pydantic-extra-types
+    #   referencing
     #   rich-toolkit
     #   starlette
     #   typing-inspection
@@ -313,20 +401,25 @@ typing-inspection==0.4.4
     #   pydantic-settings
 urllib3==2.8.0
     # via
-    #   botocore
     #   requests
     #   sentry-sdk
 uvicorn==0.54.0
     # via
-    #   ai-me-template-api
     #   fastapi
     #   fastapi-cli
     #   fastapi-cloud-cli
+    #   jagarupa-api
 uvloop==0.22.1 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'
     # via uvicorn
 watchfiles==1.3.0
     # via uvicorn
 websockets==17.1
     # via uvicorn
+wrapt==2.5.0
+    # via
+    #   opentelemetry-instrumentation
+    #   opentelemetry-instrumentation-dbapi
+    #   opentelemetry-instrumentation-httpx
+    #   opentelemetry-instrumentation-urllib3
 yarl==1.25.1
     # via aiohttp

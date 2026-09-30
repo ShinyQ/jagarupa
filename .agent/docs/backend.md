@@ -1,96 +1,84 @@
-# Backend Service (FastAPI)
+# Api Service (FastAPI)
 
-Last updated: 2026-09-19
+Last updated: 2026-09-30
 
-This document provides a comprehensive overview of the Python/FastAPI backend located in `services/api/`. This service acts as the central brain of the application, responsible for AI orchestration, tool execution, and database persistence.
+`services/api/` is the internal JagaRupa api. Browsers never reach it; the Next.js web tier calls it through `internalFetch` with a verified caller token. See also `services/api/README.md`.
 
-## 1. Service Layout & Responsibilities
+## 1. Layout (vertical slices)
 
-The backend is structured to promote maintainability and separation of concerns:
+| Path | Responsibility |
+| --- | --- |
+| `main.py` | `create_app()`: lifespan (telemetry, `Services.from_cosmos`, restart recovery), request-id middleware, error handlers, `/health` and `/api/v1` routers. `/docs` only outside production. |
+| `app/services.py` | Composition root: Cosmos repositories plus tenancy, credits, queue, gate and run services. Tests pass in-process doubles of the same repository protocols; there is no runtime mock mode. |
+| `app/core/` | `config.py` (pydantic settings and model guardrails), `caller_auth.py` (web caller token verification), `errors.py` (stable error codes and envelope), `ids.py`, `telemetry.py` (OTel spans with `jagarupa.*` attributes only) |
+| `app/tenancy/` | `context.py` (`TenantContext` dependency, demo write allowlist), `models.py`, `repository.py`, `service.py` (identity resolve, allowlist provisioning, demo seeding, settings), `allowlist.py`, `audit.py`, `blob_paths.py`, `engines.py` (image engine catalog) |
+| `app/runs/` | `models.py`, `service.py` (admission, execution, cancel), `events.py` (event store), `sse.py`, `registry.py` (in-process job registry), `recovery.py`, `repository.py`, `kinds/` (`base.py` protocol, `self_test.py`) |
+| `app/credits/` | `ledger.py` (grant, reserve, settle, refund, adjust), `repository.py`, `pricing.py` (plan and price config) |
+| `app/queue/fair_queue.py` | Weighted fair queue across tenants |
+| `app/guardrails/input_gate.py` | G1 input gate protocol and default allow-all gate (fail closed) |
+| `app/db/cosmos.py` | One async Cosmos client (keyless), container specs |
+| `config/platform.yaml` | Plans (`free`, `demo`: weight, `maxActiveRuns`, `maxQueuedRuns`, `grantCredits`) and `runKindPrices` |
+| `config/image_engines.yaml` | Image engine catalog |
+| `scripts/` | `export_openapi.py`, `seed_demo_tenants.py`, `sync_cosmos.py` |
+| `tests/` | `contract`, `tenancy`, `runs`, `credits`, `queue` suites; `doubles.py` and `conftest.py` |
 
-- `main.py`: The core application entrypoint. It defines the FastAPI application, configures CORS, handles global exception mapping, and manages the application lifecycle (e.g., triggering the Cosmos DB bootstrap process and loading the Agent Registry on startup).
-- `app/core/config.py`: Centralized Pydantic settings management. It reads all necessary environment variables (Cosmos DB, AI Providers, runtime flags) and validates them at startup.
-- `app/domains/chat/`: The most critical domain. Contains the streaming chat router, the dynamic tool registry, the YAML-based agent loader (`agent_service.py`), the provider client factory (`client_factory.py`), per-request context management (`request_context.py`), and a provider-agnostic file search layer: `file_search_base.py` (ABC + shared persistence), `file_search_foundry.py` (Foundry implementation), and `file_search.py` (public facade consumed by API routes and tools).
-- `app/api/v1/`: Versioned API routers handling strictly defined domains:
-  - `threads.py`: Handles CRUD operations for chat threads and historical message retrieval.
-  - `thread_files.py`: Handles per-thread document uploads/list/delete for Foundry-backed file search.
-  - `agents.py`: Runtime agent CRUD (`/api/v1/admin/agents`, backed by the Cosmos agent registry).
-  - `analytics.py`, `logs.py`, `models.py`: Read-only observability domains sourced from the `chat_usage` telemetry container. `logs.py` supports server-side pagination.
-  - `users.py`: Serves the Users directory from the dedicated `user_directory` container.
-- `app/repositories/`: Data-access layer — `message_repository.py`, `thread_repository.py`, `usage_repository.py` (cross-partition usage/telemetry queries), `user_repository.py`.
-- `app/services/usage_metrics.py`: Shared derivation of usage KPIs consumed by the analytics/logs/models routers; estimated cost uses `USAGE_COST_PER_1K_TOKENS`.
-- `app/db/cosmos.py`: The Cosmos gateway (client construction + lifecycle `close()`).
-- `scripts/sync_cosmos.py`: An idempotent bootstrapping utility that automatically provisions Azure Cosmos DB databases, containers, and indexing policies to ensure the environment is always ready.
-- `scripts/seed_dummy_data.py`: Seeds realistic dummy data (users + usage records) so the Users/Analytics dashboards render meaningfully out of the box.
+## 2. Api Surface
 
-## 2. Exposed API Surface
+All `/api/v1/*` routes require the caller token and `X-JR-*` headers (see [authentication.md](authentication.md)). Frozen in `contracts/openapi/api.snapshot.json`.
 
-The backend exposes a highly versioned API surface under `/api/v1/`. Note that **none of these endpoints are accessible directly by the browser**; they are exclusively called by the Next.js proxy.
+| Method and path | Operation | Notes |
+| --- | --- | --- |
+| `GET /health` | `health` | Liveness |
+| `POST /api/v1/identity/resolve` | `resolveIdentity` | Sign-in only: upsert user, provision allowlisted seller, return active tenant |
+| `GET /api/v1/me` | `getMe` | User, active tenant, roles, permissions, demo flag |
+| `GET /api/v1/tenant` | `getTenant` | Active tenant and settings |
+| `PATCH /api/v1/tenant/settings` | `updateTenantSettings` | `imageEngineDefault`, `imageEnginesAllowed`, `locale` (owner, audited) |
+| `GET /api/v1/image-engines` | `listImageEngines` | Platform catalog with allowed and default flags for the active tenant |
+| `GET /api/v1/credits` | `getCredits` | Balance and recent entries of the active tenant |
+| `GET /api/v1/runs` | `listRuns` | Recent runs of the active tenant |
+| `POST /api/v1/runs` | `createRun` | `202 {runId}`; kind `self_test` for now |
+| `GET /api/v1/runs/{runId}` | `getRun` | 404 for other tenants |
+| `POST /api/v1/runs/{runId}/cancel` | `cancelRun` | `RUN_NOT_CANCELLABLE` once ended |
+| `GET /api/v1/runs/{runId}/events` | `streamRunEvents` | Resumable SSE (`Last-Event-ID`) |
+| `POST /api/v1/audit/demo-refusal` | `recordDemoRefusal` | Demo sessions only; records a web-tier refusal |
 
-### Chat & Agents
+Error envelope: `{ "error": { "code", "message", "details" } }`. Codes and statuses (`app/core/errors.py`, `specs/001-platform-foundation/contracts/error-codes.md`): `UNAUTHENTICATED` 401, `NO_ACCESS` / `TENANT_FORBIDDEN` / `ROLE_FORBIDDEN` / `DEMO_READ_ONLY` 403, `NOT_FOUND` 404, `VALIDATION_ERROR` / `INPUT_BLOCKED` / `ENGINE_NOT_ALLOWED` 422, `INSUFFICIENT_CREDITS` 402, `QUEUE_FULL` 429, `RUN_NOT_CANCELLABLE` 409, `RUN_HISTORY_EXPIRED` 410, `G1_UNAVAILABLE` 503, `INTERNAL_ERROR` 500.
 
-- `POST /api/v1/chat`: The primary streaming endpoint. Accepts a message history, an optional target `agent` ID, an optional `model` override, and a `threadId` for linkage. Returns an SSE (Server-Sent Events) stream.
-- `GET /api/v1/agents`: Returns a JSON array of all successfully loaded YAML agents, including their descriptions and supported tools, allowing the frontend to render the Agent Picker UI.
-- `GET /api/v1/capabilities`: Informs the client about multimodal and thread-file-search limits.
-- `/api/v1/admin/agents` (`GET` / `POST` / `GET|PUT|DELETE /{name}`, `GET /available-tools`): Runtime CRUD for user-managed agents (the built-in `default` agent is read-only). See `agents-and-tools.md`.
+## 3. Cosmos DB Layout
 
-### Observability (Usage Telemetry)
+Database `jr` (serverless, local auth disabled, keyless access via `AZURE_COSMOS_ENDPOINT`):
 
-Sourced from the `chat_usage` container, which the chat router populates once per completed or failed turn (model, token counts, latency, status, and truncated input/output):
+| Container | Partition key | Contents |
+| --- | --- | --- |
+| `tenants` | `/tenantId` | Tenant and membership docs |
+| `users` | `/userId` | User docs, provisioning claims |
+| `runs` | `/tenantId,/id` | Run docs |
+| `events` | `/runId` | Run events `<runId>:<seq>`, TTL 7 days |
+| `usage_ledger` | `/tenantId,/id` | Credit balance and entries |
+| `audit` | `/tenantId,/id` | Tenant creation, settings changes, G1 blocks, demo refusals |
 
-- `GET /api/v1/analytics/overview`: Aggregated call count, average latency, error rate, and estimated cost.
-- `GET /api/v1/analytics/models`: Per-model call, token, and estimated-cost aggregation for a selected range.
-- `GET /api/v1/logs`: Server-side paginated per-turn log entries for the Logs page.
-- `GET /api/v1/models`: Per-model usage rollups for the Models page.
-- `GET /api/v1/users`: Directory rows from the `user_directory` container (paginated).
+Containers are provisioned by feature 002 (Bicep). `scripts/sync_cosmos.py` checks names, partition keys and TTL and creates missing containers only with control-plane rights. The template containers (chat, threads, thread files, agents, `chat_usage`, `user_directory`) are gone.
 
-### Thread & Persistence Sync
+## 4. Run Lifecycle, Credits, Queue
 
-- `POST /api/v1/threads`: Creates or updates metadata (title, pinned status) for a specific thread.
-- `GET /api/v1/threads`: Retrieves all thread metadata belonging to the authenticated user.
-- `DELETE /api/v1/threads/{thread_id}`: Soft-deletes thread metadata (`isDeleted`/`deletedAt`) and cleans up thread file-search resources. Message and usage records are retained, preserving analytics history.
-- `GET /api/v1/threads/{thread_id}/messages`: Retrieves the chronologically ordered message history for a specific thread.
-- `POST /api/v1/threads/{thread_id}/messages`: Idempotently upserts one rich assistant-ui message, including branch, content, status, and attachment metadata.
-- `GET /api/v1/threads/{thread_id}/files`: Lists searchable files attached to a thread.
-- `POST /api/v1/threads/{thread_id}/files`: Uploads and ingests a file into the thread vector store.
-- `DELETE /api/v1/threads/{thread_id}/files/{file_id}`: Removes a file from thread resources.
+- **Admission** (`RunService.admit`): permission `runs.start`, G1 gate, queue placement check, credit reservation, run doc `queued`, `run.accepted`, return `202`. A background task waits for a queue slot, executes the kind, settles or refunds credits and writes exactly one terminal event.
+- **Events**: persisted before delivery with monotonic `seq`; live subscribers receive them after persistence. Envelope `v, id, runId, seq, type, ts, data`, payload at most 16 KB. Types: `run.accepted`, `run.started`, `run.progress`, `status.waiting_quota`, `run.succeeded`, `run.failed`, `run.cancelled`, `guardrail.blocked`.
+- **SSE**: replay `seq > Last-Event-ID`, live tail, 15 s ping, `retry: 1000`, close at terminal or `RUN_STREAM_MAX_SECONDS` (200 s).
+- **Restart recovery**: runs left `queued` or `running` are refunded and failed with `SYSTEM_RESTART` at startup.
+- **Credits**: ETag-guarded balance `{available, reserved}` plus append-only entries; reconciliation invariant `available == grants + adjusts - settles - open reservations`, never negative.
+- **Fair queue**: virtual-time weighted fair queuing, `RUN_GLOBAL_CONCURRENCY` global slots, per-plan weight and caps (`QUEUE_FULL`), waiting position events. In-process (single replica).
+- **Adding a run kind**: implement the `kinds/base.py` protocol (`validate_input`, `estimate_credits`, `gate_text`, execute), register it, add a price in `platform.yaml`, extend the `kind` enum and the contracts.
 
-## 3. Azure Cosmos DB Integration
+## 5. Settings Guardrails
 
-The backend is deeply integrated with Azure Cosmos DB to provide durable storage for chat histories.
+`app/core/config.py` refuses to start when `CHAT_REASONING_EFFORT` is `max`, when a Sol effort (`JUDGE_`, `FALLBACK_REASONING_EFFORT`) is above `high`, or when any deployment references `gpt-6-astra`. `require_runtime()` fails fast without `AZURE_COSMOS_ENDPOINT`, `AZURE_TENANT_ID`, `API_AUDIENCE` and `API_TRUSTED_CALLER_OIDS` (`JR_EXPORT_OPENAPI=1` skips it for snapshot export and CI).
 
-### Configuration Driven
+## 6. Tests
 
-The integration relies on `app/core/config.py` evaluating the following variables:
+`uv run pytest -q` runs without Azure using repository doubles:
 
-- `COSMOS_DB_URL` & `COSMOS_DB_KEY`
-- `COSMOS_DB_DATABASE` (default: `ai-me-chat`)
-- `COSMOS_CHAT_CONTAINER` (default: `chat_history`, partitioned by `/conversationId`)
-- `COSMOS_THREADS_CONTAINER` (default: `thread_metadata`, partitioned by `/userId`)
-- `COSMOS_THREAD_FILES_CONTAINER` (default: `thread_file_resources`, partitioned by `/threadId`)
-- `COSMOS_AGENTS_CONTAINER` (default: `agent_definitions`, partitioned by `/name`)
-- `COSMOS_USAGE_CONTAINER` (default: `chat_usage`, partitioned by `/userId`) — per-turn usage/telemetry
-- `COSMOS_USERS_CONTAINER` (default: `user_directory`, partitioned by `/id`) — Users directory
-- `USAGE_COST_PER_1K_TOKENS` (default: `0`) — blended rate used to estimate costs in analytics and logs
-- `FILE_SEARCH_ENABLED`, `MAX_THREAD_FILE_ITEMS`, `FILE_SEARCH_ALLOWED_MIME_TYPES`
-- `AZURE_AI_FOUNDRY_PROJECT_ENDPOINT`, `AZURE_AI_FOUNDRY_MODEL_DEPLOYMENT_NAME`, `AZURE_AI_FOUNDRY_API_KEY`
+- `tests/contract`: OpenAPI snapshot diff, event schema validation (examples and self-test events), config guardrails.
+- `tests/tenancy`: cross-tenant isolation (runs, credits, blob paths, repository guard), revocation, provisioning, settings; `test_live_cosmos.py` is marked `live`.
+- `tests/runs`, `tests/credits`, `tests/queue`: lifecycle, ledger invariants under concurrency, fairness.
 
-### Best-Effort Bootstrapping
-
-When `main.py` starts, it invokes a "best-effort" bootstrap. If `SKIP_DATABASE=false` and Cosmos credentials exist, it connects to Azure and ensures the database, containers, and proper indexing policies exist. If the DB is unreachable, the backend logs a warning but _does not crash_. Instead, thread endpoints gracefully return `503 Service Unavailable`, prompting the frontend to rely on its local cache.
-
-### History Persistence and Chat Telemetry
-
-Conversation history and telemetry have separate write paths:
-
-- `lib/chat/thread-history-adapter.ts` appends every assistant-ui message locally, then calls `POST /api/v1/threads/{thread_id}/messages` through the BFF/outbox. `threads.py` and `message_repository.py` own the durable `chat_history` upsert.
-- `app/domains/chat/chat_service.py` does not persist the completed turn. Its stream-finalization path writes one best-effort record through `usage_repository.py` to `chat_usage`; failures are logged and never break the SSE stream.
-- Deleting a thread only hides its metadata and removes file-search resources. Retained message/usage rows keep historical analytics intact.
-
-## 4. Multi-Tenant Identity Handling
-
-The backend is entirely stateless but relies on identity headers injected by the Next.js BFF proxy to enforce multi-tenancy.
-
-- Every request to `/api/v1/threads/*` is scoped by the `X-User-Id` header.
-- A user can only fetch, modify, or delete threads that match their `X-User-Id`.
-- This ensures that even though the backend uses a single Cosmos DB database, user data remains strictly isolated.
+`JR_LIVE_TESTS=1 uv run pytest -q -m live` repeats the guarantees against the real `dev` Cosmos once feature 002 provisions it.

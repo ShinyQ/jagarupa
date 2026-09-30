@@ -1,0 +1,16 @@
+{
+  "name": "fixture_tool",
+  "description": "Negative fixture: must fail the MCP schema lint.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "target": {
+        "anyOf": [{ "type": "string" }, { "type": "integer" }]
+      },
+      "options": {
+        "type": "array",
+        "items": { "oneOf": [{ "type": "string" }] }
+      }
+    }
+  }
+}

@@ -1,41 +1,41 @@
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
 
-import { writeEntraSession } from "@/lib/actions/auth/auth.repository";
+import { writeSession } from "@/lib/actions/auth/auth.repository";
+import { resolveIdentity } from "@/lib/actions/tenancy/tenancy.service";
 import {
   decodeIdTokenClaims,
+  EntraClaimError,
+  entraUserId,
   exchangeCodeForTokens,
   getEntraConfig,
+  isEntraConfigured,
 } from "@/lib/auth/entra";
+import { loginErrorRedirect, seeOther } from "@/lib/auth/redirects";
 
 const STATE_COOKIE = "entra_oauth_state";
 const NONCE_COOKIE = "entra_oauth_nonce";
 
 export const runtime = "nodejs";
 
-function getBaseUrl(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-host");
-  const proto = request.headers.get("x-forwarded-proto") ?? "https";
-  if (forwarded) return `${proto}://${forwarded}`;
-  const host = request.headers.get("host");
-  if (host) return `${proto}://${host}`;
-  return process.env.APP_URL ?? "http://localhost:3000";
-}
-
-function loginErrorRedirect(request: Request, reason: string): NextResponse {
-  const url = new URL("/login", getBaseUrl(request));
-  url.searchParams.set("error", reason);
-  return NextResponse.redirect(url);
-}
-
+/**
+ * Entra ID callback (FR-005, FR-011a): exchange the code, read the verified
+ * email, resolve (and on first sign-in provision) the tenant via the api,
+ * write `jr_session`, then open the seller home or the no-access page.
+ */
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
   const stateParam = requestUrl.searchParams.get("state");
   const oauthError = requestUrl.searchParams.get("error");
 
+  if (!isEntraConfigured()) {
+    return loginErrorRedirect(request, "entra_unavailable");
+  }
   if (oauthError) {
-    return loginErrorRedirect(request, oauthError);
+    return loginErrorRedirect(
+      request,
+      oauthError === "access_denied" ? "access_denied" : "generic",
+    );
   }
   if (!code || !stateParam) {
     return loginErrorRedirect(request, "missing_code");
@@ -43,6 +43,7 @@ export async function GET(request: Request) {
 
   const store = await cookies();
   const expectedState = store.get(STATE_COOKIE)?.value;
+  const expectedNonce = store.get(NONCE_COOKIE)?.value;
   store.delete(STATE_COOKIE);
   store.delete(NONCE_COOKIE);
   if (!expectedState || expectedState !== stateParam) {
@@ -52,12 +53,41 @@ export async function GET(request: Request) {
   try {
     const config = getEntraConfig();
     const tokens = await exchangeCodeForTokens(config, code);
-    const claims = decodeIdTokenClaims(tokens.id_token);
+    const claims = decodeIdTokenClaims(tokens.id_token, {
+      clientId: config.clientId,
+      nonce: expectedNonce,
+    });
 
-    await writeEntraSession(claims.sub, claims.email, claims.name);
+    const resolved = await resolveIdentity(
+      entraUserId(claims.issuer, claims.subject),
+      {
+        provider: "entra",
+        issuer: claims.issuer,
+        subject: claims.subject,
+        email: claims.email,
+        emailVerified: true,
+        displayName: claims.name,
+      },
+    );
 
-    return NextResponse.redirect(new URL("/home", getBaseUrl(request)));
+    await writeSession({
+      userId: resolved.userId,
+      provider: "entra",
+      email: claims.email,
+      name: claims.name,
+      activeTenantId: resolved.activeTenantId,
+    });
+
+    return seeOther(request, resolved.activeTenantId ? "/app" : "/no-access");
   } catch (error) {
+    if (error instanceof EntraClaimError) {
+      return loginErrorRedirect(
+        request,
+        error.reason === "unverified_email"
+          ? "unverified_email"
+          : "token_exchange_failed",
+      );
+    }
     console.error("Entra callback failed", error);
     return loginErrorRedirect(request, "token_exchange_failed");
   }
