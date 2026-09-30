@@ -636,9 +636,68 @@ class CampaignLibraryService:
             fields["composedAssetId"] = composed_asset_id
         return fields
 
+    async def reconcile(self, ctx: TenantContext) -> int:
+        """T040, FR-047: repair the tenant's `final` and `approved_campaign` index entries from
+        the primary records (re-push `indexed: false` finals, drop deleted approved entries)."""
+        if self.search is None:
+            return 0
+        from app.campaign_library.final_assets import index_document
+        from app.core.ids import iso
+
+        repaired = 0
+        for doc in await self.repo.list_final_assets(ctx):
+            if doc.get("indexed"):
+                continue
+            await self.search.upsert(ctx, [index_document(doc)])
+            found = await self.repo.get_final_asset(ctx, doc["id"])
+            if found is not None:
+                await self.repo.put_final_asset(
+                    ctx, {**found[0], "indexed": True, "indexedAt": iso()}, found[1]
+                )
+            repaired += 1
+        records = await self.repo.list_approved(ctx)
+        docs = [approved_index_document(r) for r in records if r.get("campaignId")]
+        if docs:
+            await self.search.upsert(ctx, docs)
+            repaired += len(docs)
+        return repaired
+
     async def on_decision(
         self, ctx: TenantContext, composed_asset_id: str, run_id: str, state: str
     ) -> None:
         """010 decision listener (T039): mirror a human decision onto the final asset."""
         if self.final_assets is not None:
             await self.final_assets.apply_decision(ctx, composed_asset_id, run_id, state)
+
+
+APPROVED_INDEX_FIELDS = (
+    "approvedRole",
+    "campaignId",
+    "runId",
+    "candidateId",
+    "composedAssetId",
+    "channelId",
+    "occasion",
+    "goal",
+    "brandId",
+    "presetId",
+    "approvedAt",
+    "finalScore",
+    "skuClusterId",
+)
+
+
+def approved_index_document(record: dict[str, Any]) -> dict[str, Any]:
+    """Merge document restoring the 011 fields of an `approved_campaign` entry (vectors and
+    003 fields are kept by merge-or-upload)."""
+    doc: dict[str, Any] = {
+        "id": record["id"],
+        "tenantId": record["tenantId"],
+        "kind": "approved_campaign",
+        "approvalState": "approved",
+        "campaignLabel": sanitize_text(record.get("campaignLabel"), 120) or None,
+    }
+    for name in APPROVED_INDEX_FIELDS:
+        value = record.get(name)
+        doc[name] = value if value not in ("", None) else None
+    return doc

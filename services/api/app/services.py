@@ -283,6 +283,8 @@ class Services:
         self.mcp_services = McpBackedServices(
             self.mcp_client, self.campaign_library, self.final_assets
         )
+        if self.library_reconciler is not None:
+            self.library_reconciler.after_tenant.append(self.campaign_library.reconcile)
 
     def _wire_campaign(self) -> None:
         """Feature 006: the campaign engine needs images, brand, library, campaign storage and

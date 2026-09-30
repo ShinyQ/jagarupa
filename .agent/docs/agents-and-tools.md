@@ -1,6 +1,6 @@
 # Agents & Tools Catalog
 
-Last updated: 2026-09-30 (feature 006)
+Last updated: 2026-09-30 (features 006 and 011)
 
 The template chat agents were removed in feature 001. Feature 006 (`specs/006-campaign-engine`) adds the campaign engine: one Microsoft Agent Framework `WorkflowBuilder` graph per run, three structured-output agents on Foundry, and hook points that later features (007 to 010) fill without editing the workflow.
 
@@ -41,6 +41,28 @@ Fallback to `chat-fallback` (gpt-6-sol, `FALLBACK_REASONING_EFFORT` at most high
 
 Defaults until later features register: Guardian and FinalGate return `not_evaluated` (never a pass, outcome `needs_review`); Composer returns `composition: pending`; Save stores `campaign_result` with `pending_approval`; Rules blocks the seed must-refuse claims (`config/campaign_rules_seed.yaml`) and brand banned terms.
 
-## Tools
+## Tools and MCP server (feature 011)
 
-No agent tools are exposed yet; `ToolOutputGuard.function_middleware` enforces per-agent allowlists when 011 adds MCP tools. MCP schemas stay flat (`contracts/README.md`).
+`services/mcp` (container `ca-jr-mcp`, `mcp==2.2.*`, stateless streamable HTTP with JSON responses at `/mcp`, `allowed_hosts`, `x-api-key`) publishes four flat tools frozen in `contracts/mcp/` (hash `contracts/mcp/tools.sha256`, copy in `services/api/config/mcp/`):
+
+| Tool | Callers | Notes |
+|---|---|---|
+| `find_similar_assets` | workflow, connection | scopes `approved` (default, composed entries), `library` (003 composition eligible), `saved` (own final assets); reason codes from data |
+| `list_campaigns` | workflow, connection | approved campaigns, newest approval first, opaque cursor |
+| `validate_channel_spec` | workflow, connection | 009 schema unchanged; 009 registers `app.campaign_library.channel_check.register(impl)` |
+| `save_asset` | workflow only | final asset + index entry of kind `final`; never approves (`reviewStatus` only) |
+
+Caller classes: **workflow** (shared key `mcp-api-key` held by the api, plus an ES256 tenant context token signed with Key Vault key `mcp-tenant-context-signer`, header `X-JR-Tenant-Context`, at most 5 minutes) and **connection** (per-tenant key `mcp-key-<tenantId>`, never a token; used by the Foundry `jr-mcp` connection attached to `jr-playbook-agent` as `jagarupa_campaigns`, approval `always`, bound to `t-umkm-busari`). The MCP server has no data access: it forwards to the api's internal routes `/internal/v1/tools/*` (only `API_TOOL_CALLER_OIDS` may call them; the MCP identity is refused on public routes) with `X-JR-Tool-Tenant`, `X-JR-Tool-Caller-Class`, `X-JR-Run-Id` and the forwarded token, which the api re-verifies. Connection results are screened with Prompt Shields in the api (`app.campaign_library.screening`).
+
+Shared components (011):
+
+| Component | Import | Interface |
+|---|---|---|
+| Campaign library | `app.campaign_library.service` | `CampaignLibraryService.find_similar(ctx, args, *, brand_id)`, `list_campaigns(ctx, args)`, `get_campaign`, `validate_pins(ctx, ids, brand_id)`, `base_for(ctx, record)`, `campaign_fields(ctx, composed_asset_id, role, approved_at)` (for 010 `add_approved`), `on_decision(ctx, composed_asset_id, run_id, state)` (010 decision listener), `reconcile(ctx)` |
+| Final assets | `app.campaign_library.final_assets` | `FinalAssetService.save(ctx, composed_asset_id, idempotency_key, *, run_id, saved_via)`, `apply_decision(...)`, `derive_review(verdict_doc)` |
+| Style memory | `app.campaign_library.style_memory` | `StyleMemory(service).pick(ctx, StyleBrief, n, *, exclude_ids, finder)`: base images only |
+| MCP client | `app.mcp_client` | `McpClient.call_tool(ctx, name, args, *, run_id)` (plain JSON-RPC, no `mcp` import), `TenantTokenIssuer`, `verify_token`, `McpBackedServices.save_asset / find_similar` (in-process fallback, span `jagarupa.mcp.fallback`) |
+| Channel check port | `app.campaign_library.channel_check` | `register(impl)`; `impl.validate(ctx, request) -> response` (009) |
+| Playbook approval gate | `app.campaign_library.playbook_gate` | `approval_decision(request)` denies `jagarupa_campaigns` approvals (008 in-app client) |
+
+Workflow use: `references` fills style slots with pinned base images, then style memory through `find_similar_assets` (MCP, fallback in process), then 003 library photos; emits `campaign.style_refs_selected` and audits `campaign.style_refs_used`. `save` calls `save_asset` for every composed asset before the `save_approval` hook (`agent.step` params `phase: save.mcp`). The optional Art Director MCP tools (FR-024, flag `CAMPAIGN_ART_DIRECTOR_MCP_TOOLS`, default off) are not wired yet. `ToolOutputGuard.function_middleware` enforces per-agent allowlists for any agent tool.
