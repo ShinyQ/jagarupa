@@ -1,6 +1,268 @@
 {
   "components": {
     "schemas": {
+      "AssetGroup": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "count"
+        ],
+        "title": "AssetGroup",
+        "type": "object"
+      },
+      "AssetPage": {
+        "properties": {
+          "groups": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AssetGroup"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groups"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryAssetSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "linksExpireAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linksexpireat"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AssetPage",
+        "type": "object"
+      },
+      "BatchItemResult": {
+        "properties": {
+          "action": {
+            "enum": [
+              "upload",
+              "exists",
+              "rejected"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "assetId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assetid"
+          },
+          "clientId": {
+            "title": "Clientid",
+            "type": "string"
+          },
+          "existingAssetId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Existingassetid"
+          },
+          "reasonCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoncode"
+          }
+        },
+        "required": [
+          "clientId",
+          "action"
+        ],
+        "title": "BatchItemResult",
+        "type": "object"
+      },
+      "BatchView": {
+        "properties": {
+          "batchId": {
+            "title": "Batchid",
+            "type": "string"
+          },
+          "expiresAt": {
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BatchItemResult"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "batchId",
+          "expiresAt",
+          "items"
+        ],
+        "title": "BatchView",
+        "type": "object"
+      },
+      "ConsentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "attestation": {
+            "const": "library.consent.attest.v1",
+            "title": "Attestation",
+            "type": "string"
+          },
+          "consent": {
+            "enum": [
+              "granted",
+              "declined"
+            ],
+            "title": "Consent",
+            "type": "string"
+          }
+        },
+        "required": [
+          "consent",
+          "attestation"
+        ],
+        "title": "ConsentRequest",
+        "type": "object"
+      },
+      "CreateBatchFile": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes": {
+            "minimum": 1.0,
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "clientId": {
+            "maxLength": 64,
+            "title": "Clientid",
+            "type": "string"
+          },
+          "fileName": {
+            "maxLength": 255,
+            "title": "Filename",
+            "type": "string"
+          },
+          "mime": {
+            "description": "Checked against the accepted list (415)",
+            "maxLength": 64,
+            "title": "Mime",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "slot": {
+            "enum": [
+              "photo",
+              "logo"
+            ],
+            "title": "Slot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "fileName",
+          "mime",
+          "bytes",
+          "sha256",
+          "slot"
+        ],
+        "title": "CreateBatchFile",
+        "type": "object"
+      },
+      "CreateBatchRequest": {
+        "additionalProperties": false,
+        "description": "Tenant never appears here; size, type and count limits return library error codes.",
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/CreateBatchFile"
+            },
+            "minItems": 1,
+            "title": "Files",
+            "type": "array"
+          },
+          "retakeOf": {
+            "anyOf": [
+              {
+                "pattern": "^la-[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only with one file",
+            "title": "Retakeof"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "title": "CreateBatchRequest",
+        "type": "object"
+      },
       "CreateRunRequest": {
         "additionalProperties": false,
         "description": "Tenant never appears here (FR-016); unknown fields are rejected.",
@@ -121,6 +383,56 @@
           "path"
         ],
         "title": "DemoRefusal",
+        "type": "object"
+      },
+      "DuplicateGroup": {
+        "properties": {
+          "groupId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groupid"
+          },
+          "memberIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Memberids",
+            "type": "array"
+          },
+          "primaryId": {
+            "title": "Primaryid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "primaryId",
+          "memberIds"
+        ],
+        "title": "DuplicateGroup",
+        "type": "object"
+      },
+      "DuplicateOverrideRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "not_duplicate",
+              "make_primary"
+            ],
+            "title": "Action",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "DuplicateOverrideRequest",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -289,6 +601,424 @@
         "title": "ImageEngineList",
         "type": "object"
       },
+      "IngestAccepted": {
+        "properties": {
+          "assetIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assetids",
+            "type": "array"
+          },
+          "batchId": {
+            "title": "Batchid",
+            "type": "string"
+          },
+          "runId": {
+            "title": "Runid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "runId",
+          "batchId",
+          "assetIds"
+        ],
+        "title": "IngestAccepted",
+        "type": "object"
+      },
+      "LibraryAssetSummary": {
+        "properties": {
+          "category": {
+            "enum": [
+              "product",
+              "packaging",
+              "logo",
+              "store_front",
+              "store_interior",
+              "staff",
+              "owner",
+              "prop",
+              "background",
+              "lifestyle",
+              "menu",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "consent": {
+            "default": "not_applicable",
+            "title": "Consent",
+            "type": "string"
+          },
+          "cutoutStatus": {
+            "default": "none",
+            "title": "Cutoutstatus",
+            "type": "string"
+          },
+          "duplicateCount": {
+            "default": 0,
+            "title": "Duplicatecount",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "peopleCount": {
+            "default": 0,
+            "title": "Peoplecount",
+            "type": "integer"
+          },
+          "productName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Productname"
+          },
+          "qualityBand": {
+            "anyOf": [
+              {
+                "enum": [
+                  "good",
+                  "fair",
+                  "poor"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qualityband"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "skuClusterId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skuclusterid"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "thumb": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumb"
+          },
+          "topTipId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Toptipid"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "variant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "category",
+          "updatedAt"
+        ],
+        "title": "LibraryAssetSummary",
+        "type": "object"
+      },
+      "LibraryAssetView": {
+        "description": "LibraryAsset v1 minus tenantId, files and internal markers, plus links, etag, canEdit.",
+        "properties": {
+          "canEdit": {
+            "title": "Canedit",
+            "type": "boolean"
+          },
+          "category": {
+            "enum": [
+              "product",
+              "packaging",
+              "logo",
+              "store_front",
+              "store_interior",
+              "staff",
+              "owner",
+              "prop",
+              "background",
+              "lifestyle",
+              "menu",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "categoryConfidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categoryconfidence"
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "cutout": {
+            "additionalProperties": true,
+            "title": "Cutout",
+            "type": "object"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "dominantColors": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Dominantcolors",
+            "type": "array"
+          },
+          "duplicate": {
+            "additionalProperties": true,
+            "title": "Duplicate",
+            "type": "object"
+          },
+          "etag": {
+            "title": "Etag",
+            "type": "string"
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lineage": {
+            "additionalProperties": true,
+            "title": "Lineage",
+            "type": "object"
+          },
+          "links": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadLinks"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "people": {
+            "additionalProperties": true,
+            "title": "People",
+            "type": "object"
+          },
+          "processedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processedat"
+          },
+          "productName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Productname"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "safety": {
+            "additionalProperties": true,
+            "title": "Safety",
+            "type": "object"
+          },
+          "skuClusterId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skuclusterid"
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "userEdited": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Useredited",
+            "type": "array"
+          },
+          "variant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant"
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "status",
+          "slot",
+          "category",
+          "people",
+          "cutout",
+          "safety",
+          "duplicate",
+          "lineage",
+          "userEdited",
+          "canEdit",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "LibraryAssetView",
+        "type": "object"
+      },
+      "LibraryLimits": {
+        "properties": {
+          "activeAssets": {
+            "title": "Activeassets",
+            "type": "integer"
+          },
+          "ingested30Days": {
+            "title": "Ingested30Days",
+            "type": "integer"
+          },
+          "maxActiveAssets": {
+            "title": "Maxactiveassets",
+            "type": "integer"
+          },
+          "maxBatchFiles": {
+            "title": "Maxbatchfiles",
+            "type": "integer"
+          },
+          "maxFileBytes": {
+            "title": "Maxfilebytes",
+            "type": "integer"
+          },
+          "maxIngestPer30Days": {
+            "title": "Maxingestper30Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "maxBatchFiles",
+          "maxFileBytes",
+          "maxActiveAssets",
+          "activeAssets",
+          "maxIngestPer30Days",
+          "ingested30Days"
+        ],
+        "title": "LibraryLimits",
+        "type": "object"
+      },
       "MeResponse": {
         "properties": {
           "activeTenant": {
@@ -349,6 +1079,92 @@
           "roles"
         ],
         "title": "MeResponse",
+        "type": "object"
+      },
+      "MergeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "sourceIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Sourceids",
+            "type": "array"
+          },
+          "targetId": {
+            "pattern": "^sku-[0-9A-Za-z]{10,40}$",
+            "title": "Targetid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "targetId",
+          "sourceIds"
+        ],
+        "title": "MergeRequest",
+        "type": "object"
+      },
+      "ReadLinks": {
+        "properties": {
+          "cutout": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cutout"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiresat"
+          },
+          "original": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original"
+          },
+          "thumb": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumb"
+          },
+          "working": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Working"
+          }
+        },
+        "title": "ReadLinks",
         "type": "object"
       },
       "RunAccepted": {
@@ -564,6 +1380,143 @@
         "title": "SelfTestInput",
         "type": "object"
       },
+      "SimilarResult": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryAssetSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "hybrid",
+              "text_only"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "items"
+        ],
+        "title": "SimilarResult",
+        "type": "object"
+      },
+      "SkuCluster": {
+        "properties": {
+          "coverAssetId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverassetid"
+          },
+          "coverThumb": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverthumb"
+          },
+          "etag": {
+            "title": "Etag",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "memberCount": {
+            "title": "Membercount",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "source": {
+            "default": "ai",
+            "enum": [
+              "ai",
+              "user"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "variants": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Variants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "etag",
+          "name",
+          "memberCount"
+        ],
+        "title": "SkuCluster",
+        "type": "object"
+      },
+      "SkuList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SkuCluster"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SkuList",
+        "type": "object"
+      },
+      "SplitRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "assetIds": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Assetids",
+            "type": "array"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "assetIds"
+        ],
+        "title": "SplitRequest",
+        "type": "object"
+      },
       "TenantOut": {
         "properties": {
           "demo": {
@@ -687,6 +1640,122 @@
           }
         },
         "title": "TenantSettingsPatch",
+        "type": "object"
+      },
+      "UpdateAssetRequest": {
+        "additionalProperties": false,
+        "description": "Only fields present in the body are applied (`model_fields_set`).",
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "product",
+                  "packaging",
+                  "logo",
+                  "store_front",
+                  "store_interior",
+                  "staff",
+                  "owner",
+                  "prop",
+                  "background",
+                  "lifestyle",
+                  "menu",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "productName": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Productname"
+          },
+          "skuClusterId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Existing product id, or null to detach",
+            "title": "Skuclusterid"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "variant": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant"
+          }
+        },
+        "title": "UpdateAssetRequest",
+        "type": "object"
+      },
+      "UpdateSkuRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "coverAssetId": {
+            "anyOf": [
+              {
+                "pattern": "^la-[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverassetid"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "UpdateSkuRequest",
         "type": "object"
       },
       "ValidationError": {
@@ -1171,6 +2240,2854 @@
         "summary": "Platform engine catalog (one for every tenant), with allowed/default flags for the active tenant.",
         "tags": [
           "tenancy"
+        ]
+      }
+    },
+    "/api/v1/library/assets": {
+      "get": {
+        "operationId": "listLibraryAssets",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "product",
+                      "packaging",
+                      "logo",
+                      "store_front",
+                      "store_interior",
+                      "staff",
+                      "owner",
+                      "prop",
+                      "background",
+                      "lifestyle",
+                      "menu",
+                      "other"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skuClusterId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Skuclusterid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "qualityBand",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "good",
+                    "fair",
+                    "poor"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Qualityband"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cutoutStatus",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "none",
+                    "ready",
+                    "needs_review",
+                    "failed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cutoutstatus"
+            }
+          },
+          {
+            "in": "query",
+            "name": "people",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "People"
+            }
+          },
+          {
+            "in": "query",
+            "name": "consent",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "not_applicable",
+                    "unknown",
+                    "granted",
+                    "declined"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Consent"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "processing",
+                    "ready",
+                    "needs_review",
+                    "duplicate",
+                    "quarantined",
+                    "failed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeDuplicates",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Includeduplicates",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "groupBy",
+            "required": false,
+            "schema": {
+              "default": "none",
+              "enum": [
+                "none",
+                "category",
+                "sku"
+              ],
+              "title": "Groupby",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 4096,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 60,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Paged list or hybrid semantic search of the active tenant's library. With q, results come from the index (tenant filter injected); without q, from the record store ordered by createdAt desc.",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/assets/{assetId}": {
+      "delete": {
+        "operationId": "deleteLibraryAsset",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assetId",
+            "required": true,
+            "schema": {
+              "pattern": "^la-[0-9A-Za-z]{10,40}$",
+              "title": "Assetid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "title": "If-Match",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Hard delete files and index entry (within 1 minute), keep a tombstone, write audit. Refused for demo sessions.",
+        "tags": [
+          "library"
+        ]
+      },
+      "get": {
+        "operationId": "getLibraryAsset",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assetId",
+            "required": true,
+            "schema": {
+              "pattern": "^la-[0-9A-Za-z]{10,40}$",
+              "title": "Assetid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryAssetView"
+                }
+              }
+            },
+            "description": "Asset detail with read links (15 min)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Asset",
+        "tags": [
+          "library"
+        ]
+      },
+      "patch": {
+        "operationId": "updateLibraryAsset",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assetId",
+            "required": true,
+            "schema": {
+              "pattern": "^la-[0-9A-Za-z]{10,40}$",
+              "title": "Assetid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "title": "If-Match",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAssetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryAssetView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Edit category, productName, variant, tags or skuClusterId (moves to an existing product). Marks fields user-edited. Requires If-Match.",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/assets/{assetId}/consent": {
+      "put": {
+        "operationId": "setLibraryAssetConsent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assetId",
+            "required": true,
+            "schema": {
+              "pattern": "^la-[0-9A-Za-z]{10,40}$",
+              "title": "Assetid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "title": "If-Match",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryAssetView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Set Consent",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/assets/{assetId}/duplicate-override": {
+      "post": {
+        "operationId": "overrideLibraryDuplicate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assetId",
+            "required": true,
+            "schema": {
+              "pattern": "^la-[0-9A-Za-z]{10,40}$",
+              "title": "Assetid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateOverrideRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateGroup"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Override Duplicate",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/assets/{assetId}/reingest": {
+      "post": {
+        "operationId": "reingestLibraryAsset",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assetId",
+            "required": true,
+            "schema": {
+              "pattern": "^la-[0-9A-Za-z]{10,40}$",
+              "title": "Assetid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Reingest Asset",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/assets/{assetId}/safety-confirm": {
+      "post": {
+        "operationId": "confirmLibraryAssetSafety",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assetId",
+            "required": true,
+            "schema": {
+              "pattern": "^la-[0-9A-Za-z]{10,40}$",
+              "title": "Assetid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "title": "If-Match",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryAssetView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Confirm a severity-2 safety flag so the asset becomes ready (audited). Not allowed for quarantined assets.",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/assets/{assetId}/similar": {
+      "get": {
+        "operationId": "findSimilarLibraryAssets",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assetId",
+            "required": true,
+            "schema": {
+              "pattern": "^la-[0-9A-Za-z]{10,40}$",
+              "title": "Assetid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "enum": [
+                      "product",
+                      "packaging",
+                      "logo",
+                      "store_front",
+                      "store_interior",
+                      "staff",
+                      "owner",
+                      "prop",
+                      "background",
+                      "lifestyle",
+                      "menu",
+                      "other"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "compositionEligible",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Compositioneligible",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 12,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Up to 12 usable assets of the active tenant most similar to this asset (image vector plus text vector, RRF; text-only fallback).",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/batches": {
+      "post": {
+        "operationId": "createLibraryBatch",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Declare an upload batch (1 to 30 files). Checks permission, demo policy, sizes, types and caps before any bytes move; skips files whose sha256 already exists in the tenant.",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/batches/{batchId}/commit": {
+      "post": {
+        "operationId": "commitLibraryBatch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batchId",
+            "required": true,
+            "schema": {
+              "pattern": "^lb-[0-9A-Za-z]{10,40}$",
+              "title": "Batchid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Close the batch and start run kind library_ingest (0 credits). Missing files become failed (upload_incomplete).",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/batches/{batchId}/files/{assetId}": {
+      "put": {
+        "operationId": "putLibraryFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batchId",
+            "required": true,
+            "schema": {
+              "pattern": "^lb-[0-9A-Za-z]{10,40}$",
+              "title": "Batchid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "assetId",
+            "required": true,
+            "schema": {
+              "pattern": "^la-[0-9A-Za-z]{10,40}$",
+              "title": "Assetid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Content-Type",
+            "required": true,
+            "schema": {
+              "title": "Content-Type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "image/heic": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "image/heif": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Stored"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Upload one declared file (raw bytes, streamed through the BFF Route Handler). Re-hashes and stores the original.",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/limits": {
+      "get": {
+        "operationId": "getLibraryLimits",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryLimits"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Limits",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/skus": {
+      "get": {
+        "operationId": "listSkuClusters",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkuList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "List Skus",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/skus/merge": {
+      "post": {
+        "operationId": "mergeSkuClusters",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkuCluster"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Merge Skus",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/skus/{skuId}": {
+      "patch": {
+        "operationId": "updateSkuCluster",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "skuId",
+            "required": true,
+            "schema": {
+              "pattern": "^sku-[0-9A-Za-z]{10,40}$",
+              "title": "Skuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "title": "If-Match",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSkuRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkuCluster"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Update Sku",
+        "tags": [
+          "library"
+        ]
+      }
+    },
+    "/api/v1/library/skus/{skuId}/split": {
+      "post": {
+        "operationId": "splitSkuCluster",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "skuId",
+            "required": true,
+            "schema": {
+              "pattern": "^sku-[0-9A-Za-z]{10,40}$",
+              "title": "Skuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SplitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkuCluster"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Split Sku",
+        "tags": [
+          "library"
         ]
       }
     },

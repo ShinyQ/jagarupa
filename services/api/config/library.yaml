@@ -99,8 +99,8 @@ concurrency:
   segmenterWorkers: 1
 
 segmenter:
-  model: birefnet-general-lite
-  fallbackModel: isnet-general-use
+  model: isnet-general-use
+  fallbackModel: birefnet-general-lite
 
 batch:
   expiryMinutes: 60

@@ -1,4 +1,4 @@
-"""Reconcile the six JagaRupa Cosmos containers (data-model.md).
+"""Reconcile the JagaRupa Cosmos containers (data-model.md).
 
 Feature 002 provisions the containers with Bicep (local auth disabled, data-plane RBAC cannot
 create containers). This script checks they exist with the expected partition keys and TTL, and

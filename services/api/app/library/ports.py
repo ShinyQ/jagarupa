@@ -71,6 +71,11 @@ class LibraryRepository(Protocol):
     ) -> tuple[list[tuple[LibraryAsset, str]], str | None]:
         """Newest first; returns (items, next cursor)."""
 
+    async def group_counts(
+        self, ctx: TenantContext, flt: AssetFilter, field: str
+    ) -> dict[str, int]:
+        """Counts of listed assets per `category` or `skuClusterId` (grid group headers)."""
+
     async def get_assets(
         self, ctx: TenantContext, asset_ids: list[str]
     ) -> list[tuple[LibraryAsset, str]]:

@@ -38,6 +38,7 @@ CONTAINER_SPECS: tuple[ContainerSpec, ...] = (
     ContainerSpec("events", ("/runId",), EVENTS_TTL_SECONDS),
     ContainerSpec("usage_ledger", ("/tenantId", "/id")),
     ContainerSpec("audit", ("/tenantId", "/id")),
+    ContainerSpec("assets", ("/tenantId", "/id")),
 )
 
 

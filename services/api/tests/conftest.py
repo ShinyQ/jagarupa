@@ -74,7 +74,7 @@ class Env:
         return TenantContext.system_for(Tenant.model_validate(doc))
 
 
-async def build_env(settings: Settings | None = None, gate=None) -> Env:
+async def build_env(settings: Settings | None = None, gate=None, **extra_services) -> Env:
     settings = settings or make_settings()
     repos = {
         "tenants": MemTenantRepository(),
@@ -89,6 +89,7 @@ async def build_env(settings: Settings | None = None, gate=None) -> Env:
     )
     if gate is not None:
         kwargs["gate"] = gate
+    kwargs.update(extra_services)
     services = Services(**kwargs)
     app = create_app(services=services)
 

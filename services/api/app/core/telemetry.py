@@ -28,6 +28,16 @@ ALLOWED_ATTRIBUTES = {
     "demo",
     "gate_version",
     "reason_code",
+    # Smart Asset Library (feature 003): counts and ids only, never free text.
+    "assets",
+    "step",
+    "deployment",
+    "usage_calls",
+    "latency_ms",
+    "input_tokens",
+    "output_tokens",
+    "reasoning_tokens",
+    "fallback",
 }
 
 _tracer = trace.get_tracer("jagarupa.api")

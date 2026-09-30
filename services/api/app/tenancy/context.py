@@ -23,11 +23,27 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+_LB = r"lb-[0-9A-Za-z]{10,40}"
+_LA = r"la-[0-9A-Za-z]{10,40}"
+_SKU = r"sku-[0-9A-Za-z]{10,40}"
+
 # Writes a demo session may perform (research R17). Mirrors lib/demo/demo.config.ts.
 DEMO_WRITE_ALLOWLIST: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("POST", re.compile(r"^/api/v1/runs$")),
     ("POST", re.compile(r"^/api/v1/runs/r-[0-9A-Za-z]{10,40}/cancel$")),
     ("POST", re.compile(r"^/api/v1/audit/demo-refusal$")),
+    # 003 smart asset library (research R13, FR-048). DELETE stays refused.
+    ("POST", re.compile(r"^/api/v1/library/batches$")),
+    ("PUT", re.compile(rf"^/api/v1/library/batches/{_LB}/files/{_LA}$")),
+    ("POST", re.compile(rf"^/api/v1/library/batches/{_LB}/commit$")),
+    ("POST", re.compile(rf"^/api/v1/library/assets/{_LA}/reingest$")),
+    ("PATCH", re.compile(rf"^/api/v1/library/assets/{_LA}$")),
+    ("PUT", re.compile(rf"^/api/v1/library/assets/{_LA}/consent$")),
+    ("POST", re.compile(rf"^/api/v1/library/assets/{_LA}/duplicate-override$")),
+    ("POST", re.compile(rf"^/api/v1/library/assets/{_LA}/safety-confirm$")),
+    ("POST", re.compile(r"^/api/v1/library/skus/merge$")),
+    ("POST", re.compile(rf"^/api/v1/library/skus/{_SKU}/split$")),
+    ("PATCH", re.compile(rf"^/api/v1/library/skus/{_SKU}$")),
 )
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 
