@@ -15990,6 +15990,297 @@
         ]
       }
     },
+    "/api/v1/runs/{runId}/guardian": {
+      "get": {
+        "description": "All Guardian verdicts of a campaign run (guardian-report.v1).",
+        "operationId": "getGuardianReport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "runId",
+            "required": true,
+            "schema": {
+              "pattern": "^r-[0-9A-Za-z]{10,40}$",
+              "title": "Runid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Getguardianreport",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Guardian Report",
+        "tags": [
+          "guardian"
+        ]
+      }
+    },
+    "/api/v1/runs/{runId}/guardian/evidence-link": {
+      "get": {
+        "description": "Per-blob 15-minute read link for one evidence file of one verdict.",
+        "operationId": "getGuardianEvidenceLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "runId",
+            "required": true,
+            "schema": {
+              "pattern": "^r-[0-9A-Za-z]{10,40}$",
+              "title": "Runid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "verdictId",
+            "required": true,
+            "schema": {
+              "pattern": "^gv-[0-9A-Za-z_-]{10,160}$",
+              "title": "Verdictid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ref",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "title": "Ref",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__api__v1__schemas__ReadLink"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Guardian Evidence Link",
+        "tags": [
+          "guardian"
+        ]
+      }
+    },
     "/api/v1/runs/{runId}/listing-pack": {
       "get": {
         "operationId": "getListingPack",

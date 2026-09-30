@@ -981,6 +981,10 @@
         "phase": {
           "type": "string",
           "enum": [
+            "compose.plan",
+            "compose.render",
+            "compose.encode",
+            "compose.recompose",
             "code",
             "text",
             "vision_first",

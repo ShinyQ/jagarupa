@@ -1320,6 +1320,7 @@ dependencies = [
     { name = "pyyaml" },
     { name = "rapidfuzz" },
     { name = "rembg", extra = ["cpu"] },
+    { name = "scikit-image" },
     { name = "sse-starlette" },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -1362,6 +1363,7 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0.3" },
     { name = "rapidfuzz", specifier = ">=3.14.6" },
     { name = "rembg", extras = ["cpu"], specifier = ">=2.0.85" },
+    { name = "scikit-image", specifier = ">=0.26.0" },
     { name = "sse-starlette", specifier = ">=3.4.11" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.54.0" },
 ]

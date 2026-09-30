@@ -87,7 +87,8 @@ def with_007_events(defs: dict) -> dict:
     merged["guardianFinding"]["properties"].update(patch["findingProperties"])
     merged["guardianVerdict"]["properties"].update(patch["verdictProperties"])
     merged["guardianVerdict"]["properties"]["route"]["enum"].extend(patch["routeEnumAdditions"])
-    merged["agentStep"]["properties"].update(patch["agentStepProperties"])
+    # `agentStep.phase` is shared with 009 (enum union); tests/contract/test_guardian_contracts.py
+    # checks the 007 values.
     return merged
 
 

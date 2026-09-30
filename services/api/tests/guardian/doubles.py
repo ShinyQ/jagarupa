@@ -56,6 +56,7 @@ class MemEvidenceStore:
     def __init__(self, candidates: Any = None) -> None:
         self.blobs: dict[tuple[str, str], bytes] = {}
         self.candidates = candidates
+        self.sources: list[Any] = []
 
     async def put(self, ctx, ref: str, data: bytes, mime: str) -> None:
         loc = location(ctx, ref)
@@ -72,8 +73,9 @@ class MemEvidenceStore:
         key = (loc.container, loc.blob_name)
         if key in self.blobs:
             return self.blobs[key]
-        if self.candidates is not None and key in self.candidates.blobs:
-            return self.candidates.blobs[key]
+        for source in (self.candidates, *self.sources):
+            if source is not None and key in source.blobs:
+                return source.blobs[key]
         raise JrError("NOT_FOUND")
 
     def put_asset(self, ctx, ref: str, data: bytes) -> None:

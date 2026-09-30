@@ -72,6 +72,12 @@ def mask_from_cutout(
         return None
 
 
+def library_asset_id(ref: str) -> str | None:
+    """Library cutout refs from 009: `library/<assetId>/cutout` or a bare `la-...` id."""
+    match = re.match(r"^(?:library/)?(la-[0-9A-Za-z]{10,40})(?:/cutout)?$", ref or "")
+    return match.group(1) if match else None
+
+
 def brief_numbers(brief: dict[str, Any]) -> list[int]:
     out: set[int] = set()
     for key in ("priceIdr",):
@@ -241,8 +247,9 @@ class FinalGateImpl:
         cutout = None
         label = None
         if placement is not None:
-            if placement.cutoutRef.startswith("la-"):
-                cutout, found = await self.inputs.cutout(ctx, placement.cutoutRef)
+            library_id = library_asset_id(placement.cutoutRef)
+            if library_id is not None:
+                cutout, found = await self.inputs.cutout(ctx, library_id)
                 label = found.description.ocrText if found and found.description else None
             elif asset_run_id(placement.cutoutRef) is not None:
                 cutout = await self.inputs.evidence.read_asset(ctx, placement.cutoutRef)

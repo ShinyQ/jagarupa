@@ -40,14 +40,41 @@ def as_copy(texts: dict[str, str]) -> dict[str, Any]:
     }
 
 
+CHANNEL_FIX = {"post": "post", "regenerate": "regenerate", "input": "none", "none": "none"}
+CHANNEL_AGENT = {"composer": "composer", "art_director": "art_director"}
+
+
 def _mapped(finding: Any, channel: bool = False) -> Finding:
     data = finding.model_dump(exclude_none=True) if hasattr(finding, "model_dump") else finding
-    data = {k: v for k, v in dict(data).items() if k in Finding.model_fields}
+    data = dict(data)
+    if channel:
+        # 009 `channel-check.v1` results: routes `input` and agent `user` mean the seller acts.
+        data["fix"] = CHANNEL_FIX.get(str(data.get("fix") or "post"), "none")
+        data["targetAgent"] = CHANNEL_AGENT.get(str(data.get("targetAgent") or ""), "none")
+        if data["fix"] == "post" and data["targetAgent"] == "none":
+            data["targetAgent"] = "composer"
+    data = {k: v for k, v in data.items() if k in Finding.model_fields}
     data.setdefault("fix", "rewrite")
     data.setdefault("targetAgent", "copywriter")
-    data["method"] = "text"
+    data["method"] = "code" if channel else "text"
     data["gate"] = "channel" if channel else "brand"
     return Finding.model_validate(data)
+
+
+def channel_failures(results: list[Any]) -> list[Finding]:
+    """Failed channel checks as findings; `pass`, `not_applicable`, `delegated` are not findings
+    and `not_evaluated` stays visible to the gate as no finding (the CH gate then passes only if
+    every check ran)."""
+    out: list[Finding] = []
+    for item in results or []:
+        data = item.model_dump(exclude_none=True) if hasattr(item, "model_dump") else dict(item)
+        if data.get("status", "fail") != "fail":
+            continue
+        try:
+            out.append(_mapped(data, channel=True))
+        except Exception:  # noqa: BLE001 - a malformed result is dropped, never a pass
+            logger.warning("guardian: channel check result dropped")
+    return out
 
 
 async def run_rules(
@@ -57,6 +84,7 @@ async def run_rules(
     *,
     brief: Any = None,
     channel_asset: dict[str, Any] | None = None,
+    ocr: list[dict[str, Any]] | None = None,
 ) -> RulesOutcome:
     out = RulesOutcome()
     rules = hooks.get("rules")
@@ -74,10 +102,13 @@ async def run_rules(
     channel_checks = getattr(rules, "channel_checks", None)
     if channel_asset is not None and channel_checks is not None:
         try:
-            findings = await channel_checks(ctx, channel_asset, brand)
+            try:
+                results = await channel_checks(ctx, channel_asset, brand, ocr=ocr)
+            except TypeError:
+                results = await channel_checks(ctx, channel_asset, brand)
         except Exception:  # noqa: BLE001 - CH gates stay not_evaluated
             logger.warning("rules hook channel_checks failed in guardian final gate")
         else:
             out.channel_ran = True
-            out.findings.extend(_mapped(f, channel=True) for f in findings or [])
+            out.findings.extend(channel_failures(results))
     return out

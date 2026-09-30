@@ -29,7 +29,9 @@ def _accepts_run(fn) -> bool:
     return "run" in params or any(p.kind is p.VAR_KEYWORD for p in params.values())
 
 
-async def run_composer(state: CampaignState, wctx: WorkflowContext) -> None:
+async def run_composer(
+    state: CampaignState, wctx: WorkflowContext, recompose: bool = False
+) -> None:
     await out(wctx, state, CampaignEmitter.progress_event("compose"))
     await step(wctx, state, "composer", "started")
     candidate = state.candidates.get(state.chosen_id or "")
@@ -50,18 +52,34 @@ async def run_composer(state: CampaignState, wctx: WorkflowContext) -> None:
     try:
         with campaign_span("composer", state.ctx, run_id=state.run_id, jagarupa__hook="composer"):
             composer = hooks.get("composer")
-            # `run` is an additive keyword (009); hooks written against the 006 protocol keep
-            # working without it.
-            extra = {"run": run} if _accepts_run(composer.compose) else {}
-            result = await composer.compose(
-                state.ctx,
-                candidate,
-                state.copy,
-                state.brand,
-                list(state.brief.channels),
-                list(state.post_fixes),
-                **extra,
-            )
+            previous = state.compose
+            if recompose and previous is not None and hasattr(composer, "recompose"):
+                # 007 `composer_recompose` (FR-046) through the 009 re-compose entry point:
+                # the final gate's post findings, attempt 2, same catalog.
+                result = await composer.recompose(
+                    state.ctx,
+                    candidate=candidate,
+                    copy=state.copy,
+                    brand=state.brand,
+                    post_fixes=list(state.post_fixes),
+                    composed_asset_ids=list(previous.asset_ids),
+                    run=run,
+                )
+                if not result.asset_ids:
+                    result = previous
+            else:
+                # `run` is an additive keyword (009); hooks written against the 006 protocol
+                # keep working without it.
+                extra = {"run": run} if _accepts_run(composer.compose) else {}
+                result = await composer.compose(
+                    state.ctx,
+                    candidate,
+                    state.copy,
+                    state.brand,
+                    list(state.brief.channels),
+                    list(state.post_fixes),
+                    **extra,
+                )
     except Exception:  # noqa: BLE001 - FR-065 partial outcome
         logger.exception("composer hook failed for run %s", state.run_id)
         state.compose = ComposeResult(composition="failed")
@@ -73,7 +91,7 @@ async def run_composer(state: CampaignState, wctx: WorkflowContext) -> None:
         # 009 additive run doc block: catalog snapshot, per-channel status and recompose count.
         state.campaign["composer"] = {
             **result.catalog,
-            "recomposeCount": 0,
+            "recomposeCount": state.recompose_count,
             "channels": result.channels,
         }
     status = "completed" if result.composition == "done" else "skipped"
@@ -100,13 +118,15 @@ class ComposerExecutor(Executor):
         self, msg: Recompose, ctx: WorkflowContext[Composed, ProgressEvent]
     ) -> None:
         """007 re-compose edge (FR-046): the final gate's post findings, once per run."""
-        await self._compose(ctx)
+        await self._compose(ctx, recompose=True)
 
-    async def _compose(self, ctx: WorkflowContext[Composed, ProgressEvent]) -> None:
+    async def _compose(
+        self, ctx: WorkflowContext[Composed, ProgressEvent], recompose: bool = False
+    ) -> None:
         state = self.state
         if state.stopped():
             return
-        await run_composer(state, ctx)
+        await run_composer(state, ctx, recompose)
         if not state.stopped():
             composition = state.compose.composition if state.compose else "pending"
             await ctx.send_message(Composed(composition=composition))

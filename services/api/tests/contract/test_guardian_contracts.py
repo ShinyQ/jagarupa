@@ -151,6 +151,12 @@ def test_wrong_payload_rejected(events, example, field, value):
     assert list(events.iter_errors(instance))
 
 
+def test_agent_step_phase_has_guardian_values():
+    schema = load(EVENTS / "run-event.v1.schema.json")
+    phases = set(schema["$defs"]["agentStep"]["properties"]["phase"]["enum"])
+    assert {"code", "text", "vision_first", "vision_final"} <= phases
+
+
 def test_config_semantics_load():
     from app.guardian.calibration import load_calibration
     from app.guardian.definition import load_definition, load_gates, load_messages

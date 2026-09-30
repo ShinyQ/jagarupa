@@ -617,6 +617,11 @@ class GuardianEngine:
                     channel_asset=(
                         subject.composed.model_dump(mode="json") if subject.composed else None
                     ),
+                    ocr=(
+                        [{"text": w.text, "box": list(w.box)} for w in words]
+                        if words is not None and subject.composed is not None
+                        else None
+                    ),
                 )
             known = {(f.ruleId, f.checkId) for f in findings}
             findings.extend(f for f in rules.findings if (f.ruleId, f.checkId) not in known)
