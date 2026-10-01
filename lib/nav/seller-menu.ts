@@ -1,13 +1,9 @@
 import {
-  History,
-  ImageIcon,
   Images,
   ListChecks,
   type LucideIcon,
   Megaphone,
   Palette,
-  Scale,
-  Settings,
   UserRound,
 } from "lucide-react";
 
@@ -107,47 +103,3 @@ export const AUDIT_HREF = "/app/account/audit";
 export function auditRecordHref(recordId: string): string {
   return `${AUDIT_HREF}/${encodeURIComponent(recordId)}`;
 }
-
-export type SettingsNavItem = {
-  id: "shop" | "engines" | "rules" | "audit";
-  href: string;
-  /** Keys under `seller.account`. */
-  labelKey: "settingsLink" | "enginesLink" | "rulesLink" | "auditLink";
-  hintKey: "settingsHint" | "enginesHint" | "rulesHint" | "auditHint";
-  icon: LucideIcon;
-};
-
-/**
- * Settings pages opened from Akun (the bottom nav stays at 5 items), including
- * "Riwayat audit" (010 T061).
- */
-export const SETTINGS_MENU: readonly SettingsNavItem[] = [
-  {
-    id: "shop",
-    href: SHOP_SETTINGS_HREF,
-    labelKey: "settingsLink",
-    hintKey: "settingsHint",
-    icon: Settings,
-  },
-  {
-    id: "engines",
-    href: ENGINE_SETTINGS_HREF,
-    labelKey: "enginesLink",
-    hintKey: "enginesHint",
-    icon: ImageIcon,
-  },
-  {
-    id: "rules",
-    href: RULES_HREF,
-    labelKey: "rulesLink",
-    hintKey: "rulesHint",
-    icon: Scale,
-  },
-  {
-    id: "audit",
-    href: AUDIT_HREF,
-    labelKey: "auditLink",
-    hintKey: "auditHint",
-    icon: History,
-  },
-];

@@ -80,7 +80,8 @@ function reportDemoRefusal(
 /**
  * Server-only fetch to the internal api. Builds fresh caller headers
  * (`Authorization`, `X-JR-User-Id`, `X-JR-Tenant-Id`, `X-JR-Demo`,
- * `X-Request-Id`) and enforces the demo write policy for every call,
+ * `X-Request-Id`, and `X-JR-Platform-Ops` for flagged operators on
+ * `/api/v1/ops/*` only) and enforces the demo write policy for every call,
  * including Server Actions.
  */
 export async function internalFetch(

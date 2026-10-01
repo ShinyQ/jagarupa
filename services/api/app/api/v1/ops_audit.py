@@ -28,19 +28,17 @@ ApprovalIdPath = Annotated[str, Path(pattern=r"^ap-[0-9A-Za-z]{10,40}$")]
 DATE = r"^\d{4}-\d{2}-\d{2}$"
 
 
-def _allowlist(services: Any) -> set[str]:
-    raw = getattr(services.settings, "platform_ops_allowlist", None) or []
-    parts = raw.split(",") if isinstance(raw, str) else raw
-    return {part.strip() for part in parts if part.strip()}
-
-
 async def operator_context(
     services: ServicesDep,
     caller: Annotated[CallerIdentity, Depends(get_caller)],
     tenantId: TenantPath,  # noqa: N803 - contract name
     x_jr_platform_ops: Annotated[str | None, Header(alias="X-JR-Platform-Ops")] = None,
 ) -> TenantContext:
-    if caller.demo or x_jr_platform_ops != "1" or caller.user_id not in _allowlist(services):
+    if (
+        caller.demo
+        or x_jr_platform_ops != "1"
+        or caller.user_id.lower() not in services.settings.platform_ops_ids
+    ):
         raise JrError("ROLE_FORBIDDEN", details={"required": ["platform_ops"]})
     if not TENANT_ID.match(tenantId):
         raise JrError("NOT_FOUND")

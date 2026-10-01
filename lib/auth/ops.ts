@@ -4,24 +4,28 @@ import "server-only";
 
 import { ActionError } from "@/lib/actions/action-result";
 import { readSession } from "@/lib/actions/auth/auth.repository";
+import { OPS_HOME_HREF } from "@/lib/nav/ops-menu";
 import type { SessionUser } from "@/lib/types/session";
 
-/** Operator area home (016). */
-export const OPS_HOME_HREF = "/ops/eval";
+export { OPS_HOME_HREF };
 
-/** User ids (the id sent as `X-JR-User-Id`) listed in `PLATFORM_OPS_ALLOWLIST`. */
+/**
+ * JagaRupa user ids (`u-...`, the id sent as `X-JR-User-Id`) listed in
+ * `PLATFORM_OPS_ALLOWLIST`, lower-cased exactly like the api re-check
+ * (`Settings.platform_ops_ids`); the api never sees the Entra object id.
+ */
 function platformOpsAllowlist(): Set<string> {
   return new Set(
     (process.env.PLATFORM_OPS_ALLOWLIST ?? "")
       .split(",")
-      .map((entry) => entry.trim())
+      .map((entry) => entry.trim().toLowerCase())
       .filter(Boolean),
   );
 }
 
 /** True when the user id is allowlisted. Only the Entra ID callback sets the session flag from this. */
 export function isPlatformOpsAllowlisted(userId: string): boolean {
-  return platformOpsAllowlist().has(userId);
+  return platformOpsAllowlist().has(userId.trim().toLowerCase());
 }
 
 /** Flag on the signed session, re-checked against the current allowlist (removal takes effect at once). */

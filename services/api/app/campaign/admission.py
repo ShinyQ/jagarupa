@@ -466,7 +466,14 @@ async def check(
     check_regulated_display(brief, brand)
     style_refs = await validate_style_pins(deps, ctx, brief, brand)
     findings = await run_precheck(ctx, brief, brand)
-    confirmations = enforce_precheck(ctx, brief, findings)
+    try:
+        confirmations = enforce_precheck(ctx, brief, findings)
+    except JrError as exc:
+        if exc.code == "CLAIM_BLOCKED":
+            from app.health.precheck_audit import PrecheckRefusalAudit
+
+            await PrecheckRefusalAudit(deps.audit).record(ctx, findings)
+        raise
     resolution = await resolve_rules(ctx, brief, brand)
     priced = await quote(deps, ctx, brief, profile)
     n = priced.n if generative else 0

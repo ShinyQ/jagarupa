@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { isOpsNavActive, OPS_MENU } from "@/lib/nav/ops-menu";
 import { cn } from "@/lib/utils";
 
-/** Tab row of the operator eval area; selected tab = brand underline. */
+/** Tab row of the operator area; selected tab = brand underline. */
 export function OpsNav() {
   const t = useTranslations("eval");
   const pathname = usePathname() ?? "";

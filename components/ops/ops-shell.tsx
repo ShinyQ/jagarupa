@@ -8,14 +8,14 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { BrandMark } from "@/components/seller/brand-mark";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/lib/actions/auth/auth.actions";
-import { OPS_EVAL_HREF } from "@/lib/nav/ops-menu";
+import { OPS_HOME_HREF } from "@/lib/nav/ops-menu";
 
 import { OpsNav } from "./ops-nav";
 
 /**
- * Desktop-first operator frame for the 016 eval and trace pages: app bar with
- * brand, area name and preferences, then a tab row. 013 later owns a shared
- * `(ops)/ops/layout.tsx`; this shell stays scoped to eval and traces.
+ * Desktop-first frame of the whole operator area (013 health, 016 eval and
+ * traces, 010 audit), rendered once by `app/(ops)/ops/layout.tsx`: app bar
+ * with brand, area name and preferences, then the tab row.
  */
 export async function OpsShell({
   hasTenant,
@@ -36,7 +36,7 @@ export async function OpsShell({
       </a>
       <header className="flex h-14 shrink-0 items-center gap-2 bg-appbar-bg px-2 text-appbar-fg sm:px-4">
         <Link
-          href={OPS_EVAL_HREF}
+          href={OPS_HOME_HREF}
           className="flex min-h-11 min-w-0 items-center gap-2 rounded-md px-1 outline-hidden focus-ring-appbar"
         >
           <BrandMark className="rounded-md border border-appbar-fg/40" />

@@ -146,6 +146,8 @@ class Services:
     eval_platform_store: Any = None
     eval_results_store: Any = None
     eval_blobs: Any = None
+    # Feature 013: read-only health sources (CosmosHealthSources or a test double of it).
+    health_sources: Any = None
 
     def __post_init__(self) -> None:
         self.platform = PlatformConfig.load(self.settings.platform_config_path)
@@ -248,6 +250,9 @@ class Services:
         self.eval: Any = None
         self.eval_scheduler: Any = None
         self._wire_eval()
+        self.health: Any = None
+        self.ops_health: Any = None
+        self._wire_health()
 
     def _wire_images(self) -> None:
         """Feature 005: the image engine layer and the `image_probe` run kind."""
@@ -507,6 +512,30 @@ class Services:
 
             register(EvalBaselineKind(self))
 
+    def _wire_health(self) -> None:
+        """Feature 013: brand health dashboard (tenant and operator services, one cache)."""
+        if self.health_sources is None:
+            return
+        from app.channels.catalog import catalog as channel_catalog
+        from app.health.config import HealthConfig
+        from app.health.ops import OperatorHealthService
+        from app.health.reducers.cost import FxTable
+        from app.health.service import HealthService
+
+        config = HealthConfig.from_settings(self.settings)
+        self.health_sources.max_docs = config.metrics.max_docs
+        self.health = HealthService(
+            self.health_sources,
+            config,
+            FxTable.from_pricing(self.pricing),
+            self.catalog,
+            channel_catalog(),
+            self.audit,
+        )
+        self.ops_health = OperatorHealthService(
+            self.health, self.health_sources, self.audit, self.settings
+        )
+
     @classmethod
     def from_cosmos(cls, settings: Settings) -> Services:
         settings.require_runtime()
@@ -586,6 +615,7 @@ class Services:
         from app.guardian.clients.vision_read import VisionReadClient
         from app.guardian.evidence import AzureEvidenceStore
         from app.guardian.repository import CosmosGuardianRepository
+        from app.health.sources import CosmosHealthSources
 
         candidate_storage = AzureCandidateStorage(settings)
         guardian_read = guardian_embed = None
@@ -644,6 +674,9 @@ class Services:
                 db["runs"], settings.eval_tenant_id, hierarchical=True
             ),
             eval_blobs=AzureEvalBlobStore(settings),
+            health_sources=CosmosHealthSources(
+                db["runs"], db["usage_ledger"], db["audit"], db["brands"], db["tenants"]
+            ),
         )
 
     async def close(self) -> None:

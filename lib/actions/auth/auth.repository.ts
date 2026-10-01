@@ -87,6 +87,8 @@ function decodeSession(token: string): SessionPayload | null {
     if (p.exp < Math.floor(Date.now() / MS_PER_SECOND)) return null;
     // Turning the flag off must invalidate demo cookies already issued.
     if (p.demo && !isDemoLoginEnabled()) return null;
+    // A demo session can never carry the operator flag.
+    if (p.demo && p.platformOps) return null;
     return p as SessionPayload;
   } catch {
     return null;
@@ -118,7 +120,7 @@ export type WriteSessionInput = {
   email: string;
   name: string;
   activeTenantId: string | null;
-  /** Operator flag (016); ignored unless the provider is `entra`. */
+  /** Platform operator flag (016, 013 allowlist); ignored unless the provider is `entra`. */
   platformOps?: boolean;
 };
 

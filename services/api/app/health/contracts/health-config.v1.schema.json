@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/health/health-config.v1.schema.json",
+  "title": "Health configuration v1 (013)",
+  "description": "Schemas for services/api/config/health_metrics.yaml, value_model.yaml and ops_budget.yaml. Flat.",
+  "$defs": {
+    "HealthMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "definitionsVersion",
+        "fidelityRuleIds",
+        "safetySources",
+        "refusalSources",
+        "platformFailureCodes",
+        "smallN",
+        "period",
+        "cache",
+        "limits",
+        "estimateOverrunPct",
+        "evalTargets"
+      ],
+      "properties": {
+        "definitionsVersion": {
+          "type": "string"
+        },
+        "fidelityRuleIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "safetySources": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "auditActions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "guardianGates": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "imageSafetyActions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "needs_review",
+                  "discarded"
+                ]
+              }
+            }
+          },
+          "required": [
+            "auditActions",
+            "guardianGates",
+            "imageSafetyActions"
+          ]
+        },
+        "refusalSources": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "auditActions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "auditActions"
+          ]
+        },
+        "platformFailureCodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "smallN": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "period": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "defaultDays": {
+              "type": "integer"
+            },
+            "maxDays": {
+              "type": "integer",
+              "maximum": 90
+            },
+            "presets": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "timezone": {
+              "const": "Asia/Jakarta"
+            }
+          },
+          "required": [
+            "defaultDays",
+            "maxDays",
+            "presets",
+            "timezone"
+          ]
+        },
+        "cache": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tenantSeconds": {
+              "type": "integer"
+            },
+            "operatorSeconds": {
+              "type": "integer"
+            },
+            "refreshMinSeconds": {
+              "type": "integer"
+            },
+            "maxEntries": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "tenantSeconds",
+            "operatorSeconds",
+            "refreshMinSeconds",
+            "maxEntries"
+          ]
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxDocsPerQuery": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "maxDocsPerQuery"
+          ]
+        },
+        "estimateOverrunPct": {
+          "type": "number"
+        },
+        "evalTargets": {
+          "$ref": "health-snapshot.v1.schema.json#/$defs/EvalTargets"
+        },
+        "excludedTenantIds": {
+          "description": "016 patch (contracts/eval/patches/health-config.v1.patch.json): tenants skipped by operator platform totals, tenant tables, engine quota rows and exports. Default [t-jr-eval].",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^t-[a-z0-9-]{3,40}$"
+          },
+          "maxItems": 20
+        }
+      }
+    },
+    "ValueModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "sourceNote",
+        "verified",
+        "baselineIdrPerAsset"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "sourceNote": {
+          "type": "string"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "baselineIdrPerAsset": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "OpsBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "platform",
+        "tenants"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^budget-jr-"
+            },
+            "monthlyUsd": {
+              "type": "number",
+              "minimum": 0
+            },
+            "thresholds": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          },
+          "required": [
+            "name",
+            "monthlyUsd",
+            "thresholds"
+          ]
+        },
+        "tenants": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "monthlyUsd": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "monthlyUsd"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

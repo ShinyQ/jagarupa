@@ -54,7 +54,39 @@ flowchart LR
     B3 --> C2
     B3 --> C3
     B3 --> C4
+    C3 --> C4
 ```
+
+### 1.1 Brand health dashboard sources (feature 013)
+
+The "Brand health dashboard" node is read-only: it recomputes aggregates on request from records the engine already writes, with tenant-prefixed partition queries, and caches them in the api process (300 s per tenant and filter set, 900 s for the operator view; single api replica). Telemetry in App Insights feeds only the operator workbook.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 260}}}%%
+flowchart LR
+    subgraph COSMOS["Cosmos DB jr (tenant partitions)"]
+        D1["runs<br/>run, guardian_verdict, composed_asset,<br/>image_generation, rule_confirmation"]
+        D2["usage_ledger<br/>credits and usage entries"]
+        D3["approvals<br/>seller approvals (assets made)"]
+        D4["audit<br/>refusals (rules.precheck_refused),<br/>safety blocks"]
+        D5["tenants, partition _platform<br/>eval_summary (016, eval-summary.v1)"]
+    end
+    CFG["services/api/config<br/>health_metrics, value_model, ops_budget"]
+    API["api slice health<br/>GET /api/v1/brand-health/* (seller)<br/>GET /api/v1/ops/brand-health/* (operator)"]
+    D1 --> API
+    D2 --> API
+    D3 --> API
+    D4 --> API
+    D5 --> API
+    CFG --> API
+    API --> H1["Seller home card<br/>credits, assets made,<br/>X dari Y aset lolos, money saved"]
+    API --> H2["/app/health Kesehatan Brand<br/>rules drill-down, eval tile,<br/>CSV / Excel / PDF export (browser)"]
+    API --> H3["/ops/health (MII operators only)<br/>cross-tenant aggregates, engine quota,<br/>month-to-date cost vs budget"]
+    AI[("appi-jr-dev<br/>jagarupa.*, image.*, gen_ai.* spans")] --> WB["Workbook wb-jr-dev<br/>TimeRange, Tenant, Engine"]
+    H3 -. OPS_WORKBOOK_URL .-> WB
+```
+
+Sellers see only their own tenant (demo sessions read only). Operators are listed in `PLATFORM_OPS_ALLOWLIST` (checked by the web at Entra ID sign-in and again by the api on every `/api/v1/ops/*` call) and only ever see aggregates without content fields. Exports and operator views write audit entries (`health.exported`, `health.ops_viewed`, `health.ops_refused`).
 
 ---
 

@@ -1,6 +1,10 @@
+import { Suspense } from "react";
+
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
+import { SellerHealthCardSkeleton } from "@/components/health/seller-health-card";
+import { SellerHealthCardSection } from "@/components/health/seller-health-card-section";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
 import { PlannerEntryCard } from "@/components/planner/planner-entry-card";
@@ -18,7 +22,11 @@ export async function generateMetadata() {
   return { title: t("title") };
 }
 
-/** Minimal seller home (FR-003): shop name, credit balance, recent runs. */
+/**
+ * Seller home (FR-003): shop name, credit balance, the brand health card
+ * (013 FR-036, streamed in its own Suspense so the home never waits) and
+ * recent runs.
+ */
 export default async function SellerHomePage() {
   const t = await getTranslations("seller.home");
   const [ctx, credits, runs] = await Promise.all([
@@ -43,6 +51,11 @@ export default async function SellerHomePage() {
       </div>
 
       <PlannerEntryCard className="mt-4" />
+      <div className="mt-4">
+        <Suspense fallback={<SellerHealthCardSkeleton />}>
+          <SellerHealthCardSection />
+        </Suspense>
+      </div>
 
       <section aria-labelledby="recent-runs" className="mt-6">
         <div className="mb-2 flex items-center justify-between gap-2">

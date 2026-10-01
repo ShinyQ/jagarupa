@@ -6,7 +6,7 @@ import Link from "next/link";
 import { DataTableShell } from "@/components/data/data-table-shell";
 import { PaginationBar } from "@/components/data/pagination-bar";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { auditRecordHref } from "@/lib/nav/seller-menu";
+import { AUDIT_HREF } from "@/lib/nav/seller-menu";
 import { AUDIT_PAGE_SIZE, type AuditRecordSummary } from "@/lib/types/audit";
 
 import { useAuditText } from "./use-audit-text";
@@ -17,11 +17,13 @@ export default function RecordTable({
   page,
   total,
   onPageChange,
+  recordHrefBase = AUDIT_HREF,
 }: {
   items: AuditRecordSummary[];
   page: number;
   total: number;
   onPageChange: (page: number) => void;
+  recordHrefBase?: string;
 }) {
   const t = useTranslations("audit");
   const text = useAuditText();
@@ -63,7 +65,7 @@ export default function RecordTable({
               <TableRow key={r.recordId}>
                 <TableCell className="max-w-64">
                   <Link
-                    href={auditRecordHref(r.recordId)}
+                    href={`${recordHrefBase}/${encodeURIComponent(r.recordId)}`}
                     className="inline-flex min-h-11 max-w-full items-center rounded-sm font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
                   >
                     <span className="truncate">{text.title(r.titleKey, r.titleParams)}</span>

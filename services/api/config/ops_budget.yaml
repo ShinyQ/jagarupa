@@ -1,0 +1,9 @@
+# Platform operator budget (feature 013, research R13, FR-046). Month-to-date cost comes from the
+# usage ledger (Asia/Jakarta month); the real bill can differ. Optional per-tenant budgets go in
+# `tenants` keyed by tenant id, for example: t-umkm-busari: {monthlyUsd: 20}.
+version: budget-1
+platform:
+  name: budget-jr-dev
+  monthlyUsd: 150
+  thresholds: [50, 80, 100]
+tenants: {}

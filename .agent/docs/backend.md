@@ -1,6 +1,6 @@
 # Api Service (FastAPI)
 
-Last updated: 2026-09-30 (feature 005 images slice)
+Last updated: 2026-09-30 (feature 013 health slice)
 
 `services/api/` is the internal JagaRupa api. Browsers never reach it; the Next.js web tier calls it through `internalFetch` with a verified caller token. See also `services/api/README.md`.
 
@@ -25,6 +25,8 @@ Last updated: 2026-09-30 (feature 005 images slice)
 | `app/composer/` | Composer (feature 009): `planner.py` (per-channel plan and render), `crop.py`, `packshot.py` (Mode A), `real_photo.py` (food), `grade.py` (LUT, vignette, sharpen, grain), `typeset.py` (vendored OFL fonts), `layout.py` (templates, safe zones, text budget, contrast), `contrast.py`, `marks.py` (logo, halal mark), `encode.py` (sRGB JPEG quality search, XMP provenance, read-back), `safety.py`, `postfix.py`, `handoff.py` (007 input), `hook_impl.py`, `export.py` (listing pack, links, ZIP), `repository.py`, `storage.py`, `events.py`, `telemetry.py`; config `composer.yaml`, `composer_layouts.yaml`, `post_fix_ops.yaml` |
 | `app/guardian/` | Brand Guardian and Slop Detector (feature 007): `engine.py` (phases, short-circuit, idempotent store), `hooks_impl.py` (in-loop and final gate hooks), `aggregate.py`, `applicability.py`, `definition.py` / `calibration.py` (YAML rules as data), `checks/code/*` and `checks/text/*`, `vision/*` (first pass, borderline final judge, sanitizing), `safety.py`, `clients/` (Vision Read and embeddings), `evidence.py`, `repository.py` (`guardian_verdict` in `runs`, `output_fingerprints` in `brands`), `report.py`, `telemetry.py`; config `config/{slop_detector,guardian_calibration,guardian_gates,guardian_messages,guardian_criteria,guardian_text}.yaml`; models `models/{yunet_face,palm_detector}.onnx`; script `scripts/calibrate_guardian.py` |
 | `app/planner/` | Campaign planner (feature 014): `calendar.py` (versioned `config/moment_calendar.yaml`, validated at load), `config.py` (`config/planner.yaml`), `occurrences.py` (fixed, monthly window, configured dates in the tenant time zone), `models.py` (contract models), `repository.py` (`campaign_plan` in `runs`, `planner_settings` and `custom_moment` in `tenants`), `core.py`, `briefs.py` (item briefs, series look, `candidateCount: 1`), `estimate.py` (006 quote per item, coverage, `estimateKey`), `precheck.py` (G1 and rules hook), `service.py` (`PlanService`), `settings.py` (calendar view, settings, custom moments), `dispatcher.py` (`PlanDispatcher`, 60 s tick, in lifespan), `reconcile.py` (run terminal callback, approvals, missed windows, calendar drift, revision link), `reminders.py`, `notify.py`, `series_check.py` + `series_metrics.py`, `ports.py` (notifications, approvals, style refs, fingerprints), `facade.py` |
+| `app/health/` | Brand health dashboard (feature 013, read only): `query.py` (period, brand, channel and engine filters; Asia/Jakarta days, max 90), `config.py` (`config/{health_metrics,value_model,ops_budget}.yaml`, validated at startup), `sources.py` (tenant-prefixed Cosmos reads on `runs`, `usage_ledger`, `approvals`, `audit`; `eval_summary` in partition `_platform` of `tenants`), `reducers/` (quality, latency, percentiles, credits, refusals, safety, scope), `service.py`, `eval_tile.py`, `cache.py` (in-process TTL: 300 s per tenant and filter set, 900 s operator; valid because the api runs one replica), `ops.py` (`require_platform_ops`), `telemetry.py` (span `jr.health.<section>`) |
+| `app/api/v1/brand_health.py`, `app/api/v1/ops_brand_health.py` | 8 seller GETs under `/api/v1/brand-health` and 3 operator GETs under `/api/v1/ops/brand-health` |
 | `app/guardrails/input_gate.py` | G1 input gate protocol and default allow-all gate (fail closed) |
 | `app/guardrails/input_gate.py` | G1 input gate protocol and default allow-all gate (fail closed); the decision carries internal `blocklist_hits` (never serialized) |
 | `app/guardrails/image_safety.py` | Shared Content Safety client (image and text with blocklists), used by 003 ingest and 005 images |
@@ -70,6 +72,21 @@ Error envelope: `{ "error": { "code", "message", "details" } }`. Codes and statu
 
 Feature 007 adds `GET /api/v1/runs/{runId}/guardian` (`getGuardianReport`, guardian-report.v1; 409 `GUARDIAN_REPORT_UNAVAILABLE` before the first verdict) and `GET /api/v1/runs/{runId}/guardian/evidence-link?verdictId=&ref=` (`getGuardianEvidenceLink`, 15 min read link; 404 `GUARDIAN_EVIDENCE_NOT_FOUND`); reads, demo allowed.
 Feature 004 adds `GET /api/v1/brand`, `GET /brand/catalog`, `GET /brand/kit/suggestions`, `GET|POST|PATCH|DELETE /brand/kit/draft`, `POST /brand/kit/draft/confirm`, `GET /brand/kit/versions`, `GET /brand/kit/versions/{n}`, `POST /brand/kit/versions/{n}/rollback`, `GET /brand/kit/versions/{n}/brandbook`, `GET /brand/resolved`, `GET|PUT /brand/regulated` (see `specs/004-auto-brand-kit/contracts/openapi.brand.yaml`). Kit runs use `POST /api/v1/runs` with `kind: brand_kit`.
+
+Feature 013 adds read-only brand health routes (see `specs/013-brand-health-dashboard/contracts/openapi.health.yaml`):
+
+| Method and path | Operation | Notes |
+| --- | --- | --- |
+| `GET /api/v1/brand-health` | `getTenantHealth` | Tenant snapshot for a period and filters (summary, series, slop bands, fidelity, refusals, safety, cost, credits, latency, money saved estimate) |
+| `GET /api/v1/brand-health/options` | `getHealthFilterOptions` | Brands, channels and engines of the active tenant |
+| `GET /api/v1/brand-health/engines` | `getHealthEngines` | Per-engine quality, latency and cost |
+| `GET /api/v1/brand-health/rules`, `GET .../rules/{ruleId}/occurrences` | `listHealthRules`, `listHealthRuleOccurrences` | Rule drill-down to runs, assets and audit records of the same tenant |
+| `GET /api/v1/brand-health/card` | `getSellerHealthCard` | Seller home card (credits, assets made, "X dari Y aset lolos", money saved) |
+| `GET /api/v1/brand-health/eval` | `getHealthEval` | Eval tile from the 016 `eval_summary` (`reportUrl` removed for tenant callers) |
+| `GET /api/v1/brand-health/export` | `getHealthExportDataset` | Rows for the browser-built CSV, Excel and PDF export; audited `health.exported` |
+| `GET /api/v1/ops/brand-health`, `GET .../tenants`, `GET .../export` | `getOperatorHealth`, `listOperatorTenantHealth`, `getOperatorHealthExportDataset` | Operator only (see section 9) |
+
+All health routes are GET, so demo sessions may read them. Error codes: `HEALTH_PERIOD_INVALID` / `HEALTH_FILTER_INVALID` 422, `HEALTH_COMPUTE_TIMEOUT` 503, `OPS_FORBIDDEN` 403.
 
 ## 3. Cosmos DB Layout
 
@@ -142,9 +159,19 @@ Interfaces for later features: `AuditService.append(ctx, action, target, before,
 
 `JR_LIVE_TESTS=1 uv run pytest -q -m live` repeats the guarantees against the real `dev` Cosmos once feature 002 provisions it.
 
-## 7. Eval and Observability (feature 016)
+## 8. Eval and Observability (feature 016)
 
 - Slice `app/eval/` (runner, scheduler, judge, metrics, summary publisher, repository over Cosmos `tenants` partition `_platform` and `runs` partition `t-jr-eval`, operator guard `ops_guard.py`), golden set `evals/golden/v1/`, telemetry helpers `app/telemetry/`.
 - Operator routes (allowlist `PLATFORM_OPS_ALLOWLIST`, refusal `EVAL_FORBIDDEN` plus audit `eval.access_refused`): `/api/v1/ops/eval` (runs, summaries, gates), `/api/v1/ops/studies` (blind A/B/C preference studies), `/api/v1/ops/calibration` (calibration set builder), `/api/v1/ops/traces/{runId}` (Log Analytics by operation id, allowlisted columns, 500 span cap, `TRACE_EXPIRED` after 30 days). Public rater routes `/api/v1/study/*` (invite token only). OpenAPI source: `specs/016-eval-and-observability/contracts/openapi.eval.yaml`.
 - Settings: `EVAL_TENANT_ID`, `EVAL_SCHEDULE_CRON`, `EVAL_SCHEDULE_TZ`, `EVAL_MAX_IMAGE_CALLS`, `EVAL_MAX_USD`, `EVAL_MAX_DURATION_S`, `EVAL_FOUNDRY_ENABLED`, `EVAL_JUDGE_DEPLOYMENT`, `EVAL_SENSITIVE_DATA`, `CODE_VERSION` (baked into the image), `LOG_ANALYTICS_WORKSPACE_ID`, `PLATFORM_OPS_ALLOWLIST`.
 - Scripts: `eval_gate_offline` (CI, no Azure), `eval_gate_wait` (CD), `seed_eval_tenant`, `lint_telemetry_attributes`, `gen_telemetry_attributes --check`. Tests: `tests/eval`, `tests/telemetry`, `tests/contract/test_alert_rules.py`.
+
+## 9. Brand Health (feature 013)
+
+- **Scope**: the `health` slice never writes business data. It recomputes aggregates on request from records features 001 to 011 already write, always with the session tenant as partition prefix (the recording Cosmos double asserts this in `tests/health`), and reduces them with metric definitions in `config/health_metrics.yaml` (`definitionsVersion` is returned with every snapshot). The money saved estimate uses `config/value_model.yaml`; the operator budget mirrors `budget-jr-{env}` through `config/ops_budget.yaml`.
+- **Cache**: in-process TTL cache keyed by tenant plus normalized filters (300 s tenant, 900 s operator, forced refresh throttled by `refreshMinSeconds`). Keys never mix tenants. The single api replica keeps it coherent; revisit before scaling out.
+- **Eval tile**: reads the latest `eval_summary` (`ev-<evalRunId>`, schema `eval-summary.v1`, written by 016) from partition `_platform` of `tenants`; missing summaries render an empty tile, never an error.
+- **Operator scope**: `/api/v1/ops/*` requires `X-JR-Platform-Ops: 1` (sent by `internalFetch` only when the signed session has `platformOps`). Every operator guard (`app/health/ops.py` for brand health, `app/eval/ops_guard.py` for 016, `api/v1/ops_audit.py` for 010) re-checks the caller user id against `Settings.platform_ops_ids` (the one `PLATFORM_OPS_ALLOWLIST` setting, lower-cased); brand health refuses with `OPS_FORBIDDEN`. Operators need no tenant membership, operator routes never accept a tenant id (only `plan` and `engineId` filters), tenants are enumerated server side (skipping `excludedTenantIds` of `config/health_metrics.yaml`, the eval tenant `t-jr-eval`), and the projection drops every content field. Views and refusals are audited as `health.ops_viewed` and `health.ops_refused` in partition `_platform` of `audit`.
+- **Audit**: `health.exported` (seller export) and the 008 pre-check refusal `rules.precheck_refused` (additive) make exports and refusals countable.
+- **Telemetry**: each section runs in span `jr.health.<section>`; App Insights data feeds only the operator workbook `wb-jr-{env}` (doc 08 section 5), never the seller numbers.
+- **Live check**: `scripts/health_live_check.py` compares dashboard values with direct Cosmos queries on `dev` (step "Brand health live check (013)" in `.github/workflows/deploy.yml`, OIDC only, no image runs).

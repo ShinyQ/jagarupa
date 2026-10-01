@@ -146,6 +146,13 @@ ERROR_STATUS: dict[str, int] = {
     "CALIBRATION_INCOMPLETE": 422,
     "RUN_NOT_FOUND": 404,
     "TRACE_EXPIRED": 410,
+    # 013 brand health dashboard
+    "HEALTH_PERIOD_INVALID": 422,
+    "HEALTH_FILTER_INVALID": 422,
+    "BRAND_NOT_FOUND": 404,
+    "RULE_NOT_FOUND": 404,
+    "OPS_FORBIDDEN": 403,
+    "HEALTH_COMPUTE_TIMEOUT": 503,
     # Startup refusal (model policy guard); never returned to a seller request.
     "MODEL_POLICY_VIOLATION": 500,
     "INTERNAL_ERROR": 500,
@@ -330,6 +337,12 @@ _DEFAULT_MESSAGES = {
     "CALIBRATION_INCOMPLETE": "Some images are unlabeled or disputed.",
     "RUN_NOT_FOUND": "Run not found.",
     "TRACE_EXPIRED": "The trace is older than the telemetry retention (30 days).",
+    "HEALTH_PERIOD_INVALID": "The period is invalid (from after to, in the future or too long).",
+    "HEALTH_FILTER_INVALID": "A brand, channel or engine filter is invalid.",
+    "BRAND_NOT_FOUND": "Brand not found.",
+    "RULE_NOT_FOUND": "Rule not found.",
+    "OPS_FORBIDDEN": "This view is for platform operators only.",
+    "HEALTH_COMPUTE_TIMEOUT": "This section took too long to compute; try again.",
     "MODEL_POLICY_VIOLATION": "The configured model or reasoning effort breaks the model policy.",
     "INTERNAL_ERROR": "Unexpected error.",
 }

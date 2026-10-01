@@ -1,4 +1,4 @@
-/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003 to 006, 009 to 011 and 014 additions. */
+/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003 to 007, 009 to 011, 013, 014 and 016 additions. */
 export const API_ERROR_CODES = [
   "UNAUTHENTICATED",
   "NO_ACCESS",
@@ -147,6 +147,13 @@ export const API_ERROR_CODES = [
   "CALIBRATION_INCOMPLETE",
   "RUN_NOT_FOUND",
   "TRACE_EXPIRED",
+  // 013 brand health dashboard (specs/013-brand-health-dashboard/contracts/error-codes.md)
+  "HEALTH_PERIOD_INVALID",
+  "HEALTH_FILTER_INVALID",
+  "BRAND_NOT_FOUND",
+  "RULE_NOT_FOUND",
+  "OPS_FORBIDDEN",
+  "HEALTH_COMPUTE_TIMEOUT",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

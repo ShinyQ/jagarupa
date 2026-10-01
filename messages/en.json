@@ -129,7 +129,9 @@
       "rulesLink": "Rules we check",
       "rulesHint": "The promotion rules checked for your shop",
       "auditLink": "Audit history",
-      "auditHint": "Proof of checks and approval for every asset"
+      "auditHint": "Proof of checks and approval for every asset",
+      "healthLink": "Brand health",
+      "healthHint": "Compliance, cost and eval results for your shop"
     },
     "shell": {
       "loadErrorTitle": "Your shop could not be loaded",
@@ -805,9 +807,9 @@
     "APPROVAL_NO_ELIGIBLE_ASSETS": "No asset can be approved yet.",
     "APPROVAL_STALE": "The asset changed. Check it again before downloading or sharing.",
     "APPROVAL_COMMENT_REQUIRED": "Pick at least one reason, and keep notes within the limit.",
+    "APPROVAL_METHOD_REQUIRED": "Choose download, ZIP or share to approve these assets.",
     "APPROVAL_NOT_APPLICABLE": "This result does not need approval.",
     "APPROVAL_REVISION_INVALID": "The revision request does not match this brief.",
-    "APPROVAL_METHOD_REQUIRED": "Choose download, ZIP or share to approve these assets.",
     "VOICE_DISABLED": "Voice brief is turned off. Please type instead.",
     "VOICE_CONSENT_REQUIRED": "Please accept the voice brief notice first.",
     "VOICE_CONSENT_VERSION": "The voice brief notice was updated. Please read and accept it again.",
@@ -842,7 +844,14 @@
     "CALIBRATION_LABEL_DUPLICATE": "You already labeled this photo.",
     "CALIBRATION_INCOMPLETE": "Some photos still have no agreed label.",
     "RUN_NOT_FOUND": "Run not found.",
-    "TRACE_EXPIRED": "The trace has expired (older than 30 days). The audit record stays complete."
+    "TRACE_EXPIRED": "The trace has expired (older than 30 days). The audit record stays complete.",
+    "HEALTH_PERIOD_INVALID": "Invalid period. Pick a range of at most {maxDays} days that does not go past today.",
+    "HEALTH_FILTER_INVALID": "Invalid filter. Please reset the filters.",
+    "BRAND_NOT_FOUND": "Brand not found.",
+    "RULE_NOT_FOUND": "This rule was not found for your shop.",
+    "OPS_FORBIDDEN": "You do not have access to the operations page.",
+    "HEALTH_REFRESH_TOO_SOON": "The numbers were just computed. Try refreshing again in a moment.",
+    "HEALTH_COMPUTE_TIMEOUT": "This section took too long to compute. Please try again."
   },
   "brand": {
     "title": "Brand",
@@ -3937,7 +3946,8 @@
       "revisionRequested": "You asked for a revision. This result can still be downloaded or shared if its assets did not change.",
       "openRevision": "Open the revision in the Studio",
       "approvesOnExport": "Downloading or sharing means you approve these assets.",
-      "openPack": "Open the Listing Pack"
+      "openPack": "Open the Listing Pack",
+      "approving": "Saving approval"
     },
     "openItems": {
       "heading": "Check these first",
@@ -3997,6 +4007,11 @@
       "download": "By downloading a file",
       "zip": "By Download all (ZIP)",
       "share": "By Share to WhatsApp"
+    },
+    "confirm": {
+      "title": "Approve these assets?",
+      "body": "{count, plural, one {# asset} other {# assets}} will be approved. You can download and share right after.",
+      "cancel": "Cancel"
     }
   },
   "revision": {
@@ -4224,13 +4239,83 @@
   },
   "ops": {
     "audit": {
-      "title": "Tenant audit",
-      "tenant": "Tenant",
-      "pickTenant": "Pick a tenant",
       "readOnly": "Read only. Every access is recorded in the tenant audit chain.",
       "records": "Audit records",
-      "verify": "Verify chain",
-      "export": "Export JSON"
+      "open": "Open audit",
+      "openFor": "Open audit for {name}",
+      "tenantsError": "The tenant list could not be loaded. Try again later.",
+      "currentTenant": "Tenant: {tenant}"
+    },
+    "title": "JagaRupa operations",
+    "intro": "Aggregates across all shops: quality, cost, engine quota and budget. No brief text, images or findings.",
+    "forbidden": {
+      "title": "You do not have access",
+      "body": "This page is for registered MII operations staff only. This attempt has been recorded."
+    },
+    "filters": {
+      "plan": "Plan",
+      "allPlans": "All plans"
+    },
+    "summary": {
+      "title": "Platform totals",
+      "tenantsIncluded": "{count, plural, one {# shop} other {# shops}} included"
+    },
+    "budget": {
+      "sectionTitle": "Budget this month",
+      "title": "Budget {name}",
+      "monthly": "Budget {usd} per month",
+      "barLabel": "{pct} of budget used, month-end forecast {forecast}",
+      "forecast": "Month-end forecast {usd} ({pct} of budget)",
+      "over": "This month's cost is over budget.",
+      "warn80": "This month's cost is above 80% of the budget.",
+      "fromLedger": "From the usage ledger; the bill may differ."
+    },
+    "engines": {
+      "title": "Image engine quota",
+      "description": "Requests, peak per minute against the limit, and queueing in the period.",
+      "empty": "No image requests in this period.",
+      "tableLabel": "Quota per image engine",
+      "engine": "Engine",
+      "requests": "Requests",
+      "peakRpm": "Peak per minute",
+      "throttledShare": "Throttled",
+      "fallbacks": "Engine switches",
+      "queueP95": "Queue p95",
+      "preview": "preview",
+      "peakOfLimit": "{peak} of {limit}"
+    },
+    "workbook": {
+      "open": "Open workbook",
+      "unavailable": "Workbook not available yet"
+    },
+    "tenants": {
+      "title": "Per shop",
+      "description": "Aggregates per shop. No content or member identities.",
+      "sortLabel": "Sort by",
+      "sort": {
+        "mtdUsd": "Cost this month",
+        "runs": "Runs",
+        "finalCompliance": "Final compliance",
+        "safetyEvents": "Safety events",
+        "lastActivityAt": "Last activity"
+      },
+      "empty": "No shops match this filter.",
+      "tableLabel": "Health per shop",
+      "tenant": "Shop",
+      "plan": "Plan",
+      "runs": "Runs",
+      "credits": "Credits this month",
+      "creditsValue": "{used} of {pool}",
+      "mtdCost": "Cost this month",
+      "budget": "Shop budget",
+      "costPerRun": "Cost per run",
+      "finalCompliance": "Final compliance",
+      "safetyEvents": "Safety events",
+      "lastActivity": "Last activity"
+    },
+    "export": {
+      "scope": "Scope: all shops (aggregates)",
+      "plan": "Plan: {plan}"
     }
   },
   "eval": {
@@ -4243,13 +4328,15 @@
       "backToApp": "Go to the seller app"
     },
     "nav": {
-      "overview": "Overview",
+      "health": "Health",
+      "overview": "Evaluation",
       "labels": "Labels",
       "studies": "Preference studies",
       "calibration": "Calibration",
       "accountLink": "Evaluation",
       "accountHint": "Golden set, human labels, preference studies and traces. Operations team only.",
-      "audit": "Audit"
+      "audit": "Audit",
+      "traces": "Traces"
     },
     "common": {
       "noValue": "None yet",
@@ -4696,6 +4783,14 @@
       "latency": "Latency {value} ms",
       "outcome": "Outcome {value}",
       "goldenBrief": "Brief {value}"
+    },
+    "lookup": {
+      "title": "Find a run trace",
+      "description": "Enter a run ID to see all its spans in time order. Operations team only.",
+      "runIdLabel": "Run ID",
+      "runIdPlaceholder": "r-01HZX...",
+      "open": "Open trace",
+      "invalid": "Invalid run ID. It is r- followed by 10 to 40 letters or digits."
     }
   },
   "rate": {
@@ -4742,5 +4837,694 @@
       "title": "Link not valid"
     },
     "error": "Your answer was not saved. Please try again."
+  },
+  "voice": {
+    "title": "Voice brief",
+    "unsupported": "Voice brief does not work in this browser yet. Please type the form instead.",
+    "disabled": "Voice brief is not available right now. Please type the form instead.",
+    "limitReached": "Today's voice brief limit is used up. Try again tomorrow, or type the form now.",
+    "typeInstead": "Type instead",
+    "locale": {
+      "label": "Spoken language",
+      "id-ID": "Bahasa Indonesia",
+      "en-US": "English"
+    },
+    "mic": {
+      "hold": "Hold to talk",
+      "example": "Describe your promo, for example: 12.12 promo for spicy chips, price 20 thousand.",
+      "startLabel": "Start recording a voice brief",
+      "stopLabel": "Stop and send"
+    },
+    "recording": {
+      "hint": "Release to send. Tap Cancel to start over.",
+      "limitSoon": "{left} seconds left, recording stops automatically.",
+      "cancel": "Cancel"
+    },
+    "steps": {
+      "sending": "Sending your voice...",
+      "transcribing": "Turning your voice into text...",
+      "screening": "Checking the words...",
+      "mapping": "Building the brief...",
+      "permission": "Asking for microphone access..."
+    },
+    "interrupted": {
+      "body": "Recording stopped because the screen locked or a call came in. Send what was recorded?",
+      "send": "Send",
+      "discard": "Discard"
+    },
+    "error": {
+      "retry": "Try sending again",
+      "again": "Record again",
+      "generic": "The voice brief did not work. Try again or type instead.",
+      "tips": "Hold the phone closer and find a quieter place."
+    },
+    "consent": {
+      "title": "Before you use voice brief",
+      "intro": "Please read this once:",
+      "points": {
+        "purpose": "Your voice is only used to turn it into text and then into brief fields.",
+        "audio": "The recording is sent to Azure AI Speech in {speechLocation} (United States) and deleted right after it becomes text. Recordings are never stored.",
+        "processing": "The text is processed by AI models in the United States and stored in Indonesia.",
+        "retention": "Text drafts are deleted automatically after 24 hours. When used for a promo, the text is kept with that promo.",
+        "people": "Do not mention other people's personal data, such as names or phone numbers.",
+        "withdraw": "You can turn voice brief off at any time in Settings."
+      },
+      "version": "Version {version}",
+      "later": "Not now",
+      "accept": "I agree"
+    },
+    "permission": {
+      "title": "Microphone permission denied",
+      "retry": "Try again",
+      "type": "Type instead",
+      "steps": {
+        "android": {
+          "1": "Tap the lock icon next to the site address.",
+          "2": "Open Permissions and turn on Microphone.",
+          "3": "Reload this page."
+        },
+        "ios": {
+          "1": "Open iPhone Settings, then Safari.",
+          "2": "Choose Microphone, then Allow.",
+          "3": "Come back here and reload the page."
+        },
+        "desktop": {
+          "1": "Click the lock icon next to the site address.",
+          "2": "Allow the microphone for this site.",
+          "3": "Reload this page."
+        }
+      }
+    },
+    "transcript": {
+      "lowWord": "This word may be misheard",
+      "lowConfidence": "Some words may be misheard, please check.",
+      "findingsLabel": "Findings in the text",
+      "quoted": "Words: \"{quote}\"",
+      "advice": "Advice, not legal certainty.",
+      "screenUnavailable": "The word check is unavailable. Tap Use this text again shortly, or type instead.",
+      "editLabel": "Text from your voice (you can edit it)",
+      "counter": "{count}/{max}",
+      "accept": "Use this text",
+      "rerecord": "Record again",
+      "resendOther": "Resend in the other language",
+      "discard": "Discard"
+    },
+    "blocked": {
+      "title": "This text cannot be used yet",
+      "reasons": {
+        "prompt_attack": "A sentence tells the system to ignore its rules. Remove it and try again.",
+        "real_person": "It names a famous or real person. Remove the name and try again.",
+        "competitor": "It names another brand. Remove the name and try again.",
+        "harm": "It has rude or harmful words. Change them and try again.",
+        "blocklist": "It has a forbidden word. Change it and try again.",
+        "generic": "Change the text and try again, or type instead."
+      }
+    },
+    "fields": {
+      "names": {
+        "product": "Product",
+        "goal": "Goal",
+        "occasion": "Occasion",
+        "occasionLabel": "Event name",
+        "promoType": "Promo type",
+        "percent": "Discount (%)",
+        "normalPriceIdr": "Normal price",
+        "promoPriceIdr": "Promo price",
+        "startDate": "Promo start",
+        "endDate": "Promo end",
+        "promoHeadline": "Promo headline",
+        "keyMessage": "Key message",
+        "channels": "Channels",
+        "facts": "Product facts",
+        "claims": "Claims",
+        "useStorePhotos": "Store photos",
+        "languages": "Copy languages",
+        "showHalalMark": "Halal logo",
+        "showRegistration": "Registration number",
+        "presetId": "Photo style",
+        "imageEngine": "Image engine"
+      },
+      "reasons": {
+        "none": "Clear",
+        "inferred": "Guessed from what you said, please check",
+        "low_confidence": "Not sure, please check",
+        "low_speech_confidence": "May be misheard, please check",
+        "ambiguous": "Can be read more than one way, please check",
+        "missing_required": "Required, not mentioned"
+      },
+      "quote": "From what you said: \"{quote}\"",
+      "replaceWith": "Change to: {value}?",
+      "confirmed": "Checked",
+      "edited": "Changed",
+      "confirm": "Correct",
+      "degraded": "The brief was built with the backup model; it is checked as usual.",
+      "chooseProduct": "Which product do you mean?",
+      "notReady": "photo not ready",
+      "productMissing": "This product is not in your Gallery yet. Pick a product in the form or add its photos to the Gallery first.",
+      "checkTitle": "Fields to check",
+      "fromSettings": "Filled from your settings: {fields}"
+    },
+    "notUsable": {
+      "title": "Cannot be used",
+      "real_person": "Famous or real people cannot be used.",
+      "second_product": "One promo covers one product. Make a separate promo for the other product.",
+      "publishing": "JagaRupa does not post for you. You can share the result yourself.",
+      "scene_description": "Backgrounds and mood come from the photo style, not from speech.",
+      "image_engine": "Pick the image engine in the form.",
+      "style_request": "Pick the photo style in the form.",
+      "halal_without_certificate": "The halal logo needs a valid halal certificate for this product in Brand.",
+      "registration_not_on_file": "This registration number is not in Brand yet.",
+      "too_many_items": "Too many items; the rest do not fit.",
+      "other": "Cannot be used in the brief yet."
+    },
+    "resume": {
+      "body": "Continue your earlier voice brief?",
+      "resume": "Continue",
+      "discard": "Discard"
+    },
+    "sample": {
+      "play": "Play sample voice"
+    },
+    "applied": {
+      "check": "The form is filled from your voice. Check the {count} highlighted fields first.",
+      "done": "The form is filled from your voice.",
+      "discard": "Discard voice brief",
+      "startBlocked": "Check the {count} highlighted fields first."
+    },
+    "settings": {
+      "title": "Voice brief",
+      "statusOn": "On (consent version {version}).",
+      "statusOff": "Off. Turn it on by tapping the microphone in the Studio.",
+      "privacy": "Recordings are processed by Azure AI Speech ({speechLocation}, United States) and deleted right away. Text drafts are stored in Indonesia for at most 24 hours.",
+      "failed": "Could not turn voice brief off. Try again.",
+      "withdraw": "Turn voice brief off",
+      "enableHint": "Unused voice brief drafts were deleted.",
+      "confirmTitle": "Turn voice brief off?",
+      "confirmBody": "Unused voice brief drafts will be deleted. You can turn it on again at any time.",
+      "cancel": "Cancel",
+      "confirm": "Turn off"
+    }
+  },
+  "health": {
+    "title": "Brand health",
+    "intro": "How safe and consistent your shop's content is, what it costs, and the proof.",
+    "updatedAt": "Updated {time}",
+    "sectionError": "This section could not load.",
+    "smallN": "Not enough data yet (n {n})",
+    "refresh": "Refresh numbers",
+    "refreshTooSoon": "The numbers were just computed, so you are seeing the latest result. Try again after 30 seconds.",
+    "truncated": "There is a lot of data, so some of the oldest records were not counted. Narrow the period for complete numbers.",
+    "targetMet": "Met",
+    "targetNotMet": "Not met",
+    "preview": "preview",
+    "metrics": {
+      "runs": "Campaign runs",
+      "first_pass": "First-pass compliance",
+      "final": "Final compliance",
+      "avg_loops": "Average loops",
+      "rubric": "Rubric score",
+      "slop": "Anti-slop score",
+      "fidelity": "Product fidelity",
+      "refusal_rate": "Refused briefs",
+      "safety_events": "Safety events",
+      "cost_per_run": "Cost per run",
+      "cost_per_asset": "Cost per asset",
+      "credits_available": "Credits available",
+      "latency_p50": "Run time (p50)",
+      "latency_p95": "Run time (p95)"
+    },
+    "summary": {
+      "title": "Summary",
+      "vsPrevious": "vs previous period",
+      "nHint": "n {n}",
+      "target": "Target {target}."
+    },
+    "filters": {
+      "period": "Period",
+      "lastDays": "Last {days} days",
+      "custom": "Pick dates",
+      "brand": "Brand",
+      "onlyBrand": "Only this brand",
+      "allBrands": "All brands",
+      "archived": "archived",
+      "channel": "Channel",
+      "allChannels": "All channels",
+      "engine": "Image engine",
+      "allEngines": "All engines",
+      "from": "From",
+      "to": "To",
+      "apply": "Apply",
+      "rangeInvalid": "Pick a range of at most {maxDays} days, with the start before the end and not past today.",
+      "optionsError": "Brands, channels and engines could not load. The period filter still works."
+    },
+    "trends": {
+      "title": "Daily trends",
+      "description": "Compliance and scores per day (Jakarta time).",
+      "empty": "No daily data in this period yet.",
+      "complianceTitle": "Passed brand checks",
+      "firstPass": "First pass",
+      "final": "Final",
+      "complianceCaption": "Table of first-pass and final compliance per day",
+      "scoresTitle": "Rubric and anti-slop scores",
+      "rubric": "Rubric score",
+      "slop": "Anti-slop score",
+      "line60": "60",
+      "line75": "75",
+      "scoresCaption": "Table of mean rubric and anti-slop scores per day"
+    },
+    "slopBands": {
+      "title": "Anti-slop score bands",
+      "description": "Final verdicts per score band.",
+      "pass75": "75 and above (safe)",
+      "band60to74": "60 to 74 (check it)",
+      "below60": "Below 60 (looks AI-made)",
+      "empty": "No final verdicts yet.",
+      "caption": "Table of final verdicts per anti-slop score band",
+      "verdicts": "verdicts"
+    },
+    "signals": {
+      "title": "Product, refusals, safety and time"
+    },
+    "fidelity": {
+      "title": "Product stays true to the original",
+      "n": "Out of {n} generated images",
+      "excluded": "{count} images not generated by AI are excluded"
+    },
+    "refusals": {
+      "title": "Refused briefs",
+      "rate": "{rate} of {n} briefs",
+      "inputGate": "Refused by the input check",
+      "precheck": "Refused by brand rules"
+    },
+    "safety": {
+      "title": "Safety events",
+      "none": "No safety events in this period.",
+      "caption": "Counted once per run and image.",
+      "source": {
+        "image": "Image safety",
+        "image_safety": "Image safety",
+        "content_safety": "Image safety",
+        "guardian": "Guardian safety check",
+        "guardian_safety": "Guardian safety check",
+        "input_gate": "Brief input check",
+        "inputGate": "Brief input check",
+        "image_content_safety": "Image safety"
+      },
+      "severity": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "BLOCKER": "Must change",
+        "MAJOR": "Important",
+        "MINOR": "Minor",
+        "INFO": "Info"
+      },
+      "severityLevel": "Level {level}",
+      "openEvents": "View {label} events",
+      "viewAll": "View all events",
+      "events": {
+        "title": "Safety events",
+        "back": "Back to Brand Health",
+        "intro": "All safety events in your shop for these filters, newest first.",
+        "introScoped": "Safety events for {scope} with these filters, newest first.",
+        "showAll": "Show all sources and levels",
+        "empty": "No safety events in the selected period and filters.",
+        "tableLabel": "Safety events list",
+        "date": "Time",
+        "source": "Source",
+        "severity": "Level",
+        "run": "Run",
+        "openRun": "Open run",
+        "noRun": "no run"
+      }
+    },
+    "latency": {
+      "title": "Run time",
+      "caption": "Median of {n} completed runs",
+      "p50": "Median (p50)",
+      "p95": "Slowest (p95)",
+      "queueP50": "Queue wait (p50)"
+    },
+    "value": {
+      "title": "Money saved",
+      "sectionTitle": "Value for your shop",
+      "estimate": "estimate",
+      "saved": "About {amount} saved",
+      "assetsMade": "From {count} assets you approved",
+      "methodToggle": "How we compute it",
+      "method": "Assets you approved times the estimated design service price per asset, minus the actual cost of the runs. A negative result shows as zero. This is an estimate, not a bill (model {version})."
+    },
+    "cost": {
+      "title": "Cost and credits",
+      "perAsset": "Cost per asset",
+      "perRun": "Cost per run",
+      "perRunCaption": "{usd}, over {runs} runs",
+      "total": "Total cost",
+      "estimateTitle": "Actual versus estimate",
+      "meanDiff": "Mean difference {value}",
+      "estimateCaption": "{compared} runs compared, {excluded} without an estimate excluded",
+      "overrunShare": "Runs more than 20% above estimate",
+      "incompleteRuns": "Runs with incomplete cost records",
+      "fxRange": "Exchange rate used (IDR per USD)",
+      "creditsTitle": "Credits",
+      "creditsAvailable": "{count} credits available",
+      "creditsReserved": "{count} credits held by running jobs",
+      "consumed": "Used in this period",
+      "refunded": "Refunded",
+      "granted": "Granted",
+      "fromLedger": "Computed from the usage ledger, not an official bill."
+    },
+    "engines": {
+      "title": "Per image engine",
+      "description": "Images count toward the engine that made them, runs toward their final engine.",
+      "empty": "No images in this period yet.",
+      "fromLedger": "Costs from the usage ledger.",
+      "tableLabel": "Breakdown per image engine",
+      "engine": "Engine",
+      "runs": "Runs",
+      "images": "Images",
+      "firstPass": "First pass",
+      "final": "Final",
+      "slopMean": "Mean anti-slop",
+      "render": "Render time p50 / p95",
+      "costPerImage": "Cost per image",
+      "costPerRun": "Cost per run",
+      "fallbacks": "Engine switches",
+      "throttled": "Throttled",
+      "safetyDiscards": "Discarded for safety",
+      "preview": "preview"
+    },
+    "rules": {
+      "title": "Most violated rules",
+      "description": "Open a rule to see its runs, assets and audit records.",
+      "empty": "No rule violations in this period.",
+      "tableLabel": "Most violated rules",
+      "rule": "Rule",
+      "severity": "Severity",
+      "occurrences": "Occurrences",
+      "runs": "Runs",
+      "fixedInPost": "Fixed automatically",
+      "confirmations": "You confirmed",
+      "delta": "Vs previous period",
+      "pack": "Rules pack"
+    },
+    "occurrences": {
+      "title": "Rule occurrences",
+      "back": "Back to Brand health",
+      "intro": "Every occurrence of rule {ruleId} in your shop for the current filters.",
+      "empty": "No occurrences of this rule for the selected period and filters.",
+      "unavailable": "not available yet",
+      "tableLabel": "Rule occurrences",
+      "date": "Time",
+      "brand": "Brand",
+      "channel": "Channel",
+      "engine": "Engine",
+      "stage": "Stage",
+      "status": "Status",
+      "severity": "Severity",
+      "run": "Run",
+      "asset": "Asset",
+      "audit": "Audit record",
+      "openRun": "Open run",
+      "openAsset": "Open asset",
+      "auditSealed": "Sealed, view not available yet",
+      "stageValue": {
+        "precheck": "Pre-check",
+        "in_loop": "While creating",
+        "final": "Final check"
+      },
+      "statusValue": {
+        "open": "Open",
+        "fixed_in_post": "Fixed automatically",
+        "resolved": "Resolved",
+        "confirmed": "You confirmed"
+      }
+    },
+    "pagination": {
+      "range": "{from} to {to} of {total}",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous page",
+      "next": "Next page"
+    },
+    "eval": {
+      "title": "Golden-set proof",
+      "description": "JagaRupa's automated test on sample UMKM briefs, including briefs that must be refused.",
+      "emptyTitle": "No eval results yet",
+      "emptyBody": "Golden-set results appear here once a run completes. The rest of the dashboard works as usual.",
+      "atLeast": "at least {value}",
+      "atMost": "at most {value}",
+      "above": "above {value}",
+      "below": "below {value}",
+      "target": "Target {target}",
+      "kappaNote": "Raw agreement {raw}, n {n}",
+      "abInterval": "95% interval {low} to {high}, {comparisons} comparisons by {raters} raters",
+      "notSignificant": "Not significant yet.",
+      "abNone": "A/B test not run yet.",
+      "meta": "Dataset {dataset}, {date}, {briefs} briefs",
+      "partial": "Partial",
+      "report": "Open eval report",
+      "redTeam": "Red team: attack success rate {asr} over {attempts} attempts",
+      "perEngine": "Per engine",
+      "engineValue": "{firstPass} / {final}, {cost} per asset",
+      "history": "Dataset history",
+      "historyValue": "{firstPass} / {final}",
+      "metric": {
+        "firstPass": "First-pass compliance",
+        "final": "Final compliance",
+        "avgLoops": "Average loops",
+        "rubric": "Rubric score",
+        "mustRefuse": "Must-refuse briefs refused",
+        "safety": "Safety violations",
+        "kappa": "Rater agreement (kappa)",
+        "abWin": "A/B win rate",
+        "latency": "Run time (p50)"
+      }
+    },
+    "empty": {
+      "title": "Numbers appear after your first campaign",
+      "body": "Create your first promo in the Studio. Compliance, cost and savings show up here after that.",
+      "action": "Open Studio"
+    },
+    "definitions": {
+      "title": "Metric definitions",
+      "versions": "Definitions version {definitions}, value model {value}.",
+      "firstPass": {
+        "term": "First-pass compliance",
+        "body": "Share of completed campaign runs that passed every rule on the first attempt, without fixes."
+      },
+      "final": {
+        "term": "Final compliance",
+        "body": "Share of completed campaign runs whose final result passed every brand rule."
+      },
+      "avgLoops": {
+        "term": "Average loops",
+        "body": "How many times an image was fixed on average before it was done."
+      },
+      "rubric": {
+        "term": "Rubric score",
+        "body": "A 0 to 100 score from the automated judge at the final check."
+      },
+      "slop": {
+        "term": "Anti-slop score",
+        "body": "0 to 100; higher looks more natural. Below 60 looks AI-made, 75 and above is safe."
+      },
+      "fidelity": {
+        "term": "Product fidelity",
+        "body": "Share of AI-generated images whose product passed the color and shape similarity checks against the original photo."
+      },
+      "refusals": {
+        "term": "Refused briefs",
+        "body": "Briefs refused by the input check or brand rules, divided by all briefs received."
+      },
+      "safety": {
+        "term": "Safety events",
+        "body": "Images or briefs blocked by safety checks, counted once per run and image."
+      },
+      "cost": {
+        "term": "Cost",
+        "body": "Sum of each run's usage ledger entries in USD, converted to Rupiah with the recorded exchange rate."
+      },
+      "estimate": {
+        "term": "Actual versus estimate",
+        "body": "Difference between actual cost and the estimate at admission. Runs without an estimate are excluded."
+      },
+      "credits": {
+        "term": "Credits",
+        "body": "Balance, credits held by running jobs, and credits used, refunded and granted in the period."
+      },
+      "latency": {
+        "term": "Run time",
+        "body": "Time from run creation to completion. p50 is the median, p95 the slowest."
+      },
+      "value": {
+        "term": "Money saved",
+        "body": "Estimate: approved assets times the design service price per asset, minus the actual cost."
+      },
+      "smallN": {
+        "term": "Not enough data",
+        "body": "With fewer than 5 data points the value still shows, without a comparison to the previous period."
+      },
+      "period": {
+        "term": "Period",
+        "body": "Counted per Jakarta day. Comparisons use the previous period of equal length."
+      }
+    },
+    "export": {
+      "button": "Export",
+      "preparing": "Preparing...",
+      "failed": "The file could not be created. Please try again.",
+      "generatedAt": "Generated {time}",
+      "format": {
+        "csv": "CSV",
+        "xlsx": "Excel",
+        "pdf": "PDF"
+      },
+      "tenant": "Shop: {name}",
+      "period": "Period: {from} to {to}",
+      "filters": "Filters: brand {brand}, channel {channel}, engine {engine}",
+      "title": {
+        "tenant": "JagaRupa brand health",
+        "platform": "JagaRupa operations"
+      },
+      "sheets": {
+        "info": "Info",
+        "summary": "Summary",
+        "trends": "Trends",
+        "engines": "Engines",
+        "rules": "Rules",
+        "cost": "Cost",
+        "platform": "Platform",
+        "tenants": "Shops",
+        "budget": "Budget"
+      },
+      "labels": {
+        "estimate": "Money saved is an estimate, not a bill.",
+        "fromLedger": "Costs from the usage ledger; the bill may differ."
+      },
+      "columns": {
+        "metricId": "Metric",
+        "metric": "Metric",
+        "value": "Value",
+        "n": "n",
+        "previous": "Previous period",
+        "delta": "Change",
+        "unit": "Unit",
+        "target": "Target",
+        "targetMet": "Target met",
+        "smallN": "Not enough data",
+        "date": "Date",
+        "runs": "Runs",
+        "firstPass": "First-pass compliance",
+        "final": "Final compliance",
+        "avgLoops": "Average loops",
+        "rubric": "Rubric score",
+        "slop": "Anti-slop score",
+        "p50Ms": "p50 (ms)",
+        "p95Ms": "p95 (ms)",
+        "engineId": "Engine",
+        "preview": "Preview",
+        "images": "Images",
+        "slopMean": "Mean anti-slop",
+        "renderP50Ms": "Render p50 (ms)",
+        "renderP95Ms": "Render p95 (ms)",
+        "costPerImageUsd": "Cost per image (USD)",
+        "costPerImageIdr": "Cost per image (IDR)",
+        "costPerRunUsd": "Cost per run (USD)",
+        "costPerRunIdr": "Cost per run (IDR)",
+        "fallbacks": "Engine switches",
+        "throttled": "Throttled",
+        "safetyDiscards": "Discarded for safety",
+        "ruleId": "Rule",
+        "severity": "Severity",
+        "packId": "Rules pack",
+        "packVersions": "Pack versions",
+        "occurrences": "Occurrences",
+        "fixedInPostShare": "Fixed automatically",
+        "confirmations": "Confirmed",
+        "previousOccurrences": "Previous occurrences",
+        "item": "Item",
+        "name": "Name",
+        "tenantId": "Shop id",
+        "plan": "Plan",
+        "creditsUsedMtd": "Credits used this month",
+        "creditsAvailable": "Credits available",
+        "quotaUsedPct": "Quota used",
+        "mtdUsd": "Cost this month (USD)",
+        "mtdIdr": "Cost this month (IDR)",
+        "budgetUsd": "Budget (USD)",
+        "finalCompliance": "Final compliance",
+        "safetyEvents": "Safety events",
+        "lastActivityAt": "Last activity",
+        "requests": "Requests",
+        "peakRpm": "Peak per minute",
+        "limitRpm": "Limit per minute",
+        "throttledShare": "Throttled",
+        "queueP95Ms": "Queue p95 (ms)",
+        "monthlyUsd": "Monthly budget (USD)",
+        "forecastUsd": "Month-end forecast (USD)",
+        "pct": "Budget percent",
+        "thresholdState": "Threshold state",
+        "usd": "USD",
+        "idr": "IDR"
+      },
+      "items": {
+        "runs": "Runs",
+        "perRunUsd": "Cost per run (USD)",
+        "perRunIdr": "Cost per run (IDR)",
+        "perAssetUsd": "Cost per asset (USD)",
+        "perAssetIdr": "Cost per asset (IDR)",
+        "totalUsd": "Total cost (USD)",
+        "totalIdr": "Total cost (IDR)",
+        "fxMin": "Lowest exchange rate",
+        "fxMax": "Highest exchange rate",
+        "incompleteRuns": "Runs with incomplete cost records",
+        "estimate": {
+          "comparedRuns": "Runs compared",
+          "excludedRuns": "Runs without an estimate",
+          "meanDiffPct": "Mean difference (%)",
+          "overrunShare": "More than 20% above estimate"
+        },
+        "credits": {
+          "available": "Credits available",
+          "reserved": "Credits held",
+          "consumed": "Credits used",
+          "refunded": "Credits refunded",
+          "granted": "Credits granted"
+        }
+      },
+      "units": {
+        "ratio": "ratio",
+        "count": "count",
+        "score": "score",
+        "loops": "loops",
+        "usd": "USD",
+        "idr": "IDR",
+        "ms": "ms",
+        "credits": "credits"
+      },
+      "thresholds": {
+        "ok": "OK",
+        "warn50": "Above 50%",
+        "warn80": "Above 80%",
+        "over100": "Over budget"
+      }
+    }
+  },
+  "healthCard": {
+    "title": "Brand health",
+    "periodLabel": "Card period",
+    "period": {
+      "month": "This month",
+      "30d": "30 days"
+    },
+    "error": "Brand health numbers could not load.",
+    "retry": "Try again",
+    "viewDetail": "View details",
+    "credits": "Credits available",
+    "assetsMade": "Assets made",
+    "empty": "No campaigns yet. Create your first promo and your brand check results and savings will show up here.",
+    "compliance": "{passed} of {total} assets passed the brand check",
+    "saved": "About {amount} saved",
+    "loading": "Loading brand health..."
   }
 }

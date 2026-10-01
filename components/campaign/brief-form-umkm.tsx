@@ -45,14 +45,15 @@ import { ChoiceChips, FieldShell, FormSection } from "./form-bits";
 import { findingKey } from "./finding-key";
 import { PresetPicker } from "./preset-picker";
 import { ProductPicker } from "./product-picker";
-import { RefusalBanner, refusalField } from "./refusal-banner";
+import { refusalField } from "./refusal-field";
 import { RegulatedToggles } from "./regulated-toggles";
 import { EstimateBar } from "./estimate-bar";
 import { TextListField } from "./text-list-field";
 import { useCampaignText } from "./use-campaign-text";
 
-// The pre-check panel renders only after a pre-check (seller first-load JS budget).
+// Shown only after a pre-check or a refusal; lazy so the Studio first load stays in budget.
 const PrecheckPanel = dynamic(() => import("./precheck-panel").then((m) => m.PrecheckPanel));
+const RefusalBanner = dynamic(() => import("./refusal-banner").then((m) => m.RefusalBanner));
 
 const ESTIMATE_DEBOUNCE_MS = 400;
 /** Rules pre-check runs once the brief stops changing for 400 ms (008 T032). */

@@ -435,26 +435,43 @@ In Bicep, use `Microsoft.Insights/metricAlerts` and `Microsoft.Insights/schedule
 
 ## 5. Workbook and dashboard
 
-Workbook `wb-jr-{env}` (**PROPOSED**) in `RG-RnD-JagaRupa`, data source `appi-jr-{env}`, time picker default 24 h (016: no tier parameter; eval traffic excluded; canonical names per section 2.2). The in-app `/dashboard` page ([16](../research/technical/16-eval-and-observability.md#demo-dashboard-small)) stays the stage view; the workbook is the operator view.
+Workbook `wb-jr-{env}` (final in feature 013, contract `specs/013-brand-health-dashboard/contracts/workbook.md`) in `RG-RnD-JagaRupa`, data source `appi-jr-{env}` (classic `dependencies` / `requests` / `traces` tables with `customDimensions`). Parameters: `TimeRange` (default 24 h), `Tenant` (distinct tenant attribute values in range, default all) and `Engine` (distinct `image.engine_id`, falling back to `image.model`, default all). There is no tier parameter or tier attribute (one UMKM product, descope 2026-09-30; 016 forbids `jagarupa.tier`); eval traffic is excluded from every telemetry tile (`isempty(customDimensions["jagarupa.eval_run"])`, 016); the Q1, Q6 and Q15 `tier` splits above are dropped in the workbook. `Tenant` filters every `jagarupa.*` tile; `Engine` filters the image engine tiles; Q5 is platform wide because raw HTTP spans carry no tenant.
+
+Attribute access: canonical names per section 2.2 (016 registry `contracts/telemetry/telemetry-attributes.v1.yaml`). Until the deprecated aliases are dropped (`removeQueriesAfter` 2026-11-15, issue #79 T092), tenant is `coalesce(customDimensions["jagarupa.tenant_id"], customDimensions["jagarupa.tenant"], customDimensions["jagarupa.tenant.id"])` and the run id likewise from `jagarupa.run_id`, `jagarupa.run`, `jagarupa.run.id`, because features 001 to 011 used variants.
 
 | Row | Tile | Query / metric | Visual |
 |---|---|---|---|
 | 1 | Runs, first-pass rate, final pass rate, avg iterations | Q2 | 4 big numbers |
-| 1 | p50 / p95 run latency | Q1 | 2 big numbers + line |
-| 1 | Avg cost per run (USD, IDR) | Q6 | 2 big numbers |
+| 1 | p50 / p95 run latency | Q1 | Line |
+| 1 | Avg cost per run (USD, IDR at fx 17,900) | Q6 | 2 big numbers |
 | 2 | Iterations histogram, exit reasons | Q3 | Bar + pie |
 | 2 | Slop score trend | Q4 | Line with 60 and 75 reference lines |
-| 2 | Step latency | Q10 | Horizontal bar |
+| 2 | Step latency | Q10 | Bar |
 | 3 | 429s per deployment | Q5 | Stacked area |
-| 3 | Reasoning tokens and p95 latency by effort; judge escalation rate | Q14, Q15 | Grid + line |
-| 3 | Image engines: p50/p95 latency, cost per image, 429 rate by `image.model` | Q11, Q12, Q13 | Grid + stacked area |
-| 3 | Safety blocks by gate | Q7 | Table + bar |
-| 3 | SSE abnormal disconnect % | Q8 | Line |
-| 4 | Platform: `Replicas`, `RestartCount`, `Requests` 5xx (ca-jr-*) | Metrics | Metric charts |
-| 4 | Platform: Cosmos `TotalRequests` by `StatusCode`, Search `ThrottledSearchQueriesPercentage`, AOAI `ModelRequests` by `StatusCode` | Metrics | Metric charts |
-| 5 | Top 10 most expensive runs with link to end-to-end transaction (`operation_Id`) | Q6 variant | Grid |
+| 3 | Reasoning tokens and p50 / p95 latency by deployment and effort; judge escalation rate (borderline only) and judge latency | Q14, Q15 | Grid + grid |
+| 3 | Image engines: p50/p95 latency, cost per image, 429 rate and fallbacks per engine; 429s per engine over time | Q11, Q12, Q13 | Grid + stacked area |
+| 3 | Safety blocks by stage and category | Q7 | Table |
+| 3 | SSE abnormal close % | Q8 | Line |
+| 4 | Platform: `Replicas`, `RestartCount`, `Requests` 5xx (`ca-jr-web`, `ca-jr-api`, `ca-jr-mcp`) | Metrics | Metric charts |
+| 4 | Platform: Cosmos `TotalRequests` by `StatusCode` (429 = throttled), Search `ThrottledSearchQueriesPercentage`, AOAI `ModelRequests` by `StatusCode` | Metrics | Metric charts |
+| 5 | Top 10 most expensive runs with a link to the end-to-end transaction (`itemId`, `operation_Id` shown) | Q6 variant | Grid |
 
-Keep the workbook JSON in `infra/monitoring/wb-jr.workbook.json` and deploy it with `Microsoft.Insights/workbooks` so every env gets the same view.
+The workbook JSON lives in `infra/monitoring/wb-jr.workbook.json` and is deployed by `infra/modules/ops/workbook.bicep` (`Microsoft.Insights/workbooks`), which substitutes the resource ids of `appi-jr-{env}`, the container apps, Cosmos, Search and the Foundry account, so every env gets the same view. CI lints it without Azure (`services/api/tests/contract/test_workbook.py`): the JSON parses, queries reference only `TimeRange`, `Tenant` and `Engine`, `customDimensions` keys stay under `jagarupa.*`, `image.*` and `gen_ai.*`, and no tile reads prompt, brief or URL fields.
+
+### 5.1 In-app brand health and the operator view (feature 013)
+
+The workbook is the telemetry view. Business numbers come from Cosmos through the api `health` slice, not from App Insights:
+
+| Surface | Who | Source | Notes |
+|---|---|---|---|
+| Seller home card and `/app/health` "Kesehatan Brand" (plus `/app/health/rules/[ruleId]`) | Seller (own tenant only; demo read only) | `GET /api/v1/brand-health/*` (8 routes) over tenant-prefixed Cosmos queries on `runs`, `usage_ledger`, `approvals` and `audit`, plus the `eval_summary` document in the `_platform` partition of `tenants` | Cached in process for 300 s per tenant and filter set (single api replica). CSV, Excel and PDF exports are built in the browser and audited as `health.exported` |
+| `/ops/health` (route group `app/(ops)`) | MII operators on `PLATFORM_OPS_ALLOWLIST` | `GET /api/v1/ops/brand-health/*` (3 routes) | Aggregates only across tenants (no content fields, no tenant ids accepted), engine quota usage and month-to-date cost against `services/api/config/ops_budget.yaml` (mirrors `budget-jr-{env}`). Cached 900 s. Every view is audited as `health.ops_viewed` and every refusal as `health.ops_refused` in the `_platform` partition. Links to this workbook through `OPS_WORKBOOK_URL` |
+
+Operator access: the web sets `platformOps` in the signed session only at Entra ID sign-in when the user is on `PLATFORM_OPS_ALLOWLIST` (never for demo), and `internalFetch` adds `X-JR-Platform-Ops: 1` only for `/api/v1/ops/*`; the api dependency `require_platform_ops` re-checks the user id against its own copy of the list and refuses with `OPS_FORBIDDEN` otherwise. `OPS_WORKBOOK_URL` is derived in Bicep and verified by post-provision step `70-ops-workbook-url.py`. Operator platform totals, the tenant table, engine quota rows and the export skip the tenants in `excludedTenantIds` of `services/api/config/health_metrics.yaml` (default `t-jr-eval`, the 016 eval tenant).
+
+Telemetry: each health section runs in a span `jr.health.<section>`, so slow sections show up in Q10-style latency queries (`dependencies | where name startswith "jr.health."`). The 008 pre-check refusal audit `rules.precheck_refused` makes refusals countable on the dashboard.
+
+Live check on `dev` (manual `workflow_dispatch` of `.github/workflows/deploy.yml` and every merge to `main`, OIDC only): step "Brand health live check (013)" runs `uv run python -m scripts.health_live_check` in `services/api`, which compares dashboard values with direct Cosmos queries for `t-umkm-busari` and a second test seller tenant and measures page timings; it starts no image runs.
 
 ## 6. Foundry-side operations
 

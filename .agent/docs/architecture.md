@@ -238,5 +238,39 @@ RunService terminal callback -> item ready | retry once (SYSTEM_RESTART, transie
 - **Eval slice** `services/api/app/eval/`: golden set `services/api/evals/golden/v1/` (15 generative and 5 must-refuse UMKM briefs), dedicated platform tenant `t-jr-eval` (`EVAL_TENANT_ID`, never reachable from a seller or demo session), an in-process `EvalRunner` that drives real campaign runs through the normal admission path at background priority (one eval run at a time, yields to live runs and live image calls), an independent judge on `vision-judge` (`EVAL_JUDGE_DEPLOYMENT`), and the published `eval_summary` (`eval-summary.v1.1`) in Cosmos `tenants` partition `_platform`. Results files live in Blob `assets/platform/eval/runs/<evalRunId>/` (lifecycle delete after 365 days).
 - **Gates**: PR-level offline must-refuse gate (`scripts.eval_gate_offline`, no Azure) and a post-deploy gate: the api runs the must-refuse suite for a new `CODE_VERSION` (image git SHA) and writes `eval_gate` `eg-<sha>`; `deploy.yml` waits for it with the OIDC identity (Cosmos Data Reader, row G5).
 - **Telemetry standard**: registry `contracts/telemetry/telemetry-attributes.v1.yaml` (canonical `jagarupa.*`, `image.*`, `gen_ai.*`; deprecated aliases coalesced in queries until 2026-11-15; `jagarupa.tier` forbidden), span helpers `services/api/app/telemetry/` and `lib/telemetry/`, W3C `traceparent` through `internalFetch`, lint `scripts.lint_telemetry_attributes`. Eval spans carry `jagarupa.eval_run` and `jagarupa.golden_brief` and are excluded from live alerts. `ENABLE_SENSITIVE_DATA=false` in `dev` (FR-039).
-- **Operator area**: `/ops` pages behind `PLATFORM_OPS_ALLOWLIST` (web session flag set only at Entra sign-in, header `X-JR-Platform-Ops: 1` only on `/api/v1/ops/*`, api re-checks its own allowlist in `app/eval/ops_guard.py`). Routes `/api/v1/ops/{eval,studies,calibration,traces}`; the trace view reads `log-jr-dev` by operation id (`LOG_ANALYTICS_WORKSPACE_ID`, Log Analytics Reader row A14). Public rater routes `/api/v1/study/*` (invite token, page `/rate/[token]`).
+- **Operator area**: `/ops` pages behind `PLATFORM_OPS_ALLOWLIST` (web session flag set only at Entra sign-in, header `X-JR-Platform-Ops: 1` only on `/api/v1/ops/*`, api re-checks its own allowlist in `app/eval/ops_guard.py`). One layout `app/(ops)/ops/layout.tsx` guards the area and renders the single shell `components/ops/ops-shell.tsx` with tabs Health (013), Eval, Labels, Studies, Calibration, Audit and Traces. Routes `/api/v1/ops/{eval,studies,calibration,traces}`; the trace view reads `log-jr-dev` by operation id (`LOG_ANALYTICS_WORKSPACE_ID`, Log Analytics Reader row A14). Public rater routes `/api/v1/study/*` (invite token, page `/rate/[token]`).
 - **Alerts as data**: `infra/monitoring/alert-rules.yaml` loaded by `infra/modules/ops/alerts.bicep` (scheduled query rules on `appi-jr-dev`, `ag-jr-dev`); see `docs/deployment/08-observability-and-operations.md` section 4.1.
+
+## 15. Brand Health Dashboard and Operator Scope (feature 013)
+
+```mermaid
+graph LR
+    subgraph Web["Next.js"]
+        CARD["Seller home card\n/app"]
+        HP["/app/health, /app/health/rules/[ruleId]"]
+        OPS["/ops/health\nroute group app/(ops)"]
+        SAH["lib/actions/health"]
+        SAO["lib/actions/ops-health"]
+    end
+    subgraph Api["FastAPI health slice"]
+        BH["/api/v1/brand-health/* (8 GETs)\nTenantContext"]
+        OBH["/api/v1/ops/brand-health/* (3 GETs)\nrequire_platform_ops"]
+        SVC["service + reducers\nin-process cache 300 s / 900 s"]
+    end
+    CARD --> SAH
+    HP --> SAH
+    OPS --> SAO
+    SAH -->|internalFetch| BH
+    SAO -->|"internalFetch + X-JR-Platform-Ops: 1"| OBH
+    BH --> SVC
+    OBH --> SVC
+    SVC --> Cosmos[("Cosmos jr: runs, usage_ledger,\napprovals, audit, tenants/_platform")]
+    OPS -. OPS_WORKBOOK_URL .-> WB["wb-jr-{env} on appi-jr-{env}"]
+```
+
+- **Read only, computed on request**: the api `health` slice reads records features 001 to 011 already write with tenant-prefixed partition queries and reduces them with versioned YAML definitions (`services/api/config/{health_metrics,value_model,ops_budget}.yaml`). Results are cached in the api process (300 s per tenant and filter set, 900 s for the operator view), which is correct only because `ca-jr-api` runs a single replica. The only writes are audit entries (`health.exported`, `health.ops_viewed`, `health.ops_refused`, and the additive 008 `rules.precheck_refused`).
+- **Seller scope**: the seller dashboard and home card use the normal `TenantContext`; filters (period, brand, channel, engine) live in the address; ids in drill-downs link only to pages of the same tenant. All routes are GET, so demo sessions can read them. CSV, Excel and PDF exports are built in the browser from `GET /api/v1/brand-health/export`.
+- **Eval tile**: reads the 016 `eval_summary` (frozen `eval-summary.v1`) from partition `_platform` of `tenants`.
+- **Operator scope**: MII operators are listed in `PLATFORM_OPS_ALLOWLIST` (app setting on `ca-jr-web` and `ca-jr-api`, not a secret; JagaRupa user ids `u-...`, checked the same way, case-insensitive, by both tiers through `lib/auth/ops.ts` and `Settings.platform_ops_ids`; shared with 016). The web sets `platformOps` in the signed session only at Entra ID sign-in (never demo), and `internalFetch` adds `X-JR-Platform-Ops: 1` only for `/api/v1/ops/*` when the flag is set; the api re-checks the user id against its own copy and answers `OPS_FORBIDDEN` otherwise. Operators need no tenant membership (an operator without a seller tenant is routed from "no access yet" to `/ops/health`). Operator routes never accept a tenant id, enumerate tenants server side and return aggregates without content fields. Views and refusals are audited in partition `_platform`.
+- **Telemetry**: spans `jr.health.<section>`; App Insights feeds only the operator workbook `wb-jr-{env}` (parameters TimeRange, Tenant, Engine; doc 08 section 5), linked from `/ops/health` through `OPS_WORKBOOK_URL` (derived in Bicep, written to the azd env by post-provision step 70).
+

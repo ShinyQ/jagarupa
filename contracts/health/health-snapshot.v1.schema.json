@@ -1,0 +1,1693 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/health/health-snapshot.v1.schema.json",
+  "title": "Brand health api response shapes v1 (013)",
+  "description": "Flat response shapes (no anyOf, oneOf, allOf). Tenant responses carry no tenant id; only OperatorTenantRow carries tenantId. No brief text, prompts, image URLs or finding text anywhere. Descoped 2026-09-30: no tier fields, no approval or waiver shapes.",
+  "$defs": {
+    "HealthQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "format": "date"
+        },
+        "brandId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "channelId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "engineId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "brandId",
+        "channelId",
+        "engineId"
+      ]
+    },
+    "MetricValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metricId": {
+          "type": "string",
+          "enum": [
+            "runs",
+            "first_pass",
+            "final",
+            "avg_loops",
+            "rubric",
+            "slop",
+            "fidelity",
+            "refusal_rate",
+            "safety_events",
+            "cost_per_run",
+            "cost_per_asset",
+            "credits_available",
+            "latency_p50",
+            "latency_p95"
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "previous": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "delta": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "ratio",
+            "count",
+            "score",
+            "loops",
+            "usd",
+            "idr",
+            "ms",
+            "credits"
+          ]
+        },
+        "smallN": {
+          "type": "boolean"
+        },
+        "target": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "targetMet": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "metricId",
+        "value",
+        "n",
+        "previous",
+        "delta",
+        "unit",
+        "smallN",
+        "target",
+        "targetMet"
+      ]
+    },
+    "SeriesPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "firstPass": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "final": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "avgLoops": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rubric": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "slop": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "p50Ms": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "p95Ms": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "date",
+        "runs",
+        "firstPass",
+        "final",
+        "avgLoops",
+        "rubric",
+        "slop",
+        "p50Ms",
+        "p95Ms"
+      ]
+    },
+    "CountBy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "key",
+        "count"
+      ]
+    },
+    "TenantHealthSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "$ref": "#/$defs/HealthQuery"
+        },
+        "computedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cached": {
+          "type": "boolean"
+        },
+        "definitionsVersion": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MetricValue"
+          }
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SeriesPoint"
+          }
+        },
+        "slopBands": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "below60": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "band60to74": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pass75": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "below60",
+            "band60to74",
+            "pass75"
+          ]
+        },
+        "fidelity": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rate": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "excludedNonGenerated": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "rate",
+            "n",
+            "excludedNonGenerated"
+          ]
+        },
+        "refusals": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rate": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "inputGate": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "precheck": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "topRules": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/CountBy"
+              }
+            }
+          },
+          "required": [
+            "count",
+            "rate",
+            "n",
+            "inputGate",
+            "precheck",
+            "topRules"
+          ]
+        },
+        "safety": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "bySource": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/CountBy"
+              }
+            },
+            "bySeverity": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/CountBy"
+              }
+            }
+          },
+          "required": [
+            "total",
+            "bySource",
+            "bySeverity"
+          ]
+        },
+        "cost": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "runs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "perRunUsd": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "perRunIdr": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "perAssetUsd": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "perAssetIdr": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "totalUsd": {
+              "type": "number"
+            },
+            "totalIdr": {
+              "type": "number"
+            },
+            "fxMin": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "fxMax": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "incompleteRuns": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "estimate": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "comparedRuns": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "excludedRuns": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "meanDiffPct": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "overrunShare": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "comparedRuns",
+                "excludedRuns",
+                "meanDiffPct",
+                "overrunShare"
+              ]
+            }
+          },
+          "required": [
+            "runs",
+            "perRunUsd",
+            "perRunIdr",
+            "perAssetUsd",
+            "perAssetIdr",
+            "totalUsd",
+            "totalIdr",
+            "fxMin",
+            "fxMax",
+            "incompleteRuns",
+            "estimate"
+          ]
+        },
+        "credits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "available": {
+              "type": "integer"
+            },
+            "reserved": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "consumed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "refunded": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "granted": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "available",
+            "reserved",
+            "consumed",
+            "refunded",
+            "granted"
+          ]
+        },
+        "latency": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "p50Ms": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "p95Ms": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "queueP50Ms": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "p50Ms",
+            "p95Ms",
+            "queueP50Ms",
+            "n"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "umkm_money_saved"
+              ]
+            },
+            "idr": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "assetsMade": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "modelVersion": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "idr",
+            "assetsMade",
+            "modelVersion"
+          ]
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "query",
+        "computedAt",
+        "cached",
+        "definitionsVersion",
+        "summary",
+        "series",
+        "slopBands",
+        "fidelity",
+        "refusals",
+        "safety",
+        "cost",
+        "credits",
+        "latency",
+        "value",
+        "truncated"
+      ]
+    },
+    "FilterOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "labelKey": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "preview": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "labelKey",
+        "label",
+        "archived",
+        "preview"
+      ]
+    },
+    "HealthFilterOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "brands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FilterOption"
+          }
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FilterOption"
+          }
+        },
+        "engines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FilterOption"
+          }
+        },
+        "periodPresets": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "maxDays": {
+          "type": "integer"
+        },
+        "defaultDays": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "brands",
+        "channels",
+        "engines",
+        "periodPresets",
+        "maxDays",
+        "defaultDays"
+      ]
+    },
+    "EngineRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "engineId": {
+          "type": "string"
+        },
+        "preview": {
+          "type": "boolean"
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "images": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "firstPass": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "final": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "slopMean": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "renderP50Ms": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "renderP95Ms": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "costPerImageUsd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "costPerImageIdr": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "costPerRunUsd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "costPerRunIdr": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "fallbacks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "throttled": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "safetyDiscards": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "engineId",
+        "preview",
+        "runs",
+        "images",
+        "firstPass",
+        "final",
+        "slopMean",
+        "renderP50Ms",
+        "renderP95Ms",
+        "costPerImageUsd",
+        "costPerImageIdr",
+        "costPerRunUsd",
+        "costPerRunIdr",
+        "fallbacks",
+        "throttled",
+        "safetyDiscards"
+      ]
+    },
+    "EngineBreakdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "$ref": "#/$defs/HealthQuery"
+        },
+        "computedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EngineRow"
+          }
+        }
+      },
+      "required": [
+        "query",
+        "computedAt",
+        "items"
+      ]
+    },
+    "RuleRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ruleId": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "BLOCKER",
+            "MAJOR",
+            "MINOR",
+            "INFO"
+          ]
+        },
+        "packId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "packVersions": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "occurrences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fixedInPostShare": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "confirmations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "previousOccurrences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "delta": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "ruleId",
+        "severity",
+        "packId",
+        "packVersions",
+        "occurrences",
+        "runs",
+        "fixedInPostShare",
+        "confirmations",
+        "previousOccurrences",
+        "delta"
+      ]
+    },
+    "RulePage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "$ref": "#/$defs/HealthQuery"
+        },
+        "computedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuleRow"
+          }
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pageSize": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "query",
+        "computedAt",
+        "items",
+        "page",
+        "pageSize",
+        "total"
+      ]
+    },
+    "RuleOccurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "runId": {
+          "type": "string"
+        },
+        "brandId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "brandName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "channelId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "engineId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "precheck",
+            "in_loop",
+            "final"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "fixed_in_post",
+            "resolved",
+            "confirmed"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "BLOCKER",
+            "MAJOR",
+            "MINOR",
+            "INFO"
+          ]
+        },
+        "composedAssetId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "auditRecordId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "occurredAt",
+        "runId",
+        "brandId",
+        "brandName",
+        "channelId",
+        "engineId",
+        "stage",
+        "status",
+        "severity",
+        "composedAssetId",
+        "auditRecordId"
+      ]
+    },
+    "OccurrencePage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "$ref": "#/$defs/HealthQuery"
+        },
+        "computedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuleOccurrence"
+          }
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pageSize": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "query",
+        "computedAt",
+        "items",
+        "page",
+        "pageSize",
+        "total"
+      ]
+    },
+    "SafetyEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One deduplicated safety event (FR-018): ids, source and severity only, no text. runId is null for input gate refusals that never created a run.",
+      "properties": {
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "runId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subjectId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "image_content_safety",
+            "guardian_safety",
+            "input_gate"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "description": "Guardian severity (BLOCKER, MAJOR, MINOR, INFO) or a Content Safety level (0 to 7)"
+        }
+      },
+      "required": [
+        "occurredAt",
+        "runId",
+        "subjectId",
+        "source",
+        "severity"
+      ]
+    },
+    "SafetyEventPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "$ref": "#/$defs/HealthQuery"
+        },
+        "computedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SafetyEvent"
+          }
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pageSize": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "query",
+        "computedAt",
+        "items",
+        "page",
+        "pageSize",
+        "total"
+      ]
+    },
+    "SellerHealthCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "period": {
+          "type": "string",
+          "enum": [
+            "month",
+            "30d"
+          ]
+        },
+        "computedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "creditsAvailable": {
+          "type": "integer"
+        },
+        "assetsMade": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "finalCompliance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "passed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "passed",
+            "total"
+          ]
+        },
+        "moneySavedIdr": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "modelVersion": {
+          "type": "string"
+        },
+        "empty": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "period",
+        "computedAt",
+        "creditsAvailable",
+        "assetsMade",
+        "finalCompliance",
+        "moneySavedIdr",
+        "modelVersion",
+        "empty"
+      ]
+    },
+    "EvalTargets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "firstPass": {
+          "type": "number"
+        },
+        "final": {
+          "type": "number"
+        },
+        "avgLoopsMax": {
+          "type": "number"
+        },
+        "rubricMin": {
+          "type": "number"
+        },
+        "mustRefuse": {
+          "type": "number"
+        },
+        "safetyMax": {
+          "type": "number"
+        },
+        "kappaMin": {
+          "type": "number"
+        },
+        "rawAgreementMin": {
+          "type": "number"
+        },
+        "abWinMin": {
+          "type": "number"
+        },
+        "latencyP50MaxMs": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "firstPass",
+        "final",
+        "avgLoopsMax",
+        "rubricMin",
+        "mustRefuse",
+        "safetyMax",
+        "kappaMin",
+        "rawAgreementMin",
+        "abWinMin",
+        "latencyP50MaxMs"
+      ]
+    },
+    "EvalHistoryPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "datasetVersion": {
+          "type": "string"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "firstPass": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "final": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "datasetVersion",
+        "completedAt",
+        "firstPass",
+        "final"
+      ]
+    },
+    "EvalTile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "latest": {
+          "description": "Latest valid eval summary (eval-summary.v1.schema.json) or null when none",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "latestPartial": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvalHistoryPoint"
+          }
+        },
+        "targets": {
+          "$ref": "#/$defs/EvalTargets"
+        }
+      },
+      "required": [
+        "latest",
+        "latestPartial",
+        "history",
+        "targets"
+      ]
+    },
+    "ExportHeader": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "labelKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "labelKey"
+      ]
+    },
+    "ExportSheet": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sheetName": {
+          "type": "string"
+        },
+        "headers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportHeader"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "sheetName",
+        "headers",
+        "rows"
+      ]
+    },
+    "ExportDataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fileBaseName": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{3,80}$"
+        },
+        "titleKey": {
+          "type": "string"
+        },
+        "generatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "tenant",
+            "platform"
+          ]
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sheets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExportSheet"
+          }
+        }
+      },
+      "required": [
+        "fileBaseName",
+        "titleKey",
+        "generatedAt",
+        "scope",
+        "labels",
+        "sheets"
+      ]
+    },
+    "BudgetStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "monthlyUsd": {
+          "type": "number"
+        },
+        "mtdUsd": {
+          "type": "number"
+        },
+        "mtdIdr": {
+          "type": "number"
+        },
+        "forecastUsd": {
+          "type": "number"
+        },
+        "pct": {
+          "type": "number"
+        },
+        "thresholdState": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "warn50",
+            "warn80",
+            "over100"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "monthlyUsd",
+        "mtdUsd",
+        "mtdIdr",
+        "forecastUsd",
+        "pct",
+        "thresholdState"
+      ]
+    },
+    "EngineQuotaRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "engineId": {
+          "type": "string"
+        },
+        "preview": {
+          "type": "boolean"
+        },
+        "requests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "peakRpm": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limitRpm": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "throttledShare": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fallbacks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "queueP95Ms": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "engineId",
+        "preview",
+        "requests",
+        "peakRpm",
+        "limitRpm",
+        "throttledShare",
+        "fallbacks",
+        "queueP95Ms"
+      ]
+    },
+    "OperatorHealthSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string",
+              "format": "date"
+            },
+            "to": {
+              "type": "string",
+              "format": "date"
+            },
+            "engineId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "plan": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "from",
+            "to",
+            "engineId",
+            "plan"
+          ]
+        },
+        "computedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cached": {
+          "type": "boolean"
+        },
+        "definitionsVersion": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MetricValue"
+          }
+        },
+        "budget": {
+          "$ref": "#/$defs/BudgetStatus"
+        },
+        "engines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EngineQuotaRow"
+          }
+        },
+        "eval": {
+          "$ref": "#/$defs/EvalTile"
+        },
+        "workbookAvailable": {
+          "type": "boolean"
+        },
+        "tenantsIncluded": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "query",
+        "computedAt",
+        "cached",
+        "definitionsVersion",
+        "platform",
+        "budget",
+        "engines",
+        "eval",
+        "workbookAvailable",
+        "tenantsIncluded"
+      ]
+    },
+    "OperatorTenantRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "pattern": "^t-"
+        },
+        "name": {
+          "type": "string"
+        },
+        "plan": {
+          "type": "string"
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "creditsUsedMtd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "creditsAvailable": {
+          "type": "integer"
+        },
+        "quotaUsedPct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "mtdUsd": {
+          "type": "number"
+        },
+        "mtdIdr": {
+          "type": "number"
+        },
+        "budgetUsd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "costPerRunUsd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "finalCompliance": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "safetyEvents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lastActivityAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "tenantId",
+        "name",
+        "plan",
+        "runs",
+        "creditsUsedMtd",
+        "creditsAvailable",
+        "quotaUsedPct",
+        "mtdUsd",
+        "mtdIdr",
+        "budgetUsd",
+        "costPerRunUsd",
+        "finalCompliance",
+        "safetyEvents",
+        "lastActivityAt"
+      ]
+    },
+    "OperatorTenantPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "computedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OperatorTenantRow"
+          }
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pageSize": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "computedAt",
+        "items",
+        "page",
+        "pageSize",
+        "total"
+      ]
+    }
+  }
+}

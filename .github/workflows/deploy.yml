@@ -3,8 +3,9 @@ name: Deploy (dev)
 # CD for the single `dev` environment (feature 002, research R16 and R17).
 # OIDC federated login as sp-jr-gh-dev (no secrets), azd provision when infra changed or
 # requested, azd deploy per changed or selected service, then the Playwright happy path
-# and the 001 live cross-tenant suite, then the 011 MCP live check. After an api deploy the 016
-# eval gate step waits for the must-refuse result of this commit (vars.JR_EVAL_GATE_ENABLED). This is the only
+# and the 001 live cross-tenant suite, then the 011 MCP live check and the 013 brand health live
+# check. After an api deploy the 016 eval gate step waits for the must-refuse result of this
+# commit (vars.JR_EVAL_GATE_ENABLED). This is the only
 # workflow allowed to request an OIDC token (checked by the workflow-guard job in ci.yml).
 on:
   push:
@@ -425,6 +426,28 @@ jobs:
           uv sync --frozen
           uv run python -m scripts.mcp_live_check --env dev
 
+      - name: Brand health live check (013)
+        if: steps.preflight.outputs.ready == 'true' && !inputs.skip_e2e && steps.web.outputs.uri != ''
+        id: health_live
+        env:
+          SERVICE_WEB_URI: ${{ steps.web.outputs.uri }}
+          # Second seller tenant for the tenancy checks (T050); skipped with a notice when unset.
+          JR_LIVE_TENANT_B: ${{ vars.JR_LIVE_TENANT_B }}
+        run: |
+          if [ ! -f services/api/scripts/health_live_check.py ]; then
+            echo "services/api/scripts/health_live_check.py not present; brand health live check skipped." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          get() { azd env get-value "$1" 2>/dev/null || true; }
+          AZURE_COSMOS_ENDPOINT=$(get AZURE_COSMOS_ENDPOINT)
+          AZURE_COSMOS_DATABASE=$(get AZURE_COSMOS_DATABASE)
+          AZURE_STORAGE_BLOB_ENDPOINT=$(get AZURE_STORAGE_BLOB_ENDPOINT)
+          export AZURE_COSMOS_ENDPOINT AZURE_STORAGE_BLOB_ENDPOINT SERVICE_WEB_URI
+          export AZURE_COSMOS_DATABASE="${AZURE_COSMOS_DATABASE:-jr}" APP_ENV=development
+          cd services/api
+          uv sync --frozen
+          uv run python -m scripts.health_live_check
+
       - name: Upload Playwright report
         if: always() && steps.preflight.outputs.ready == 'true' && !inputs.skip_e2e
         uses: actions/upload-artifact@v7
@@ -449,6 +472,7 @@ jobs:
           LIVE_OUTCOME: ${{ steps.live.outcome }}
           MCP_LIVE_OUTCOME: ${{ steps.mcp_live.outcome }}
           EVAL_GATE_OUTCOME: ${{ steps.eval_gate.outputs.result || steps.eval_gate.outcome }}
+          HEALTH_LIVE_OUTCOME: ${{ steps.health_live.outcome }}
         run: |
           image_runs=0
           if [ -f test-results/quota-guard.jsonl ]; then
@@ -472,6 +496,7 @@ jobs:
             echo "| Live suite | ${LIVE_OUTCOME:-not run} |"
             echo "| MCP live check | ${MCP_LIVE_OUTCOME:-not run} |"
             echo "| Eval gate (016) | ${EVAL_GATE_OUTCOME:-not run} |"
+            echo "| Brand health live check | ${HEALTH_LIVE_OUTCOME:-not run} |"
             echo "| Image runs used | $image_runs |"
             echo ""
             echo "Note: an api redeploy restarts \`ca-jr-api\` (single replica); in-flight runs are dropped,"

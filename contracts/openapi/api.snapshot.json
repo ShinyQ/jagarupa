@@ -722,6 +722,56 @@
         "title": "BudgetDoc",
         "type": "object"
       },
+      "BudgetStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "forecastUsd": {
+            "title": "Forecastusd",
+            "type": "number"
+          },
+          "monthlyUsd": {
+            "title": "Monthlyusd",
+            "type": "number"
+          },
+          "mtdIdr": {
+            "title": "Mtdidr",
+            "type": "number"
+          },
+          "mtdUsd": {
+            "title": "Mtdusd",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pct": {
+            "title": "Pct",
+            "type": "number"
+          },
+          "thresholdState": {
+            "enum": [
+              "ok",
+              "warn50",
+              "warn80",
+              "over100"
+            ],
+            "title": "Thresholdstate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "monthlyUsd",
+          "mtdUsd",
+          "mtdIdr",
+          "forecastUsd",
+          "pct",
+          "thresholdState"
+        ],
+        "title": "BudgetStatus",
+        "type": "object"
+      },
       "CalendarMonths": {
         "enum": [
           1,
@@ -2761,6 +2811,154 @@
         "title": "ConsentRequest",
         "type": "object"
       },
+      "Cost": {
+        "additionalProperties": false,
+        "properties": {
+          "estimate": {
+            "$ref": "#/components/schemas/CostEstimate"
+          },
+          "fxMax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fxmax"
+          },
+          "fxMin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fxmin"
+          },
+          "incompleteRuns": {
+            "title": "Incompleteruns",
+            "type": "integer"
+          },
+          "perAssetIdr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perassetidr"
+          },
+          "perAssetUsd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perassetusd"
+          },
+          "perRunIdr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perrunidr"
+          },
+          "perRunUsd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perrunusd"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "totalIdr": {
+            "title": "Totalidr",
+            "type": "number"
+          },
+          "totalUsd": {
+            "title": "Totalusd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "runs",
+          "perRunUsd",
+          "perRunIdr",
+          "perAssetUsd",
+          "perAssetIdr",
+          "totalUsd",
+          "totalIdr",
+          "fxMin",
+          "fxMax",
+          "incompleteRuns",
+          "estimate"
+        ],
+        "title": "Cost",
+        "type": "object"
+      },
+      "CostEstimate": {
+        "additionalProperties": false,
+        "properties": {
+          "comparedRuns": {
+            "title": "Comparedruns",
+            "type": "integer"
+          },
+          "excludedRuns": {
+            "title": "Excludedruns",
+            "type": "integer"
+          },
+          "meanDiffPct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meandiffpct"
+          },
+          "overrunShare": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overrunshare"
+          }
+        },
+        "required": [
+          "comparedRuns",
+          "excludedRuns",
+          "meanDiffPct",
+          "overrunShare"
+        ],
+        "title": "CostEstimate",
+        "type": "object"
+      },
       "CostEstimateOut": {
         "additionalProperties": false,
         "properties": {
@@ -2804,6 +3002,26 @@
           "priceTableVersion"
         ],
         "title": "CostEstimateOut",
+        "type": "object"
+      },
+      "CountBy": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "minimum": 0.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "count"
+        ],
+        "title": "CountBy",
         "type": "object"
       },
       "CreateBatchFile": {
@@ -3041,6 +3259,44 @@
           "recent"
         ],
         "title": "CreditSummary",
+        "type": "object"
+      },
+      "Credits": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "integer"
+          },
+          "consumed": {
+            "minimum": 0.0,
+            "title": "Consumed",
+            "type": "integer"
+          },
+          "granted": {
+            "minimum": 0.0,
+            "title": "Granted",
+            "type": "integer"
+          },
+          "refunded": {
+            "minimum": 0.0,
+            "title": "Refunded",
+            "type": "integer"
+          },
+          "reserved": {
+            "minimum": 0.0,
+            "title": "Reserved",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "available",
+          "reserved",
+          "consumed",
+          "refunded",
+          "granted"
+        ],
+        "title": "Credits",
         "type": "object"
       },
       "CustomMoment": {
@@ -3398,27 +3654,100 @@
         "title": "DuplicateOverrideRequest",
         "type": "object"
       },
-      "EngineRow": {
+      "EngineBreakdown": {
+        "additionalProperties": false,
+        "properties": {
+          "computedAt": {
+            "title": "Computedat",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/app__health__models__EngineRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "query": {
+            "$ref": "#/components/schemas/HealthQueryView"
+          }
+        },
+        "required": [
+          "query",
+          "computedAt",
+          "items"
+        ],
+        "title": "EngineBreakdown",
+        "type": "object"
+      },
+      "EngineQuotaRow": {
         "additionalProperties": false,
         "properties": {
           "engineId": {
             "title": "Engineid",
             "type": "string"
           },
-          "role": {
-            "enum": [
-              "default",
-              "slice"
+          "fallbacks": {
+            "title": "Fallbacks",
+            "type": "integer"
+          },
+          "limitRpm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Role",
-            "type": "string"
+            "title": "Limitrpm"
+          },
+          "peakRpm": {
+            "title": "Peakrpm",
+            "type": "integer"
+          },
+          "preview": {
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "queueP95Ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queuep95Ms"
+          },
+          "requests": {
+            "title": "Requests",
+            "type": "integer"
+          },
+          "throttledShare": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Throttledshare"
           }
         },
         "required": [
           "engineId",
-          "role"
+          "preview",
+          "requests",
+          "peakRpm",
+          "limitRpm",
+          "throttledShare",
+          "fallbacks",
+          "queueP95Ms"
         ],
-        "title": "EngineRow",
+        "title": "EngineQuotaRow",
         "type": "object"
       },
       "EstimateList": {
@@ -3441,6 +3770,49 @@
           "fxIdrPerUsd"
         ],
         "title": "EstimateList",
+        "type": "object"
+      },
+      "EvalHistoryPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "completedAt": {
+            "title": "Completedat",
+            "type": "string"
+          },
+          "datasetVersion": {
+            "title": "Datasetversion",
+            "type": "string"
+          },
+          "final": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final"
+          },
+          "firstPass": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firstpass"
+          }
+        },
+        "required": [
+          "datasetVersion",
+          "completedAt",
+          "firstPass",
+          "final"
+        ],
+        "title": "EvalHistoryPoint",
         "type": "object"
       },
       "EvalOverview": {
@@ -3469,7 +3841,7 @@
           },
           "engines": {
             "items": {
-              "$ref": "#/components/schemas/EngineRow"
+              "$ref": "#/components/schemas/app__eval__models__EngineRow"
             },
             "title": "Engines",
             "type": "array"
@@ -3686,6 +4058,104 @@
         "title": "EvalRunView",
         "type": "object"
       },
+      "EvalTargets": {
+        "additionalProperties": false,
+        "properties": {
+          "abWinMin": {
+            "title": "Abwinmin",
+            "type": "number"
+          },
+          "avgLoopsMax": {
+            "title": "Avgloopsmax",
+            "type": "number"
+          },
+          "final": {
+            "title": "Final",
+            "type": "number"
+          },
+          "firstPass": {
+            "title": "Firstpass",
+            "type": "number"
+          },
+          "kappaMin": {
+            "title": "Kappamin",
+            "type": "number"
+          },
+          "latencyP50MaxMs": {
+            "title": "Latencyp50Maxms",
+            "type": "number"
+          },
+          "mustRefuse": {
+            "title": "Mustrefuse",
+            "type": "number"
+          },
+          "rawAgreementMin": {
+            "title": "Rawagreementmin",
+            "type": "number"
+          },
+          "rubricMin": {
+            "title": "Rubricmin",
+            "type": "number"
+          },
+          "safetyMax": {
+            "title": "Safetymax",
+            "type": "number"
+          }
+        },
+        "required": [
+          "firstPass",
+          "final",
+          "avgLoopsMax",
+          "rubricMin",
+          "mustRefuse",
+          "safetyMax",
+          "kappaMin",
+          "rawAgreementMin",
+          "abWinMin",
+          "latencyP50MaxMs"
+        ],
+        "title": "EvalTargets",
+        "type": "object"
+      },
+      "EvalTile": {
+        "additionalProperties": false,
+        "properties": {
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/EvalHistoryPoint"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest"
+          },
+          "latestPartial": {
+            "title": "Latestpartial",
+            "type": "boolean"
+          },
+          "targets": {
+            "$ref": "#/components/schemas/EvalTargets"
+          }
+        },
+        "required": [
+          "latest",
+          "latestPartial",
+          "history",
+          "targets"
+        ],
+        "title": "EvalTile",
+        "type": "object"
+      },
       "Evidence": {
         "additionalProperties": false,
         "properties": {
@@ -3792,6 +4262,219 @@
           "seller"
         ],
         "title": "Explanation",
+        "type": "object"
+      },
+      "ExportDataset": {
+        "additionalProperties": false,
+        "properties": {
+          "fileBaseName": {
+            "pattern": "^[a-z0-9-]{3,80}$",
+            "title": "Filebasename",
+            "type": "string"
+          },
+          "generatedAt": {
+            "title": "Generatedat",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "scope": {
+            "enum": [
+              "tenant",
+              "platform"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/ExportSheet"
+            },
+            "title": "Sheets",
+            "type": "array"
+          },
+          "titleKey": {
+            "title": "Titlekey",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileBaseName",
+          "titleKey",
+          "generatedAt",
+          "scope",
+          "labels",
+          "sheets"
+        ],
+        "title": "ExportDataset",
+        "type": "object"
+      },
+      "ExportHeader": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "labelKey": {
+            "title": "Labelkey",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "labelKey"
+        ],
+        "title": "ExportHeader",
+        "type": "object"
+      },
+      "ExportSheet": {
+        "additionalProperties": false,
+        "properties": {
+          "headers": {
+            "items": {
+              "$ref": "#/components/schemas/ExportHeader"
+            },
+            "title": "Headers",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "sheetName": {
+            "title": "Sheetname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sheetName",
+          "headers",
+          "rows"
+        ],
+        "title": "ExportSheet",
+        "type": "object"
+      },
+      "Fidelity": {
+        "additionalProperties": false,
+        "properties": {
+          "excludedNonGenerated": {
+            "title": "Excludednongenerated",
+            "type": "integer"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          }
+        },
+        "required": [
+          "rate",
+          "n",
+          "excludedNonGenerated"
+        ],
+        "title": "Fidelity",
+        "type": "object"
+      },
+      "FilterOption": {
+        "additionalProperties": false,
+        "properties": {
+          "archived": {
+            "default": false,
+            "title": "Archived",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "labelKey": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Labelkey"
+          },
+          "preview": {
+            "default": false,
+            "title": "Preview",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "labelKey",
+          "label"
+        ],
+        "title": "FilterOption",
+        "type": "object"
+      },
+      "FinalCompliance": {
+        "additionalProperties": false,
+        "properties": {
+          "passed": {
+            "title": "Passed",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "passed",
+          "total"
+        ],
+        "title": "FinalCompliance",
         "type": "object"
       },
       "Finding": {
@@ -4357,6 +5040,112 @@
           }
         },
         "title": "Health",
+        "type": "object"
+      },
+      "HealthFilterOptions": {
+        "additionalProperties": false,
+        "properties": {
+          "brands": {
+            "items": {
+              "$ref": "#/components/schemas/FilterOption"
+            },
+            "title": "Brands",
+            "type": "array"
+          },
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/FilterOption"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "defaultDays": {
+            "title": "Defaultdays",
+            "type": "integer"
+          },
+          "engines": {
+            "items": {
+              "$ref": "#/components/schemas/FilterOption"
+            },
+            "title": "Engines",
+            "type": "array"
+          },
+          "maxDays": {
+            "title": "Maxdays",
+            "type": "integer"
+          },
+          "periodPresets": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Periodpresets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "brands",
+          "channels",
+          "engines",
+          "periodPresets",
+          "maxDays",
+          "defaultDays"
+        ],
+        "title": "HealthFilterOptions",
+        "type": "object"
+      },
+      "HealthQueryView": {
+        "additionalProperties": false,
+        "properties": {
+          "brandId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brandid"
+          },
+          "channelId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channelid"
+          },
+          "engineId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engineid"
+          },
+          "from": {
+            "title": "From",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "brandId",
+          "channelId",
+          "engineId"
+        ],
+        "title": "HealthQueryView",
         "type": "object"
       },
       "HistoryTurn": {
@@ -5434,6 +6223,56 @@
         "title": "KitVersionView",
         "type": "object"
       },
+      "Latency": {
+        "additionalProperties": false,
+        "properties": {
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "p50Ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50Ms"
+          },
+          "p95Ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95Ms"
+          },
+          "queueP50Ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queuep50Ms"
+          }
+        },
+        "required": [
+          "p50Ms",
+          "p95Ms",
+          "queueP50Ms",
+          "n"
+        ],
+        "title": "Latency",
+        "type": "object"
+      },
       "LibraryAssetSummary": {
         "properties": {
           "category": {
@@ -6342,6 +7181,122 @@
         "title": "MergeRequest",
         "type": "object"
       },
+      "MetricValue": {
+        "additionalProperties": false,
+        "properties": {
+          "delta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta"
+          },
+          "metricId": {
+            "enum": [
+              "runs",
+              "first_pass",
+              "final",
+              "avg_loops",
+              "rubric",
+              "slop",
+              "fidelity",
+              "refusal_rate",
+              "safety_events",
+              "cost_per_run",
+              "cost_per_asset",
+              "credits_available",
+              "latency_p50",
+              "latency_p95"
+            ],
+            "title": "Metricid",
+            "type": "string"
+          },
+          "n": {
+            "minimum": 0.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous"
+          },
+          "smallN": {
+            "title": "Smalln",
+            "type": "boolean"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "targetMet": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targetmet"
+          },
+          "unit": {
+            "enum": [
+              "ratio",
+              "count",
+              "score",
+              "loops",
+              "usd",
+              "idr",
+              "ms",
+              "credits"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "metricId",
+          "value",
+          "n",
+          "previous",
+          "delta",
+          "unit",
+          "smallN",
+          "target",
+          "targetMet"
+        ],
+        "title": "MetricValue",
+        "type": "object"
+      },
       "NearDuplicate": {
         "additionalProperties": false,
         "properties": {
@@ -6420,6 +7375,48 @@
           "at"
         ],
         "title": "Notice",
+        "type": "object"
+      },
+      "OccurrencePage": {
+        "additionalProperties": false,
+        "properties": {
+          "computedAt": {
+            "title": "Computedat",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RuleOccurrence"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "pageSize": {
+            "title": "Pagesize",
+            "type": "integer"
+          },
+          "query": {
+            "$ref": "#/components/schemas/HealthQueryView"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query",
+          "computedAt",
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "title": "OccurrencePage",
         "type": "object"
       },
       "OccurrenceView": {
@@ -6666,6 +7663,264 @@
           "coveredByPlan"
         ],
         "title": "OccurrenceView",
+        "type": "object"
+      },
+      "OperatorHealthSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "budget": {
+            "$ref": "#/components/schemas/BudgetStatus"
+          },
+          "cached": {
+            "title": "Cached",
+            "type": "boolean"
+          },
+          "computedAt": {
+            "title": "Computedat",
+            "type": "string"
+          },
+          "definitionsVersion": {
+            "title": "Definitionsversion",
+            "type": "string"
+          },
+          "engines": {
+            "items": {
+              "$ref": "#/components/schemas/EngineQuotaRow"
+            },
+            "title": "Engines",
+            "type": "array"
+          },
+          "eval": {
+            "$ref": "#/components/schemas/EvalTile"
+          },
+          "platform": {
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "title": "Platform",
+            "type": "array"
+          },
+          "query": {
+            "$ref": "#/components/schemas/OperatorQueryView"
+          },
+          "tenantsIncluded": {
+            "title": "Tenantsincluded",
+            "type": "integer"
+          },
+          "workbookAvailable": {
+            "title": "Workbookavailable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "query",
+          "computedAt",
+          "cached",
+          "definitionsVersion",
+          "platform",
+          "budget",
+          "engines",
+          "eval",
+          "workbookAvailable",
+          "tenantsIncluded"
+        ],
+        "title": "OperatorHealthSnapshot",
+        "type": "object"
+      },
+      "OperatorQueryView": {
+        "additionalProperties": false,
+        "properties": {
+          "engineId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engineid"
+          },
+          "from": {
+            "title": "From",
+            "type": "string"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "engineId",
+          "plan"
+        ],
+        "title": "OperatorQueryView",
+        "type": "object"
+      },
+      "OperatorTenantPage": {
+        "additionalProperties": false,
+        "properties": {
+          "computedAt": {
+            "title": "Computedat",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OperatorTenantRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "pageSize": {
+            "title": "Pagesize",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "computedAt",
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "title": "OperatorTenantPage",
+        "type": "object"
+      },
+      "OperatorTenantRow": {
+        "additionalProperties": false,
+        "properties": {
+          "budgetUsd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budgetusd"
+          },
+          "costPerRunUsd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costperrunusd"
+          },
+          "creditsAvailable": {
+            "title": "Creditsavailable",
+            "type": "integer"
+          },
+          "creditsUsedMtd": {
+            "title": "Creditsusedmtd",
+            "type": "integer"
+          },
+          "finalCompliance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finalcompliance"
+          },
+          "lastActivityAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastactivityat"
+          },
+          "mtdIdr": {
+            "title": "Mtdidr",
+            "type": "number"
+          },
+          "mtdUsd": {
+            "title": "Mtdusd",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "string"
+          },
+          "quotaUsedPct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quotausedpct"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "safetyEvents": {
+            "title": "Safetyevents",
+            "type": "integer"
+          },
+          "tenantId": {
+            "pattern": "^t-",
+            "title": "Tenantid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenantId",
+          "name",
+          "plan",
+          "runs",
+          "creditsUsedMtd",
+          "creditsAvailable",
+          "quotaUsedPct",
+          "mtdUsd",
+          "mtdIdr",
+          "budgetUsd",
+          "costPerRunUsd",
+          "finalCompliance",
+          "safetyEvents",
+          "lastActivityAt"
+        ],
+        "title": "OperatorTenantRow",
         "type": "object"
       },
       "OptionItem": {
@@ -8884,6 +10139,55 @@
         "title": "ReadLinks",
         "type": "object"
       },
+      "Refusals": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "inputGate": {
+            "title": "Inputgate",
+            "type": "integer"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "precheck": {
+            "title": "Precheck",
+            "type": "integer"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "topRules": {
+            "items": {
+              "$ref": "#/components/schemas/CountBy"
+            },
+            "title": "Toprules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "rate",
+          "n",
+          "inputGate",
+          "precheck",
+          "topRules"
+        ],
+        "title": "Refusals",
+        "type": "object"
+      },
       "RegisterItem": {
         "properties": {
           "emojiMax": {
@@ -10018,6 +11322,260 @@
         "title": "RuleFinding",
         "type": "object"
       },
+      "RuleOccurrence": {
+        "additionalProperties": false,
+        "properties": {
+          "auditRecordId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auditrecordid"
+          },
+          "brandId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brandid"
+          },
+          "brandName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brandname"
+          },
+          "channelId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channelid"
+          },
+          "composedAssetId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Composedassetid"
+          },
+          "engineId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engineid"
+          },
+          "occurredAt": {
+            "title": "Occurredat",
+            "type": "string"
+          },
+          "runId": {
+            "title": "Runid",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "BLOCKER",
+              "MAJOR",
+              "MINOR",
+              "INFO"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "precheck",
+              "in_loop",
+              "final"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "fixed_in_post",
+              "resolved",
+              "confirmed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurredAt",
+          "runId",
+          "brandId",
+          "brandName",
+          "channelId",
+          "engineId",
+          "stage",
+          "status",
+          "severity",
+          "composedAssetId",
+          "auditRecordId"
+        ],
+        "title": "RuleOccurrence",
+        "type": "object"
+      },
+      "RulePage": {
+        "additionalProperties": false,
+        "properties": {
+          "computedAt": {
+            "title": "Computedat",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RuleRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "pageSize": {
+            "title": "Pagesize",
+            "type": "integer"
+          },
+          "query": {
+            "$ref": "#/components/schemas/HealthQueryView"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query",
+          "computedAt",
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "title": "RulePage",
+        "type": "object"
+      },
+      "RuleRow": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmations": {
+            "title": "Confirmations",
+            "type": "integer"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta"
+          },
+          "fixedInPostShare": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixedinpostshare"
+          },
+          "occurrences": {
+            "title": "Occurrences",
+            "type": "integer"
+          },
+          "packId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Packid"
+          },
+          "packVersions": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Packversions",
+            "type": "array"
+          },
+          "previousOccurrences": {
+            "title": "Previousoccurrences",
+            "type": "integer"
+          },
+          "ruleId": {
+            "title": "Ruleid",
+            "type": "string"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "severity": {
+            "enum": [
+              "BLOCKER",
+              "MAJOR",
+              "MINOR",
+              "INFO"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ruleId",
+          "severity",
+          "packId",
+          "packVersions",
+          "occurrences",
+          "runs",
+          "fixedInPostShare",
+          "confirmations",
+          "previousOccurrences",
+          "delta"
+        ],
+        "title": "RuleRow",
+        "type": "object"
+      },
       "RuleSourceView": {
         "additionalProperties": false,
         "properties": {
@@ -10560,6 +12118,131 @@
         "title": "SafeZoneView",
         "type": "object"
       },
+      "Safety": {
+        "additionalProperties": false,
+        "properties": {
+          "bySeverity": {
+            "items": {
+              "$ref": "#/components/schemas/CountBy"
+            },
+            "title": "Byseverity",
+            "type": "array"
+          },
+          "bySource": {
+            "items": {
+              "$ref": "#/components/schemas/CountBy"
+            },
+            "title": "Bysource",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "bySource",
+          "bySeverity"
+        ],
+        "title": "Safety",
+        "type": "object"
+      },
+      "SafetyEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "occurredAt": {
+            "title": "Occurredat",
+            "type": "string"
+          },
+          "runId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runid"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "image_content_safety",
+              "guardian_safety",
+              "input_gate"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "subjectId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subjectid"
+          }
+        },
+        "required": [
+          "occurredAt",
+          "runId",
+          "subjectId",
+          "source",
+          "severity"
+        ],
+        "title": "SafetyEvent",
+        "type": "object"
+      },
+      "SafetyEventPage": {
+        "additionalProperties": false,
+        "properties": {
+          "computedAt": {
+            "title": "Computedat",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SafetyEvent"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "pageSize": {
+            "title": "Pagesize",
+            "type": "integer"
+          },
+          "query": {
+            "$ref": "#/components/schemas/HealthQueryView"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query",
+          "computedAt",
+          "items",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "title": "SafetyEventPage",
+        "type": "object"
+      },
       "ScheduleInput": {
         "additionalProperties": false,
         "properties": {
@@ -10673,6 +12356,65 @@
           }
         },
         "title": "SelfTestInput",
+        "type": "object"
+      },
+      "SellerHealthCard": {
+        "additionalProperties": false,
+        "properties": {
+          "assetsMade": {
+            "title": "Assetsmade",
+            "type": "integer"
+          },
+          "computedAt": {
+            "title": "Computedat",
+            "type": "string"
+          },
+          "creditsAvailable": {
+            "title": "Creditsavailable",
+            "type": "integer"
+          },
+          "empty": {
+            "title": "Empty",
+            "type": "boolean"
+          },
+          "finalCompliance": {
+            "$ref": "#/components/schemas/FinalCompliance"
+          },
+          "modelVersion": {
+            "title": "Modelversion",
+            "type": "string"
+          },
+          "moneySavedIdr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moneysavedidr"
+          },
+          "period": {
+            "enum": [
+              "month",
+              "30d"
+            ],
+            "title": "Period",
+            "type": "string"
+          }
+        },
+        "required": [
+          "period",
+          "computedAt",
+          "creditsAvailable",
+          "assetsMade",
+          "finalCompliance",
+          "moneySavedIdr",
+          "modelVersion",
+          "empty"
+        ],
+        "title": "SellerHealthCard",
         "type": "object"
       },
       "SellerText": {
@@ -10865,6 +12607,110 @@
           "embeddingAvailable"
         ],
         "title": "SeriesMetrics",
+        "type": "object"
+      },
+      "SeriesPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "avgLoops": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avgloops"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "final": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final"
+          },
+          "firstPass": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firstpass"
+          },
+          "p50Ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50Ms"
+          },
+          "p95Ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95Ms"
+          },
+          "rubric": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rubric"
+          },
+          "runs": {
+            "minimum": 0.0,
+            "title": "Runs",
+            "type": "integer"
+          },
+          "slop": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slop"
+          }
+        },
+        "required": [
+          "date",
+          "runs",
+          "firstPass",
+          "final",
+          "avgLoops",
+          "rubric",
+          "slop",
+          "p50Ms",
+          "p95Ms"
+        ],
+        "title": "SeriesPoint",
         "type": "object"
       },
       "SessionPair": {
@@ -11159,6 +13005,28 @@
         "title": "SkuList",
         "type": "object"
       },
+      "SlopBands": {
+        "additionalProperties": false,
+        "properties": {
+          "band60to74": {
+            "default": 0,
+            "title": "Band60To74",
+            "type": "integer"
+          },
+          "below60": {
+            "default": 0,
+            "title": "Below60",
+            "type": "integer"
+          },
+          "pass75": {
+            "default": 0,
+            "title": "Pass75",
+            "type": "integer"
+          }
+        },
+        "title": "SlopBands",
+        "type": "object"
+      },
       "SplitRequest": {
         "additionalProperties": false,
         "properties": {
@@ -11408,6 +13276,87 @@
           "id"
         ],
         "title": "TaglinePatch",
+        "type": "object"
+      },
+      "TenantHealthSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "cached": {
+            "title": "Cached",
+            "type": "boolean"
+          },
+          "computedAt": {
+            "title": "Computedat",
+            "type": "string"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/Cost"
+          },
+          "credits": {
+            "$ref": "#/components/schemas/Credits"
+          },
+          "definitionsVersion": {
+            "title": "Definitionsversion",
+            "type": "string"
+          },
+          "fidelity": {
+            "$ref": "#/components/schemas/Fidelity"
+          },
+          "latency": {
+            "$ref": "#/components/schemas/Latency"
+          },
+          "query": {
+            "$ref": "#/components/schemas/HealthQueryView"
+          },
+          "refusals": {
+            "$ref": "#/components/schemas/Refusals"
+          },
+          "safety": {
+            "$ref": "#/components/schemas/Safety"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesPoint"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "slopBands": {
+            "$ref": "#/components/schemas/SlopBands"
+          },
+          "summary": {
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "title": "Summary",
+            "type": "array"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Value"
+          }
+        },
+        "required": [
+          "query",
+          "computedAt",
+          "cached",
+          "definitionsVersion",
+          "summary",
+          "series",
+          "slopBands",
+          "fidelity",
+          "refusals",
+          "safety",
+          "cost",
+          "credits",
+          "latency",
+          "value",
+          "truncated"
+        ],
+        "title": "TenantHealthSnapshot",
         "type": "object"
       },
       "TenantOut": {
@@ -12197,6 +14146,43 @@
         "title": "ValidationImage",
         "type": "object"
       },
+      "Value": {
+        "additionalProperties": false,
+        "properties": {
+          "assetsMade": {
+            "title": "Assetsmade",
+            "type": "integer"
+          },
+          "idr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idr"
+          },
+          "kind": {
+            "const": "umkm_money_saved",
+            "default": "umkm_money_saved",
+            "title": "Kind",
+            "type": "string"
+          },
+          "modelVersion": {
+            "title": "Modelversion",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idr",
+          "assetsMade",
+          "modelVersion"
+        ],
+        "title": "Value",
+        "type": "object"
+      },
       "Warning_": {
         "properties": {
           "code": {
@@ -12323,6 +14309,181 @@
           "expiresAt"
         ],
         "title": "ReadLink",
+        "type": "object"
+      },
+      "app__eval__models__EngineRow": {
+        "additionalProperties": false,
+        "properties": {
+          "engineId": {
+            "title": "Engineid",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "default",
+              "slice"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "engineId",
+          "role"
+        ],
+        "title": "EngineRow",
+        "type": "object"
+      },
+      "app__health__models__EngineRow": {
+        "additionalProperties": false,
+        "properties": {
+          "costPerImageIdr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costperimageidr"
+          },
+          "costPerImageUsd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costperimageusd"
+          },
+          "costPerRunIdr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costperrunidr"
+          },
+          "costPerRunUsd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Costperrunusd"
+          },
+          "engineId": {
+            "title": "Engineid",
+            "type": "string"
+          },
+          "fallbacks": {
+            "title": "Fallbacks",
+            "type": "integer"
+          },
+          "final": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final"
+          },
+          "firstPass": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firstpass"
+          },
+          "images": {
+            "title": "Images",
+            "type": "integer"
+          },
+          "preview": {
+            "title": "Preview",
+            "type": "boolean"
+          },
+          "renderP50Ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Renderp50Ms"
+          },
+          "renderP95Ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Renderp95Ms"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          },
+          "safetyDiscards": {
+            "title": "Safetydiscards",
+            "type": "integer"
+          },
+          "slopMean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slopmean"
+          },
+          "throttled": {
+            "title": "Throttled",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "engineId",
+          "preview",
+          "runs",
+          "images",
+          "firstPass",
+          "final",
+          "slopMean",
+          "renderP50Ms",
+          "renderP95Ms",
+          "costPerImageUsd",
+          "costPerImageIdr",
+          "costPerRunUsd",
+          "costPerRunIdr",
+          "fallbacks",
+          "throttled",
+          "safetyDiscards"
+        ],
+        "title": "EngineRow",
         "type": "object"
       },
       "app__planner__models__ConfirmRequest": {
@@ -13792,6 +15953,1810 @@
         "summary": "Get Brand",
         "tags": [
           "brand"
+        ]
+      }
+    },
+    "/api/v1/brand-health": {
+      "get": {
+        "description": "Summary metrics, daily series, slop bands, fidelity, refusals, safety, cost, credits,\nlatency and value for the tenant and query.",
+        "operationId": "getTenantHealth",
+        "parameters": [
+          {
+            "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+              "format": "date",
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "brandId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^b-[0-9A-Za-z]{10,40}$",
+              "title": "Brandid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "channelId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^[a-z0-9_]{2,40}$",
+              "title": "Channelid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "engineId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^[A-Za-z0-9._-]{2,60}$",
+              "title": "Engineid"
+            }
+          },
+          {
+            "description": "Bypass the cache if the last compute for this key is older than 30 s",
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Bypass the cache if the last compute for this key is older than 30 s",
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantHealthSnapshot"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Tenant Health",
+        "tags": [
+          "brand-health"
+        ]
+      }
+    },
+    "/api/v1/brand-health/card": {
+      "get": {
+        "description": "Seller home card for this month or the last 30 days.",
+        "operationId": "getSellerHealthCard",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "default": "month",
+              "enum": [
+                "month",
+                "30d"
+              ],
+              "title": "Period",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SellerHealthCard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Seller Health Card",
+        "tags": [
+          "brand-health"
+        ]
+      }
+    },
+    "/api/v1/brand-health/engines": {
+      "get": {
+        "description": "Per image engine breakdown for the tenant and query.",
+        "operationId": "getHealthEngines",
+        "parameters": [
+          {
+            "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+              "format": "date",
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "brandId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^b-[0-9A-Za-z]{10,40}$",
+              "title": "Brandid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "channelId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^[a-z0-9_]{2,40}$",
+              "title": "Channelid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngineBreakdown"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Health Engines",
+        "tags": [
+          "brand-health"
+        ]
+      }
+    },
+    "/api/v1/brand-health/eval": {
+      "get": {
+        "description": "Latest valid eval summary (016) with targets and history; report link omitted.",
+        "operationId": "getHealthEval",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalTile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Health Eval",
+        "tags": [
+          "brand-health"
+        ]
+      }
+    },
+    "/api/v1/brand-health/export": {
+      "get": {
+        "description": "Sheet data for the current query; writes audit `health.exported`.",
+        "operationId": "getHealthExportDataset",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": true,
+            "schema": {
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+              "format": "date",
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "brandId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^b-[0-9A-Za-z]{10,40}$",
+              "title": "Brandid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "channelId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^[a-z0-9_]{2,40}$",
+              "title": "Channelid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "engineId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^[A-Za-z0-9._-]{2,60}$",
+              "title": "Engineid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportDataset"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Health Export",
+        "tags": [
+          "brand-health"
+        ]
+      }
+    },
+    "/api/v1/brand-health/options": {
+      "get": {
+        "description": "Filter options from the tenant's own brands, channels used, allowed engines, presets.",
+        "operationId": "getHealthFilterOptions",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthFilterOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Health Options",
+        "tags": [
+          "brand-health"
+        ]
+      }
+    },
+    "/api/v1/brand-health/rules": {
+      "get": {
+        "description": "Top violated rules for the tenant and query, ordered by occurrences then severity.",
+        "operationId": "listHealthRules",
+        "parameters": [
+          {
+            "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+              "format": "date",
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "brandId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^b-[0-9A-Za-z]{10,40}$",
+              "title": "Brandid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "channelId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^[a-z0-9_]{2,40}$",
+              "title": "Channelid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "engineId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^[A-Za-z0-9._-]{2,60}$",
+              "title": "Engineid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "enum": [
+                20,
+                50,
+                100
+              ],
+              "title": "Pagesize",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "List Health Rules",
+        "tags": [
+          "brand-health"
+        ]
+      }
+    },
+    "/api/v1/brand-health/rules/{ruleId}/occurrences": {
+      "get": {
+        "description": "Occurrences of one rule with links to run, composed asset and audit record.",
+        "operationId": "listHealthRuleOccurrences",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ruleId",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$",
+              "title": "Ruleid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+              "format": "date",
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "brandId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^b-[0-9A-Za-z]{10,40}$",
+              "title": "Brandid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "channelId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^[a-z0-9_]{2,40}$",
+              "title": "Channelid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "engineId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^[A-Za-z0-9._-]{2,60}$",
+              "title": "Engineid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "enum": [
+                20,
+                50,
+                100
+              ],
+              "title": "Pagesize",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OccurrencePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "List Health Rule Occurrences",
+        "tags": [
+          "brand-health"
+        ]
+      }
+    },
+    "/api/v1/brand-health/safety/events": {
+      "get": {
+        "description": "Deduplicated safety events with their run, newest first (FR-018); ids only, no text.",
+        "operationId": "listHealthSafetyEvents",
+        "parameters": [
+          {
+            "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+              "format": "date",
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "brandId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^b-[0-9A-Za-z]{10,40}$",
+              "title": "Brandid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "channelId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^[a-z0-9_]{2,40}$",
+              "title": "Channelid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "engineId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^[A-Za-z0-9._-]{2,60}$",
+              "title": "Engineid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "image_content_safety",
+                    "guardian_safety",
+                    "input_gate"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          },
+          {
+            "description": "Guardian severity (BLOCKER, MAJOR, MINOR, INFO) or a Content Safety level",
+            "in": "query",
+            "name": "severity",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(BLOCKER|MAJOR|MINOR|INFO|[0-7])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Guardian severity (BLOCKER, MAJOR, MINOR, INFO) or a Content Safety level",
+              "title": "Severity"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "enum": [
+                20,
+                50,
+                100
+              ],
+              "title": "Pagesize",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetyEventPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "List Health Safety Events",
+        "tags": [
+          "brand-health"
         ]
       }
     },
@@ -21939,6 +25904,693 @@
         "summary": "Platform operators only. One asset audit record of the tenant, read-only.",
         "tags": [
           "ops-audit"
+        ]
+      }
+    },
+    "/api/v1/ops/brand-health": {
+      "get": {
+        "description": "Platform metrics, budget status, engine quota usage, eval tile. Aggregates only.",
+        "operationId": "getOperatorHealth",
+        "parameters": [
+          {
+            "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+              "format": "date",
+              "title": "To"
+            }
+          },
+          {
+            "description": "Optional filter on the tenant plan (for example free or demo)",
+            "in": "query",
+            "name": "plan",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional filter on the tenant plan (for example free or demo)",
+              "pattern": "^[a-z0-9_-]{2,30}$",
+              "title": "Plan"
+            }
+          },
+          {
+            "in": "query",
+            "name": "engineId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "pattern": "^[A-Za-z0-9._-]{2,60}$",
+              "title": "Engineid"
+            }
+          },
+          {
+            "description": "Bypass the cache if the last compute for this key is older than 30 s",
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Bypass the cache if the last compute for this key is older than 30 s",
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Set by the web tier only when the signed session carries platformOps; the api re-checks the allowlist",
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier only when the signed session carries platformOps; the api re-checks the allowlist",
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatorHealthSnapshot"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "OPS_FORBIDDEN",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Operator Health",
+        "tags": [
+          "brand-health-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/brand-health/export": {
+      "get": {
+        "description": "Sheet data for the operator view (platform, tenants, engines, budget).",
+        "operationId": "getOperatorHealthExportDataset",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": true,
+            "schema": {
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+              "format": "date",
+              "title": "To"
+            }
+          },
+          {
+            "description": "Optional filter on the tenant plan (for example free or demo)",
+            "in": "query",
+            "name": "plan",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional filter on the tenant plan (for example free or demo)",
+              "pattern": "^[a-z0-9_-]{2,30}$",
+              "title": "Plan"
+            }
+          },
+          {
+            "description": "Set by the web tier only when the signed session carries platformOps; the api re-checks the allowlist",
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier only when the signed session carries platformOps; the api re-checks the allowlist",
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportDataset"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "OPS_FORBIDDEN",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Operator Health Export",
+        "tags": [
+          "brand-health-ops"
+        ]
+      }
+    },
+    "/api/v1/ops/brand-health/tenants": {
+      "get": {
+        "description": "Aggregate row per tenant, sortable and paginated.",
+        "operationId": "listOperatorTenantHealth",
+        "parameters": [
+          {
+            "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today minus 29 days",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive Asia/Jakarta day; default today; span at most 90 days",
+              "format": "date",
+              "title": "To"
+            }
+          },
+          {
+            "description": "Optional filter on the tenant plan (for example free or demo)",
+            "in": "query",
+            "name": "plan",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional filter on the tenant plan (for example free or demo)",
+              "pattern": "^[a-z0-9_-]{2,30}$",
+              "title": "Plan"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "mtdUsd",
+              "enum": [
+                "mtdUsd",
+                "runs",
+                "finalCompliance",
+                "safetyEvents",
+                "lastActivityAt"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "enum": [
+                20,
+                50,
+                100
+              ],
+              "title": "Pagesize",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Set by the web tier only when the signed session carries platformOps; the api re-checks the allowlist",
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier only when the signed session carries platformOps; the api re-checks the allowlist",
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatorTenantPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "OPS_FORBIDDEN",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error (001 envelope)"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "List Operator Tenant Health",
+        "tags": [
+          "brand-health-ops"
         ]
       }
     },
