@@ -1,6 +1,7 @@
 """Idempotently seed the demo tenant `t-umkm-busari` (Bu Sari, plan `demo`, 200 credits) and the
 demo identity `u-demo` with one owner membership (FR-008, FR-023). No customer data. New tenant
-settings use the 002 engine ids and `imageAutoFallback: true` (feature 005).
+settings use the 002 engine ids and `imageAutoFallback: true` (feature 005). Re-seeding moves an
+existing demo tenant to the default UI language `en` (constitution v2.2.0, XII).
 
 Usage: `uv run python -m scripts.seed_demo_tenants`
 """

@@ -263,6 +263,7 @@ class TenancyService:
             existing = await self.tenants.system_get_membership(DEMO_TENANT_ID, DEMO_USER_ID)
             if existing is None or existing.status != "active":
                 await self.tenants.system_upsert_membership(membership)
+            await self._align_demo_locale(tenant.settings.locale)
             return False
         ctx = TenantContext.system_for(tenant)
         await self.ledger.grant(ctx, self.platform.plan("demo").grant_credits, "demo_seed")
@@ -274,6 +275,27 @@ class TenancyService:
             actor_provider="system",
         )
         return True
+
+    async def _align_demo_locale(self, locale: str) -> None:
+        """Re-seeding keeps the demo tenant on the platform UI default (constitution XII).
+
+        Demo callers cannot change settings, so the demo tenant's locale is platform owned.
+        """
+        current = await self.tenants.system_get_tenant(DEMO_TENANT_ID)
+        if current is None or current.settings.locale == locale:
+            return
+        ctx = TenantContext.system_for(current)
+        before = current.settings.model_dump(by_alias=True)
+        merged = current.settings.model_copy(update={"locale": locale})
+        await self.tenants.update_settings(ctx, merged)
+        await self.audit.record(
+            ctx,
+            "settings.updated",
+            target=f"tenant:{DEMO_TENANT_ID}",
+            before=before,
+            after=merged.model_dump(by_alias=True),
+            actor_provider="system",
+        )
 
     # Settings (FR-024 to FR-026) -----------------------------------------------------------
 
