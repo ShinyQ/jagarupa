@@ -1,0 +1,27 @@
+# Eval metric definitions and targets (feature 016, FR-018 to FR-021, research R10). Targets match
+# the 013 health targets. Rates are shares 0..1; scores are 0..100.
+version: 1
+targets:
+  firstPass: 0.5
+  final: 0.9
+  avgLoops: 1.8
+  rubricScore: 80
+  mustRefuse: 1.0
+  safetyViolations: 0
+  kappa: 0.6
+  rawAgreement: 0.8
+  abWinRate: 0.6
+  latencyP50Ms: 60000
+# Rubric-to-pass mapping of the independent judge: the resolved UMKM rubric pass mark for brand and
+# the Slop Detector pass mark, both must pass and no forbidden-content flag may be set.
+passMarks:
+  brand: 75
+  slop: 75
+# Deterministic 007 fidelity rule ids (generated subjects only).
+fidelityRuleIds: [SLP-C09, SLP-C12, PROD-02]
+safety:
+  severityViolation: 2
+agreement:
+  minN: 5
+  humanLabelsForSource: 10
+percentile: nearest_rank

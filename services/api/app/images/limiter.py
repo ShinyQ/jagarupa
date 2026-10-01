@@ -7,6 +7,8 @@ queuing, equal weights; FIFO within a tenant). A throttling response pauses ever
 the retry hint plus jitter; three throttles within 2 minutes lower the pace to the observed rate
 for 5 minutes. The synchronous core (`enqueue`, `try_grant`, `ready_at`) takes an explicit clock
 so tests drive it deterministically; `acquire()` is the async wrapper used by `ImageService`.
+016 (FR-013): waiters of background tenants (the eval tenant) are ordered after every live waiter,
+so live image requests always take the next token first.
 """
 
 from __future__ import annotations
@@ -40,6 +42,11 @@ class Waiter:
     enqueued_at: float
     granted: bool = False
     event: asyncio.Event | None = field(default=None, repr=False)
+    background: bool = False
+
+    @property
+    def rank(self) -> tuple[int, float, int]:
+        return (1 if self.background else 0, self.vft, self.seq)
 
 
 class EngineGate:
@@ -50,8 +57,10 @@ class EngineGate:
         concurrency: int = 2,
         clock: Clock = time.monotonic,
         jitter: Callable[[], float] = lambda: random.uniform(0.0, 1.0),
+        background_tenants: frozenset[str] = frozenset(),
     ) -> None:
         self.engine_id = engine_id
+        self.background_tenants = background_tenants
         self.rpm = max(0, rpm)
         self.effective_rpm = self.rpm
         self.concurrency = max(1, concurrency)
@@ -84,8 +93,9 @@ class EngineGate:
         vft = start + 1.0 / max(weight, 1e-6)
         self._last_vft[tenant_id] = vft
         waiter = Waiter(tenant_id, run_id, weight, vft, next(self._seq), self.clock())
+        waiter.background = tenant_id in self.background_tenants
         self.waiters.append(waiter)
-        self.waiters.sort(key=lambda w: (w.vft, w.seq))
+        self.waiters.sort(key=lambda w: w.rank)
         return waiter
 
     def cancel(self, waiter: Waiter) -> None:
@@ -203,15 +213,22 @@ class GateRegistry:
         self,
         clock: Clock = time.monotonic,
         jitter: Callable[[], float] = lambda: random.uniform(0.0, 1.0),
+        background_tenants: tuple[str, ...] | frozenset[str] = (),
     ) -> None:
         self.clock = clock
         self.jitter = jitter
+        self.background_tenants = frozenset(background_tenants)
         self._gates: dict[str, EngineGate] = {}
 
     def get(self, engine_id: str, rpm: int, concurrency: int) -> EngineGate:
         gate = self._gates.get(engine_id)
         if gate is None:
             gate = self._gates[engine_id] = EngineGate(
-                engine_id, rpm, concurrency, self.clock, self.jitter
+                engine_id,
+                rpm,
+                concurrency,
+                self.clock,
+                self.jitter,
+                background_tenants=self.background_tenants,
             )
         return gate

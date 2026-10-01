@@ -156,8 +156,10 @@ async def test_llm_unavailable_after_fallback(store):
     assert rules.document["llm"] == {"status": "unavailable"}
     notice = [f for f in rules.rule_findings if f["ruleId"] == "RUL-LLM-01"]
     assert notice and notice[0]["severity"] == "INFO"
+    # uupk-id@2 (016): UUPK-01 keeps its deterministic lexicon result; the unavailable LLM pass
+    # is reported by the RUL-LLM-01 notice above.
     result = next(r for r in rules.rule_results if r["ruleId"] == "UUPK-01")
-    assert result["status"] == "not_evaluated" and result["reason"] == "llm_unavailable"
+    assert result["status"] == "pass"
     assert all(f.severity != "INFO" for f in rules.findings)
 
 

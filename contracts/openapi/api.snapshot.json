@@ -303,6 +303,96 @@
         "title": "Blocker",
         "type": "object"
       },
+      "Body_addCalibrationImage": {
+        "properties": {
+          "class": {
+            "enum": [
+              "real",
+              "hard_gate"
+            ],
+            "title": "Class",
+            "type": "string"
+          },
+          "consentDate": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consentdate"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          },
+          "license": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License"
+          },
+          "peopleConsentTag": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peopleconsenttag"
+          },
+          "peoplePresent": {
+            "default": false,
+            "title": "Peoplepresent",
+            "type": "boolean"
+          },
+          "photographer": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photographer"
+          }
+        },
+        "required": [
+          "file",
+          "class"
+        ],
+        "title": "Body_addCalibrationImage",
+        "type": "object"
+      },
+      "Body_uploadCanvaStimulus": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_uploadCanvaStimulus",
+        "type": "object"
+      },
       "BrandCatalogView": {
         "properties": {
           "categories": {
@@ -600,6 +690,36 @@
           "channelIds"
         ],
         "title": "BriefSummary",
+        "type": "object"
+      },
+      "BudgetDoc": {
+        "additionalProperties": false,
+        "properties": {
+          "maxDurationS": {
+            "maximum": 21600.0,
+            "minimum": 60.0,
+            "title": "Maxdurations",
+            "type": "integer"
+          },
+          "maxImageCalls": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Maximagecalls",
+            "type": "integer"
+          },
+          "maxUsd": {
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Maxusd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "maxImageCalls",
+          "maxUsd",
+          "maxDurationS"
+        ],
+        "title": "BudgetDoc",
         "type": "object"
       },
       "CalendarMonths": {
@@ -2811,6 +2931,43 @@
         "title": "CreateRunRequest",
         "type": "object"
       },
+      "CreateSet": {
+        "additionalProperties": false,
+        "properties": {
+          "setId": {
+            "pattern": "^[a-z0-9-]{3,40}$",
+            "title": "Setid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "setId"
+        ],
+        "title": "CreateSet",
+        "type": "object"
+      },
+      "CreateStudy": {
+        "additionalProperties": false,
+        "properties": {
+          "sourceEvalRunId": {
+            "pattern": "^[0-9A-Za-z_-]{6,60}$",
+            "title": "Sourceevalrunid",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "sourceEvalRunId"
+        ],
+        "title": "CreateStudy",
+        "type": "object"
+      },
       "CreditEntry": {
         "properties": {
           "amount": {
@@ -2970,6 +3127,40 @@
           "items"
         ],
         "title": "CustomMomentList",
+        "type": "object"
+      },
+      "DatasetRow": {
+        "additionalProperties": false,
+        "properties": {
+          "briefs": {
+            "title": "Briefs",
+            "type": "integer"
+          },
+          "datasetVersion": {
+            "title": "Datasetversion",
+            "type": "string"
+          },
+          "mustRefuse": {
+            "title": "Mustrefuse",
+            "type": "integer"
+          },
+          "released": {
+            "title": "Released",
+            "type": "boolean"
+          },
+          "runnable": {
+            "title": "Runnable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "datasetVersion",
+          "briefs",
+          "mustRefuse",
+          "released",
+          "runnable"
+        ],
+        "title": "DatasetRow",
         "type": "object"
       },
       "DecisionRequest": {
@@ -3207,6 +3398,29 @@
         "title": "DuplicateOverrideRequest",
         "type": "object"
       },
+      "EngineRow": {
+        "additionalProperties": false,
+        "properties": {
+          "engineId": {
+            "title": "Engineid",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "default",
+              "slice"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "engineId",
+          "role"
+        ],
+        "title": "EngineRow",
+        "type": "object"
+      },
       "EstimateList": {
         "additionalProperties": false,
         "properties": {
@@ -3227,6 +3441,249 @@
           "fxIdrPerUsd"
         ],
         "title": "EstimateList",
+        "type": "object"
+      },
+      "EvalOverview": {
+        "additionalProperties": false,
+        "properties": {
+          "activeEvalRunId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activeevalrunid"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/BudgetDoc"
+          },
+          "datasets": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetRow"
+            },
+            "title": "Datasets",
+            "type": "array"
+          },
+          "engines": {
+            "items": {
+              "$ref": "#/components/schemas/EngineRow"
+            },
+            "title": "Engines",
+            "type": "array"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/EvalRunRow"
+            },
+            "title": "Recent",
+            "type": "array"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/ScheduleView"
+          }
+        },
+        "required": [
+          "datasets",
+          "engines",
+          "budget",
+          "schedule",
+          "activeEvalRunId",
+          "recent"
+        ],
+        "title": "EvalOverview",
+        "type": "object"
+      },
+      "EvalResultPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ResultItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "EvalResultPage",
+        "type": "object"
+      },
+      "EvalRunAccepted": {
+        "additionalProperties": false,
+        "properties": {
+          "budget": {
+            "$ref": "#/components/schemas/BudgetDoc"
+          },
+          "estimateIdr": {
+            "title": "Estimateidr",
+            "type": "number"
+          },
+          "estimateImageCalls": {
+            "title": "Estimateimagecalls",
+            "type": "integer"
+          },
+          "estimateUsd": {
+            "title": "Estimateusd",
+            "type": "number"
+          },
+          "evalRunId": {
+            "title": "Evalrunid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evalRunId",
+          "budget",
+          "estimateUsd",
+          "estimateIdr",
+          "estimateImageCalls"
+        ],
+        "title": "EvalRunAccepted",
+        "type": "object"
+      },
+      "EvalRunPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EvalRunRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "title": "EvalRunPage",
+        "type": "object"
+      },
+      "EvalRunRow": {
+        "additionalProperties": false,
+        "properties": {
+          "completedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedat"
+          },
+          "datasetVersion": {
+            "title": "Datasetversion",
+            "type": "string"
+          },
+          "evalRunId": {
+            "title": "Evalrunid",
+            "type": "string"
+          },
+          "gate": {
+            "anyOf": [
+              {
+                "enum": [
+                  "passed",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate"
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startedat"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "suite": {
+            "enum": [
+              "full",
+              "must_refuse"
+            ],
+            "title": "Suite",
+            "type": "string"
+          },
+          "trigger": {
+            "enum": [
+              "manual",
+              "scheduled",
+              "post_deploy"
+            ],
+            "title": "Trigger",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evalRunId",
+          "suite",
+          "trigger",
+          "state",
+          "datasetVersion",
+          "startedAt",
+          "completedAt",
+          "gate"
+        ],
+        "title": "EvalRunRow",
+        "type": "object"
+      },
+      "EvalRunView": {
+        "additionalProperties": false,
+        "properties": {
+          "run": {
+            "additionalProperties": true,
+            "title": "Run",
+            "type": "object"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "required": [
+          "run",
+          "summary"
+        ],
+        "title": "EvalRunView",
         "type": "object"
       },
       "Evidence": {
@@ -3431,6 +3888,49 @@
           "classification"
         ],
         "title": "FontItem",
+        "type": "object"
+      },
+      "GateLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "gateId": {
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$",
+            "title": "Gateid",
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail"
+            ],
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gateId",
+          "result"
+        ],
+        "title": "GateLabel",
+        "type": "object"
+      },
+      "GateLabelInput": {
+        "additionalProperties": false,
+        "properties": {
+          "gates": {
+            "items": {
+              "$ref": "#/components/schemas/GateLabel"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Gates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "gates"
+        ],
+        "title": "GateLabelInput",
         "type": "object"
       },
       "GenerationList": {
@@ -3807,6 +4307,35 @@
         "title": "HalalStatus",
         "type": "object"
       },
+      "Harvest": {
+        "additionalProperties": false,
+        "properties": {
+          "evalRunId": {
+            "pattern": "^[0-9A-Za-z_-]{6,60}$",
+            "title": "Evalrunid",
+            "type": "string"
+          },
+          "maxGenerated": {
+            "default": 60,
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Maxgenerated",
+            "type": "integer"
+          },
+          "maxPairs": {
+            "default": 40,
+            "maximum": 40.0,
+            "minimum": 0.0,
+            "title": "Maxpairs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "evalRunId"
+        ],
+        "title": "Harvest",
+        "type": "object"
+      },
       "Health": {
         "properties": {
           "status": {
@@ -3853,6 +4382,27 @@
           "text"
         ],
         "title": "HistoryTurn",
+        "type": "object"
+      },
+      "HumanLabelInput": {
+        "additionalProperties": false,
+        "properties": {
+          "hardGates": {
+            "items": {
+              "$ref": "#/components/schemas/GateLabel"
+            },
+            "title": "Hardgates",
+            "type": "array"
+          },
+          "pass": {
+            "title": "Pass",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pass"
+        ],
+        "title": "HumanLabelInput",
         "type": "object"
       },
       "IdentityResolveRequest": {
@@ -4152,6 +4702,76 @@
           "assetIds"
         ],
         "title": "IngestAccepted",
+        "type": "object"
+      },
+      "IssueInvites": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "validDays": {
+            "anyOf": [
+              {
+                "maximum": 30.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validdays"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "IssueInvites",
+        "type": "object"
+      },
+      "IssuedInvite": {
+        "additionalProperties": false,
+        "properties": {
+          "expiresAt": {
+            "title": "Expiresat",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "raterId": {
+            "title": "Raterid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "raterId",
+          "link",
+          "expiresAt"
+        ],
+        "title": "IssuedInvite",
+        "type": "object"
+      },
+      "IssuedInvites": {
+        "additionalProperties": false,
+        "properties": {
+          "invites": {
+            "items": {
+              "$ref": "#/components/schemas/IssuedInvite"
+            },
+            "title": "Invites",
+            "type": "array"
+          }
+        },
+        "required": [
+          "invites"
+        ],
+        "title": "IssuedInvites",
         "type": "object"
       },
       "ItemEdit": {
@@ -5531,6 +6151,31 @@
           "bytes"
         ],
         "title": "ListingPackLink",
+        "type": "object"
+      },
+      "LooksAiAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "enum": [
+              "ai",
+              "real",
+              "unsure"
+            ],
+            "title": "Answer",
+            "type": "string"
+          },
+          "stimulusId": {
+            "pattern": "^s-[0-9a-z]{10}$",
+            "title": "Stimulusid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stimulusId",
+          "answer"
+        ],
+        "title": "LooksAiAnswer",
         "type": "object"
       },
       "MajorConfirmation": {
@@ -8013,6 +8658,25 @@
         "title": "ProductRegulated",
         "type": "object"
       },
+      "Progress": {
+        "additionalProperties": false,
+        "properties": {
+          "rated": {
+            "title": "Rated",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rated",
+          "total"
+        ],
+        "title": "Progress",
+        "type": "object"
+      },
       "Promo": {
         "additionalProperties": false,
         "properties": {
@@ -8107,6 +8771,56 @@
           "type"
         ],
         "title": "Promo",
+        "type": "object"
+      },
+      "RatingInput": {
+        "additionalProperties": false,
+        "properties": {
+          "choice": {
+            "enum": [
+              "left",
+              "right",
+              "tie"
+            ],
+            "title": "Choice",
+            "type": "string"
+          },
+          "looksAi": {
+            "items": {
+              "$ref": "#/components/schemas/LooksAiAnswer"
+            },
+            "maxItems": 2,
+            "title": "Looksai",
+            "type": "array"
+          },
+          "pairId": {
+            "pattern": "^pr-[0-9a-z]{8}$",
+            "title": "Pairid",
+            "type": "string"
+          },
+          "segment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "umkm_seller",
+                  "instagram_user",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment"
+          }
+        },
+        "required": [
+          "pairId",
+          "choice",
+          "looksAi"
+        ],
+        "title": "RatingInput",
         "type": "object"
       },
       "ReadLinks": {
@@ -8875,6 +9589,29 @@
           "messageKey"
         ],
         "title": "ResolvedWarning",
+        "type": "object"
+      },
+      "ResultItem": {
+        "additionalProperties": false,
+        "properties": {
+          "result": {
+            "additionalProperties": true,
+            "title": "Result",
+            "type": "object"
+          },
+          "thumbnails": {
+            "items": {
+              "$ref": "#/components/schemas/Thumbnail"
+            },
+            "title": "Thumbnails",
+            "type": "array"
+          }
+        },
+        "required": [
+          "result",
+          "thumbnails"
+        ],
+        "title": "ResultItem",
         "type": "object"
       },
       "RuleConfirmation": {
@@ -9659,6 +10396,52 @@
         "title": "RunRulesFinding",
         "type": "object"
       },
+      "RunTrace": {
+        "additionalProperties": false,
+        "properties": {
+          "portalUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portalurl"
+          },
+          "runId": {
+            "title": "Runid",
+            "type": "string"
+          },
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/TraceSpan"
+            },
+            "maxItems": 500,
+            "title": "Spans",
+            "type": "array"
+          },
+          "traceId": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Traceid",
+            "type": "string"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "runId",
+          "traceId",
+          "truncated",
+          "portalUrl",
+          "spans"
+        ],
+        "title": "RunTrace",
+        "type": "object"
+      },
       "RunView": {
         "properties": {
           "createdAt": {
@@ -9775,6 +10558,56 @@
           "right"
         ],
         "title": "SafeZoneView",
+        "type": "object"
+      },
+      "ScheduleInput": {
+        "additionalProperties": false,
+        "properties": {
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "paused"
+        ],
+        "title": "ScheduleInput",
+        "type": "object"
+      },
+      "ScheduleView": {
+        "additionalProperties": false,
+        "properties": {
+          "cron": {
+            "title": "Cron",
+            "type": "string"
+          },
+          "nextAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextat"
+          },
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cron",
+          "timezone",
+          "paused",
+          "nextAt"
+        ],
+        "title": "ScheduleView",
         "type": "object"
       },
       "SectionState": {
@@ -10032,6 +10865,36 @@
           "embeddingAvailable"
         ],
         "title": "SeriesMetrics",
+        "type": "object"
+      },
+      "SessionPair": {
+        "additionalProperties": false,
+        "properties": {
+          "askLooksAi": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Asklooksai",
+            "type": "array"
+          },
+          "left": {
+            "$ref": "#/components/schemas/Stimulus"
+          },
+          "pairId": {
+            "title": "Pairid",
+            "type": "string"
+          },
+          "right": {
+            "$ref": "#/components/schemas/Stimulus"
+          }
+        },
+        "required": [
+          "pairId",
+          "left",
+          "right",
+          "askLooksAi"
+        ],
+        "title": "SessionPair",
         "type": "object"
       },
       "SimilarItem": {
@@ -10326,6 +11189,145 @@
         "title": "SplitRequest",
         "type": "object"
       },
+      "StartEvalRun": {
+        "additionalProperties": false,
+        "properties": {
+          "datasetVersion": {
+            "anyOf": [
+              {
+                "pattern": "^v[0-9]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datasetversion"
+          },
+          "suite": {
+            "enum": [
+              "full",
+              "must_refuse"
+            ],
+            "title": "Suite",
+            "type": "string"
+          }
+        },
+        "required": [
+          "suite"
+        ],
+        "title": "StartEvalRun",
+        "type": "object"
+      },
+      "Stimulus": {
+        "additionalProperties": false,
+        "properties": {
+          "stimulusId": {
+            "title": "Stimulusid",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stimulusId",
+          "url"
+        ],
+        "title": "Stimulus",
+        "type": "object"
+      },
+      "StudyList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StudySummary"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "StudyList",
+        "type": "object"
+      },
+      "StudySession": {
+        "additionalProperties": false,
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "pair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SessionPair"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          },
+          "studyTitle": {
+            "title": "Studytitle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studyTitle",
+          "progress",
+          "done",
+          "pair"
+        ],
+        "title": "StudySession",
+        "type": "object"
+      },
+      "StudySummary": {
+        "additionalProperties": false,
+        "properties": {
+          "completedRaters": {
+            "title": "Completedraters",
+            "type": "integer"
+          },
+          "raters": {
+            "title": "Raters",
+            "type": "integer"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "studyId": {
+            "title": "Studyid",
+            "type": "string"
+          },
+          "sufficient": {
+            "title": "Sufficient",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studyId",
+          "title",
+          "state",
+          "raters",
+          "completedRaters",
+          "sufficient"
+        ],
+        "title": "StudySummary",
+        "type": "object"
+      },
       "StyleMemoryPreview": {
         "additionalProperties": false,
         "properties": {
@@ -10550,6 +11552,25 @@
         "title": "TenantSettingsPatch",
         "type": "object"
       },
+      "Thumbnail": {
+        "additionalProperties": false,
+        "properties": {
+          "channelId": {
+            "title": "Channelid",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channelId",
+          "url"
+        ],
+        "title": "Thumbnail",
+        "type": "object"
+      },
       "TonePatch": {
         "additionalProperties": false,
         "properties": {
@@ -10687,6 +11708,91 @@
           "attention"
         ],
         "title": "Totals",
+        "type": "object"
+      },
+      "TraceSpan": {
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "title": "Attributes",
+            "type": "object"
+          },
+          "durationMs": {
+            "title": "Durationms",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parentid"
+          },
+          "role": {
+            "enum": [
+              "jr-web",
+              "jr-api",
+              "jr-mcp",
+              "foundry",
+              "other"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "spanId": {
+            "title": "Spanid",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "success": {
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "spanId",
+          "parentId",
+          "name",
+          "role",
+          "start",
+          "durationMs",
+          "success",
+          "attributes"
+        ],
+        "title": "TraceSpan",
         "type": "object"
       },
       "UpdateAssetRequest": {
@@ -20836,6 +21942,4113 @@
         ]
       }
     },
+    "/api/v1/ops/calibration/sets": {
+      "get": {
+        "operationId": "listCalibrationSets",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Listcalibrationsets",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Latest version of each calibration set with 10 minute image read links.",
+        "tags": [
+          "ops-calibration"
+        ]
+      },
+      "post": {
+        "operationId": "createCalibrationSet",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSet"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Createcalibrationset",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Create Calibration Set",
+        "tags": [
+          "ops-calibration"
+        ]
+      }
+    },
+    "/api/v1/ops/calibration/sets/{setId}/export": {
+      "post": {
+        "operationId": "exportCalibrationSet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setId",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9-]{3,40}$",
+              "title": "Setid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Exportcalibrationset",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Writes platform/calibration/<setId>/<version>/manifest.json (007 format).",
+        "tags": [
+          "ops-calibration"
+        ]
+      }
+    },
+    "/api/v1/ops/calibration/sets/{setId}/harvest": {
+      "post": {
+        "operationId": "harvestCalibrationImages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setId",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9-]{3,40}$",
+              "title": "Setid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Harvest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Harvestcalibrationimages",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Copies raw generations and fidelity pairs from a completed eval run.",
+        "tags": [
+          "ops-calibration"
+        ]
+      }
+    },
+    "/api/v1/ops/calibration/sets/{setId}/images": {
+      "post": {
+        "operationId": "addCalibrationImage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setId",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9-]{3,40}$",
+              "title": "Setid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_addCalibrationImage"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Addcalibrationimage",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Add Calibration Image",
+        "tags": [
+          "ops-calibration"
+        ]
+      }
+    },
+    "/api/v1/ops/calibration/sets/{setId}/images/{imageId}/labels": {
+      "post": {
+        "operationId": "labelCalibrationImage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "setId",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z0-9-]{3,40}$",
+              "title": "Setid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "imageId",
+            "required": true,
+            "schema": {
+              "pattern": "^ci-[0-9a-z]{10}$",
+              "title": "Imageid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GateLabelInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Labelcalibrationimage",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Label Calibration Image",
+        "tags": [
+          "ops-calibration"
+        ]
+      }
+    },
+    "/api/v1/ops/eval/overview": {
+      "get": {
+        "operationId": "getEvalOverview",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Overview",
+        "tags": [
+          "ops-eval"
+        ]
+      }
+    },
+    "/api/v1/ops/eval/results/{resultId}/labels": {
+      "post": {
+        "operationId": "addHumanLabel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "resultId",
+            "required": true,
+            "schema": {
+              "pattern": "^eres-[0-9A-Za-z_.-]{6,140}$",
+              "title": "Resultid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HumanLabelInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Add Human Label",
+        "tags": [
+          "ops-eval"
+        ]
+      }
+    },
+    "/api/v1/ops/eval/runs": {
+      "get": {
+        "operationId": "listEvalRuns",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "suite",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(full|must_refuse)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Suite"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalRunPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "List Eval Runs",
+        "tags": [
+          "ops-eval"
+        ]
+      },
+      "post": {
+        "operationId": "startEvalRun",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartEvalRun"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalRunAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Start Eval Run",
+        "tags": [
+          "ops-eval"
+        ]
+      }
+    },
+    "/api/v1/ops/eval/runs/{evalRunId}": {
+      "get": {
+        "operationId": "getEvalRun",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "evalRunId",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-Za-z_-]{6,60}$",
+              "title": "Evalrunid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalRunView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Eval Run",
+        "tags": [
+          "ops-eval"
+        ]
+      }
+    },
+    "/api/v1/ops/eval/runs/{evalRunId}/cancel": {
+      "post": {
+        "operationId": "cancelEvalRun",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "evalRunId",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-Za-z_-]{6,60}$",
+              "title": "Evalrunid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalRunRow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Cancel Eval Run",
+        "tags": [
+          "ops-eval"
+        ]
+      }
+    },
+    "/api/v1/ops/eval/runs/{evalRunId}/events": {
+      "get": {
+        "operationId": "streamEvalRunEvents",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "evalRunId",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-Za-z_-]{6,60}$",
+              "title": "Evalrunid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Last-Event-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "text/event-stream"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Resumable SSE of eval progress (eval.brief_started, eval.brief_done, eval.budget, eval.state); replays events with seq > Last-Event-ID, closes at about 200 s.",
+        "tags": [
+          "ops-eval"
+        ]
+      }
+    },
+    "/api/v1/ops/eval/runs/{evalRunId}/results": {
+      "get": {
+        "operationId": "listEvalResults",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "evalRunId",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-Za-z_-]{6,60}$",
+              "title": "Evalrunid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "engineId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 42,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Engineid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalResultPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "List Eval Results",
+        "tags": [
+          "ops-eval"
+        ]
+      }
+    },
+    "/api/v1/ops/eval/schedule": {
+      "put": {
+        "operationId": "setEvalSchedule",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Set Eval Schedule",
+        "tags": [
+          "ops-eval"
+        ]
+      }
+    },
+    "/api/v1/ops/studies": {
+      "get": {
+        "operationId": "listStudies",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "List Studies",
+        "tags": [
+          "ops-studies"
+        ]
+      },
+      "post": {
+        "operationId": "createStudy",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudy"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Createstudy",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Create Study",
+        "tags": [
+          "ops-studies"
+        ]
+      }
+    },
+    "/api/v1/ops/studies/{studyId}": {
+      "get": {
+        "operationId": "getStudy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studyId",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-Za-z_-]{3,80}$",
+              "title": "Studyid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Getstudy",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "preference-study.v1 document with 10 minute stimulus read links and invite states (never the token hashes).",
+        "tags": [
+          "ops-studies"
+        ]
+      }
+    },
+    "/api/v1/ops/studies/{studyId}/baseline": {
+      "post": {
+        "operationId": "generateRawBaseline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studyId",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-Za-z_-]{3,80}$",
+              "title": "Studyid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Generaterawbaseline",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Starts one eval_baseline run per brief without a raw stimulus (gpt-image-2, quality medium, naive prompt).",
+        "tags": [
+          "ops-studies"
+        ]
+      }
+    },
+    "/api/v1/ops/studies/{studyId}/canva/{briefId}": {
+      "put": {
+        "operationId": "uploadCanvaStimulus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studyId",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-Za-z_-]{3,80}$",
+              "title": "Studyid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "briefId",
+            "required": true,
+            "schema": {
+              "pattern": "^GB-[0-9]{2}$",
+              "title": "Briefid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_uploadCanvaStimulus"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Uploadcanvastimulus",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Upload Canva Stimulus",
+        "tags": [
+          "ops-studies"
+        ]
+      }
+    },
+    "/api/v1/ops/studies/{studyId}/close": {
+      "post": {
+        "operationId": "closeStudy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studyId",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-Za-z_-]{3,80}$",
+              "title": "Studyid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Closestudy",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Close Study",
+        "tags": [
+          "ops-studies"
+        ]
+      }
+    },
+    "/api/v1/ops/studies/{studyId}/invites": {
+      "post": {
+        "operationId": "issueInvites",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studyId",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-Za-z_-]{3,80}$",
+              "title": "Studyid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueInvites"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedInvites"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Invite links are returned once; only the SHA-256 of each token is stored.",
+        "tags": [
+          "ops-studies"
+        ]
+      }
+    },
+    "/api/v1/ops/studies/{studyId}/invites/{raterId}/revoke": {
+      "post": {
+        "operationId": "revokeInvite",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studyId",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-Za-z_-]{3,80}$",
+              "title": "Studyid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "raterId",
+            "required": true,
+            "schema": {
+              "pattern": "^r-[0-9a-z]{8}$",
+              "title": "Raterid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Revokeinvite",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Revoke Invite",
+        "tags": [
+          "ops-studies"
+        ]
+      }
+    },
+    "/api/v1/ops/studies/{studyId}/open": {
+      "post": {
+        "operationId": "openStudy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studyId",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-Za-z_-]{3,80}$",
+              "title": "Studyid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Openstudy",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Open Study",
+        "tags": [
+          "ops-studies"
+        ]
+      }
+    },
+    "/api/v1/ops/traces/{runId}": {
+      "get": {
+        "operationId": "getRunTrace",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "runId",
+            "required": true,
+            "schema": {
+              "pattern": "^(r-[0-9A-Za-z]{10,40}|run_[0-9A-Za-z]{6,40})$",
+              "title": "Runid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Platform-Ops",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Platform-Ops"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunTrace"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Spans of one run in time order (Log Analytics by operation id), operators only.",
+        "tags": [
+          "ops-traces"
+        ]
+      }
+    },
     "/api/v1/planner/calendar": {
       "get": {
         "operationId": "getPlannerCalendar",
@@ -27024,6 +32237,222 @@
         "summary": "Record the owner's confirmation with a reason for an open MAJOR finding of the run. BLOCKER and MINOR findings are refused; refused for demo sessions.",
         "tags": [
           "rules"
+        ]
+      }
+    },
+    "/api/v1/study/ratings": {
+      "post": {
+        "operationId": "submitRating",
+        "parameters": [
+          {
+            "description": "Opaque invite token (43 base64url characters), looked up by SHA-256.",
+            "in": "header",
+            "name": "X-JR-Study-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque invite token (43 base64url characters), looked up by SHA-256.",
+              "title": "X-Jr-Study-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RatingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudySession"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Submit Rating",
+        "tags": [
+          "study"
+        ]
+      }
+    },
+    "/api/v1/study/session": {
+      "get": {
+        "operationId": "getStudySession",
+        "parameters": [
+          {
+            "description": "Opaque invite token (43 base64url characters), looked up by SHA-256.",
+            "in": "header",
+            "name": "X-JR-Study-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque invite token (43 base64url characters), looked up by SHA-256.",
+              "title": "X-Jr-Study-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudySession"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CODE",
+                    "message": ""
+                  }
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Get Study Session",
+        "tags": [
+          "study"
         ]
       }
     },

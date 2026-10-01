@@ -17,6 +17,7 @@ import { localizeError } from "@/lib/i18n/error-message";
 import type { PrecheckResult } from "@/lib/types/campaign";
 import type { DisplayFinding, MajorConfirmation } from "@/lib/types/rules";
 
+import { findingKey } from "./finding-key";
 import { useBriefFieldLabel } from "./refusal-banner";
 
 // Findings and the sheet load on first use only (seller first-load JS budget, FR-032).
@@ -29,10 +30,7 @@ const ConfirmMajorSheet = dynamic(() =>
   ),
 );
 
-/** Stable key of a finding for its confirmation: the fingerprint, else rule and field (006 shape). */
-export function findingKey(finding: DisplayFinding): string {
-  return finding.fingerprint ?? `${finding.ruleId}:${finding.field}`;
-}
+export { findingKey };
 
 const FIELD_ALIASES: Record<string, string> = {
   registrationDisplay: "showRegistration",

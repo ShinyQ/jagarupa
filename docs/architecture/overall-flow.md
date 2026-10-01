@@ -218,6 +218,7 @@ sequenceDiagram
     end
     U->>W: review each item (010 approval), series check advice
 ```
+**Eval runs and trace links (feature 016).** Golden-set eval runs use this same lifecycle: an in-process eval runner in the api admits real campaign runs for the platform tenant `t-jr-eval` at background priority (one at a time, never ahead of a waiting seller run), picks the top candidate and scores the final asset with an independent judge; results roll up into the published eval summary. Admission records the run `traceId` (W3C trace id carried from the web through `internalFetch`), so every run, live or eval, links to its end-to-end trace: sellers see a short "Kode jejak", allowlisted operators open `/ops/traces/<runId>`. Eval spans carry `jagarupa.eval_run` and are excluded from live alerts.
 
 ---
 

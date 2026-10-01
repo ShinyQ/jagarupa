@@ -1,6 +1,6 @@
 """Rules and playbook telemetry (T022, data-model section 11, constitution X).
 
-Spans `jr.rules.<name>` and `jr.playbook.<name>` with whitelisted `jagarupa.*` and `gen_ai.*`
+Spans `jr.rules.<name>` and `jr.playbook.<name>` with registry (016) `jagarupa.*` and `gen_ai.*`
 attributes only: ids, enums and counts. Never text: no quotes, claims, questions, answers,
 passages or confirmation reasons (`redact` refuses unknown keys and free text). Metrics
 `jr_rules_findings_total{ruleId, severity}` and `jr_playbook_ask_total{mode, model, outcome}`.
@@ -9,13 +9,14 @@ There is no tier attribute.
 
 from __future__ import annotations
 
-import re
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
 from opentelemetry import metrics, trace
+
+from app.telemetry.spans import canonical_attributes
 
 if TYPE_CHECKING:
     from app.tenancy.context import TenantContext
@@ -29,86 +30,37 @@ _ask_total = _meter.create_counter(
     "jr_playbook_ask_total", description="Tanya aturan questions by mode, model and outcome"
 )
 
-RULES_ATTRIBUTES = frozenset(
-    {
-        "jagarupa.tenant.id",
-        "jagarupa.run.id",
-        "jagarupa.rules.stage",
-        "jagarupa.rules.fingerprint",
-        "jagarupa.rules.pack_count",
-        "jagarupa.rules.rule_count",
-        "jagarupa.rules.unresolved",
-        "jagarupa.rules.cached",
-        "jagarupa.rules.findings.blocker",
-        "jagarupa.rules.findings.major",
-        "jagarupa.rules.findings.minor",
-        "jagarupa.rules.findings.info",
-        "jagarupa.rules.llm.status",
-        "jagarupa.rules.llm.dropped",
-        "jagarupa.rules.outcome",
-        "jagarupa.rules.latency_ms",
-        "jagarupa.playbook.status",
-        "jagarupa.playbook.mode",
-        "jagarupa.playbook.effort",
-        "jagarupa.playbook.model",
-        "jagarupa.playbook.documents",
-        "jagarupa.playbook.dropped",
-        "jagarupa.playbook.fallback",
-        "gen_ai.operation.name",
-        "gen_ai.request.model",
-        "gen_ai.usage.input_tokens",
-        "gen_ai.usage.output_tokens",
-    }
-)
 MAX_VALUE_CHARS = 64
-_UNSAFE = ("://", "sig=", "?se=", "base64", "\n")
-_BASE64 = re.compile(r"^[A-Za-z0-9+/=]{40,}$")
 
 
 def redact(key: str, value: Any) -> Any:
-    if key not in RULES_ATTRIBUTES:
-        raise ValueError(f"Span attribute '{key}' is not an allowed rules attribute")
-    if isinstance(value, bool | int | float):
-        return value
-    text = str(value)
-    if (
-        len(text) > MAX_VALUE_CHARS
-        or _BASE64.match(text)
-        or any(m in text for m in _UNSAFE)
-        or " " in text.strip()
-    ):
-        return "[redacted]"
-    return text
+    return attributes(**{key.replace(".", "__"): value}).get(key)
 
 
 def attributes(**attrs: Any) -> dict[str, Any]:
-    """Keyword names use `__` for dots: `jagarupa__rules__stage="copy"`."""
-    out: dict[str, Any] = {}
-    for key, value in attrs.items():
-        if value is None:
-            continue
-        name = key.replace("__", ".")
-        out[name] = redact(name, value)
-    return out
+    """Registry attributes (016). Keyword names use `__` for dots: `jagarupa__stage="copy"`."""
+    return canonical_attributes(attrs, max_chars=MAX_VALUE_CHARS, allow_spaces=False)
 
 
 @contextmanager
 def _span(prefix: str, name: str, ctx: TenantContext | None, run_id: str | None, **attrs: Any):
     started = time.monotonic()
     base = attributes(
-        jagarupa__tenant__id=ctx.tenant_id if ctx else None,
-        jagarupa__run__id=run_id,
+        jagarupa__tenant=ctx.tenant_id if ctx else None,
+        jagarupa__run=run_id,
         **attrs,
     )
     with _tracer.start_as_current_span(prefix + name, attributes=base) as current:
         try:
             yield current
         except BaseException as exc:
-            current.set_attributes(attributes(jagarupa__rules__outcome=type(exc).__name__))
+            current.set_attributes(
+                attributes(jagarupa__outcome="error", jagarupa__reason_code=type(exc).__name__)
+            )
             raise
         finally:
             current.set_attributes(
-                attributes(jagarupa__rules__latency_ms=int((time.monotonic() - started) * 1000))
+                attributes(jagarupa__latency_ms=int((time.monotonic() - started) * 1000))
             )
 
 

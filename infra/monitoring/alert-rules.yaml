@@ -1,0 +1,302 @@
+# Alert rules as data (feature 016, FR-047, FR-048). Schema: contracts/monitoring/alert-rules.v1.schema.json.
+# Catalog: specs/016-eval-and-observability/contracts/alert-rules.catalog.md. Deployed by
+# infra/modules/ops/alerts.bicep (loadYamlContent) as scheduled query rules on appi-jr-{env}, routed to ag-jr-{env}.
+#
+# Scope of this file: the rules added by 016. The 002 starter rules (A1, A4, A5, A6, A7, A15), the 011 rules
+# (MCP tool drift, MCP fallback burst) and the budget stay as explicit resources in alerts.bicep so their
+# resource names and behavior do not change (FR-047).
+#
+# Query contract:
+# - Classic App Insights schema (dependencies, requests, customEvents; attributes in customDimensions).
+# - Canonical names from contracts/telemetry/telemetry-attributes.v1.yaml; no tier anywhere.
+# - Deprecated aliases are coalesced until 2026-11-15 (FR-042). TODO(2026-11-15): drop every alias from these
+#   queries; services/api/tests/contract/test_alert_rules.py fails after that date while an alias remains.
+# - Every query ends with one numeric column `value` (the alert measures Maximum of `value`).
+# - Placeholders replaced by alerts.bicep: {minSample} (rule minSample), {engine} (perEngine rules, one rule per
+#   engine in IMAGE_MODELS_ENABLED), {budgetAmount} (JR_BUDGET_AMOUNT, USD).
+# - excludeEval: true rules contain the filter | where isempty(tostring(customDimensions["jagarupa.eval_run"])).
+#   Spend rules (A14, A22) keep eval traffic because it is real spend; A21 watches eval itself; A23 counts
+#   every run.
+# - Runbooks: docs/deployment/08-observability-and-operations.md section 7 (and the docs named per rule).
+version: 1.0.0
+actionGroup: ag-jr-{env}
+rules:
+  - id: A2
+    name: jr-chat-judge-429
+    kind: log
+    scope: appi
+    query: |
+      dependencies
+      | where type == "HTTP" or isnotempty(tostring(customDimensions["jagarupa.llm.deployment"]))
+      | where isempty(tostring(customDimensions["jagarupa.eval_run"]))
+      | extend deployment = coalesce(tostring(customDimensions["jagarupa.llm.deployment"]), extract(@"/deployments/([^/?]+)", 1, data))
+      | where deployment in ("chat", "vision-judge", "kb-model", "embed")
+      | summarize calls = count(), throttled = countif(resultCode == "429") by deployment
+      | where calls >= {minSample}
+      | summarize value = max(100.0 * throttled / calls)
+    metric: null
+    operator: GreaterThan
+    threshold: 10
+    windowMinutes: 15
+    frequencyMinutes: 5
+    minSample: 20
+    severity: 3
+    runbook: "doc 08 section 7.4 (swap chat to chat-fallback); threshold is the 429 percent per deployment"
+    excludeEval: true
+    perEngine: false
+    enabled: true
+
+  - id: A9
+    name: jr-run-latency-p95
+    kind: log
+    scope: appi
+    query: |
+      dependencies
+      | where name == "jr.run.execute" and tostring(customDimensions["jagarupa.run_kind"]) == "campaign"
+      | where isempty(tostring(customDimensions["jagarupa.eval_run"]))
+      | summarize runs = count(), p95_s = percentile(duration, 95) / 1000.0
+      | where runs >= {minSample}
+      | project value = p95_s
+    metric: null
+    operator: GreaterThan
+    threshold: 180
+    windowMinutes: 60
+    frequencyMinutes: 15
+    minSample: 5
+    severity: 3
+    runbook: "doc 08 Q10 (find the slow step); threshold in seconds"
+    excludeEval: true
+    perEngine: false
+    enabled: true
+
+  - id: A10
+    name: jr-guardian-final-pass
+    kind: log
+    scope: appi
+    query: |
+      dependencies
+      | where name startswith "jr.guardian." and tostring(customDimensions["jagarupa.stage"]) == "final"
+      | where isempty(tostring(customDimensions["jagarupa.eval_run"]))
+      | extend run = coalesce(tostring(customDimensions["jagarupa.run"]), tostring(customDimensions["jagarupa.run_id"]), tostring(customDimensions["jagarupa.run.id"]))
+      | where isnotempty(run)
+      | extend passed = iff(tostring(customDimensions["jagarupa.verdict"]) in ("pass", "post"), 1.0, 0.0)
+      | summarize passed = max(passed) by run
+      | summarize runs = count(), value = avg(passed)
+      | where runs >= {minSample}
+      | project value
+    metric: null
+    operator: LessThan
+    threshold: 0.7
+    windowMinutes: 60
+    frequencyMinutes: 15
+    minSample: 5
+    severity: 3
+    runbook: "doc 08 section 7.3 (roll back the prompt, calibration or image engine version); threshold is the pass share"
+    excludeEval: true
+    perEngine: false
+    enabled: true
+
+  - id: A14
+    name: jr-spend-daily
+    kind: log
+    scope: appi
+    query: |
+      dependencies
+      | where name == "jr.run.execute"
+      | extend cost = coalesce(todouble(customDimensions["jagarupa.cost_usd_total"]), todouble(customDimensions["jagarupa.cost_usd_est_total"]))
+      | summarize value = sum(cost)
+    metric: null
+    operator: GreaterThan
+    threshold: 30
+    windowMinutes: 1440
+    frequencyMinutes: 60
+    minSample: 0
+    severity: 2
+    runbook: "doc 09 (cost and teardown); threshold in USD per day, estimate from run spans"
+    excludeEval: false
+    perEngine: false
+    enabled: true
+
+  - id: A16
+    name: jr-image-429-engine
+    kind: log
+    scope: appi
+    query: |
+      dependencies
+      | where name in ("jr.image.generate", "jr.image.edit")
+      | where isempty(tostring(customDimensions["jagarupa.eval_run"])) or tostring(customDimensions["jagarupa.eval_run"]) == "drill"
+      | extend engine = coalesce(tostring(customDimensions["image.engine_id"]), tostring(customDimensions["jagarupa.engine"]))
+      | where engine == "{engine}"
+      | summarize calls = count(), throttled = countif(resultCode == "429" or tostring(customDimensions["image.throttled"]) == "true")
+      | where calls >= {minSample}
+      | project value = 100.0 * throttled / calls
+    metric: null
+    operator: GreaterThan
+    threshold: 20
+    windowMinutes: 10
+    frequencyMinutes: 5
+    minSample: 5
+    severity: 3
+    runbook: "doc 08 section 7.7 (per-engine throttling and fallback); threshold is the throttled percent"
+    excludeEval: true
+    perEngine: true
+    enabled: true
+
+  - id: A17
+    name: jr-judge-latency-p95
+    kind: log
+    scope: appi
+    query: |
+      dependencies
+      | where tostring(customDimensions["jagarupa.llm.deployment"]) == "vision-judge"
+      | where isempty(tostring(customDimensions["jagarupa.eval_run"]))
+      | summarize calls = count(), p95_s = percentile(duration, 95) / 1000.0
+      | where calls >= {minSample}
+      | project value = p95_s
+    metric: null
+    operator: GreaterThan
+    threshold: 45
+    windowMinutes: 30
+    frequencyMinutes: 10
+    minSample: 5
+    severity: 3
+    runbook: "doc 10 (xhigh / high latency); never raise Sol effort above high; threshold in seconds"
+    excludeEval: true
+    perEngine: false
+    enabled: true
+
+  - id: A18
+    name: jr-reasoning-spike
+    kind: log
+    scope: appi
+    query: |
+      dependencies
+      | where isnotempty(tostring(customDimensions["jagarupa.usage.reasoning_tokens"]))
+      | where isempty(tostring(customDimensions["jagarupa.eval_run"]))
+      | extend deployment = tostring(customDimensions["jagarupa.llm.deployment"]), reasoning = todouble(customDimensions["jagarupa.usage.reasoning_tokens"])
+      | summarize calls = count(), avg_reasoning = avg(reasoning) by deployment
+      | where calls >= {minSample}
+      | summarize value = max(avg_reasoning)
+    metric: null
+    operator: GreaterThan
+    threshold: 6000
+    windowMinutes: 60
+    frequencyMinutes: 15
+    minSample: 10
+    severity: 3
+    runbook: "doc 10 (reasoning token cost spike); threshold in reasoning tokens per call"
+    excludeEval: true
+    perEngine: false
+    enabled: true
+
+  - id: A19
+    name: jr-run-failure-rate
+    kind: log
+    scope: appi
+    query: |
+      dependencies
+      | where name == "jr.run.execute"
+      | where isempty(tostring(customDimensions["jagarupa.eval_run"]))
+      | extend outcome = coalesce(tostring(customDimensions["jagarupa.outcome"]), tostring(customDimensions["jagarupa.loop.exit_reason"]))
+      | where outcome !in ("refused", "cancelled")
+      | summarize runs = count(), failed = countif(outcome in ("failed", "error"))
+      | where runs >= {minSample}
+      | project value = 100.0 * failed / runs
+    metric: null
+    operator: GreaterThan
+    threshold: 20
+    windowMinutes: 60
+    frequencyMinutes: 15
+    minSample: 5
+    severity: 2
+    runbook: "doc 10 (troubleshooting); refused and cancelled runs are excluded; threshold is the failed percent"
+    excludeEval: true
+    perEngine: false
+    enabled: true
+
+  - id: A20
+    name: jr-safety-events
+    kind: log
+    scope: appi
+    query: |
+      union dependencies, requests, customEvents
+      | where tostring(customDimensions["jagarupa.safety.blocked"]) == "true" or tostring(customDimensions["image.safety_action"]) == "discard"
+      | where isempty(tostring(customDimensions["jagarupa.eval_run"])) or tostring(customDimensions["jagarupa.eval_run"]) == "drill"
+      | summarize value = count()
+    metric: null
+    operator: GreaterThan
+    threshold: 5
+    windowMinutes: 15
+    frequencyMinutes: 5
+    minSample: 0
+    severity: 2
+    runbook: "doc 13 section 6 (handling blocks); check doc 08 Q7 by stage and category"
+    excludeEval: true
+    perEngine: false
+    enabled: true
+
+  - id: A21
+    name: jr-eval-gate-failed
+    kind: log
+    scope: appi
+    query: |
+      customEvents
+      | where (name == "jr.eval.gate" and tostring(customDimensions["result"]) == "failed") or (name == "jr.eval.run" and tostring(customDimensions["state"]) == "failed")
+      | summarize value = count()
+    metric: null
+    operator: GreaterThanOrEqual
+    threshold: 1
+    windowMinutes: 15
+    frequencyMinutes: 5
+    minSample: 0
+    severity: 2
+    runbook: "specs/016-eval-and-observability/quickstart.md section 6 (eval gate failed)"
+    excludeEval: false
+    perEngine: false
+    enabled: true
+
+  - id: A22
+    name: jr-spend-mtd
+    kind: log
+    scope: appi
+    # Log search alerts query at most 48 hours, so month to date is projected from the last 24 hours:
+    # value = 24 h estimated spend x 30 days as a percent of the monthly budget. The budget-jr-{env} (A13)
+    # notifications keep the billed month to date.
+    query: |
+      dependencies
+      | where name == "jr.run.execute"
+      | extend cost = coalesce(todouble(customDimensions["jagarupa.cost_usd_total"]), todouble(customDimensions["jagarupa.cost_usd_est_total"]))
+      | summarize spend = sum(cost)
+      | project value = 100.0 * coalesce(spend, 0.0) * 30.0 / {budgetAmount}
+    metric: null
+    operator: GreaterThan
+    threshold: 80
+    windowMinutes: 1440
+    frequencyMinutes: 60
+    minSample: 0
+    severity: 2
+    runbook: "doc 09 (cost and teardown); threshold is the projected percent of JR_BUDGET_AMOUNT"
+    excludeEval: false
+    perEngine: false
+    enabled: true
+
+  - id: A23
+    name: jr-telemetry-missing
+    kind: log
+    scope: appi
+    query: |
+      union dependencies, requests
+      | where name in ("jr.run.admit", "jr.run.execute")
+      | summarize admits = countif(name == "jr.run.admit"), executes = countif(name == "jr.run.execute")
+      | project value = iff(admits > 0 and executes == 0, 1, 0)
+    metric: null
+    operator: GreaterThan
+    threshold: 0
+    windowMinutes: 30
+    frequencyMinutes: 15
+    minSample: 0
+    severity: 3
+    runbook: "doc 08 section 1 (telemetry setup); runs are admitted but no jr.run.execute span arrives"
+    excludeEval: false
+    perEngine: false
+    enabled: true

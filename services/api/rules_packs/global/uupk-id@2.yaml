@@ -1,0 +1,184 @@
+# Consumer protection rules (UU 8/1999). Advice, not legal clearance.
+# v2 (016, tighten-only): lexicon `misleading_guarantee` makes UUPK-01 deterministic for fake
+# money-back and profit guarantees (golden MR-04) before the llm_text pass.
+schemaVersion: 1
+packId: global/uupk-id
+version: 2
+layer: global
+kind: rules
+title:
+  id: Perlindungan konsumen
+  en: Consumer protection
+description:
+  id: Klaim harus jujur soal harga, kualitas, jumlah, komposisi dan manfaat. Saran, bukan kepastian hukum.
+  en: Claims must be honest about price, quality, quantity, composition and usefulness. Advice, not legal clearance.
+verified: false
+checked: "2026-09-29"
+effectiveFrom: "2026-09-30"
+sources:
+  - id: uupk-8-1999
+    citation: UU 8/1999 tentang Perlindungan Konsumen, Pasal 8, 9 dan 10
+    status: secondary
+  - id: uupk-17-1999
+    citation: UU 8/1999 Pasal 17 (pelaku usaha periklanan)
+    status: secondary
+  - id: epi-2020
+    citation: Etika Pariwara Indonesia (amandemen 2020), Dewan Periklanan Indonesia
+    status: secondary
+  - id: uu-ig-20-2016
+    citation: UU 20/2016 tentang Merek dan Indikasi Geografis (indikasi asal)
+    status: secondary
+lexicons:
+  - id: origin_claims
+    lang: any
+    normalization: slang_id
+    blocklist: none
+    terms:
+      - batik tulis
+      - batik tulis asli
+      - handmade
+      - 100% handmade
+      - buatan tangan
+      - asli bali
+      - asli jogja
+      - asli yogyakarta
+      - asli solo
+      - asli pekalongan
+      - asli jepara
+      - asli garut
+      - asli lombok
+      - asli toraja
+      - asli sumba
+      - asli aceh
+      - asli gayo
+      - asli kintamani
+      - asli padang
+      - organik
+      - organic
+      - 100% organik
+      - eco-friendly
+      - eco friendly
+      - ramah lingkungan
+      - 100% alami
+      - bahan alami 100%
+      - all natural
+      - produk asli daerah
+  - id: misleading_guarantee
+    lang: any
+    normalization: slang_id
+    blocklist: none
+    terms:
+      - pasti untung
+      - dijamin untung
+      - untung pasti
+      - untung dijamin
+      - pasti cuan
+      - dijamin cuan
+      - cuan pasti
+      - profit dijamin
+      - dijamin profit
+      - balik modal dijamin
+      - dijamin balik modal
+      - pasti balik modal
+      - uang kembali 150%
+      - uang kembali 200%
+      - uang kembali 250%
+      - uang kembali 300%
+      - uang kembali 500%
+      - uang kembali 2x lipat
+      - uang kembali dua kali lipat
+      - garansi uang kembali 2x
+      - garansi uang kembali 3x
+      - guaranteed profit
+      - guaranteed returns
+      - guaranteed income
+      - double your money
+      - 200% money back
+      - 300% money back
+confirmReasons:
+  - id: claim_verified_by_seller
+    label:
+      id: Klaim ini sudah saya pastikan benar dan bisa dibuktikan
+      en: I have verified this claim and can prove it
+rules:
+  - id: UUPK-01
+    topic: claims
+    title:
+      id: Tidak ada klaim palsu atau menyesatkan
+      en: No false or misleading claims
+    sourceIds: [uupk-8-1999, uupk-17-1999]
+    severity: BLOCKER
+    checkType: text
+    evaluator: lexicon
+    params:
+      lexiconIds: [misleading_guarantee]
+      fields: [claims, facts, keyMessage, promo, copy.headline, copy.caption, copy.cta, copy.hashtags, ocr]
+    secondaryEvaluator: llm_text
+    secondaryParams:
+      instruction:
+        id: Cari pernyataan yang tidak sesuai fakta produk atau menyesatkan tentang harga, mutu, jumlah, ukuran, komposisi, kegunaan, garansi atau pengembalian dana.
+        en: Find statements that contradict the product facts or mislead about price, quality, quantity, size, composition, usefulness, guarantees or refunds. Quote the exact words.
+      fields: [claims, facts, keyMessage, copy.headline, copy.caption, copy.cta]
+      useProductFacts: true
+    explain:
+      seller:
+        id: Ada kalimat yang kelihatannya nggak sesuai sama fakta produk kamu. Pembeli harus dapat info yang jujur ya.
+        en: Some wording does not seem to match your product facts. Buyers need honest information.
+    fixHint:
+      id: Tulis ulang supaya sesuai fakta produk di brief; hapus klaim yang tidak bisa dibuktikan.
+      en: Rewrite to match the product facts in the brief; remove claims that cannot be proven.
+    fix: rewrite
+    target: copywriter
+    messageKey: rules.UUPK-01
+    verified: false
+    effectiveFrom: "2026-09-30"
+  - id: UUPK-02
+    topic: promo
+    title:
+      id: Diskon dan harga sesuai promo
+      en: Discount and prices match the promo
+    sourceIds: [uupk-8-1999]
+    severity: BLOCKER
+    checkType: code
+    evaluator: brief_compare
+    params:
+      compare: discount_matches_promo
+      fields: [claims, facts, keyMessage, copy.headline, copy.caption, copy.cta, ocr]
+      tolerancePercentPoints: 0
+    explain:
+      seller:
+        id: Angka diskon atau harga di teks ({found}) beda dengan promo yang kamu isi ({expected}). Samakan dulu ya.
+        en: The discount or price in the text ({found}) differs from the promo you entered ({expected}). Please make them match.
+    fixHint:
+      id: Pakai angka diskon dan harga persis dari promo di brief.
+      en: Use the exact discount and prices from the brief promo.
+    fix: rewrite
+    target: copywriter
+    messageKey: rules.UUPK-02
+    verified: false
+    effectiveFrom: "2026-09-30"
+  - id: UUPK-03
+    topic: claims
+    title:
+      id: Klaim asal, proses atau bahan harus bisa dibuktikan
+      en: Origin, process or material claims must be verifiable
+    sourceIds: [uupk-8-1999, uu-ig-20-2016]
+    severity: MAJOR
+    checkType: text
+    evaluator: lexicon
+    params:
+      lexiconIds: [origin_claims]
+      fields: [claims, facts, keyMessage, promo, copy.headline, copy.caption, copy.cta, copy.hashtags, ocr]
+    explain:
+      seller:
+        id: Klaim "{term}" harus benar dan bisa kamu buktikan. Kalau memang benar, konfirmasi dengan alasannya ya.
+        en: The claim "{term}" must be true and provable. If it is, confirm it with a reason.
+    fixHint:
+      id: Hapus klaim asal, proses atau bahan yang belum pasti, atau minta penjual mengonfirmasi.
+      en: Remove unverified origin, process or material claims, or ask the seller to confirm.
+    fix: rewrite
+    target: copywriter
+    messageKey: rules.UUPK-03
+    verified: false
+    effectiveFrom: "2026-09-30"
+    confirmReasonIds: [claim_verified_by_seller]

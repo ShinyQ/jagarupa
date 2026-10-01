@@ -42,6 +42,9 @@ def create_app(services: Services | None = None, settings: Settings | None = Non
             current.brand_reconciler.start()
         if owned and settings.planner_dispatcher_enabled and current.planner is not None:
             current.planner.start()
+        # 016: weekly and post-deploy eval runs, restart recovery and the monthly purge.
+        if owned and settings.eval_scheduler_enabled and current.eval_scheduler is not None:
+            current.eval_scheduler.start()
         logger.info("JagaRupa api started (env=%s)", settings.app_env)
         try:
             yield
@@ -51,6 +54,8 @@ def create_app(services: Services | None = None, settings: Settings | None = Non
             else:
                 if current.planner is not None:
                     await current.planner.stop()
+                if current.eval is not None:
+                    await current.eval.shutdown()
                 await current.runs.shutdown()
 
     app = FastAPI(

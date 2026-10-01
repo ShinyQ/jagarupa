@@ -30,7 +30,7 @@ async def test_food_claim_in_transcript():
     assert hit["detector"] == "deterministic" and hit["target"] == "user"
     assert hit["evidence"] == {"quote": "bikin langsing", "start": start, "end": start + 14}
     assert text[hit["evidence"]["start"] : hit["evidence"]["end"]] == "bikin langsing"
-    assert {"packId": "reg/bpom-food-id", "version": 1} in result.pack_versions
+    assert {"packId": "reg/bpom-food-id", "version": 2} in result.pack_versions
     assert len(result.fingerprint) == 16
 
 

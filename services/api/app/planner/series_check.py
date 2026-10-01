@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 
 from app.campaign import preferences
 from app.core.ids import iso
-from app.core.telemetry import span
+from app.core.telemetry import set_attrs, span
 from app.planner import ports, series_metrics
 
 if TYPE_CHECKING:
@@ -89,8 +89,8 @@ class SeriesCheckService:
                 self.core.config.series_check_raw,
                 iso(),
             )
-            current.set_attribute("jagarupa.items", len(stats))
-            current.set_attribute("jagarupa.outcome", result["status"])
+            set_attrs(current, items=len(stats))
+            set_attrs(current, outcome=result["status"])
 
         self._cache[(ctx.tenant_id, plan_id)] = (key, result)
         stored = doc.get("seriesCheck") or {}

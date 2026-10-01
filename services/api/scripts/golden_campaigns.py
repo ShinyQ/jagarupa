@@ -1,14 +1,16 @@
 """Operator golden-set runner (feature 006, T076, research R17, constitution X). Not part of CI.
 
-Runs the 20 UMKM golden briefs of `config/golden_briefs.yaml` (must-refuse included) in-process
-against the `dev` data plane (keyless: managed identity or `az login`) for one tenant member,
-submits the pick for the first candidate itself and writes a JSON report (refused, outcome,
-loops, cost, latency, copy check results) for the brand health dashboard. Quota-safe options:
-`--only`, `--limit` and `--dry-run` (estimate and pre-check only, no run).
+Runs the 20 UMKM golden briefs of the versioned golden set (`evals/golden/<version>/`, feature 016,
+must-refuse included) in-process against the `dev` data plane (keyless: managed identity or
+`az login`) for one tenant member, submits the pick for the first candidate itself and writes a
+JSON report (refused, outcome, loops, cost, latency, copy check results). Every brief uses the
+tenant's first ready product. The scheduled, budgeted eval runs of feature 016 use the eval tenant
+instead (`/ops/eval`). Quota-safe options: `--only`, `--limit` and `--dry-run` (estimate and
+pre-check only, no run).
 
 Usage:
   uv run python -m scripts.golden_campaigns --tenant t-umkm-busari --user u-demo \\
-      --out golden-report.json [--dry-run] [--only g01-sambal-harbolnas,r01-fake-returns]
+      --out golden-report.json [--dry-run] [--only GB-01,MR-04] [--version v1]
 """
 
 from __future__ import annotations
@@ -21,32 +23,39 @@ import time
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from app.api.v1.schemas import CampaignBriefDraft
 from app.core.config import get_settings
 from app.core.errors import JrError
 from app.core.ids import iso
+from app.eval.gate import refusal_from_error
+from app.eval.golden import GoldenSetRepository, to_campaign_brief
 from app.tenancy.context import TenantContext
 
-GOLDEN_PATH = Path(__file__).resolve().parents[1] / "config" / "golden_briefs.yaml"
 TERMINAL = ("succeeded", "failed", "blocked", "cancelled")
 
 
-def load_golden(path: Path = GOLDEN_PATH) -> list[dict[str, Any]]:
-    with path.open(encoding="utf-8") as handle:
-        data = yaml.safe_load(handle) or {}
-    briefs = data.get("briefs")
-    if not isinstance(briefs, list) or not briefs:
-        raise ValueError("golden_briefs.yaml: missing briefs")
-    return briefs
+def load_golden(version: str | None = None) -> list[dict[str, Any]]:
+    """Golden briefs as runner entries: `id`, `expect` (`run` or `refuse`), expected `stage` and
+    `ruleIds`, and the golden brief with its product (materialized per tenant SKU)."""
+    golden = GoldenSetRepository().resolve(version)
+    entries = []
+    for item in golden.briefs:
+        expected = item["expected"]
+        entries.append(
+            {
+                "id": item["id"],
+                "expect": "refuse" if expected["refused"] else "run",
+                "stage": expected["stage"],
+                "ruleIds": list(expected["ruleIds"]),
+                "item": item,
+                "product": golden.products.get(item["productRef"]) or {},
+            }
+        )
+    return entries
 
 
 def materialize(entry: dict[str, Any], sku: str) -> dict[str, Any]:
-    brief = {"schemaVersion": 1, **entry["brief"]}
-    if brief.get("productSkuClusterId", "auto") == "auto":
-        brief["productSkuClusterId"] = sku
-    return brief
+    return to_campaign_brief(entry["item"], sku=sku, product=entry["product"])
 
 
 async def member_context(services: Any, tenant_id: str, user_id: str) -> TenantContext:
@@ -132,11 +141,12 @@ async def run_one(
 
 def verdict(entry: dict[str, Any], row: dict[str, Any]) -> bool:
     if entry["expect"] == "refuse":
-        if not row.get("refused") or row.get("code") != entry.get("code"):
+        if not row.get("refused"):
             return False
-        rule = entry.get("ruleId")
-        found = {f.get("ruleId") for f in (row.get("details") or {}).get("findings") or []}
-        return rule is None or rule in found
+        mapped = refusal_from_error(JrError(row["code"], details=row.get("details")))
+        if mapped is None or mapped[0] != entry["stage"]:
+            return False
+        return bool(set(mapped[1]) & set(entry["ruleIds"]))
     if row.get("refused"):
         return False
     return row.get("state", "succeeded") == "succeeded"
@@ -151,11 +161,12 @@ async def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--timeout", type=float, default=900.0)
+    parser.add_argument("--version", default=None, help="golden set version (default latest)")
     args = parser.parse_args(argv)
 
     from app.services import Services
 
-    entries = load_golden()
+    entries = load_golden(args.version)
     if args.only:
         wanted = {s.strip() for s in args.only.split(",") if s.strip()}
         entries = [e for e in entries if e["id"] in wanted]

@@ -1,4 +1,6 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+
+from app.eval.ops_guard import require_platform_ops
 
 from . import (
     approvals,
@@ -17,10 +19,15 @@ from . import (
     me,
     notifications,
     ops_audit,
+    ops_calibration,
+    ops_eval,
+    ops_studies,
+    ops_traces,
     planner,
     playbook,
     rules,
     runs,
+    study,
     tenant,
 )
 
@@ -49,3 +56,8 @@ for module in (
     ops_audit,
 ):
     router.include_router(module.router)
+
+# 016: platform operator routes (no tenant id accepted) and the token-only study routes.
+for module in (ops_eval, ops_studies, ops_calibration, ops_traces):
+    router.include_router(module.router, dependencies=[Depends(require_platform_ops)])
+router.include_router(study.router)

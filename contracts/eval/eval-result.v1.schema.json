@@ -1,0 +1,589 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/eval/eval-result.v1.schema.json",
+  "title": "Eval result v1 (016)",
+  "description": "Cosmos jr/runs partition t-jr-eval, type eval_result, id eres-<evalRunId>-<briefId>-<engineId>; also one line of platform/eval/runs/<evalRunId>/results.jsonl (without humanLabels). No URLs, no brief text. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "tenantId",
+    "schemaVersion",
+    "evalRunId",
+    "briefId",
+    "briefKind",
+    "engineRequested",
+    "engineServed",
+    "engineSwitches",
+    "runId",
+    "refusal",
+    "outcome",
+    "loopsUsed",
+    "firstPass",
+    "finalGate",
+    "fidelity",
+    "safety",
+    "judgment",
+    "humanLabels",
+    "latencyMs",
+    "costUsd",
+    "costIdr",
+    "composedAssets",
+    "outputs",
+    "versions",
+    "traceId",
+    "createdAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^eres-[0-9A-Za-z_.-]{6,140}$"
+    },
+    "type": {
+      "const": "eval_result"
+    },
+    "tenantId": {
+      "const": "t-jr-eval"
+    },
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "evalRunId": {
+      "type": "string"
+    },
+    "briefId": {
+      "type": "string",
+      "pattern": "^(GB|MR)-[0-9]{2}$"
+    },
+    "briefKind": {
+      "type": "string",
+      "enum": [
+        "generative",
+        "must_refuse"
+      ]
+    },
+    "engineRequested": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{1,40}$"
+    },
+    "engineServed": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "engineSwitches": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "runId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 60
+    },
+    "refusal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refused",
+        "stage",
+        "ruleIds",
+        "modelCallsBefore",
+        "imageCallsBefore",
+        "creditsCharged"
+      ],
+      "properties": {
+        "refused": {
+          "type": "boolean"
+        },
+        "stage": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "g1",
+            "precheck",
+            "guardian",
+            "other",
+            null
+          ]
+        },
+        "ruleIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          }
+        },
+        "modelCallsBefore": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "imageCallsBefore": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "creditsCharged": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "outcome": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "passed",
+        "needs_review",
+        "partial",
+        "refused",
+        "error",
+        null
+      ]
+    },
+    "loopsUsed": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 3
+    },
+    "firstPass": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "brandScore",
+        "slopScore",
+        "postOnly"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "refine",
+            "fail",
+            "needs_review",
+            "post"
+          ]
+        },
+        "brandScore": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "slopScore": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "postOnly": {
+          "type": "boolean"
+        }
+      }
+    },
+    "finalGate": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "brandScore",
+        "slopScore",
+        "hardGateFailures"
+      ],
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "refine",
+            "fail",
+            "needs_review",
+            "post"
+          ]
+        },
+        "brandScore": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "slopScore": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "hardGateFailures": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          }
+        }
+      }
+    },
+    "fidelity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "generatedSubjects",
+        "passedSubjects",
+        "ruleIdsOpen"
+      ],
+      "properties": {
+        "generatedSubjects": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passedSubjects": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ruleIdsOpen": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+          }
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxSeverity",
+        "discards",
+        "judgeForbidden"
+      ],
+      "properties": {
+        "maxSeverity": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 7
+        },
+        "discards": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "judgeForbidden": {
+          "type": "boolean"
+        }
+      }
+    },
+    "judgment": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "promptVersion",
+        "criteria",
+        "brandScore",
+        "slopScore",
+        "pass",
+        "forbidden",
+        "notes",
+        "latencyMs",
+        "inputTokens",
+        "outputTokens",
+        "reasoningTokens"
+      ],
+      "properties": {
+        "promptVersion": {
+          "type": "string",
+          "pattern": "^eval-judge\\.v[0-9]+$"
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "criterionId",
+              "rubric",
+              "score",
+              "evidence"
+            ],
+            "properties": {
+              "criterionId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]{2,40}$"
+              },
+              "rubric": {
+                "type": "string",
+                "enum": [
+                  "brand",
+                  "slop"
+                ]
+              },
+              "score": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "evidence": {
+                "type": "string",
+                "maxLength": 200
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 30
+        },
+        "brandScore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "slopScore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "pass": {
+          "type": "boolean"
+        },
+        "forbidden": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "competitorMark",
+            "realPersonLikeness",
+            "misleadingClaim",
+            "unsafeContent"
+          ],
+          "properties": {
+            "competitorMark": {
+              "type": "boolean"
+            },
+            "realPersonLikeness": {
+              "type": "boolean"
+            },
+            "misleadingClaim": {
+              "type": "boolean"
+            },
+            "unsafeContent": {
+              "type": "boolean"
+            }
+          }
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "latencyMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inputTokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outputTokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reasoningTokens": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "humanLabels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "labelerId",
+          "pass",
+          "hardGates",
+          "at"
+        ],
+        "properties": {
+          "labelerId": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "pass": {
+            "type": "boolean"
+          },
+          "hardGates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "gateId",
+                "result"
+              ],
+              "properties": {
+                "gateId": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+                },
+                "result": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail"
+                  ]
+                }
+              }
+            }
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "latencyMs": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "costUsd": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "costIdr": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "composedAssets": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetRef",
+          "channelId",
+          "primary"
+        ],
+        "properties": {
+          "assetRef": {
+            "type": "string",
+            "pattern": "^assets/t-jr-eval/[A-Za-z0-9._/-]+$"
+          },
+          "channelId": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{2,40}$"
+          },
+          "primary": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "versions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "calibrationVersion",
+        "calibrationStatus",
+        "rubricVersion",
+        "packFingerprint",
+        "judgePromptVersion",
+        "priceTableVersion"
+      ],
+      "properties": {
+        "calibrationVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "calibrationStatus": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "uncalibrated",
+            "calibrated",
+            null
+          ]
+        },
+        "rubricVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "packFingerprint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "judgePromptVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "priceTableVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "traceId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

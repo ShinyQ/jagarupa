@@ -1014,6 +1014,383 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ops/calibration/sets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest version of each calibration set with 10 minute image read links. */
+        get: operations["listCalibrationSets"];
+        put?: never;
+        /** Create Calibration Set */
+        post: operations["createCalibrationSet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/calibration/sets/{setId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Writes platform/calibration/<setId>/<version>/manifest.json (007 format). */
+        post: operations["exportCalibrationSet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/calibration/sets/{setId}/harvest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copies raw generations and fidelity pairs from a completed eval run. */
+        post: operations["harvestCalibrationImages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/calibration/sets/{setId}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Calibration Image */
+        post: operations["addCalibrationImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/calibration/sets/{setId}/images/{imageId}/labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Label Calibration Image */
+        post: operations["labelCalibrationImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/eval/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Overview */
+        get: operations["getEvalOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/eval/results/{resultId}/labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Human Label */
+        post: operations["addHumanLabel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/eval/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Eval Runs */
+        get: operations["listEvalRuns"];
+        put?: never;
+        /** Start Eval Run */
+        post: operations["startEvalRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/eval/runs/{evalRunId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Eval Run */
+        get: operations["getEvalRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/eval/runs/{evalRunId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Eval Run */
+        post: operations["cancelEvalRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/eval/runs/{evalRunId}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resumable SSE of eval progress (eval.brief_started, eval.brief_done, eval.budget, eval.state); replays events with seq > Last-Event-ID, closes at about 200 s. */
+        get: operations["streamEvalRunEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/eval/runs/{evalRunId}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Eval Results */
+        get: operations["listEvalResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/eval/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Eval Schedule */
+        put: operations["setEvalSchedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Studies */
+        get: operations["listStudies"];
+        put?: never;
+        /** Create Study */
+        post: operations["createStudy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/studies/{studyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** preference-study.v1 document with 10 minute stimulus read links and invite states (never the token hashes). */
+        get: operations["getStudy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/studies/{studyId}/baseline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts one eval_baseline run per brief without a raw stimulus (gpt-image-2, quality medium, naive prompt). */
+        post: operations["generateRawBaseline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/studies/{studyId}/canva/{briefId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Upload Canva Stimulus */
+        put: operations["uploadCanvaStimulus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/studies/{studyId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Study */
+        post: operations["closeStudy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/studies/{studyId}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite links are returned once; only the SHA-256 of each token is stored. */
+        post: operations["issueInvites"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/studies/{studyId}/invites/{raterId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke Invite */
+        post: operations["revokeInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/studies/{studyId}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open Study */
+        post: operations["openStudy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/traces/{runId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Spans of one run in time order (Log Analytics by operation id), operators only. */
+        get: operations["getRunTrace"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/planner/calendar": {
         parameters: {
             query?: never;
@@ -1622,6 +1999,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/study/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Rating */
+        post: operations["submitRating"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/study/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Study Session */
+        get: operations["getStudySession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenant": {
         parameters: {
             query?: never;
@@ -1765,6 +2176,34 @@ export interface components {
             /** Term */
             term: string;
         };
+        /** Body_addCalibrationImage */
+        Body_addCalibrationImage: {
+            /**
+             * Class
+             * @enum {string}
+             */
+            class: "real" | "hard_gate";
+            /** Consentdate */
+            consentDate?: string | null;
+            /** File */
+            file: string;
+            /** License */
+            license?: string | null;
+            /** Peopleconsenttag */
+            peopleConsentTag?: string | null;
+            /**
+             * Peoplepresent
+             * @default false
+             */
+            peoplePresent: boolean;
+            /** Photographer */
+            photographer?: string | null;
+        };
+        /** Body_uploadCanvaStimulus */
+        Body_uploadCanvaStimulus: {
+            /** File */
+            file: string;
+        };
         /** BrandCatalogView */
         BrandCatalogView: {
             /** Categories */
@@ -1850,6 +2289,15 @@ export interface components {
             occasion: string;
             /** Skuid */
             skuId: string;
+        };
+        /** BudgetDoc */
+        BudgetDoc: {
+            /** Maxdurations */
+            maxDurationS: number;
+            /** Maximagecalls */
+            maxImageCalls: number;
+            /** Maxusd */
+            maxUsd: number;
         };
         /**
          * CalendarMonths
@@ -2542,6 +2990,18 @@ export interface components {
              */
             kind: "self_test" | "brand_kit" | "image_probe" | "campaign" | "campaign_replay";
         };
+        /** CreateSet */
+        CreateSet: {
+            /** Setid */
+            setId: string;
+        };
+        /** CreateStudy */
+        CreateStudy: {
+            /** Sourceevalrunid */
+            sourceEvalRunId: string;
+            /** Title */
+            title: string;
+        };
         /** CreditEntry */
         CreditEntry: {
             /** Amount */
@@ -2592,6 +3052,19 @@ export interface components {
         CustomMomentList: {
             /** Items */
             items: components["schemas"]["CustomMoment"][];
+        };
+        /** DatasetRow */
+        DatasetRow: {
+            /** Briefs */
+            briefs: number;
+            /** Datasetversion */
+            datasetVersion: string;
+            /** Mustrefuse */
+            mustRefuse: number;
+            /** Released */
+            released: boolean;
+            /** Runnable */
+            runnable: boolean;
         };
         /** DecisionRequest */
         DecisionRequest: {
@@ -2658,12 +3131,95 @@ export interface components {
              */
             action: "not_duplicate" | "make_primary";
         };
+        /** EngineRow */
+        EngineRow: {
+            /** Engineid */
+            engineId: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "default" | "slice";
+        };
         /** EstimateList */
         EstimateList: {
             /** Fxidrperusd */
             fxIdrPerUsd: number;
             /** Items */
             items: components["schemas"]["CostEstimateOut"][];
+        };
+        /** EvalOverview */
+        EvalOverview: {
+            /** Activeevalrunid */
+            activeEvalRunId: string | null;
+            budget: components["schemas"]["BudgetDoc"];
+            /** Datasets */
+            datasets: components["schemas"]["DatasetRow"][];
+            /** Engines */
+            engines: components["schemas"]["EngineRow"][];
+            /** Recent */
+            recent: components["schemas"]["EvalRunRow"][];
+            schedule: components["schemas"]["ScheduleView"];
+        };
+        /** EvalResultPage */
+        EvalResultPage: {
+            /** Items */
+            items: components["schemas"]["ResultItem"][];
+        };
+        /** EvalRunAccepted */
+        EvalRunAccepted: {
+            budget: components["schemas"]["BudgetDoc"];
+            /** Estimateidr */
+            estimateIdr: number;
+            /** Estimateimagecalls */
+            estimateImageCalls: number;
+            /** Estimateusd */
+            estimateUsd: number;
+            /** Evalrunid */
+            evalRunId: string;
+        };
+        /** EvalRunPage */
+        EvalRunPage: {
+            /** Items */
+            items: components["schemas"]["EvalRunRow"][];
+            /** Nextcursor */
+            nextCursor: string | null;
+        };
+        /** EvalRunRow */
+        EvalRunRow: {
+            /** Completedat */
+            completedAt: string | null;
+            /** Datasetversion */
+            datasetVersion: string;
+            /** Evalrunid */
+            evalRunId: string;
+            /** Gate */
+            gate: ("passed" | "failed") | null;
+            /** Startedat */
+            startedAt: string | null;
+            /** State */
+            state: string;
+            /**
+             * Suite
+             * @enum {string}
+             */
+            suite: "full" | "must_refuse";
+            /**
+             * Trigger
+             * @enum {string}
+             */
+            trigger: "manual" | "scheduled" | "post_deploy";
+        };
+        /** EvalRunView */
+        EvalRunView: {
+            /** Run */
+            run: {
+                [key: string]: unknown;
+            };
+            /** Summary */
+            summary: {
+                [key: string]: unknown;
+            } | null;
         };
         /** Evidence */
         Evidence: {
@@ -2718,6 +3274,21 @@ export interface components {
             family: string;
             /** Weights */
             weights: number[];
+        };
+        /** GateLabel */
+        GateLabel: {
+            /** Gateid */
+            gateId: string;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "pass" | "fail";
+        };
+        /** GateLabelInput */
+        GateLabelInput: {
+            /** Gates */
+            gates: components["schemas"]["GateLabel"][];
         };
         /** GenerationList */
         GenerationList: {
@@ -2841,6 +3412,21 @@ export interface components {
              */
             status: "valid" | "expiring" | "expired" | "none";
         };
+        /** Harvest */
+        Harvest: {
+            /** Evalrunid */
+            evalRunId: string;
+            /**
+             * Maxgenerated
+             * @default 60
+             */
+            maxGenerated: number;
+            /**
+             * Maxpairs
+             * @default 40
+             */
+            maxPairs: number;
+        };
         /** Health */
         Health: {
             /**
@@ -2861,6 +3447,13 @@ export interface components {
             role: "user" | "assistant";
             /** Text */
             text: string;
+        };
+        /** HumanLabelInput */
+        HumanLabelInput: {
+            /** Hardgates */
+            hardGates?: components["schemas"]["GateLabel"][];
+            /** Pass */
+            pass: boolean;
         };
         /** IdentityResolveRequest */
         IdentityResolveRequest: {
@@ -2972,6 +3565,27 @@ export interface components {
             batchId: string;
             /** Runid */
             runId: string;
+        };
+        /** IssueInvites */
+        IssueInvites: {
+            /** Count */
+            count: number;
+            /** Validdays */
+            validDays?: number | null;
+        };
+        /** IssuedInvite */
+        IssuedInvite: {
+            /** Expiresat */
+            expiresAt: string;
+            /** Link */
+            link: string;
+            /** Raterid */
+            raterId: string;
+        };
+        /** IssuedInvites */
+        IssuedInvites: {
+            /** Invites */
+            invites: components["schemas"]["IssuedInvite"][];
         };
         /** ItemEdit */
         ItemEdit: {
@@ -3373,6 +3987,16 @@ export interface components {
             fileName: string;
             /** Url */
             url: string;
+        };
+        /** LooksAiAnswer */
+        LooksAiAnswer: {
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "ai" | "real" | "unsure";
+            /** Stimulusid */
+            stimulusId: string;
         };
         /**
          * MajorConfirmation
@@ -4033,6 +4657,13 @@ export interface components {
             /** Skuclusterid */
             skuClusterId: string;
         };
+        /** Progress */
+        Progress: {
+            /** Rated */
+            rated: number;
+            /** Total */
+            total: number;
+        };
         /** Promo */
         Promo: {
             /** Enddate */
@@ -4052,6 +4683,20 @@ export interface components {
              * @enum {string}
              */
             type: "none" | "percent_discount" | "price_cut" | "free_shipping" | "bundle";
+        };
+        /** RatingInput */
+        RatingInput: {
+            /**
+             * Choice
+             * @enum {string}
+             */
+            choice: "left" | "right" | "tie";
+            /** Looksai */
+            looksAi: components["schemas"]["LooksAiAnswer"][];
+            /** Pairid */
+            pairId: string;
+            /** Segment */
+            segment?: ("umkm_seller" | "instagram_user" | "other") | null;
         };
         /** ReadLinks */
         ReadLinks: {
@@ -4295,6 +4940,15 @@ export interface components {
             packId?: string | null;
             /** Ruleid */
             ruleId?: string | null;
+        };
+        /** ResultItem */
+        ResultItem: {
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            };
+            /** Thumbnails */
+            thumbnails: components["schemas"]["Thumbnail"][];
         };
         /**
          * RuleConfirmation
@@ -4545,6 +5199,19 @@ export interface components {
             /** Subjectid */
             subjectId?: string | null;
         };
+        /** RunTrace */
+        RunTrace: {
+            /** Portalurl */
+            portalUrl: string | null;
+            /** Runid */
+            runId: string;
+            /** Spans */
+            spans: components["schemas"]["TraceSpan"][];
+            /** Traceid */
+            traceId: string;
+            /** Truncated */
+            truncated: boolean;
+        };
         /** RunView */
         RunView: {
             /** Createdat */
@@ -4579,6 +5246,22 @@ export interface components {
             right: number;
             /** Top */
             top: number;
+        };
+        /** ScheduleInput */
+        ScheduleInput: {
+            /** Paused */
+            paused: boolean;
+        };
+        /** ScheduleView */
+        ScheduleView: {
+            /** Cron */
+            cron: string;
+            /** Nextat */
+            nextAt: string | null;
+            /** Paused */
+            paused: boolean;
+            /** Timezone */
+            timezone: string;
         };
         /** SectionState */
         SectionState: {
@@ -4675,6 +5358,15 @@ export interface components {
             paletteSpreadDeltaE: number | null;
             /** Presetmatch */
             presetMatch: number | null;
+        };
+        /** SessionPair */
+        SessionPair: {
+            /** Asklooksai */
+            askLooksAi: string[];
+            left: components["schemas"]["Stimulus"];
+            /** Pairid */
+            pairId: string;
+            right: components["schemas"]["Stimulus"];
         };
         /** SimilarItem */
         SimilarItem: {
@@ -4797,6 +5489,52 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** StartEvalRun */
+        StartEvalRun: {
+            /** Datasetversion */
+            datasetVersion?: string | null;
+            /**
+             * Suite
+             * @enum {string}
+             */
+            suite: "full" | "must_refuse";
+        };
+        /** Stimulus */
+        Stimulus: {
+            /** Stimulusid */
+            stimulusId: string;
+            /** Url */
+            url: string;
+        };
+        /** StudyList */
+        StudyList: {
+            /** Items */
+            items: components["schemas"]["StudySummary"][];
+        };
+        /** StudySession */
+        StudySession: {
+            /** Done */
+            done: boolean;
+            pair: components["schemas"]["SessionPair"] | null;
+            progress: components["schemas"]["Progress"];
+            /** Studytitle */
+            studyTitle: string;
+        };
+        /** StudySummary */
+        StudySummary: {
+            /** Completedraters */
+            completedRaters: number;
+            /** Raters */
+            raters: number;
+            /** State */
+            state: string;
+            /** Studyid */
+            studyId: string;
+            /** Sufficient */
+            sufficient: boolean;
+            /** Title */
+            title: string;
+        };
         /** StyleMemoryPreview */
         StyleMemoryPreview: {
             /** Enabled */
@@ -4877,6 +5615,13 @@ export interface components {
             /** Locale */
             locale?: ("id" | "en") | null;
         };
+        /** Thumbnail */
+        Thumbnail: {
+            /** Channelid */
+            channelId: string;
+            /** Url */
+            url: string;
+        };
         /** TonePatch */
         TonePatch: {
             /** Emojimax */
@@ -4906,6 +5651,30 @@ export interface components {
             idrActual: number;
             /** Waiting */
             waiting: number;
+        };
+        /** TraceSpan */
+        TraceSpan: {
+            /** Attributes */
+            attributes: {
+                [key: string]: string | number | boolean | string[];
+            };
+            /** Durationms */
+            durationMs: number;
+            /** Name */
+            name: string;
+            /** Parentid */
+            parentId: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "jr-web" | "jr-api" | "jr-mcp" | "foundry" | "other";
+            /** Spanid */
+            spanId: string;
+            /** Start */
+            start: string;
+            /** Success */
+            success: boolean;
         };
         /**
          * UpdateAssetRequest
@@ -9293,6 +10062,1997 @@ export interface operations {
             };
         };
     };
+    listCalibrationSets: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createCalibrationSet: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSet"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    exportCalibrationSet: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                setId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    harvestCalibrationImages: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                setId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Harvest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    addCalibrationImage: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                setId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_addCalibrationImage"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    labelCalibrationImage: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                setId: string;
+                imageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GateLabelInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getEvalOverview: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalOverview"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    addHumanLabel: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                resultId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HumanLabelInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listEvalRuns: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                suite?: string | null;
+            };
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalRunPage"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    startEvalRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartEvalRun"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalRunAccepted"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getEvalRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                evalRunId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalRunView"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancelEvalRun: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                evalRunId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalRunRow"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    streamEvalRunEvents: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Last-Event-ID"?: string | null;
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                evalRunId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description text/event-stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "text/event-stream": string;
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listEvalResults: {
+        parameters: {
+            query?: {
+                engineId?: string | null;
+            };
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                evalRunId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalResultPage"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setEvalSchedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleView"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listStudies: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyList"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createStudy: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStudy"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getStudy: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                studyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generateRawBaseline: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                studyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    uploadCanvaStimulus: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                studyId: string;
+                briefId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_uploadCanvaStimulus"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    closeStudy: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                studyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    issueInvites: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                studyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueInvites"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssuedInvites"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    revokeInvite: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                studyId: string;
+                raterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    openStudy: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                studyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getRunTrace: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunTrace"];
+                };
+            };
+            /** @description Error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getPlannerCalendar: {
         parameters: {
             query?: {
@@ -12355,6 +15115,201 @@ export interface operations {
             };
             /** @description Error */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    submitRating: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Opaque invite token (43 base64url characters), looked up by SHA-256. */
+                "X-JR-Study-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RatingInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudySession"];
+                };
+            };
+            /** @description Error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getStudySession: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Opaque invite token (43 base64url characters), looked up by SHA-256. */
+                "X-JR-Study-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudySession"];
+                };
+            };
+            /** @description Error */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Error */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

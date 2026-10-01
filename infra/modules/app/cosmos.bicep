@@ -3,6 +3,8 @@ param envName string
 param tags object
 @description('[{principalId, scope: db | account}] Cosmos DB Built-in Data Contributor (SQL role)')
 param dataContributors array
+@description('[{principalId, scope: db | account}] Cosmos DB Built-in Data Reader (SQL role), 016')
+param dataReaders array = []
 
 var hpk = { paths: ['/tenantId', '/id'], kind: 'MultiHash', version: 2 }
 var containers = [
@@ -70,6 +72,22 @@ resource sqlRoles 'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2024
   properties: {
     principalId: c.principalId
     roleDefinitionId: dataContributorRoleId
+    scope: c.scope == 'db' ? '${account.id}/dbs/jr' : account.id
+  }
+}]
+
+// 016: Cosmos DB Built-in Data Reader for the CI identity (post-deploy eval gate wait).
+var dataReaderRoleId = '${account.id}/sqlRoleDefinitions/00000000-0000-0000-0000-000000000001'
+
+var readers = filter(dataReaders, c => !empty(c.principalId))
+
+resource sqlReaderRoles 'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2024-11-15' = [for c in readers: {
+  parent: account
+  name: guid(account.id, c.principalId, dataReaderRoleId, c.scope)
+  dependsOn: [db]
+  properties: {
+    principalId: c.principalId
+    roleDefinitionId: dataReaderRoleId
     scope: c.scope == 'db' ? '${account.id}/dbs/jr' : account.id
   }
 }]

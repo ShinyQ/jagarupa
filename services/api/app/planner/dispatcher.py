@@ -27,7 +27,7 @@ from app.campaign.models import CampaignBrief
 from app.campaign.profile import resolve_profile
 from app.core.errors import JrError
 from app.core.ids import iso, ulid
-from app.core.telemetry import span
+from app.core.telemetry import set_attrs, span
 from app.db.errors import PreconditionFailed
 from app.planner import estimate, notify, reconcile
 from app.planner.core import SCHEDULABLE, iso_at
@@ -127,7 +127,7 @@ class PlanDispatcher:
                             admitted += 1
                     except Exception:  # noqa: BLE001 - one plan never blocks the others
                         logger.exception("planner dispatch failed for plan %s", plan_id)
-                current.set_attribute("jagarupa.items", admitted)
+                set_attrs(current, items=admitted)
             if self.reminders is not None:
                 try:
                     await self.reminders.run()
@@ -279,8 +279,8 @@ class PlanDispatcher:
                 logger.exception("planner admission failed for plan %s", plan_id)
                 code = "INTERNAL_ERROR"
             if run_id:
-                current.set_attribute("jagarupa.run", run_id)
-            current.set_attribute("jagarupa.outcome", "queued" if run_id else (code or "failed"))
+                set_attrs(current, run=run_id)
+            set_attrs(current, outcome="queued" if run_id else (code or "failed"))
         attention: list[dict[str, Any]] = []
         stop: list[str] = []
 

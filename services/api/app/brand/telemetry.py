@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 from opentelemetry import trace
 
 from app.core.telemetry import set_attrs, span
+from app.telemetry.spans import record_cost, set_canonical
 
 if TYPE_CHECKING:
     from app.brand.ai import ModelResult, Usage
@@ -49,14 +50,25 @@ def brandkit_span(
 def record_model(
     current: trace.Span, result: ModelResult | None, usage: Usage | None = None
 ) -> None:
+    """Text model attributes (016 FR-038): deployment, model, effort, tokens and the estimated
+    cost of the call."""
     used = result.usage if result is not None else usage
     set_attrs(
         current,
         deployment=result.deployment if result else None,
-        effort=result.effort if result else None,
+        effort=result.effort or None if result else None,
         fallback=result.fallback_used if result else None,
         usage_calls=used.calls if used else None,
         input_tokens=used.inputTokens if used else None,
         output_tokens=used.outputTokens if used else None,
         reasoning_tokens=used.reasoningTokens if used else None,
     )
+    if result is None:
+        return
+    from app.campaign.agents import TOKEN_PRICES_USD
+
+    set_canonical(current, gen_ai__request__model=result.model or None)
+    prices = TOKEN_PRICES_USD.get(result.deployment)
+    if prices is not None:
+        usd = (used.inputTokens * prices[0] + used.outputTokens * prices[1]) / 1e6
+        record_cost(current, usd, "estimate", deployment=result.deployment)

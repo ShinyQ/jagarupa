@@ -15,7 +15,7 @@ from datetime import date, timedelta
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
-from app.core.telemetry import span
+from app.core.telemetry import set_attrs, span
 from app.planner import notify, occurrences
 from app.tenancy.context import TenantContext
 
@@ -38,7 +38,7 @@ class ReminderJob:
                     sent += await self.run_tenant(tenant_id, force=force)
                 except Exception:  # noqa: BLE001 - one tenant never stops the others
                     logger.exception("planner reminders failed for a tenant")
-            current.set_attribute("jagarupa.items", sent)
+            set_attrs(current, items=sent)
         return sent
 
     async def run_tenant(self, tenant_id: str, *, force: bool = False) -> int:

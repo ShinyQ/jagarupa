@@ -10,9 +10,10 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 
 from pydantic import AliasChoices, Field, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
 
@@ -57,8 +58,6 @@ class Settings(BaseSettings):
 
     # Sign-in and tenancy
     seller_allowlist: str = ""
-    # 013 platform operators (user ids, comma separated); 010 operator audit reads require it.
-    platform_ops_allowlist: str = ""
     demo_login_enabled: bool = True
 
     # Image engines (constitution IX, feature 005). Engine ids follow the 002 engine list; the
@@ -159,6 +158,25 @@ class Settings(BaseSettings):
 
     # Observability
     applicationinsights_connection_string: str = ""
+    log_analytics_workspace_id: str = ""
+    # Git SHA of the running api image (Dockerfile build arg); keys the post-deploy eval gate.
+    code_version: str = ""
+
+    # Evaluation (feature 016). The eval tenant comes only from this setting (never a request).
+    eval_tenant_id: str = "t-jr-eval"
+    eval_schedule_cron: str = "0 2 * * 1"
+    eval_schedule_tz: str = "Asia/Jakarta"
+    eval_max_image_calls: int = Field(default=180, ge=0, le=500)
+    eval_max_usd: float = Field(default=10.0, ge=0, le=50)
+    eval_max_duration_s: int = Field(default=10800, ge=60, le=21600)
+    eval_foundry_enabled: bool = False
+    eval_judge_deployment: str = "vision-judge"
+    eval_sensitive_data: bool = False
+    eval_gate_drill: bool = False
+    eval_scheduler_enabled: bool = True
+    eval_root: Path = SERVICE_ROOT / "evals"
+    # Platform operators (013 allowlist, 016 guard): Entra object ids or api user ids, comma list.
+    platform_ops_allowlist: Annotated[list[str], NoDecode] = Field(default_factory=list)
 
     # Configuration data
     platform_config_path: Path = SERVICE_ROOT / "config" / "platform.yaml"
@@ -169,6 +187,22 @@ class Settings(BaseSettings):
     library_config_path: Path = SERVICE_ROOT / "config" / "library.yaml"
     campaign_profile_path: Path = SERVICE_ROOT / "config" / "campaign_profile.yaml"
     campaign_brief_catalog_path: Path = SERVICE_ROOT / "config" / "brief_catalog.yaml"
+
+    @field_validator("platform_ops_allowlist", mode="before")
+    @classmethod
+    def _ops_allowlist(cls, value: object) -> list[str]:
+        if value is None:
+            return []
+        if isinstance(value, str):
+            return _csv(value)
+        return [str(v).strip() for v in value if str(v).strip()]  # type: ignore[union-attr]
+
+    @field_validator("eval_judge_deployment")
+    @classmethod
+    def _judge_deployment(cls, value: str) -> str:
+        if value.strip() != "vision-judge":
+            raise ValueError("EVAL_JUDGE_DEPLOYMENT must be vision-judge (016 FR-022)")
+        return value.strip()
 
     @field_validator("chat_reasoning_effort")
     @classmethod
@@ -208,6 +242,7 @@ class Settings(BaseSettings):
             "AOAI_DEPLOYMENT_KB_MODEL": self.aoai_deployment_kb_model,
             "GUARDIAN_FIRST_PASS_DEPLOYMENT": self.guardian_first_pass_deployment,
             "IMAGE_DEPLOYMENTS": self.image_deployments,
+            "EVAL_JUDGE_DEPLOYMENT": self.eval_judge_deployment,
         }
         for key, value in os.environ.items():
             if key.startswith(("AOAI_DEPLOYMENT_", "AOAI_MODEL_")):

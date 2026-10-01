@@ -153,6 +153,10 @@ async def resolve_tenant_context(
     ctx = TenantContext.for_member(
         tenant, caller.user_id, list(membership.roles), caller.demo, caller.request_id
     )
+    # 016: request contexts are never system contexts and never act for the eval tenant; only
+    # `app.eval.context.EvalContext` builds those, from server configuration.
+    if ctx.system or ctx.tenant_id == settings.eval_tenant_id:
+        raise JrError("TENANT_FORBIDDEN")
     if ctx.demo and method not in READ_METHODS and not demo_may_write(method, route):
         await services.audit.record(
             ctx, "demo.refused", target=f"{method} {route}", after={"layer": "api"}

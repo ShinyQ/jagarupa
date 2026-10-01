@@ -27,6 +27,9 @@ services:
       context: .
       platform: linux/amd64
       tag: ${JR_IMAGE_TAG}
+      # 016: the image knows its git SHA (CODE_VERSION) so the post-deploy eval gate keys on it.
+      buildArgs:
+        - CODE_VERSION=${JR_IMAGE_TAG}
       remoteBuild: false
   mcp:
     project: services/mcp

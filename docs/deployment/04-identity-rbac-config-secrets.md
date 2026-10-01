@@ -16,6 +16,10 @@
 > - **M9 ordering:** the tenant key secrets are created by post-provision step `34-mcp-tenant-keys.py` after the first deployment, and a secret-scoped assignment needs the secret. Bicep adds M9 only when `JR_MCP_TENANT_KEYS_READY=true` (set by step 34), so the second `azd provision` grants it; `grant-rbac.sh` always lists M9 and reports `WAIT` until the secret exists. Until then the MCP server rejects connection callers (workflow calls are unaffected).
 > - Role catalog addition: Key Vault Crypto User `12338af0-0e69-4776-bea7-57ae8d297424`.
 
+> **As built (feature 016, eval and observability).**
+> - **Added A14:** `id-jr-api` **Log Analytics Reader** (`73c42c96-874c-492b-b04d-ab87d138a893`) on workspace `log-jr-{env}` (plan kind `workspace`, module `infra/modules/rbac/loganalytics.bicep`), for the operator trace view (`GET /api/v1/ops/traces/{runId}` queries by operation id). ARM row, so gated by `JR_DEPLOY_ROLE_ASSIGNMENTS` / `grant-rbac.sh` like the others; the pipeline identity's conditioned RBAC Administrator now lists this role id (`create-pipeline-identity.sh`, re-run it once).
+> - **Added G5:** `sp-jr-gh-dev` **Cosmos DB Built-in Data Reader** (SQL role `00000000-0000-0000-0000-000000000001`) on `/dbs/jr` (`cosmos.bicep` `dataReaders`, from `JR_CI_PRINCIPAL_ID`), so `deploy.yml` can wait for the post-deploy eval gate (`scripts.eval_gate_wait`). Cosmos SQL row: always created by Bicep; `grant-rbac.sh` also ensures it.
+
 ## TL;DR
 
 - **Keyless everywhere.** Apps authenticate with their own user-assigned identity (`id-jr-api`, `id-jr-mcp`, `id-jr-web`) through `DefaultAzureCredential` + `AZURE_CLIENT_ID`. All AI, Search, Cosmos and Storage resources have local auth disabled.
@@ -65,6 +69,8 @@ All ARM assignments are created in Bicep (`infra/modules/rbac/all.bicep`), named
 | User Access Administrator | `18d7d88d-d35e-4fb5-a5c3-7773c20a72d9` | ARM |
 | Role Based Access Control Administrator | `f58310d9-a9f6-439a-9e8d-f62e7b41a168` | ARM (supports conditions) |
 | Cosmos DB Built-in Data Contributor | `00000000-0000-0000-0000-000000000002` | **Cosmos SQL role definition** (not ARM) |
+| Cosmos DB Built-in Data Reader | `00000000-0000-0000-0000-000000000001` | **Cosmos SQL role definition** (not ARM), 016 |
+| Log Analytics Reader | `73c42c96-874c-492b-b04d-ab87d138a893` | ARM, workspace queries (016) |
 
 ### 2.2 Assignments
 
@@ -82,6 +88,7 @@ All ARM assignments are created in Bicep (`infra/modules/rbac/all.bicep`), named
 | A10 | `id-jr-api` | Key Vault Secrets User | secret `mcp-api-key` (secret-level scope) | Container Apps Key Vault reference for `MCP_API_KEY` |
 | A11 | `id-jr-api` | AcrPull | `crjr{env}{token}` | Image pull |
 | A13 | `id-jr-api` | Key Vault Crypto User | key `mcp-tenant-context-signer` (key-level scope) | 011: sign tenant context tokens (ES256) for workflow MCP calls |
+| A14 | `id-jr-api` | Log Analytics Reader | workspace `log-jr-{env}` | 016: operator trace view reads `AppRequests` / `AppDependencies` by operation id (`LOG_ANALYTICS_WORKSPACE_ID`) |
 | M1 to M5 | `id-jr-mcp` | removed by 011 | | Blob, Search and Cosmos data roles; the MCP server reaches data only through the api internal tool routes |
 | M6 | `id-jr-mcp` | Key Vault Secrets User | secret `mcp-api-key` | Validate inbound workflow `x-api-key` |
 | M7 | `id-jr-mcp` | AcrPull | `crjr{env}{token}` | Image pull |
@@ -103,6 +110,7 @@ All ARM assignments are created in Bicep (`infra/modules/rbac/all.bicep`), named
 | G1 | GitHub OIDC identity | Contributor | subscription (RG is created at subscription scope) or pre-created `RG-RnD-JagaRupa` | `azd provision` |
 | G2 | GitHub OIDC identity | Role Based Access Control Administrator, **conditioned** to the role IDs in 2.1 | `RG-RnD-JagaRupa` | Create the Bicep role assignments; replaces azd's default `User Access Administrator` |
 | G3 | GitHub OIDC identity | D2, D3, D6, D7 equivalents (`principalType: ServicePrincipal`, via `ciPrincipalId`) | same as D rows | `postprovision` in CI |
+| G5 | GitHub OIDC identity (`sp-jr-gh-dev`) | Cosmos DB Built-in Data Reader (SQL role assignment) | `cosmos-jr-{env}` data scope `/dbs/jr` | 016: `deploy.yml` eval gate step reads `eval_gate` `eg-<sha>` in `tenants` partition `_platform` |
 
 Notes:
 

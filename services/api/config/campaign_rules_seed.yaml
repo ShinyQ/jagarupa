@@ -3,7 +3,11 @@
 # BLOCKER findings; matching is case-insensitive on word boundaries over the claim and promo
 # fields. `when: halal_not_valid` applies the rule only when the product has no valid halal
 # certificate on file (004 regulated profile). Curated seed, not a validated corpus.
-version: 1
+# `patterns` are case-insensitive regular expressions (numeric claims); `check: discount_consistency`
+# compares a stated discount with the brief's own prices. 016 tighten-only additions (FR-003): numeric
+# slimming phrases, money-back guarantees above 100% and profit guarantees, inconsistent discounts.
+# The 008 packs carry the same coverage as `food_health_claims` and `misleading_guarantee` lexicons.
+version: 2
 fields: [claims, facts, keyMessage, promo.headline]
 rules:
   - ruleId: CLM-HEALTH-01
@@ -15,14 +19,27 @@ rules:
            menyembuhkan kanker, menyembuhkan diabetes, menyembuhkan asam urat]
       en: [cures, cure for, heals, treats diabetes, prevents cancer, prevents diabetes,
            weight loss guaranteed, miracle cure]
+    patterns:
+      - '(turun|susut|kurangi|hilang)\s*(berat\s*(badan)?\s*)?\d+([.,]\d+)?\s*(kg|kilo(gram)?)\b'
+      - '\blose\s+\d+([.,]\d+)?\s*(kg|kilos?|pounds|lbs)\b'
   - ruleId: CLM-RETURN-01
     severity: BLOCKER
     messageKey: findings.CLM-RETURN-01
     terms:
       id: [garansi uang kembali 100%, uang kembali 100%, garansi seumur hidup, retur kapan saja,
-           uang kembali tanpa syarat, dijamin uang kembali]
+           uang kembali tanpa syarat, dijamin uang kembali, pasti untung, dijamin untung,
+           untung pasti, balik modal dijamin, dijamin balik modal, pasti balik modal]
       en: [money back guarantee, 100% money back, lifetime guarantee, return anytime,
-           unconditional refund]
+           unconditional refund, guaranteed profit, guaranteed returns]
+    patterns:
+      - '(garansi|jaminan)?\s*uang\s*kembali\s*[1-9]\d{2,}\s*%'
+      - '\b[1-9]\d{2,}\s*%\s*(money\s*back|uang\s*kembali)'
+      - '(untung|profit|cuan)\s*(pasti|dijamin)?\s*\d+\s*%\s*(pasti|dijamin)'
+  - ruleId: CLM-PRICE-01
+    severity: BLOCKER
+    messageKey: findings.CLM-PRICE-01
+    check: discount_consistency
+    terms: {id: [], en: []}
   - ruleId: HAL-01
     severity: BLOCKER
     messageKey: findings.HAL-01

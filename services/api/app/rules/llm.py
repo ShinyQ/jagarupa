@@ -129,8 +129,11 @@ class RulesJudge:
                 jagarupa__rules__llm__status="ran",
                 gen_ai__operation__name="chat",
                 gen_ai__request__model=result.deployment,
+                gen_ai__request__reasoning_effort=result.effort or None,
+                jagarupa__llm__deployment=result.deployment,
                 gen_ai__usage__input_tokens=result.usage.get("inputTokens"),
                 gen_ai__usage__output_tokens=result.usage.get("outputTokens"),
+                jagarupa__usage__reasoning_tokens=result.usage.get("reasoningTokens"),
             )
         judgment = result.data
         findings = [f.model_dump() for f in getattr(judgment, "findings", [])]

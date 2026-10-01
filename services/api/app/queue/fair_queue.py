@@ -4,15 +4,24 @@ Virtual-time weighted fair queuing: each ticket gets `finish = max(vt, last_fini
 1/weight`; the eligible ticket (its tenant below `maxActiveRuns`) with the smallest finish time is
 dispatched when a global slot is free. Waiting tickets are told their 1-based position.
 In-process only (single api replica); queued runs are failed on restart (R9).
+
+016 background priority (FR-013): tickets of background tenants (the eval tenant) get
+`priority="background"`; they are dispatched only when no normal ticket waits, and at most one
+background ticket is active at a time. Normal tickets keep the weighted fair order among themselves.
 """
 
 from __future__ import annotations
 
 import asyncio
 import itertools
+from collections.abc import Iterable
 from dataclasses import dataclass, field
+from typing import Literal
 
 from app.core.errors import JrError
+
+Priority = Literal["normal", "background"]
+MAX_ACTIVE_BACKGROUND = 1
 
 
 @dataclass(eq=False)
@@ -27,11 +36,15 @@ class Ticket:
     granted: asyncio.Event = field(default_factory=asyncio.Event)
     changed: asyncio.Event = field(default_factory=asyncio.Event)
     state: str = "new"  # new, waiting, active, done
+    priority: Priority = "normal"
 
 
 class FairQueue:
-    def __init__(self, global_concurrency: int = 2) -> None:
+    def __init__(
+        self, global_concurrency: int = 2, background_tenants: Iterable[str] = ()
+    ) -> None:
         self.global_concurrency = global_concurrency
+        self.background_tenants = frozenset(background_tenants)
         self._waiting: list[Ticket] = []
         self._active: dict[str, set[Ticket]] = {}
         self._last_finish: dict[str, float] = {}
@@ -48,12 +61,21 @@ class FairQueue:
     def active_count(self, tenant_id: str) -> int:
         return len(self._active.get(tenant_id, ()))
 
+    @property
+    def active_background(self) -> int:
+        return sum(
+            1 for s in self._active.values() for t in s if t.priority == "background"
+        )
+
     def enqueue(self, ticket: Ticket, max_queued: int) -> int:
         """Place a ticket; returns 0 when it starts at once, else its waiting position."""
+        if ticket.tenant_id in self.background_tenants:
+            ticket.priority = "background"
         can_start_now = (
             not self._waiting
             and self.active_total < self.global_concurrency
             and self.active_count(ticket.tenant_id) < ticket.max_active
+            and (ticket.priority == "normal" or self.active_background < MAX_ACTIVE_BACKGROUND)
         )
         if not can_start_now and self.waiting_count(ticket.tenant_id) >= max_queued:
             raise JrError("QUEUE_FULL", details={"maxQueuedRuns": max_queued})
@@ -77,9 +99,21 @@ class FairQueue:
 
     cancel = release
 
+    def _eligible(self) -> list[Ticket]:
+        normal = [t for t in self._waiting if t.priority == "normal"]
+        if normal:
+            return [t for t in normal if self.active_count(t.tenant_id) < t.max_active]
+        if self.active_background >= MAX_ACTIVE_BACKGROUND:
+            return []
+        return [t for t in self._waiting if self.active_count(t.tenant_id) < t.max_active]
+
+    @staticmethod
+    def _rank(ticket: Ticket) -> tuple[int, float, int]:
+        return (0 if ticket.priority == "normal" else 1, ticket.finish, ticket.order)
+
     def _dispatch(self) -> None:
         while self.active_total < self.global_concurrency:
-            eligible = [t for t in self._waiting if self.active_count(t.tenant_id) < t.max_active]
+            eligible = self._eligible()
             if not eligible:
                 break
             chosen = min(eligible, key=lambda t: (t.finish, t.order))
@@ -90,7 +124,7 @@ class FairQueue:
             self._active.setdefault(chosen.tenant_id, set()).add(chosen)
             chosen.granted.set()
             chosen.changed.set()
-        ordered = sorted(self._waiting, key=lambda t: (t.finish, t.order))
+        ordered = sorted(self._waiting, key=self._rank)
         for index, ticket in enumerate(ordered, start=1):
             if ticket.position != index:
                 ticket.position = index

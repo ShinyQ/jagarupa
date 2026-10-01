@@ -1,6 +1,6 @@
 """Playbook spans `jr.playbook.retrieve` and `jr.playbook.ask` (FR-085, constitution X).
 
-Whitelisted `jagarupa.*` attributes only: ids, enums and numbers. No question, answer or passage
+Registry (016) `jagarupa.*` attributes only: ids, enums and numbers. No question, answer or passage
 text ever reaches a span or a log line.
 """
 
@@ -13,56 +13,34 @@ from typing import Any
 
 from opentelemetry import trace
 
+from app.telemetry.spans import canonical_attributes
+
 _tracer = trace.get_tracer("jagarupa.api.playbook")
 
-ALLOWED = frozenset(
-    {
-        "jagarupa.tenant",
-        "jagarupa.run",
-        "jagarupa.stage",
-        "jagarupa.knowledge_base",
-        "jagarupa.effort",
-        "jagarupa.mode",
-        "jagarupa.model",
-        "jagarupa.status",
-        "jagarupa.fallback",
-        "jagarupa.latency_ms",
-        "jagarupa.documents",
-        "jagarupa.dropped",
-        "jagarupa.rule_ids",
-        "jagarupa.cache_hits",
-        "jagarupa.question_length",
-        "jagarupa.language",
-        "jagarupa.citations",
-        "jagarupa.tool_calls",
-        "jagarupa.tool_refused",
-        "jagarupa.notices",
-        "jagarupa.outcome",
-        "jagarupa.reason_code",
-    }
-)
+# Playbook short names and their canonical registry names (016); others map to `jagarupa.<name>`.
+NAMES = {
+    "status": "jagarupa.playbook.status",
+    "knowledge_base": "jagarupa.playbook.knowledge_base",
+    "effort": "jagarupa.playbook.effort",
+    "mode": "jagarupa.playbook.mode",
+    "model": "gen_ai.request.model",
+    "fallback": "jagarupa.playbook.fallback",
+    "documents": "jagarupa.playbook.documents",
+    "dropped": "jagarupa.playbook.dropped",
+    "rule_count": "jagarupa.playbook.rule_count",
+    "question_length": "jagarupa.playbook.question_length",
+    "language": "jagarupa.locale",
+    "citations": "jagarupa.playbook.citations",
+    "tool_calls": "jagarupa.playbook.tool_calls",
+    "tool_refused": "jagarupa.playbook.tool_refused",
+    "notices": "jagarupa.playbook.notices",
+}
 MAX_VALUE_CHARS = 64
 
 
-def _clean(key: str, value: Any) -> Any:
-    if key not in ALLOWED:
-        raise ValueError(f"Span attribute '{key}' is not an allowed playbook attribute")
-    if isinstance(value, bool | int | float):
-        return value
-    text = str(value)
-    if len(text) > MAX_VALUE_CHARS or " " in text.strip() or "://" in text or "\n" in text:
-        return "[redacted]"
-    return text
-
-
 def attrs(**values: Any) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    for key, value in values.items():
-        if value is None:
-            continue
-        name = "jagarupa." + key
-        out[name] = _clean(name, value)
-    return out
+    named = {NAMES.get(key, f"jagarupa.{key}"): value for key, value in values.items()}
+    return canonical_attributes(named, max_chars=MAX_VALUE_CHARS, allow_spaces=False)
 
 
 @contextmanager

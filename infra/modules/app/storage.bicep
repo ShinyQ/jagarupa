@@ -49,6 +49,32 @@ resource cont 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05
   properties: { publicAccess: 'None' }
 }]
 
+// 016 FR-031: eval result files (assets/platform/eval/runs/<evalRunId>/) are kept 365 days at most.
+resource lifecycle 'Microsoft.Storage/storageAccounts/managementPolicies@2023-05-01' = {
+  parent: st
+  name: 'default'
+  properties: {
+    policy: {
+      rules: [
+        {
+          name: 'jr-eval-runs-365d'
+          enabled: true
+          type: 'Lifecycle'
+          definition: {
+            filters: {
+              blobTypes: ['blockBlob']
+              prefixMatch: ['assets/platform/eval/runs/']
+            }
+            actions: {
+              baseBlob: { delete: { daysAfterModificationGreaterThan: 365 } }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+
 output id string = st.id
 output name string = st.name
 output blobEndpoint string = st.properties.primaryEndpoints.blob

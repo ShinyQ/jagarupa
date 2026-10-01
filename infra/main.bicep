@@ -40,6 +40,8 @@ param apiAppId string = ''
 param webAppClientId string = ''
 param sellerAllowlist string = ''
 param demoLoginEnabled bool = true
+@description('016: comma list of Entra object ids or user ids allowed into the operator area (/ops); empty disables it')
+param platformOpsAllowlist string = ''
 
 // ---------- Models ----------
 @allowed(['GlobalStandard', 'DataZoneStandard'])
@@ -123,6 +125,7 @@ var roles = {
   kvSecretsOfficer: 'b86a8fe4-44ce-4948-aee5-eccb2c155cd7'
   kvCryptoUser: '12338af0-0e69-4776-bea7-57ae8d297424'
   acrPull: '7f951dda-4ed3-4680-a7ca-43fe172d538d'
+  logAnalyticsReader: '73c42c96-874c-492b-b04d-ab87d138a893'
 }
 
 // ================= Tier 1: app and data (Indonesia Central) =================
@@ -183,6 +186,10 @@ module cosmos 'modules/app/cosmos.bicep' = {
       { principalId: identities.outputs.apiPrincipalId, scope: 'db' }
       { principalId: principalId, scope: 'account' }
       { principalId: ciPrincipalDistinct, scope: 'account' }
+    ]
+    // 016 (G5): sp-jr-gh-dev reads eval_gate docs for the post-deploy gate wait (scripts.eval_gate_wait).
+    dataReaders: [
+      { principalId: ciPrincipalId, scope: 'db' }
     ]
   }
 }
@@ -313,8 +320,7 @@ var trustedCallerOids = join(
 )
 
 // ================= Role assignment plan (contracts/role-matrix.md) =================
-// kind: cognitive | project | search | storage | container | kv | secret | key | acr
-// kind: cognitive | project | search | storage | container | kv | secret | acr
+// kind: cognitive | project | search | storage | container | kv | secret | key | acr | workspace
 var accountNames = {
   eus2: 'ai-jr-eus2-${resourceToken}'
   eus: 'ai-jr-eus-${resourceToken}'
@@ -322,6 +328,7 @@ var accountNames = {
 var storageName = 'stjr${environmentName}${resourceToken}'
 var vaultName = 'kv-jr-${environmentName}-${take(resourceToken, 5)}'
 var registryName = 'crjr${environmentName}${resourceToken}'
+var workspaceName = 'log-jr-${environmentName}'
 var searchName = 'srch-jr-${environmentName}-${resourceToken}'
 var projectName = 'proj-jr-${environmentName}'
 var signerKeyName = 'mcp-tenant-context-signer'
@@ -343,6 +350,8 @@ var appPlan = [
   { ref: 'A12', kind: 'acr', target: registryName, sub: '', principalId: apiP, principalType: sp, roleId: roles.acrPull }
   // 011: the api signs tenant context tokens; the MCP server reads the public key only.
   { ref: 'A13', kind: 'key', target: vaultName, sub: signerKeyName, principalId: apiP, principalType: sp, roleId: roles.kvCryptoUser }
+  // 016: the operator trace view queries log-jr-{env} by operation id (app/eval/traces.py).
+  { ref: 'A14', kind: 'workspace', target: workspaceName, sub: '', principalId: apiP, principalType: sp, roleId: roles.logAnalyticsReader }
   // 011 removed M1 to M5 (Blob, Search, Cosmos): the MCP server reaches data only through the api internal tool routes.
   { ref: 'M6', kind: 'secret', target: vaultName, sub: 'mcp-api-key', principalId: mcpP, principalType: sp, roleId: roles.kvSecretsUser }
   { ref: 'M7', kind: 'acr', target: registryName, sub: '', principalId: mcpP, principalType: sp, roleId: roles.acrPull }
@@ -430,6 +439,11 @@ module rbacSearch 'modules/rbac/search.bicep' = if (deployRoleAssignments) {
   params: { searchName: search.outputs.name, plan: roleAssignmentPlan }
 }
 
+module rbacLogAnalytics 'modules/rbac/loganalytics.bicep' = if (deployRoleAssignments) {
+  name: 'jr-rbac-loganalytics'
+  params: { workspaceName: monitoring.outputs.workspaceName, plan: roleAssignmentPlan }
+}
+
 // ================= Container apps =================
 var kvUri = keyvault.outputs.uri
 var mcpSignerKeyId = '${kvUri}keys/${signerKeyName}'
@@ -477,6 +491,8 @@ module web 'modules/app/containerapp.bicep' = {
       { name: 'ENTRA_REDIRECT_URI', value: '${webOrigin}/api/auth/callback/azure-ad' }
       { name: 'ENTRA_ASSERTION_IDENTITY_CLIENT_ID', value: identities.outputs.webClientId }
       { name: 'OTEL_SERVICE_NAME', value: 'jr-web' }
+      // 016: operator area allowlist (the web sets the session flag only for Entra sign-ins on this list).
+      { name: 'PLATFORM_OPS_ALLOWLIST', value: platformOpsAllowlist }
       { name: 'NODE_ENV', value: 'production' }
     ])
   }
@@ -484,7 +500,7 @@ module web 'modules/app/containerapp.bicep' = {
 
 module api 'modules/app/containerapp.bicep' = {
   name: 'jr-app-api'
-  dependsOn: [rbacRegistry, rbacKeyVault, rbacStorage, rbacFoundry, rbacVision, rbacSearch, models]
+  dependsOn: [rbacRegistry, rbacKeyVault, rbacStorage, rbacFoundry, rbacVision, rbacSearch, rbacLogAnalytics, models]
   params: {
     location: locationApp
     tags: tags
@@ -568,8 +584,23 @@ module api 'modules/app/containerapp.bicep' = {
       { name: 'AZURE_KEY_VAULT_ENDPOINT', value: kvUri }
       { name: 'OTEL_SERVICE_NAME', value: 'jr-api' }
       { name: 'ENABLE_INSTRUMENTATION', value: 'true' }
-      { name: 'ENABLE_SENSITIVE_DATA', value: 'true' }
+      // 016 FR-039: prompts and responses stay out of spans in dev (EVAL_SENSITIVE_DATA opts the eval tenant in).
+      { name: 'ENABLE_SENSITIVE_DATA', value: 'false' }
       { name: 'OTEL_SEMCONV_STABILITY_OPT_IN', value: 'gen_ai_latest_experimental' }
+      // 016 eval and observability. CODE_VERSION is baked into the image (azure.yaml buildArgs), not set here,
+      // so an api-only azd deploy never leaves a stale value behind.
+      { name: 'EVAL_TENANT_ID', value: 't-jr-eval' }
+      { name: 'EVAL_SCHEDULE_CRON', value: '0 2 * * 1' }
+      { name: 'EVAL_SCHEDULE_TZ', value: 'Asia/Jakarta' }
+      { name: 'EVAL_MAX_IMAGE_CALLS', value: '180' }
+      { name: 'EVAL_MAX_USD', value: '10' }
+      { name: 'EVAL_MAX_DURATION_S', value: '10800' }
+      { name: 'EVAL_FOUNDRY_ENABLED', value: 'false' }
+      { name: 'EVAL_JUDGE_DEPLOYMENT', value: 'vision-judge' }
+      { name: 'EVAL_SENSITIVE_DATA', value: 'false' }
+      { name: 'LOG_ANALYTICS_WORKSPACE_ID', value: monitoring.outputs.workspaceCustomerId }
+      { name: 'APPLICATIONINSIGHTS_RESOURCE_ID', value: monitoring.outputs.appInsightsId }
+      { name: 'PLATFORM_OPS_ALLOWLIST', value: platformOpsAllowlist }
     ])
   }
 }
@@ -626,6 +657,8 @@ module alerts 'modules/ops/alerts.bicep' = {
     appInsightsId: monitoring.outputs.appInsightsId
     foundryId: foundry.outputs.id
     apiAppId: api.outputs.id
+    enabledEngineIds: enabledEngineIds
+    budgetAmount: budgetAmount
   }
 }
 
@@ -684,6 +717,7 @@ output AZURE_STORAGE_ACCOUNT_NAME string = storage.outputs.name
 output AZURE_KEY_VAULT_ENDPOINT string = keyvault.outputs.uri
 output AZURE_KEY_VAULT_NAME string = keyvault.outputs.name
 output AZURE_LOG_ANALYTICS_NAME string = monitoring.outputs.workspaceName
+output LOG_ANALYTICS_WORKSPACE_ID string = monitoring.outputs.workspaceCustomerId
 output APPLICATIONINSIGHTS_CONNECTION_STRING string = monitoring.outputs.appInsightsConnectionString
 output SERVICE_WEB_URI string = web.outputs.uri
 output SERVICE_WEB_NAME string = web.outputs.name
@@ -737,9 +771,11 @@ output JR_ROLE_ASSIGNMENT_PLAN array = map(roleAssignmentPlanAll, p => {
                     ? '${resourceId('Microsoft.Storage/storageAccounts', p.target)}/blobServices/default/containers/${p.sub}'
                     : p.kind == 'kv'
                         ? resourceId('Microsoft.KeyVault/vaults', p.target)
-                        : p.kind == 'secret'
-                            ? '${resourceId('Microsoft.KeyVault/vaults', p.target)}/secrets/${p.sub}'
-                            : p.kind == 'key'
-                                ? '${resourceId('Microsoft.KeyVault/vaults', p.target)}/keys/${p.sub}'
-                                : resourceId('Microsoft.ContainerRegistry/registries', p.target)
+                        : p.kind == 'workspace'
+                            ? resourceId('Microsoft.OperationalInsights/workspaces', p.target)
+                            : p.kind == 'secret'
+                                ? '${resourceId('Microsoft.KeyVault/vaults', p.target)}/secrets/${p.sub}'
+                                : p.kind == 'key'
+                                    ? '${resourceId('Microsoft.KeyVault/vaults', p.target)}/keys/${p.sub}'
+                                    : resourceId('Microsoft.ContainerRegistry/registries', p.target)
 })

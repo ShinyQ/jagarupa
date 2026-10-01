@@ -285,6 +285,10 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 3
+        },
+        "traceId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
         }
       }
     },

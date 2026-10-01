@@ -29,8 +29,9 @@ DATE = r"^\d{4}-\d{2}-\d{2}$"
 
 
 def _allowlist(services: Any) -> set[str]:
-    raw = getattr(services.settings, "platform_ops_allowlist", "") or ""
-    return {part.strip() for part in raw.split(",") if part.strip()}
+    raw = getattr(services.settings, "platform_ops_allowlist", None) or []
+    parts = raw.split(",") if isinstance(raw, str) else raw
+    return {part.strip() for part in parts if part.strip()}
 
 
 async def operator_context(

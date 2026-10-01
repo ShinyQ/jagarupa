@@ -807,7 +807,42 @@
     "APPROVAL_COMMENT_REQUIRED": "Pick at least one reason, and keep notes within the limit.",
     "APPROVAL_NOT_APPLICABLE": "This result does not need approval.",
     "APPROVAL_REVISION_INVALID": "The revision request does not match this brief.",
-    "APPROVAL_METHOD_REQUIRED": "Choose download, ZIP or share to approve these assets."
+    "APPROVAL_METHOD_REQUIRED": "Choose download, ZIP or share to approve these assets.",
+    "VOICE_DISABLED": "Voice brief is turned off. Please type instead.",
+    "VOICE_CONSENT_REQUIRED": "Please accept the voice brief notice first.",
+    "VOICE_CONSENT_VERSION": "The voice brief notice was updated. Please read and accept it again.",
+    "VOICE_LIMIT_REACHED": "The voice brief limit is reached. Wait a moment or try tomorrow.",
+    "VOICE_FORMAT_UNSUPPORTED": "This recording format is not supported. Try recording again.",
+    "VOICE_TOO_LARGE": "The recording is too large. Try a shorter one.",
+    "VOICE_TOO_SHORT": "The recording is too short. Hold the button while you talk.",
+    "VOICE_TOO_LONG": "The recording is too long; at most 60 seconds.",
+    "VOICE_NO_SPEECH": "No voice could be heard.",
+    "SPEECH_UNAVAILABLE": "The voice service is busy. Try again shortly or type instead.",
+    "VOICE_SAMPLE_FORBIDDEN": "The sample voice is for demo accounts only.",
+    "VOICE_BRIEF_STATE": "This step is not possible right now. Reload and try again.",
+    "VOICE_MAPPING_FAILED": "The voice brief could not be built; please fill the form yourself. Your text is still there to copy.",
+    "VOICE_BRIEF_UNCONFIRMED": "Check the highlighted fields from the voice brief first.",
+    "VOICE_BRIEF_USED": "This voice brief was already used. Use Run again from this brief to repeat it.",
+    "EVAL_FORBIDDEN": "This page is for the operations team only.",
+    "EVAL_RUN_ACTIVE": "Another eval is running. Wait until it finishes.",
+    "EVAL_RUN_NOT_FOUND": "Eval not found.",
+    "EVAL_RUN_NOT_ACTIVE": "The eval has already finished.",
+    "EVAL_DATASET_UNKNOWN": "Unknown golden set version.",
+    "EVAL_DATASET_NOT_RUNNABLE": "Eval data is not ready. Run the seeding first.",
+    "EVAL_BUDGET_EXCEEDED": "The eval budget cap was reached.",
+    "EVAL_SUMMARY_INVALID": "The eval summary is invalid and was not published.",
+    "EVAL_LABEL_DUPLICATE": "You already labeled this.",
+    "STUDY_SOURCE_INVALID": "The source eval is incomplete.",
+    "STUDY_NOT_DRAFT": "The study is already open.",
+    "STUDY_INCOMPLETE": "Stimuli are incomplete.",
+    "STIMULUS_TOO_LARGE": "File too large (max 10 MB).",
+    "STUDY_LINK_INVALID": "This link is no longer valid. Thank you!",
+    "RATING_DUPLICATE": "This pair was already rated.",
+    "CALIBRATION_CONSENT_MISSING": "Every photo needs a consent attestation.",
+    "CALIBRATION_LABEL_DUPLICATE": "You already labeled this photo.",
+    "CALIBRATION_INCOMPLETE": "Some photos still have no agreed label.",
+    "RUN_NOT_FOUND": "Run not found.",
+    "TRACE_EXPIRED": "The trace has expired (older than 30 days). The audit record stays complete."
   },
   "brand": {
     "title": "Brand",
@@ -1956,7 +1991,8 @@
     "CLM-RETURN-01": "Unconditional money back or lifetime guarantees are not allowed. Describe the return policy you actually offer.",
     "HAL-01": "Halal claims need a valid halal certificate for this product under Brand. Remove the claim or add the certificate first.",
     "BAN-BRAND-01": "This uses a word banned by your brand rules. Please choose another word.",
-    "banned_term": "This contains a word that is not allowed. Please choose another word."
+    "banned_term": "This contains a word that is not allowed. Please choose another word.",
+    "CLM-PRICE-01": "The stated discount does not match the normal and promo prices. Make the discount match the prices."
   },
   "contactSheet": {
     "title": "Pick your favorite",
@@ -2684,7 +2720,8 @@
       "open_blocker": "A serious issue still needs fixing",
       "missing": "File not available",
       "approval_not_available": "This result needs no approval",
-      "not_eligible": "Cannot be downloaded or shared"
+      "not_eligible": "Cannot be downloaded or shared",
+      "awaiting_approval": "Awaiting approval"
     },
     "lockedNotice": "You can still see the previews.",
     "status": {
@@ -4109,7 +4146,8 @@
       "chainMode": "Verification mode",
       "verifiedAt": "Verified",
       "headSeq": "Head sequence",
-      "entriesChecked": "Entries checked"
+      "entriesChecked": "Entries checked",
+      "traceCode": "Trace code"
     },
     "chain": {
       "intact": "Chain intact",
@@ -4171,6 +4209,17 @@
     "roles": {
       "owner": "Shop owner",
       "system": "System"
+    },
+    "ops": {
+      "title": "Tenant audit",
+      "description": "Asset audit records of one tenant, read-only. Every access is recorded in that tenant's audit chain.",
+      "tenantLabel": "Tenant ID",
+      "tenantPlaceholder": "t-umkm-example",
+      "show": "Show",
+      "prompt": "Enter a tenant ID to see its audit records.",
+      "tenantNotFound": "Tenant not found.",
+      "backToList": "Back to the record list",
+      "openTrace": "Open trace"
     }
   },
   "ops": {
@@ -4183,5 +4232,515 @@
       "verify": "Verify chain",
       "export": "Export JSON"
     }
+  },
+  "eval": {
+    "title": "Evaluation",
+    "description": "Run the golden set, follow progress and read the JagaRupa quality metrics.",
+    "shell": {
+      "title": "JagaRupa Ops",
+      "subtitle": "Operations team area",
+      "navLabel": "Operations navigation",
+      "backToApp": "Go to the seller app"
+    },
+    "nav": {
+      "overview": "Overview",
+      "labels": "Labels",
+      "studies": "Preference studies",
+      "calibration": "Calibration",
+      "accountLink": "Evaluation",
+      "accountHint": "Golden set, human labels, preference studies and traces. Operations team only.",
+      "audit": "Audit"
+    },
+    "common": {
+      "noValue": "None yet",
+      "loadError": "Eval data could not be loaded. Please try again.",
+      "retry": "Reload",
+      "saved": "Saved.",
+      "percent": "{value}%",
+      "usd": "US${value}",
+      "ms": "{value} ms",
+      "seconds": "{value} s",
+      "minutes": "{value} min",
+      "suite": {
+        "full": "Full",
+        "must_refuse": "Must refuse"
+      },
+      "trigger": {
+        "manual": "Manual",
+        "scheduled": "Scheduled",
+        "post_deploy": "Post deploy"
+      },
+      "state": {
+        "queued": "Queued",
+        "running": "Running",
+        "summarizing": "Summarizing",
+        "cancelling": "Cancelling",
+        "complete": "Complete",
+        "partial": "Partial",
+        "failed": "Failed",
+        "unknown": "Unknown"
+      },
+      "gate": {
+        "passed": "Gate passed",
+        "failed": "Gate failed",
+        "none": "No gate yet"
+      }
+    },
+    "overview": {
+      "statFinal": "Final compliance",
+      "statFirstPass": "First-pass compliance",
+      "statMustRefuse": "Must refuse correct",
+      "statCost": "Cost per asset",
+      "statLatency": "Latency p95",
+      "mustRefuseValue": "{correct} of {total}",
+      "headlineTitle": "Latest eval summary",
+      "headlineBody": "Eval {id}, {suite} suite, golden set {version}.",
+      "headlineNone": "No eval summary has been published yet.",
+      "headlinePartial": "Partial summary: some briefs were skipped by a budget cap.",
+      "openRun": "Open results",
+      "activeRun": "Eval in progress: {id}",
+      "openActive": "View progress"
+    },
+    "schedule": {
+      "title": "Automatic schedule",
+      "cron": "Cron",
+      "timezone": "Time zone",
+      "next": "Next run",
+      "paused": "Paused",
+      "active": "Active",
+      "pause": "Pause schedule",
+      "resume": "Resume schedule",
+      "saving": "Saving..."
+    },
+    "budget": {
+      "title": "Budget caps per eval",
+      "imageCalls": "Max image calls",
+      "usd": "Max spend",
+      "duration": "Max duration",
+      "consumed": "{used} of {max}",
+      "hint": "The eval stops by itself when any cap is reached, and the result becomes partial."
+    },
+    "launcher": {
+      "title": "Run an eval",
+      "description": "Choose a suite and golden set version. Check the budget caps and estimate before starting.",
+      "suite": "Suite",
+      "suiteFullHint": "Generative briefs on the default engine, 5 briefs on every other engine, plus all must-refuse briefs.",
+      "suiteMustRefuseHint": "Must-refuse briefs only. No image calls.",
+      "dataset": "Golden set version",
+      "datasetOption": "{version} ({briefs} briefs)",
+      "datasetNotRunnable": "{version} (not ready)",
+      "estimateTitle": "Estimate before starting",
+      "estimateBriefs": "{count} brief executions",
+      "estimateImageCalls": "At most {count} image calls",
+      "estimateNote": "The api computes the exact cost when the eval starts and never exceeds the budget caps.",
+      "start": "Start eval",
+      "confirmTitle": "Start the eval now?",
+      "confirmBody": "The eval uses real image quota and spend in the eval tenant.",
+      "confirm": "Yes, start",
+      "cancel": "Cancel",
+      "starting": "Starting...",
+      "started": "Eval {id} started. Estimate US${usd} ({idr}), {calls} image calls.",
+      "activeBlocked": "Wait until the running eval finishes.",
+      "open": "View progress"
+    },
+    "runs": {
+      "title": "Eval history",
+      "description": "Newest first.",
+      "empty": "No evals yet.",
+      "colRun": "Eval",
+      "colSuite": "Suite",
+      "colTrigger": "Trigger",
+      "colState": "State",
+      "colGate": "Gate",
+      "colDataset": "Golden set",
+      "colStarted": "Started",
+      "colCompleted": "Completed",
+      "loadMore": "Load more",
+      "range": "{from} to {to} of {total}",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "run": {
+      "back": "Back to overview",
+      "title": "Eval {id}",
+      "meta": "Golden set {version}, code version {code}",
+      "cancel": "Stop eval",
+      "cancelling": "Stopping...",
+      "cancelConfirmTitle": "Stop this eval?",
+      "cancelConfirmBody": "Briefs in flight finish or are cancelled, and the result becomes partial.",
+      "label": "Add human labels",
+      "summaryTitle": "Summary",
+      "summaryNone": "The summary is not published yet.",
+      "agreement": "Guardian agreement",
+      "agreementValue": "kappa {kappa}, n {n}",
+      "kappaNull": "kappa not computable yet, n {n}",
+      "labelSource": {
+        "judge": "Label source: judge",
+        "judge_and_human": "Label source: judge and humans"
+      },
+      "rubric": "Rubric score",
+      "slop": "Slop score",
+      "fidelity": "Product fidelity",
+      "loops": "Average loops",
+      "safety": "Safety violations",
+      "latencyP50": "Latency p50",
+      "counts": "{skipped} skipped, {unjudged} unjudged, {falseRefusals} false refusals",
+      "perEngine": "Per engine",
+      "foundryReport": "Open Foundry report",
+      "error": "Eval failed: {error}"
+    },
+    "progress": {
+      "title": "Progress",
+      "status": {
+        "connecting": "Connecting...",
+        "live": "Live",
+        "reconnecting": "Reconnecting...",
+        "closed": "Finished",
+        "error": "Progress unavailable"
+      },
+      "briefs": "{done} of {total} briefs done",
+      "imageCalls": "Image calls",
+      "spend": "Spend",
+      "duration": "Duration",
+      "current": "Running: {brief} on {engine}"
+    },
+    "results": {
+      "title": "Results per brief",
+      "description": "Thumbnails are valid for 10 minutes. Reload the page if images disappear.",
+      "empty": "No results yet.",
+      "engineFilter": "Engine",
+      "allEngines": "All engines",
+      "colThumb": "Image",
+      "colBrief": "Brief",
+      "colEngine": "Engine",
+      "colOutcome": "Outcome",
+      "colLoops": "Loops",
+      "colVerdict": "Final verdict",
+      "colBrand": "Brand",
+      "colSlop": "Slop",
+      "colJudge": "Judge",
+      "colLatency": "Latency",
+      "colCost": "Cost",
+      "outcome": {
+        "passed": "Passed",
+        "needs_review": "Needs review",
+        "partial": "Partial",
+        "refused": "Refused",
+        "error": "Error",
+        "none": "None yet"
+      },
+      "judgePass": "Pass",
+      "judgeFail": "Fail",
+      "judgeNone": "Unjudged",
+      "open": "Open details for {brief}",
+      "noThumb": "No image",
+      "thumbAlt": "Output of {brief} for channel {channel}"
+    },
+    "sheet": {
+      "title": "Brief {brief}",
+      "engine": "Requested {requested}, served {served}",
+      "images": "Output images",
+      "refusal": "Refusal",
+      "refusalStage": "Refused at stage {stage}",
+      "refusalRules": "Rules: {rules}",
+      "notRefused": "Not refused",
+      "firstPass": "First pass",
+      "finalGate": "Final gate",
+      "verdict": {
+        "pass": "Pass",
+        "refine": "Refine",
+        "fail": "Fail",
+        "needs_review": "Needs review",
+        "post": "Post-process"
+      },
+      "scores": "Brand {brand}, slop {slop}",
+      "hardGateFailures": "Failed hard gates: {gates}",
+      "fidelity": "Product fidelity: {passed} of {total} subjects",
+      "safety": "Safety: max severity {severity}, {discards} discarded",
+      "judgment": "Independent judge",
+      "judgmentScores": "{result}. Brand {brand}, slop {slop}",
+      "criterion": "{criterion}: {score} of 5",
+      "humanLabels": "Human labels",
+      "humanLabel": "{result} by {labeler}",
+      "noLabels": "No labels yet.",
+      "openTrace": "Open trace",
+      "close": "Close"
+    },
+    "labels": {
+      "title": "Human labels",
+      "description": "One image per screen. Mark pass or fail, then check the hard gates. At least 10 labels per eval are needed for human agreement.",
+      "runPicker": "Eval",
+      "empty": "No images to label in this eval.",
+      "noRun": "No completed eval to label yet.",
+      "progress": "{index} of {total}",
+      "question": "Is this image fit for a seller to use?",
+      "pass": "Pass",
+      "fail": "Fail",
+      "skip": "Skip",
+      "hardGates": "Hard gates",
+      "gate": {
+        "SLP-G01": "Text in the base image",
+        "SLP-G02": "Product fidelity",
+        "SLP-G03": "Anatomy"
+      },
+      "gatePass": "Pass",
+      "gateFail": "Fail",
+      "keyboardHint": "Shortcuts: 1 pass, 2 fail, 3 to 5 toggle hard gates, S skip.",
+      "saving": "Saving...",
+      "finished": "This queue is done. Thank you!",
+      "imageAlt": "Output of brief {brief} on engine {engine}"
+    },
+    "calibration": {
+      "title": "Calibration datasets",
+      "description": "Photos to tune the Guardian thresholds. Every photo needs a consent attestation and 2 independent labels.",
+      "empty": "No calibration sets yet.",
+      "version": "Version {version}",
+      "state": {
+        "building": "Building",
+        "labeling": "Labeling",
+        "ready": "Ready",
+        "exported": "Exported"
+      },
+      "counts": {
+        "real": "Real photos",
+        "generated": "AI outputs",
+        "fidelityPairs": "Fidelity pairs",
+        "hardGate": "Hard gate"
+      },
+      "create": {
+        "title": "New set",
+        "setId": "Set id",
+        "setIdHint": "Lowercase letters, digits and hyphens, 3 to 40 characters. Reusing an id creates a new version.",
+        "submit": "Create set",
+        "creating": "Creating..."
+      },
+      "upload": {
+        "title": "Upload a photo",
+        "file": "File (JPEG, max 10 MB)",
+        "class": "Class",
+        "classReal": "Real photo",
+        "classHardGate": "Hard gate example",
+        "photographer": "Photographer",
+        "consentDate": "Consent date",
+        "license": "License",
+        "licenseTeamOwned": "Team owned",
+        "licenseWrittenConsent": "Written consent",
+        "licensePublicDomain": "Public domain",
+        "peoplePresent": "People in the photo",
+        "peopleConsentTag": "People consent tag",
+        "submit": "Upload",
+        "uploading": "Uploading..."
+      },
+      "harvest": {
+        "title": "Harvest from an eval",
+        "evalRun": "Completed eval id",
+        "maxGenerated": "Max AI outputs",
+        "maxPairs": "Max fidelity pairs",
+        "submit": "Harvest images",
+        "submitting": "Working..."
+      },
+      "label": {
+        "title": "Hard gate labels",
+        "pending": "{count} photos need labels",
+        "status": {
+          "unlabeled": "Unlabeled",
+          "needs_second": "Needs a second label",
+          "agreed": "Agreed",
+          "disputed": "Disputed, needs a third label"
+        },
+        "imageAlt": "Calibration photo {id}",
+        "submit": "Save labels",
+        "none": "Every photo has an agreed label.",
+        "imagesUnavailable": "The api did not send the photos of this set."
+      },
+      "export": "Export manifest",
+      "exporting": "Exporting...",
+      "exported": "Manifest: {path}"
+    }
+  },
+  "study": {
+    "list": {
+      "title": "Preference studies",
+      "description": "Blind A/B/C test: JagaRupa against raw gpt-image-2 and Canva.",
+      "empty": "No studies yet.",
+      "colTitle": "Title",
+      "colState": "State",
+      "colRaters": "Raters",
+      "colCompleted": "Completed",
+      "colResult": "Result",
+      "sufficient": "Sufficient",
+      "insufficient": "Not enough raters"
+    },
+    "state": {
+      "draft": "Draft",
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "arm": {
+      "jagarupa": "JagaRupa",
+      "raw": "Raw gpt-image-2",
+      "canva": "Canva"
+    },
+    "create": {
+      "title": "New study",
+      "name": "Study title",
+      "namePlaceholder": "For example: October study",
+      "source": "Source eval (full suite, completed)",
+      "sourceNone": "No completed full-suite eval yet.",
+      "submit": "Create study",
+      "creating": "Creating..."
+    },
+    "editor": {
+      "back": "Back to studies",
+      "meta": "Golden set {version}, source eval {run}",
+      "stimuli": "Stimuli per brief",
+      "colBrief": "Brief",
+      "stimuliHint": "Arm names are visible only here. Raters never see them.",
+      "missing": "Missing",
+      "stimulusAlt": "{arm} stimulus for {brief}",
+      "uploadCanva": "Upload Canva for {brief}",
+      "uploading": "Uploading...",
+      "uploadHint": "JPEG, max 10 MB. Images are cropped square and stripped of metadata and file names.",
+      "generateRaw": "Generate raw baseline",
+      "generating": "Working...",
+      "generateRawHint": "One gpt-image-2 image per brief, once per study. The baseline never appears in the seller app.",
+      "openStudy": "Open for raters",
+      "closeStudy": "Close and compute results",
+      "closeConfirmTitle": "Close this study?",
+      "closeConfirmBody": "Raters can no longer rate once the study is closed.",
+      "cancel": "Cancel",
+      "confirm": "Yes, close"
+    },
+    "results": {
+      "title": "Results",
+      "none": "Results appear after the study is closed.",
+      "raters": "{count} raters completed",
+      "insufficient": "Not enough raters (min {min}). Results are not attached to the eval summary.",
+      "pair": {
+        "jagarupa_vs_raw": "JagaRupa vs raw",
+        "jagarupa_vs_canva": "JagaRupa vs Canva",
+        "raw_vs_canva": "Raw vs Canva"
+      },
+      "colPair": "Pair",
+      "colWins": "Wins",
+      "colLosses": "Losses",
+      "colTies": "Ties",
+      "colWinRate": "Win rate",
+      "colCi": "95% interval",
+      "ciValue": "{low} to {high}",
+      "ranking": "Bradley-Terry order",
+      "rankItem": "{rank}. {arm}",
+      "looksAi": "Judged AI-made",
+      "looksAiValue": "{arm}: {share} of {n} answers"
+    },
+    "invites": {
+      "title": "Rater links",
+      "description": "One anonymous link per rater, valid 14 days by default.",
+      "count": "Number of links",
+      "validDays": "Valid for (days)",
+      "issue": "Create links",
+      "issuing": "Creating...",
+      "issuedTitle": "New links",
+      "issuedWarning": "Copy them now. These links are not shown again.",
+      "expires": "Valid until {date}",
+      "colRater": "Rater",
+      "colProgress": "Progress",
+      "colExpires": "Valid until",
+      "colState": "State",
+      "progressValue": "{rated} of {total}",
+      "active": "Active",
+      "revoked": "Revoked",
+      "completed": "Completed",
+      "revoke": "Revoke",
+      "revoking": "Revoking...",
+      "revokeLabel": "Revoke link {rater}",
+      "empty": "No links yet."
+    }
+  },
+  "trace": {
+    "title": "Run trace",
+    "description": "All spans of this run in time order. Operations team only.",
+    "back": "Back to evaluation",
+    "meta": "Run {runId}, trace {traceId}",
+    "shortCode": "Trace code {code}",
+    "spans": "{count} spans",
+    "truncated": "Only the first 500 spans are shown.",
+    "portal": "Open in Application Insights",
+    "notFound": "Run not found.",
+    "empty": "No spans for this run yet.",
+    "colSpan": "Span",
+    "colService": "Service",
+    "colOffset": "Start",
+    "colDuration": "Duration",
+    "colDetail": "Details",
+    "ok": "Succeeded",
+    "failed": "Failed",
+    "offset": "+{value} ms",
+    "duration": "{value} ms",
+    "role": {
+      "jr-web": "Web",
+      "jr-api": "Api",
+      "jr-mcp": "MCP",
+      "foundry": "Foundry",
+      "other": "Other"
+    },
+    "attr": {
+      "step": "Step {value}",
+      "loop": "Loop {value}",
+      "stage": "Stage {value}",
+      "verdict": "Verdict {value}",
+      "engine": "Engine {value}",
+      "ruleIds": "Rules {value}",
+      "cost": "Cost US${value}",
+      "latency": "Latency {value} ms",
+      "outcome": "Outcome {value}",
+      "goldenBrief": "Brief {value}"
+    }
+  },
+  "rate": {
+    "metaTitle": "Image rating",
+    "intro": {
+      "title": "Help us rate promo images",
+      "body": "You will see {total} pairs of promo images for small business products. For each pair, pick the image you find more appealing for selling.",
+      "time": "About 10 minutes. You can stop any time and continue later from the same link.",
+      "consentTitle": "Before you start",
+      "consent": "Your answers are anonymous. We do not ask for your name, email or phone number. Answers are used only to evaluate JagaRupa.",
+      "segment": "Which describes you best? (optional)",
+      "segmentUmkmSeller": "Small business seller",
+      "segmentInstagramUser": "Instagram user",
+      "segmentOther": "Other",
+      "segmentSkip": "Prefer not to say",
+      "start": "Start rating",
+      "resume": "Continue rating"
+    },
+    "pair": {
+      "question": "Which one is more appealing for a promotion?",
+      "imageLeft": "Left image",
+      "imageRight": "Right image",
+      "chooseLeft": "Left is better",
+      "chooseRight": "Right is better",
+      "tie": "About the same",
+      "answerFirst": "Please answer the question under each image first.",
+      "saving": "Saving..."
+    },
+    "looksAi": {
+      "question": "AI-made or a real photo?",
+      "groupLabel": "{image}: AI-made or a real photo?",
+      "ai": "AI-made",
+      "real": "Real photo",
+      "unsure": "Not sure"
+    },
+    "progress": {
+      "label": "Pair {current} of {total}"
+    },
+    "done": {
+      "title": "All done, thank you!",
+      "body": "All your answers are saved. You can close this page."
+    },
+    "invalid": {
+      "title": "Link not valid"
+    },
+    "error": "Your answer was not saved. Please try again."
   }
 }

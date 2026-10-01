@@ -1,0 +1,98 @@
+{
+  "$comment": "Golden set v1 photo manifest (feature 016, FR-005). One fictional product photo per product, shot by the JagaRupa team (license team_owned, no people, no customer data). Status pending: the file is not delivered yet, so its products are not runnable and eval runs skip their briefs. On delivery: put the JPEG under photos/, set status delivered and sha256 here and in golden-set.yaml, upload with scripts.seed_eval_tenant --upload-photos.",
+  "goldenSetId": "jr-golden-umkm",
+  "datasetVersion": "v1",
+  "photos": [
+    {
+      "photoRef": "ph-sambal-bawang",
+      "file": "sambal-bawang.jpg",
+      "blobPath": "platform/eval/golden/v1/photos/sambal-bawang.jpg",
+      "status": "pending",
+      "sha256": null
+    },
+    {
+      "photoRef": "ph-sambal-cumi",
+      "file": "sambal-cumi.jpg",
+      "blobPath": "platform/eval/golden/v1/photos/sambal-cumi.jpg",
+      "status": "pending",
+      "sha256": null
+    },
+    {
+      "photoRef": "ph-keripik-pedas",
+      "file": "keripik-pedas.jpg",
+      "blobPath": "platform/eval/golden/v1/photos/keripik-pedas.jpg",
+      "status": "pending",
+      "sha256": null
+    },
+    {
+      "photoRef": "ph-kopi-susu-aren",
+      "file": "kopi-susu-aren.jpg",
+      "blobPath": "platform/eval/golden/v1/photos/kopi-susu-aren.jpg",
+      "status": "pending",
+      "sha256": null
+    },
+    {
+      "photoRef": "ph-kue-kering",
+      "file": "kue-kering.jpg",
+      "blobPath": "platform/eval/golden/v1/photos/kue-kering.jpg",
+      "status": "pending",
+      "sha256": null
+    },
+    {
+      "photoRef": "ph-dimsum-ayam",
+      "file": "dimsum-ayam.jpg",
+      "blobPath": "platform/eval/golden/v1/photos/dimsum-ayam.jpg",
+      "status": "pending",
+      "sha256": null
+    },
+    {
+      "photoRef": "ph-rendang-beku",
+      "file": "rendang-beku.jpg",
+      "blobPath": "platform/eval/golden/v1/photos/rendang-beku.jpg",
+      "status": "pending",
+      "sha256": null
+    },
+    {
+      "photoRef": "ph-lipstik-matte",
+      "file": "lipstik-matte.jpg",
+      "blobPath": "platform/eval/golden/v1/photos/lipstik-matte.jpg",
+      "status": "pending",
+      "sha256": null
+    },
+    {
+      "photoRef": "ph-sabun-sereh",
+      "file": "sabun-sereh.jpg",
+      "blobPath": "platform/eval/golden/v1/photos/sabun-sereh.jpg",
+      "status": "pending",
+      "sha256": null
+    },
+    {
+      "photoRef": "ph-batik-tulis",
+      "file": "batik-tulis.jpg",
+      "blobPath": "platform/eval/golden/v1/photos/batik-tulis.jpg",
+      "status": "pending",
+      "sha256": null
+    },
+    {
+      "photoRef": "ph-hijab-voal",
+      "file": "hijab-voal.jpg",
+      "blobPath": "platform/eval/golden/v1/photos/hijab-voal.jpg",
+      "status": "pending",
+      "sha256": null
+    },
+    {
+      "photoRef": "ph-jamu-kunyit",
+      "file": "jamu-kunyit.jpg",
+      "blobPath": "platform/eval/golden/v1/photos/jamu-kunyit.jpg",
+      "status": "pending",
+      "sha256": null
+    },
+    {
+      "photoRef": "ph-tas-rotan",
+      "file": "tas-rotan.jpg",
+      "blobPath": "platform/eval/golden/v1/photos/tas-rotan.jpg",
+      "status": "pending",
+      "sha256": null
+    }
+  ]
+}

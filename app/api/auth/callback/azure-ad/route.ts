@@ -10,6 +10,7 @@ import {
   getEntraConfig,
   isEntraConfigured,
 } from "@/lib/auth/entra";
+import { isPlatformOpsAllowlisted, OPS_HOME_HREF } from "@/lib/auth/ops";
 import { loginErrorRedirect, seeOther } from "@/lib/auth/redirects";
 
 const STATE_COOKIE = "entra_oauth_state";
@@ -70,15 +71,24 @@ export async function GET(request: Request) {
       },
     );
 
+    const platformOps = isPlatformOpsAllowlisted(resolved.userId);
     await writeSession({
       userId: resolved.userId,
       provider: "entra",
       email: claims.email,
       name: claims.name,
       activeTenantId: resolved.activeTenantId,
+      platformOps,
     });
 
-    return seeOther(request, resolved.activeTenantId ? "/app" : "/no-access");
+    return seeOther(
+      request,
+      resolved.activeTenantId
+        ? "/app"
+        : platformOps
+          ? OPS_HOME_HREF
+          : "/no-access",
+    );
   } catch (error) {
     if (error instanceof EntraClaimError) {
       return loginErrorRedirect(

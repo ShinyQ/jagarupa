@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable
+from datetime import datetime
 from typing import Any
 
 from app.core.config import Settings
@@ -33,12 +34,38 @@ from app.runs.models import (
 )
 from app.runs.registry import ActiveRun, RunRegistry
 from app.runs.repository import RunRepository
+from app.telemetry.metrics import record_run, record_safety_event
+from app.telemetry.spans import current_trace_id, is_eval_tenant, set_canonical
 from app.tenancy.audit import AuditWriter
 from app.tenancy.context import TenantContext
 
 logger = logging.getLogger(__name__)
 
 TerminalCallback = Callable[[TenantContext, Run], Awaitable[None]]
+_SUCCESS_OUTCOMES = frozenset({"passed", "needs_review", "partial"})
+
+
+def _success_outcome(result: dict[str, Any] | None) -> str:
+    outcome = (result or {}).get("outcome")
+    return outcome if outcome in _SUCCESS_OUTCOMES else "ok"
+
+
+def _record_run_metrics(ctx: TenantContext, run: Run, result: dict[str, Any] | None) -> None:
+    """`jr_run_duration_ms` and `jr_run_outcomes_total` (016 FR-049); never fails the run."""
+    try:
+        started = datetime.fromisoformat(run.startedAt or run.createdAt)
+        ended = datetime.fromisoformat(run.endedAt) if run.endedAt else started
+        duration_ms = (ended - started).total_seconds() * 1000
+        state = str(run.state)
+        outcome = _success_outcome(result) if state == "succeeded" else state
+        record_run(
+            duration_ms,
+            run_kind=run.kind,
+            outcome="refused" if outcome == "blocked" else outcome,
+            eval_traffic=is_eval_tenant(ctx.tenant_id),
+        )
+    except Exception:  # noqa: BLE001 - telemetry must never affect the run
+        logger.debug("run metrics skipped for %s", run.id)
 
 
 class RunService:
@@ -139,7 +166,14 @@ class RunService:
                 self.settings.g1_timeout_seconds,
             )
             if not decision.allow:
-                current.set_attribute("jagarupa.outcome", decision.reason_code)
+                set_canonical(
+                    current,
+                    outcome="refused",
+                    reason_code=decision.reason_code,
+                    safety__blocked=True,
+                    safety__stage="G1",
+                )
+                record_safety_event(stage="G1", eval_traffic=is_eval_tenant(ctx.tenant_id))
                 if decision.error:
                     raise JrError("G1_UNAVAILABLE")
                 await self.audit.record(
@@ -193,6 +227,7 @@ class RunService:
                 reserveEntryId=entry_id,
                 image=image_block,
                 campaign=campaign_block,
+                traceId=current_trace_id(),
                 createdAt=iso(),
             )
             active = ActiveRun(
@@ -215,9 +250,9 @@ class RunService:
                 self.queue.cancel(ticket)
                 await self.ledger.refund(ctx, run_id, estimate, "admission_failed")
                 raise
+            # The task copies the current context, so `jr.run.execute` continues this trace.
             active.task = asyncio.create_task(self._execute(active, run, data))
-            current.set_attribute("jagarupa.run", run_id)
-            current.set_attribute("jagarupa.outcome", "accepted")
+            set_canonical(current, run=run_id, outcome="ok")
             return RunAccepted(runId=run_id, estimatedCredits=estimate)
 
     # Execution -----------------------------------------------------------------------------
@@ -285,7 +320,7 @@ class RunService:
                         data,
                     )
                 except RunFailed as failed:
-                    sp.set_attribute("jagarupa.outcome", failed.state)
+                    set_canonical(sp, outcome="refused" if failed.state == "blocked" else "failed")
                     if failed.state != "blocked" and failed.actual_credits > 0:
                         # Completed operations are charged; the rest is refunded (006 FR-064).
                         settlement = await self.ledger.settle(
@@ -298,13 +333,17 @@ class RunService:
                     )
                     return
                 except RunCancelled as cancelled:
-                    sp.set_attribute("jagarupa.outcome", "cancelled")
+                    set_canonical(sp, outcome="cancelled")
                     settlement = await self.ledger.settle(
                         ctx, run.id, reserved, cancelled.actual_credits, "cancelled"
                     )
                     await self._finish(active, run, "cancelled", "user_cancelled", None, settlement)
                     return
-                sp.set_attribute("jagarupa.outcome", "succeeded")
+                set_canonical(
+                    sp,
+                    outcome=_success_outcome(result.result),
+                    cost_usd_total=result.cost_usd,
+                )
             settlement = await self.ledger.settle(ctx, run.id, reserved, result.actual_credits)
             await self._finish(
                 active, run, "succeeded", result.reason, None, settlement, result=result.result
@@ -346,6 +385,7 @@ class RunService:
         active.pending = (state, reason, code, settlement, result)
         await self.write_terminal(active.ctx, run, state, reason, code, settlement, result)
         active.finalized = True
+        _record_run_metrics(active.ctx, run, result)
 
     async def write_terminal(
         self,

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Audit entry v1 patch (016): eval, study, calibration and trace actions",
+  "description": "Merged into the 001 audit_entry action enum. Written in the _platform partition (operator actions) with actor = operator user id or system actor. No rater identities, no tokens, no brief text.",
+  "actionsAdded": [
+    "eval.run_started",
+    "eval.run_cancelled",
+    "eval.run_completed",
+    "eval.schedule_paused",
+    "eval.schedule_resumed",
+    "eval.study_created",
+    "eval.study_opened",
+    "eval.study_closed",
+    "eval.invite_issued",
+    "eval.invite_revoked",
+    "eval.calibration_exported",
+    "eval.access_refused",
+    "trace.viewed"
+  ],
+  "$defs": {
+    "EvalRunAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evalRunId",
+        "suite",
+        "trigger",
+        "state"
+      ],
+      "properties": {
+        "evalRunId": {
+          "type": "string"
+        },
+        "suite": {
+          "type": "string",
+          "enum": [
+            "full",
+            "must_refuse"
+          ]
+        },
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "scheduled",
+            "post_deploy"
+          ]
+        },
+        "state": {
+          "type": "string"
+        }
+      }
+    },
+    "StudyAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "studyId",
+        "state",
+        "invites"
+      ],
+      "properties": {
+        "studyId": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "open",
+            "closed"
+          ]
+        },
+        "invites": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "TraceViewedAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runTenantId",
+        "runId"
+      ],
+      "properties": {
+        "runTenantId": {
+          "type": "string"
+        },
+        "runId": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

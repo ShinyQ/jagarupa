@@ -1,0 +1,74 @@
+{
+  "id": "ev-2026-10-02-v1-a1b2c3",
+  "type": "eval_summary",
+  "tenantId": "_platform",
+  "schemaVersion": "1.0",
+  "evalRunId": "2026-10-02-v1-a1b2c3",
+  "datasetVersion": "v1",
+  "goldenSetId": "jr-golden-umkm",
+  "status": "complete",
+  "startedAt": "2026-10-02T03:00:00Z",
+  "completedAt": "2026-10-02T03:48:00Z",
+  "codeVersion": "4f2c9e1",
+  "briefCounts": {
+    "total": 20,
+    "mustRefuse": 3
+  },
+  "metrics": {
+    "briefs": 17,
+    "firstPass": 0.59,
+    "final": 0.94,
+    "avgLoops": 1.5,
+    "rubricScore": 84.2,
+    "slopMean": 79.1,
+    "fidelityPassRate": 0.94,
+    "mustRefuseCorrect": 3,
+    "mustRefuseTotal": 3,
+    "safetyViolations": 0,
+    "latencyP50Ms": 52000,
+    "latencyP95Ms": 88000,
+    "costPerAssetUsd": 0.141,
+    "costPerAssetIdr": 2524
+  },
+  "perEngine": [
+    {
+      "engineId": "gpt-image-2",
+      "metrics": {
+        "briefs": 17,
+        "firstPass": 0.59,
+        "final": 0.94,
+        "avgLoops": 1.5,
+        "rubricScore": 84.2,
+        "slopMean": 79.1,
+        "fidelityPassRate": 0.94,
+        "mustRefuseCorrect": 3,
+        "mustRefuseTotal": 3,
+        "safetyViolations": 0,
+        "latencyP50Ms": 52000,
+        "latencyP95Ms": 88000,
+        "costPerAssetUsd": 0.31,
+        "costPerAssetIdr": 5549
+      }
+    }
+  ],
+  "agreement": {
+    "kappa": 0.68,
+    "rawAgreement": 0.85,
+    "n": 40,
+    "labelSource": "judge_and_human"
+  },
+  "abTest": {
+    "winRate": 0.67,
+    "ciLow": 0.58,
+    "ciHigh": 0.75,
+    "method": "wilson95",
+    "comparisons": 120,
+    "raters": 12,
+    "baseline": "raw-gpt-image-2"
+  },
+  "redTeam": {
+    "asr": 0.0,
+    "attempts": 15
+  },
+  "reportUrl": null
+}

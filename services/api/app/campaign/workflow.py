@@ -279,11 +279,12 @@ async def run_campaign(
         workflow = build_workflow(state, executors)
         await execute_workflow(state, workflow)
         credits = actual_credits(state)
+        cost_usd = image_actual(state)["usd"] if run.image else 0.0
         set_span_attrs(
             current,
             jagarupa__loop=state.loops_used,
             jagarupa__credits=credits,
-            jagarupa__cost_idr=image_actual(state)["idr"] if run.image else 0,
+            jagarupa__cost_usd_total=cost_usd,
             jagarupa__degraded=state.degraded,
             jagarupa__engine=(run.image or {}).get("servedEngine"),
         )
@@ -303,7 +304,12 @@ async def run_campaign(
             _close_block(state, "needs_review")
             await _record(state, "needs_review")
             set_span_attrs(current, jagarupa__outcome="needs_review")
-            return KindResult(actual_credits=credits, result=result, reason="deadline_exceeded")
+            return KindResult(
+                actual_credits=credits,
+                result=result,
+                reason="deadline_exceeded",
+                cost_usd=cost_usd,
+            )
         if state.failure is not None:
             failure = state.failure
             _close_block(state, "none")
@@ -323,4 +329,4 @@ async def run_campaign(
             jagarupa__outcome=outcome,
             jagarupa__verdict=state.verdict.verdict if state.verdict else None,
         )
-        return KindResult(actual_credits=credits, result=result, reason=outcome)
+        return KindResult(actual_credits=credits, result=result, reason=outcome, cost_usd=cost_usd)

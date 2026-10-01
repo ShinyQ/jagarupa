@@ -9,6 +9,11 @@ export type SessionPayload = {
   name: string;
   activeTenantId: string | null;
   demo: boolean;
+  /**
+   * Platform operator (016, 013 allowlist). Set only at Entra ID sign-in when
+   * the user id is in `PLATFORM_OPS_ALLOWLIST`; never for demo sessions.
+   */
+  platformOps?: boolean;
   iat: number;
   exp: number;
 };

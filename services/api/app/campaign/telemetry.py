@@ -1,20 +1,21 @@
-"""Campaign telemetry (T024, FR-070, constitution X).
+"""Campaign telemetry (T024, FR-070, constitution X; canonical names per 016 FR-037).
 
-Spans `jr.campaign.<node>` per executor, hook call and loop with whitelisted `jagarupa.*` and
-`gen_ai.*` attributes only: tenant, run, engine, loop, verdict, cost, deployment, effort, token
+Spans `jr.campaign.<node>` per executor, hook call and loop with registry attributes only
+(`app.telemetry`): tenant, run, step, engine, loop, verdict, cost, deployment, effort, token
 counts and latency. Values are redacted: no brief text, prompts, URLs, SAS tokens or base64 can
-reach a span (`redact` refuses unknown keys and long or URL-like strings).
+reach a span (unknown keys are refused; long, URL-like or free-text strings are redacted).
 """
 
 from __future__ import annotations
 
-import re
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
 from opentelemetry import trace
+
+from app.telemetry.spans import canonical_attributes, record_cost
 
 if TYPE_CHECKING:
     from app.campaign.agents import AgentResult
@@ -24,67 +25,17 @@ _tracer = trace.get_tracer("jagarupa.api.campaign")
 _instrumented = False
 
 PREFIX = "jr.campaign."
-CAMPAIGN_ATTRIBUTES = frozenset(
-    {
-        "jagarupa.tenant",
-        "jagarupa.run",
-        "jagarupa.run_kind",
-        "jagarupa.node",
-        "jagarupa.engine",
-        "jagarupa.loop",
-        "jagarupa.loop_cap",
-        "jagarupa.verdict",
-        "jagarupa.outcome",
-        "jagarupa.reason_code",
-        "jagarupa.cost",
-        "jagarupa.cost_idr",
-        "jagarupa.credits",
-        "jagarupa.candidates",
-        "jagarupa.candidate_index",
-        "jagarupa.stage",
-        "jagarupa.path",
-        "jagarupa.hook",
-        "jagarupa.preset",
-        "jagarupa.degraded",
-        "jagarupa.latency_ms",
-        "jagarupa.deployment",
-        "jagarupa.effort",
-        "jagarupa.findings",
-        "gen_ai.operation.name",
-        "gen_ai.request.model",
-        "gen_ai.usage.input_tokens",
-        "gen_ai.usage.output_tokens",
-        "gen_ai.usage.reasoning_tokens",
-    }
-)
 MAX_VALUE_CHARS = 64
-_BASE64 = re.compile(r"^[A-Za-z0-9+/=]{40,}$")
-_UNSAFE = ("://", "sig=", "?se=", "base64", "\n")
 
 
 def redact(key: str, value: Any) -> Any:
-    if key not in CAMPAIGN_ATTRIBUTES:
-        raise ValueError(f"Span attribute '{key}' is not an allowed campaign attribute")
-    if isinstance(value, bool | int | float):
-        return value
-    text = str(value)
-    if len(text) > MAX_VALUE_CHARS or _BASE64.match(text) or any(m in text for m in _UNSAFE):
-        return "[redacted]"
-    if " " in text.strip():
-        # Free text (sentences) never reaches a span: only ids, enums and numbers do.
-        return "[redacted]"
-    return text
+    return attributes(**{key.replace(".", "__"): value}).get(key)
 
 
 def attributes(**attrs: Any) -> dict[str, Any]:
-    """Keyword names use `__` for dots: `jagarupa__loop=1`, `gen_ai__usage__input_tokens=10`."""
-    out: dict[str, Any] = {}
-    for key, value in attrs.items():
-        if value is None:
-            continue
-        name = key.replace("__", ".")
-        out[name] = redact(name, value)
-    return out
+    """Keyword names use `__` for dots: `jagarupa__loop=1`, `gen_ai__usage__input_tokens=10`.
+    Free text (sentences) never reaches a span: only ids, enums and numbers do."""
+    return canonical_attributes(attrs, max_chars=MAX_VALUE_CHARS, allow_spaces=False)
 
 
 def enable_instrumentation() -> None:
@@ -113,7 +64,7 @@ def campaign_span(
     base = attributes(
         jagarupa__tenant=ctx.tenant_id if ctx else None,
         jagarupa__run=run_id,
-        jagarupa__node=node,
+        jagarupa__step=node,
         **attrs,
     )
     with _tracer.start_as_current_span(PREFIX + node, attributes=base) as current:
@@ -134,16 +85,22 @@ def set_span_attrs(current: trace.Span, **attrs: Any) -> None:
     current.set_attributes(attributes(**attrs))
 
 
-def record_agent(current: trace.Span, result: AgentResult) -> None:
+def record_agent(current: trace.Span, result: AgentResult, *, tenant_id: str | None = None) -> None:
+    """Text model span attributes (016 FR-038) and the estimated cost of the call."""
+    from app.campaign.agents import DEPLOYMENT_MODELS, TOKEN_PRICES_USD
+
     usage = result.usage
     set_span_attrs(
         current,
         gen_ai__operation__name="chat",
-        gen_ai__request__model=result.deployment,
-        jagarupa__deployment=result.deployment,
-        jagarupa__effort=result.effort,
+        gen_ai__request__model=DEPLOYMENT_MODELS.get(result.deployment, result.deployment),
+        gen_ai__request__reasoning_effort=result.effort or None,
+        jagarupa__llm__deployment=result.deployment,
         jagarupa__degraded=result.degraded,
         gen_ai__usage__input_tokens=usage.get("inputTokens"),
         gen_ai__usage__output_tokens=usage.get("outputTokens"),
-        gen_ai__usage__reasoning_tokens=usage.get("reasoningTokens"),
+        jagarupa__usage__reasoning_tokens=usage.get("reasoningTokens"),
     )
+    price_in, price_out = TOKEN_PRICES_USD.get(result.deployment, (0.0, 0.0))
+    usd = (usage.get("inputTokens", 0) * price_in + usage.get("outputTokens", 0) * price_out) / 1e6
+    record_cost(current, usd, "estimate", deployment=result.deployment, tenant_id=tenant_id)

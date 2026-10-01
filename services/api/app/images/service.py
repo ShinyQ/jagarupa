@@ -57,6 +57,8 @@ from app.images.storage import (
 from app.images.telemetry import image_span, set_image_attrs
 from app.images.usage import UsageRepository, usage_entry
 from app.runs.kinds.base import RunCancelled, RunFailed
+from app.telemetry.metrics import record_image_call, record_image_throttled
+from app.telemetry.spans import is_eval_tenant, record_cost
 from app.tenancy.audit import AuditWriter
 from app.tenancy.context import TenantContext
 
@@ -380,7 +382,9 @@ class ImageService:
                     on_position=on_position,
                     cancelled=run.cancelled,
                 )
-                set_image_attrs(wait_span, image__wait_ms=int((self.clock() - wait_start) * 1000))
+                set_image_attrs(
+                    wait_span, jagarupa__quota__wait_s=round(self.clock() - wait_start, 3)
+                )
             if waiter is None:
                 if run.cancelled():
                     raise RunCancelled(self._charged(run))
@@ -402,9 +406,20 @@ class ImageService:
                     ctx, run, op, engine_id, level, safer, attempts, wait_ms, throttled=throttles
                 )
             except ProviderError as err:
+                record_image_call(
+                    engine=engine_id,
+                    deployment=None,
+                    outcome=err.kind,
+                    eval_traffic=is_eval_tenant(ctx.tenant_id),
+                )
                 if err.kind == "throttled":
                     gate.throttled(self.clock(), err.retry_after)
                     throttles += 1
+                    record_image_throttled(
+                        engine=engine_id,
+                        deployment=None,
+                        eval_traffic=is_eval_tenant(ctx.tenant_id),
+                    )
                     if throttles > self.policy.throttle_retries:
                         if await self._switch(ctx, run, op, level, "throttled"):
                             budget_deadline = self.clock() + self.policy.wait_budget_seconds
@@ -616,13 +631,13 @@ class ImageService:
             image__region=cfg.region,
             image__operation=op.operation,
             image__quality=quality,
-            image__stage=op.stage,
+            jagarupa__stage=op.stage,
             image__size_requested=size_plan.request.label(),
             image__reference_count=len(prepared.roles),
             image__masked=prepared.masked,
             image__fallback_from=run.image.get("fallbackFrom"),
             image__throttled=throttled > 0,
-            image__attempt=attempts,
+            jagarupa__attempt=attempts,
             jagarupa__tenant=ctx.tenant_id,
             jagarupa__run=run.run_id,
             jagarupa__engine=engine_id,
@@ -723,7 +738,6 @@ class ImageService:
                 image__size_delivered=f"{doc['delivered']['width']}x{doc['delivered']['height']}",
                 image__cost_usd=round(cost, 6),
                 image__safety_action=decision.action,
-                jagarupa__cost_usd=round(cost, 6),
                 gen_ai__usage__input_tokens=(usage.input_text_tokens or 0)
                 + (usage.input_image_tokens or 0)
                 if usage.source == "provider"
@@ -731,6 +745,20 @@ class ImageService:
                 gen_ai__usage__output_tokens=usage.output_tokens
                 if usage.source == "provider"
                 else None,
+            )
+            record_cost(
+                current,
+                cost,
+                "actual" if usage.source == "provider" else "estimate",
+                engine=engine_id,
+                deployment=doc["deployment"],
+                tenant_id=ctx.tenant_id,
+            )
+            record_image_call(
+                engine=engine_id,
+                deployment=doc["deployment"],
+                outcome="ok",
+                eval_traffic=is_eval_tenant(ctx.tenant_id),
             )
         result.credits = credits
         result.cost_usd = cost

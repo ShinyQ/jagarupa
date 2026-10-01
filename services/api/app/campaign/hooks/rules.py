@@ -96,6 +96,42 @@ def text_finding(
         "confirmable": severity == "MAJOR",
         "fingerprint": fingerprint[:16],
     }
+@lru_cache(maxsize=256)
+def _regex(pattern: str) -> re.Pattern[str]:
+    return re.compile(pattern, re.IGNORECASE)
+
+
+def rule_hit(text: str, rule: dict[str, Any]) -> bool:
+    """Term (word boundary) or regex pattern match of one seed rule on one text."""
+    terms = [*rule["terms"].get("id", []), *rule["terms"].get("en", [])]
+    if any(matches(text, t) for t in terms):
+        return True
+    return any(_regex(p).search(text) for p in rule.get("patterns") or [])
+
+
+_STATED_DISCOUNT = re.compile(r"(?:diskon|potongan|discount|off|hemat)\s*(\d{1,3})\s*%", re.I)
+_STATED_DISCOUNT_AFTER = re.compile(r"(\d{1,3})\s*%\s*(?:off|diskon)", re.I)
+DISCOUNT_TOLERANCE_POINTS = 2
+
+
+def discount_inconsistent(brief: CampaignBrief, fields: dict[str, str]) -> str | None:
+    """Field whose stated discount exceeds the discount the brief's own prices give (016 FR-003)."""
+    promo = brief.promo
+    normal = promo.normalPriceIdr if promo else None
+    price = promo.promoPriceIdr if promo else None
+    if not normal or price is None or price >= normal:
+        return None
+    real = (normal - price) * 100 / normal
+    stated: list[tuple[str, int]] = []
+    if promo and promo.percent:
+        stated.append(("promo", int(promo.percent)))
+    for path, text in fields.items():
+        for rx in (_STATED_DISCOUNT, _STATED_DISCOUNT_AFTER):
+            stated.extend((_base_field(path), int(m.group(1))) for m in rx.finditer(text))
+    for field_name, pct in stated:
+        if pct > real + DISCOUNT_TOLERANCE_POINTS:
+            return field_name
+    return None
 
 
 def group_rule_id(group: str) -> str:
@@ -121,24 +157,50 @@ def _base_field(path: str) -> str:
 
 
 class DefaultRules:
-    def __init__(self, content_safety: Any = None, blocklists: list[str] | None = None) -> None:
+    def __init__(
+        self,
+        content_safety: Any = None,
+        blocklists: list[str] | None = None,
+        seed: dict[str, Any] | None = None,
+    ) -> None:
         self.content_safety = content_safety
         self.blocklists = [b for b in (blocklists or []) if b == BRAND_BLOCKLIST]
+        # Seed override for the offline must-refuse gate tests (016); None = the config file.
+        self._seed = seed
+
+    @property
+    def seed(self) -> dict[str, Any]:
+        return self._seed if self._seed is not None else seed_rules()
 
     def _scan(
-        self, fields: dict[str, str], brand: BrandContext | None, halal_valid: bool
+        self,
+        fields: dict[str, str],
+        brand: BrandContext | None,
+        halal_valid: bool,
+        brief: CampaignBrief | None = None,
     ) -> list[PrecheckFinding]:
         found: dict[tuple[str, str], PrecheckFinding] = {}
-        seed = seed_rules()
+        seed = self.seed
         allowed = set(seed.get("fields") or [])
+        for rule in seed["rules"]:
+            if rule.get("check") != "discount_consistency" or brief is None:
+                continue
+            field_name = discount_inconsistent(brief, fields)
+            if field_name is not None:
+                found[(rule["ruleId"], field_name)] = PrecheckFinding(
+                    ruleId=rule["ruleId"],
+                    severity=rule["severity"],
+                    field=field_name,
+                    messageKey=rule["messageKey"],
+                    verified=False,
+                )
         for path, text in fields.items():
             if _base_field(path) not in allowed:
                 continue
             for rule in seed["rules"]:
                 if rule.get("when") == "halal_not_valid" and halal_valid:
                     continue
-                terms = [*rule["terms"].get("id", []), *rule["terms"].get("en", [])]
-                if any(matches(text, t) for t in terms):
+                if rule_hit(text, rule):
                     key = (rule["ruleId"], _base_field(path))
                     found.setdefault(
                         key,
@@ -198,7 +260,7 @@ class DefaultRules:
         del ctx  # tenant scope is carried by the brand snapshot and the brief
         halal = ((brand.product if brand else {}) or {}).get("halal") or {}
         fields = brief_fields(brief)
-        findings = self._scan(fields, brand, halal.get("status") in VALID_HALAL)
+        findings = self._scan(fields, brand, halal.get("status") in VALID_HALAL, brief)
         findings.extend(await self._blocklist(fields))
         return findings
 
@@ -297,11 +359,10 @@ class DefaultRules:
         findings: list[Finding] = []
         halal_valid = ((brand.product or {}).get("halal") or {}).get("status") in VALID_HALAL
         seen: set[str] = set()
-        for rule in seed_rules()["rules"]:
+        for rule in self.seed["rules"]:
             if rule.get("when") == "halal_not_valid" and halal_valid:
                 continue
-            terms = [*rule["terms"].get("id", []), *rule["terms"].get("en", [])]
-            hit = any(matches(t, term) for t in texts for term in terms)
+            hit = any(rule_hit(t, rule) for t in texts)
             if hit and rule["ruleId"] not in seen:
                 seen.add(rule["ruleId"])
                 findings.append(

@@ -50,7 +50,23 @@
     },
     "action": {
       "type": "string",
-      "maxLength": 60
+      "maxLength": 60,
+      "examples": [
+        "eval.run_started",
+        "eval.run_cancelled",
+        "eval.run_completed",
+        "eval.schedule_paused",
+        "eval.schedule_resumed",
+        "eval.study_created",
+        "eval.study_opened",
+        "eval.study_closed",
+        "eval.invite_issued",
+        "eval.invite_revoked",
+        "eval.calibration_exported",
+        "eval.access_refused",
+        "trace.viewed"
+      ],
+      "$comment": "Free string; the full action registry is AUDIT_ACTIONS in services/api/app/tenancy/audit.py. examples lists the 016 eval and trace actions (merged from contracts/eval/patches/audit-entry.v1.patch.json)."
     },
     "target": {
       "type": "string",
@@ -97,6 +113,83 @@
     },
     "chainVersion": {
       "const": 1
+    }
+  },
+  "$defs": {
+    "EvalRunAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evalRunId",
+        "suite",
+        "trigger",
+        "state"
+      ],
+      "properties": {
+        "evalRunId": {
+          "type": "string"
+        },
+        "suite": {
+          "type": "string",
+          "enum": [
+            "full",
+            "must_refuse"
+          ]
+        },
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "scheduled",
+            "post_deploy"
+          ]
+        },
+        "state": {
+          "type": "string"
+        }
+      }
+    },
+    "StudyAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "studyId",
+        "state",
+        "invites"
+      ],
+      "properties": {
+        "studyId": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "open",
+            "closed"
+          ]
+        },
+        "invites": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "TraceViewedAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runTenantId",
+        "runId"
+      ],
+      "properties": {
+        "runTenantId": {
+          "type": "string"
+        },
+        "runId": {
+          "type": "string"
+        }
+      }
     }
   }
 }

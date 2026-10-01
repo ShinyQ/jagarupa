@@ -1,7 +1,7 @@
-"""OpenTelemetry setup and a span helper that only accepts `jagarupa.*` attributes (R18, FR-062).
-
-Attributes never carry free-text input, emails, tokens or session contents: `span()` accepts only
-the whitelisted keys below.
+"""OpenTelemetry setup and the 001 span helper (R18, FR-062), routed through the 016 telemetry
+standard: short names (`tenant`, `run`, `deployment`, ...) map to canonical registry names and
+every value is validated and redacted by `app.telemetry.spans` (no free text, emails, tokens or
+session contents).
 """
 
 from __future__ import annotations
@@ -14,48 +14,53 @@ from typing import Any
 from opentelemetry import trace
 
 from app.core.config import Settings
+from app.telemetry.spans import SHORT_NAMES, canonical_attributes
 
 logger = logging.getLogger(__name__)
 
-ALLOWED_ATTRIBUTES = {
-    "tenant",
-    "run",
-    "run_kind",
-    "outcome",
-    "engine",
-    "credits",
-    "queue_position",
-    "demo",
-    "gate_version",
-    "reason_code",
-    # Smart Asset Library (feature 003): counts and ids only, never free text.
-    "assets",
-    "step",
-    "deployment",
-    "usage_calls",
-    "latency_ms",
-    "input_tokens",
-    "output_tokens",
-    "reasoning_tokens",
-    "fallback",
-    # Auto brand kit (feature 004): ids, versions and model settings, never kit text.
-    "kit_version",
-    "stage",
-    "effort",
-    # Campaign planner (feature 014): plan id and counts, never brief text or moment names.
-    "plan",
-    "items",
-    # Approval and audit (feature 010): ids, states, counts and durations, never notes or reasons.
-    "approval",
-    "state",
-    "action",
-    "round",
-    "open_items",
-    "wait_seconds",
-    "records",
-    "mode",
-    "status",
-    "seq",
+# 001 to 004 short names accepted by `span()` and `set_attrs()` and their canonical names.
+ALLOWED_ATTRIBUTES: dict[str, str] = {
+    short: SHORT_NAMES.get(short, f"jagarupa.{short}")
+    for short in (
+        "tenant",
+        "run",
+        "run_kind",
+        "outcome",
+        "engine",
+        "credits",
+        "queue_position",
+        "demo",
+        "gate_version",
+        "reason_code",
+        # Smart Asset Library (feature 003): counts and ids only, never free text.
+        "assets",
+        "step",
+        "deployment",
+        "usage_calls",
+        "latency_ms",
+        "input_tokens",
+        "output_tokens",
+        "reasoning_tokens",
+        "fallback",
+        # Auto brand kit (feature 004): ids, versions and model settings, never kit text.
+        "kit_version",
+        "stage",
+        "effort",
+        # Campaign planner (feature 014): plan id and counts, never brief text or moment names.
+        "plan",
+        "items",
+        # Approval and audit (feature 010): ids, states, counts and durations, no notes.
+        "approval",
+        "state",
+        "action",
+        "round",
+        "open_items",
+        "wait_seconds",
+        "records",
+        "mode",
+        "status",
+        "seq",
+    )
 }
 
 _tracer = trace.get_tracer("jagarupa.api")
@@ -74,14 +79,10 @@ def configure_telemetry(settings: Settings) -> None:
 
 
 def _attributes(attrs: dict[str, Any]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    for key, value in attrs.items():
+    for key in attrs:
         if key not in ALLOWED_ATTRIBUTES:
             raise ValueError(f"Span attribute '{key}' is not an allowed jagarupa.* attribute")
-        if value is None:
-            continue
-        out[f"jagarupa.{key}"] = value if isinstance(value, bool | int | float) else str(value)
-    return out
+    return canonical_attributes({ALLOWED_ATTRIBUTES[k]: v for k, v in attrs.items()})
 
 
 @contextmanager

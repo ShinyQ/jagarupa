@@ -142,6 +142,10 @@ class Services:
     # Feature 010: approvals container (requests, notifications); optional 008 confirmation port.
     approval_repo: Any = None
     rule_confirmations: Any = None
+    # Feature 016: eval stores (`tenants`/_platform and `runs`/eval tenant) and platform blobs.
+    eval_platform_store: Any = None
+    eval_results_store: Any = None
+    eval_blobs: Any = None
 
     def __post_init__(self) -> None:
         self.platform = PlatformConfig.load(self.settings.platform_config_path)
@@ -155,7 +159,11 @@ class Services:
         self.audit = AuditWriter(self.audit_repo, self.audit_service)
         self.ledger = CreditLedger(self.ledger_repo)
         self.events = EventStore(self.event_repo)
-        self.queue = FairQueue(self.settings.run_global_concurrency)
+        # 016: the eval tenant runs at background priority (FR-013).
+        self.queue = FairQueue(
+            self.settings.run_global_concurrency,
+            background_tenants=(self.settings.eval_tenant_id,),
+        )
         self.runs = RunService(
             runs=self.run_repo,
             events=self.events,
@@ -237,6 +245,9 @@ class Services:
                     "style_refs", CampaignLibraryStyleRefs(self.campaign_library)
                 )
         self._wire_approval()
+        self.eval: Any = None
+        self.eval_scheduler: Any = None
+        self._wire_eval()
 
     def _wire_images(self) -> None:
         """Feature 005: the image engine layer and the `image_probe` run kind."""
@@ -254,7 +265,7 @@ class Services:
                 timeout=self.image_policy.client_timeout_seconds,
                 **self.image_registry_options,
             ),
-            gates=GateRegistry(),
+            gates=GateRegistry(background_tenants=(self.settings.eval_tenant_id,)),
             generations=self.image_generations,
             usage=self.image_usage,
             blobs=self.image_blobs,
@@ -478,6 +489,24 @@ class Services:
 
         self.approval = build_approval(self)
 
+    def _wire_eval(self) -> None:
+        """Feature 016: eval repository, runner facade and scheduler (platform partition and the
+        eval tenant only)."""
+        if self.eval_platform_store is None or self.eval_results_store is None:
+            return
+        from app.eval.events import EvalEventStore
+        from app.eval.repository import EvalRepository
+        from app.eval.runner import EvalService
+        from app.eval.scheduler import EvalScheduler
+
+        repo = EvalRepository(self.eval_platform_store, self.eval_results_store)
+        self.eval = EvalService(self, repo, EvalEventStore(self.event_repo), self.eval_blobs)
+        self.eval_scheduler = EvalScheduler(self.eval)
+        if self.images is not None:
+            from app.eval.baseline_kind import EvalBaselineKind
+
+            register(EvalBaselineKind(self))
+
     @classmethod
     def from_cosmos(cls, settings: Settings) -> Services:
         settings.require_runtime()
@@ -489,6 +518,8 @@ class Services:
         from app.campaign.repository import CosmosCampaignRepository
         from app.campaign.storage import AzureCandidateStorage
         from app.composer.storage import AzureComposerStorage
+        from app.eval.blobs import AzureEvalBlobStore
+        from app.eval.repository import CosmosDocStore
         from app.guardrails.image_safety import ContentSafetyScreen
         from app.guardrails.tool_output import ContentSafetyPromptShield
         from app.images.repository import CosmosGenerationRepository
@@ -608,11 +639,20 @@ class Services:
             playbook_ask=playbook_ask,
             planner_repo=CosmosPlannerRepository(db["runs"], db["tenants"]),
             approval_repo=CosmosApprovalRepository(db["approvals"]),
+            eval_platform_store=CosmosDocStore(db["tenants"], "_platform", hierarchical=False),
+            eval_results_store=CosmosDocStore(
+                db["runs"], settings.eval_tenant_id, hierarchical=True
+            ),
+            eval_blobs=AzureEvalBlobStore(settings),
         )
 
     async def close(self) -> None:
         if self.planner is not None:
             await self.planner.stop()
+        if self.eval_scheduler is not None:
+            await self.eval_scheduler.stop()
+        if self.eval is not None:
+            await self.eval.shutdown()
         if self.library_reconciler is not None:
             await self.library_reconciler.stop()
         if self.brand_reconciler is not None:
@@ -634,6 +674,7 @@ class Services:
             self.campaign_search,
             self.mcp_client,
             self.mcp_signer,
+            self.eval_blobs,
             getattr(self.gate, "client", None),
             getattr(self.campaign_agents, "chat", None),
             self.playbook,

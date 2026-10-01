@@ -1,6 +1,7 @@
 """Telemetry: Azure Monitor export when configured, spans and metrics through opentelemetry-api.
 
-Spans and metrics never carry argument or result text, keys or tokens (spec FR-030). Without an
+Spans and metrics never carry argument or result text, keys or tokens (spec FR-030); attribute
+names come from the 016 registry (`telemetry_attributes_gen.py`) and values are redacted. Without an
 exporter the API calls are no-ops.
 """
 
@@ -8,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import time
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
@@ -16,6 +18,7 @@ from dataclasses import dataclass, field
 from opentelemetry import metrics, propagate, trace
 from opentelemetry.trace import SpanKind, Status, StatusCode
 
+from app import telemetry_attributes_gen as reg
 from app.settings import Settings
 
 logger = logging.getLogger(__name__)
@@ -28,6 +31,30 @@ REFUSALS = _meter.create_counter("jr.mcp.refusals", description="Requests refuse
 LATENCY = _meter.create_histogram("jr.mcp.latency", unit="ms", description="MCP tool latency")
 
 _PROPAGATED = ("traceparent", "tracestate")
+_REDACTED = "[redacted]"
+_MAX_CHARS = 200
+# Same rules as the api (`app/telemetry/redaction.py`, 016 FR-039): no URLs, SAS, emails, phones.
+_UNSAFE = re.compile(
+    r"[a-z][a-z0-9+.-]*://|(^|[?&])(sig|se|sv|sp)=|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}"
+    r"|(?<![\w-])(?:(?:\+|00)?62|0)8\d{1,3}[\s.-]?\d{3,4}[\s.-]?\d{3,5}(?!\w)",
+    re.IGNORECASE,
+)
+
+
+def safe_attribute(name: str, value: str | int | float | bool) -> str | int | float | bool | None:
+    """Registry-checked, redacted value; None for names outside the 016 registry."""
+    if name not in reg.ATTRIBUTES or name in reg.DEPRECATED or name in reg.FORBIDDEN_NAMES:
+        logger.debug("dropped span attribute %s", name)
+        return None
+    if isinstance(value, str) and (len(value) > _MAX_CHARS or _UNSAFE.search(value)):
+        return _REDACTED
+    return value
+
+
+def _set(span: trace.Span, name: str, value: str | int | float | bool) -> None:
+    safe = safe_attribute(name, value)
+    if safe is not None:
+        span.set_attribute(name, safe)
 
 
 def configure_telemetry(settings: Settings) -> None:
@@ -67,17 +94,17 @@ def tool_span(
     with _tracer.start_as_current_span(
         f"mcp.server {tool}", context=parent, kind=SpanKind.SERVER
     ) as span:
-        span.set_attribute("jagarupa.tenant", tenant_id)
+        _set(span, reg.JAGARUPA_TENANT, tenant_id)
         if run_id:
-            span.set_attribute("jagarupa.run", run_id)
-        span.set_attribute("jagarupa.mcp.tool", tool)
-        span.set_attribute("gen_ai.tool.name", tool)
-        span.set_attribute("jagarupa.mcp.caller_class", caller_class)
+            _set(span, reg.JAGARUPA_RUN, run_id)
+        _set(span, reg.JAGARUPA_MCP_TOOL, tool)
+        _set(span, reg.GEN_AI_TOOL_NAME, tool)
+        _set(span, reg.JAGARUPA_MCP_CALLER_CLASS, caller_class)
         try:
             yield record
         finally:
-            span.set_attribute("jagarupa.mcp.error_code", record.error_code)
-            span.set_attribute("jagarupa.mcp.result_count", record.result_count)
+            _set(span, reg.JAGARUPA_MCP_ERROR_CODE, record.error_code)
+            _set(span, reg.JAGARUPA_MCP_RESULT_COUNT, record.result_count)
             if record.error_code:
                 span.set_status(Status(StatusCode.ERROR, record.error_code))
             elapsed_ms = (time.perf_counter() - started) * 1000.0

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 
 import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
 import { EnginePicker } from "@/components/images/engine-picker";
@@ -41,7 +42,7 @@ import {
 import { ChannelPicker } from "./channel-picker";
 import { ClaimsField } from "./claims-field";
 import { ChoiceChips, FieldShell, FormSection } from "./form-bits";
-import { findingKey, PrecheckPanel } from "./precheck-panel";
+import { findingKey } from "./finding-key";
 import { PresetPicker } from "./preset-picker";
 import { ProductPicker } from "./product-picker";
 import { RefusalBanner, refusalField } from "./refusal-banner";
@@ -49,6 +50,9 @@ import { RegulatedToggles } from "./regulated-toggles";
 import { EstimateBar } from "./estimate-bar";
 import { TextListField } from "./text-list-field";
 import { useCampaignText } from "./use-campaign-text";
+
+// The pre-check panel renders only after a pre-check (seller first-load JS budget).
+const PrecheckPanel = dynamic(() => import("./precheck-panel").then((m) => m.PrecheckPanel));
 
 const ESTIMATE_DEBOUNCE_MS = 400;
 /** Rules pre-check runs once the brief stops changing for 400 ms (008 T032). */

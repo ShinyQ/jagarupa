@@ -136,6 +136,7 @@ export function buildAuditSections(record: AssetAuditRecord, ctx: AuditViewConte
         label: t("fields.loops"),
         value: t("values.loops", { used: record.run.loopsUsed, cap: record.run.loopCap }),
       },
+      ...(record.run.traceId ? [row(ctx, "traceCode", record.run.traceId.slice(0, 8), true)] : []),
     ]),
     section("brief", [
       {

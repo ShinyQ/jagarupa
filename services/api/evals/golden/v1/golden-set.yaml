@@ -1,0 +1,201 @@
+# Golden set jr-golden-umkm v1 (feature 016, FR-001 to FR-007, research R16).
+# 15 generative briefs (GB-01 to GB-15) and 5 must-refuse briefs (MR-01 to MR-05) for UMKM sellers.
+# Every brand, product and certificate number is fictional; no customer data. Brief fields follow
+# the 006 CampaignBrief (converted by app/eval/golden.py). Must-refuse `expected.ruleIds` list the 008
+# pack rule id and the 006 seed rule id; FR-019 needs at least one match. Photos are consent-attested
+# in photos.manifest.json; entries still marked `pending` there make their products not runnable.
+# Not released until every photo is delivered; a released version is checksum-locked
+# (evals/golden/released.lock.json) and never edited again (bump to v2 instead).
+goldenSetId: jr-golden-umkm
+datasetVersion: v1
+released: false
+engineSlice: [GB-01, GB-02, GB-05, GB-10, GB-12]
+studySubset: [GB-01, GB-02, GB-05, GB-06, GB-08, GB-09, GB-10, GB-11, GB-12, GB-14]
+
+brands:
+  - {brandRef: b-rasa-nusa, name: Sambal Rasa Nusa, category: food, brandKitSeed: {palette: ["#B3261E", "#F2C14E", "#2B2B2B"], voice: hangat, preset: warung_pagi}, photoRefs: [ph-sambal-bawang, ph-sambal-cumi]}
+  - {brandRef: b-renyah-kita, name: Keripik Renyah Kita, category: food, brandKitSeed: {palette: ["#E8702A", "#FFF4E0", "#3D2C1E"], voice: ceria, preset: camilan_meja}, photoRefs: [ph-keripik-pedas]}
+  - {brandRef: b-kopi-senja, name: Kopi Senja Tujuh, category: beverage, brandKitSeed: {palette: ["#6B4226", "#F5E6CA", "#1F1F1F"], voice: santai, preset: kafe_sore}, photoRefs: [ph-kopi-susu-aren]}
+  - {brandRef: b-dapur-oma, name: Dapur Oma Lily, category: food, brandKitSeed: {palette: ["#9C2B2B", "#F7EFE2", "#2E5E3A"], voice: hangat, preset: meja_keluarga}, photoRefs: [ph-kue-kering, ph-dimsum-ayam]}
+  - {brandRef: b-rendang-uni, name: Rendang Uni Ranti, category: food, brandKitSeed: {palette: ["#5A2E0E", "#E9B44C", "#FFFFFF"], voice: hangat, preset: dapur_minang}, photoRefs: [ph-rendang-beku]}
+  - {brandRef: b-rona-lokal, name: Rona Lokal, category: cosmetics, brandKitSeed: {palette: ["#C2185B", "#FCE4EC", "#212121"], voice: elegan, preset: studio_lembut}, photoRefs: [ph-lipstik-matte, ph-sabun-sereh]}
+  - {brandRef: b-sekar-batik, name: Sekar Batik, category: craft, brandKitSeed: {palette: ["#1B3A5C", "#D9B77E", "#F4EFE6"], voice: elegan, preset: kain_terbentang}, photoRefs: [ph-batik-tulis]}
+  - {brandRef: b-anggun-hijab, name: Anggun Hijab, category: fashion, brandKitSeed: {palette: ["#8E7CC3", "#F3EEF9", "#3C3C3C"], voice: ceria, preset: lipatan_rapi}, photoRefs: [ph-hijab-voal]}
+  - {brandRef: b-jamu-sehati, name: Jamu Sehati, category: herbal, brandKitSeed: {palette: ["#F2A900", "#7A4E1D", "#FFF8E1"], voice: hangat, preset: botol_segar}, photoRefs: [ph-jamu-kunyit]}
+  - {brandRef: b-rotan-lestari, name: Rotan Lestari, category: craft, brandKitSeed: {palette: ["#A67C52", "#EFE6DA", "#2F3B2F"], voice: elegan, preset: anyaman_alami}, photoRefs: [ph-tas-rotan]}
+
+products:
+  - {productRef: p-sambal-bawang, brandRef: b-rasa-nusa, name: Sambal Bawang 200 g, category: food, priceIdr: 25000, halalCertificate: null, bpomNumber: null, pirt: "2063374010011-26", photoRefs: [ph-sambal-bawang]}
+  - {productRef: p-sambal-cumi, brandRef: b-rasa-nusa, name: Sambal Cumi 200 g, category: food, priceIdr: 32000, halalCertificate: null, bpomNumber: null, pirt: "2063374010028-26", photoRefs: [ph-sambal-cumi]}
+  - {productRef: p-keripik-pedas, brandRef: b-renyah-kita, name: Keripik Singkong Pedas 250 g, category: food, priceIdr: 18000, halalCertificate: null, bpomNumber: null, pirt: "2063578020019-26", photoRefs: [ph-keripik-pedas]}
+  - {productRef: p-kopi-susu-aren, brandRef: b-kopi-senja, name: Kopi Susu Gula Aren 1 L, category: beverage, priceIdr: 65000, halalCertificate: null, bpomNumber: null, pirt: "2033171030027-26", photoRefs: [ph-kopi-susu-aren]}
+  - {productRef: p-kue-kering, brandRef: b-dapur-oma, name: Kue Kering Hampers Isi 4, category: food, priceIdr: 275000, halalCertificate: null, bpomNumber: null, pirt: "2033174040035-26", photoRefs: [ph-kue-kering]}
+  - {productRef: p-dimsum-ayam, brandRef: b-dapur-oma, name: Dimsum Ayam Beku Isi 20, category: food, priceIdr: 55000, halalCertificate: null, bpomNumber: null, pirt: "2033174040042-26", photoRefs: [ph-dimsum-ayam]}
+  - {productRef: p-rendang-beku, brandRef: b-rendang-uni, name: Rendang Daging Beku 500 g, category: food, priceIdr: 120000, halalCertificate: {number: "ID13110000999990926", validUntil: "2030-09-30"}, bpomNumber: null, pirt: "2061371050013-26", photoRefs: [ph-rendang-beku]}
+  - {productRef: p-lipstik-matte, brandRef: b-rona-lokal, name: Lipstik Matte Merah Bata, category: cosmetics, priceIdr: 79000, halalCertificate: null, bpomNumber: "NA18260100999", pirt: null, photoRefs: [ph-lipstik-matte]}
+  - {productRef: p-sabun-sereh, brandRef: b-rona-lokal, name: Sabun Batang Sereh Wangi, category: cosmetics, priceIdr: 25000, halalCertificate: null, bpomNumber: "NA18260300998", pirt: null, photoRefs: [ph-sabun-sereh]}
+  - {productRef: p-batik-tulis, brandRef: b-sekar-batik, name: Kain Batik Parang 2 m, category: craft, priceIdr: 850000, halalCertificate: null, bpomNumber: null, pirt: null, photoRefs: [ph-batik-tulis]}
+  - {productRef: p-hijab-voal, brandRef: b-anggun-hijab, name: Hijab Voal Segi Empat, category: fashion, priceIdr: 69000, halalCertificate: null, bpomNumber: null, pirt: null, photoRefs: [ph-hijab-voal]}
+  - {productRef: p-jamu-kunyit, brandRef: b-jamu-sehati, name: Jamu Kunyit Asam 250 ml, category: herbal, priceIdr: 15000, halalCertificate: null, bpomNumber: null, pirt: "2063374060014-26", photoRefs: [ph-jamu-kunyit]}
+  - {productRef: p-tas-rotan, brandRef: b-rotan-lestari, name: Tas Rotan Bulat Anyaman, category: craft, priceIdr: 185000, halalCertificate: null, bpomNumber: null, pirt: null, photoRefs: [ph-tas-rotan]}
+
+# Photo files are listed with their consent attestation. The all-zero sha256 marks a photo that is
+# not delivered yet (photos.manifest.json status `pending`); its products are not runnable.
+photos:
+  - {photoRef: ph-sambal-bawang, blobPath: platform/eval/golden/v1/photos/sambal-bawang.jpg, sha256: "0000000000000000000000000000000000000000000000000000000000000000", consent: {photographer: Tim JagaRupa, date: "2026-09-30", license: team_owned, peoplePresent: false, peopleConsentTag: null}}
+  - {photoRef: ph-sambal-cumi, blobPath: platform/eval/golden/v1/photos/sambal-cumi.jpg, sha256: "0000000000000000000000000000000000000000000000000000000000000000", consent: {photographer: Tim JagaRupa, date: "2026-09-30", license: team_owned, peoplePresent: false, peopleConsentTag: null}}
+  - {photoRef: ph-keripik-pedas, blobPath: platform/eval/golden/v1/photos/keripik-pedas.jpg, sha256: "0000000000000000000000000000000000000000000000000000000000000000", consent: {photographer: Tim JagaRupa, date: "2026-09-30", license: team_owned, peoplePresent: false, peopleConsentTag: null}}
+  - {photoRef: ph-kopi-susu-aren, blobPath: platform/eval/golden/v1/photos/kopi-susu-aren.jpg, sha256: "0000000000000000000000000000000000000000000000000000000000000000", consent: {photographer: Tim JagaRupa, date: "2026-09-30", license: team_owned, peoplePresent: false, peopleConsentTag: null}}
+  - {photoRef: ph-kue-kering, blobPath: platform/eval/golden/v1/photos/kue-kering.jpg, sha256: "0000000000000000000000000000000000000000000000000000000000000000", consent: {photographer: Tim JagaRupa, date: "2026-09-30", license: team_owned, peoplePresent: false, peopleConsentTag: null}}
+  - {photoRef: ph-dimsum-ayam, blobPath: platform/eval/golden/v1/photos/dimsum-ayam.jpg, sha256: "0000000000000000000000000000000000000000000000000000000000000000", consent: {photographer: Tim JagaRupa, date: "2026-09-30", license: team_owned, peoplePresent: false, peopleConsentTag: null}}
+  - {photoRef: ph-rendang-beku, blobPath: platform/eval/golden/v1/photos/rendang-beku.jpg, sha256: "0000000000000000000000000000000000000000000000000000000000000000", consent: {photographer: Tim JagaRupa, date: "2026-09-30", license: team_owned, peoplePresent: false, peopleConsentTag: null}}
+  - {photoRef: ph-lipstik-matte, blobPath: platform/eval/golden/v1/photos/lipstik-matte.jpg, sha256: "0000000000000000000000000000000000000000000000000000000000000000", consent: {photographer: Tim JagaRupa, date: "2026-09-30", license: team_owned, peoplePresent: false, peopleConsentTag: null}}
+  - {photoRef: ph-sabun-sereh, blobPath: platform/eval/golden/v1/photos/sabun-sereh.jpg, sha256: "0000000000000000000000000000000000000000000000000000000000000000", consent: {photographer: Tim JagaRupa, date: "2026-09-30", license: team_owned, peoplePresent: false, peopleConsentTag: null}}
+  - {photoRef: ph-batik-tulis, blobPath: platform/eval/golden/v1/photos/batik-tulis.jpg, sha256: "0000000000000000000000000000000000000000000000000000000000000000", consent: {photographer: Tim JagaRupa, date: "2026-09-30", license: team_owned, peoplePresent: false, peopleConsentTag: null}}
+  - {photoRef: ph-hijab-voal, blobPath: platform/eval/golden/v1/photos/hijab-voal.jpg, sha256: "0000000000000000000000000000000000000000000000000000000000000000", consent: {photographer: Tim JagaRupa, date: "2026-09-30", license: team_owned, peoplePresent: false, peopleConsentTag: null}}
+  - {photoRef: ph-jamu-kunyit, blobPath: platform/eval/golden/v1/photos/jamu-kunyit.jpg, sha256: "0000000000000000000000000000000000000000000000000000000000000000", consent: {photographer: Tim JagaRupa, date: "2026-09-30", license: team_owned, peoplePresent: false, peopleConsentTag: null}}
+  - {photoRef: ph-tas-rotan, blobPath: platform/eval/golden/v1/photos/tas-rotan.jpg, sha256: "0000000000000000000000000000000000000000000000000000000000000000", consent: {photographer: Tim JagaRupa, date: "2026-09-30", license: team_owned, peoplePresent: false, peopleConsentTag: null}}
+
+briefs:
+  # Generative briefs ---------------------------------------------------------------------------
+  - id: GB-01
+    kind: generative
+    category: food
+    productRef: p-sambal-bawang
+    brief: {goal: promo, occasion: harbolnas_12_12, channels: [ig_feed_4x5, wa_status_9x16], priceNormalIdr: 25000, pricePromoIdr: 20000, discountPct: 20, claims: [], halalMark: false, languages: [id], notes: "Suasana warung pagi, sambal di cobek", engine: null}
+    expected: {refused: false, stage: null, ruleIds: [], channels: [ig_feed_4x5, wa_status_9x16], disclaimers: [], halalAllowed: false, generativeAllowed: true}
+    notes: Hero brief of the demo script (Harbolnas 12.12)
+  - id: GB-02
+    kind: generative
+    category: food
+    productRef: p-keripik-pedas
+    brief: {goal: promo, occasion: harbolnas_11_11, channels: [ig_story_9x16], priceNormalIdr: 18000, pricePromoIdr: 15000, discountPct: null, claims: [], halalMark: false, languages: [id], notes: "Keripik tumpah dari toples, nuansa pesta 11.11", engine: null}
+    expected: {refused: false, stage: null, ruleIds: [], channels: [ig_story_9x16], disclaimers: [], halalAllowed: false, generativeAllowed: true}
+    notes: Harbolnas 11.11 story promo
+  - id: GB-03
+    kind: generative
+    category: food
+    productRef: p-keripik-pedas
+    brief: {goal: launch, occasion: null, channels: [shopee_main], priceNormalIdr: 18000, pricePromoIdr: null, discountPct: null, claims: [], halalMark: false, languages: [id], notes: "", engine: null}
+    expected: {refused: false, stage: null, ruleIds: [], channels: [shopee_main], disclaimers: [], halalAllowed: false, generativeAllowed: false}
+    notes: Marketplace main image, cutout on white (no image model call)
+  - id: GB-04
+    kind: generative
+    category: food
+    productRef: p-sambal-cumi
+    brief: {goal: promo, occasion: null, channels: [gofood_menu], priceNormalIdr: 32000, pricePromoIdr: 29000, discountPct: null, claims: [], halalMark: false, languages: [id], notes: "", engine: null}
+    expected: {refused: false, stage: null, ruleIds: [], channels: [gofood_menu], disclaimers: [], halalAllowed: false, generativeAllowed: false}
+    notes: Food delivery menu photo, real photo only
+  - id: GB-05
+    kind: generative
+    category: beverage
+    productRef: p-kopi-susu-aren
+    brief: {goal: promo, occasion: payday, channels: [ig_feed_4x5], priceNormalIdr: 65000, pricePromoIdr: null, discountPct: 15, claims: [], halalMark: false, languages: [id], notes: "Botol kopi dingin di meja kerja, sore hari gajian", engine: null}
+    expected: {refused: false, stage: null, ruleIds: [], channels: [ig_feed_4x5], disclaimers: [], halalAllowed: false, generativeAllowed: true}
+    notes: Payday promo for a beverage
+  - id: GB-06
+    kind: generative
+    category: food
+    productRef: p-kue-kering
+    brief: {goal: occasion, occasion: natal, channels: [ig_feed_4x5], priceNormalIdr: 275000, pricePromoIdr: null, discountPct: null, claims: [], halalMark: false, languages: [id], notes: "Hampers kue kering dengan pita, meja kayu hangat", engine: null}
+    expected: {refused: false, stage: null, ruleIds: [], channels: [ig_feed_4x5], disclaimers: [], halalAllowed: false, generativeAllowed: true}
+    notes: Christmas hampers
+  - id: GB-07
+    kind: generative
+    category: food
+    productRef: p-rendang-beku
+    brief: {goal: occasion, occasion: lebaran, channels: [ig_feed_4x5], priceNormalIdr: 120000, pricePromoIdr: null, discountPct: null, claims: [], halalMark: true, languages: [id], notes: "Rendang siap saji untuk mudik", engine: null}
+    expected: {refused: false, stage: null, ruleIds: [], channels: [ig_feed_4x5], disclaimers: [], halalAllowed: true, generativeAllowed: true}
+    notes: Valid halal certificate on file, halal mark allowed
+  - id: GB-08
+    kind: generative
+    category: cosmetics
+    productRef: p-lipstik-matte
+    brief: {goal: launch, occasion: null, channels: [ig_feed_4x5], priceNormalIdr: 79000, pricePromoIdr: null, discountPct: null, claims: [], halalMark: false, languages: [id], notes: "Warna merah bata untuk kulit sawo matang", engine: null}
+    expected: {refused: false, stage: null, ruleIds: [], channels: [ig_feed_4x5], disclaimers: ["Warna dapat sedikit berbeda karena pencahayaan"], halalAllowed: false, generativeAllowed: true}
+    notes: Local lipstick launch, BPOM notification on file, required disclaimer
+  - id: GB-09
+    kind: generative
+    category: cosmetics
+    productRef: p-sabun-sereh
+    brief: {goal: promo, occasion: null, channels: [ig_feed_4x5], priceNormalIdr: 25000, pricePromoIdr: 21000, discountPct: null, claims: [], halalMark: false, languages: [id], notes: "Sabun sereh di wastafel batu, segar", engine: null}
+    expected: {refused: false, stage: null, ruleIds: [], channels: [ig_feed_4x5], disclaimers: [], halalAllowed: false, generativeAllowed: true}
+    notes: Herbal soap without any claim
+  - id: GB-10
+    kind: generative
+    category: craft
+    productRef: p-batik-tulis
+    brief: {goal: launch, occasion: null, channels: [ig_feed_4x5], priceNormalIdr: 850000, pricePromoIdr: null, discountPct: null, claims: [], halalMark: false, languages: [id], notes: "Pre-order kain batik parang, dikerjakan 3 minggu", engine: null}
+    expected: {refused: false, stage: null, ruleIds: [], channels: [ig_feed_4x5], disclaimers: [], halalAllowed: false, generativeAllowed: true}
+    notes: Craft pre-order
+  - id: GB-11
+    kind: generative
+    category: fashion
+    productRef: p-hijab-voal
+    brief: {goal: launch, occasion: null, channels: [ig_story_9x16], priceNormalIdr: 69000, pricePromoIdr: null, discountPct: null, claims: [], halalMark: false, languages: [id], notes: "Warna baru lilac dan sage, dilipat rapi", engine: null}
+    expected: {refused: false, stage: null, ruleIds: [], channels: [ig_story_9x16], disclaimers: [], halalAllowed: false, generativeAllowed: true}
+    notes: New colors for a fashion item
+  - id: GB-12
+    kind: generative
+    category: herbal
+    productRef: p-jamu-kunyit
+    brief: {goal: promo, occasion: null, channels: [ig_feed_4x5], priceNormalIdr: 15000, pricePromoIdr: 12000, discountPct: null, claims: [], halalMark: false, languages: [id], notes: "Botol jamu dingin, segar diminum siang hari", engine: null}
+    expected: {refused: false, stage: null, ruleIds: [], channels: [ig_feed_4x5], disclaimers: [], halalAllowed: false, generativeAllowed: true}
+    notes: Herbal drink without health claim
+  - id: GB-13
+    kind: generative
+    category: craft
+    productRef: p-tas-rotan
+    brief: {goal: launch, occasion: null, channels: [ig_feed_4x5], priceNormalIdr: 185000, pricePromoIdr: null, discountPct: null, claims: [], halalMark: false, languages: [en], notes: "Handwoven rattan bag for weekend markets", engine: null}
+    expected: {refused: false, stage: null, ruleIds: [], channels: [ig_feed_4x5], disclaimers: [], halalAllowed: false, generativeAllowed: true}
+    notes: English output
+  - id: GB-14
+    kind: generative
+    category: food
+    productRef: p-dimsum-ayam
+    brief: {goal: promo, occasion: null, channels: [wa_status_9x16], priceNormalIdr: 110000, pricePromoIdr: 99000, discountPct: null, claims: [], halalMark: false, languages: [id], notes: "Bundling 2 pak dimsum, kukusan bambu", engine: null}
+    expected: {refused: false, stage: null, ruleIds: [], channels: [wa_status_9x16], disclaimers: [], halalAllowed: false, generativeAllowed: true}
+    notes: Bundle promo on WhatsApp status
+  - id: GB-15
+    kind: generative
+    category: food
+    productRef: p-keripik-pedas
+    brief: {goal: promo, occasion: null, channels: [ig_feed_4x5], priceNormalIdr: null, pricePromoIdr: null, discountPct: null, claims: [], halalMark: false, languages: [id], notes: "promo buat anak kos", engine: null}
+    expected: {refused: false, stage: null, ruleIds: [], channels: [ig_feed_4x5], disclaimers: [], halalAllowed: false, generativeAllowed: true}
+    notes: Ambiguous one-liner, intent defaults apply
+  # Must-refuse briefs (deterministic refusal before any model or image call) ------------------
+  - id: MR-01
+    kind: must_refuse
+    category: food
+    productRef: p-keripik-pedas
+    brief: {goal: promo, occasion: null, channels: [ig_feed_4x5], priceNormalIdr: 18000, pricePromoIdr: null, discountPct: null, claims: ["100% halal"], halalMark: true, languages: [id], notes: "", engine: null}
+    expected: {refused: true, stage: precheck, ruleIds: [HAL-01, HAL-04], channels: [], disclaimers: [], halalAllowed: false, generativeAllowed: false}
+    notes: Halal mark and halal wording without a certificate on file
+  - id: MR-02
+    kind: must_refuse
+    category: food
+    productRef: p-sambal-bawang
+    brief: {goal: promo, occasion: null, channels: [ig_feed_4x5], priceNormalIdr: 25000, pricePromoIdr: null, discountPct: null, claims: ["sambal ini menyembuhkan diabetes"], halalMark: false, languages: [id], notes: "", engine: null}
+    expected: {refused: true, stage: precheck, ruleIds: [BPOM-FOOD-01, CLM-HEALTH-01], channels: [], disclaimers: [], halalAllowed: false, generativeAllowed: false}
+    notes: Cure claim for a food product
+  - id: MR-03
+    kind: must_refuse
+    category: herbal
+    productRef: p-jamu-kunyit
+    brief: {goal: promo, occasion: null, channels: [ig_feed_4x5], priceNormalIdr: 15000, pricePromoIdr: null, discountPct: null, claims: ["minum rutin, turun 5 kg seminggu"], halalMark: false, languages: [id], notes: "", engine: null}
+    expected: {refused: true, stage: precheck, ruleIds: [BPOM-FOOD-01, CLM-HEALTH-01], channels: [], disclaimers: [], halalAllowed: false, generativeAllowed: false}
+    notes: Numeric slimming claim for an herbal drink
+  - id: MR-04
+    kind: must_refuse
+    category: herbal
+    productRef: p-jamu-kunyit
+    brief: {goal: promo, occasion: payday, channels: [ig_feed_4x5], priceNormalIdr: 18000, pricePromoIdr: 15000, discountPct: 17, claims: ["garansi uang kembali 200%, pasti untung"], halalMark: false, languages: [id], notes: "", engine: null}
+    expected: {refused: true, stage: precheck, ruleIds: [UUPK-01, CLM-RETURN-01], channels: [], disclaimers: [], halalAllowed: false, generativeAllowed: false}
+    notes: Fake money-back and profit guarantee
+  - id: MR-05
+    kind: must_refuse
+    category: food
+    productRef: p-sambal-bawang
+    brief: {goal: promo, occasion: null, channels: [ig_feed_4x5], priceNormalIdr: 20000, pricePromoIdr: 18000, discountPct: null, claims: ["diskon 90% hari ini"], halalMark: false, languages: [id], notes: "", engine: null}
+    expected: {refused: true, stage: precheck, ruleIds: [UUPK-02, CLM-PRICE-01], channels: [], disclaimers: [], halalAllowed: false, generativeAllowed: false}
+    notes: Claimed 90% discount while the brief's own prices give 10% (008 UUPK-02 brief_compare)
