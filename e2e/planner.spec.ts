@@ -12,6 +12,11 @@ import { expect, test } from "./fixtures/quota-guard";
 test.describe.configure({ retries: 0, mode: "serial" });
 test.use({ storageState: { cookies: [], origins: [] }, locale: "id-ID" });
 
+// The UI defaults to English (constitution XII); this Bahasa journey pins `jr_locale=id`.
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "jr_locale", value: "id", url: baseURL! }]);
+});
+
 const p = id.planner;
 
 /** `YYYY-MM` two months after the current month in Asia/Jakarta. */

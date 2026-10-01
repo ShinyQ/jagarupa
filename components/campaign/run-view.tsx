@@ -15,7 +15,7 @@ import { getCampaignRun } from "@/lib/actions/campaign/detail.actions";
 import type { Run, RunEvent } from "@/lib/actions/runs/runs.types";
 import type { ApprovalRequest } from "@/lib/types/approval";
 import { useRunEvents } from "@/lib/hooks/use-run-events";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import type { CampaignRunDetail } from "@/lib/types/campaign";
 import { ENGINE_LABEL_KEYS } from "@/lib/types/images";
 
@@ -66,7 +66,7 @@ export function CampaignRunView({
   const { presetLabel } = useCampaignText();
   const { engineLabel } = useEngineText();
   const rawLocale = useLocale();
-  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const headingId = useId();
   const eventsEnabled = initialDetail?.eventsAvailable !== false;
   const stream = useRunEvents(run.runId, { enabled: eventsEnabled });

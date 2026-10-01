@@ -31,21 +31,21 @@ async def test_valid_change_saved_and_audited(env):
     async with env.client_for() as client:
         res = await client.patch(
             "/api/v1/tenant/settings",
-            json={"imageEngineDefault": "gpt-image-2.5-flare", "locale": "en"},
+            json={"imageEngineDefault": "gpt-image-2.5-flare", "locale": "id"},
         )
         assert res.status_code == 200, res.text
         settings = res.json()["settings"]
         assert (
-            settings["imageEngineDefault"] == "gpt-image-2.5-flare" and settings["locale"] == "en"
+            settings["imageEngineDefault"] == "gpt-image-2.5-flare" and settings["locale"] == "id"
         )
-        assert (await client.get("/api/v1/tenant")).json()["settings"]["locale"] == "en"
+        assert (await client.get("/api/v1/tenant")).json()["settings"]["locale"] == "id"
         engines = (await client.get("/api/v1/image-engines")).json()["items"]
         assert [e["id"] for e in engines if e["isDefault"]] == ["gpt-image-2.5-flare"]
         assert all(not e["preview"] for e in engines)
     audit = [e for e in env.audit.entries if e["action"] == "settings.updated"]
     assert len(audit) == 1 and audit[0]["tenantId"] == TENANT_A
-    assert audit[0]["before"]["locale"] == "id" and audit[0]["after"]["locale"] == "en"
-    assert env.tenants.tenants[TENANT_B]["settings"]["locale"] == "id"
+    assert audit[0]["before"]["locale"] == "en" and audit[0]["after"]["locale"] == "id"
+    assert env.tenants.tenants[TENANT_B]["settings"]["locale"] == "en"
 
 
 async def test_preview_engine_allowed_when_enabled():
@@ -62,9 +62,9 @@ async def test_preview_engine_allowed_when_enabled():
 
 async def test_demo_cannot_change_settings(env):
     async with demo_client(env) as demo:
-        res = await demo.patch("/api/v1/tenant/settings", json={"locale": "en"})
+        res = await demo.patch("/api/v1/tenant/settings", json={"locale": "id"})
         assert res.status_code == 403 and res.json()["error"]["code"] == "DEMO_READ_ONLY"
-    assert env.tenants.tenants["t-umkm-busari"]["settings"]["locale"] == "id"
+    assert env.tenants.tenants["t-umkm-busari"]["settings"]["locale"] == "en"
 
 
 async def test_empty_patch_rejected(env):

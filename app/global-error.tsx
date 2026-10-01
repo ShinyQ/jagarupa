@@ -7,7 +7,7 @@ import { APP_CONFIG } from "@/lib/config/constants";
 type Copy = {
   title: string;
   body: string;
-  bodyEn: string;
+  bodyId: string;
   reference: string;
   retry: string;
   home: string;
@@ -27,12 +27,12 @@ function useGlobalErrorCopy(): Copy | null {
         const id = idModule.default;
         const en = enModule.default;
         setCopy({
-          title: id.common.error.title,
-          body: id.common.error.body,
-          bodyEn: en.common.error.body,
-          reference: id.common.error.reference,
-          retry: id.common.retry,
-          home: id.common.error.home,
+          title: en.common.error.title,
+          body: en.common.error.body,
+          bodyId: id.common.error.body,
+          reference: en.common.error.reference,
+          retry: en.common.retry,
+          home: en.common.error.home,
         });
       })
       .catch(() => undefined);
@@ -111,7 +111,7 @@ export default function GlobalError({
 }) {
   const copy = useGlobalErrorCopy();
   return (
-    <html lang="id">
+    <html lang="en">
       <head>
         <title>{copy?.title ?? APP_CONFIG.name}</title>
         <style dangerouslySetInnerHTML={{ __html: css }} />
@@ -136,8 +136,8 @@ export default function GlobalError({
           </div>
           <h1 className="ge-title">{copy?.title}</h1>
           <p className="ge-desc">{copy?.body}</p>
-          <p className="ge-desc" lang="en">
-            {copy?.bodyEn}
+          <p className="ge-desc" lang="id">
+            {copy?.bodyId}
           </p>
           {error.digest && copy ? (
             <p className="ge-ref">{copy.reference.replace("{id}", error.digest)}</p>

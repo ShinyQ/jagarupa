@@ -20,7 +20,7 @@ Last updated: 2026-09-30
 - **Run lifecycle**: `POST /api/v1/runs` returns `202 {runId}`; events persisted with a monotonic `seq`; resumable SSE through the BFF, self-closing at about 200 s; restart recovery; cancel. The `self_test` run kind exercises the lifecycle without any model call.
 - **Credits and fair queue**: per-tenant ledger (reserve, settle, refund) and a weighted fair queue driven by YAML plan data.
 - **G1 input gate hook**: called at admission, fails closed; real checks plug in later.
-- **i18n**: Bahasa Indonesia default, English toggle, all copy in `messages/{id,en}.json`.
+- **i18n**: English default UI, Bahasa Indonesia toggle (constitution v2.2.0; generated seller copy stays Bahasa-first), all copy in `messages/{id,en}.json`.
 - **Frozen contracts and CI**: OpenAPI snapshot, run event schema v1, MCP schema lint, i18n parity, em-dash check, seller bundle budget and cross-tenant tests on every PR, no Azure needed.
 
 ## Interaction Flow

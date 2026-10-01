@@ -5,7 +5,7 @@ import { CalendarClock } from "lucide-react";
 
 import type { RegulatedReminder } from "@/lib/actions/brand/brand.types";
 import { formatDate } from "@/lib/i18n/format";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 /** Halal certificate renewal reminders from 30 days before expiry (FR-051). */
@@ -13,7 +13,7 @@ export async function ReminderChips({ reminders }: { reminders: RegulatedReminde
   if (reminders.length === 0) return null;
   const t = await getTranslations("brand.reminder");
   const rawLocale = await getLocale();
-  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   return (
     <ul className="flex flex-wrap gap-2">
       {reminders.map((reminder) => (

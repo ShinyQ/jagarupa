@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    lang: "id",
+    lang: "en",
     theme_color: APP_CONFIG.themeColor,
     background_color: "#FFFFFF",
     icons: [

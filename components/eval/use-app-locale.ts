@@ -2,9 +2,9 @@
 
 import { useLocale } from "next-intl";
 
-import { type AppLocale, isLocale } from "@/lib/i18n/locale";
+import { type AppLocale, DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 
 export function useAppLocale(): AppLocale {
   const raw = useLocale();
-  return isLocale(raw) ? raw : "id";
+  return isLocale(raw) ? raw : DEFAULT_LOCALE;
 }

@@ -1,5 +1,12 @@
 <!--
 Sync Impact Report
+- 2.2.0 (MINOR, user decision 2026-10-02): principle XII renamed "English Default UI, Bahasa
+  Supported, i18n From Day One". English is now the default interface language (signed out,
+  missing-key fallback, new tenants' default shop language); Bahasa Indonesia stays fully
+  supported through the toggle and the tenant setting. Generated seller copy (Copywriter captions
+  and listing text) stays Bahasa-first because sellers publish to Indonesian marketplaces. Spec 001
+  FR-033 and FR-036 amended with a clarification; `docs/deployment/00-conventions.md` updated.
+  Templates need no change ✅. Deferred TODOs: none.
 - 2.1.0 (MINOR, user decision 2026-10-01): principle II and the auth constraint now list three
   auth sources: Microsoft Entra ID, password (seeded accounts only, argon2id hashes, no
   self-service sign-up) and demo. Password login is for dev and the hackathon only and is turned
@@ -174,10 +181,13 @@ Rationale: reliable, explainable, cost-bounded verdicts.
 - Demo login is a judge fallback only (fixed demo tenant `t-umkm-busari`), disabled by flag for pilot; demo sessions are read-mostly as enforced
   centrally in `internalFetch`.
 
-### XII. Bahasa First, i18n From Day One
+### XII. English Default UI, Bahasa Supported, i18n From Day One
 
-- Bahasa Indonesia is the default UI and output language, with an English toggle. All UI copy
-  MUST live in i18n message files from the first commit of a feature; no hard-coded strings.
+- English is the default UI language (before sign-in, for new tenants and as the missing-key
+  fallback); Bahasa Indonesia MUST stay fully supported through the language toggle and the
+  tenant's default shop language. Generated seller copy (captions, listing text) stays
+  Bahasa-first, with English as an optional extra language. All UI copy MUST live in i18n message
+  files for both languages from the first commit of a feature; no hard-coded strings.
 - The seller app is a mobile-first PWA (3 taps, results under about 1 minute on 4G) that also
   works on desktop, using the template Fluent 2 pure-flat design system.
 
@@ -243,4 +253,4 @@ Rationale: reliable, explainable, cost-bounded verdicts.
   expanded guidance, PATCH for clarifications.
 - Every `/speckit.analyze` treats a constitution conflict as CRITICAL. Reviews verify compliance.
 
-**Version**: 2.1.0 | **Ratified**: 2026-09-30 | **Last Amended**: 2026-10-01
+**Version**: 2.2.0 | **Ratified**: 2026-09-30 | **Last Amended**: 2026-10-02

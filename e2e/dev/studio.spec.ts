@@ -13,6 +13,11 @@ import { expect, test } from "../fixtures/quota-guard";
 test.describe.configure({ retries: 0, mode: "serial" });
 test.use({ storageState: { cookies: [], origins: [] }, locale: "id-ID" });
 
+// The UI defaults to English (constitution XII); this Bahasa journey pins `jr_locale=id`.
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "jr_locale", value: "id", url: baseURL! }]);
+});
+
 const GENERATIVE_CHANNEL = id.studio.channels.shopee_gallery;
 const RUN_TIMEOUT_MS = 9 * 60_000;
 /** Run started by the first test, reused by the listing pack test (serial, one worker). */

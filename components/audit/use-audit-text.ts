@@ -7,7 +7,7 @@ import { revisionChipLabelKey } from "@/lib/approval/revision-chips";
 import type { AuditPdfLabels } from "@/lib/audit/pdf";
 import type { AuditViewContext } from "@/lib/audit/record-view";
 import { formatDateTime, formatRupiah } from "@/lib/i18n/format";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import type { TitleParams } from "@/lib/types/approval";
 
 /** Localized context for the audit record view and the PDF renderer. */
@@ -16,7 +16,7 @@ export function useAuditText(): AuditPdfLabels & { locale: "id" | "en"; title: (
   const tAudit = useTranslations("audit");
   const { channelLabel } = usePackText();
   const rawLocale = useLocale();
-  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
 
   const ctx: AuditViewContext = {
     t: (key, values) => tAudit(key, values),

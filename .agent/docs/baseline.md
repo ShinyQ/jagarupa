@@ -7,7 +7,7 @@ Engineering baselines for **JagaRupa**. The constitution (`.specify/memory/const
 ## 1. Product Baseline
 
 - JagaRupa is an on-brand campaign image studio for Indonesian UMKM sellers only. No banking / enterprise tier, no tier field, no enterprise console.
-- One seller surface under `/app`: mobile-first installable PWA, usable on desktop, Bahasa Indonesia first with an English toggle, Fluent 2 pure flat, anti AI-slop (no gradients, glows, shimmer or sparkle icons).
+- One seller surface under `/app`: mobile-first installable PWA, usable on desktop, English by default with a Bahasa Indonesia toggle (v2.2.0; Bahasa-first until 2026-10-02), Fluent 2 pure flat, anti AI-slop (no gradients, glows, shimmer or sparkle icons).
 - Long-running work is a run: admitted with `202 {runId}`, queued fairly, paid with credits, streamed as resumable SSE.
 
 ## 2. System & Integration Baseline

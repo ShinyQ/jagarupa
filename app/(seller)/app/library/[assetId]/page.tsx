@@ -36,7 +36,7 @@ import {
 import { listSkuClusters } from "@/lib/actions/library/skus.actions";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { formatDateTime } from "@/lib/i18n/format";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 
 export async function generateMetadata() {
   const t = await getTranslations("library.detail");
@@ -76,7 +76,7 @@ export default async function LibraryAssetPage({
   const { assetId } = await params;
   const t = await getTranslations("library");
   const rawLocale = await getLocale();
-  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const [ctx, result, skus] = await Promise.all([
     getTenantContext(),
     getLibraryAsset(assetId),

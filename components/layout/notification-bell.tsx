@@ -16,7 +16,7 @@ import {
   markNotificationsRead,
 } from "@/lib/actions/notifications/notifications.actions";
 import { formatDateTime } from "@/lib/i18n/format";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import { PLANNER_HREF, studioRunHref } from "@/lib/nav/seller-menu";
 import type { AppNotification } from "@/lib/types/approval";
 import { cn } from "@/lib/utils";
@@ -36,7 +36,7 @@ export function NotificationBell() {
   const t = useTranslations("notifications");
   const tAll = useTranslations();
   const rawLocale = useLocale();
-  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const pathname = usePathname();
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);

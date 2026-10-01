@@ -10,7 +10,7 @@ import { RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ActionErrorPayload } from "@/lib/actions/action-result";
 import { formatDateTime } from "@/lib/i18n/format";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 /**
@@ -43,7 +43,7 @@ export function SectionFrame({
   const t = useTranslations("health");
   const te = useTranslations("errors");
   const raw = useLocale();
-  const locale = isLocale(raw) ? raw : "id";
+  const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
   const headingId = `${id}-title`;
 
   return (

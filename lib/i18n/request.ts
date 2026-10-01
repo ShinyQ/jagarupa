@@ -7,7 +7,7 @@ export const TIME_ZONE = "Asia/Jakarta";
 
 type Messages = { [key: string]: string | Messages };
 
-/** Fill keys missing in `primary` from `fallback` so users see Bahasa, never a raw key. */
+/** Fill keys missing in `primary` from `fallback` so users see English, never a raw key. */
 function withFallback(primary: Messages, fallback: Messages): Messages {
   const merged: Messages = { ...fallback };
   for (const [key, value] of Object.entries(primary)) {

@@ -42,7 +42,7 @@ import {
   parseHealthSearchParams,
   type RawSearchParams,
 } from "@/lib/health/query-params";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import { HEALTH_HREF } from "@/lib/nav/health-menu";
 import { STUDIO_HREF } from "@/lib/nav/seller-menu";
 import type {
@@ -138,7 +138,7 @@ async function ExportControl({
     getTenantContext(),
     optionsP,
   ]);
-  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const opts = options.ok ? options.data : undefined;
   const { filters } = view;
   const lines = [

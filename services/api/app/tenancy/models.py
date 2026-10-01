@@ -43,7 +43,8 @@ class TenantSettings(CamelModel):
     image_engines_allowed: list[str] = Field(default_factory=lambda: ["gpt-image-2"], min_length=1)
     # Fallback consent (feature 005, FR-011); None means the platform default (true).
     image_auto_fallback: bool | None = None
-    locale: Locale = "id"
+    # Default UI language (constitution XII: English); generated copy stays Bahasa-first.
+    locale: Locale = "en"
 
 
 class Tenant(CamelModel):

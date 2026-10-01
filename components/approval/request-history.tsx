@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { revisionChipLabelKey } from "@/lib/approval/revision-chips";
 import { formatDateTime } from "@/lib/i18n/format";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 
 export type HistoryEntry = {
   action: string;
@@ -33,7 +33,7 @@ export function RequestHistory({
 }) {
   const t = useTranslations();
   const rawLocale = useLocale();
-  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const actionLabel = (action: string) => {
     const key = `approval.actions.${action}`;
