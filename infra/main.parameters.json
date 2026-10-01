@@ -14,6 +14,7 @@
     "operatorOids": { "value": "${JR_OPERATOR_OIDS=}" },
     "deployRoleAssignments": { "value": "${JR_DEPLOY_ROLE_ASSIGNMENTS=false}" },
     "rbacReady": { "value": "${JR_RBAC_READY=false}" },
+    "authMode": { "value": "${JR_AUTH_MODE=identity}" },
     "manageEntraApps": { "value": "${JR_MANAGE_ENTRA_APPS=true}" },
     "apiAppId": { "value": "${JR_API_APP_ID=}" },
     "webAppClientId": { "value": "${JR_WEB_APP_CLIENT_ID=}" },
@@ -51,6 +52,7 @@
     "mcpApiKey": { "value": "${JR_MCP_API_KEY}" },
     "authSessionSecret": { "value": "${JR_AUTH_SESSION_SECRET}" },
     "budgetAmount": { "value": "${JR_BUDGET_AMOUNT=150}" },
+    "budgetStartDate": { "value": "${JR_BUDGET_START_DATE=}" },
     "alertTeamsWebhook": { "value": "${JR_ALERT_TEAMS_WEBHOOK=}" }
   }
 }

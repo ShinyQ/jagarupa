@@ -1,5 +1,15 @@
 <!--
 Sync Impact Report
+- 2.3.0 (MINOR, user decision 2026-10-02, issue #30): principle XI gains a dev-only exception.
+  `JR_AUTH_MODE=keys` is allowed only in environment `dev` while the Owner RBAC grant of issue #30
+  is pending: Foundry, Vision, Content Safety, AI Search, Blob Storage and ACR may use account keys;
+  Cosmos DB and Key Vault stay Entra ID. Keys never appear in code, git, logs, outputs or client
+  bundles and live only as Container App secrets, Key Vault secrets or a gitignored local `.env`.
+  Once #30 lands the environment MUST switch back to `identity` and local auth MUST be disabled.
+  `identity` stays the default and the only mode for any other environment. Modified principle:
+  XI. Security and Privacy. `docs/deployment/00-conventions.md` updated (JR_AUTH_MODE, keys-mode
+  vault `kv-jr-{env}-{token5}-k`). Templates need no change ✅. Deferred TODOs: switch back to
+  `identity` when #30 is resolved.
 - 2.2.0 (MINOR, user decision 2026-10-02): principle XII renamed "English Default UI, Bahasa
   Supported, i18n From Day One". English is now the default interface language (signed out,
   missing-key fallback, new tenants' default shop language); Bahasa Indonesia stays fully
@@ -172,6 +182,13 @@ Rationale: reliable, explainable, cost-bounded verdicts.
 
 - Managed identity and keyless auth everywhere; the only secret exception is the hackathon MCP
   `x-api-key` in Key Vault. No keys in app settings or code.
+- Dev-only exception (v2.3.0, issue #30): `JR_AUTH_MODE=keys` is allowed only in environment
+  `dev` while the Owner RBAC grant is pending. Foundry, Vision, Content Safety, AI Search, Blob
+  Storage and ACR may then use account keys; Cosmos DB and Key Vault stay Entra ID. Keys MUST
+  NOT appear in code, git, logs, deployment outputs or client bundles; they live only as
+  Container App secrets, Key Vault secrets or a gitignored local `.env`. Once the grant lands the
+  environment MUST switch back to `identity` and local auth MUST be disabled again. `identity` is
+  the default and the only mode allowed anywhere else.
 - Guardrail layers G1 to G8 apply: input gate (Prompt Shields, moderation, `jr-id-terms`),
   `jr-guardrail` on every deployment, middleware screening of tool and MCP output, image filters,
   deterministic checks, human approval.
@@ -253,4 +270,4 @@ Rationale: reliable, explainable, cost-bounded verdicts.
   expanded guidance, PATCH for clarifications.
 - Every `/speckit.analyze` treats a constitution conflict as CRITICAL. Reviews verify compliance.
 
-**Version**: 2.2.0 | **Ratified**: 2026-09-30 | **Last Amended**: 2026-10-02
+**Version**: 2.3.0 | **Ratified**: 2026-09-30 | **Last Amended**: 2026-10-02

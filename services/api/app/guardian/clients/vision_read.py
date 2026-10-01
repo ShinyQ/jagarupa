@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any
 import httpx
 from PIL import Image
 
+from app.core.azure_auth import auth_headers
 from app.guardian.checks.base import OcrWord, clamp_box
 
 if TYPE_CHECKING:
@@ -117,12 +118,12 @@ class VisionReadClient:
             width, height = img.size
 
         async def call() -> list[OcrWord]:
-            token = await self._credential.get_token(SCOPE)
+            auth = await auth_headers(self._credential, SCOPE)
             response = await self._client.post(
                 self._url,
                 content=jpeg,
                 headers={
-                    "Authorization": f"Bearer {token.token}",
+                    **auth,
                     "Content-Type": "application/octet-stream",
                 },
             )

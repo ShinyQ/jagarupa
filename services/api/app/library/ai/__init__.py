@@ -1,4 +1,4 @@
-"""Production AI adapters of the library ingest pipeline (keyless; no API keys anywhere).
+"""Production AI adapters of the library ingest pipeline (keyless unless JR_AUTH_MODE=keys).
 
 `build_ai_clients(settings)` wires Content Safety, the `chat` verbalizer (fallback
 `chat-fallback`), Vision image vectors, `embed` text vectors and the rembg segmenter behind the
@@ -22,9 +22,9 @@ __all__ = ["build_ai_clients", "configure_model_calls", "model_slot"]
 
 
 def build_ai_clients(settings: Settings, config: LibraryConfig | None = None) -> AiClients:
-    from azure.identity.aio import DefaultAzureCredential, get_bearer_token_provider
     from openai import AsyncAzureOpenAI
 
+    from app.core.azure_auth import cognitive_credential, default_credential, openai_auth
     from app.guardrails.image_safety import ContentSafetyScreen
     from app.library.ai.embed import AoaiTextEmbedder
     from app.library.ai.segmenter import get_segmenter
@@ -37,17 +37,26 @@ def build_ai_clients(settings: Settings, config: LibraryConfig | None = None) ->
     if not settings.azure_openai_endpoint:
         raise RuntimeError("AZURE_OPENAI_ENDPOINT is not configured")
 
-    credential = DefaultAzureCredential()
+    if settings.keys_mode:
+        safety_credential = cognitive_credential(settings, "ai")
+        vision_credential = cognitive_credential(settings, "vision")
+        auth = openai_auth(settings)
+    else:
+        from azure.identity.aio import get_bearer_token_provider
+
+        credential = default_credential()
+        safety_credential = vision_credential = credential
+        auth = {"azure_ad_token_provider": get_bearer_token_provider(credential, COGNITIVE_SCOPE)}
     aoai = AsyncAzureOpenAI(
         azure_endpoint=settings.azure_openai_endpoint,
         api_version=settings.azure_openai_api_version,
-        azure_ad_token_provider=get_bearer_token_provider(credential, COGNITIVE_SCOPE),
+        **auth,
         max_retries=0,
         timeout=120.0,
     )
     return AiClients(
         safety=ContentSafetyScreen(
-            settings.azure_content_safety_endpoint, credential, slot=model_slot
+            settings.azure_content_safety_endpoint, safety_credential, slot=model_slot
         ),
         verbalizer=AoaiVerbalizer(
             aoai,
@@ -56,7 +65,7 @@ def build_ai_clients(settings: Settings, config: LibraryConfig | None = None) ->
             fallback_deployment=settings.aoai_deployment_chat_fallback,
             fallback_effort=settings.fallback_reasoning_effort,
         ),
-        image_embedder=VisionImageEmbedder(settings.azure_vision_endpoint, credential),
+        image_embedder=VisionImageEmbedder(settings.azure_vision_endpoint, vision_credential),
         text_embedder=AoaiTextEmbedder(aoai, settings.aoai_deployment_embed),
         segmenter=get_segmenter(
             settings.segmenter_model or config.segmenter.model,

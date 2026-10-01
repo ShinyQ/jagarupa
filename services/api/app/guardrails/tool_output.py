@@ -52,7 +52,8 @@ class ScreenedDoc:
 
 
 class ContentSafetyPromptShield:
-    """`POST {endpoint}/contentsafety/text:shieldPrompt` with an Entra token (keyless)."""
+    """`POST {endpoint}/contentsafety/text:shieldPrompt` with an Entra token
+    (or the account key in JR_AUTH_MODE=keys)."""
 
     def __init__(self, endpoint: str, credential: Any = None, timeout: float = 5.0) -> None:
         if not endpoint:
@@ -62,13 +63,12 @@ class ContentSafetyPromptShield:
         self._timeout = timeout
         self._client: Any = None
 
-    async def _token(self) -> str:
-        if self._credential is None:
-            from azure.identity.aio import DefaultAzureCredential
+    async def _headers(self) -> dict[str, str]:
+        from app.core.azure_auth import auth_headers, cognitive_credential
 
-            self._credential = DefaultAzureCredential()
-        token = await self._credential.get_token("https://cognitiveservices.azure.com/.default")
-        return token.token
+        if self._credential is None:
+            self._credential = cognitive_credential(None, "ai")
+        return await auth_headers(self._credential)
 
     async def shield_documents(self, documents: list[str]) -> list[bool]:
         import httpx
@@ -78,7 +78,7 @@ class ContentSafetyPromptShield:
         response = await self._client.post(
             f"{self._endpoint}/contentsafety/text:shieldPrompt",
             params={"api-version": SHIELD_API_VERSION},
-            headers={"Authorization": f"Bearer {await self._token()}"},
+            headers=await self._headers(),
             json={"userPrompt": "", "documents": documents},
         )
         response.raise_for_status()
@@ -88,8 +88,10 @@ class ContentSafetyPromptShield:
     async def close(self) -> None:
         if self._client is not None:
             await self._client.aclose()
-        if self._credential is not None and hasattr(self._credential, "close"):
-            await self._credential.close()
+        if self._credential is not None:
+            from app.core.azure_auth import close_credential
+
+            await close_credential(self._credential)
 
 
 def validate_tool_output(model: type[BaseModel], raw: Any) -> BaseModel | None:

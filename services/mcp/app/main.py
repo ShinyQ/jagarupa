@@ -58,9 +58,9 @@ async def healthz(_: Request) -> JSONResponse:
 
 
 def _credential(settings: Settings) -> Any:
-    from azure.identity import DefaultAzureCredential
+    from app.credentials import azure_credential
 
-    return DefaultAzureCredential(managed_identity_client_id=settings.azure_client_id or None)
+    return azure_credential(settings.azure_client_id)
 
 
 def create_app(

@@ -84,9 +84,11 @@ def prepare_request(
 
 
 def default_token_provider() -> TokenProvider:
-    from azure.identity.aio import DefaultAzureCredential, get_bearer_token_provider
+    from azure.identity.aio import get_bearer_token_provider
 
-    return get_bearer_token_provider(DefaultAzureCredential(), COGNITIVE_SCOPE)
+    from app.core.azure_auth import default_credential
+
+    return get_bearer_token_provider(default_credential(), COGNITIVE_SCOPE)
 
 
 class ProviderRegistry:
@@ -99,6 +101,7 @@ class ProviderRegistry:
         token: TokenProvider | None = None,
         adapters: dict[str, AdapterFactory] | None = None,
         adapter_kwargs: dict[str, dict[str, Any]] | None = None,
+        api_key_for: Callable[[str], str | None] | None = None,
     ) -> None:
         self.catalog = catalog
         self.safety = safety
@@ -106,6 +109,7 @@ class ProviderRegistry:
         self._token = token
         self._adapters = {**ADAPTERS, **(adapters or {})}
         self._adapter_kwargs = adapter_kwargs or {}
+        self._api_key_for = api_key_for
         self._built: dict[str, SafeProvider] = {}
 
     async def _lazy_token(self) -> str:
@@ -117,14 +121,21 @@ class ProviderRegistry:
         cfg: EngineConfig = self.catalog.config(engine_id)
         caps = self.catalog.capabilities(engine_id)
         factory = self._adapters[cfg.endpoint_kind]
+        endpoint = self.catalog.endpoints.get(engine_id, "")
+        extra: dict[str, Any] = {}
+        if self._api_key_for is not None:
+            key = self._api_key_for(endpoint)
+            if key:
+                extra["api_key"] = key
         adapter = factory(
             caps,
-            endpoint=self.catalog.endpoints.get(engine_id, ""),
+            endpoint=endpoint,
             model=self.catalog.deployment(engine_id),
             request_style=cfg.request_style,
             token=self._lazy_token,
             timeout=self.timeout,
             **self._adapter_kwargs.get(cfg.endpoint_kind, {}),
+            **extra,
         )
         return SafeProvider(adapter, self.safety)
 

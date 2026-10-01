@@ -185,7 +185,8 @@ class TextSafetyClient(Protocol):
 
 
 class ContentSafetyTextClient:
-    """REST client for `text:shieldPrompt` and `text:analyze` with an Entra token (keyless)."""
+    """REST client for `text:shieldPrompt` and `text:analyze` with an Entra token
+    (or the account key in JR_AUTH_MODE=keys)."""
 
     def __init__(
         self, endpoint: str, credential: Any = None, timeout: float = G1_BUDGET_SECONDS
@@ -198,12 +199,11 @@ class ContentSafetyTextClient:
         self._client: Any = None
 
     async def _headers(self) -> dict[str, str]:
-        if self._credential is None:
-            from azure.identity.aio import DefaultAzureCredential
+        from app.core.azure_auth import auth_headers, cognitive_credential
 
-            self._credential = DefaultAzureCredential()
-        token = await self._credential.get_token("https://cognitiveservices.azure.com/.default")
-        return {"Authorization": f"Bearer {token.token}"}
+        if self._credential is None:
+            self._credential = cognitive_credential(None, "ai")
+        return await auth_headers(self._credential)
 
     async def _post(self, operation: str, body: dict[str, Any]) -> dict[str, Any]:
         import httpx

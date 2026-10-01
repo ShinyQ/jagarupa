@@ -153,12 +153,12 @@ class AzureEvidenceStore:
             raise JrError("NOT_FOUND") from exc
 
     async def read_link(self, ctx: TenantContext, ref: str) -> tuple[str, str]:
-        from app.library.storage import _CachedKeyProvider, account_name_from
+        from app.library.storage import account_name_from, sas_key_provider
         from app.tenancy.blob_paths import issue_read_sas
 
         loc = location(ctx, ref)
         if self._candidates._keys is None:
-            self._candidates._keys = _CachedKeyProvider(self._candidates._client())
+            self._candidates._keys = sas_key_provider(self._settings, self._candidates._client())
         sas = await issue_read_sas(
             ctx,
             loc,

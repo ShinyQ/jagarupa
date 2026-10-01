@@ -32,6 +32,9 @@ param operatorOids string = ''
 param deployRoleAssignments bool = false
 @description('Role assignments already exist (an Owner ran infra/scripts/grant-rbac.sh): attach Key Vault references without creating assignments')
 param rbacReady bool = false
+@description('Data-plane auth (azd JR_AUTH_MODE). identity: keyless (constitution XI). keys: dev-only exception (v2.2.0) while the Owner RBAC grant is pending (issue #30): ACR admin user, storage shared key, local auth on Foundry, Vision and Search, and an access-policy vault kv-jr-{env}-{token5}-k. Keys go straight from listKeys() into Container App secrets, never into outputs. Cosmos stays Entra ID.')
+@allowed(['identity', 'keys'])
+param authMode string = 'identity'
 
 // ---------- Entra registrations ----------
 @description('Declare jr-api-dev and jr-web-dev with the Graph extension (Operator runs); CD passes false')
@@ -100,10 +103,14 @@ param authSessionSecret string = ''
 
 // ---------- Ops ----------
 param budgetAmount int = 150
-param budgetStartDate string = utcNow('yyyy-MM-01')
+@description('Budget start (yyyy-MM-dd). Budgets reject start date changes, so azd pins JR_BUDGET_START_DATE after the first run; empty = first day of this month')
+param budgetStartDate string = ''
+param budgetStartNow string = utcNow('yyyy-MM-01')
 param alertTeamsWebhook string = ''
 
 var resourceToken = toLower(uniqueString(subscription().id, environmentName))
+// Constitution XI v2.2.0: keys mode only in env dev (environmentName is @allowed dev only today).
+var keysMode = authMode == 'keys' && environmentName == 'dev'
 // CD runs as the pipeline identity, which is then both principalId and ciPrincipalId.
 var ciPrincipalDistinct = ciPrincipalId == principalId ? '' : ciPrincipalId
 var tenantId = subscription().tenantId
@@ -146,8 +153,28 @@ module identities 'modules/app/identities.bicep' = {
 
 module registry 'modules/app/registry.bicep' = {
   name: 'jr-registry'
-  params: { location: locationApp, envName: environmentName, resourceToken: resourceToken, tags: tags }
+  params: {
+    location: locationApp
+    envName: environmentName
+    resourceToken: resourceToken
+    tags: tags
+    adminUserEnabled: keysMode
+  }
 }
+
+// Keys mode: access policies replace the RBAC rows W2, A11, A13, M6, M8, M9, D8, D9.
+var kvPolicyDeployer = {
+  secrets: ['get', 'list', 'set', 'delete', 'recover']
+  keys: ['get', 'list', 'create', 'update', 'sign', 'verify']
+}
+var kvAccessPolicies = concat(
+  [
+    { objectId: identities.outputs.apiPrincipalId, secrets: ['get', 'list'], keys: ['get', 'list', 'sign', 'verify'] }
+    { objectId: identities.outputs.mcpPrincipalId, secrets: ['get', 'list'], keys: ['get', 'verify'] }
+    { objectId: identities.outputs.webPrincipalId, secrets: ['get'], keys: [] }
+  ],
+  map(filter([principalId, ciPrincipalDistinct], id => !empty(id)), id => union({ objectId: id }, kvPolicyDeployer))
+)
 
 module keyvault 'modules/app/keyvault.bicep' = {
   name: 'jr-keyvault'
@@ -159,6 +186,8 @@ module keyvault 'modules/app/keyvault.bicep' = {
     tenantId: tenantId
     mcpApiKey: mcpApiKey
     authSessionSecret: authSessionSecret
+    accessPolicyMode: keysMode
+    accessPolicies: kvAccessPolicies
   }
 }
 
@@ -178,7 +207,14 @@ var mcpOrigin = 'https://ca-jr-mcp.${cae.outputs.defaultDomain}'
 
 module storage 'modules/app/storage.bicep' = {
   name: 'jr-storage'
-  params: { location: locationApp, envName: environmentName, resourceToken: resourceToken, tags: tags, webOrigin: webOrigin }
+  params: {
+    location: locationApp
+    envName: environmentName
+    resourceToken: resourceToken
+    tags: tags
+    webOrigin: webOrigin
+    allowSharedKeyAccess: keysMode
+  }
 }
 
 module cosmos 'modules/app/cosmos.bicep' = {
@@ -202,7 +238,7 @@ module cosmos 'modules/app/cosmos.bicep' = {
 // ================= Tier 2: AI (East US 2, East US) =================
 module foundry 'modules/ai/foundry.bicep' = {
   name: 'jr-foundry'
-  params: { location: locationAi, envName: environmentName, resourceToken: resourceToken, tags: tags }
+  params: { location: locationAi, envName: environmentName, resourceToken: resourceToken, tags: tags, allowLocalAuth: keysMode }
 }
 
 module guardrail 'modules/ai/guardrail.bicep' = {
@@ -271,7 +307,7 @@ module models 'modules/ai/models.bicep' = {
 
 module vision 'modules/ai/vision.bicep' = {
   name: 'jr-vision'
-  params: { location: locationVision, resourceToken: resourceToken, tags: tags }
+  params: { location: locationVision, resourceToken: resourceToken, tags: tags, allowLocalAuth: keysMode }
 }
 
 module guardrailVision 'modules/ai/guardrail.bicep' = if (deployImageMai) {
@@ -288,7 +324,7 @@ module modelsVision 'modules/ai/models.bicep' = if (deployImageMai) {
 // ================= Tier 3: Search (Sweden Central) =================
 module search 'modules/search/search.bicep' = {
   name: 'jr-search'
-  params: { location: locationSearch, envName: environmentName, resourceToken: resourceToken, tags: tags }
+  params: { location: locationSearch, envName: environmentName, resourceToken: resourceToken, tags: tags, allowLocalAuth: keysMode }
 }
 
 // ================= Engine settings (mirrored by infra/hooks/jrhooks/engines.py) =================
@@ -459,15 +495,38 @@ var telemetry = [
   { name: 'OTEL_RESOURCE_ATTRIBUTES', value: 'deployment.environment=${environmentName}' }
 ]
 
-// Key Vault references resolve with the app identity, so they need role assignments W2/A11/M6.
+// Key Vault references resolve with the app identity, so they need role assignments W2/A11/M6
+// (identity mode) or the access policies of the keys-mode vault.
 var rbacInPlace = deployRoleAssignments || rbacReady
-var webSecrets = rbacInPlace ? [{ name: 'auth-session-secret', keyVaultUrl: '${kvUri}secrets/auth-session-secret', envName: 'AUTH_SESSION_SECRET' }] : []
-var apiSecrets = rbacInPlace ? [{ name: 'mcp-api-key', keyVaultUrl: '${kvUri}secrets/mcp-api-key', envName: 'MCP_API_KEY' }] : []
-var mcpSecrets = rbacInPlace ? [{ name: 'mcp-api-key', keyVaultUrl: '${kvUri}secrets/mcp-api-key', envName: 'MCP_API_KEYS' }] : []
+var appsReady = rbacInPlace || keysMode
+var registryServer = appsReady ? registry.outputs.loginServer : ''
+var registryUsername = keysMode ? registryName : ''
+
+// ---------- Keys mode (dev-only, constitution XI v2.2.0): read keys, never output them ----------
+resource acrRef 'Microsoft.ContainerRegistry/registries@2023-07-01' existing = {
+  name: registryName
+}
+resource storageRef 'Microsoft.Storage/storageAccounts@2023-05-01' existing = {
+  name: storageName
+}
+resource aiRef 'Microsoft.CognitiveServices/accounts@2025-06-01' existing = {
+  name: accountNames.eus2
+}
+resource visionRef 'Microsoft.CognitiveServices/accounts@2025-06-01' existing = {
+  name: accountNames.eus
+}
+resource searchRef 'Microsoft.Search/searchServices@2025-05-01' existing = {
+  name: searchName
+}
+
+var webSecrets = appsReady ? [{ name: 'auth-session-secret', keyVaultUrl: '${kvUri}secrets/auth-session-secret', envName: 'AUTH_SESSION_SECRET' }] : []
+var apiSecrets = appsReady ? [{ name: 'mcp-api-key', keyVaultUrl: '${kvUri}secrets/mcp-api-key', envName: 'MCP_API_KEY' }] : []
+var mcpSecrets = appsReady ? [{ name: 'mcp-api-key', keyVaultUrl: '${kvUri}secrets/mcp-api-key', envName: 'MCP_API_KEYS' }] : []
 
 module web 'modules/app/containerapp.bicep' = {
   name: 'jr-app-web'
-  dependsOn: [rbacRegistry, rbacKeyVault]
+  // Keys mode: listKeys()/listCredentials() in the params need local auth switched on first.
+  dependsOn: [rbacRegistry, rbacKeyVault, registry, keyvault]
   params: {
     location: locationApp
     tags: tags
@@ -475,7 +534,9 @@ module web 'modules/app/containerapp.bicep' = {
     serviceName: 'web'
     environmentId: cae.outputs.id
     identityId: identities.outputs.webId
-    registryServer: rbacInPlace ? registry.outputs.loginServer : ''
+    registryServer: registryServer
+    registryUsername: registryUsername
+    registryPassword: keysMode ? acrRef.listCredentials().passwords[0].value : ''
     exists: webExists
     external: true
     targetPort: 3000
@@ -513,7 +574,7 @@ module web 'modules/app/containerapp.bicep' = {
 
 module api 'modules/app/containerapp.bicep' = {
   name: 'jr-app-api'
-  dependsOn: [rbacRegistry, rbacKeyVault, rbacStorage, rbacFoundry, rbacVision, rbacSearch, rbacLogAnalytics, models]
+  dependsOn: [rbacRegistry, rbacKeyVault, rbacStorage, rbacFoundry, rbacVision, rbacSearch, rbacLogAnalytics, models, registry, keyvault, storage, foundry, vision, search]
   params: {
     location: locationApp
     tags: tags
@@ -521,7 +582,9 @@ module api 'modules/app/containerapp.bicep' = {
     serviceName: 'api'
     environmentId: cae.outputs.id
     identityId: identities.outputs.apiId
-    registryServer: rbacInPlace ? registry.outputs.loginServer : ''
+    registryServer: registryServer
+    registryUsername: registryUsername
+    registryPassword: keysMode ? acrRef.listCredentials().passwords[0].value : ''
     exists: apiExists
     external: false
     targetPort: 8000
@@ -531,10 +594,21 @@ module api 'modules/app/containerapp.bicep' = {
     maxReplicas: 1
     probePath: '/health'
     kvSecrets: apiSecrets
+    keySecrets: keysMode
+      ? {
+          items: [
+            { name: 'azure-ai-api-key', envName: 'AZURE_AI_API_KEY', value: aiRef.listKeys().key1 }
+            { name: 'azure-vision-api-key', envName: 'AZURE_VISION_API_KEY', value: visionRef.listKeys().key1 }
+            { name: 'azure-search-api-key', envName: 'AZURE_SEARCH_API_KEY', value: searchRef.listAdminKeys().primaryKey }
+            { name: 'azure-storage-account-key', envName: 'AZURE_STORAGE_ACCOUNT_KEY', value: storageRef.listKeys().keys[0].value }
+          ]
+        }
+      : {}
     env: concat(telemetry, [
       { name: 'AZURE_CLIENT_ID', value: identities.outputs.apiClientId }
       { name: 'AZURE_TENANT_ID', value: tenantId }
       { name: 'APP_ENV', value: environmentName }
+      { name: 'JR_AUTH_MODE', value: keysMode ? 'keys' : 'identity' }
       // v2 access tokens carry the app id as `aud`, so the api accepts the URI and the app id.
       { name: 'API_AUDIENCE', value: apiAudiencesForApi }
       { name: 'API_TRUSTED_CALLER_OIDS', value: trustedCallerOids }
@@ -621,7 +695,8 @@ module api 'modules/app/containerapp.bicep' = {
 
 module mcp 'modules/app/containerapp.bicep' = {
   name: 'jr-app-mcp'
-  dependsOn: [rbacRegistry, rbacKeyVault]
+  // Keys mode: listKeys()/listCredentials() in the params need local auth switched on first.
+  dependsOn: [rbacRegistry, rbacKeyVault, registry, keyvault]
   params: {
     location: locationApp
     tags: tags
@@ -629,7 +704,9 @@ module mcp 'modules/app/containerapp.bicep' = {
     serviceName: 'mcp'
     environmentId: cae.outputs.id
     identityId: identities.outputs.mcpId
-    registryServer: rbacInPlace ? registry.outputs.loginServer : ''
+    registryServer: registryServer
+    registryUsername: registryUsername
+    registryPassword: keysMode ? acrRef.listCredentials().passwords[0].value : ''
     exists: mcpExists
     external: true
     targetPort: 8000
@@ -702,7 +779,7 @@ module budget 'modules/ops/budget.bicep' = {
   params: {
     envName: environmentName
     amount: budgetAmount
-    startDate: budgetStartDate
+    startDate: empty(budgetStartDate) ? budgetStartNow : budgetStartDate
     ownerEmail: owner
     actionGroupId: actionGroup.outputs.id
   }
@@ -784,6 +861,8 @@ output CHAT_REASONING_EFFORT string = chatReasoningEffort
 output JUDGE_REASONING_EFFORT string = judgeReasoningEffort
 output FALLBACK_REASONING_EFFORT string = fallbackReasoningEffort
 output JR_ROLE_ASSIGNMENTS_IN_PLACE bool = rbacInPlace
+@description('Effective data-plane auth mode (identity or keys); never the keys themselves')
+output JR_AUTH_MODE_EFFECTIVE string = keysMode ? 'keys' : 'identity'
 @description('Every ARM role assignment this template makes when deployRoleAssignments is true (read by infra/scripts/grant-rbac.sh)')
 output JR_ROLE_ASSIGNMENT_PLAN array = map(roleAssignmentPlanAll, p => {
   ref: p.ref

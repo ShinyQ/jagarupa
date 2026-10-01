@@ -45,7 +45,13 @@ def run(ctx) -> dict:
     started = now()
     # Cosmos uses its own SQL RBAC (always assigned); the others need ARM role assignments.
     planes = {"cosmos": (_cosmos, "Cosmos DB Built-in Data Contributor on cosmos-jr-dev")}
-    if ctx.role_assignments_deployed:
+    if ctx.keys_mode:
+        # Keys mode: Search and Foundry answer to account keys; Blob uses the shared key in the apps.
+        planes |= {
+            "search": (_search, "local auth on srch-jr-* (JR_AUTH_MODE=keys)"),
+            "foundry": (_foundry, "local auth on ai-jr-eus2-* (JR_AUTH_MODE=keys)"),
+        }
+    elif ctx.role_assignments_deployed:
         planes |= {
             "search": (_search, "Search Service Contributor on srch-jr-*"),
             "blob": (_blob, "Storage Blob Data Contributor on stjr*"),
@@ -73,6 +79,9 @@ def run(ctx) -> dict:
             started,
             missingRole=missing,
         )
-    note = "" if ctx.role_assignments_deployed else " (ARM role assignments off: only Cosmos probed)"
-    status = "pass" if ctx.role_assignments_deployed else "warn"
+    ready = ctx.role_assignments_deployed or ctx.keys_mode
+    note = " (ARM role assignments off: only Cosmos probed)" if not ready else ""
+    if ctx.keys_mode:
+        note = " (JR_AUTH_MODE=keys)"
+    status = "pass" if ready else "warn"
     return result("00_wait_rbac", status, f"data planes reachable: {', '.join(planes)}{note}", started)

@@ -44,6 +44,12 @@ __all__ = [
 ]
 
 
+KEYS_MODE_OFF = (
+    "UMKM playbook off: JR_AUTH_MODE=keys (Foundry Agent Service and Foundry IQ need Entra ID,"
+    " issue #30)"
+)
+
+
 def build_playbook(
     settings: Settings,
     *,
@@ -58,6 +64,9 @@ def build_playbook(
     from app.rules.playbook.retriever import AzureKnowledgeBaseClient
 
     if not settings.playbook_enabled:
+        return None
+    if settings.keys_mode:
+        logger.warning(KEYS_MODE_OFF)
         return None
     if kb_client is None:
         if not settings.azure_search_endpoint:
@@ -103,14 +112,15 @@ def build_ask_service(
     from app.rules.playbook.ask.direct import ChatDirectComposer
     from app.rules.playbook.ask.service import AskService, FoundryPlaybookAgent
 
-    if not settings.playbook_enabled:
+    if not settings.playbook_enabled or settings.keys_mode:
         return None
     if agent is None and composer is None and settings.azure_ai_project_endpoint:
         from azure.ai.projects.aio import AIProjectClient
-        from azure.identity.aio import DefaultAzureCredential
+
+        from app.core.azure_auth import default_credential
 
         project = AIProjectClient(
-            endpoint=settings.azure_ai_project_endpoint, credential=DefaultAzureCredential()
+            endpoint=settings.azure_ai_project_endpoint, credential=default_credential()
         )
         client = project.get_openai_client()
         agent = FoundryPlaybookAgent(

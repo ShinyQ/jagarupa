@@ -20,6 +20,14 @@ param probePath string
 param env array
 @description('[{name, keyVaultUrl, envName}] Key Vault references resolved with the app identity')
 param kvSecrets array = []
+@description('JR_AUTH_MODE=keys (dev-only): ACR admin user name; empty uses the managed identity')
+param registryUsername string = ''
+@secure()
+@description('JR_AUTH_MODE=keys (dev-only): ACR admin password, stored only as the Container App secret acr-password')
+param registryPassword string = ''
+@secure()
+@description('JR_AUTH_MODE=keys (dev-only): {items: [{name, envName, value}]} account keys stored only as Container App secrets')
+param keySecrets object = {}
 param allowedOrigins array = []
 
 var placeholderImage = 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
@@ -31,7 +39,12 @@ module fetchImage 'fetch-container-image.bicep' = {
 
 var currentImage = exists ? fetchImage.outputs.image : placeholderImage
 var isPlaceholder = currentImage == placeholderImage
-var secretEnv = [for s in kvSecrets: { name: s.envName, secretRef: s.name }]
+var keySecretItems = keySecrets.?items ?? []
+var useRegistryPassword = !empty(registryServer) && !empty(registryUsername)
+var secretEnv = concat(
+  map(kvSecrets, s => { name: s.envName, secretRef: s.name }),
+  map(keySecretItems, s => { name: s.envName, secretRef: s.name })
+)
 // Health probes only apply to real images (the placeholder listens on port 80).
 var probes = !isPlaceholder
   ? [
@@ -61,8 +74,16 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
         allowInsecure: false
         corsPolicy: empty(allowedOrigins) ? null : { allowedOrigins: allowedOrigins }
       }
-      registries: empty(registryServer) ? [] : [{ server: registryServer, identity: identityId }]
-      secrets: [for s in kvSecrets: { name: s.name, keyVaultUrl: s.keyVaultUrl, identity: identityId }]
+      registries: empty(registryServer)
+        ? []
+        : useRegistryPassword
+            ? [{ server: registryServer, username: registryUsername, passwordSecretRef: 'acr-password' }]
+            : [{ server: registryServer, identity: identityId }]
+      secrets: concat(
+        map(kvSecrets, s => { name: s.name, keyVaultUrl: s.keyVaultUrl, identity: identityId }),
+        map(keySecretItems, s => { name: s.name, value: s.value }),
+        useRegistryPassword ? [{ name: 'acr-password', value: registryPassword }] : []
+      )
     }
     template: {
       containers: [

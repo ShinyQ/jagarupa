@@ -74,9 +74,9 @@ class AzureKnowledgeBaseClient:
             from azure.search.documents.knowledgebases.aio import KnowledgeBaseRetrievalClient
 
             if self._credential is None:
-                from azure.identity.aio import DefaultAzureCredential
+                from app.core.azure_auth import default_credential
 
-                self._credential = DefaultAzureCredential()
+                self._credential = default_credential()
             self._client = KnowledgeBaseRetrievalClient(
                 self._endpoint, self._credential, knowledge_base_name=self._kb
             )

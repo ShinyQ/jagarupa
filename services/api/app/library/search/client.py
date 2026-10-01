@@ -45,10 +45,11 @@ class AzureLibrarySearchIndex:
         if self._client_obj is None:
             if not self._settings.azure_search_endpoint:
                 raise JrError("SEARCH_UNAVAILABLE", "AZURE_SEARCH_ENDPOINT is not set.")
-            from azure.identity.aio import DefaultAzureCredential
             from azure.search.documents.aio import SearchClient
 
-            self._credential = DefaultAzureCredential()
+            from app.core.azure_auth import search_credential
+
+            self._credential = search_credential(self._settings)
             self._client_obj = SearchClient(
                 self._settings.azure_search_endpoint,
                 self._settings.azure_search_index,

@@ -21,7 +21,10 @@ def run(ctx) -> dict:
     print("  Images")
     for svc in ("WEB", "API", "MCP"):
         print(f"    {svc.lower():<28} {ctx.get(f'SERVICE_{svc}_IMAGE_NAME', 'placeholder (not deployed yet)')}")
-    if not ctx.role_assignments_deployed:
+    if ctx.keys_mode:
+        print("  JR_AUTH_MODE=keys (dev-only exception, issue #30): switch back to identity once the")
+        print("  Owner RBAC grant lands (docs/deployment/05-deployment-runbook.md Part E).")
+    elif not ctx.role_assignments_deployed:
         print("  ARM role assignments are OFF: an Owner runs infra/scripts/grant-rbac.sh (or grants RBAC")
         print("  Administrator and sets JR_DEPLOY_ROLE_ASSIGNMENTS=true) before azd deploy.")
     summary = f"{counts['pass']} pass, {counts['warn']} warn, {counts['fail']} fail"

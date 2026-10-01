@@ -129,9 +129,9 @@ class FoundryEvalSubmitter:
 
     async def _headers(self) -> dict[str, str]:
         if self._credential is None:
-            from azure.identity.aio import DefaultAzureCredential
+            from app.core.azure_auth import default_credential
 
-            self._credential = DefaultAzureCredential()
+            self._credential = default_credential()
         token = await self._credential.get_token(SCOPE)
         return {"Authorization": f"Bearer {token.token}", "Content-Type": "application/json"}
 

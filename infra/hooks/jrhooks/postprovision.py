@@ -92,6 +92,11 @@ def main(argv: list[str] | None = None) -> int:
     # Extension steps read settings from the process environment (azd sets it when run as a hook).
     for key, value in ctx.values.items():
         os.environ.setdefault(key, value)
+    if ctx.keys_mode:
+        # Keys mode: api scripts run by the steps read their keys from this process env only.
+        from jrhooks.azure import keys_env
+
+        os.environ.update(keys_env(ctx.values))
     ctx.recreate_index = "--recreate-index" in argv  # type: ignore[attr-defined]
     print("\nJagaRupa post-provision")
     steps = [(n, _core(n)) for n in CORE_STEPS] + _extensions() + [(SUMMARY_STEP, _core(SUMMARY_STEP))]

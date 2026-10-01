@@ -4,6 +4,8 @@ param resourceToken string
 param tags object
 @description('Web origin allowed by blob CORS')
 param webOrigin string
+@description('JR_AUTH_MODE=keys (dev-only, constitution XI): shared key access on')
+param allowSharedKeyAccess bool = false
 
 var containers = ['originals', 'library', 'assets', 'brandkits', 'playbooks', 'raw-generations', 'cutouts']
 
@@ -15,7 +17,7 @@ resource st 'Microsoft.Storage/storageAccounts@2023-05-01' = {
   sku: { name: 'Standard_ZRS' }
   properties: {
     accessTier: 'Hot'
-    allowSharedKeyAccess: false
+    allowSharedKeyAccess: allowSharedKeyAccess
     defaultToOAuthAuthentication: true
     allowBlobPublicAccess: false
     minimumTlsVersion: 'TLS1_2'

@@ -261,24 +261,48 @@ class StructuredAgent:
 
 class FoundryStructuredChat:
     """`StructuredChat` over Agent Framework `FoundryChatClient` (keyless, one client per
-    deployment, shared by concurrent runs on the api event loop)."""
+    deployment, shared by concurrent runs on the api event loop). With `api_key` (JR_AUTH_MODE=keys
+    only) each deployment gets an `OpenAIChatClient` on the account's Azure OpenAI v1 route
+    (`base_url`) instead: the same Responses API, without the Entra-only project endpoint."""
 
-    def __init__(self, project_endpoint: str, credential: Any = None) -> None:
-        if not project_endpoint:
+    def __init__(
+        self,
+        project_endpoint: str,
+        credential: Any = None,
+        *,
+        api_key: str | None = None,
+        base_url: str = "",
+    ) -> None:
+        if api_key:
+            if not base_url:
+                raise RuntimeError("AZURE_OPENAI_ENDPOINT is not configured")
+        elif not project_endpoint:
             raise RuntimeError("AZURE_AI_PROJECT_ENDPOINT is not configured")
         self._endpoint = project_endpoint
         self._credential = credential
+        self._api_key = api_key
+        self._base_url = base_url
         self._clients: dict[str, Any] = {}
 
     def _client(self, deployment: str) -> Any:
         client = self._clients.get(deployment)
-        if client is None:
+        if client is None and self._api_key:
+            from agent_framework_openai import OpenAIChatClient
+
+            client = OpenAIChatClient(
+                model=deployment,
+                api_key=self._api_key,
+                base_url=self._base_url,
+                default_headers={"api-key": self._api_key},
+            )
+            self._clients[deployment] = client
+        elif client is None:
             from agent_framework_foundry import FoundryChatClient
 
-            if self._credential is None:
-                from azure.identity.aio import DefaultAzureCredential
+            from app.core.azure_auth import default_credential
 
-                self._credential = DefaultAzureCredential()
+            if self._credential is None:
+                self._credential = default_credential()
             client = FoundryChatClient(
                 project_endpoint=self._endpoint, model=deployment, credential=self._credential
             )
@@ -363,6 +387,14 @@ def check_model_policy(settings: Settings) -> None:
 
 def build_agents(settings: Settings, chat: StructuredChat | None = None) -> StructuredAgent:
     check_model_policy(settings)
+    if chat is None and settings.keys_mode:
+        from app.core.azure_auth import cognitive_key
+
+        chat = FoundryStructuredChat(
+            settings.azure_ai_project_endpoint,
+            api_key=cognitive_key(settings, "ai"),
+            base_url=f"{settings.azure_openai_endpoint.rstrip('/')}/openai/v1/",
+        )
     transport = chat or FoundryStructuredChat(settings.azure_ai_project_endpoint)
     return StructuredAgent(
         transport,

@@ -40,12 +40,21 @@ class AoaiImagesProvider(BaseAdapter):
         if self._client is None:
             from openai import AsyncOpenAI
 
-            self._client = AsyncOpenAI(
-                base_url=self._require_endpoint() + "/",
-                api_key=self.token,
-                max_retries=0,
-                timeout=self.timeout,
-            )
+            if self.api_key:
+                self._client = AsyncOpenAI(
+                    base_url=self._require_endpoint() + "/",
+                    api_key=self.api_key,
+                    default_headers={"api-key": self.api_key},
+                    max_retries=0,
+                    timeout=self.timeout,
+                )
+            else:
+                self._client = AsyncOpenAI(
+                    base_url=self._require_endpoint() + "/",
+                    api_key=self.token,
+                    max_retries=0,
+                    timeout=self.timeout,
+                )
         return self._client
 
     def _params(self, req: ProviderRequest) -> dict[str, Any]:

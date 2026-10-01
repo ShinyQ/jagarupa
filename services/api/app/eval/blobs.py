@@ -40,10 +40,11 @@ class AzureEvalBlobStore:
         if self._service is None:
             if not self._settings.azure_storage_blob_endpoint:
                 raise JrError("INTERNAL_ERROR", "AZURE_STORAGE_BLOB_ENDPOINT is not set.")
-            from azure.identity.aio import DefaultAzureCredential
             from azure.storage.blob.aio import BlobServiceClient
 
-            self._credential = DefaultAzureCredential()
+            from app.core.azure_auth import blob_credential
+
+            self._credential = blob_credential(self._settings)
             self._service = BlobServiceClient(
                 self._settings.azure_storage_blob_endpoint, credential=self._credential
             )
@@ -75,22 +76,28 @@ class AzureEvalBlobStore:
         from azure.storage.blob import BlobSasPermissions, generate_blob_sas
 
         from app.core.ids import utcnow
-        from app.library.storage import _CachedKeyProvider, account_name_from
+        from app.library.storage import account_name_from, sas_key_provider
+        from app.tenancy.blob_paths import SharedKeySigner
 
         rel = check_platform_path(relative)
         if self._keys is None:
-            self._keys = _CachedKeyProvider(self._client())
+            self._keys = sas_key_provider(self._settings, self._client())
         start = utcnow() - timedelta(minutes=1)
         expiry = utcnow() + timedelta(minutes=max(1, min(minutes, 15)))
-        key = await self._keys.get_user_delegation_key(start, expiry)
+        signing: dict[str, Any]
+        if isinstance(self._keys, SharedKeySigner):
+            signing = {"account_key": self._keys.account_key}
+        else:
+            key = await self._keys.get_user_delegation_key(start, expiry)
+            signing = {"user_delegation_key": key}
         sas = generate_blob_sas(
             account_name=account_name_from(self._settings),
             container_name=CONTAINER,
             blob_name=rel,
-            user_delegation_key=key,
             permission=BlobSasPermissions(read=True),
             start=start,
             expiry=expiry,
+            **signing,
         )
         base = self._settings.azure_storage_blob_endpoint.rstrip("/")
         return f"{base}/{CONTAINER}/{quote(rel)}?{sas}"
@@ -99,4 +106,6 @@ class AzureEvalBlobStore:
         if self._service is not None:
             await self._service.close()
         if self._credential is not None:
-            await self._credential.close()
+            from app.core.azure_auth import close_credential
+
+            await close_credential(self._credential)

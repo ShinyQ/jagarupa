@@ -219,19 +219,16 @@ class AoaiBrandModel:
 
 
 def build_brand_model(settings: Any) -> AoaiBrandModel:
-    from azure.identity.aio import DefaultAzureCredential, get_bearer_token_provider
     from openai import AsyncAzureOpenAI
 
-    from app.library.ai import COGNITIVE_SCOPE
+    from app.core.azure_auth import openai_auth
 
     if not settings.azure_openai_endpoint:
         raise RuntimeError("AZURE_OPENAI_ENDPOINT is not configured")
     client = AsyncAzureOpenAI(
         azure_endpoint=settings.azure_openai_endpoint,
         api_version=settings.azure_openai_api_version,
-        azure_ad_token_provider=get_bearer_token_provider(
-            DefaultAzureCredential(), COGNITIVE_SCOPE
-        ),
+        **openai_auth(settings),
         max_retries=0,
         timeout=180.0,
     )

@@ -60,9 +60,9 @@ class BlobManifestReader:
             from azure.storage.blob.aio import BlobServiceClient
 
             if self._credential is None:
-                from azure.identity.aio import DefaultAzureCredential
+                from app.core.azure_auth import blob_credential
 
-                self._credential = DefaultAzureCredential()
+                self._credential = blob_credential()
             self._service = BlobServiceClient(self._endpoint, credential=self._credential)
         blob = self._service.get_blob_client(self._container, self._blob)
         stream = await blob.download_blob()
@@ -71,8 +71,10 @@ class BlobManifestReader:
     async def close(self) -> None:
         if self._service is not None:
             await self._service.close()
-        if self._credential is not None and hasattr(self._credential, "close"):
-            await self._credential.close()
+        if self._credential is not None:
+            from app.core.azure_auth import close_credential
+
+            await close_credential(self._credential)
 
 
 class ManifestCache:

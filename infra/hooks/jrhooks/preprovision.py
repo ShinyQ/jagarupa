@@ -271,8 +271,35 @@ def check_entra(ctx: context.Context) -> Check:
     return Check("entra apps", "pass", "app registration allowed")
 
 
+def check_auth_mode(ctx: context.Context) -> Check:
+    mode = ctx.get("JR_AUTH_MODE", "identity").strip().lower()
+    if mode == "keys" and ctx.env_name != "dev":
+        return Check(
+            "auth mode", "fail", "JR_AUTH_MODE=keys is allowed only in env dev", "azd env set JR_AUTH_MODE identity"
+        )
+    if mode == "keys" and ctx.flag("JR_DEPLOY_ROLE_ASSIGNMENTS"):
+        return Check(
+            "auth mode",
+            "warn",
+            "JR_AUTH_MODE=keys with role assignments on: switch back to identity (runbook Part E)",
+            "azd env set JR_AUTH_MODE identity",
+        )
+    if mode == "keys":
+        return Check(
+            "auth mode",
+            "warn",
+            "keys (dev-only exception, constitution XI v2.2.0, issue #30): keys only in Container App secrets",
+            "switch back to identity once the Owner RBAC grant lands (runbook Part E)",
+        )
+    return Check("auth mode", "pass", "identity (keyless)")
+
+
 def check_rbac(ctx: context.Context) -> Check:
     can_write = can_write_role_assignments()
+    if ctx.keys_mode and not ctx.role_assignments_deployed:
+        return Check(
+            "role assignments", "pass", "not needed in JR_AUTH_MODE=keys (ACR admin user, access-policy vault)"
+        )
     if ctx.flag("JR_RBAC_READY") and not ctx.flag("JR_DEPLOY_ROLE_ASSIGNMENTS"):
         return Check("role assignments", "pass", "created by an Owner (JR_RBAC_READY=true)")
     if ctx.flag("JR_DEPLOY_ROLE_ASSIGNMENTS") and not can_write:
@@ -309,9 +336,11 @@ def ensure_principal(ctx: context.Context) -> Check:
     return Check("operator principal", "pass", f"set AZURE_PRINCIPAL_ID ({ptype})")
 
 
-def _vault_name() -> str | None:
+def _vault_name(keys_mode: bool = False) -> str | None:
+    """The vault the apps read: kv-jr-{env}-{token5}-k in keys mode, the RBAC vault otherwise."""
     vaults = az("keyvault", "list", "-g", RESOURCE_GROUP, "--query", "[?starts_with(name,'kv-jr-')].name") or []
-    return vaults[0] if vaults else None
+    preferred = [v for v in vaults if v.endswith("-k") == keys_mode]
+    return (preferred or vaults or [None])[0]
 
 
 def ensure_secrets(ctx: context.Context) -> Check:
@@ -326,7 +355,7 @@ def ensure_secrets(ctx: context.Context) -> Check:
         if ctx.get(key):
             notes.append(f"{key}: env")
             continue
-        vault = vault or _vault_name()
+        vault = vault or _vault_name(ctx.keys_mode)
         value = None
         if vault:
             try:
@@ -356,6 +385,7 @@ CHECKS: list[Callable[[context.Context], Check | list[Check]]] = [
     check_quota,
     check_rules,
     check_entra,
+    check_auth_mode,
     check_rbac,
     ensure_principal,
     ensure_secrets,
