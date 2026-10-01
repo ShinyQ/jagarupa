@@ -66,6 +66,7 @@ AUDIT_ACTIONS = {
     "audit.exported",
     "audit.verified",
     "audit.ops_accessed",
+    "audit.ops_refused",
     "chain.genesis",
     "chain.checkpoint",
     # 016 evaluation (platform partition `_platform`; no rater identities)

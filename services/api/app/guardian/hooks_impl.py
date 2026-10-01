@@ -22,7 +22,7 @@ from pydantic import ValidationError
 
 from app.campaign import hooks
 from app.campaign.hooks.guardian import not_evaluated
-from app.campaign.models import Finding, GuardianVerdict
+from app.campaign.models import CampaignBrief, Finding, GuardianVerdict
 from app.guardian.engine import Evaluation, GuardianEngine, Subject
 from app.guardian.evidence import asset_run_id
 from app.guardian.models import ComposedAssetInput
@@ -129,6 +129,16 @@ class _Inputs:
         return dict(run.input) if run is not None and isinstance(run.input, dict) else {}
 
 
+def campaign_brief(raw: dict[str, Any]) -> CampaignBrief | None:
+    """The run's CampaignBrief for rules conditions; None when the input is not a campaign brief."""
+    if not raw:
+        return None
+    try:
+        return CampaignBrief.model_validate(raw)
+    except ValidationError:
+        return None
+
+
 def _size(data: bytes) -> tuple[int, int]:
     with Image.open(io.BytesIO(data)) as img:
         return img.size
@@ -191,6 +201,7 @@ class GuardianGateImpl:
             brief_facts=list(structured_brief.facts) if structured_brief else [],
             loops_left=loop < cap,
             previous=await self._previous(ctx, candidate.runId, loop),
+            brief=campaign_brief(await self.inputs.brief(ctx, candidate.runId)),
         )
         result = await self.engine.evaluate(ctx, subject)
         await self._fingerprint(ctx, subject, result, cap)
@@ -280,6 +291,7 @@ class FinalGateImpl:
             brief_facts=[str(f) for f in brief.get("facts") or []],
             brief_numbers=brief_numbers(brief),
             loops_left=False,
+            brief=campaign_brief(brief),
         )
         return await self.engine.evaluate(ctx, subject)
 

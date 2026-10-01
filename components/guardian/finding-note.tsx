@@ -2,8 +2,9 @@
 
 import { useTranslations } from "next-intl";
 
-import { CircleAlert, Info, OctagonX, TriangleAlert } from "lucide-react";
+import { BookOpen, CircleAlert, Info, OctagonX, TriangleAlert } from "lucide-react";
 
+import { PlaybookCitationChip } from "@/components/rules/playbook-citation-chip";
 import type { GuardianFinding, GuardianSeverity } from "@/lib/types/guardian";
 import { cn } from "@/lib/utils";
 
@@ -105,6 +106,22 @@ export function useGuardianText() {
   return { t, note, severity };
 }
 
+/** 008 "Panduan JagaRupa" chips; kept outside the note button (no nested interactive). */
+function PlaybookRow({ finding }: { finding: GuardianFinding }) {
+  const t = useTranslations("playbook");
+  const citations = (finding.playbookCitations ?? []).slice(0, 3);
+  if (citations.length === 0) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-1 pl-2.5 text-caption text-neutral-fg2">
+      <BookOpen aria-hidden strokeWidth={1.5} className="size-3.5 text-brand-foreground" />
+      <span>{t("guide")}</span>
+      {citations.map((citation, index) => (
+        <PlaybookCitationChip key={`${citation.refId}-${index}`} n={index + 1} citation={citation} />
+      ))}
+    </div>
+  );
+}
+
 /**
  * One numbered note (FR-053, US5 scenario 1): number tag, severity icon and
  * text, the friendly explanation. Pressing it highlights the matching
@@ -156,21 +173,28 @@ export function FindingNote({
     active && "border-primary bg-brand-subtle",
   );
 
-  if (!hasRegion || !onSelect) {
-    return <div className={frame}>{body}</div>;
-  }
+  const element =
+    !hasRegion || !onSelect ? (
+      <div className={frame}>{body}</div>
+    ) : (
+      <button
+        type="button"
+        aria-pressed={active}
+        aria-label={`${t("guardian.report.highlight", { n })}: ${note(finding)} (${severity(finding.severity)})`}
+        onClick={() => onSelect(n)}
+        className={cn(
+          frame,
+          "min-h-11 cursor-pointer outline-hidden focus-ring hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-150 ease-fluent motion-reduce:transition-none",
+        )}
+      >
+        {body}
+      </button>
+    );
+  if (!finding.playbookCitations?.length) return element;
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      aria-label={`${t("guardian.report.highlight", { n })}: ${note(finding)} (${severity(finding.severity)})`}
-      onClick={() => onSelect(n)}
-      className={cn(
-        frame,
-        "min-h-11 cursor-pointer outline-hidden focus-ring hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-150 ease-fluent motion-reduce:transition-none",
-      )}
-    >
-      {body}
-    </button>
+    <div className="flex flex-col gap-1">
+      {element}
+      <PlaybookRow finding={finding} />
+    </div>
   );
 }

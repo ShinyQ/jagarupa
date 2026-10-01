@@ -27,6 +27,7 @@ from app.campaign.models import (
     ShotSpecField,
     SlopInfo,
 )
+from app.rules.models import PlaybookCitation
 
 RuleId = Annotated[str, Field(pattern=RULE_ID_PATTERN)]
 Unit = Annotated[float, Field(ge=0, le=1)]
@@ -321,6 +322,7 @@ class ReportFinding(_Strict):
     status: Literal["open", "fixed_in_post", "resolved"]
     verified: bool | None = None
     group: Literal["fixed", "remade", "check"] | None = None
+    playbookCitations: list[PlaybookCitation] | None = Field(default=None, max_length=3)
 
 
 class ReportPack(_Strict):

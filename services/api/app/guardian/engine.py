@@ -33,7 +33,7 @@ from app.guardian.applicability import (
 )
 from app.guardian.checks.base import CheckContext, CheckOutcome, LayoutBox, OcrWord, clamp_box
 from app.guardian.checks.code import CODE_CHECKS, detect_people, fingerprint, people_crops
-from app.guardian.checks.text.rules_bridge import RulesOutcome, run_rules
+from app.guardian.checks.text.rules_bridge import RulesOutcome, pack_vision_rules, run_rules
 from app.guardian.checks.text.slop_text import TEXT_CHECKS
 from app.guardian.repository import verdict_id
 from app.guardian.telemetry import guardian_span, record_verdict, set_attrs
@@ -113,6 +113,8 @@ class Subject:
     loops_left: bool = True
     generative: bool = True
     previous: dict[str, Any] | None = None
+    # The run's CampaignBrief (rules conditions such as `show_halal_mark`), None when unknown.
+    brief: Any = None
 
 
 def _last(entries: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -400,12 +402,20 @@ class GuardianEngine:
         cx: CheckContext,
         outcomes: list[CheckOutcome],
         ocr_unavailable: bool,
+        pack: list[dict[str, Any]] | None = None,
     ) -> JudgeRequest:
         checks = applicable_checks(defn, subject.stage, present)
         thresholds = {c.id: self.deps.calibration.params(c.id, subject.engine_id) for c in checks}
         rules = vision_rules(checks, thresholds)
         if "product_present" in present:
             rules.append(PRODUCT_GATE)
+        code_decided = {c.id for c in checks if c.method == "code"}
+        taken = {r.rule_id for r in rules} | code_decided
+        pack_rules = {r["ruleId"]: r for r in pack or [] if r["ruleId"] not in taken}
+        rules.extend(
+            RuleSpec(r["ruleId"], r["instruction"], r["severity"], [r["fix"]])
+            for r in pack_rules.values()
+        )
         criteria = [
             CriterionSpec(
                 c.id,
@@ -440,31 +450,39 @@ class GuardianEngine:
             product_crop=png(cand) if cand is not None else None,
             people_crops=[jpeg(c, 512) for c in people_crops(cx)] if cx.people_present else [],
             ocr_unavailable=ocr_unavailable,
-            code_decided={c.id for c in checks if c.method == "code"},
+            code_decided=code_decided,
+            pack_rules=pack_rules,
         )
 
     def _vision_findings(
-        self, defn: SlopDefinition, call: JudgeCall, subject: Subject
+        self,
+        defn: SlopDefinition,
+        call: JudgeCall,
+        subject: Subject,
+        pack: dict[str, dict[str, Any]] | None = None,
     ) -> list[Finding]:
         out: list[Finding] = []
         if call.result is None:
             return out
         for f in call.result.findings:
             check = defn.check(f.ruleId)
+            rule = (pack or {}).get(f.ruleId)
             region = None if all(v == 0 for v in f.region) else f.region
-            out.append(
-                self.finding(
-                    defn,
-                    f.ruleId,
-                    method="text" if check is not None and check.method == "text" else "vision",
-                    severity=check.severity if check else f.severity,
-                    fix=f.fix,
-                    region=region,
-                    evidence=f.evidence,
-                    fix_hint=f.fixHint,
-                    shot_fields=list(f.shotSpecFields) or None,
-                )
+            finding = self.finding(
+                defn,
+                f.ruleId,
+                method="text" if check is not None and check.method == "text" else "vision",
+                severity=check.severity if check else (rule or {}).get("severity", f.severity),
+                fix=f.fix,
+                region=region,
+                evidence=f.evidence,
+                fix_hint=f.fixHint,
+                shot_fields=list(f.shotSpecFields) or None,
+                message_key=(rule or {}).get("messageKey"),
             )
+            if rule is not None and rule.get("verified") is not None:
+                finding = finding.model_copy(update={"verified": rule["verified"]})
+            out.append(finding)
         return out
 
     def _ocr_fallback(
@@ -667,8 +685,17 @@ class GuardianEngine:
             if not short_circuit:
                 findings.append(self.internal("GRD-JUDGE-01", needs_review=True))
         else:
+            pack = await pack_vision_rules(ctx, subject.brand, subject.brief, subject.stage)
             req = await asyncio.to_thread(
-                self._judge_request, defn, subject, present, image, cx, outcomes, ocr_unavailable
+                self._judge_request,
+                defn,
+                subject,
+                present,
+                image,
+                cx,
+                outcomes,
+                ocr_unavailable,
+                pack,
             )
             t2 = time.monotonic()
             with guardian_span(
@@ -689,7 +716,7 @@ class GuardianEngine:
             )
             judge = "first_pass" if first.ok else "code_only"
             if first.ok:
-                vision = self._vision_findings(defn, first, subject)
+                vision = self._vision_findings(defn, first, subject, req.pack_rules)
                 evidence.vision_scores = dict(first.result.criteria)  # type: ignore[union-attr]
                 evidence.vision_source = "first_pass"
             else:
@@ -737,7 +764,7 @@ class GuardianEngine:
                     )
                 )
                 if final.ok:
-                    vision = self._vision_findings(defn, final, subject)
+                    vision = self._vision_findings(defn, final, subject, req.pack_rules)
                     if ocr_unavailable:
                         extra, status = self._ocr_fallback(defn, final, subject)
                         vision.extend(extra)
@@ -803,7 +830,17 @@ class GuardianEngine:
             resolvedRuleIds=resolved,
         )
         doc = self._doc(
-            subject, vid, verdict, agg, first, final, outcomes, usage, fidelity, started
+            subject,
+            vid,
+            verdict,
+            agg,
+            first,
+            final,
+            outcomes,
+            usage,
+            fidelity,
+            started,
+            citations=rules.citations,
         )
         doc = await deps.repo.create_verdict(ctx, doc)
         await self._side_effects(ctx, subject, verdict, agg, first, final, usage, fidelity)
@@ -938,6 +975,7 @@ class GuardianEngine:
         usage: list[dict[str, Any]],
         fidelity: CheckOutcome | None,
         started: float,
+        citations: dict[str, list[dict[str, Any]]] | None = None,
     ) -> dict[str, Any]:
         warnings: list[dict[str, str]] = []
         for call in (first, final):
@@ -979,6 +1017,12 @@ class GuardianEngine:
             if has_overview
             else None,
             "judgeWarnings": warnings[:30],
+            "playbookCitations": {
+                rule: cites
+                for rule, cites in (citations or {}).items()
+                if any(f.ruleId == rule and f.method == "text" for f in verdict.findings)
+            }
+            or None,
             "usage": usage,
             "versions": {
                 "rubricId": subject.brand.rubric_id,

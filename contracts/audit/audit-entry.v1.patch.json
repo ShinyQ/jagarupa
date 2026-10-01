@@ -38,6 +38,7 @@
     "audit.exported",
     "audit.verified",
     "audit.ops_accessed",
+    "audit.ops_refused",
     "chain.genesis",
     "chain.checkpoint"
   ]
