@@ -122,7 +122,7 @@ Pilot network names (VNet, subnets, private endpoints, DNS zones) are defined in
 | `PLANNER_GLOBAL_MAX_INFLIGHT` (0 = `planner.yaml`, 1) | api | Plan items in flight platform wide; keeps a run slot for interactive runs (014) |
 | `PLANNER_DISPATCHER_ENABLED` (true) | api | Starts the in-process plan dispatcher and reminder job (single api replica) |
 | `APP_ORIGINS` (`https://ca-jr-web.{cae domain}`) | web | Comma-separated origins accepted by the same-origin CSRF check (`lib/auth/request-security.ts`); local dev: `http://localhost:3000,http://127.0.0.1:3000` |
-| `TRUST_PROXY` (`true` on `ca-jr-web`) | web | Read the first `X-Forwarded-Proto` / `X-Forwarded-Host` value as the public origin; leave unset or `false` without a trusted proxy |
+| `TRUST_PROXY` (`false` on `ca-jr-web`) | web | `true` reads the first `X-Forwarded-Proto` / `X-Forwarded-Host` value as the public origin; only for a proxy that overwrites those headers. Container Apps passes a client-supplied `X-Forwarded-Host` through, so `ca-jr-web` relies on `APP_ORIGINS` |
 | UI language (`jr_locale` cookie, tenant `settings.locale`) | web, api | Default `en` (constitution v2.2.0, principle XII): sign-in page, new tenants and missing-key fallback; Bahasa `id` through the toggle. Generated seller copy stays Bahasa-first |
 | `AUTH_SESSION_SECRET` | web | Session cookie signing key (Key Vault reference) |
 | `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_REDIRECT_URI`, `ENTRA_ASSERTION_IDENTITY_CLIENT_ID` (client id of `id-jr-web`; `ENTRA_CLIENT_SECRET` only for a local developer registration) | web | Seller sign-in (Entra ID workforce plus demo login; no External ID) |

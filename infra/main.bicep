@@ -490,8 +490,10 @@ module web 'modules/app/containerapp.bicep' = {
       { name: 'APP_URL', value: webOrigin }
       { name: 'NEXT_PUBLIC_APP_URL', value: webOrigin }
       // Same-origin CSRF check behind TLS terminating ingress (lib/auth/request-security.ts).
+      // APP_ORIGINS covers the public origin; ACA passes client-supplied X-Forwarded-Host through,
+      // so forwarded headers stay untrusted.
       { name: 'APP_ORIGINS', value: webOrigin }
-      { name: 'TRUST_PROXY', value: 'true' }
+      { name: 'TRUST_PROXY', value: 'false' }
       { name: 'INTERNAL_API_URL', value: apiInternalUrl }
       { name: 'API_AUDIENCE', value: apiAudience }
       { name: 'DEMO_LOGIN_ENABLED', value: string(demoLoginEnabled) }

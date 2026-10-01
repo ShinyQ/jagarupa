@@ -70,3 +70,13 @@ async def test_demo_cannot_change_settings(env):
 async def test_empty_patch_rejected(env):
     async with env.client_for() as client:
         assert (await client.patch("/api/v1/tenant/settings", json={})).status_code == 422
+
+
+async def test_reseed_moves_demo_tenant_to_english_default(env):
+    env.tenants.tenants["t-umkm-busari"]["settings"]["locale"] = "id"
+    assert await env.services.tenancy.ensure_demo_tenant() is False
+    assert env.tenants.tenants["t-umkm-busari"]["settings"]["locale"] == "en"
+    audit = [e for e in env.audit.entries if e["action"] == "settings.updated"]
+    assert audit[-1]["before"]["locale"] == "id" and audit[-1]["after"]["locale"] == "en"
+    assert await env.services.tenancy.ensure_demo_tenant() is False
+    assert len([e for e in env.audit.entries if e["action"] == "settings.updated"]) == len(audit)
