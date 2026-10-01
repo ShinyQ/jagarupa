@@ -31,7 +31,7 @@
   "actionsAdded": [
     "approval.created",
     "approval.withdrawn",
-    "approval.seller_approved",
+    "approval.approved_by_export",
     "approval.seller_revised",
     "approval.cleared",
     "asset.audit_sealed",

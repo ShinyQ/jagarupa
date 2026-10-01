@@ -16,7 +16,6 @@ Role ids from `docs/deployment/04-identity-rbac-config-secrets.md`. Names `guid(
 | A10 | id-jr-api | Storage Blob Delegator | stjr* |
 | A11 | id-jr-api | Key Vault Secrets User | secret mcp-api-key |
 | A12 | id-jr-api | AcrPull | crjr* |
-| A13 (015, optional) | id-jr-api | Cognitive Services Speech User | spch-jr-* (only with `JR_DEPLOY_SPEECH_DEDICATED=true`) |
 | M1 | id-jr-mcp | Storage Blob Data Contributor | container assets |
 | M2 | id-jr-mcp | Storage Blob Data Reader | containers library, cutouts |
 | M3 | id-jr-mcp | Storage Blob Delegator | stjr* |
@@ -36,5 +35,7 @@ Role ids from `docs/deployment/04-identity-rbac-config-secrets.md`. Names `guid(
 | G2 | sp-jr-gh-dev | Role Based Access Control Administrator, ABAC condition: only role ids above, principal type ServicePrincipal | RG-RnD-JagaRupa (bootstrap) |
 | G3 | sp-jr-gh-dev | AcrPush | RG-RnD-JagaRupa (bootstrap) |
 | G4 | sp-jr-gh-dev | Cognitive Services Usages Reader | subscription (bootstrap, read-only) |
+
+Removed (2026-09-30, voice brief dropped): A13 (Cognitive Services Speech User on the optional `spch-jr-*` account for 015).
 
 Graph: `sp-jr-gh-dev` has no directory write permission; app registrations are managed only from the Operator's run (`JR_MANAGE_ENTRA_APPS=true`).

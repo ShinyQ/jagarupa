@@ -16,11 +16,11 @@ cd services/api && uv run pytest tests/contract -k "approval or audit" -q
 
 Expected: workflow YAML equals `contracts/approval/approval-state-machine.v1.json`; exhaustive transition table test green; all 010 schemas and examples validate; merged 006 result and brief schemas keep earlier examples valid; OpenAPI snapshot diff clean; no schema combinators; audit immutability lint green (no update, upsert, patch or delete on the audit container outside the chain head); RFC 8785 hash vector test green.
 
-## 2. UMKM seller approve and revise (US1)
+## 2. UMKM seller approve by export and revise (US1)
 
 1. Demo login, stay on `t-umkm-busari`, start one campaign with Instagram feed 4:5 and WhatsApp Status (1 image run) and wait for the result.
-2. On a mobile Chromium, the result screen shows "Setujui" and "Revisi". If a MAJOR item shows, confirm it with a reason.
-3. Tap "Setujui". Expected: state `approved` (`getRunApproval`), listing pack download and share unlocked (009), two asset audit records (`listAuditRecords`), library shows the approved assets as "Kampanye disetujui".
+2. On a mobile Chromium, the result screen shows the download, "Unduh semua" and "Bagikan ke WhatsApp" actions with the note "Mengunduh atau membagikan berarti kamu menyetujui materi ini", and "Revisi"; there is no "Setujui" button.
+3. Tap "Unduh semua"; if a MAJOR item shows, confirm it with a reason in the sheet. Expected: state `approved` (`getRunApproval`) with one decision `approve_by_export` method `zip`, the ZIP delivered (009), two asset audit records (`listAuditRecords`), library shows the approved assets as "Kampanye disetujui".
 4. Open a second result (or an earlier run's result) and tap "Revisi" with chips "warna norak" and "teks kurang pas". Expected: `changes_requested`, Studio opens prefilled with feedback; starting a run there (optional, 1 image run) creates a request with `revisionOf`.
 
 ## 3. Bank flows (removed)
@@ -52,4 +52,4 @@ Expected: tenant A cannot get, list, decide, clear, export, verify, read notific
 
 ## 8. E2E (merge to `main` and manual dispatch only)
 
-`bun run test:e2e -- --grep approval` extends the happy path: after the single image run, approve as the UMKM owner and assert the listing pack unlock; open the audit viewer and export JSON. No second image run.
+`bun run test:e2e -- --grep approval` extends the happy path: after the single image run, download the ZIP as the UMKM owner and assert the approval recorded with method `zip`; open the audit viewer and export JSON. No second image run.

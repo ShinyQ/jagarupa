@@ -32,4 +32,4 @@
 ## Notes
 
 - Validation iteration 1 (2026-09-30): passes. Deployment names (`chat`, `chat-fallback`, `vision-judge`), effort levels and hook names appear because they are locked product decisions and constitution rules (IX, V) shared with features 001 to 005, not free implementation choices; success criteria stay technology-agnostic.
-- Clarify pass (autonomous): 5 questions answered with the recommended option and tagged "(assumed, pending user review)": pick timing and timeout, run deadline, replay retention and access, products per run, reason chip effect. Re-validated after integration: no contradictions, no open markers.
+- Clarify pass (autonomous): 5 questions answered with the recommended option and tagged "(assumed, pending user review)": pick timing and timeout, run deadline, replay retention and access, products per run, reason chip effect (pick timing and run deadline confirmed by user 2026-09-30). Re-validated after integration: no contradictions, no open markers.

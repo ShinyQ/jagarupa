@@ -76,7 +76,7 @@ Removed by descope (2026-09-30): CHK039.
 
 ## UX and i18n
 
-- [x] CHK043 Is the seller approve path bounded in taps and are disabled states explained in plain Bahasa? [Clarity, Spec §FR-012, §SC-001]
+- [x] CHK043 Is the approve-by-export path (download, ZIP or share, user 2026-09-30) bounded in taps, is the approval recorded before files are delivered, and are disabled states explained in plain Bahasa? [Clarity, Spec §FR-012, §SC-001]
 - [x] CHK045 Are all new strings (states, chips, errors, notification titles, PDF labels) required in both message files? [Completeness, Spec §FR-055]
 - [x] CHK046 Are Fluent 2 pure-flat constraints stated for the approval panel, audit viewer and bell? [Consistency, Spec §FR-055]
 
@@ -86,6 +86,7 @@ Removed by descope (2026-09-30): CHK044.
 
 - [x] CHK047 Are the interfaces consumed from 006 to 009 named with the exact fields used? [Dependency, Data Model §10, contracts/README.md]
 - [x] CHK048 Is the single-replica assumption behind chain serialization documented with its failure mode? [Assumption, Spec §Assumptions, Research R8]
+- [ ] CHK049 Is approval on export (user, 2026-09-30) specified consistently across spec, state machine, decision schema, 009 FR-049 and the listing pack: method required, approval recorded and records sealed before files are delivered, blocked assets never delivered, MAJOR confirmed and severity 2 acknowledged before the action completes, no new decision on later exports? [Consistency, Spec §FR-012, §FR-030, §FR-057, contracts/approval-state-machine.v1.json]
 
 ## Walkthrough notes (implementation, 2026-09-30)
 

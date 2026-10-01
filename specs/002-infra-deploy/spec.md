@@ -30,7 +30,7 @@ Terms used below:
 - Q: Does the Entra External ID (CIAM) tenant for seller email OTP and Google sign-in exist, and who creates it? → A: Deferred (superseded by the descope session below: External ID and Google sign-in are removed, not deferred).
 - Q: What form and scope does the CD pipeline identity `sp-jr-gh-dev` take? → A: A dedicated app registration service principal, created once by a repo bootstrap script, with Contributor plus Role Based Access Control Administrator (conditioned to the listed role ids) scoped to `RG-RnD-JagaRupa`, and a federated credential whose subject is limited to this repository's GitHub environment `dev`.
 - Q: What does teardown delete? → A: Only JagaRupa resources (tagged `azd-env-name=dev`) plus purge of their soft-deleted AI accounts and vault; the existing `RG-RnD-JagaRupa`, its tags and its RBAC are kept.
-- Q: Which partition key do the later-feature containers `brands`, `assets`, `approvals` use? → A: Hierarchical `/tenantId`, `/id`, same as 001's tenant-owned containers (assumed, pending user review).
+- Q: Which partition key do the later-feature containers `brands`, `assets`, `approvals` use? → A: Hierarchical `/tenantId`, `/id`, same as 001's tenant-owned containers (confirmed by user 2026-09-30).
 
 ### Session 2026-09-30 (descope)
 

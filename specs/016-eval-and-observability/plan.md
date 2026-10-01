@@ -140,7 +140,7 @@ infra/
 docs/deployment/{00-conventions.md, 08-observability-and-operations.md}, .agent/docs/{architecture,backend,azure-deployment}.md
 ```
 
-**Structure Decision**: Follow the 001 to 015 vertical slices: one new `eval` api slice plus a cross-cutting `telemetry` package that all slices import; operator pages extend the 013 `(ops)` route group; the rating page lives in a new `(public)` group without the authenticated shell. No new container app, Cosmos container or search index; the only new Azure objects are alert rules and two role assignments.
+**Structure Decision**: Follow the 001 to 014 vertical slices: one new `eval` api slice plus a cross-cutting `telemetry` package that all slices import; operator pages extend the 013 `(ops)` route group; the rating page lives in a new `(public)` group without the authenticated shell. No new container app, Cosmos container or search index; the only new Azure objects are alert rules and two role assignments.
 
 ## Complexity Tracking
 

@@ -10,7 +10,7 @@ Contract: [approval-request.v1](contracts/approval-request.v1.schema.json) is th
 |---|---|---|
 | `approvalId` | string | `ap-` prefix; equals `id` |
 | `runId`, `resultId`, `brandId` | string | from the 006 result; one request per `resultId` (idempotent create in `SaveApprovalHookImpl`) |
-| `policy` | object | snapshot `{workflowVersion, steps: [seller_decision]}` |
+| `policy` | object | snapshot `{workflowVersion, steps: [seller_export_approval]}` |
 | `state` | enum | `pending_approval`, `changes_requested`, `approved`, `withdrawn` |
 | `round` | int | 0 before the first seller decision; +1 on each seller decision |
 | `runStartedBy` | string | person id (001 user id) from the run |
@@ -27,10 +27,10 @@ Contract: [approval-request.v1](contracts/approval-request.v1.schema.json) is th
 State transitions (frozen in [approval-state-machine.v1.json](contracts/approval-state-machine.v1.json)):
 
 ```text
-Single seller-confirm policy (seller_decision)
-  pending_approval  --seller_approve (owner)-->   approved
+Single seller policy (seller_export_approval, workflowVersion 2; user, 2026-09-30)
+  pending_approval  --approve_by_export (owner; method download|zip|share)-->   approved
   pending_approval  --seller_revise (owner)-->    changes_requested
-  changes_requested --seller_approve (owner)-->   approved
+  changes_requested --approve_by_export (owner; method download|zip|share)-->   approved
   changes_requested --seller_revise (owner)-->    changes_requested
   pending_approval | changes_requested --withdraw (owner) or superseded (system)--> withdrawn
 ```
@@ -39,9 +39,10 @@ Terminal: `approved`, `withdrawn`. Invariants: `approved` implies `sealedRecords
 
 ## 2. Decision (embedded in the request)
 
-`{decisionId: "d-<ulid>", action, fromState, toState, round, actorId, actorName, actorRole, at, comment?, reasonChips?, note?, acknowledgements: [{composedAssetId, kind: "safety_review"}], clearances: [confirmationId], supersededBy?}`
+`{decisionId: "d-<ulid>", action, fromState, toState, round, actorId, actorName, actorRole, at, method?, exportTargets?, comment?, reasonChips?, note?, acknowledgements: [{composedAssetId, kind: "safety_review"}], clearances: [confirmationId], supersededBy?}`
 
-- `action` enum: `withdraw`, `seller_approve`, `seller_revise`, `superseded`.
+- `action` enum: `withdraw`, `approve_by_export`, `seller_revise`, `superseded`.
+- `method` (`download`, `zip`, `share`) and `exportTargets` (composed asset ids the action was for): set only on `approve_by_export`; the approval covers every eligible asset frozen in the round. `approve_by_export` is taken only from the seller's explicit 009 export action; later exports of an approved request add no decision.
 - `comment`: optional note up to 200 characters (withdraw); `note` up to 200 characters (seller revise); tenant business data, never in events, logs or telemetry.
 - `reasonChips`: ids from `revision_reasons.yaml` (at least one for `seller_revise`).
 
@@ -78,7 +79,7 @@ Patch: [audit-entry.v1.patch.json](contracts/audit-entry.v1.patch.json). 001 fie
 | `retainUntil` | date-time | `createdAt` + retention years (5, `config/audit.yaml`) |
 | `chainVersion` | int | `1` |
 
-New actions (010): `approval.created`, `approval.withdrawn`, `approval.seller_approved`, `approval.seller_revised`, `approval.cleared`, `asset.audit_sealed`, `audit.exported`, `audit.verified`, `audit.ops_accessed` (platform operator read, verify or export of the tenant's audit), `chain.genesis`, `chain.checkpoint`. `before`/`after` carry states and ids only; notes and reasons are excluded (they live in the request and in 008 confirmations).
+New actions (010): `approval.created`, `approval.withdrawn`, `approval.approved_by_export`, `approval.seller_revised`, `approval.cleared`, `asset.audit_sealed`, `audit.exported`, `audit.verified`, `audit.ops_accessed` (platform operator read, verify or export of the tenant's audit), `chain.genesis`, `chain.checkpoint`. `before`/`after` carry states and ids only; notes and reasons are excluded (they live in the request and in 008 confirmations).
 
 Special entries: `chain.genesis {count, digest}` (digest = sha256 over the concatenated canonical forms of pre-existing unchained entries in `(createdAt, id)` order); `chain.checkpoint {fromSeq, toSeq, lastRemovedHash}` written by the purge job.
 
@@ -117,7 +118,7 @@ Size budget: under 256 KB per record (findings capped by 007 limits). Immutable 
 
 - 006 `campaign_result`: `approval` enum widened to the section 1 states plus `not_applicable`; new optional `approvalId` ([campaign-result.v1.patch.json](contracts/campaign-result.v1.patch.json)). 009 `ExportGate` maps `not_applicable` to its `not_available`.
 - 006 `campaign-brief.v1`: optional `revisionOf` ([campaign-brief.v1.patch.json](contracts/campaign-brief.v1.patch.json)); admission validates it.
-- 009 `composed_asset`: `approved` (bool, default false), `approvalId`, `approvedAt`; written only by the 010 decision service. 009 `ExportGate` additionally requires `composed_asset.approved == true` for download and share purposes, so excluded assets of an approved request stay locked.
+- 009 `composed_asset`: `approved` (bool, default false), `approvalId`, `approvedAt`; written only by the 010 decision service. 009 `ExportGate` additionally requires `composed_asset.approved == true` for download and share purposes, so excluded assets of an approved request stay locked; the 009 listing pack marks eligible assets exportable while the request is `pending_approval` or `changes_requested`, and the web export flow records `approve_by_export` before requesting the links.
 - 003 library: approved campaign assets (kind `approved_campaign`) created by `library.add_approved`; library write APIs carry no approved flag.
 - 001: `lib/demo/demo.config.ts` allowlist additions (research R14); shared audit writer delegates to `AuditService`.
 - 013: operator audit operations reuse the platform operations flag and `PLATFORM_OPS_ALLOWLIST`.

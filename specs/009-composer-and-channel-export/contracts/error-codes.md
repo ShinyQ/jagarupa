@@ -4,7 +4,7 @@ Api error body `{"error": {"code", "message", "details"}}`; the web renders `err
 
 | Code | HTTP | When | details |
 |---|---|---|---|
-| `EXPORT_LOCKED` | 403 | download or share purpose while approval is not `approved`, or the asset has an open BLOCKER | `{reason: awaiting_approval, approval_withdrawn, open_blocker}` |
+| `EXPORT_LOCKED` | 403 | download or share purpose while approval is not `approved` (the web records the approval through 010 `approve_by_export` first), or the asset is not eligible or has an open BLOCKER | `{reason: awaiting_approval, approval_withdrawn, open_blocker, not_eligible}` |
 | `EXPORT_NOTHING_EXPORTABLE` | 409 | ZIP requested but no asset is exportable | |
 | `CHANNEL_UNKNOWN` | 422 | channel id not in the catalog | `{channelId}` |
 | `IMAGE_TOO_LARGE` | 413 | validation bytes above 8 MB | `{maxBytes}` |

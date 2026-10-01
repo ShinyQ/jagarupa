@@ -4,7 +4,7 @@
 **Created**: 2026-09-30
 **Feature**: [spec.md](../spec.md)
 
-**Chosen focus (assumed, user away)**: evaluation integrity (reproducible metrics, judge independence, must-refuse gate), telemetry standard compatibility with 001 to 015 and 013, tenancy and privacy for the eval tenant, raters and traces (constitution II, X, XI), quota and cost safety (IX, XIII). Depth: standard release gate. Audience: reviewer at PR time. Out of focus: dashboard visuals (013), Guardian check internals (007).
+**Chosen focus (assumed, user away)**: evaluation integrity (reproducible metrics, judge independence, must-refuse gate), telemetry standard compatibility with 001 to 014 and 013, tenancy and privacy for the eval tenant, raters and traces (constitution II, X, XI), quota and cost safety (IX, XIII). Depth: standard release gate. Audience: reviewer at PR time. Out of focus: dashboard visuals (013), Guardian check internals (007).
 
 ## Golden Set and Expected Outcomes
 
@@ -44,7 +44,7 @@
 ## Telemetry Standard and Compatibility
 
 - [ ] CHK024 Is the canonical attribute list complete for the description's required facets (tenant, run, engine, loop, stage, verdict, rule ids, cost, latency)? [Completeness, Spec §FR-036]
-- [ ] CHK025 Are all known naming variants from 001 to 015 and doc 08 listed as deprecated aliases with canonical targets? [Coverage, Spec §FR-037, research R1]
+- [ ] CHK025 Are all known naming variants from 001 to 014 and doc 08 listed as deprecated aliases with canonical targets? [Coverage, Spec §FR-037, research R1]
 - [ ] CHK026 Is the alias coalescing window for queries (30 days) and its end date specified, and is the 013 workbook kept working meanwhile? [Consistency, Spec §FR-042, FR-050]
 - [ ] CHK027 Is the ban on tier attributes and forbidden content in telemetry stated and enforced by lint? [Completeness, Spec §FR-039, FR-041]
 - [ ] CHK028 Is end-to-end trace propagation across web, api, workflow and MCP specified with a measurable outcome? [Measurability, Spec §FR-040, SC-004]

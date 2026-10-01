@@ -13,7 +13,7 @@ attributes:
   - {name: jagarupa.loop, type: int, format: "0..3", setOn: ["jr.campaign.*", "jr.guardian.*", "jr.image.*"], sensitivity: metric, owner: "006", description: Refine loop index (replaces jagarupa.iteration)}
   - {name: jagarupa.verdict, type: string, format: "pass|refine|fail|needs_review|post", setOn: ["jr.guardian.*", "jr.campaign.*"], sensitivity: enum, owner: "007", description: Guardian verdict}
   - {name: jagarupa.rule_ids, type: "string[]", format: "max 20 rule ids", setOn: ["jr.guardian.*", "jr.rules.*", "jr.composer.*"], sensitivity: enum, owner: "008", description: Rule ids with open findings}
-  - {name: jagarupa.cost_usd, type: double, format: ">= 0", setOn: ["jr.image.*", "chat*", "jr.guardian.*", "jr.voice.*", "jr.playbook.*"], sensitivity: metric, owner: "005", description: Cost of this span (estimate or actual)}
+  - {name: jagarupa.cost_usd, type: double, format: ">= 0", setOn: ["jr.image.*", "chat*", "jr.guardian.*", "jr.playbook.*"], sensitivity: metric, owner: "005", description: Cost of this span (estimate or actual)}
   - {name: jagarupa.cost_source, type: string, format: "estimate|actual", setOn: ["jr.*"], sensitivity: enum, owner: "016", description: Whether jagarupa.cost_usd is an estimate or ledger actual}
   - {name: jagarupa.cost_usd_total, type: double, format: ">= 0", setOn: ["jr.run.execute"], sensitivity: metric, owner: "016", description: Run total (replaces jagarupa.cost_usd_est_total)}
   - {name: jagarupa.latency_ms, type: int, format: ">= 0", setOn: ["jr.*"], sensitivity: metric, owner: "016", description: Measured latency when it differs from span duration (for example excluding queue wait)}
@@ -52,7 +52,7 @@ attributes:
   - {name: jagarupa.library.assets, type: int, format: ">= 0", setOn: ["jr.library.*"], sensitivity: metric, owner: "003", description: Assets processed}
   - {name: jagarupa.brandkit.version, type: int, format: ">= 1", setOn: ["jr.brandkit.*"], sensitivity: metric, owner: "004", description: Kit version}
   - {name: jagarupa.plan, type: string, format: "id", setOn: ["jr.planner.*"], sensitivity: id, owner: "014", description: Campaign plan id}
-  - {name: jagarupa.voice_brief, type: string, format: "id", setOn: ["jr.voice.*"], sensitivity: id, owner: "015", description: Voice brief id}
+  # Removed (2026-09-30, voice brief dropped): jagarupa.voice_brief (015).
   - {name: jagarupa.demo_refused, type: bool, format: "", setOn: ["jr.web.*", "jr.audit.*"], sensitivity: enum, owner: "001", description: Demo policy refusal}
   # image.* (005 FR-056) and gen_ai.* (OTel GenAI semconv) accepted by the lint
   - {name: image.engine_id, type: string, format: "engine id", setOn: ["jr.image.*"], sensitivity: enum, owner: "005", description: Engine id}

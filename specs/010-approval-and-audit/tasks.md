@@ -67,9 +67,9 @@ Removed by descope (2026-09-30): T028 (no tier concept remains).
 
 ---
 
-## Phase 3: User Story 1 - UMKM seller approves or revises her result on the phone (Priority: P1) MVP
+## Phase 3: User Story 1 - UMKM seller approves by downloading or sharing, or revises, on the phone (Priority: P1) MVP
 
-**Goal**: Owner approves in at most 2 taps or revises with chips back to the Studio; approval unlocks export and seals audit records.
+**Goal**: The owner's explicit download, ZIP or share action (at most 2 taps) is her approval, recorded as `approve_by_export` with its method and sealing the audit records before files are delivered; or she revises with chips back to the Studio (user, 2026-09-30: no separate approve step). T031, T035, T037 and T038 delivered the former "Setujui" step and are reworked by T084 to T086.
 
 **Independent Test**: quickstart section 2.
 
@@ -83,7 +83,11 @@ Removed by descope (2026-09-30): T028 (no tier concept remains).
 - [x] T037 [US1] Extend the 009 `ExportGate` in `services/api/app/composer/export.py` to also require `composed_asset.approved == true` per asset (excluded assets of an approved request stay locked, `EXPORT_LOCKED`), and re-fetch the listing pack view after approval in `components/listing-pack/export-bar.tsx`
 - [x] T038 [P] [US1] Tests `services/api/tests/approval/test_umkm_flow.py`: approve with open MAJOR refused then allowed after confirm; BLOCKER asset excluded; stale hash refused; revise requires a chip; replay has no request; approved marks, result mirror and sealed records exist
 
-**Checkpoint**: A seller can approve and export, or revise into a new linked run.
+- [ ] T084 [US1] Rework the decision for approval on export: rename `seller_approve` to `approve_by_export` in `services/api/config/approval_workflow.yaml` (workflowVersion 2, `trigger: export_action`, `methods`, policy step `seller_export_approval`, equal to the frozen JSON), `services/api/app/approval/service.py` and `services/api/app/approval/schemas.py` (required `method` `download`, `zip` or `share`; `composedAssetIds` must be eligible; `APPROVAL_METHOD_REQUIRED`; decision `method` and `exportTargets`; audit action `approval.approved_by_export`; FR-057), copy the updated 010 contracts into `contracts/approval/` and `contracts/audit/`, and regenerate `contracts/openapi/api.snapshot.json` and `lib/api-client/generated/schema.d.ts`
+- [ ] T085 [US1] Seller UI for approval on export: remove the "Setujui" button from `components/approval/approval-panel.tsx`, show the note "Mengunduh atau membagikan berarti kamu menyetujui materi ini" and keep "Revisi"; reuse `clearance-dialog` and the safety acknowledgement in the 009 export action sheet (`components/listing-pack/export-bar.tsx`, with 009 T071); update `lib/actions/approval/` and `lib/types/approval.ts`; update `approval.*` keys in `messages/{id,en}.json` (depends on T084)
+- [ ] T086 [P] [US1] Tests for approval on export in `services/api/tests/approval/test_workflow_table.py`, `test_umkm_flow.py` and `services/api/tests/tenancy/test_demo_approval.py`: `approve_by_export` without `method` refused; open MAJOR refused then allowed after confirm; BLOCKER asset never delivered; stale hash refused with nothing recorded; a repeat download of an approved request adds no decision; decision, audit entry and sealed records carry the method; demo session can approve by export (depends on T084)
+
+**Checkpoint**: A seller approves by downloading, zipping or sharing, or revises into a new linked run.
 
 ---
 
@@ -155,7 +159,7 @@ Removed by descope (2026-09-30): T057 (approval queue).
 
 ## Phase 9: Demo allowlist (supports US1 and US3)
 
-**Goal**: Demo login on `t-umkm-busari` can approve, revise, confirm and export audits; retention and purge stay refused. Bank demo personas (former US8) were removed by the 2026-09-30 descope.
+**Goal**: Demo login on `t-umkm-busari` can approve by export (download, ZIP, share), revise, confirm and export audits; retention and purge stay refused. Bank demo personas (former US8) were removed by the 2026-09-30 descope.
 
 - [x] T070 [US1] Extend the allowlist in `lib/demo/demo.config.ts` (decisions, clearances, notifications read) and keep retention and purge refused; test `services/api/tests/tenancy/test_demo_approval.py` (allowed actions pass, operator operations refused for demo sessions)
 
@@ -175,12 +179,12 @@ Removed by descope (2026-09-30): T071, T072, T073, T074 (Marketing final sign-of
 
 - [x] T075 Cross-tenant suite `services/api/tests/tenancy/test_approval_cross_tenant.py`: tenant A cannot get, list, decide, clear, prefill, export, verify, list records or read notifications of tenant B; responses identical to missing ids; the viewer never lists tenant B items; tenant sessions cannot call operator audit operations
 - [x] T076 [P] Contract assertion for 011 in `services/api/tests/contract/test_approval_contracts.py`: when `contracts/mcp/save_asset.json` exists it has no approved field, and the 003 library write models drop `approved`
-- [ ] T077 Live test `services/api/tests/live/test_approval_live.py` on `dev` (one image run reused): owner approve on `t-umkm-busari` with export unlocked and records sealed; export validates; chain intact (implemented, skipped without `JR_LIVE_TESTS`; live run tracked in #69, needs-azure)
-- [ ] T078 Extend `e2e/studio.spec.ts`: after the single image run, approve as the owner, assert listing pack unlock, open the audit viewer and export JSON (merge to `main` and manual only) (implemented in `e2e/dev/studio.spec.ts`; live run tracked in #69, needs-azure)
+- [ ] T077 Live test `services/api/tests/live/test_approval_live.py` on `dev` (one image run reused): owner ZIP download on `t-umkm-busari` records `approve_by_export` method `zip` and seals the records before delivery; export validates; chain intact (implemented, skipped without `JR_LIVE_TESTS`; live run tracked in #69, needs-azure)
+- [ ] T078 Extend `e2e/studio.spec.ts`: after the single image run, download the ZIP as the owner, assert the approval recorded with method `zip`, open the audit viewer and export JSON (merge to `main` and manual only) (implemented in `e2e/dev/studio.spec.ts`; live run tracked in #69, needs-azure)
 - [x] T079 [P] Update `.agent/docs/{architecture,backend,authentication}.md` (approval and audit slices, chain, demo allowlist, operator audit access) and reference the approval state machine from `docs/architecture/overall-flow.md`
 - [x] T080 [P] i18n parity and em dash check over `messages/*.json`, `specs/010-approval-and-audit/` and new UI files
 - [ ] T081 Run quickstart sections 1, 2 and 4 to 7 on `dev` and record results in `.agent/memory/` per repository convention (tracked in #68, needs-azure)
-- [ ] T082 [P] Timed usability check on `dev`: seller approve path (SC-001, mid-range Android on 4G, 2 taps, under 10 s) and the judge seller story (SC-011, under 3 minutes); record results in `specs/010-approval-and-audit/checklists/` notes (tracked in #68, needs-azure)
+- [ ] T082 [P] Timed usability check on `dev`: seller download or share path that approves (SC-001, mid-range Android on 4G, 2 taps, under 10 s) and the judge seller story (SC-011, under 3 minutes); record results in `specs/010-approval-and-audit/checklists/` notes (tracked in #68, needs-azure)
 - [x] T083 [P] Redaction test `services/api/tests/approval/test_redaction.py`: reasons and notes never appear in audit entry `before`/`after`, span attributes, log records or notifications (FR-034, FR-056)
 
 ---
@@ -216,7 +220,7 @@ Task: "Test services/api/tests/audit/test_export.py"
 ### MVP First (User Stories 1 and 3)
 
 1. Phases 1 and 2 (contracts, chained audit service, workflow engine, sealing, hook).
-2. US1 (seller approve unlocks export, owner notification, demo allowlist) and US3 (audit viewer and export, operator access).
+2. US1 (the seller's download, ZIP or share records her approval, owner notification, demo allowlist) and US3 (audit viewer and export, operator access).
 3. Validate quickstart sections 1, 2, 4 and 5; demo.
 
 ### Incremental Delivery

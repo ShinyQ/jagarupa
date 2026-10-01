@@ -75,7 +75,7 @@ app/
 components/listing-pack/                                  # pack-grid, channel-card, safe-zone-overlay, file-facts,
                                                           # check-status, advice-label (reuse 008), caption-panel,
                                                           # export-bar (download, zip, share), upload-guide-sheet,
-                                                          # share-to-whatsapp (Web Share + wa.me fallback), locked-notice
+                                                          # share-to-whatsapp (Web Share + wa.me fallback), approve-on-export note and confirm sheet
 components/campaign/timeline/renderers/                   # + composer-asset-ready, composer-completed
 lib/
 ├── actions/listing-pack/                                 # getListingPack, getAssetLink, getZipLink, getChannelCatalog
@@ -116,7 +116,7 @@ services/api/
 │   │   ├── encode.py                                     # sRGB, quality search, XMP, read-back (R12, R13)
 │   │   ├── safety.py                                     # Content Safety per composed asset (R14)
 │   │   ├── handoff.py                                    # composed-asset-input.v1 builder, pre-flight
-│   │   ├── export.py                                     # listing pack view, links, ZIP, approval gate (R18, R19)
+│   │   ├── export.py                                     # listing pack view, links, ZIP, export gate with approval on export (R18, R19)
 │   │   ├── repository.py                                 # composed_asset, listing_pack_export docs
 │   │   ├── events.py                                     # composer.* events, agent.step phases
 │   │   └── telemetry.py                                  # jr.composer.* spans and metrics
@@ -128,7 +128,7 @@ services/api/
 ├── config/{channel_packs,composer_layouts,composer,post_fix_ops}.yaml, guardian_gates.yaml (+ CH entries)
 └── tests/{contract,composer,channels,tenancy}/ + tests/live/test_composer_live.py
 
-e2e/studio.spec.ts                                        # + open listing pack, safe-zone toggle, locked export
+e2e/studio.spec.ts                                        # + open listing pack, safe-zone toggle, approval on first export
 .agent/docs/{architecture,backend}.md                     # composer and channels slices
 docs/deployment/00-conventions.md                         # note: composed and exports paths in `assets`
 ```

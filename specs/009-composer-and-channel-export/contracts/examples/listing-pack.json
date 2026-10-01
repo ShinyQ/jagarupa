@@ -25,8 +25,7 @@
       "platformCrops": [],
       "packVerified": false,
       "apiPublishable": true,
-      "exportable": false,
-      "lockReason": "awaiting_approval",
+      "exportable": true,
       "checks": [
         {
           "ruleId": "CH-005",
@@ -37,7 +36,8 @@
         }
       ],
       "uploadGuideKey": "channels.upload.shopee_main",
-      "maxCount": 9
+      "maxCount": 9,
+      "needsConfirmation": false
     },
     {
       "channelId": "ig_feed_4x5",
@@ -61,9 +61,9 @@
       ],
       "packVerified": true,
       "apiPublishable": true,
-      "exportable": false,
-      "lockReason": "awaiting_approval",
-      "checks": []
+      "exportable": true,
+      "checks": [],
+      "needsConfirmation": false
     }
   ],
   "captions": [

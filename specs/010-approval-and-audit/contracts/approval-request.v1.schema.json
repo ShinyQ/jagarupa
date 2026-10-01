@@ -120,7 +120,7 @@
         "type": "string",
         "enum": [
           "withdraw",
-          "seller_approve",
+          "approve_by_export",
           "seller_revise",
           "superseded",
           "confirm"
@@ -282,7 +282,7 @@
           "type": "string",
           "enum": [
             "withdraw",
-            "seller_approve",
+            "approve_by_export",
             "seller_revise",
             "superseded"
           ]
@@ -378,6 +378,29 @@
             "type": "string",
             "pattern": "^rc-[0-9A-Za-z]{10,40}$"
           }
+        },
+        "method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "download",
+            "zip",
+            "share",
+            null
+          ],
+          "description": "approve_by_export only: the seller's explicit export action that counted as her approval (user, 2026-09-30); null for other actions"
+        },
+        "exportTargets": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^ca-[0-9A-Za-z]{10,40}$"
+          },
+          "description": "approve_by_export only: composed assets the download, ZIP or share action was for; the approval itself covers every eligible asset frozen in this round"
         }
       }
     },

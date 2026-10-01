@@ -1,5 +1,8 @@
 <!--
 Sync Impact Report
+- 2.0.1 (PATCH, clarification, user review 2026-09-30): principle V now states that the seller's
+  explicit download, ZIP or share action is the approval (audited, sealing the audit record);
+  no separate approve step; nothing auto-publishes. Specs 009 and 010 aligned; spec 015 dropped.
 - Version change: 1.0.0 -> 2.0.0 (MAJOR: banking / enterprise tier hard-removed by user decision
   2026-09-30; tier concept removed; principles redefined)
 - Modified principles:
@@ -99,8 +102,9 @@ Rationale: "yours and safe"; invented products are the core failure of generic t
 - Content Safety: severity 0 passes, 2 flags `needs_review`, 4 or above is a BLOCKER. Engines
   without a built-in filter (FLUX) MUST pass Content Safety image analysis on every output before
   storage or display.
-- Human approval by the seller is always required before export; nothing
-  auto-publishes.
+- The seller's own explicit download, ZIP or share action on a campaign result is her approval:
+  it is recorded and audited like an approval (who, method, time, asset set) and seals the audit
+  record. Blocked assets cannot be exported; nothing auto-publishes.
 
 Rationale: reliable, explainable, cost-bounded verdicts.
 
@@ -231,4 +235,4 @@ Rationale: reliable, explainable, cost-bounded verdicts.
   expanded guidance, PATCH for clarifications.
 - Every `/speckit.analyze` treats a constitution conflict as CRITICAL. Reviews verify compliance.
 
-**Version**: 2.0.0 | **Ratified**: 2026-09-30 | **Last Amended**: 2026-09-30
+**Version**: 2.0.1 | **Ratified**: 2026-09-30 | **Last Amended**: 2026-09-30

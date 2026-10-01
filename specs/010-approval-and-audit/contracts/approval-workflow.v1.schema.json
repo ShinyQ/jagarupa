@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jagarupa.dev/contracts/approval/approval-workflow.v1.schema.json",
   "title": "Approval workflow definition v1",
-  "description": "Frozen approval states, actions and transitions for the single seller-confirm workflow (no tier; enterprise workflow removed by the 2026-09-30 descope). Instance: services/api/config/approval_workflow.yaml, equal to approval-state-machine.v1.json. Flat.",
+  "description": "Frozen approval states, actions and transitions for the single seller workflow (no tier; enterprise workflow removed by the 2026-09-30 descope). There is no separate approve step: the seller's explicit download, ZIP or share action (009) is the approval, recorded as approve_by_export with its method (user, 2026-09-30); seller_revise is the optional path back to the Studio. Instance: services/api/config/approval_workflow.yaml, equal to approval-state-machine.v1.json. Flat.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -76,7 +76,7 @@
           "type": "string",
           "enum": [
             "withdraw",
-            "seller_approve",
+            "approve_by_export",
             "seller_revise",
             "superseded"
           ]
@@ -145,6 +145,27 @@
         },
         "demoAllowed": {
           "type": "boolean"
+        },
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "decision",
+            "export_action"
+          ],
+          "description": "export_action: taken only from the seller's explicit 009 download, ZIP or share action"
+        },
+        "methods": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "download",
+              "zip",
+              "share"
+            ]
+          }
         }
       }
     },
@@ -161,7 +182,7 @@
           "items": {
             "type": "string",
             "enum": [
-              "seller_decision"
+              "seller_export_approval"
             ]
           },
           "maxItems": 1
