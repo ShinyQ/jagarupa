@@ -1,6 +1,6 @@
 # Authentication & Authorization
 
-Last updated: 2026-09-30
+Last updated: 2026-10-01
 
 The Next.js server owns every browser session. FastAPI never reads browser cookies: it trusts only calls from the web identity (verified Entra token) and derives the tenant from headers the web builds out of the signed session.
 
@@ -9,17 +9,25 @@ The Next.js server owns every browser session. FastAPI never reads browser cooki
 | Flow | Entry point | Session identity | Notes |
 | --- | --- | --- | --- |
 | Microsoft Entra ID (workforce) | `GET /api/v1/auth/entra/start`, callback `app/api/auth/callback/azure-ad/route.ts` | `u-<hash of issuer and subject>`, provider `entra` | Needs `ENTRA_*` settings; without them the login page shows the option as unavailable and the start route redirects with `entra_unavailable`. |
+| Email + password (seeded accounts, constitution v2.1.0) | `POST /api/v1/auth/password` (form), api `POST /api/v1/auth/password` | `u-<hash of "password" and the email>`, provider `password`, `demo: false` | Dev and hackathon only; `PASSWORD_LOGIN_ENABLED`; no sign-up or reset. |
 | Demo login | `POST /api/v1/auth/demo` | `u-demo`, tenant `t-umkm-busari`, `demo: true` | Judge fallback; same-origin POST; flag-gated. |
 
-There is no email/password, External ID or Google sign-in.
+There is no External ID, Google sign-in or self-service sign-up.
 
-Both flows call `resolveIdentity()` (`lib/actions/tenancy/tenancy.service.ts`), which posts to the api `POST /api/v1/identity/resolve` (the only call allowed before a session exists). The api upserts the user and, on first Entra ID sign-in of an email or domain in `SELLER_ALLOWLIST`, provisions a single-seller tenant (owner membership, plan `free`, starting grant) and audits it. The web then writes `jr_session` and redirects to `/app`, or to `/no-access` when there is no active tenant. The callback validates `state` and `nonce` cookies and requires a verified email (`unverified_email` otherwise).
+The Entra ID and demo flows call `resolveIdentity()` (`lib/actions/tenancy/tenancy.service.ts`), which posts to the api `POST /api/v1/identity/resolve` (the only call allowed before a session exists). The api upserts the user and, on first Entra ID sign-in of an email or domain in `SELLER_ALLOWLIST`, provisions a single-seller tenant (owner membership, plan `free`, starting grant) and audits it. The web then writes `jr_session` and redirects to `/app`, or to `/no-access` when there is no active tenant. The callback validates `state` and `nonce` cookies and requires a verified email (`unverified_email` otherwise).
+
+### Password sign-in (001 FR-005a)
+
+- Accounts are created only by `services/api/scripts/seed_password_users.py` (post-provision step `63-seed-password-users.py`): `seller@jagarupa.dev` (owner of `t-umkm-busari`) and `ops@jagarupa.dev` (no tenant, operator `u-g2e2l5huidrz5d3d7u3leyodqe`). The `users` document has `provider: "password"` and `passwordHash` (argon2id, `t=3, m=64 MiB, p=2`); passwords are never stored in plaintext. Generated passwords go to Key Vault `seed-password-seller` / `seed-password-ops`.
+- The login form posts to `app/api/v1/auth/password/route.ts` (same origin, works before hydration). The route derives the user id from the email, calls the api with `signIn: true` and the web caller token, then writes `jr_session` with provider `password` exactly like the Entra callback (operator flag from `PLATFORM_OPS_ALLOWLIST`), and redirects to `/app`, `/ops/health` or `/no-access`.
+- The api (`app/tenancy/password.py`) checks the flag, reserves a slot in two sliding windows (5 failures per 15 minutes per hashed email and per client address; successes release the slot), always runs one argon2 verify (a dummy hash for unknown emails), answers one generic 401 `INVALID_CREDENTIALS`, and audits every attempt as `auth.password_login` in the `_platform` partition (hashed email, outcome, reason). The tenant comes from the stored owner membership and is re-checked on every request like any other caller.
+- Turning `PASSWORD_LOGIN_ENABLED` off hides the form, makes the web route and the api answer 403 `PASSWORD_LOGIN_DISABLED`, and makes the session decoder reject issued password cookies. Default: on in local development (`NODE_ENV` not production, `APP_ENV` development/dev/local); deployed dev sets it explicitly, pilot leaves it off.
 
 ## 2. Session Cookie
 
 `lib/actions/auth/auth.repository.ts` writes the HTTP-only, same-site `jr_session` cookie: a base64url JSON payload plus an HMAC-SHA256 signature with `AUTH_SESSION_SECRET`.
 
-- Payload (`lib/types/session.ts`): `v: 1`, `userId`, `provider` (`entra` or `demo`), `email`, `name`, `activeTenantId` (or `null`), `demo`, `iat`, `exp`.
+- Payload (`lib/types/session.ts`): `v: 1`, `userId`, `provider` (`entra`, `password` or `demo`; `demo: true` only with provider `demo`), `email`, `name`, `activeTenantId` (or `null`), `demo`, `iat`, `exp`.
 - TTL: 7 days, demo 12 hours. Roles are never stored in the cookie; read them from `GET /api/v1/me`.
 - Production fails without `AUTH_SESSION_SECRET`; development derives a process-local fallback and logs a warning.
 - `POST /api/v1/auth/logout` (same-origin) clears the cookie and returns to `/login`.

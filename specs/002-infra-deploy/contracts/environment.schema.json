@@ -40,6 +40,7 @@
     "JR_WEB_APP_CLIENT_ID": {"type": "string", "pattern": "^$|^[0-9a-f-]{36}$"},
     "JR_SELLER_ALLOWLIST": {"type": "string", "description": "comma list of Entra ID emails allowed to sign in; first sign-in auto-creates a UMKM owner tenant"},
     "JR_DEMO_LOGIN_ENABLED": {"type": "string", "enum": ["true", "false"], "default": "true"},
+    "JR_PASSWORD_LOGIN_ENABLED": {"type": "string", "enum": ["", "true", "false"], "default": "", "description": "001 FR-005a: seeded email + password sign-in; empty = on only for env dev; becomes PASSWORD_LOGIN_ENABLED on web and api"},
     "JR_BUDGET_AMOUNT": {"type": "string", "pattern": "^[0-9]+$", "default": "150"},
     "JR_ALERT_TEAMS_WEBHOOK": {"type": "string"},
     "JR_RUN_GLOBAL_CONCURRENCY": {"type": "string", "pattern": "^[0-9]+$", "default": "2"},

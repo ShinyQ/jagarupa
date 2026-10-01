@@ -142,12 +142,14 @@ class CosmosAuditRepository:
         return str(saved.get("_etag", ""))
 
     async def max_seq(self, ctx: TenantContext) -> int:
-        rows = await self._query(
-            ctx,
+        # `SELECT VALUE` yields scalars, so the rows bypass `_body` (dict cleaning).
+        items = self._c.query_items(
             "SELECT VALUE MAX(c.seq) FROM c WHERE c.tenantId = @t AND IS_NUMBER(c.seq)"
             " AND c.type != 'audit_chain_head'",
-            [],
+            parameters=[{"name": "@t", "value": ctx.tenant_id}],
+            partition_key=[ctx.tenant_id],
         )
+        rows = [row async for row in items]
         value = rows[0] if rows else None
         return int(value) if isinstance(value, int | float) else 0
 

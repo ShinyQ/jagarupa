@@ -40,6 +40,9 @@ param apiAppId string = ''
 param webAppClientId string = ''
 param sellerAllowlist string = ''
 param demoLoginEnabled bool = true
+@description('001 FR-005a: seeded email sign-in accounts (dev and hackathon only); becomes PASSWORD_LOGIN_ENABLED. Empty = on only when environmentName is dev; set false for pilot')
+@allowed(['', 'true', 'false'])
+param seededLoginEnabled string = ''
 @description('013 allowlist, 016 guard: comma list of JagaRupa user ids (u-...) allowed into the operator area (/ops: health, eval, audit, traces); empty disables it; not a secret')
 param platformOpsAllowlist string = ''
 @description('013: portal link to wb-jr-{env} for the operator view; empty derives it from the workbook (post-provision step 70 writes the verified value)')
@@ -315,6 +318,7 @@ module entra 'modules/entra/apps.bicep' = if (manageEntraApps) {
 var resolvedApiAppId = manageEntraApps ? entra.?outputs.apiAppId ?? '' : apiAppId
 var resolvedWebClientId = manageEntraApps ? entra.?outputs.webAppClientId ?? '' : webAppClientId
 var apiAudience = 'api://jr-api-${environmentName}'
+var seededLoginOn = empty(seededLoginEnabled) ? environmentName == 'dev' : seededLoginEnabled == 'true'
 var apiAudiencesForApi = empty(resolvedApiAppId) ? apiAudience : '${apiAudience},${resolvedApiAppId}'
 var trustedCallerOids = join(
   filter(concat([identities.outputs.webPrincipalId], split(operatorOids, ',')), o => !empty(trim(o))),
@@ -488,13 +492,14 @@ module web 'modules/app/containerapp.bicep' = {
       { name: 'INTERNAL_API_URL', value: apiInternalUrl }
       { name: 'API_AUDIENCE', value: apiAudience }
       { name: 'DEMO_LOGIN_ENABLED', value: string(demoLoginEnabled) }
+      { name: 'PASSWORD_LOGIN_ENABLED', value: string(seededLoginOn) }
       { name: 'OPS_WORKBOOK_URL', value: empty(opsWorkbookUrl) ? workbook.outputs.portalUrl : opsWorkbookUrl }
       { name: 'ENTRA_CLIENT_ID', value: resolvedWebClientId }
       { name: 'ENTRA_TENANT_ID', value: 'organizations' }
       { name: 'ENTRA_REDIRECT_URI', value: '${webOrigin}/api/auth/callback/azure-ad' }
       { name: 'ENTRA_ASSERTION_IDENTITY_CLIENT_ID', value: identities.outputs.webClientId }
       { name: 'OTEL_SERVICE_NAME', value: 'jr-web' }
-      // 016: operator area allowlist (the web sets the session flag only for Entra sign-ins on this list).
+      // 016: operator area allowlist (the web sets the session flag only for Entra or password sign-ins on this list).
       { name: 'PLATFORM_OPS_ALLOWLIST', value: platformOpsAllowlist }
       { name: 'NODE_ENV', value: 'production' }
     ])
@@ -530,6 +535,7 @@ module api 'modules/app/containerapp.bicep' = {
       { name: 'API_TRUSTED_CALLER_OIDS', value: trustedCallerOids }
       { name: 'SELLER_ALLOWLIST', value: sellerAllowlist }
       { name: 'DEMO_LOGIN_ENABLED', value: string(demoLoginEnabled) }
+      { name: 'PASSWORD_LOGIN_ENABLED', value: string(seededLoginOn) }
       { name: 'RUN_GLOBAL_CONCURRENCY', value: string(runGlobalConcurrency) }
       { name: 'RUN_STREAM_MAX_SECONDS', value: '200' }
       { name: 'RUN_REGISTRY', value: 'memory' }

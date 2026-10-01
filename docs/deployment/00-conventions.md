@@ -115,6 +115,7 @@ Pilot network names (VNet, subnets, private endpoints, DNS zones) are defined in
 | `API_TRUSTED_CALLER_OIDS` | api | Object ids allowed to call the api (`id-jr-web`, developer oids in `dev`) |
 | `SELLER_ALLOWLIST` | api | Emails and `@domain` entries that get a UMKM tenant on first Entra ID sign-in |
 | `DEMO_LOGIN_ENABLED` | web, api | Demo login fallback (tenant `t-umkm-busari`); `false` for pilot |
+| `PASSWORD_LOGIN_ENABLED` | web, api | Seeded email + password sign-in (001 FR-005a, dev and hackathon only); unset = on only for local development; `false` for pilot |
 | `RUN_GLOBAL_CONCURRENCY` (2) | api | Global run slots of the weighted fair queue |
 | `RUN_STREAM_MAX_SECONDS` (200) | api | SSE self-close under the 240 s ingress cap |
 | `PLANNER_TICK_S` (0 = `planner.yaml`, 60) | api | Campaign planner dispatcher cadence (feature 014) |
@@ -172,6 +173,7 @@ The health metric definitions, value model and operator budget are config data i
 | `OPS_WORKBOOK_URL` | derived | 013: set by post-provision step 70; becomes `OPS_WORKBOOK_URL` on web. Set it by hand only to point at another workbook |
 | `JR_BUDGET_AMOUNT` | `150` (USD) | Monthly `budget-jr-{env}` amount |
 | `JR_DEMO_LOGIN_ENABLED` | `true` | Becomes `DEMO_LOGIN_ENABLED` on web and api |
+| `JR_PASSWORD_LOGIN_ENABLED` | empty | Becomes `PASSWORD_LOGIN_ENABLED` on web and api; empty = `true` only for env `dev` |
 | `JR_RUN_GLOBAL_CONCURRENCY` | `2` | Becomes `RUN_GLOBAL_CONCURRENCY` |
 | `JR_PLATFORM_OPS_ALLOWLIST` | empty | 013 and 016: becomes `PLATFORM_OPS_ALLOWLIST` on web and api (operator area; GitHub variable of the same name in CD) |
 | `JR_REMOTE_BUILD` | unset | `true` builds images in ACR (no local Docker) |

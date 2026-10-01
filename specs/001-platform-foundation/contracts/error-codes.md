@@ -5,6 +5,9 @@ Every api error body is `{"error": {"code": "<CODE>", "message": "<English fallb
 | Code | HTTP | When | details |
 |---|---|---|---|
 | `UNAUTHENTICATED` | 401 | missing or invalid caller token or identity headers | |
+| `INVALID_CREDENTIALS` | 401 | password sign-in failed (unknown email, wrong password or disabled account; one generic answer) | |
+| `PASSWORD_LOGIN_DISABLED` | 403 | password sign-in called while `PASSWORD_LOGIN_ENABLED` is off | |
+| `RATE_LIMITED` | 429 | more than 5 password sign-in attempts per email or client address in 15 minutes | |
 | `NO_ACCESS` | 403 | user has no active membership in any tenant | |
 | `TENANT_FORBIDDEN` | 403 | membership missing, removed, or tenant suspended | |
 | `ROLE_FORBIDDEN` | 403 | role lacks the permission for the operation | `{required: string[]}` |

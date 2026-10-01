@@ -30,7 +30,7 @@ cp .env.example .env.local  # INTERNAL_API_URL, API_AUDIENCE, AUTH_SESSION_SECRE
 bun run dev
 ```
 
-Open `http://localhost:3000` (redirects to `/app`, then `/login`). Demo login works when `DEMO_LOGIN_ENABLED` is on in both apps and the demo tenant is seeded. Entra ID sign-in needs the `ENTRA_*` settings and your email in the api `SELLER_ALLOWLIST`. The web acquires the api caller token with your `az login` identity for `API_AUDIENCE`.
+Open `http://localhost:3000` (redirects to `/app`, then `/login`). Email + password login works for the seeded accounts (`seller@jagarupa.dev`, `ops@jagarupa.dev`; run `uv run python -m scripts.seed_password_users` once, see `docs/deployment/05-deployment-runbook.md` section C) when `PASSWORD_LOGIN_ENABLED` is on in both apps (default on in local development). Demo login works when `DEMO_LOGIN_ENABLED` is on in both apps and the demo tenant is seeded. Entra ID sign-in needs the `ENTRA_*` settings and your email in the api `SELLER_ALLOWLIST`. The web acquires the api caller token with your `az login` identity for `API_AUDIENCE`.
 
 UI copy goes into `messages/id.json` and `messages/en.json` (same keys). ESLint `i18next/no-literal-string` rejects literal JSX text in `app/` and `components/` (except `components/ui/`).
 

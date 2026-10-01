@@ -41,6 +41,10 @@ Terms used throughout:
 - Q: Which tenants does demo login seed? → A: Only `t-umkm-busari` (Bu Sari).
 - Q: Is tenant switching kept? → A: No. A person owns at most one tenant (auto-created once) and demo has one tenant, so the tenant switcher and the switch endpoint are removed.
 
+### Session 2026-10-01 (password login, constitution v2.1.0)
+
+- Q: Can a person sign in with full (non-demo) rights without an Entra ID account? → A: Yes, for dev and the hackathon only: seeded email + password accounts (argon2id hashes, no sign-up, no reset flow) behind `PASSWORD_LOGIN_ENABLED` (default on in development, off otherwise). They get the same signed session as Entra ID, so tenant and role come from the membership, never from the request.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Judge or evaluator signs in with demo login as Bu Sari (Priority: P1)
@@ -223,7 +227,8 @@ The chat playground, chat and agent management, example pages, the chat-usage da
 
 **Authentication and sessions**
 
-- **FR-005**: Every user MUST sign in with a Microsoft account through Microsoft Entra ID (workforce); JagaRupa MUST NOT store passwords.
+- **FR-005**: Every user MUST sign in with a Microsoft account through Microsoft Entra ID (workforce), except seeded password accounts (FR-005a) and demo login (FR-007). JagaRupa MUST NOT store plaintext or reversible passwords.
+- **FR-005a**: The system MAY offer email + password sign-in for operator-seeded accounts only (dev and hackathon), controlled by `PASSWORD_LOGIN_ENABLED` (on by default in development, off otherwise; off hides the form and the endpoint refuses with 403). Passwords MUST be stored as argon2id hashes, verified in constant time, rate limited per email and per client address (5 attempts per 15 minutes), answered with one generic error, and every attempt MUST be audited (`auth.password_login`). A successful sign-in issues the same non-demo session as Entra ID; the tenant and role come from the stored membership.
 - **FR-007**: The system MUST offer a demo login, controlled by a single configuration flag that is on by default for the hackathon and turned off for pilot. When off, the demo option MUST be hidden, the demo sign-in endpoint MUST refuse, and existing demo sessions MUST be rejected.
 - **FR-008**: The demo identity MUST have exactly one owner membership, in `t-umkm-busari`, which is always its active tenant; it MUST NOT be able to act for any other tenant.
 - **FR-009**: Demo sessions MUST be read-mostly: all reads are allowed; writes are allowed only for operations on an explicit, centrally maintained allowlist (in this feature: starting a run and cancelling a run of the demo tenant); every other write MUST be refused with a 403 and a localized message. Later features extend the allowlist explicitly.
@@ -317,7 +322,7 @@ Removed by descope (2026-09-30): FR-029.
 
 ### Key Entities *(include if feature involves data)*
 
-- **Person (User)**: a human who signs in; identified per identity provider account (issuer plus subject), with display name, email, preferred language. No passwords stored.
+- **Person (User)**: a human who signs in; identified per identity provider account (issuer plus subject), with display name, email, preferred language. Seeded password accounts (FR-005a) store only an argon2id hash.
 - **Tenant**: one UMKM business; id (for example `t-umkm-busari`), display name, plan, status (active, suspended), settings.
 - **Tenant Settings**: default image engine, allowed image engines, default locale; part of Tenant; changes audited.
 - **Membership**: links a Person to their one Tenant with the role `owner` and status (`active`, `removed`); source of all authorization.

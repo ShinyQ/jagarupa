@@ -120,6 +120,7 @@ PORT=3000
 INTERNAL_API_URL=http://127.0.0.1:8000
 AUTH_SESSION_SECRET=replace-with-a-long-random-value
 DEMO_LOGIN_ENABLED=true
+PASSWORD_LOGIN_ENABLED=true
 ```
 
 The frontend does not need direct AI provider credentials. Those stay in the FastAPI service.
@@ -127,6 +128,10 @@ The frontend does not need direct AI provider credentials. Those stay in the Fas
 ### Demo login
 
 Demo Login is enabled by default; set `DEMO_LOGIN_ENABLED=false` (or `0`) to hide the button, reject the demo endpoint, and invalidate existing demo-marked sessions. The fixed demo identity can browse every authenticated page, including admin navigation, but is read-only except for chat completion, thread creation/metadata sync, and message-history sync. All other mutations return 403.
+
+### Password login (dev and hackathon)
+
+Seeded accounts `seller@jagarupa.dev` (owner of Bu Sari, `t-umkm-busari`, full non-demo rights) and `ops@jagarupa.dev` (platform operator) sign in with email + password when `PASSWORD_LOGIN_ENABLED` is on (default on in local development, `false` for pilot). Seed them with `cd services/api && uv run python -m scripts.seed_password_users`; passwords are in Key Vault (`az keyvault secret show --vault-name <kv-jr-dev-*> -n seed-password-seller --query value -o tsv`). Local run against `dev`: [runbook Part E](docs/deployment/05-deployment-runbook.md#part-e-password-login-and-local-run-against-dev).
 
 ### Backend `services/api/.env`
 

@@ -84,6 +84,27 @@ class IdentityResolveResponse(BaseModel):
     provisioned: bool = Field(description="true when an allowlisted seller tenant was created now")
 
 
+class PasswordLoginRequest(BaseModel):
+    """Seeded email + password sign-in (001 FR-005a); never logged, never echoed."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=1, max_length=256)
+    clientIp: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Client address seen by the web tier; rate limit key only",
+    )
+
+
+class PasswordLoginResponse(BaseModel):
+    userId: str
+    activeTenantId: str | None = Field(description="null means no seller tenant")
+    email: str
+    displayName: str
+
+
 class DemoRefusal(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

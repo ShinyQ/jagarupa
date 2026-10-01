@@ -5,6 +5,7 @@ from app.eval.ops_guard import require_platform_ops
 from . import (
     approvals,
     audit,
+    auth_password,
     brand,
     brand_health,
     campaign_library,
@@ -36,6 +37,7 @@ from . import (
 router = APIRouter()
 for module in (
     identity,
+    auth_password,
     me,
     audit,
     tenant,

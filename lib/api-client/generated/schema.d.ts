@@ -157,6 +157,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify a seeded email + password account and resolve its one tenant. Generic 401 INVALID_CREDENTIALS on any mismatch, 429 RATE_LIMITED after 5 attempts per email or client address in 15 minutes, 403 PASSWORD_LOGIN_DISABLED when the flag is off. */
+        post: operations["passwordLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/brand": {
         parameters: {
             query?: never;
@@ -4849,6 +4866,35 @@ export interface components {
             /** Id */
             id?: string | null;
         };
+        /**
+         * PasswordLoginRequest
+         * @description Seeded email + password sign-in (001 FR-005a); never logged, never echoed.
+         */
+        PasswordLoginRequest: {
+            /**
+             * Clientip
+             * @description Client address seen by the web tier; rate limit key only
+             */
+            clientIp?: string | null;
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
+        };
+        /** PasswordLoginResponse */
+        PasswordLoginResponse: {
+            /**
+             * Activetenantid
+             * @description null means no seller tenant
+             */
+            activeTenantId: string | null;
+            /** Displayname */
+            displayName: string;
+            /** Email */
+            email: string;
+            /** Userid */
+            userId: string;
+        };
         /** Period */
         Period: {
             /** Months */
@@ -7292,6 +7338,45 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    passwordLogin: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasswordLoginResponse"];
                 };
             };
             /** @description Validation Error */

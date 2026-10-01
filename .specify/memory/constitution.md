@@ -1,5 +1,10 @@
 <!--
 Sync Impact Report
+- 2.1.0 (MINOR, user decision 2026-10-01): principle II and the auth constraint now list three
+  auth sources: Microsoft Entra ID, password (seeded accounts only, argon2id hashes, no
+  self-service sign-up) and demo. Password login is for dev and the hackathon only and is turned
+  off by `PASSWORD_LOGIN_ENABLED=false` for pilot. Spec 001 FR-005 amended, FR-005a added and a
+  clarification recorded. Templates need no change ✅. Deferred TODOs: none.
 - 2.0.1 (PATCH, clarification, user review 2026-09-30): principle V now states that the seller's
   explicit download, ZIP or share action is the approval (audited, sealing the audit record);
   no separate approve step; nothing auto-publishes. Specs 009 and 010 aligned; spec 015 dropped.
@@ -49,8 +54,9 @@ Rationale: one enforcement point for auth, demo policy and tenancy; survives the
 
 ### II. Tenancy From the Token
 
-- `tenantId` MUST be derived only from the verified session token (Microsoft Entra ID or demo
-  login). It MUST NOT be accepted from request bodies, query strings, headers set by the
+- `tenantId` MUST be derived only from the verified session token (Microsoft Entra ID, password
+  login for seeded accounts, or demo login). Password login is dev and hackathon only: no
+  self-service sign-up, argon2id hashes only, and it is turned off by flag for pilot. It MUST NOT be accepted from request bodies, query strings, headers set by the
   browser, tool arguments or MCP arguments.
 - Every data access MUST be tenant-scoped server-side: Cosmos partition keys start with
   `/tenantId`, Blob paths are prefixed per tenant, Search
@@ -210,7 +216,9 @@ Rationale: reliable, explainable, cost-bounded verdicts.
 - Data: Cosmos DB NoSQL serverless (hierarchical keys starting at `/tenantId`, `events` by
   `/runId` with TTL), Blob Storage, AI Search Basic, Key Vault, Application Insights.
 - Auth: Microsoft Entra ID (workforce) for all users plus demo login fallback; first sign-in of an
-  allowlisted user creates their UMKM owner tenant. No External ID, no Google sign-in.
+  allowlisted user creates their UMKM owner tenant. Seeded email + password accounts (dev and
+  hackathon only, `PASSWORD_LOGIN_ENABLED`) map to a tenant and role exactly like Entra users. No
+  External ID, no Google sign-in, no self-service sign-up.
 - Features inherited from the MII template that JagaRupa does not need (chat playground,
   examples, items/hello, App Service infra) are removed within features 001 and 002.
 
@@ -235,4 +243,4 @@ Rationale: reliable, explainable, cost-bounded verdicts.
   expanded guidance, PATCH for clarifications.
 - Every `/speckit.analyze` treats a constitution conflict as CRITICAL. Reviews verify compliance.
 
-**Version**: 2.0.1 | **Ratified**: 2026-09-30 | **Last Amended**: 2026-09-30
+**Version**: 2.1.0 | **Ratified**: 2026-09-30 | **Last Amended**: 2026-10-01

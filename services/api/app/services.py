@@ -80,6 +80,7 @@ from app.runs.repository import (
 )
 from app.runs.service import RunService
 from app.tenancy.audit import AuditRepository, AuditWriter, CosmosAuditRepository
+from app.tenancy.password import PasswordAuthService
 from app.tenancy.repository import (
     CosmosTenantRepository,
     CosmosUserRepository,
@@ -185,6 +186,9 @@ class Services:
             catalog=self.catalog,
             platform=self.platform,
             settings=self.settings,
+        )
+        self.password_auth = PasswordAuthService(
+            users=self.users, tenants=self.tenants, audit=self.audit, settings=self.settings
         )
         self.images: ImageService | None = None
         self._wire_images()

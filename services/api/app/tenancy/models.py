@@ -90,7 +90,7 @@ class Membership(CamelModel):
 
 class User(CamelModel):
     user_id: str
-    provider: Literal["entra", "demo"]
+    provider: Literal["entra", "demo", "password"]
     issuer: str
     subject: str
     email: str = ""
@@ -98,6 +98,8 @@ class User(CamelModel):
     display_name: str = ""
     tenant_id: str | None = None
     provisioned_tenant_id: str | None = None
+    # argon2id PHC string; only for `provider == "password"` (seeded accounts, FR-005a).
+    password_hash: str | None = None
     created_at: str = ""
     last_sign_in_at: str = ""
 
