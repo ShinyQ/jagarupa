@@ -32,7 +32,7 @@ param operatorOids string = ''
 param deployRoleAssignments bool = false
 @description('Role assignments already exist (an Owner ran infra/scripts/grant-rbac.sh): attach Key Vault references without creating assignments')
 param rbacReady bool = false
-@description('Data-plane auth (azd JR_AUTH_MODE). identity: keyless (constitution XI). keys: dev-only exception (v2.2.0) while the Owner RBAC grant is pending (issue #30): ACR admin user, storage shared key, local auth on Foundry, Vision and Search, and an access-policy vault kv-jr-{env}-{token5}-k. Keys go straight from listKeys() into Container App secrets, never into outputs. Cosmos stays Entra ID.')
+@description('Data-plane auth (azd JR_AUTH_MODE). identity: keyless (constitution XI). keys: dev-only exception (v2.2.0) while the Owner RBAC grant is pending (issue #30): ACR admin user, storage shared key, local auth on Foundry, Vision and Search, and an access-policy vault kv-jr-{env}-{token5}-k. Keys go straight from the ARM list functions into Container App secrets, never into outputs. Cosmos stays Entra ID.')
 @allowed(['identity', 'keys'])
 param authMode string = 'identity'
 
@@ -525,7 +525,7 @@ var mcpSecrets = appsReady ? [{ name: 'mcp-api-key', keyVaultUrl: '${kvUri}secre
 
 module web 'modules/app/containerapp.bicep' = {
   name: 'jr-app-web'
-  // Keys mode: listKeys()/listCredentials() in the params need local auth switched on first.
+  // Keys mode: the key reads in the params need local auth switched on first.
   #disable-next-line no-unnecessary-dependson
   dependsOn: [rbacRegistry, rbacKeyVault, registry, keyvault]
   params: {
@@ -697,7 +697,7 @@ module api 'modules/app/containerapp.bicep' = {
 
 module mcp 'modules/app/containerapp.bicep' = {
   name: 'jr-app-mcp'
-  // Keys mode: listKeys()/listCredentials() in the params need local auth switched on first.
+  // Keys mode: the key reads in the params need local auth switched on first.
   #disable-next-line no-unnecessary-dependson
   dependsOn: [rbacRegistry, rbacKeyVault, registry, keyvault]
   params: {

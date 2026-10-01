@@ -99,13 +99,15 @@ def static_checks() -> list[str]:
         errors.append("cosmos container rules_packs must use /tenantId,/id and no TTL")
     if "disableLocalAuth: true" not in cosmos:
         errors.append("cosmos must disable local auth")
-    if "allowSharedKeyAccess: false" not in sources["modules/app/storage.bicep"]:
-        errors.append("storage must disable shared key access")
-    for f in ("modules/ai/foundry.bicep", "modules/ai/vision.bicep"):
-        if "disableLocalAuth: true" not in sources[f]:
-            errors.append(f"{f} must disable local auth")
-    if "disableLocalAuth: true" not in sources["modules/search/search.bicep"]:
-        errors.append("search must disable local auth")
+    # Local auth is off by default; only the dev-only keys mode (constitution XI v2.2.0) flips the param.
+    st = sources["modules/app/storage.bicep"]
+    if "param allowSharedKeyAccess bool = false" not in st or "allowSharedKeyAccess: allowSharedKeyAccess" not in st:
+        errors.append("storage must disable shared key access by default")
+    for f in ("modules/ai/foundry.bicep", "modules/ai/vision.bicep", "modules/search/search.bicep"):
+        if "param allowLocalAuth bool = false" not in sources[f] or "disableLocalAuth: !allowLocalAuth" not in sources[f]:
+            errors.append(f"{f} must disable local auth by default")
+    if "param adminUserEnabled bool = false" not in (INFRA / "modules/app/registry.bicep").read_text():
+        errors.append("registry must disable the admin user by default")
     if "allowInsecure: false" not in sources["modules/app/containerapp.bicep"]:
         errors.append("container apps must set allowInsecure: false")
 
@@ -126,9 +128,27 @@ def static_checks() -> list[str]:
         if path.suffix not in {".bicep", ".json", ".py", ".sh", ".yaml", ".yml", ".txt", ".md"}:
             continue
         text = path.read_text(errors="ignore")
+        if path == INFRA / "main.bicep":
+            errors.extend(keys_mode_guard(text))
+            # Constitution XI v2.2.0: main.bicep may read keys only for the dev-only keys mode.
+            text = text.replace("listKeys(", "")
         for word in INVENTORY["forbidden"]:
             if word in text:
                 errors.append(f"forbidden string '{word}' in {path.relative_to(INFRA)}")
+    return errors
+
+
+def keys_mode_guard(text: str) -> list[str]:
+    """Account keys (JR_AUTH_MODE=keys) stay dev-only and never reach an output."""
+    errors = []
+    if "var keysMode = authMode == 'keys' && environmentName == 'dev'" not in text:
+        errors.append("main.bicep: keysMode must be gated on environmentName == 'dev' (constitution XI v2.2.0)")
+    for line in text.splitlines():
+        if re.search(r"\blist(Keys|AdminKeys|Credentials)\(", line):
+            if line.lstrip().startswith("output ") or "keysMode" not in line and "value:" not in line:
+                errors.append(f"main.bicep: key read outside a keys-mode secret: {line.strip()[:80]}")
+    if re.search(r"^output .*list(Keys|AdminKeys|Credentials)\(", text, re.M):
+        errors.append("main.bicep: an output reads account keys")
     return errors
 
 
