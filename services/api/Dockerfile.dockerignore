@@ -1,0 +1,15 @@
+# Used by BuildKit for services/api/Dockerfile (build context: repo root). Allow-list.
+*
+!services/api/
+!contracts/
+!infra/data/blocklists/
+services/api/.env
+services/api/.env.*
+!services/api/.env.example
+services/api/.venv
+services/api/tests
+services/api/Dockerfile
+services/api/Dockerfile.dockerignore
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache

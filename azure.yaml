@@ -24,7 +24,8 @@ services:
     host: containerapp
     docker:
       path: ./Dockerfile
-      context: .
+      # Repo root, so contracts/ and infra/data/blocklists/ ship in the image (services/api/Dockerfile.dockerignore).
+      context: ../..
       platform: linux/amd64
       tag: ${JR_IMAGE_TAG}
       # 016: the image knows its git SHA (CODE_VERSION) so the post-deploy eval gate keys on it.

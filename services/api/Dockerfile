@@ -9,20 +9,24 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_HTTP_TIMEOUT=300 \
     UV_PYTHON_DOWNLOADS=never \
-    UV_PROJECT_ENVIRONMENT=/app/.venv
+    UV_PROJECT_ENVIRONMENT=/srv/jr/services/api/.venv
 
-WORKDIR /app
+# Build context is the repo root (azure.yaml): the image mirrors the repo layout so code that reads
+# repo-root `contracts/` and `infra/data/blocklists/` (SERVICE_ROOT.parents[1]) finds them.
+WORKDIR /srv/jr/services/api
 
-COPY pyproject.toml uv.lock ./
+COPY services/api/pyproject.toml services/api/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-COPY . .
+COPY services/api/ ./
+COPY contracts/ /srv/jr/contracts/
+COPY infra/data/blocklists/ /srv/jr/infra/data/blocklists/
 RUN uv sync --frozen --no-dev \
     && groupadd --system app \
-    && useradd --system --gid app --home-dir /app --no-create-home app \
-    && chown -R app:app /app
+    && useradd --system --gid app --home-dir /srv/jr --no-create-home app \
+    && chown -R app:app /srv/jr
 
-ENV PATH="/app/.venv/bin:$PATH" \
+ENV PATH="/srv/jr/services/api/.venv/bin:$PATH" \
     U2NET_HOME=/opt/models
 
 # Segmenter weights are fetched at build time with pinned sha256 (no runtime download, feature 003).
