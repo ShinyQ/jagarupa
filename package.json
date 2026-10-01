@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
+    "test:unit": "bun test ./lib",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "gen:api": "openapi-typescript contracts/openapi/api.snapshot.json -o lib/api-client/generated/schema.d.ts",

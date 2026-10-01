@@ -41,6 +41,7 @@ UI copy goes into `messages/id.json` and `messages/en.json` (same keys). ESLint 
 ```bash
 bun run typecheck
 bun run lint
+bun run test:unit                  # web unit tests (bun test ./lib)
 bun run build
 node scripts/check-i18n.mjs             # key parity id/en, every error code under errors.*, no em dashes
 node scripts/lint-mcp-schemas.mjs       # contracts/mcp: no anyOf, oneOf, allOf
