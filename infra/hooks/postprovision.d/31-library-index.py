@@ -186,6 +186,9 @@ def run(ctx: Any = None) -> dict[str, Any]:
     if not changes:
         return _result("pass", "library fields already present", started, resource=index, changes=0)
     try:
+        from jrhooks.azure import with_vectorizer_key
+
+        merged = with_vectorizer_key(merged, _env(ctx, "AZURE_AI_ACCOUNT_NAME"))
         _request("PUT", url, headers, merged)
     except urllib.error.HTTPError as exc:
         return _result("fail", f"PUT index failed: HTTP {exc.code}", started, resource=index)

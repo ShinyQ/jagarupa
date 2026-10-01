@@ -108,6 +108,19 @@ def auth_headers(url: str, scope: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token(scope)}"}
 
 
+def with_vectorizer_key(body: Any, account: str) -> Any:
+    """Keys mode: the Search index vectorizer calls Azure OpenAI with the Foundry key, because the
+    Search identity has no role assignment yet (S2, S3). Search stores the key encrypted and never
+    returns it, so every PUT of the index must set it again. Identity mode returns the body unchanged."""
+    if not keys_mode() or not account:
+        return body
+    for vectorizer in (body.get("vectorSearch") or {}).get("vectorizers") or []:
+        params = vectorizer.get("azureOpenAIParameters")
+        if isinstance(params, dict):
+            params["apiKey"] = cognitive_key(account)
+    return body
+
+
 def keys_env(values: dict[str, str]) -> dict[str, str]:
     """Process-only env for api scripts run by the hooks in keys mode (never written to azd env)."""
     if not keys_mode():

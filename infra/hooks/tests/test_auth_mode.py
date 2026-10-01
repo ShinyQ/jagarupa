@@ -81,3 +81,15 @@ def test_vault_preference(monkeypatch):
     monkeypatch.setattr(pre, "az", lambda *a, **k: ["kv-jr-dev-abcde", "kv-jr-dev-abcde-k"])
     assert pre._vault_name(keys_mode=True) == "kv-jr-dev-abcde-k"
     assert pre._vault_name(keys_mode=False) == "kv-jr-dev-abcde"
+
+
+def test_vectorizer_key_only_in_keys_mode(monkeypatch):
+    def params_of(body):
+        return body["vectorSearch"]["vectorizers"][0]["azureOpenAIParameters"]
+
+    vectorizer = {"kind": "azureOpenAI", "azureOpenAIParameters": {"deploymentId": "embed"}}
+    body = {"vectorSearch": {"vectorizers": [vectorizer]}}
+    monkeypatch.delenv("JR_AUTH_MODE", raising=False)
+    assert "apiKey" not in params_of(azure.with_vectorizer_key(body, "ai-jr-eus2-abc"))
+    monkeypatch.setenv("JR_AUTH_MODE", "keys")
+    assert params_of(azure.with_vectorizer_key(body, "ai-jr-eus2-abc"))["apiKey"] == "key-of-ai-jr-eus2-abc"

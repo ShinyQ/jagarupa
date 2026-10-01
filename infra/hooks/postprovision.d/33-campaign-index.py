@@ -138,6 +138,9 @@ def run(ctx: Any = None) -> dict[str, Any]:
         return _result("fail", "conflict: " + "; ".join(conflicts), started, resource=index)
     if not changes:
         return _result("pass", "campaign fields already present", started, resource=index, changes=0)
+    from jrhooks.azure import with_vectorizer_key
+
+    merged = with_vectorizer_key(merged, _env(ctx, "AZURE_AI_ACCOUNT_NAME"))
     put = request("PUT", url, SEARCH_SCOPE, json_body=merged)
     if put.status_code >= 400:
         return _result("fail", f"PUT index failed: HTTP {put.status_code}", started, resource=index)
