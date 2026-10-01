@@ -37,7 +37,7 @@ def _blob(ctx) -> int:
 
 
 def _foundry(ctx) -> int:
-    url = f"{ctx.get('AZURE_OPENAI_ENDPOINT').rstrip('/')}/openai/deployments?api-version=2024-10-21"
+    url = f"{ctx.get('AZURE_OPENAI_ENDPOINT').rstrip('/')}/openai/models?api-version=2024-10-21"
     return request("GET", url, COGNITIVE_SCOPE, attempts=1).status_code
 
 
