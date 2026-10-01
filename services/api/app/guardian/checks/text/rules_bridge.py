@@ -4,18 +4,27 @@ The Guardian never holds rule wording: text visible in the image (in-loop) or th
 (final) goes to the 006 `RulesHook.copy_checks` (008 packs when installed, the 006 default until
 then) and its findings are mapped with their own rule ids and message keys. Channel gates (CH-xxx)
 use `RulesHook.channel_checks` when 008 provides it; otherwise they stay `not_evaluated`.
+Pack vision rules (`RulesHook.vision_rules`, 008 copy-rules.v1 `visionRule`) are fetched for the
+stage and added to the first-pass and final-judge catalogs; a hook without the method or a
+failing call adds none (the pack's code evaluators still decide their gates).
 """
 
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
 from app.campaign import hooks
-from app.campaign.models import Finding
+from app.campaign.models import MESSAGE_KEY_PATTERN, RULE_ID_PATTERN, Finding
 
 logger = logging.getLogger(__name__)
+
+VISION_FIXES = frozenset({"post", "regenerate", "rewrite", "none"})
+SEVERITIES = frozenset({"BLOCKER", "MAJOR", "MINOR"})
+_RULE_ID = re.compile(RULE_ID_PATTERN)
+_MESSAGE_KEY = re.compile(MESSAGE_KEY_PATTERN)
 
 
 @dataclass
@@ -24,6 +33,8 @@ class RulesOutcome:
     channel_ran: bool = False
     findings: list[Finding] = field(default_factory=list)
     disclaimers: list[dict[str, str]] = field(default_factory=list)
+    # 008 "Panduan JagaRupa" citations per rule id (rule-finding.v1 `playbookCitations`).
+    citations: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
 
 
 def as_copy(texts: dict[str, str]) -> dict[str, Any]:
@@ -38,6 +49,27 @@ def as_copy(texts: dict[str, str]) -> dict[str, Any]:
             }
         }
     }
+
+
+CITATION_KEYS = ("refId", "sourceFile", "section", "ruleIds", "excerpt", "playbookVersion")
+
+
+def playbook_citations(rule_findings: list[Any]) -> dict[str, list[dict[str, Any]]]:
+    """Citations of the rules hook's full findings by rule id (first three per rule); the
+    verdict Finding shape has no room for them, so the report joins them back by rule id."""
+    out: dict[str, list[dict[str, Any]]] = {}
+    for item in rule_findings or []:
+        if not isinstance(item, dict):
+            continue
+        rule_id = str(item.get("ruleId") or "")
+        cites = [
+            {k: c.get(k) for k in CITATION_KEYS}
+            for c in item.get("playbookCitations") or []
+            if isinstance(c, dict) and all(k in c for k in CITATION_KEYS)
+        ]
+        if rule_id and cites and rule_id not in out:
+            out[rule_id] = cites[:3]
+    return out
 
 
 CHANNEL_FIX = {"post": "post", "regenerate": "regenerate", "input": "none", "none": "none"}
@@ -97,6 +129,7 @@ async def run_rules(
             out.ran = True
             out.findings.extend(_mapped(f) for f in result.findings or [])
             out.disclaimers = list(result.disclaimers or [])
+            out.citations = playbook_citations(getattr(result, "rule_findings", None) or [])
     else:
         out.ran = True
     channel_checks = getattr(rules, "channel_checks", None)
@@ -112,3 +145,36 @@ async def run_rules(
             out.channel_ran = True
             out.findings.extend(channel_failures(results))
     return out
+
+
+async def pack_vision_rules(ctx: Any, brand: Any, brief: Any, stage: str) -> list[dict[str, Any]]:
+    """Pack vision rules for `stage` (`ruleId`, `severity`, `instruction`, `fix`, `messageKey`,
+    `verified`); malformed items are dropped, a missing or failing hook method yields none."""
+    vision_rules = getattr(hooks.get("rules"), "vision_rules", None)
+    if vision_rules is None:
+        return []
+    try:
+        items = await vision_rules(ctx, brand, brief, stage)
+    except Exception:  # noqa: BLE001 - the judge then runs without pack vision rules
+        logger.warning("rules hook vision_rules failed in guardian vision phase")
+        return []
+    out: dict[str, dict[str, Any]] = {}
+    for item in items or []:
+        if not isinstance(item, dict):
+            continue
+        rule_id = str(item.get("ruleId") or "")
+        instruction = str(item.get("instruction") or "").strip()
+        if not _RULE_ID.match(rule_id) or not instruction or rule_id in out:
+            continue
+        if stage not in (item.get("stages") or [stage]):
+            continue
+        key = str(item.get("messageKey") or "")
+        out[rule_id] = {
+            "ruleId": rule_id,
+            "severity": item.get("severity") if item.get("severity") in SEVERITIES else "MAJOR",
+            "instruction": instruction[:600],
+            "fix": item.get("fix") if item.get("fix") in VISION_FIXES else "none",
+            "messageKey": key if _MESSAGE_KEY.match(key) else None,
+            "verified": item.get("verified") if isinstance(item.get("verified"), bool) else None,
+        }
+    return list(out.values())

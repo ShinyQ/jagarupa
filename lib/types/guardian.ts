@@ -4,6 +4,8 @@
  * carries a ref for the body). Read through `getGuardianReport`.
  */
 
+import type { PlaybookCitation } from "./rules";
+
 export const VERDICT_ID_PATTERN = /^gv-[0-9A-Za-z_-]{10,160}$/;
 /** Relative evidence path from the report; never a URL. */
 export const EVIDENCE_REF_MAX_LENGTH = 512;
@@ -55,6 +57,8 @@ export type GuardianFinding = {
   status: FindingStatus;
   verified?: boolean;
   group?: FindingGroup;
+  /** 008 "Panduan JagaRupa" citations of a text-phase rules finding (advisory). */
+  playbookCitations?: PlaybookCitation[];
 };
 
 export type CriterionScore = {

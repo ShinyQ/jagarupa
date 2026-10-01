@@ -3,7 +3,8 @@
 The report is computed on read from the run's `guardian_verdict` documents (no extra document):
 verdicts ordered by stage, loop and attempt; finding statuses (`resolved` when a later loop no
 longer has the rule, `fixed_in_post` when a later final verdict of the same candidate no longer
-has a post finding, else `open`); seller groups; a fidelity block per product; message keys only.
+has a post finding, else `open`); seller groups; a fidelity block per product; message keys only,
+plus the 008 "Panduan JagaRupa" playbook citations of text-phase rule findings.
 Evidence links are issued only for refs that belong to the named verdict of this run.
 """
 
@@ -136,9 +137,12 @@ def project(run_id: str, docs: list[dict[str, Any]], loops_used: int | None = No
         later = ordered[i + 1 :]
         v = doc.get("verdict") or {}
         findings = []
+        cites = doc.get("playbookCitations") or {}
         for f in v.get("findings") or []:
             status = finding_status(doc, f, later)
             item = {k: f[k] for k in REPORT_FINDING_KEYS if f.get(k) is not None}
+            if f.get("method") == "text" and cites.get(f.get("ruleId")):
+                item["playbookCitations"] = cites[f["ruleId"]][:3]
             item["status"] = status
             item["group"] = seller_group(f, status)
             findings.append(item)

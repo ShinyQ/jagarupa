@@ -142,9 +142,11 @@ class FakeJudgeChat:
     def __init__(self, by_deployment: dict[str, dict[str, Any] | Exception] | None = None) -> None:
         self.by_deployment = by_deployment or {}
         self.calls: list[tuple[str, str]] = []
+        self.prompts: list[str] = []
 
     async def complete(self, deployment, effort, messages, output, *, user, middleware=None):
         self.calls.append((deployment, effort))
+        self.prompts.append(json.dumps(messages, default=str, ensure_ascii=False))
         scripted = self.by_deployment.get(deployment, judgment())
         if isinstance(scripted, Exception):
             raise scripted

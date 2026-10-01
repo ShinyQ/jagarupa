@@ -68,6 +68,8 @@ class JudgeRequest:
     people_crops: list[bytes] = field(default_factory=list)
     ocr_unavailable: bool = False
     code_decided: set[str] = field(default_factory=set)
+    # 008 pack vision rules by rule id (severity, messageKey, verified stay server side).
+    pack_rules: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     @property
     def allowed(self) -> dict[str, set[str]]:
