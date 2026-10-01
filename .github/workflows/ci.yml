@@ -92,6 +92,9 @@ jobs:
       - name: Lint
         run: bun run lint
 
+      - name: Unit tests (web)
+        run: bun run test:unit
+
       - name: Build
         run: bun run build
 

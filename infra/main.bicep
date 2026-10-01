@@ -489,6 +489,9 @@ module web 'modules/app/containerapp.bicep' = {
       { name: 'AZURE_CLIENT_ID', value: identities.outputs.webClientId }
       { name: 'APP_URL', value: webOrigin }
       { name: 'NEXT_PUBLIC_APP_URL', value: webOrigin }
+      // Same-origin CSRF check behind TLS terminating ingress (lib/auth/request-security.ts).
+      { name: 'APP_ORIGINS', value: webOrigin }
+      { name: 'TRUST_PROXY', value: 'true' }
       { name: 'INTERNAL_API_URL', value: apiInternalUrl }
       { name: 'API_AUDIENCE', value: apiAudience }
       { name: 'DEMO_LOGIN_ENABLED', value: string(demoLoginEnabled) }

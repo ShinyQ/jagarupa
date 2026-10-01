@@ -68,6 +68,7 @@ bun run dev
 bun run typecheck
 bun run lint
 bun run build
+bun run test:unit                    # web unit tests (bun test ./lib)
 node scripts/check-i18n.mjs
 node scripts/lint-mcp-schemas.mjs
 bash scripts/check-no-em-dash.sh

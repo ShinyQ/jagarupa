@@ -100,6 +100,7 @@ bun run dev
 bun run typecheck
 bun run lint
 bun run build
+bun run test:unit                    # web unit tests (bun test ./lib)
 node scripts/check-i18n.mjs          # id/en key parity, error codes present, no em dashes
 node scripts/lint-mcp-schemas.mjs    # no anyOf/oneOf/allOf in contracts/mcp
 bash scripts/check-no-em-dash.sh     # em-dash check over code, docs, specs, messages
