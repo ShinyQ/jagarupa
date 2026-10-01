@@ -23,7 +23,7 @@ function platformOpsAllowlist(): Set<string> {
   );
 }
 
-/** True when the user id is allowlisted. Only the Entra ID callback sets the session flag from this. */
+/** True when the user id is allowlisted. Only the Entra ID callback and password sign-in set the session flag from this. */
 export function isPlatformOpsAllowlisted(userId: string): boolean {
   return platformOpsAllowlist().has(userId.trim().toLowerCase());
 }
@@ -34,7 +34,7 @@ export function hasPlatformOps(session: SessionUser | null): boolean {
     !!session &&
     session.platformOps === true &&
     !session.demo &&
-    session.provider === "entra" &&
+    (session.provider === "entra" || session.provider === "password") &&
     isPlatformOpsAllowlisted(session.userId)
   );
 }

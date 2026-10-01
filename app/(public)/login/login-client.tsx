@@ -1,10 +1,14 @@
 "use client";
 
+import type * as React from "react";
 import { useFormStatus } from "react-dom";
 
-import { LoaderCircle, PlayCircle } from "lucide-react";
+import { LoaderCircle, LogIn, PlayCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
 
 function MicrosoftLogo() {
   return (
@@ -35,18 +39,22 @@ export function MicrosoftSignInLink({ label }: { label: string }) {
   );
 }
 
-function DemoSubmit({
+function SubmitButton({
   label,
   pendingLabel,
+  icon,
+  variant,
 }: {
   label: string;
   pendingLabel: string;
+  icon: React.ReactNode;
+  variant: "primary" | "outline";
 }) {
   const { pending } = useFormStatus();
   return (
     <Button
       type="submit"
-      variant="primary"
+      variant={variant}
       size="lg"
       disabled={pending}
       className="min-h-11 w-full"
@@ -54,10 +62,70 @@ function DemoSubmit({
       {pending ? (
         <LoaderCircle aria-hidden className="motion-safe:animate-spin" />
       ) : (
-        <PlayCircle aria-hidden />
+        icon
       )}
       {pending ? pendingLabel : label}
     </Button>
+  );
+}
+
+export type PasswordSignInLabels = {
+  title: string;
+  email: string;
+  password: string;
+  submit: string;
+  pending: string;
+  hint: string;
+};
+
+/**
+ * Seeded email + password sign-in (001 FR-005a). Plain form POST so it works
+ * before hydration; the route answers 303 to `/app` or `/login?error=...`.
+ */
+export function PasswordSignInForm({
+  labels,
+}: {
+  labels: PasswordSignInLabels;
+}) {
+  return (
+    <form
+      method="post"
+      action="/api/v1/auth/password"
+      className="flex flex-col gap-3"
+      aria-label={labels.title}
+    >
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="login-email">{labels.email}</Label>
+        <Input
+          id="login-email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          inputMode="email"
+          required
+          maxLength={320}
+          className="h-11"
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="login-password">{labels.password}</Label>
+        <PasswordInput
+          id="login-password"
+          name="password"
+          autoComplete="current-password"
+          required
+          maxLength={256}
+          className="h-11"
+        />
+      </div>
+      <SubmitButton
+        label={labels.submit}
+        pendingLabel={labels.pending}
+        icon={<LogIn aria-hidden />}
+        variant="primary"
+      />
+      <p className="text-caption text-neutral-fg2">{labels.hint}</p>
+    </form>
   );
 }
 
@@ -65,13 +133,21 @@ function DemoSubmit({
 export function DemoSignInButton({
   label,
   pendingLabel,
+  variant = "primary",
 }: {
   label: string;
   pendingLabel: string;
+  /** Outline when the email form already carries the primary action. */
+  variant?: "primary" | "outline";
 }) {
   return (
     <form method="post" action="/api/v1/auth/demo">
-      <DemoSubmit label={label} pendingLabel={pendingLabel} />
+      <SubmitButton
+        label={label}
+        pendingLabel={pendingLabel}
+        icon={<PlayCircle aria-hidden />}
+        variant={variant}
+      />
     </form>
   );
 }

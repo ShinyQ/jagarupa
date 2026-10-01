@@ -59,6 +59,9 @@ class Settings(BaseSettings):
     # Sign-in and tenancy
     seller_allowlist: str = ""
     demo_login_enabled: bool = True
+    # Seeded email + password accounts (constitution v2.1.0, 001 FR-005a). None = on only when
+    # APP_ENV is development, dev or local; deployed dev sets it explicitly, pilot leaves it off.
+    password_login_enabled: bool | None = None
 
     # Image engines (constitution IX, feature 005). Engine ids follow the 002 engine list; the
     # catalog also accepts model-name aliases (for example `FLUX.2-pro`).
@@ -259,6 +262,12 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env.lower() in {"production", "prod"}
+
+    @property
+    def password_login_on(self) -> bool:
+        if self.password_login_enabled is not None:
+            return self.password_login_enabled
+        return self.app_env.strip().lower() in {"development", "dev", "local"}
 
     @property
     def trusted_caller_oids(self) -> set[str]:

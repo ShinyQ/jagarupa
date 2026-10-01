@@ -21,6 +21,8 @@ AUDIT_ACTIONS = {
     "tenant.created",
     "settings.updated",
     "demo.refused",
+    # Seeded password sign-in (001 FR-005a), `_platform` partition, success and failure.
+    "auth.password_login",
     "g1.blocked",
     "library.asset_deleted",
     "library.consent_changed",

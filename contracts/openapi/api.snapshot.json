@@ -8338,6 +8338,79 @@
         "title": "PartialText",
         "type": "object"
       },
+      "PasswordLoginRequest": {
+        "additionalProperties": false,
+        "description": "Seeded email + password sign-in (001 FR-005a); never logged, never echoed.",
+        "properties": {
+          "clientIp": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Client address seen by the web tier; rate limit key only",
+            "title": "Clientip"
+          },
+          "email": {
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "PasswordLoginRequest",
+        "type": "object"
+      },
+      "PasswordLoginResponse": {
+        "properties": {
+          "activeTenantId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null means no seller tenant",
+            "title": "Activetenantid"
+          },
+          "displayName": {
+            "title": "Displayname",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "userId": {
+            "title": "Userid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "activeTenantId",
+          "email",
+          "displayName"
+        ],
+        "title": "PasswordLoginResponse",
+        "type": "object"
+      },
       "Period": {
         "additionalProperties": false,
         "properties": {
@@ -15849,6 +15922,120 @@
         "summary": "One asset audit record (owner).",
         "tags": [
           "audit"
+        ]
+      }
+    },
+    "/api/v1/auth/password": {
+      "post": {
+        "operationId": "passwordLogin",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-JR-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-User-Id"
+            }
+          },
+          {
+            "description": "Set by the web tier from the signed session",
+            "in": "header",
+            "name": "X-JR-Tenant-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Set by the web tier from the signed session",
+              "title": "X-Jr-Tenant-Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-JR-Demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Jr-Demo"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Request-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Request-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordLoginResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "webCaller": []
+          }
+        ],
+        "summary": "Verify a seeded email + password account and resolve its one tenant. Generic 401 INVALID_CREDENTIALS on any mismatch, 429 RATE_LIMITED after 5 attempts per email or client address in 15 minutes, 403 PASSWORD_LOGIN_DISABLED when the flag is off.",
+        "tags": [
+          "identity"
         ]
       }
     },

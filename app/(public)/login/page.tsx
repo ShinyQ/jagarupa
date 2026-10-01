@@ -5,9 +5,14 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { BrandMark } from "@/components/seller/brand-mark";
 import { MessageBar } from "@/components/ui/message-bar";
 import { isEntraConfigured } from "@/lib/auth/entra";
+import { isPasswordLoginEnabled } from "@/lib/auth/password";
 import { isDemoLoginEnabled } from "@/lib/demo/demo.config";
 
-import { DemoSignInButton, MicrosoftSignInLink } from "./login-client";
+import {
+  DemoSignInButton,
+  MicrosoftSignInLink,
+  PasswordSignInForm,
+} from "./login-client";
 
 const LOGIN_ERRORS = new Set([
   "generic",
@@ -18,6 +23,10 @@ const LOGIN_ERRORS = new Set([
   "unverified_email",
   "demo_failed",
   "entra_unavailable",
+  "invalid_credentials",
+  "rate_limited",
+  "password_unavailable",
+  "password_failed",
 ]);
 
 export async function generateMetadata() {
@@ -25,7 +34,7 @@ export async function generateMetadata() {
   return { title: t("title") };
 }
 
-/** Sign-in (FR-004): Microsoft (Entra ID) and demo, language toggle, processing notice. */
+/** Sign-in (FR-004, FR-005a): Microsoft (Entra ID), seeded email + password and demo, language toggle, processing notice. */
 export default async function LoginPage({
   searchParams,
 }: {
@@ -42,6 +51,14 @@ export default async function LoginPage({
       : null;
   const demoEnabled = isDemoLoginEnabled();
   const entraEnabled = isEntraConfigured();
+  const passwordEnabled = isPasswordLoginEnabled();
+  const divider = (
+    <div className="flex items-center gap-3 text-caption text-neutral-fg3">
+      <span aria-hidden className="h-px flex-1 bg-neutral-stroke2" />
+      {t("login.or")}
+      <span aria-hidden className="h-px flex-1 bg-neutral-stroke2" />
+    </div>
+  );
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-neutral-fg1">
@@ -79,16 +96,29 @@ export default async function LoginPage({
               </MessageBar>
             )}
 
+            {passwordEnabled ? (
+              <>
+                {divider}
+                <PasswordSignInForm
+                  labels={{
+                    title: t("login.passwordTitle"),
+                    email: t("login.email"),
+                    password: t("login.password"),
+                    submit: t("login.passwordSubmit"),
+                    pending: t("login.signingIn"),
+                    hint: t("login.passwordHint"),
+                  }}
+                />
+              </>
+            ) : null}
+
             {demoEnabled ? (
               <>
-                <div className="flex items-center gap-3 text-caption text-neutral-fg3">
-                  <span aria-hidden className="h-px flex-1 bg-neutral-stroke2" />
-                  {t("login.or")}
-                  <span aria-hidden className="h-px flex-1 bg-neutral-stroke2" />
-                </div>
+                {divider}
                 <DemoSignInButton
                   label={t("login.demo")}
                   pendingLabel={t("login.signingIn")}
+                  variant={passwordEnabled ? "outline" : "primary"}
                 />
                 <p className="text-caption text-neutral-fg2">
                   {t("login.demoHint")}

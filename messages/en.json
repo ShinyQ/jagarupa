@@ -77,7 +77,12 @@
       "demoHint": "Try it with the sample shop of Bu Sari. In demo mode you can look around and run a self-test, but you cannot change settings.",
       "or": "or",
       "signingIn": "Signing in...",
-      "processingNotice": "Your data is processed in Microsoft Azure data centers that may be outside Indonesia. Library photos are stored in Indonesia, analyzed by AI services in the United States (East US 2 and East US), and their descriptions are stored in a search service in Sweden (Sweden Central)."
+      "processingNotice": "Your data is processed in Microsoft Azure data centers that may be outside Indonesia. Library photos are stored in Indonesia, analyzed by AI services in the United States (East US 2 and East US), and their descriptions are stored in a search service in Sweden (Sweden Central).",
+      "passwordTitle": "Sign in with email",
+      "email": "Email",
+      "password": "Password",
+      "passwordSubmit": "Sign in",
+      "passwordHint": "For accounts prepared by the JagaRupa team only. There is no sign-up here."
     },
     "loginErrors": {
       "generic": "Sign-in failed. Please try again.",
@@ -87,7 +92,11 @@
       "token_exchange_failed": "Signing in with Microsoft failed. Please try again.",
       "unverified_email": "The email of your Microsoft account is not verified.",
       "demo_failed": "Demo mode is unavailable right now. Please try again later.",
-      "entra_unavailable": "Sign in with Microsoft is not available in this environment."
+      "entra_unavailable": "Sign in with Microsoft is not available in this environment.",
+      "invalid_credentials": "Email or password is incorrect.",
+      "rate_limited": "Too many sign-in attempts. Wait 15 minutes and try again.",
+      "password_unavailable": "Sign in with email is not available in this environment.",
+      "password_failed": "Signing in with email failed. Please try again."
     },
     "noAccess": {
       "title": "No access yet",
@@ -117,7 +126,8 @@
       "signInMethod": "Sign-in method",
       "provider": {
         "entra": "Microsoft account",
-        "demo": "Demo mode"
+        "demo": "Demo mode",
+        "password": "Email and password"
       },
       "shop": "Shop",
       "plan": "Plan",
@@ -836,7 +846,9 @@
     "RULE_NOT_FOUND": "This rule was not found for your shop.",
     "OPS_FORBIDDEN": "You do not have access to the operations page.",
     "HEALTH_REFRESH_TOO_SOON": "The numbers were just computed. Try refreshing again in a moment.",
-    "HEALTH_COMPUTE_TIMEOUT": "This section took too long to compute. Please try again."
+    "HEALTH_COMPUTE_TIMEOUT": "This section took too long to compute. Please try again.",
+    "INVALID_CREDENTIALS": "Email or password is incorrect.",
+    "PASSWORD_LOGIN_DISABLED": "Sign in with email is not available in this environment."
   },
   "brand": {
     "title": "Brand",

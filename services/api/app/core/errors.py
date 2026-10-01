@@ -14,6 +14,8 @@ logger = logging.getLogger(__name__)
 
 ERROR_STATUS: dict[str, int] = {
     "UNAUTHENTICATED": 401,
+    "INVALID_CREDENTIALS": 401,
+    "PASSWORD_LOGIN_DISABLED": 403,
     "NO_ACCESS": 403,
     "TENANT_FORBIDDEN": 403,
     "ROLE_FORBIDDEN": 403,
@@ -213,6 +215,8 @@ ALL_CODES = set(ERROR_STATUS) | EVENT_ONLY_CODES
 
 _DEFAULT_MESSAGES = {
     "UNAUTHENTICATED": "Missing or invalid caller token or identity headers.",
+    "INVALID_CREDENTIALS": "Email or password is incorrect.",
+    "PASSWORD_LOGIN_DISABLED": "Password sign-in is disabled.",
     "NO_ACCESS": "No active membership in any tenant.",
     "TENANT_FORBIDDEN": "Membership missing, removed, or tenant suspended.",
     "ROLE_FORBIDDEN": "Your role does not allow this operation.",

@@ -77,7 +77,12 @@
       "demoHint": "Coba pakai toko contoh Bu Sari. Di mode demo kamu bisa lihat-lihat dan jalankan proses uji, tapi nggak bisa ubah pengaturan.",
       "or": "atau",
       "signingIn": "Lagi masuk...",
-      "processingNotice": "Data kamu diproses di pusat data Microsoft Azure yang bisa berada di luar Indonesia. Foto di pustaka disimpan di Indonesia, dianalisis layanan AI di Amerika Serikat (East US 2 dan East US), dan deskripsinya disimpan di layanan pencarian di Swedia (Sweden Central)."
+      "processingNotice": "Data kamu diproses di pusat data Microsoft Azure yang bisa berada di luar Indonesia. Foto di pustaka disimpan di Indonesia, dianalisis layanan AI di Amerika Serikat (East US 2 dan East US), dan deskripsinya disimpan di layanan pencarian di Swedia (Sweden Central).",
+      "passwordTitle": "Masuk dengan email",
+      "email": "Email",
+      "password": "Kata sandi",
+      "passwordSubmit": "Masuk",
+      "passwordHint": "Khusus akun yang sudah disiapkan tim JagaRupa. Di sini nggak ada pendaftaran."
     },
     "loginErrors": {
       "generic": "Gagal masuk. Coba lagi ya.",
@@ -87,7 +92,11 @@
       "token_exchange_failed": "Gagal masuk dengan Microsoft. Coba lagi ya.",
       "unverified_email": "Email akun Microsoft kamu belum terverifikasi.",
       "demo_failed": "Mode demo lagi nggak bisa dipakai. Coba lagi nanti.",
-      "entra_unavailable": "Masuk dengan Microsoft belum tersedia di lingkungan ini."
+      "entra_unavailable": "Masuk dengan Microsoft belum tersedia di lingkungan ini.",
+      "invalid_credentials": "Email atau kata sandi salah.",
+      "rate_limited": "Terlalu sering mencoba masuk. Tunggu 15 menit lalu coba lagi.",
+      "password_unavailable": "Masuk dengan email belum tersedia di lingkungan ini.",
+      "password_failed": "Gagal masuk dengan email. Coba lagi ya."
     },
     "noAccess": {
       "title": "Belum ada akses",
@@ -117,7 +126,8 @@
       "signInMethod": "Cara masuk",
       "provider": {
         "entra": "Akun Microsoft",
-        "demo": "Mode demo"
+        "demo": "Mode demo",
+        "password": "Email dan kata sandi"
       },
       "shop": "Toko",
       "plan": "Paket",
@@ -836,7 +846,9 @@
     "RULE_NOT_FOUND": "Aturan ini nggak ketemu untuk toko kamu.",
     "OPS_FORBIDDEN": "Kamu tidak punya akses ke halaman operasional.",
     "HEALTH_REFRESH_TOO_SOON": "Angka baru saja dihitung. Coba muat ulang lagi sebentar lagi.",
-    "HEALTH_COMPUTE_TIMEOUT": "Bagian ini terlalu lama dihitung. Coba lagi ya."
+    "HEALTH_COMPUTE_TIMEOUT": "Bagian ini terlalu lama dihitung. Coba lagi ya.",
+    "INVALID_CREDENTIALS": "Email atau kata sandi salah.",
+    "PASSWORD_LOGIN_DISABLED": "Masuk dengan email belum tersedia di lingkungan ini."
   },
   "brand": {
     "title": "Merek",

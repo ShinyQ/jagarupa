@@ -52,6 +52,20 @@ export type IdentityResolveRequest = {
   displayName: string;
 };
 
+/** `POST /api/v1/auth/password` (001 FR-005a); the password is never echoed. */
+export type PasswordLoginRequest = {
+  email: string;
+  password: string;
+  clientIp: string | null;
+};
+
+export type PasswordLoginResponse = {
+  userId: string;
+  activeTenantId: string | null;
+  email: string;
+  displayName: string;
+};
+
 export type IdentityResolveResponse = {
   userId: string;
   activeTenantId: string | null;

@@ -147,6 +147,7 @@ Names follow `docs/deployment/00-conventions.md`.
 | `INTERNAL_API_URL` | Private URL of the FastAPI api |
 | `AUTH_SESSION_SECRET` | HMAC key for the `jr_session` cookie (required in production) |
 | `DEMO_LOGIN_ENABLED` | Demo login; on unless `false` or `0` |
+| `PASSWORD_LOGIN_ENABLED` | Seeded email + password login (dev and hackathon only); unset = on outside production builds |
 | `NEXT_PUBLIC_APP_URL` | Public URL of the web app |
 | `API_AUDIENCE` | Api App ID URI; the web requests `${API_AUDIENCE}/.default` with `DefaultAzureCredential` |
 | `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_REDIRECT_URI` | Entra ID (workforce) seller sign-in |
@@ -164,6 +165,7 @@ Names follow `docs/deployment/00-conventions.md`.
 | `AZURE_TENANT_ID`, `API_AUDIENCE`, `API_TRUSTED_CALLER_OIDS` | Caller token verification (issuer, audience, trusted object ids) |
 | `SELLER_ALLOWLIST` | Emails and `@domain` entries provisioned a tenant on first Entra ID sign-in |
 | `DEMO_LOGIN_ENABLED` | Accept demo callers (tenant `t-umkm-busari`) |
+| `PASSWORD_LOGIN_ENABLED` | `POST /api/v1/auth/password` (argon2id, 5 failures per email or address per 15 min); unset = on when `APP_ENV` is `development`, `dev` or `local` |
 | `IMAGE_MODELS_ENABLED`, `IMAGE_MODEL_DEFAULT`, `IMAGE_MODELS_ALLOWED_UMKM`, `IMAGE_ALLOW_PREVIEW_MODELS` | Image engine catalog and allowlist |
 | `CHAT_REASONING_EFFORT`, `JUDGE_REASONING_EFFORT`, `FALLBACK_REASONING_EFFORT` | Effort ceilings validated at startup (never `max`, Sol at most `high`, no `gpt-6-astra`) |
 | `RUN_GLOBAL_CONCURRENCY`, `RUN_STREAM_MAX_SECONDS` | Fair queue slots (2), SSE self-close (200 s) |
@@ -174,6 +176,10 @@ The api refuses to start without Cosmos and caller-trust settings; there is no `
 ### Demo-session policy
 
 `DEMO_LOGIN_ENABLED` is default-on. Setting it to `false` or `0` hides the demo option, makes `POST /api/v1/auth/demo` return 403, invalidates issued demo cookies, and makes the api reject demo callers.
+
+### Password login (constitution v2.1.0)
+
+Third auth source next to Entra ID and demo: operator-seeded accounts only (`services/api/scripts/seed_password_users.py`, post-provision step `63-seed-password-users.py`), argon2id hashes in the `users` container, no sign-up. `seller@jagarupa.dev` owns `t-umkm-busari`; `ops@jagarupa.dev` (`u-g2e2l5huidrz5d3d7u3leyodqe`) has no tenant and opens `/ops` when on `PLATFORM_OPS_ALLOWLIST`. The web route `app/api/v1/auth/password/route.ts` writes the same non-demo `jr_session` (provider `password`) as Entra ID. Passwords live in Key Vault `seed-password-seller` / `seed-password-ops`. Flag `PASSWORD_LOGIN_ENABLED` (off for pilot).
 
 Demo sessions use user `u-demo` bound to the single seeded tenant `t-umkm-busari` (12 hour cookie). Reads are allowed; the write allowlist (web `lib/demo/demo.config.ts`, mirrored in `services/api/app/tenancy/context.py`) is only `POST /api/v1/runs`, `POST /api/v1/runs/{id}/cancel` and `POST /api/v1/audit/demo-refusal`. Every other write returns 403 `DEMO_READ_ONLY` and is audited.
 

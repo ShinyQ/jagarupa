@@ -19,7 +19,7 @@ Assistant context and playbook for working on this repository.
 
 ### Key Capabilities (feature 001)
 
-- **Sign-in**: Microsoft Entra ID (workforce) for sellers; allowlisted emails (`SELLER_ALLOWLIST`) get a single-seller tenant on first sign-in. Demo login is a flag-gated judge fallback.
+- **Sign-in**: Microsoft Entra ID (workforce) for sellers; allowlisted emails (`SELLER_ALLOWLIST`) get a single-seller tenant on first sign-in. Seeded email + password accounts (`seller@jagarupa.dev`, `ops@jagarupa.dev`; dev and hackathon only, `PASSWORD_LOGIN_ENABLED`) get the same non-demo session. Demo login is a flag-gated judge fallback.
 - **Tenancy**: the active tenant lives only in the signed `jr_session` cookie. `internalFetch` sends an Entra caller token plus `X-JR-User-Id`, `X-JR-Tenant-Id`, `X-JR-Demo`, `X-Request-Id`; the api verifies the token, then its `TenantContext` dependency re-checks the membership on every request.
 - **Run lifecycle**: `POST /api/v1/runs` returns `202 {runId}`; events are persisted in Cosmos `events` with a monotonic `seq`; the SSE stream is resumable via `Last-Event-ID` through the BFF (`app/api/v1/runs/[id]/events`) and closes at about 200 s; runs left open by a restart are failed and refunded. Platform self-test run kind.
 - **Credits and queue**: per-tenant ledger (reserve at admission, settle or refund at the end); weighted fair queue across tenants; fail-closed G1 input gate hook at admission.
@@ -113,6 +113,7 @@ Names follow `docs/deployment/00-conventions.md`.
 - `INTERNAL_API_URL` (FastAPI host)
 - `AUTH_SESSION_SECRET` (required in production; signs `jr_session`)
 - `DEMO_LOGIN_ENABLED` (default-on; `false` or `0` hides demo login and invalidates demo cookies)
+- `PASSWORD_LOGIN_ENABLED` (seeded email + password login, constitution v2.1.0; unset = on outside production builds, `false` for pilot)
 - `NEXT_PUBLIC_APP_URL`
 - `API_AUDIENCE` (api App ID URI for the caller token)
 - `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_REDIRECT_URI`
@@ -125,7 +126,7 @@ Names follow `docs/deployment/00-conventions.md`.
 - `AZURE_COSMOS_ENDPOINT`, `AZURE_COSMOS_DATABASE`
 - `AZURE_STORAGE_BLOB_ENDPOINT`
 - `AZURE_TENANT_ID`, `API_AUDIENCE`, `API_TRUSTED_CALLER_OIDS`
-- `SELLER_ALLOWLIST`, `DEMO_LOGIN_ENABLED`
+- `SELLER_ALLOWLIST`, `DEMO_LOGIN_ENABLED`, `PASSWORD_LOGIN_ENABLED`
 - `IMAGE_MODELS_ENABLED`, `IMAGE_MODEL_DEFAULT`, `IMAGE_MODELS_ALLOWED_UMKM`, `IMAGE_ALLOW_PREVIEW_MODELS`
 - `CHAT_REASONING_EFFORT`, `JUDGE_REASONING_EFFORT`, `FALLBACK_REASONING_EFFORT`
 - `RUN_GLOBAL_CONCURRENCY`, `RUN_STREAM_MAX_SECONDS`

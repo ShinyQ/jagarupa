@@ -861,6 +861,68 @@ Trigger: a run shows no progress for 20 s, a `guardrail.blocked` or `status.wait
 2. If the web app itself is down, play the fallback video.
 3. After the demo: collect the failing run id from the UI, find it in App Insights (`customDimensions["jagarupa.run_id"]`) and file it in [10-troubleshooting.md](10-troubleshooting.md).
 
+## Part E. Password login and local run against `dev`
+
+Seeded email + password accounts (constitution v2.1.0, spec 001 FR-005a) give full, non-demo rights without an Entra ID account. Dev and hackathon only: `PASSWORD_LOGIN_ENABLED=false` (azd `JR_PASSWORD_LOGIN_ENABLED=false`) turns it off for pilot, which hides the form, refuses the route with 403 and invalidates password sessions.
+
+| Email | Rights | Tenant | User id |
+|---|---|---|---|
+| `seller@jagarupa.dev` | owner (full seller writes) | `t-umkm-busari` (Bu Sari) | `u-bxt5n4fq6l3yb6ycdbwfcqcn4z` |
+| `ops@jagarupa.dev` | platform operator (`/ops`) | none | `u-g2e2l5huidrz5d3d7u3leyodqe` (must be on `PLATFORM_OPS_ALLOWLIST`, web and api) |
+
+### E1. Seed or rotate the accounts
+
+Post-provision step `63-seed-password-users.py` runs the seeder on every `azd provision` of `dev`. To run it by hand (Cosmos data role required, Key Vault Secrets Officer optional):
+
+```bash
+cd services/api
+eval "$(azd env get-values | grep -E '^(AZURE_COSMOS_ENDPOINT|AZURE_TENANT_ID|API_AUDIENCE|API_TRUSTED_CALLER_OIDS|AZURE_KEY_VAULT_NAME)=')"
+uv run python -m scripts.seed_password_users            # reuse Key Vault values, else generate
+uv run python -m scripts.seed_password_users --rotate   # force new passwords
+JR_SEED_PASSWORD_SELLER='...' JR_SEED_PASSWORD_OPS='...' uv run python -m scripts.seed_password_users  # pin values
+```
+
+Passwords are 20 random characters, stored as argon2id hashes in `users` (never plaintext) and as Key Vault secrets `seed-password-seller` / `seed-password-ops`. When the Key Vault write is denied (RBAC pending) the seeder prints each generated password once; keep it or pin it with the env vars, because reruns keep existing hashes (no silent reset) unless `--rotate` is passed. Read them back:
+
+```bash
+KV=$(azd env get-value AZURE_KEY_VAULT_NAME)   # kv-jr-dev-swynp
+az keyvault secret show --vault-name "$KV" -n seed-password-seller --query value -o tsv
+az keyvault secret show --vault-name "$KV" -n seed-password-ops --query value -o tsv
+```
+
+### E2. Run web + api locally against `dev`
+
+Prerequisites: `az login` into the JagaRupa tenant, your object id in `API_TRUSTED_CALLER_OIDS`, Cosmos data role on `cosmos-jr-dev`.
+
+```bash
+# api (port 8000)
+cd services/api && uv sync
+azd env get-values > .env                 # or copy the env of ca-jr-api; keep it local (gitignored)
+cat >> .env <<'ENV'
+APP_ENV=development
+PASSWORD_LOGIN_ENABLED=true
+PLATFORM_OPS_ALLOWLIST=u-g2e2l5huidrz5d3d7u3leyodqe
+ENV
+uv run uvicorn main:app --reload --port 8000
+
+# web (port 3000), second terminal
+bun install
+cat > .env.local <<ENV
+INTERNAL_API_URL=http://127.0.0.1:8000
+API_AUDIENCE=api://jr-api-dev
+AUTH_SESSION_SECRET=$(openssl rand -hex 32)
+PASSWORD_LOGIN_ENABLED=true
+PLATFORM_OPS_ALLOWLIST=u-g2e2l5huidrz5d3d7u3leyodqe
+ENV
+bun run dev
+```
+
+Open `http://localhost:3000/login`, fill the email form ("Masuk dengan email") and sign in. The seller lands on `/app`, the operator on `/ops/health`. Five failed attempts per email or client address lock that key for 15 minutes (api restart clears it; the api runs one replica). Every attempt is audited as `auth.password_login` in the `_platform` audit partition with a hashed email.
+
+### E3. Deployed `dev`
+
+Bicep sets `PASSWORD_LOGIN_ENABLED=true` on `ca-jr-web` and `ca-jr-api` when `environmentName` is `dev` (or `JR_PASSWORD_LOGIN_ENABLED=true`). Add `u-g2e2l5huidrz5d3d7u3leyodqe` to `JR_PLATFORM_OPS_ALLOWLIST` (azd env and GitHub variable) for the operator account. Sign in at `https://ca-jr-web.<env-domain>.indonesiacentral.azurecontainerapps.io/login` once the real images are deployed (until the RBAC grant lands the apps run placeholder images).
+
 ## Alignment with 00-conventions and open items
 
 Aligned with the updated [00-conventions.md](00-conventions.md): `ca-jr-mcp` external ingress with `x-api-key`; Cosmos `events` (partition `/runId`, TTL 7 days); Blob `raw-generations` and `cutouts`; GPT-6 deployments (`chat` = `gpt-6-luna`, `vision-judge` and `chat-fallback` = `gpt-6-sol`), `kb-model` (`gpt-5.6-luna`) behind `kb-umkm-playbook`; selectable image engines (`image-gpt2` default, `image-flare`, `image-flux`, `image-kontext`, `image-mini`, `image-gpt15`, `image-mai`) with `JR_DEPLOY_IMAGE_*` flags and `JR_IMAGE_MODEL_DEFAULT`; reasoning effort `CHAT_REASONING_EFFORT=xhigh`, `JUDGE_REASONING_EFFORT=high`, `FALLBACK_REASONING_EFFORT=high` with `JUDGE_BORDERLINE_MARGIN` (borderline-only escalation, no premium judge deployment); `gpt-image-2` planned at 5 req/min; connections `jr-mcp` and `jr-kb-playbook-mcp`. Env var names, hook paths and `JR_MCP_API_KEY` handling follow [03](03-infrastructure-as-code.md).
