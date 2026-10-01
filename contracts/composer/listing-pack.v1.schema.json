@@ -161,14 +161,19 @@
           },
           "exportable": {
             "type": "boolean",
-            "description": "true only when approval is approved and no open BLOCKER"
+            "description": "true when the asset is eligible for approval (010: composed, final verdict, no open BLOCKER) and approval is pending_approval, changes_requested or approved; while not yet approved, the first download, ZIP or share action records the seller's approval (010 approve_by_export) before the files are delivered"
+          },
+          "needsConfirmation": {
+            "type": "boolean",
+            "description": "true when an open MAJOR finding without a confirmation (008) or an unacknowledged Content Safety severity 2 (needs_review) result must be resolved in the action sheet before the download, ZIP or share action completes"
           },
           "lockReason": {
             "type": "string",
             "enum": [
-              "awaiting_approval",
+              "approval_not_available",
               "approval_withdrawn",
               "open_blocker",
+              "not_eligible",
               "missing"
             ]
           },

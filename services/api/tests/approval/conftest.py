@@ -185,5 +185,10 @@ async def approve(aenv: ApprovalEnv, seeded: dict[str, Any], tenant_id: str = TE
     return await aenv.service.decide(
         aenv.ctx(tenant_id, view["runStartedBy"]),
         seeded["approvalId"],
-        {"action": "seller_approve", "etag": view["etag"], "round": view["round"]},
+        {
+            "action": "approve_by_export",
+            "method": "zip",
+            "etag": view["etag"],
+            "round": view["round"],
+        },
     )

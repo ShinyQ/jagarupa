@@ -209,7 +209,7 @@ class DefaultRules:
         brand: BrandContext | None,
         product_category: str | None,
     ) -> ScanResult:
-        """015: seed claim rules and brand banned groups over free text, with offsets."""
+        """Seed claim rules and brand banned groups over free text, with offsets."""
         del ctx, product_category
         seed = seed_rules()
         halal_valid = ((brand.product if brand else {}) or {}).get("halal", {}).get(

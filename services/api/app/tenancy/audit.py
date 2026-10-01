@@ -51,10 +51,6 @@ AUDIT_ACTIONS = {
     "listing_pack.download",
     "listing_pack.download_zip",
     "listing_pack.share_started",
-    # 015 voice brief
-    "voice.consent_granted",
-    "voice.consent_withdrawn",
-    "voice.input_blocked",
     "rules.major_confirmed",
     "plan.confirmed",
     "plan.edited",
@@ -63,7 +59,7 @@ AUDIT_ACTIONS = {
     # 010 approval and audit
     "approval.created",
     "approval.withdrawn",
-    "approval.seller_approved",
+    "approval.approved_by_export",
     "approval.seller_revised",
     "approval.cleared",
     "asset.audit_sealed",

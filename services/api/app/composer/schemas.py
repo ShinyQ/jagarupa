@@ -44,8 +44,16 @@ class ListingPackCard(_Model):
     packVerified: bool
     apiPublishable: bool | None = None
     exportable: bool
+    needsConfirmation: bool = False
     lockReason: (
-        Literal["awaiting_approval", "approval_withdrawn", "open_blocker", "missing"] | None
+        Literal[
+            "approval_not_available",
+            "approval_withdrawn",
+            "open_blocker",
+            "not_eligible",
+            "missing",
+        ]
+        | None
     ) = None
     checks: list[CheckView]
     uploadGuideKey: str | None = None

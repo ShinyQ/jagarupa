@@ -22,7 +22,6 @@ from . import (
     rules,
     runs,
     tenant,
-    voice,
 )
 
 router = APIRouter()
@@ -42,7 +41,6 @@ for module in (
     listing_pack,
     channel_packs,
     guardian,
-    voice,
     playbook,
     rules,
     planner,

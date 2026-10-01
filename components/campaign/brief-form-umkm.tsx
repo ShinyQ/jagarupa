@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 
-import { useLocale, useTranslations } from "next-intl";
-import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
 import { EnginePicker } from "@/components/images/engine-picker";
@@ -31,13 +30,6 @@ import {
   type RegistrationDisplay,
 } from "@/lib/types/campaign";
 import type { EngineSelection, ImageEngineList } from "@/lib/types/images";
-import type {
-  FieldConfirmation,
-  TouchedField,
-  VoiceBrief,
-  VoiceFieldName,
-  VoiceOptions,
-} from "@/lib/types/voice";
 import type { MajorConfirmation } from "@/lib/types/rules";
 import type { ConfirmChoice } from "@/components/rules/confirm-major-sheet";
 
@@ -57,12 +49,6 @@ import { RegulatedToggles } from "./regulated-toggles";
 import { EstimateBar } from "./estimate-bar";
 import { TextListField } from "./text-list-field";
 import { useCampaignText } from "./use-campaign-text";
-
-// 015: the voice panel is loaded after first paint to keep the Studio in its bundle budget.
-const VoiceBriefPanel = dynamic(
-  () => import("./voice/voice-brief-panel").then((m) => m.VoiceBriefPanel),
-  { ssr: false },
-);
 
 const ESTIMATE_DEBOUNCE_MS = 400;
 /** Rules pre-check runs once the brief stops changing for 400 ms (008 T032). */
@@ -102,79 +88,6 @@ type FormState = {
   /** MAJOR confirmations with a reason, by finding fingerprint (008 FR-047). */
   confirmations: Record<string, MajorConfirmation>;
 };
-
-/** Form keys behind each voice brief field (015 FR-032, FR-034). */
-const VOICE_FORM_KEYS: Record<VoiceFieldName, Array<keyof FormState>> = {
-  product: ["productSkuClusterId"],
-  goal: ["goal"],
-  occasion: ["occasion"],
-  occasionLabel: [],
-  promoType: ["promoType"],
-  percent: ["percent"],
-  normalPriceIdr: ["normalPrice", "price"],
-  promoPriceIdr: ["promoPrice"],
-  startDate: ["startDate"],
-  endDate: ["endDate"],
-  promoHeadline: ["headline"],
-  keyMessage: ["keyMessage"],
-  channels: ["channels"],
-  facts: ["facts"],
-  claims: ["claims"],
-  useStorePhotos: ["useStorePhotos"],
-  languages: ["english"],
-  showHalalMark: ["showHalalMark"],
-  showRegistration: ["showRegistration"],
-  presetId: ["presetId"],
-  imageEngine: [],
-};
-
-function formValueText(value: unknown): string {
-  if (Array.isArray(value)) return value.join(", ").slice(0, 200);
-  return String(value ?? "").slice(0, 200);
-}
-
-/** Form values from a voice mapping; `force` applies even to fields the seller typed. */
-function voiceValues(
-  brief: Partial<CampaignBrief>,
-  options: CampaignOptions,
-  current: FormState,
-): Partial<FormState> {
-  const out: Partial<FormState> = {};
-  if (brief.productSkuClusterId && options.products.some((p) => p.skuClusterId === brief.productSkuClusterId)) {
-    out.productSkuClusterId = brief.productSkuClusterId;
-  }
-  if (brief.goal) out.goal = brief.goal;
-  if (brief.occasion && options.occasions.some((o) => o.id === brief.occasion)) out.occasion = brief.occasion;
-  const promo = brief.promo;
-  if (promo) {
-    out.promoType = promo.type;
-    if (promo.percent !== undefined) out.percent = String(promo.percent);
-    if (promo.normalPriceIdr !== undefined) out.normalPrice = String(promo.normalPriceIdr);
-    if (promo.promoPriceIdr !== undefined) out.promoPrice = String(promo.promoPriceIdr);
-    if (promo.startDate) out.startDate = promo.startDate;
-    if (promo.endDate) out.endDate = promo.endDate;
-    if (promo.headline) out.headline = promo.headline;
-  }
-  if (brief.priceIdr !== undefined) out.price = String(brief.priceIdr);
-  const channelIds = new Set(options.channels.map((c) => c.id));
-  if (brief.channels?.length) out.channels = brief.channels.filter((id) => channelIds.has(id));
-  if (brief.facts?.length) out.facts = brief.facts;
-  if (brief.claims?.length) out.claims = brief.claims;
-  if (brief.keyMessage) out.keyMessage = brief.keyMessage;
-  if (brief.useStorePhotos !== undefined) out.useStorePhotos = brief.useStorePhotos;
-  if (brief.languages) out.english = brief.languages.includes("en");
-  const product = options.products.find(
-    (p) => p.skuClusterId === (out.productSkuClusterId ?? current.productSkuClusterId),
-  );
-  if (brief.showHalalMark !== undefined) out.showHalalMark = !!product?.halalDisplayAllowed && brief.showHalalMark;
-  if (brief.showRegistration && (brief.showRegistration === "none" || product?.registrations.includes(brief.showRegistration as never))) {
-    out.showRegistration = brief.showRegistration;
-  }
-  if (brief.presetId && (brief.presetId === "auto" || options.presets.some((p) => p.presetId === brief.presetId))) {
-    out.presetId = brief.presetId;
-  }
-  return out;
-}
 
 type FieldErrors = Partial<Record<"percent" | "normalPrice" | "promoPrice" | "startDate" | "endDate" | "price", string>>;
 
@@ -242,7 +155,6 @@ function buildBrief(
   engine: EngineSelection | null,
   fromRunId: string | null,
   style: { pins: PinnedStyleRef[]; styleMemory: boolean } | null,
-  voiceBriefId: string | null = null,
   revisionOf: string | null = null,
 ): Omit<CampaignBrief, "productSkuClusterId"> & { productSkuClusterId?: string } {
   const languages: BriefLanguage[] = state.english && options.languages.includes("en") ? ["id", "en"] : ["id"];
@@ -285,7 +197,6 @@ function buildBrief(
       ? { styleReferenceAssetIds: style.pins.map((p) => p.assetId) }
       : {}),
     ...(style ? { styleMemory: style.styleMemory } : {}),
-    ...(voiceBriefId ? { voiceBriefId } : {}),
     ...(revisionOf ? { revisionOf } : {}),
   };
 }
@@ -310,8 +221,6 @@ export function BriefFormUmkm({
   fromRunId,
   canStart,
   styleRefs = null,
-  voiceOptions = null,
-  voiceDraft = null,
   revisionOf = null,
 }: {
   options: CampaignOptions;
@@ -321,23 +230,10 @@ export function BriefFormUmkm({
   fromRunId: string | null;
   canStart: boolean;
   styleRefs?: BriefStyleRefs | null;
-  voiceOptions?: VoiceOptions | null;
-  voiceDraft?: VoiceBrief | null;
   /** 010: approval request this brief revises (`?revisionOf=`, FR-014). */
   revisionOf?: string | null;
 }) {
   const t = useTranslations("studio");
-  const tVoice = useTranslations("voice");
-  const uiLocale = useLocale() === "en" ? "en" : "id";
-  const [voiceState, setVoiceState] = useState<VoiceBrief | null>(null);
-  const voiceConfirmRef = useRef<((items: FieldConfirmation[]) => Promise<void>) | null>(null);
-  const voice = {
-    draft: voiceState,
-    confirm: (items: FieldConfirmation[]) => voiceConfirmRef.current?.(items) ?? Promise.resolve(),
-  };
-  const [touched, setTouched] = useState<Set<keyof FormState>>(() => new Set());
-  const [autoCheck, setAutoCheck] = useState(0);
-  const formRef = useRef<HTMLFormElement>(null);
   const { labelFor } = useCampaignText();
   const router = useRouter();
   const [state, setState] = useState<FormState>(() => initialState(options, initialBrief));
@@ -365,19 +261,12 @@ export function BriefFormUmkm({
   const visible = useCallback((field: string) => visibleSet.has(field), [visibleSet]);
   const product = options.products.find((p) => p.skuClusterId === state.productSkuClusterId) ?? null;
 
-  const voiceMapping =
-    voice.draft && (voice.draft.status === "mapped" || voice.draft.status === "confirmed")
-      ? voice.draft.mapping
-      : undefined;
-  const voiceBriefId = voiceMapping && voice.draft ? voice.draft.voiceBriefId : null;
-  const openHighlights = voiceMapping?.openHighlights ?? 0;
   const brief = buildBrief(
     state,
     options,
     engine,
     fromRunId,
     styleRefs ? { pins, styleMemory } : null,
-    voiceBriefId,
     revisionOf,
   );
   const estimateInput = {
@@ -389,7 +278,6 @@ export function BriefFormUmkm({
     fromRunId: undefined,
     styleReferenceAssetIds: undefined,
     styleMemory: undefined,
-    voiceBriefId: undefined,
     revisionOf: undefined,
   };
   const estimateKey =
@@ -410,72 +298,9 @@ export function BriefFormUmkm({
     };
   }, [estimateKey]);
 
-  /** Seller edits: mark the fields typed and record edits of highlighted voice fields. */
   function patch(next: Partial<FormState>) {
     setState((s) => ({ ...s, ...next }));
     setRefusal(null);
-    const keys = Object.keys(next) as Array<keyof FormState>;
-    setTouched((prev) => new Set([...prev, ...keys]));
-    if (voiceMapping) {
-      const edited = voiceMapping.fieldStates
-        .filter((f) => f.highlight && f.confirmed !== "edited")
-        .filter((f) => VOICE_FORM_KEYS[f.field].some((k) => keys.includes(k)))
-        .map((f) => ({ field: f.field, action: "edited" as const }));
-      if (edited.length) void voice.confirm(edited);
-    }
-  }
-
-  function touchedFields(): TouchedField[] {
-    const out: TouchedField[] = [];
-    for (const [field, keys] of Object.entries(VOICE_FORM_KEYS) as Array<[VoiceFieldName, Array<keyof FormState>]>) {
-      const key = keys.find((k) => touched.has(k));
-      if (key) out.push({ field, value: formValueText(state[key]) });
-    }
-    return out;
-  }
-
-  function onVoiceMapped(mapped: VoiceBrief) {
-    const proposed = mapped.mapping?.proposedBrief;
-    if (!proposed) return;
-    setState((s) => {
-      const values = voiceValues(proposed, options, s);
-      const next = { ...s };
-      for (const [key, value] of Object.entries(values) as Array<[keyof FormState, never]>) {
-        if (!touched.has(key)) {
-          next[key] = value;
-        } else if (Array.isArray(s[key]) && Array.isArray(value)) {
-          // FR-032: list items from voice are added, typed items are never removed.
-          const limit = key === "claims" ? BRIEF_LIMITS.claims.maxItems : key === "facts" ? BRIEF_LIMITS.facts.maxItems : 8;
-          next[key] = [...new Set([...(s[key] as string[]), ...(value as string[])])].slice(0, limit) as never;
-        }
-      }
-      return next;
-    });
-    setRefusal(null);
-    setAutoCheck((n) => n + 1);
-  }
-
-  function onVoiceSuggestion(field: VoiceFieldName) {
-    const proposed = voiceMapping?.proposedBrief;
-    if (!proposed) return;
-    const values = voiceValues(proposed, options, state);
-    const next: Partial<FormState> = {};
-    for (const key of VOICE_FORM_KEYS[field]) {
-      if (values[key] !== undefined) (next as Record<string, unknown>)[key] = values[key];
-    }
-    setState((s) => ({ ...s, ...next }));
-    void voice.confirm([{ field, action: "edited" }]);
-  }
-
-  function onVoiceProduct(sku: string) {
-    setState((s) => ({ ...s, productSkuClusterId: sku, showHalalMark: false, showRegistration: "none" }));
-    void voice.confirm([{ field: "product", action: "edited" }]);
-  }
-
-  function focusForm() {
-    const first = formRef.current?.querySelector<HTMLElement>("input, button[role='radio'], select, textarea");
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    first?.focus({ preventScroll: true });
   }
 
   const fieldErrors: FieldErrors = {};
@@ -567,8 +392,7 @@ export function BriefFormUmkm({
     state.channels.length > 0 &&
     engineReady &&
     blockers.length === 0 &&
-    majorsOpen.length === 0 &&
-    openHighlights === 0;
+    majorsOpen.length === 0;
 
   async function runPrecheck(): Promise<PrecheckResult | null> {
     const key = precheckKey;
@@ -580,11 +404,6 @@ export function BriefFormUmkm({
     setPrecheckError({ key, error: result.error });
     return null;
   }
-
-  useEffect(() => {
-    // 015 FR-033: run the pre-check after a voice mapping filled the form.
-    if (autoCheck > 0) setPrecheckNonce((n) => n + 1);
-  }, [autoCheck]);
 
   function onConfirm(confirmed: PrecheckFinding[], choice: ConfirmChoice) {
     setState((s) => {
@@ -674,21 +493,7 @@ export function BriefFormUmkm({
 
   return (
     <PlaybookAskProvider>
-    <div className="flex flex-col gap-4">
-    <VoiceBriefPanel
-      initialOptions={voiceOptions}
-      initialDraft={voiceDraft}
-      uiLocale={uiLocale}
-      getTouched={touchedFields}
-      onMapped={onVoiceMapped}
-      onDraftChange={setVoiceState}
-      bindConfirm={(fn) => (voiceConfirmRef.current = fn)}
-      onApplySuggestion={onVoiceSuggestion}
-      onChooseProduct={onVoiceProduct}
-      onTypeInstead={focusForm}
-    />
       <form
-        ref={formRef}
         className="flex flex-col gap-4"
         noValidate
         onSubmit={(e) => {
@@ -986,9 +791,6 @@ export function BriefFormUmkm({
           <MessageBar intent="warning">{t("claims.confirmNeeded")}</MessageBar>
         ) : null}
 
-      {openHighlights > 0 ? (
-        <MessageBar intent="warning">{tVoice("applied.startBlocked", { count: openHighlights })}</MessageBar>
-      ) : null}
         <p className="text-caption text-neutral-fg3">{t("startHint")}</p>
         <EstimateBar
           estimate={currentEstimate}
@@ -1000,7 +802,6 @@ export function BriefFormUmkm({
           onStart={onStart}
         />
       </form>
-    </div>
     </PlaybookAskProvider>
   );
 }

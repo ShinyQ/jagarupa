@@ -59,7 +59,7 @@ def test_repo_copy_equals_spec_and_is_flat(path):
 
 EXAMPLES = {
     "approval-request.umkm-pending.json": APPROVAL / "approval-request.v1.schema.json",
-    "approval-decision.seller-approve.json": APPROVAL / "approval-decision.request.v1.schema.json",
+    "approval-decision.export-approve.json": APPROVAL / "approval-decision.request.v1.schema.json",
     "approval-decision.seller-revise.json": APPROVAL / "approval-decision.request.v1.schema.json",
     "approval-clearance.confirm.json": APPROVAL / "approval-clearance.request.v1.schema.json",
     "notification.ready.json": APPROVAL / "notification.v1.schema.json",

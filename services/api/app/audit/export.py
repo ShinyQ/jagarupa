@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from app.tenancy.context import TenantContext
 
 PAGE_SIZE = 20
+APPROVE_ACTIONS = ("approve_by_export", "seller_approve")
 GENERATOR = "jagarupa-api/010"
 
 
@@ -40,7 +41,8 @@ def summary(doc: dict[str, Any]) -> dict[str, Any]:
     approvers = []
     seen = set()
     for d in doc.get("decisions") or []:
-        if d.get("action") != "seller_approve":
+        # `seller_approve` is the workflowVersion 1 action of records sealed before 2026-09-30.
+        if d.get("action") not in APPROVE_ACTIONS:
             continue
         key = (d.get("actorName"), d.get("actorRole"))
         if key in seen:

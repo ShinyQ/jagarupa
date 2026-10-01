@@ -27,7 +27,6 @@ _LB = r"lb-[0-9A-Za-z]{10,40}"
 _LA = r"la-[0-9A-Za-z]{10,40}"
 _SKU = r"sku-[0-9A-Za-z]{10,40}"
 _RUN = r"r-[0-9A-Za-z]{10,40}"
-_VB = r"vb-[0-9A-Za-z]{10,40}"
 _PL = r"pl-[0-9A-Za-z]{10,40}"
 _PI = r"pi-[0-9A-Za-z]{10,40}"
 
@@ -69,13 +68,6 @@ DEMO_WRITE_ALLOWLIST: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("POST", re.compile(r"^/api/v1/approvals/ap-[0-9A-Za-z]{10,40}/decisions$")),
     ("POST", re.compile(r"^/api/v1/approvals/ap-[0-9A-Za-z]{10,40}/clearances$")),
     ("POST", re.compile(r"^/api/v1/notifications/read$")),
-    # 015 voice brief (FR-047). DELETE /api/v1/voice/consent (withdrawal) stays refused.
-    ("POST", re.compile(r"^/api/v1/voice/consent$")),
-    ("POST", re.compile(r"^/api/v1/voice-briefs$")),
-    ("POST", re.compile(rf"^/api/v1/voice-briefs/{_VB}/transcript$")),
-    ("POST", re.compile(rf"^/api/v1/voice-briefs/{_VB}/mapping$")),
-    ("POST", re.compile(rf"^/api/v1/voice-briefs/{_VB}/confirmations$")),
-    ("DELETE", re.compile(rf"^/api/v1/voice-briefs/{_VB}$")),
     # 008 "Tanya aturan" (FR-066, FR-077): read-like streamed question; the standalone
     # confirmation (POST /runs/{id}/rules/confirmations) stays refused.
     ("POST", re.compile(r"^/api/v1/playbook/ask$")),

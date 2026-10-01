@@ -5,11 +5,9 @@ import { ArrowLeft } from "lucide-react";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
-import { VoiceSettings } from "@/components/campaign/voice/voice-settings";
 import { SettingsForm } from "@/components/tenancy/settings-form";
 import { ErrorState } from "@/components/ui/error-state";
 import { getSettingsData } from "@/lib/actions/tenancy/settings.actions";
-import { getVoiceOptions } from "@/lib/actions/voice/voice.actions";
 
 export async function generateMetadata() {
   const t = await getTranslations("tenancy.settings");
@@ -19,7 +17,7 @@ export async function generateMetadata() {
 export default async function SettingsPage() {
   const t = await getTranslations("tenancy.settings");
   const tAccount = await getTranslations("seller.account");
-  const [data, voice] = await Promise.all([getSettingsData(), getVoiceOptions()]);
+  const data = await getSettingsData();
 
   return (
     <PageContainer size="sm">
@@ -49,9 +47,6 @@ export default async function SettingsPage() {
           className="rounded-lg border border-neutral-stroke2 bg-card"
         />
       )}
-      {voice.ok && voice.data.disabledReason !== "feature_off" ? (
-        <VoiceSettings options={voice.data} demo={data.ok ? data.data.demo : false} />
-      ) : null}
     </PageContainer>
   );
 }

@@ -118,9 +118,9 @@ test("demo seller creates a promo, picks a candidate and sees the result", async
   await expect(report.getByText(id.guardian.report.error)).toHaveCount(0);
 });
 
-// 009 T066: open the listing pack, toggle the safe-zone overlay and check the locked export state.
+// 009 T066: open the listing pack, toggle the safe-zone overlay and check the approve-on-export note.
 // Continues from the run above (serial mode) so it never spends another image run.
-test("listing pack shows previews with the safe zone and locks export until approval", async ({ page }) => {
+test("listing pack shows previews with the safe zone and the approve-on-export note", async ({ page }) => {
   test.skip(process.env.E2E_STUDIO !== "1", "Set E2E_STUDIO=1 to spend one campaign run on dev.");
   test.setTimeout(3 * 60_000);
 
@@ -145,16 +145,16 @@ test("listing pack shows previews with the safe zone and locks export until appr
     await expect(page.getByTestId("safe-zone-overlay").first()).toBeAttached({ timeout: 30_000 });
   }
 
-  // Approval (010) defaults to pending, so export stays locked (FR-049).
+  // No separate approve step (user, 2026-09-30): the export bar explains that exporting approves.
   const bar = page.getByTestId("pack-export-bar");
-  await expect(bar.getByText(id.listingPack.lockedNotice)).toBeVisible();
-  await expect(bar.getByRole("button", { name: id.listingPack.export.share })).toBeDisabled();
-  await expect(bar.getByRole("button", { name: id.listingPack.export.downloadAll })).toBeDisabled();
+  const zip = bar.getByRole("button", { name: id.listingPack.export.downloadAll });
+  test.skip(await zip.isDisabled(), "No eligible asset on this run.");
+  await expect(bar.getByTestId("approve-on-export-note")).toHaveText(id.listingPack.export.approvesNote);
 });
 
-// 010 T078: approve as the owner (2 taps), see the listing pack unlock, then open the audit viewer
-// and export JSON. Continues from the same run (serial mode); no extra image run.
-test("owner approves, export unlocks and the audit record exports", async ({ page }) => {
+// 010 T078: the first ZIP download is the owner's approval (method zip); then open the audit
+// viewer and export JSON. Continues from the same run (serial mode); no extra image run.
+test("first ZIP download approves and the audit record exports", async ({ page }) => {
   test.skip(process.env.E2E_STUDIO !== "1", "Set E2E_STUDIO=1 to spend one campaign run on dev.");
   test.setTimeout(3 * 60_000);
 
@@ -165,18 +165,19 @@ test("owner approves, export unlocks and the audit record exports", async ({ pag
   const runId = studioRunId;
   test.skip(!runId, "The studio run test did not start a run.");
 
-  await page.goto(`/app/studio/runs/${runId}`);
-  const panel = page.getByTestId("approval-panel");
-  await expect(panel).toBeVisible({ timeout: 60_000 });
-  const approve = panel.getByRole("button", { name: id.approval.actions.seller_approve, exact: true });
-  test.skip((await approve.count()) === 0, "No eligible asset without open items on this run.");
-  await approve.click();
-  await page.getByTestId("approval-approve-confirm").click();
-  await expect(panel.getByText(id.approval.panel.exportUnlocked)).toBeVisible({ timeout: 30_000 });
-
   await page.goto(`/app/studio/runs/${runId}/pack`);
   const bar = page.getByTestId("pack-export-bar");
-  await expect(bar.getByRole("button", { name: id.listingPack.export.downloadAll })).toBeEnabled();
+  const zip = bar.getByRole("button", { name: id.listingPack.export.downloadAll });
+  test.skip(await zip.isDisabled(), "No eligible asset on this run.");
+  await zip.click();
+  const sheet = page.getByTestId("export-approval-sheet");
+  test.skip(await sheet.isVisible().catch(() => false), "Open items need a manual confirmation on this run.");
+  await expect(bar.getByText(id.listingPack.export.zipReady)).toBeVisible({ timeout: 60_000 });
+
+  await page.goto(`/app/studio/runs/${runId}`);
+  const panel = page.getByTestId("approval-panel");
+  await expect(panel.getByText(id.approval.panel.exportUnlocked)).toBeVisible({ timeout: 30_000 });
+  await expect(panel.getByText(id.approval.method.zip)).toBeVisible();
 
   await page.goto("/app/account/audit");
   await expect(page.getByRole("heading", { level: 1, name: id.audit.title })).toBeVisible();

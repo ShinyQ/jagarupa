@@ -52,8 +52,8 @@ class GateInput:
 
 @dataclass(frozen=True)
 class BlocklistHit:
-    """Internal only (015): which blocklist item matched. Never serialized to the API, events or
-    audit text; the voice screening uses it to tell claim terms from other blocked terms."""
+    """Internal only: which blocklist item matched. Never serialized to the API, events or
+    audit text; callers use it to tell claim terms from other blocked terms."""
 
     blocklist: str
     item_id: str

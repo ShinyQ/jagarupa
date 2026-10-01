@@ -59,7 +59,9 @@ async def test_rules_major_gates_and_is_confirmed_through_008(aenv):
     doc = next(iter(aenv.repo.of(TENANT_A, "rule_confirmation")))
     assert doc["id"] == confirmation_id(seeded["runId"], RULE["fingerprint"])
     view = await aenv.service.decide(
-        ctx, seeded["approvalId"], {"action": "seller_approve", "etag": view["etag"], "round": 0}
+        ctx,
+        seeded["approvalId"],
+        {"action": "approve_by_export", "method": "zip", "etag": view["etag"], "round": 0},
     )
     assert view["state"] == "approved"
     record = next(e for e in aenv.env.audit.entries if e["type"] == "asset_audit_record")

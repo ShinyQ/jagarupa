@@ -1,10 +1,12 @@
 """Approval decisions (T023, T031, FR-005 to FR-015, FR-022, FR-037, research R9).
 
 One request per campaign result. Seller decisions follow the frozen workflow; every write uses
-the request etag and the round from the view (`APPROVAL_CONFLICT` otherwise). Seller approve
-checks the gates (eligible assets, current hashes, no open items), then seals one asset audit
-record per approved asset through the chained `AuditService` and only then commits `approved`
-(seal-then-commit). `recover` completes an approval interrupted between sealing and commit.
+the request etag and the round from the view (`APPROVAL_CONFLICT` otherwise). There is no
+separate approve step (user, 2026-09-30): the owner's explicit download, ZIP or share action is
+recorded as `approve_by_export` with its method (workflowVersion 2). It checks the gates
+(eligible assets, current hashes, no open items), then seals one asset audit record per approved
+asset through the chained `AuditService` and only then commits `approved` (seal-then-commit).
+`recover` completes an approval interrupted between sealing and commit.
 """
 
 from __future__ import annotations
@@ -37,6 +39,10 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 LIBRARY_ATTEMPTS = 3
+APPROVE = "approve_by_export"
+# Approvals sealed under workflowVersion 1 (before 2026-09-30) used this action; they stay readable.
+LEGACY_APPROVE = "seller_approve"
+EXPORT_METHODS = ("download", "zip", "share")
 RUN_KINDS = ("campaign", "campaign_replay")
 
 
@@ -238,10 +244,16 @@ class ApprovalService:
             "comment",
             "reasonChips",
             "note",
+            "method",
+            "exportTargets",
             "acknowledgements",
             "clearances",
         )
-        return {k: d[k] for k in keys if k in d}
+        out = {k: d[k] for k in keys if k in d}
+        if out.get("action") == LEGACY_APPROVE:
+            # workflowVersion 1 approval: shown as the approval it was, without an export method.
+            out.update(action=APPROVE, method=None)
+        return out
 
     @staticmethod
     def not_applicable(run_id: str, reason: str) -> dict[str, Any]:
@@ -277,6 +289,23 @@ class ApprovalService:
         snap = await eligibility.load(self.deps.campaign_repo, ctx, request["runId"])
         eligibility.attach_rules(snap, await self._run_rules(ctx, request["runId"]))
         return eligibility.evaluate(snap, ack), snap
+
+    async def export_readiness(self, ctx: TenantContext, run_id: str) -> dict[str, dict[str, bool]]:
+        """009 listing pack port: eligible assets, and whether an open item (MAJOR without a
+        confirmation, unacknowledged severity 2) must be resolved in the export action sheet
+        before `approve_by_export` can succeed. Run-level items apply to every asset."""
+        snap = await eligibility.load(self.deps.campaign_repo, ctx, run_id)
+        eligibility.attach_rules(snap, await self._run_rules(ctx, run_id))
+        elig = eligibility.evaluate(snap)
+        run_level = any(i.get("composedAssetId") is None for i in elig.open_items)
+        flagged = {i.get("composedAssetId") for i in elig.open_items}
+        return {
+            a["composedAssetId"]: {
+                "eligible": True,
+                "needsConfirmation": run_level or a["composedAssetId"] in flagged,
+            }
+            for a in elig.eligible
+        }
 
     async def get(self, ctx: TenantContext, approval_id: str) -> dict[str, Any]:
         await self._load(ctx, approval_id)
@@ -474,8 +503,8 @@ class ApprovalService:
                 state=request["state"],
                 round=int(request.get("round") or 0),
             ):
-                if action == "seller_approve":
-                    return await self._approve(ctx, request, etag, body, transition.to_state)
+                if action == APPROVE:
+                    return await self._approve(ctx, request, etag, body, transition)
                 if action == "seller_revise":
                     return await self._revise(ctx, request, etag, body, transition.to_state)
                 return await self._withdraw(ctx, request, etag, body, transition)
@@ -562,9 +591,20 @@ class ApprovalService:
         except Exception:  # noqa: BLE001 - preference learning never blocks a decision
             logger.warning("revision chips not forwarded for %s", request["id"])
 
-    async def _approve(self, ctx, request, etag, body, to_state) -> dict[str, Any]:
+    async def _approve(self, ctx, request, etag, body, transition) -> dict[str, Any]:
+        """`approve_by_export` (FR-057): the owner's explicit download, ZIP or share action is the
+        approval. Gates as before; the files are delivered by 009 only after this commits."""
+        to_state = transition.to_state
+        methods = transition.methods or EXPORT_METHODS
+        method = body.get("method")
+        if method not in methods:
+            raise JrError("APPROVAL_METHOD_REQUIRED", details={"allowed": list(methods)})
         ack = set(body.get("acknowledgeSafetyReview") or [])
         elig, snap = await self._eligibility(ctx, request, ack)
+        targets = list(dict.fromkeys(body.get("composedAssetIds") or []))
+        eligible_ids = elig.by_id()
+        if any(t not in eligible_ids for t in targets):
+            raise JrError("APPROVAL_METHOD_REQUIRED", details={"allowed": list(methods)})
         if not elig.eligible:
             raise JrError(
                 "APPROVAL_NO_ELIGIBLE_ASSETS",
@@ -610,7 +650,13 @@ class ApprovalService:
         marker = {"round": rnd, "assetIds": [a["composedAssetId"] for a in elig.eligible]}
         etag = await self._commit(ctx, {**request, "sealing": marker}, etag)
         request["sealing"] = marker
-        decision = await self._decision(ctx, request, "seller_approve", to_state, rnd)
+        # Requests opened under workflowVersion 1 are approved under the current policy.
+        request["policy"] = {
+            "workflowVersion": self.deps.flow.version,
+            "steps": list(self.deps.flow.policy_steps),
+        }
+        decision = await self._decision(ctx, request, APPROVE, to_state, rnd)
+        decision.update(method=method, exportTargets=targets[:20])
         at = decision["at"]
         decision["acknowledgements"] = [
             {"composedAssetId": a, "kind": "safety_review"}
@@ -633,7 +679,7 @@ class ApprovalService:
         request.pop("sealing", None)
         etag = await self._commit(ctx, request, etag)
         record_lead_time(_seconds_between(request.get("createdAt"), at), "approve")
-        await self._record_decision(ctx, request, "approval.seller_approved")
+        await self._record_decision(ctx, request, "approval.approved_by_export", decision)
         request, etag = await self._apply_effects(ctx, request, etag)
         return self.view(ctx, request, etag, None)
 
@@ -772,17 +818,25 @@ class ApprovalService:
             out.append(entry)
         return out
 
-    async def _record_decision(self, ctx: TenantContext, request: dict[str, Any], action: str):
-        await self.deps.writer.record(
-            ctx,
-            action,
-            f"approval:{request['id']}",
-            after={
-                "approvalId": request["id"],
-                "state": request["state"],
-                "round": int(request.get("round") or 0),
-            },
-        )
+    async def _record_decision(
+        self,
+        ctx: TenantContext,
+        request: dict[str, Any],
+        action: str,
+        decision: dict[str, Any] | None = None,
+    ):
+        after: dict[str, Any] = {
+            "approvalId": request["id"],
+            "state": request["state"],
+            "round": int(request.get("round") or 0),
+        }
+        if decision is not None and decision.get("method"):
+            after.update(
+                method=decision["method"],
+                exportTargets=list(decision.get("exportTargets") or []),
+                assetIds=list(self._frozen(request)),
+            )
+        await self.deps.writer.record(ctx, action, f"approval:{request['id']}", after=after)
 
     async def _after_decision(self, ctx: TenantContext, request: dict[str, Any], action: str):
         state = request["state"]
@@ -845,13 +899,13 @@ class ApprovalService:
             return request, etag  # partial seal: never commit a subset
         records = [by_asset[a] for a in marker["assetIds"]]
         decision = (records[0].get("decisions") or [])[-1:] or []
-        approve = next((d for d in decision if d.get("action") == "seller_approve"), None)
+        approve = next((d for d in decision if d.get("action") in (APPROVE, LEGACY_APPROVE)), None)
         if approve is None:
             return request, etag
         at = records[0]["sealedAt"]
         restored = {
             "decisionId": f"d-{ulid()}",
-            "action": "seller_approve",
+            "action": APPROVE,
             "fromState": request["state"],
             "toState": "approved",
             "round": nxt,
@@ -860,6 +914,10 @@ class ApprovalService:
             "actorRole": approve.get("actorRole") or "owner",
             "at": approve.get("at") or at,
         }
+        if approve.get("method"):
+            restored.update(
+                method=approve["method"], exportTargets=list(approve.get("exportTargets") or [])
+            )
         request["decisions"] = [*(request.get("decisions") or []), restored]
         request["assets"] = [
             a for a in request.get("assets") or [] if int(a.get("round") or 0) != nxt
@@ -894,7 +952,7 @@ class ApprovalService:
             found = await self._load(ctx, request["id"])
             return found
         logger.warning("approval %s recovered after an interrupted seal", request["id"])
-        await self._record_decision(ctx, request, "approval.seller_approved")
+        await self._record_decision(ctx, request, "approval.approved_by_export", restored)
         return await self._apply_effects(ctx, request, etag)
 
     # Clearances -------------------------------------------------------------------------------

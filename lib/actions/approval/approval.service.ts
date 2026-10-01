@@ -8,6 +8,8 @@ import {
   CLEARANCE_RULE_ID_PATTERN,
   DECISION_REQUEST_ACTIONS,
   type DecisionRequestAction,
+  EXPORT_METHODS,
+  type ExportMethod,
   FINDING_FINGERPRINT_PATTERN,
   REASON_ID_PATTERN,
 } from "@/lib/types/approval";
@@ -86,7 +88,20 @@ export function sanitizeDecision(input: unknown): ApprovalDecisionRequest {
     decision.reasonChips = chips;
     if (note) decision.note = note;
   }
-  if (action === "seller_approve") {
+  if (action === "approve_by_export") {
+    if (typeof raw.method !== "string" || !(EXPORT_METHODS as readonly string[]).includes(raw.method)) {
+      throw new ActionError("APPROVAL_METHOD_REQUIRED", "Export method required", {
+        allowed: [...EXPORT_METHODS],
+      });
+    }
+    decision.method = raw.method as ExportMethod;
+    const targets = uniqueIds(
+      raw.composedAssetIds,
+      COMPOSED_ASSET_ID_PATTERN,
+      APPROVAL_LIMITS.acknowledgements.maxItems,
+      "composedAssetIds",
+    );
+    if (targets.length > 0) decision.composedAssetIds = targets;
     const acks = uniqueIds(
       raw.acknowledgeSafetyReview,
       COMPOSED_ASSET_ID_PATTERN,

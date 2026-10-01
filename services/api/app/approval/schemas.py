@@ -17,13 +17,15 @@ class _Body(BaseModel):
 
 
 class DecisionRequest(_Body):
-    action: Literal["withdraw", "seller_approve", "seller_revise"]
+    action: Literal["withdraw", "approve_by_export", "seller_revise"]
     etag: str = Field(max_length=80)
     round: int = Field(ge=0)
     comment: str | None = Field(default=None, max_length=200)
     reasonChips: list[ChipId] | None = Field(default=None, max_length=10)
     note: str | None = Field(default=None, max_length=200)
     acknowledgeSafetyReview: list[ComposedId] | None = Field(default=None, max_length=20)
+    method: Literal["download", "zip", "share"] | None = None
+    composedAssetIds: list[ComposedId] | None = Field(default=None, max_length=20)
 
 
 class ClearanceRequest(_Body):

@@ -96,6 +96,10 @@ def build_approval(services: Any) -> ApprovalSlice:
         )
     )
     hooks.register("save_approval", SaveApprovalHookImpl(campaign_repo, service))
+    composer = getattr(services, "composer", None)
+    listing = getattr(composer, "listing_pack", None) if composer is not None else None
+    if listing is not None:
+        listing.readiness = service
     _wire_planner_ports(services, repo)
     campaign_deps = getattr(services, "campaign_deps", None)
     if campaign_deps is not None:

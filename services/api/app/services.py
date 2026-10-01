@@ -87,8 +87,6 @@ from app.tenancy.repository import (
     UserRepository,
 )
 from app.tenancy.service import TenancyService
-from app.voice.repository import VoiceRepository
-from app.voice.speech_client import SpeechTranscriber
 
 logger = logging.getLogger(__name__)
 
@@ -134,8 +132,6 @@ class Services:
     guardian_evidence: Any = None
     guardian_read: Any = None
     guardian_embed: Any = None
-    voice_repo: VoiceRepository | None = None
-    speech: SpeechTranscriber | None = None
     # Feature 008: rules pack store (Cosmos `rules_packs`), UMKM playbook retriever and the
     # "Tanya aturan" ask service. No store keeps the 006 default rules hook.
     rules_store: PackStore | None = None
@@ -221,8 +217,6 @@ class Services:
         self._wire_rules()
         self.guardian: Any = None
         self._wire_guardian()
-        self.voice: Any = None
-        self._wire_voice()
         self.planner: Planner | None = None
         if self.planner_repo is not None:
             # Feature 014: calendar and settings work alone; plans need the campaign engine.
@@ -478,42 +472,6 @@ class Services:
             self.run_repo,
         )
 
-    def _wire_voice(self) -> None:
-        """Feature 015: the voice brief slice (drafts, consent, Speech, screening, mapping). The
-        mapping reuses the 006 agents; the admission check is exposed to the campaign kind."""
-        if self.voice_repo is None:
-            return
-        from app.voice.config import load_voice_config
-        from app.voice.consent import VoiceConsentService
-        from app.voice.limits import VoiceLimits
-        from app.voice.mapping import BriefMapper
-        from app.voice.screening import TranscriptScreening
-        from app.voice.service import VoiceBriefService
-
-        config = load_voice_config(str(self.settings.voice_config_path))
-        deps = self.campaign_deps
-        mapper = (
-            BriefMapper(deps.agents, timeout=config.map_timeout_s, g3=deps.g3, usage=deps.usage)
-            if deps is not None
-            else None
-        )
-        self.voice = VoiceBriefService(
-            config=config,
-            enabled=self.settings.voice_brief_enabled,
-            repo=self.voice_repo,
-            speech=self.speech,
-            screening=TranscriptScreening(self.gate, self.settings.g1_timeout_seconds),
-            mapper=mapper,
-            consent=VoiceConsentService(config, self.voice_repo, self.audit),
-            limits=VoiceLimits(config.limits),
-            audit=self.audit,
-            usage=self.image_usage,
-            campaign=deps,
-            speech_location_label=self.settings.speech_location_label,
-        )
-        if deps is not None:
-            deps.voice = self.voice
-
     def _wire_approval(self) -> None:
         """Feature 010: approval service, audit viewer and the save and approval hook."""
         from app.approval.wiring import build_approval
@@ -541,7 +499,6 @@ class Services:
         from app.library.search.client import AzureLibrarySearchIndex
         from app.library.storage import BlobLibraryStore
         from app.planner.repository import CosmosPlannerRepository
-        from app.voice.repository import CosmosVoiceRepository
 
         db = CosmosDb.connect(settings)
         content_safety = None
@@ -580,17 +537,6 @@ class Services:
             mcp_public_keys = KeyVaultPublicKeys(settings.mcp_signer_key_id)
         else:
             logger.warning("MCP_SIGNER_KEY_ID not set; the workflow uses in-process tools only")
-        speech = None
-        if settings.azure_speech_endpoint:
-            from app.voice.speech_client import AzureSpeechClient
-
-            speech = AzureSpeechClient(
-                settings.azure_speech_endpoint,
-                api_version=settings.speech_api_version,
-                endpoint_label=settings.speech_location_label,
-            )
-        else:
-            logger.warning("AZURE_SPEECH_ENDPOINT not set; the voice brief is disabled")
         image_usage = CosmosUsageRepository(db["usage_ledger"])
         playbook, playbook_ask = None, None
         try:
@@ -657,8 +603,6 @@ class Services:
             guardian_evidence=AzureEvidenceStore(settings, candidate_storage),
             guardian_read=guardian_read,
             guardian_embed=guardian_embed,
-            voice_repo=CosmosVoiceRepository(db["voice_briefs"], db["tenants"]),
-            speech=speech,
             rules_store=PackStore(CosmosPackRepository(db["rules_packs"])),
             playbook=playbook,
             playbook_ask=playbook_ask,
@@ -692,7 +636,6 @@ class Services:
             self.mcp_signer,
             getattr(self.gate, "client", None),
             getattr(self.campaign_agents, "chat", None),
-            self.speech,
             self.playbook,
             self.playbook_ask,
         ]

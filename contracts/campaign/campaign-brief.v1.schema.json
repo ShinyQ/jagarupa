@@ -242,10 +242,6 @@
       "type": "boolean",
       "default": true
     },
-    "voiceBriefId": {
-      "type": "string",
-      "pattern": "^vb-[0-9A-Za-z]{10,40}$"
-    },
     "candidateCount": {
       "type": "integer",
       "enum": [

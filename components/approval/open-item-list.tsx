@@ -37,6 +37,7 @@ export function OpenItemList({
   onToggleAck,
   onConfirm,
   disabled,
+  showAck = true,
 }: {
   items: OpenItem[];
   assets: EligibleAsset[];
@@ -45,6 +46,8 @@ export function OpenItemList({
   onToggleAck: (composedAssetId: string, checked: boolean) => void;
   onConfirm: (item: OpenItem) => void;
   disabled: boolean;
+  /** The acknowledgement is given in the export action sheet (009), not on the result screen. */
+  showAck?: boolean;
 }) {
   const t = useTranslations("approval");
   const { findingNote } = useCampaignText();
@@ -103,7 +106,7 @@ export function OpenItemList({
                   ) : null}
                 </>
               ) : null}
-              {safety && item.composedAssetId ? (
+              {safety && showAck && item.composedAssetId ? (
                 <Checkbox
                   className="min-h-11"
                   label={t("panel.safetyAck")}

@@ -750,7 +750,7 @@
     "TIMEOUT": "The request took too long. Please try again.",
     "INTERNAL": "Something went wrong on our side. Try again in a moment.",
     "CHANNEL_CHECK_UNAVAILABLE": "The channel check is unavailable right now. Try again in a moment.",
-    "EXPORT_LOCKED": "Download and sharing unlock after approval.",
+    "EXPORT_LOCKED": "This file cannot be downloaded or shared yet.",
     "EXPORT_NOTHING_EXPORTABLE": "No file can be downloaded yet.",
     "CHANNEL_UNKNOWN": "Unknown channel.",
     "IMAGE_TOO_LARGE": "The image is too large (8 MB max).",
@@ -760,21 +760,6 @@
     "GUARDIAN_REPORT_UNAVAILABLE": "The check result is not ready yet. Wait until the image has been checked.",
     "GUARDIAN_EVIDENCE_NOT_FOUND": "The comparison image was not found.",
     "GUARDIAN_CONFIG_INVALID": "The check settings are not valid. Our team is on it.",
-    "VOICE_DISABLED": "Voice brief is turned off. Please type instead.",
-    "VOICE_CONSENT_REQUIRED": "Please accept the voice brief notice first.",
-    "VOICE_CONSENT_VERSION": "The voice brief notice was updated. Please read and accept it again.",
-    "VOICE_LIMIT_REACHED": "The voice brief limit is reached. Wait a moment or try tomorrow.",
-    "VOICE_FORMAT_UNSUPPORTED": "This recording format is not supported. Try recording again.",
-    "VOICE_TOO_LARGE": "The recording is too large. Try a shorter one.",
-    "VOICE_TOO_SHORT": "The recording is too short. Hold the button while you talk.",
-    "VOICE_TOO_LONG": "The recording is too long; at most 60 seconds.",
-    "VOICE_NO_SPEECH": "No voice could be heard.",
-    "SPEECH_UNAVAILABLE": "The voice service is busy. Try again shortly or type instead.",
-    "VOICE_SAMPLE_FORBIDDEN": "The sample voice is for demo accounts only.",
-    "VOICE_BRIEF_STATE": "This step is not possible right now. Reload and try again.",
-    "VOICE_MAPPING_FAILED": "The voice brief could not be built; please fill the form yourself. Your text is still there to copy.",
-    "VOICE_BRIEF_UNCONFIRMED": "Check the highlighted fields from the voice brief first.",
-    "VOICE_BRIEF_USED": "This voice brief was already used. Use Run again from this brief to repeat it.",
     "RULES_UNAVAILABLE": "The rules check is unavailable. Try again shortly or type instead.",
     "RULE_NOT_OVERRIDABLE": "This finding must be changed and cannot be confirmed.",
     "CONFIRMATION_REASON_INVALID": "That reason does not work. Pick one of the reasons, or write 10 to 300 characters for Other.",
@@ -818,10 +803,11 @@
     "APPROVAL_CONFLICT": "Another decision happened first. Reload and try again.",
     "APPROVAL_OPEN_ITEMS": "Some findings still need confirmation.",
     "APPROVAL_NO_ELIGIBLE_ASSETS": "No asset can be approved yet.",
-    "APPROVAL_STALE": "The asset changed. Check it again before approving.",
+    "APPROVAL_STALE": "The asset changed. Check it again before downloading or sharing.",
     "APPROVAL_COMMENT_REQUIRED": "Pick at least one reason, and keep notes within the limit.",
     "APPROVAL_NOT_APPLICABLE": "This result does not need approval.",
-    "APPROVAL_REVISION_INVALID": "The revision request does not match this brief."
+    "APPROVAL_REVISION_INVALID": "The revision request does not match this brief.",
+    "APPROVAL_METHOD_REQUIRED": "Choose download, ZIP or share to approve these assets."
   },
   "brand": {
     "title": "Brand",
@@ -2694,12 +2680,13 @@
       "not_available": "Not ready for approval"
     },
     "lock": {
-      "awaiting_approval": "Awaiting approval",
       "approval_withdrawn": "Approval withdrawn",
       "open_blocker": "A serious issue still needs fixing",
-      "missing": "File not available"
+      "missing": "File not available",
+      "approval_not_available": "This result needs no approval",
+      "not_eligible": "Cannot be downloaded or shared"
     },
-    "lockedNotice": "You can still see the previews. Download and sharing unlock once the result is approved.",
+    "lockedNotice": "You can still see the previews.",
     "status": {
       "composed": "Ready",
       "blocked": "On hold",
@@ -2762,7 +2749,8 @@
       "fallback": "The files are downloaded. Open WhatsApp and attach them.",
       "openWhatsApp": "Open WhatsApp",
       "failed": "The files could not be prepared. Please try again.",
-      "zipReady": "The ZIP is downloaded."
+      "zipReady": "The ZIP is downloaded.",
+      "approvesNote": "Downloading or sharing means you approve these assets."
     },
     "missing": {
       "title": "File not available",
@@ -2782,6 +2770,17 @@
       "file": "File: {fileName}",
       "close": "Close",
       "unavailable": "No guide for this channel yet."
+    },
+    "approveSheet": {
+      "title": "Check before you continue",
+      "body": "Resolve the items below. The download or share then continues and is recorded as your approval.",
+      "cancel": "Cancel",
+      "working": "Saving approval",
+      "continue": {
+        "download": "Approve and download",
+        "zip": "Approve and download ZIP",
+        "share": "Approve and share"
+      }
     }
   },
   "composer": {
@@ -3074,193 +3073,6 @@
       "highlight": "Show finding {n} on the image",
       "noRegion": "No mark on the image",
       "imageAlt": "Result image with finding marks"
-    }
-  },
-  "voice": {
-    "title": "Voice brief",
-    "unsupported": "Voice brief does not work in this browser yet. Please type the form instead.",
-    "disabled": "Voice brief is not available right now. Please type the form instead.",
-    "limitReached": "Today's voice brief limit is used up. Try again tomorrow, or type the form now.",
-    "typeInstead": "Type instead",
-    "locale": {
-      "label": "Spoken language",
-      "id-ID": "Bahasa Indonesia",
-      "en-US": "English"
-    },
-    "mic": {
-      "hold": "Hold to talk",
-      "example": "Describe your promo, for example: 12.12 promo for spicy chips, price 20 thousand.",
-      "startLabel": "Start recording a voice brief",
-      "stopLabel": "Stop and send"
-    },
-    "recording": {
-      "hint": "Release to send. Tap Cancel to start over.",
-      "limitSoon": "{left} seconds left, recording stops automatically.",
-      "cancel": "Cancel"
-    },
-    "steps": {
-      "sending": "Sending your voice...",
-      "transcribing": "Turning your voice into text...",
-      "screening": "Checking the words...",
-      "mapping": "Building the brief...",
-      "permission": "Asking for microphone access..."
-    },
-    "interrupted": {
-      "body": "Recording stopped because the screen locked or a call came in. Send what was recorded?",
-      "send": "Send",
-      "discard": "Discard"
-    },
-    "error": {
-      "retry": "Try sending again",
-      "again": "Record again",
-      "generic": "The voice brief did not work. Try again or type instead.",
-      "tips": "Hold the phone closer and find a quieter place."
-    },
-    "consent": {
-      "title": "Before you use voice brief",
-      "intro": "Please read this once:",
-      "points": {
-        "purpose": "Your voice is only used to turn it into text and then into brief fields.",
-        "audio": "The recording is sent to Azure AI Speech in {speechLocation} (United States) and deleted right after it becomes text. Recordings are never stored.",
-        "processing": "The text is processed by AI models in the United States and stored in Indonesia.",
-        "retention": "Text drafts are deleted automatically after 24 hours. When used for a promo, the text is kept with that promo.",
-        "people": "Do not mention other people's personal data, such as names or phone numbers.",
-        "withdraw": "You can turn voice brief off at any time in Settings."
-      },
-      "version": "Version {version}",
-      "later": "Not now",
-      "accept": "I agree"
-    },
-    "permission": {
-      "title": "Microphone permission denied",
-      "retry": "Try again",
-      "type": "Type instead",
-      "steps": {
-        "android": {
-          "1": "Tap the lock icon next to the site address.",
-          "2": "Open Permissions and turn on Microphone.",
-          "3": "Reload this page."
-        },
-        "ios": {
-          "1": "Open iPhone Settings, then Safari.",
-          "2": "Choose Microphone, then Allow.",
-          "3": "Come back here and reload the page."
-        },
-        "desktop": {
-          "1": "Click the lock icon next to the site address.",
-          "2": "Allow the microphone for this site.",
-          "3": "Reload this page."
-        }
-      }
-    },
-    "transcript": {
-      "lowWord": "This word may be misheard",
-      "lowConfidence": "Some words may be misheard, please check.",
-      "findingsLabel": "Findings in the text",
-      "quoted": "Words: \"{quote}\"",
-      "advice": "Advice, not legal certainty.",
-      "screenUnavailable": "The word check is unavailable. Tap Use this text again shortly, or type instead.",
-      "editLabel": "Text from your voice (you can edit it)",
-      "counter": "{count}/{max}",
-      "accept": "Use this text",
-      "rerecord": "Record again",
-      "resendOther": "Resend in the other language",
-      "discard": "Discard"
-    },
-    "blocked": {
-      "title": "This text cannot be used yet",
-      "reasons": {
-        "prompt_attack": "A sentence tells the system to ignore its rules. Remove it and try again.",
-        "real_person": "It names a famous or real person. Remove the name and try again.",
-        "competitor": "It names another brand. Remove the name and try again.",
-        "harm": "It has rude or harmful words. Change them and try again.",
-        "blocklist": "It has a forbidden word. Change it and try again.",
-        "generic": "Change the text and try again, or type instead."
-      }
-    },
-    "fields": {
-      "names": {
-        "product": "Product",
-        "goal": "Goal",
-        "occasion": "Occasion",
-        "occasionLabel": "Event name",
-        "promoType": "Promo type",
-        "percent": "Discount (%)",
-        "normalPriceIdr": "Normal price",
-        "promoPriceIdr": "Promo price",
-        "startDate": "Promo start",
-        "endDate": "Promo end",
-        "promoHeadline": "Promo headline",
-        "keyMessage": "Key message",
-        "channels": "Channels",
-        "facts": "Product facts",
-        "claims": "Claims",
-        "useStorePhotos": "Store photos",
-        "languages": "Copy languages",
-        "showHalalMark": "Halal logo",
-        "showRegistration": "Registration number",
-        "presetId": "Photo style",
-        "imageEngine": "Image engine"
-      },
-      "reasons": {
-        "none": "Clear",
-        "inferred": "Guessed from what you said, please check",
-        "low_confidence": "Not sure, please check",
-        "low_speech_confidence": "May be misheard, please check",
-        "ambiguous": "Can be read more than one way, please check",
-        "missing_required": "Required, not mentioned"
-      },
-      "quote": "From what you said: \"{quote}\"",
-      "replaceWith": "Change to: {value}?",
-      "confirmed": "Checked",
-      "edited": "Changed",
-      "confirm": "Correct",
-      "degraded": "The brief was built with the backup model; it is checked as usual.",
-      "chooseProduct": "Which product do you mean?",
-      "notReady": "photo not ready",
-      "productMissing": "This product is not in your Gallery yet. Pick a product in the form or add its photos to the Gallery first.",
-      "checkTitle": "Fields to check",
-      "fromSettings": "Filled from your settings: {fields}"
-    },
-    "notUsable": {
-      "title": "Cannot be used",
-      "real_person": "Famous or real people cannot be used.",
-      "second_product": "One promo covers one product. Make a separate promo for the other product.",
-      "publishing": "JagaRupa does not post for you. You can share the result yourself.",
-      "scene_description": "Backgrounds and mood come from the photo style, not from speech.",
-      "image_engine": "Pick the image engine in the form.",
-      "style_request": "Pick the photo style in the form.",
-      "halal_without_certificate": "The halal logo needs a valid halal certificate for this product in Brand.",
-      "registration_not_on_file": "This registration number is not in Brand yet.",
-      "too_many_items": "Too many items; the rest do not fit.",
-      "other": "Cannot be used in the brief yet."
-    },
-    "resume": {
-      "body": "Continue your earlier voice brief?",
-      "resume": "Continue",
-      "discard": "Discard"
-    },
-    "sample": {
-      "play": "Play sample voice"
-    },
-    "applied": {
-      "check": "The form is filled from your voice. Check the {count} highlighted fields first.",
-      "done": "The form is filled from your voice.",
-      "discard": "Discard voice brief",
-      "startBlocked": "Check the {count} highlighted fields first."
-    },
-    "settings": {
-      "title": "Voice brief",
-      "statusOn": "On (consent version {version}).",
-      "statusOff": "Off. Turn it on by tapping the microphone in the Studio.",
-      "privacy": "Recordings are processed by Azure AI Speech ({speechLocation}, United States) and deleted right away. Text drafts are stored in Indonesia for at most 24 hours.",
-      "failed": "Could not turn voice brief off. Try again.",
-      "withdraw": "Turn voice brief off",
-      "enableHint": "Unused voice brief drafts were deleted.",
-      "confirmTitle": "Turn voice brief off?",
-      "confirmBody": "Unused voice brief drafts will be deleted. You can turn it on again at any time.",
-      "cancel": "Cancel",
-      "confirm": "Turn off"
     }
   },
   "rules": {
@@ -4065,28 +3877,30 @@
       "run_not_succeeded": "The run did not finish well."
     },
     "actions": {
-      "seller_approve": "Approve",
+      "seller_approve": "Approved",
       "seller_revise": "Revise",
       "withdraw": "Withdraw",
       "confirm": "Confirm",
-      "superseded": "Replaced by revision"
+      "superseded": "Replaced by revision",
+      "approve_by_export": "Approved by download or share"
     },
     "panel": {
       "heading": "Check and approve",
       "summary": "{eligible} assets ready, {excluded} cannot be used",
-      "allClear": "All checks passed. Ready to approve.",
+      "allClear": "All checks passed. Ready to download or share.",
       "approvedAt": "Approved {date}",
       "loading": "Loading approval",
       "safetyAck": "I have looked at this asset and still want to use it",
-      "exportUnlocked": "Download and share are unlocked.",
+      "exportUnlocked": "Download and share again any time.",
       "history": "Decision history",
       "advice": "Advice, rule not verified",
-      "approving": "Saving approval",
       "loadError": "The approval could not be loaded.",
       "reloaded": "The approval was reloaded. Please check it again.",
       "eligibleHeading": "Assets to approve",
-      "revisionRequested": "You asked for a revision. This result can still be approved if its assets did not change.",
-      "openRevision": "Open the revision in the Studio"
+      "revisionRequested": "You asked for a revision. This result can still be downloaded or shared if its assets did not change.",
+      "openRevision": "Open the revision in the Studio",
+      "approvesOnExport": "Downloading or sharing means you approve these assets.",
+      "openPack": "Open the Listing Pack"
     },
     "openItems": {
       "heading": "Check these first",
@@ -4100,7 +3914,7 @@
       "missing": "Asset not ready",
       "blocker_finding": "Has a finding that cannot be skipped",
       "final_gate_missing": "Not checked by the Guardian yet",
-      "cannotApprove": "Cannot be approved"
+      "cannotApprove": "Cannot be downloaded or shared"
     },
     "clearance": {
       "title": "Confirm finding",
@@ -4134,7 +3948,7 @@
     },
     "blocked": {
       "open_items": "Resolve findings first",
-      "no_eligible_assets": "No asset can be approved yet",
+      "no_eligible_assets": "No asset can be downloaded or shared yet",
       "stale": "Assets changed, reload",
       "terminal": "The decision is final"
     },
@@ -4142,10 +3956,10 @@
       "empty": "No decisions yet.",
       "actor": "{name}, {role}, round {round}"
     },
-    "confirm": {
-      "title": "Approve these assets?",
-      "body": "{count, plural, one {# asset} other {# assets}} will be approved. You can download and share right after.",
-      "cancel": "Cancel"
+    "method": {
+      "download": "By downloading a file",
+      "zip": "By Download all (ZIP)",
+      "share": "By Share to WhatsApp"
     }
   },
   "revision": {

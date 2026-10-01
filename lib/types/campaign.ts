@@ -104,8 +104,6 @@ export type CampaignBrief = {
   styleReferenceAssetIds?: string[];
   /** 011: fill free style slots from approved campaigns of the brand (default true). */
   styleMemory?: boolean;
-  /** 015: voice brief the form was filled from (admission checks it). */
-  voiceBriefId?: string;
   /** 010: approval request this run revises (FR-014); set by the revision prefill. */
   revisionOf?: string;
 };

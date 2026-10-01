@@ -36,16 +36,24 @@ export type NotApplicableReason = "replay" | "no_composed_assets" | "run_not_suc
 
 export type ApprovalAllowedAction =
   | "withdraw"
-  | "seller_approve"
+  | "approve_by_export"
   | "seller_revise"
   | "superseded"
   | "confirm";
 
-export type DecisionAction = "withdraw" | "seller_approve" | "seller_revise" | "superseded";
+export type DecisionAction = "withdraw" | "approve_by_export" | "seller_revise" | "superseded";
 
-/** Actions the owner can submit through `POST /approvals/{id}/decisions`. */
-export const DECISION_REQUEST_ACTIONS = ["withdraw", "seller_approve", "seller_revise"] as const;
+/**
+ * Actions the owner can submit through `POST /approvals/{id}/decisions`.
+ * There is no separate approve step (user, 2026-09-30): `approve_by_export`
+ * is sent only by the export flow when she downloads, zips or shares.
+ */
+export const DECISION_REQUEST_ACTIONS = ["withdraw", "approve_by_export", "seller_revise"] as const;
 export type DecisionRequestAction = (typeof DECISION_REQUEST_ACTIONS)[number];
+
+/** The explicit export action that counted as the seller's approval. */
+export const EXPORT_METHODS = ["download", "zip", "share"] as const;
+export type ExportMethod = (typeof EXPORT_METHODS)[number];
 
 export type BlockedReason = "open_items" | "no_eligible_assets" | "stale" | "terminal";
 
@@ -100,6 +108,9 @@ export type ApprovalDecision = {
   comment?: string | null;
   reasonChips?: string[];
   note?: string | null;
+  /** approve_by_export only; null for workflowVersion 1 approvals. */
+  method?: ExportMethod | null;
+  exportTargets?: string[];
   acknowledgements?: DecisionAcknowledgement[];
   clearances?: string[];
 };
@@ -142,6 +153,8 @@ export type ApprovalDecisionRequest = {
   reasonChips?: string[];
   note?: string;
   acknowledgeSafetyReview?: string[];
+  method?: ExportMethod;
+  composedAssetIds?: string[];
 };
 
 /** approval-clearance.request.v1 (only `confirm` after the 2026-09-30 descope). */

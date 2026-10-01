@@ -48,7 +48,5 @@ class CampaignDeps:
     clock: Callable[[], float] = time.monotonic
     # Optional random source for preset rotation (tests pass a seeded one).
     rng: Any = None
-    # 015 voice brief service (admission check and provenance); None when voice is not wired.
-    voice: Any = None
     # 010 approval service (`brief.revisionOf` admission check); None when approval is not wired.
     approvals: Any = None

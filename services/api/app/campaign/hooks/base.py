@@ -155,7 +155,7 @@ class RulesResolution:
 
 @dataclass
 class ScanResult:
-    """Deterministic claims scan of free text (015 `RulesHook.scan_text`). `findings` are 008
+    """Deterministic claims scan of free text (`RulesHook.scan_text`). `findings` are 008
     `rule-finding.v1` dicts with `field: transcript`, `detector: deterministic`, `target: user`
     and `evidence.{quote, start, end}` character offsets into the scanned text."""
 
@@ -266,8 +266,8 @@ class RulesHook(Protocol):
         brand: BrandContext | None,
         product_category: str | None,
     ) -> ScanResult:
-        """015 (additive): claims lexicons of the tenant's resolved packs over free text (the
-        voice transcript). Optional for implementations: callers fall back to the default seed
+        """Claims lexicons of the tenant's resolved packs over free text (field
+        `transcript`). Optional for implementations: callers fall back to the default seed
         scan when a registered hook does not provide it."""
         ...
 

@@ -18,6 +18,7 @@ import {
 } from "@/lib/types/listing-pack";
 
 import { CheckStatus } from "./check-status";
+import { useExportApproval } from "./export-approval";
 import { FileFacts } from "./file-facts";
 import { MissingCard } from "./missing-card";
 import { PackPreview } from "./pack-preview";
@@ -65,6 +66,7 @@ export function ChannelCard({
   const t = useTranslations("listingPack");
   const te = useTranslations("errors");
   const [download, setDownload] = useState<DownloadState>({ kind: "idle" });
+  const ensureApproved = useExportApproval();
 
   if (card.status === "missing") return <MissingCard card={card} />;
 
@@ -75,6 +77,11 @@ export function ChannelCard({
   async function downloadFile() {
     if (!card.composedAssetId) return;
     setDownload({ kind: "working" });
+    const approval = await ensureApproved("download", [card.composedAssetId]);
+    if (!approval.ok) {
+      setDownload(approval.cancelled ? { kind: "idle" } : { kind: "error", error: approval.error });
+      return;
+    }
     const link = await getAssetLink(runId, card.composedAssetId, "download");
     if (!link.ok) {
       setDownload({ kind: "error", error: link.error });

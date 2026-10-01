@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "workflowVersion": 1,
+  "workflowVersion": 2,
   "states": [
     "pending_approval",
     "changes_requested",
@@ -13,7 +13,7 @@
   ],
   "actions": [
     {
-      "action": "seller_approve",
+      "action": "approve_by_export",
       "from": "pending_approval",
       "to": "approved",
       "roles": [
@@ -25,10 +25,16 @@
         "no_open_items",
         "hashes_current"
       ],
-      "demoAllowed": true
+      "demoAllowed": true,
+      "trigger": "export_action",
+      "methods": [
+        "download",
+        "zip",
+        "share"
+      ]
     },
     {
-      "action": "seller_approve",
+      "action": "approve_by_export",
       "from": "changes_requested",
       "to": "approved",
       "roles": [
@@ -40,7 +46,13 @@
         "no_open_items",
         "hashes_current"
       ],
-      "demoAllowed": true
+      "demoAllowed": true,
+      "trigger": "export_action",
+      "methods": [
+        "download",
+        "zip",
+        "share"
+      ]
     },
     {
       "action": "seller_revise",
@@ -111,7 +123,7 @@
   ],
   "policy": {
     "steps": [
-      "seller_decision"
+      "seller_export_approval"
     ]
   }
 }

@@ -24,7 +24,6 @@ import {
 import { APPROVAL_ID_PATTERN } from "@/lib/types/approval";
 import { MAX_STYLE_REFS } from "@/lib/types/campaign-library";
 import { ENGINE_ID_PATTERN } from "@/lib/types/images";
-import { VOICE_BRIEF_ID_PATTERN } from "@/lib/types/voice";
 import {
   FINGERPRINT_PATTERN,
   type MajorConfirmation,
@@ -292,9 +291,6 @@ export function sanitizeBrief(
   }
   if (raw.styleMemory !== undefined) {
     brief.styleMemory = bool(raw.styleMemory, "styleMemory");
-  }
-  if (raw.voiceBriefId !== undefined) {
-    brief.voiceBriefId = matching(VOICE_BRIEF_ID_PATTERN, raw.voiceBriefId, "voiceBriefId");
   }
   if (raw.revisionOf !== undefined) {
     brief.revisionOf = matching(APPROVAL_ID_PATTERN, raw.revisionOf, "revisionOf");

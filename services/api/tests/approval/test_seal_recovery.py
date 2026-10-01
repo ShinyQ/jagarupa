@@ -25,7 +25,7 @@ async def test_recover_completes_an_interrupted_approval(aenv, monkeypatch):
         await aenv.service.decide(
             aenv.ctx(),
             seeded["approvalId"],
-            {"action": "seller_approve", "etag": view["etag"], "round": 0},
+            {"action": "approve_by_export", "method": "zip", "etag": view["etag"], "round": 0},
         )
     monkeypatch.setattr(repo, "replace", original)
     sealed = [e for e in aenv.env.audit.entries if e["type"] == "asset_audit_record"]
@@ -53,7 +53,7 @@ async def test_seal_failure_never_commits(aenv, monkeypatch):
         await aenv.service.decide(
             aenv.ctx(),
             seeded["approvalId"],
-            {"action": "seller_approve", "etag": view["etag"], "round": 0},
+            {"action": "approve_by_export", "method": "zip", "etag": view["etag"], "round": 0},
         )
     stored, _ = await aenv.service.deps.repo.get(aenv.ctx(), seeded["approvalId"])
     assert stored["state"] == "pending_approval"
@@ -78,7 +78,7 @@ async def test_partial_seal_is_never_committed_and_not_exported(aenv, monkeypatc
         await aenv.service.decide(
             aenv.ctx(),
             seeded["approvalId"],
-            {"action": "seller_approve", "etag": view["etag"], "round": 0},
+            {"action": "approve_by_export", "method": "zip", "etag": view["etag"], "round": 0},
         )
     monkeypatch.setattr(audit, "append", original)
     view = await aenv.view(TENANT_A, seeded["approvalId"])
@@ -86,7 +86,7 @@ async def test_partial_seal_is_never_committed_and_not_exported(aenv, monkeypatc
     view = await aenv.service.decide(
         aenv.ctx(),
         seeded["approvalId"],
-        {"action": "seller_approve", "etag": view["etag"], "round": 0},
+        {"action": "approve_by_export", "method": "zip", "etag": view["etag"], "round": 0},
     )
     assert view["state"] == "approved"
     export = await aenv.env.services.approval.viewer.export(aenv.ctx(), seeded["approvalId"])
@@ -108,7 +108,7 @@ async def test_post_commit_effects_are_retried_on_read(aenv, monkeypatch):
         await aenv.service.decide(
             aenv.ctx(),
             seeded["approvalId"],
-            {"action": "seller_approve", "etag": view["etag"], "round": 0},
+            {"action": "approve_by_export", "method": "zip", "etag": view["etag"], "round": 0},
         )
     monkeypatch.setattr(approved_assets, "mark_approved", original)
     assert not any(a.get("approved") for a in aenv.repo.of(TENANT_A, "composed_asset"))

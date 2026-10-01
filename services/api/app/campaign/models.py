@@ -148,7 +148,6 @@ class CampaignBrief(_Contract):
         default_factory=list, max_length=2
     )
     styleMemory: bool = True
-    voiceBriefId: str | None = Field(default=None, pattern=r"^vb-[0-9A-Za-z]{10,40}$")
     candidateCount: Literal[1, 2, 4] | None = None
     # 010 additive: approval request this brief revises (validated at admission).
     revisionOf: str | None = Field(default=None, pattern=r"^ap-[0-9A-Za-z]{10,40}$")

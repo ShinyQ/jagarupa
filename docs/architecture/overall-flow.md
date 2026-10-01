@@ -25,7 +25,7 @@ flowchart LR
     subgraph IN["Inputs"]
         A1["Seller photos<br/>(products, store, props)"]
         A2["Logo + 5 quick questions"]
-        A3["Brief<br/>(form or Bahasa voice)"]
+        A3["Brief<br/>(form)"]
         A4["Bank brand book PDF<br/>(enterprise tier)"]
     end
 
@@ -70,7 +70,7 @@ flowchart TD
     S2a -- "Yes" --> S3["Auto Brand Kit<br/>palette (code), fonts, tone,<br/>photo style, do/don't"]
     S3 --> S4{"Seller confirms kit card?"}
     S4 -- "Edit" --> S3
-    S4 -- "OK" --> S5["Create campaign<br/>brief (form or voice), SKU,<br/>channels, image engine (default gpt-image-2),<br/>estimated cost in IDR"]
+    S4 -- "OK" --> S5["Create campaign<br/>brief (form), SKU,<br/>channels, image engine (default gpt-image-2),<br/>estimated cost in IDR"]
     S5 --> S6["Live run timeline (SSE)<br/>agents, partial images, Guardian findings"]
     S6 --> S7["Pick 1 of 4 + reason chips"]
     S7 --> S8{"Approve?"}
@@ -304,8 +304,6 @@ flowchart LR
 | `connection` | Foundry connection `jr-mcp` on `jr-playbook-agent` (tool `jagarupa_campaigns`, approval `always`, denied by the 008 in-app client) | per-tenant key `mcp-key-<tenantId>` (only `t-umkm-busari` is placed in a connection) | the key mapping | the three read tools |
 
 Every tool call then takes the internal tool hop: the MCP server calls `POST {INTERNAL_API_URL}/internal/v1/tools/{tool}` over the Container Apps internal network with an Entra token of `id-jr-mcp` (accepted only from `API_TOOL_CALLER_OIDS`) and `X-JR-Tool-Tenant`, `X-JR-Tool-Caller-Class`, forwarding `X-JR-Tenant-Context` for workflow calls, and the api runs the same tenant-scoped services as the seller app (Search, Cosmos, Blob). If MCP is unavailable the workflow calls those services in process (`jagarupa.mcp.fallback=true`, alert A18).
-Voice brief (015): the recording goes browser > `ca-jr-web` > `ca-jr-api` > Speech fast transcription on `ai-jr-eus2-*` (East US 2, or the optional `spch-jr-*` in `locationSpeech`) and is dropped from memory right after; the transcript is screened (G1 + claims scan) and mapped by `chat` in East US 2; drafts live 24 h in Cosmos `voice_briefs` in Indonesia Central. No audio is stored anywhere.
-
 What stays in Indonesia: originals, final assets, Cosmos records, logs. What leaves: prompts and images processed by models (East US 2, Global Standard), pixels for embeddings and OCR (East US), index content in Sweden Central. A pilot needs UU PDP consent text and should switch text models to Data Zone US ([11-security-hardening-for-pilot](../deployment/11-security-hardening-for-pilot.md)).
 
 ---

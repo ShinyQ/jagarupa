@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jagarupa.dev/contracts/approval/approval-decision.request.v1.schema.json",
   "title": "Approval decision request v1",
-  "description": "POST /api/v1/approvals/{approvalId}/decisions body. Tenant and actor come from the session. Validation per action from approval-state-machine.v1.json. Flat.",
+  "description": "POST /api/v1/approvals/{approvalId}/decisions body. Tenant and actor come from the session. Validation per action from approval-state-machine.v1.json. approve_by_export is sent by the web export flow (009) when the seller taps download, Unduh semua (ZIP) or Bagikan ke WhatsApp while the request is not yet approved; it requires method. Flat.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -15,7 +15,7 @@
       "type": "string",
       "enum": [
         "withdraw",
-        "seller_approve",
+        "approve_by_export",
         "seller_revise"
       ]
     },
@@ -53,6 +53,25 @@
         "type": "string",
         "pattern": "^ca-[0-9A-Za-z]{10,40}$"
       }
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "download",
+        "zip",
+        "share"
+      ],
+      "description": "Required for approve_by_export: the export action that counts as the approval"
+    },
+    "composedAssetIds": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^ca-[0-9A-Za-z]{10,40}$"
+      },
+      "description": "approve_by_export: assets the export action targets (each must be eligible); the approval covers every eligible asset of the request"
     }
   }
 }

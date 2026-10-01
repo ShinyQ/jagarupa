@@ -42,7 +42,12 @@ async def test_owner_approval_seals_records_and_exports_on_dev():
             view = await services.approval.service.decide(
                 ctx,
                 view["approvalId"],
-                {"action": "seller_approve", "etag": view["etag"], "round": view["round"]},
+                {
+                    "action": "approve_by_export",
+                    "method": "zip",
+                    "etag": view["etag"],
+                    "round": view["round"],
+                },
             )
         assert view["state"] == "approved"
         assert all(a["auditRecordId"] for a in view["eligibleAssets"])
