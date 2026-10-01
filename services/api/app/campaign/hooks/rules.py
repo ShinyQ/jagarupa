@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Any
 
 import yaml
 
-from app.campaign.hooks.base import BrandContext, CopyRules, RulesResolution, ScanResult
+from app.campaign.hooks.base import BrandContext, CopyRules, RulesResolution
 from app.campaign.hooks.channel_provider import get_channel_pack_provider
 from app.campaign.models import CampaignBrief, Finding, PrecheckFinding
 
@@ -51,52 +51,6 @@ def matches(text: str, term: str) -> bool:
     return bool(term.strip()) and _pattern(term.strip()).search(text.lower()) is not None
 
 
-SEED_PACK_ID = "seed/campaign-rules"
-
-
-def find_spans(text: str, term: str) -> list[tuple[int, int]]:
-    """Character spans of `term` in `text` (case-insensitive, word boundaries)."""
-    if not term.strip():
-        return []
-    return [(m.start(), m.end()) for m in _pattern(term.strip()).finditer(text.lower())]
-
-
-def text_finding(
-    *,
-    rule_id: str,
-    severity: str,
-    message_key: str,
-    text: str,
-    span: tuple[int, int],
-    pack_id: str,
-    pack_version: int,
-    params: dict[str, Any] | None = None,
-) -> dict[str, Any]:
-    """One `rule-finding.v1` dict for a transcript match (field `transcript`)."""
-    start, end = span
-    quote = text[start:end]
-    fingerprint = hashlib.sha256(f"{rule_id}|{start}|{end}|{quote.lower()}".encode()).hexdigest()
-    return {
-        "ruleId": rule_id,
-        "severity": severity,
-        "ruleSeverity": severity,
-        "field": "transcript",
-        "messageKey": message_key,
-        "params": {"term": quote, **(params or {})},
-        "checkType": "text",
-        "detector": "deterministic",
-        "evidence": {"quote": quote, "start": start, "end": end},
-        "fixHintKey": message_key,
-        "fix": "input",
-        "target": "user",
-        "sourceCitations": [],
-        "packId": pack_id,
-        "packVersion": pack_version,
-        "verified": False,
-        "confirmable": severity == "MAJOR",
-        "fingerprint": fingerprint[:16],
-    }
-@lru_cache(maxsize=256)
 def _regex(pattern: str) -> re.Pattern[str]:
     return re.compile(pattern, re.IGNORECASE)
 
@@ -263,86 +217,6 @@ class DefaultRules:
         findings = self._scan(fields, brand, halal.get("status") in VALID_HALAL, brief)
         findings.extend(await self._blocklist(fields))
         return findings
-
-    async def scan_text(
-        self,
-        ctx: TenantContext,
-        text: str,
-        brand: BrandContext | None,
-        product_category: str | None,
-    ) -> ScanResult:
-        """Seed claim rules and brand banned groups over free text, with offsets."""
-        del ctx, product_category
-        seed = seed_rules()
-        halal_valid = ((brand.product if brand else {}) or {}).get("halal", {}).get(
-            "status"
-        ) in VALID_HALAL
-        version = int(seed.get("version") or 1)
-        findings: list[dict[str, Any]] = []
-        seen: set[tuple[str, int, int]] = set()
-
-        def add(rule_id: str, severity: str, key: str, span: tuple[int, int], **extra: Any) -> None:
-            if (rule_id, *span) in seen:
-                return
-            seen.add((rule_id, *span))
-            findings.append(
-                text_finding(
-                    rule_id=rule_id,
-                    severity=severity,
-                    message_key=key,
-                    text=text,
-                    span=span,
-                    pack_id=SEED_PACK_ID,
-                    pack_version=version,
-                    params=extra or None,
-                )
-            )
-
-        for rule in seed["rules"]:
-            if rule.get("when") == "halal_not_valid" and halal_valid:
-                continue
-            for term in [*rule["terms"].get("id", []), *rule["terms"].get("en", [])]:
-                for span in find_spans(text, term):
-                    add(rule["ruleId"], rule["severity"], rule["messageKey"], span)
-        for group, spec in ((brand.banned_groups if brand else {}) or {}).items():
-            if group in COPY_LEVEL_GROUPS:
-                continue
-            for term in [*(spec.get("id") or []), *(spec.get("en") or [])]:
-                for span in find_spans(text, term):
-                    add(
-                        group_rule_id(group),
-                        spec.get("severity", "MAJOR"),
-                        "findings.banned_term",
-                        span,
-                        group=group,
-                    )
-        findings.sort(key=lambda f: (f["evidence"]["start"], f["ruleId"]))
-        # Overlapping matches of one rule (for example "menyembuhkan" inside "menyembuhkan
-        # kanker") keep the longest span only.
-        kept: list[dict[str, Any]] = []
-        for finding in findings:
-            ev = finding["evidence"]
-            overlap = next(
-                (
-                    k
-                    for k in kept
-                    if k["ruleId"] == finding["ruleId"]
-                    and k["evidence"]["start"] < ev["end"]
-                    and ev["start"] < k["evidence"]["end"]
-                ),
-                None,
-            )
-            if overlap is None:
-                kept.append(finding)
-            elif ev["end"] - ev["start"] > (
-                overlap["evidence"]["end"] - overlap["evidence"]["start"]
-            ):
-                kept[kept.index(overlap)] = finding
-        packs = [{"packId": SEED_PACK_ID, "version": version}]
-        digest = hashlib.sha256(
-            "|".join(f["fingerprint"] for f in kept).encode() + SEED_PACK_ID.encode()
-        ).hexdigest()[:16]
-        return ScanResult(findings=kept[:20], pack_versions=packs, fingerprint=digest)
 
     async def copy_checks(
         self, ctx: TenantContext, copy: Any, brief: Any, brand: BrandContext
