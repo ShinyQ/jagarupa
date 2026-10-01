@@ -9,6 +9,9 @@ useDefault = true
 description = "Known non-secret fixtures"
 paths = [
   '''^services/api/tests/tenancy/test_blob_paths\.py$''',
+  # JR_AUTH_MODE=keys tests: fake keys (`key-of-<account>`, base64 of a test phrase), never real.
+  '''^services/api/tests/core/test_azure_auth\.py$''',
+  '''^infra/hooks/tests/test_auth_mode\.py$''',
   '''^specs/014-campaign-planner/contracts/examples/plan-estimate\.example\.json$''',
   # 014: repo copy of the same example estimate key (a hash of prices, not a credential).
   '''^contracts/planner/examples/plan-estimate\.example\.json$''',
