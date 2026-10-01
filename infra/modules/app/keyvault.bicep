@@ -7,15 +7,24 @@ param tenantId string
 param mcpApiKey string
 @secure()
 param authSessionSecret string
+@description('JR_AUTH_MODE=keys (dev-only, constitution XI): a separate access-policy vault kv-jr-{env}-{token5}-k, because a Contributor cannot switch the RBAC vault permission model')
+param accessPolicyMode bool = false
+@description('Access policies for accessPolicyMode: [{objectId, secrets: [...], keys: [...]}]')
+param accessPolicies array = []
 
 resource kv 'Microsoft.KeyVault/vaults@2023-07-01' = {
-  name: 'kv-jr-${envName}-${take(resourceToken, 5)}'
+  name: 'kv-jr-${envName}-${take(resourceToken, 5)}${accessPolicyMode ? '-k' : ''}'
   location: location
   tags: tags
   properties: {
     tenantId: tenantId
     sku: { family: 'A', name: 'standard' }
-    enableRbacAuthorization: true
+    enableRbacAuthorization: !accessPolicyMode
+    accessPolicies: [for p in (accessPolicyMode ? accessPolicies : []): {
+      tenantId: tenantId
+      objectId: p.objectId
+      permissions: { secrets: p.secrets, keys: p.keys, certificates: [] }
+    }]
     enableSoftDelete: true
     softDeleteRetentionInDays: 90
     publicNetworkAccess: 'Enabled'

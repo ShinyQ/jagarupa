@@ -28,6 +28,7 @@ import hashlib
 import os
 import sys
 import tempfile
+import time
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -73,6 +74,9 @@ def digests(path: Path) -> tuple[str, str]:
     return sha.hexdigest(), md5.hexdigest()
 
 
+DOWNLOAD_ATTEMPTS = 4
+
+
 def _download(url: str, dest: Path) -> Path:
     dest.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=f".{dest.name}.", dir=dest.parent)
@@ -95,7 +99,15 @@ def fetch(pin: ModelPin, home: Path, expected_sha256: str | None = None) -> Path
         print(f"{pin.name}: present, sha256 ok")
         return target
     print(f"{pin.name}: downloading {pin.url}")
-    tmp = _download(pin.url, target)
+    for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+        try:
+            tmp = _download(pin.url, target)
+            break
+        except (TimeoutError, OSError) as exc:
+            if attempt == DOWNLOAD_ATTEMPTS:
+                raise
+            print(f"{pin.name}: download attempt {attempt} failed ({type(exc).__name__}); retrying")
+            time.sleep(5 * attempt)
     sha, md5 = digests(tmp)
     if sha != expected or (expected_sha256 is None and md5 != pin.md5):
         tmp.unlink(missing_ok=True)

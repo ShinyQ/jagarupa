@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from jrhooks.azure import request
+from jrhooks.azure import request, with_vectorizer_key
 from jrhooks.steps._common import SEARCH_SCOPE, load_json, now, render, result
 
 API = "2026-04-01"
@@ -11,6 +11,7 @@ API = "2026-04-01"
 def run(ctx) -> dict:
     started = now()
     body = render(load_json("search/assets-idx.json"), {"AOAI": ctx.get("AZURE_OPENAI_ENDPOINT").rstrip("/")})
+    body = with_vectorizer_key(body, ctx.get("AZURE_AI_ACCOUNT_NAME"))
     url = f"{ctx.get('AZURE_SEARCH_ENDPOINT')}/indexes/assets-idx?api-version={API}"
     if getattr(ctx, "recreate_index", False):
         request("DELETE", url, SEARCH_SCOPE, ok_statuses=(404,))

@@ -3,6 +3,8 @@ param location string
 param envName string
 param resourceToken string
 param tags object
+@description('JR_AUTH_MODE=keys (dev-only, constitution XI): API keys accepted next to Entra ID')
+param allowLocalAuth bool = false
 
 resource search 'Microsoft.Search/searchServices@2025-05-01' = {
   name: 'srch-jr-${envName}-${resourceToken}'
@@ -15,7 +17,8 @@ resource search 'Microsoft.Search/searchServices@2025-05-01' = {
     partitionCount: 1
     hostingMode: 'Default'
     semanticSearch: 'free'
-    disableLocalAuth: true
+    disableLocalAuth: !allowLocalAuth
+    authOptions: allowLocalAuth ? { aadOrApiKey: { aadAuthFailureMode: 'http401WithBearerChallenge' } } : null
     publicNetworkAccess: 'enabled'
   }
 }

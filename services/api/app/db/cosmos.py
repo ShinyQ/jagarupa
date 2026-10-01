@@ -74,9 +74,10 @@ class CosmosDb:
     @classmethod
     def connect(cls, settings: Settings) -> CosmosDb:
         from azure.cosmos.aio import CosmosClient
-        from azure.identity.aio import DefaultAzureCredential
 
-        credential = DefaultAzureCredential()
+        from app.core.azure_auth import default_credential
+
+        credential = default_credential()
         client = CosmosClient(settings.azure_cosmos_endpoint, credential=credential)
         logger.info("Cosmos client ready (database=%s, keyless)", settings.azure_cosmos_database)
         return cls(client, credential, settings)

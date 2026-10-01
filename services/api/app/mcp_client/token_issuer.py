@@ -68,9 +68,9 @@ class KeyVaultSigner:
 
     def _cred(self) -> Any:
         if self._credential is None:
-            from azure.identity.aio import DefaultAzureCredential
+            from app.core.azure_auth import default_credential
 
-            self._credential = DefaultAzureCredential()
+            self._credential = default_credential()
         return self._credential
 
     async def key_id(self) -> str:
@@ -186,9 +186,9 @@ class KeyVaultPublicKeys:
         from azure.keyvault.keys.aio import KeyClient
 
         if self._credential is None:
-            from azure.identity.aio import DefaultAzureCredential
+            from app.core.azure_auth import default_credential
 
-            self._credential = DefaultAzureCredential()
+            self._credential = default_credential()
         vault, _, rest = kid.partition("/keys/")
         name, _, version = rest.partition("/")
         try:

@@ -45,9 +45,9 @@ class EntraTokenProvider:
 
     def __init__(self, audience: str, client_id: str = "", credential: Any = None) -> None:
         if credential is None:
-            from azure.identity import DefaultAzureCredential
+            from app.credentials import azure_credential
 
-            credential = DefaultAzureCredential(managed_identity_client_id=client_id or None)
+            credential = azure_credential(client_id)
         self._credential = credential
         self._scope = f"{audience.rstrip('/')}/.default"
         self._token = ""

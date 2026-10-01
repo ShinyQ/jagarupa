@@ -11,7 +11,8 @@ fields owned by the Smart Asset Library for documents of `kind: library`, additi
 
 Runner contract (002 `postprovision-step.schema.json`): `run(ctx) -> dict` StepResult. `ctx` may
 be a mapping or an object exposing `env` (provisioning outputs); values fall back to os.environ.
-Keyless: DefaultAzureCredential with the `Search Service Contributor` role of the operator.
+Auth comes from `jrhooks.azure.auth_headers`: the operator's Entra token (`Search Service
+Contributor`), or the Search admin key when JR_AUTH_MODE=keys (dev-only exception).
 """
 
 from __future__ import annotations
@@ -121,10 +122,11 @@ def _env(ctx: Any, key: str, default: str = "") -> str:
     return os.environ.get(key, default)
 
 
-def _request(method: str, url: str, token: str, body: dict[str, Any] | None = None) -> Any:
+def _request(method: str, url: str, headers: dict[str, str], body: dict[str, Any] | None = None) -> Any:
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method)
-    req.add_header("Authorization", f"Bearer {token}")
+    for name, value in headers.items():
+        req.add_header(name, value)
     req.add_header("Content-Type", "application/json")
     with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310 - https endpoint
         raw = resp.read()
@@ -152,11 +154,11 @@ def run(ctx: Any = None) -> dict[str, Any]:
     if not endpoint:
         return _result("skip", "AZURE_SEARCH_ENDPOINT not set", started)
     try:
-        from azure.identity import DefaultAzureCredential
+        from jrhooks.azure import SEARCH_SCOPE, auth_headers
 
-        token = DefaultAzureCredential().get_token("https://search.azure.com/.default").token
         url = f"{endpoint}/indexes('{index}')?api-version={api_version}"
-        current = _request("GET", url, token)
+        headers = auth_headers(url, SEARCH_SCOPE)
+        current = _request("GET", url, headers)
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return _result("fail", f"index {index} not found; run 002 step 20 first", started)
@@ -184,7 +186,10 @@ def run(ctx: Any = None) -> dict[str, Any]:
     if not changes:
         return _result("pass", "library fields already present", started, resource=index, changes=0)
     try:
-        _request("PUT", url, token, merged)
+        from jrhooks.azure import with_vectorizer_key
+
+        merged = with_vectorizer_key(merged, _env(ctx, "AZURE_AI_ACCOUNT_NAME"))
+        _request("PUT", url, headers, merged)
     except urllib.error.HTTPError as exc:
         return _result("fail", f"PUT index failed: HTTP {exc.code}", started, resource=index)
     return _result(

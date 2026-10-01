@@ -44,6 +44,16 @@ def account_name_from(settings: Settings) -> str:
     return host.split(".")[0]
 
 
+def sas_key_provider(settings: Settings, service: Any) -> Any:
+    """Per-blob SAS signer: cached user delegation key, or the account key in keys mode."""
+    if settings.keys_mode:
+        from app.core.azure_auth import storage_account_key
+        from app.tenancy.blob_paths import SharedKeySigner
+
+        return SharedKeySigner(storage_account_key(settings))
+    return _CachedKeyProvider(service)
+
+
 class _CachedKeyProvider:
     """Hands `issue_read_sas` a delegation key valid well past any 15 minute SAS."""
 
@@ -69,16 +79,17 @@ class BlobLibraryStore:
         self._settings = settings
         self._service = service
         self._credential: Any = None
-        self._keys: _CachedKeyProvider | None = None
+        self._keys: Any = None
 
     def _client(self) -> Any:
         if self._service is None:
             if not self._settings.azure_storage_blob_endpoint:
                 raise JrError("INTERNAL_ERROR", "AZURE_STORAGE_BLOB_ENDPOINT is not set.")
-            from azure.identity.aio import DefaultAzureCredential
             from azure.storage.blob.aio import BlobServiceClient
 
-            self._credential = DefaultAzureCredential()
+            from app.core.azure_auth import blob_credential
+
+            self._credential = blob_credential(self._settings)
             self._service = BlobServiceClient(
                 self._settings.azure_storage_blob_endpoint, credential=self._credential
             )
@@ -128,7 +139,7 @@ class BlobLibraryStore:
         loc = BlobLocation(ref.container, ref.blob)
         assert_owned(ctx, loc)
         if self._keys is None:
-            self._keys = _CachedKeyProvider(self._client())
+            self._keys = sas_key_provider(self._settings, self._client())
         sas = await issue_read_sas(
             ctx,
             loc,
@@ -143,7 +154,9 @@ class BlobLibraryStore:
         if self._service is not None:
             await self._service.close()
         if self._credential is not None:
-            await self._credential.close()
+            from app.core.azure_auth import close_credential
+
+            await close_credential(self._credential)
 
 
 def linkable(asset: LibraryAsset) -> bool:

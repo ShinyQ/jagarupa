@@ -54,6 +54,8 @@ class BflProvider(BaseAdapter):
         return self._http
 
     async def _headers(self) -> dict[str, str]:
+        if self.api_key:
+            return {"api-key": self.api_key, "Content-Type": "application/json"}
         return {"Authorization": f"Bearer {await self.token()}", "Content-Type": "application/json"}
 
     def _url(self) -> str:

@@ -121,6 +121,7 @@ class BaseAdapter:
         request_style: dict[str, Any],
         token: TokenProvider,
         timeout: float,
+        api_key: str | None = None,
     ) -> None:
         self.engine_id = caps.engine_id
         self._caps = caps
@@ -129,6 +130,8 @@ class BaseAdapter:
         self.style = request_style
         self.token = token
         self.timeout = timeout
+        # JR_AUTH_MODE=keys only: the account key replaces the bearer token.
+        self.api_key = api_key
 
     def capabilities(self) -> ImageCapabilities:
         return self._caps

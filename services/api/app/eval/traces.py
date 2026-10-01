@@ -73,9 +73,9 @@ class LogAnalyticsClient:
         import httpx
 
         if self._credential is None:
-            from azure.identity.aio import DefaultAzureCredential
+            from app.core.azure_auth import default_credential
 
-            self._credential = DefaultAzureCredential()
+            self._credential = default_credential()
         if self._http is None:
             self._http = httpx.AsyncClient(timeout=TIMEOUT_S)
         token = await self._credential.get_token(SCOPE)

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 import httpx
 
+from app.core.azure_auth import auth_headers
 from app.library.ai.limits import model_slot
 
 if TYPE_CHECKING:
@@ -40,13 +41,13 @@ class VisionImageEmbedder:
         self._client = client or httpx.AsyncClient(timeout=timeout)
 
     async def embed_image(self, image: bytes) -> list[float]:
-        token = await self._credential.get_token(SCOPE)
+        auth = await auth_headers(self._credential, SCOPE)
         async with model_slot():
             response = await self._client.post(
                 self._url,
                 content=image,
                 headers={
-                    "Authorization": f"Bearer {token.token}",
+                    **auth,
                     "Content-Type": "application/octet-stream",
                 },
             )

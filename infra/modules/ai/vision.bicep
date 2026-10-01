@@ -2,6 +2,8 @@
 param location string
 param resourceToken string
 param tags object
+@description('JR_AUTH_MODE=keys (dev-only, constitution XI): local (key) auth on')
+param allowLocalAuth bool = false
 
 resource account 'Microsoft.CognitiveServices/accounts@2025-06-01' = {
   name: 'ai-jr-eus-${resourceToken}'
@@ -11,7 +13,7 @@ resource account 'Microsoft.CognitiveServices/accounts@2025-06-01' = {
   sku: { name: 'S0' }
   properties: {
     customSubDomainName: 'ai-jr-eus-${resourceToken}'
-    disableLocalAuth: true
+    disableLocalAuth: !allowLocalAuth
     publicNetworkAccess: 'Enabled'
     networkAcls: { defaultAction: 'Allow' }
   }

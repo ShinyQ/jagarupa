@@ -919,9 +919,45 @@ bun run dev
 
 Open `http://localhost:3000/login`, fill the email form ("Masuk dengan email") and sign in. The seller lands on `/app`, the operator on `/ops/health`. Five failed attempts per email or client address lock that key for 15 minutes (api restart clears it; the api runs one replica). Every attempt is audited as `auth.password_login` in the `_platform` audit partition with a hashed email.
 
+#### E2a. Local run in keys mode (dev only, while issue #30 is open)
+
+Without data-plane roles your own `az login` cannot call Foundry, Vision, Content Safety, Search or Blob, so image generation fails locally. While `dev` runs with `JR_AUTH_MODE=keys` (constitution XI v2.3.0), pull the keys into the gitignored `services/api/.env` (never commit, paste or log them). Cosmos and Key Vault keep using your Entra login.
+
+```bash
+cd services/api
+RG=RG-RnD-JagaRupa
+{
+  echo "JR_AUTH_MODE=keys"
+  echo "AZURE_AI_API_KEY=$(az cognitiveservices account keys list -g $RG -n "$(azd env get-value AZURE_AI_ACCOUNT_NAME)" --query key1 -o tsv)"
+  echo "AZURE_VISION_API_KEY=$(az cognitiveservices account keys list -g $RG -n "$(azd env get-value AZURE_VISION_ACCOUNT_NAME)" --query key1 -o tsv)"
+  echo "AZURE_SEARCH_API_KEY=$(az search admin-key show -g $RG --service-name "$(azd env get-value AZURE_SEARCH_NAME)" --query primaryKey -o tsv)"
+  echo "AZURE_STORAGE_ACCOUNT_KEY=$(az storage account keys list -g $RG -n "$(azd env get-value AZURE_STORAGE_ACCOUNT_NAME)" --query '[0].value' -o tsv)"
+} >> .env
+git check-ignore -q .env && echo "ok: .env is gitignored"
+```
+
+`APP_ENV` must be `development`, `dev` or `local` (the api refuses `keys` anywhere else). The UMKM playbook (Foundry IQ and `jr-playbook-agent`) stays off in keys mode; everything else, including campaign runs, works. Delete these lines once #30 lands.
+
+#### E2b. Switch `dev` back to identity (after the Owner grant of issue #30)
+
+```bash
+azd env set JR_AUTH_MODE identity
+azd env set JR_DEPLOY_ROLE_ASSIGNMENTS true   # or JR_RBAC_READY true after grant-rbac.sh
+azd provision                                  # local auth off again, RBAC vault back, ACR admin off
+azd deploy --all
+# then rotate the keys that were exposed to the apps:
+az cognitiveservices account keys regenerate -g RG-RnD-JagaRupa -n "$(azd env get-value AZURE_AI_ACCOUNT_NAME)" --key-name key1
+az cognitiveservices account keys regenerate -g RG-RnD-JagaRupa -n "$(azd env get-value AZURE_VISION_ACCOUNT_NAME)" --key-name key1
+az search admin-key renew -g RG-RnD-JagaRupa --service-name "$(azd env get-value AZURE_SEARCH_NAME)" --key-kind primary
+az storage account keys renew -g RG-RnD-JagaRupa -n "$(azd env get-value AZURE_STORAGE_ACCOUNT_NAME)" --key primary
+az acr credential renew -n "$(azd env get-value AZURE_CONTAINER_REGISTRY_NAME)" --password-name password
+```
+
+The keys-mode vault `kv-jr-dev-{token5}-k` stays (Bicep is incremental); copy anything you still need (for example `seed-password-*`) into the RBAC vault, then delete it with `az keyvault delete` and remove the local `.env` key lines.
+
 ### E3. Deployed `dev`
 
-Bicep sets `PASSWORD_LOGIN_ENABLED=true` on `ca-jr-web` and `ca-jr-api` when `environmentName` is `dev` (or `JR_PASSWORD_LOGIN_ENABLED=true`). Add `u-g2e2l5huidrz5d3d7u3leyodqe` to `JR_PLATFORM_OPS_ALLOWLIST` (azd env and GitHub variable) for the operator account. Sign in at `https://ca-jr-web.<env-domain>.indonesiacentral.azurecontainerapps.io/login` once the real images are deployed (until the RBAC grant lands the apps run placeholder images).
+Bicep sets `PASSWORD_LOGIN_ENABLED=true` on `ca-jr-web` and `ca-jr-api` when `environmentName` is `dev` (or `JR_PASSWORD_LOGIN_ENABLED=true`). Add `u-g2e2l5huidrz5d3d7u3leyodqe` to `JR_PLATFORM_OPS_ALLOWLIST` (azd env and GitHub variable) for the operator account. Sign in at `https://ca-jr-web.happyfield-dd2bf630.indonesiacentral.azurecontainerapps.io/login`. Until the RBAC grant of issue #30 lands, `dev` runs with `JR_AUTH_MODE=keys` (E2a, E2b): ACR admin user and account keys in Container App secrets instead of AcrPull and data-plane roles.
 
 ## Alignment with 00-conventions and open items
 

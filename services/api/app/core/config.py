@@ -12,7 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 
-from pydantic import AliasChoices, Field, field_validator, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
@@ -23,6 +23,8 @@ DEMO_USER_ID = "u-demo"
 CHAT_EFFORTS = {"low", "medium", "high", "xhigh"}
 SOL_EFFORTS = {"low", "medium", "high"}
 FORBIDDEN_MODEL = "gpt-6-astra"
+AUTH_MODES = {"identity", "keys"}
+KEYS_MODE_ENVS = {"dev", "development", "local"}
 
 
 def _csv(value: str) -> list[str]:
@@ -50,6 +52,17 @@ class Settings(BaseSettings):
 
     # Blob Storage (keyless)
     azure_storage_blob_endpoint: str = ""
+
+    # Data-plane auth mode (constitution XI, v2.3.0 dev-only exception, issue #30). `identity`
+    # (default) is keyless everywhere. `keys` is allowed only for APP_ENV dev, development or
+    # local while the Owner RBAC grant is pending: Foundry, Vision, Content Safety, Search and
+    # Blob use the keys below (Container App secrets or a gitignored .env); Cosmos and Key Vault
+    # stay Entra ID. Keys are SecretStr so they never show up in logs or reprs.
+    jr_auth_mode: str = Field(default="identity", alias="JR_AUTH_MODE")
+    azure_ai_api_key: SecretStr | None = None
+    azure_vision_api_key: SecretStr | None = None
+    azure_search_api_key: SecretStr | None = None
+    azure_storage_account_key: SecretStr | None = None
 
     # Web caller trust (research R1)
     azure_tenant_id: str = ""
@@ -239,6 +252,23 @@ class Settings(BaseSettings):
         if value not in {"chat", "kb-model"}:
             raise ValueError("PLAYBOOK_AGENT_MODEL must be 'chat' or 'kb-model' (FR-080)")
         return value
+
+    @model_validator(mode="after")
+    def _auth_mode(self) -> Settings:
+        mode = (self.jr_auth_mode or "identity").strip().lower()
+        if mode not in AUTH_MODES:
+            raise ValueError(f"JR_AUTH_MODE must be one of {sorted(AUTH_MODES)}")
+        if mode == "keys" and self.app_env.strip().lower() not in KEYS_MODE_ENVS:
+            raise ValueError(
+                "JR_AUTH_MODE=keys is a dev-only exception (constitution XI); "
+                f"APP_ENV must be one of {sorted(KEYS_MODE_ENVS)}"
+            )
+        self.jr_auth_mode = mode
+        return self
+
+    @property
+    def keys_mode(self) -> bool:
+        return self.jr_auth_mode == "keys"
 
     @model_validator(mode="after")
     def _no_astra(self) -> Settings:

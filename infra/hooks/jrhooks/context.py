@@ -89,6 +89,11 @@ class Context:
         """ARM role assignments exist: created by Bicep, or by an Owner with grant-rbac.sh."""
         return self.flag("JR_DEPLOY_ROLE_ASSIGNMENTS", False) or self.flag("JR_RBAC_READY", False)
 
+    @property
+    def keys_mode(self) -> bool:
+        """JR_AUTH_MODE=keys: dev-only key auth while the Owner RBAC grant is pending (issue #30)."""
+        return self.get("JR_AUTH_MODE", "identity").strip().lower() == "keys" and self.env_name == "dev"
+
 
 def azd_env_values() -> dict[str, str]:
     try:

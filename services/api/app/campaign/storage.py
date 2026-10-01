@@ -77,10 +77,11 @@ class AzureCandidateStorage:
         if self._service is None:
             if not self._settings.azure_storage_blob_endpoint:
                 raise JrError("INTERNAL_ERROR", "AZURE_STORAGE_BLOB_ENDPOINT is not set.")
-            from azure.identity.aio import DefaultAzureCredential
             from azure.storage.blob.aio import BlobServiceClient
 
-            self._credential = DefaultAzureCredential()
+            from app.core.azure_auth import blob_credential
+
+            self._credential = blob_credential(self._settings)
             self._service = BlobServiceClient(
                 self._settings.azure_storage_blob_endpoint, credential=self._credential
             )
@@ -123,12 +124,12 @@ class AzureCandidateStorage:
         return await self._download(loc)
 
     async def read_link(self, ctx: TenantContext, ref: str) -> tuple[str, str]:
-        from app.library.storage import _CachedKeyProvider, account_name_from
+        from app.library.storage import account_name_from, sas_key_provider
         from app.tenancy.blob_paths import issue_read_sas
 
         loc = location(ctx, ref)
         if self._keys is None:
-            self._keys = _CachedKeyProvider(self._client())
+            self._keys = sas_key_provider(self._settings, self._client())
         sas = await issue_read_sas(
             ctx,
             loc,
@@ -159,4 +160,6 @@ class AzureCandidateStorage:
         if self._service is not None:
             await self._service.close()
         if self._credential is not None:
-            await self._credential.close()
+            from app.core.azure_auth import close_credential
+
+            await close_credential(self._credential)

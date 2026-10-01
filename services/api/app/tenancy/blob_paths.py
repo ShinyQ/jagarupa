@@ -1,7 +1,9 @@
 """Tenant-scoped Blob paths and per-blob read SAS (FR-020, research R6).
 
 Every blob of a tenant lives at `<container>/<tenantId>/<relative>`. SAS tokens are user delegation
-SAS for one blob, read only, at most 15 minutes, issued only after the tenant prefix check.
+SAS for one blob, read only, at most 15 minutes, issued only after the tenant prefix check. With
+JR_AUTH_MODE=keys (dev-only exception, constitution XI) the same per-blob read SAS is signed with
+the account key instead (`SharedKeySigner`); scope, permission and lifetime are unchanged.
 """
 
 from __future__ import annotations
@@ -59,12 +61,26 @@ class DelegationKeyProvider(Protocol):
         """Matches `azure.storage.blob.aio.BlobServiceClient.get_user_delegation_key`."""
 
 
+class SharedKeySigner:
+    """Signs per-blob SAS with the storage account key (JR_AUTH_MODE=keys only)."""
+
+    def __init__(self, account_key: str) -> None:
+        self._account_key = account_key
+
+    @property
+    def account_key(self) -> str:
+        return self._account_key
+
+    def __repr__(self) -> str:
+        return "SharedKeySigner(***)"
+
+
 async def issue_read_sas(
     ctx: TenantContext,
     location: BlobLocation,
     *,
     account_name: str,
-    key_provider: DelegationKeyProvider,
+    key_provider: DelegationKeyProvider | SharedKeySigner,
     minutes: int = SAS_MAX_MINUTES,
 ) -> str:
     """Return a read-only SAS URL query string for one blob of the active tenant."""
@@ -74,13 +90,17 @@ async def issue_read_sas(
     minutes = max(1, min(minutes, SAS_MAX_MINUTES))
     start = utcnow() - timedelta(minutes=1)
     expiry = utcnow() + timedelta(minutes=minutes)
-    key = await key_provider.get_user_delegation_key(start, expiry)
+    signing: dict[str, object]
+    if isinstance(key_provider, SharedKeySigner):
+        signing = {"account_key": key_provider.account_key}
+    else:
+        signing = {"user_delegation_key": await key_provider.get_user_delegation_key(start, expiry)}
     return generate_blob_sas(
         account_name=account_name,
         container_name=location.container,
         blob_name=location.blob_name,
-        user_delegation_key=key,
         permission=BlobSasPermissions(read=True),
         start=start,
         expiry=expiry,
+        **signing,
     )

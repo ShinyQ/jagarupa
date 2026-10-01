@@ -87,12 +87,12 @@ def run(ctx) -> dict:
         for name in blocklists.BLOCKLISTS:
             items = blocklists.load(name)
             changes += _sync_arm(account, name, items)
-            if ctx.role_assignments_deployed:
+            if ctx.role_assignments_deployed or ctx.keys_mode:
                 changes += _sync_content_safety(endpoint, name, items)
         changes += _attach(account)
     if not ctx.flag("JR_GUARDRAIL_BLOCKLISTS_READY"):
         context.azd_env_set("JR_GUARDRAIL_BLOCKLISTS_READY", "true")
-    if not ctx.role_assignments_deployed:
+    if not (ctx.role_assignments_deployed or ctx.keys_mode):
         return result(
             "10_blocklists",
             "warn",

@@ -130,6 +130,9 @@ def run(ctx: Any = None) -> dict[str, Any]:
     ]
     if missing:
         return _result("skip", f"{', '.join(missing)} not set", started)
+    if _env(ctx, "JR_AUTH_MODE", "identity").strip().lower() == "keys":
+        # The Foundry Agent Service data plane takes Entra ID only (Azure AI User on the project).
+        return _result("skip", "JR_AUTH_MODE=keys: Foundry Agent Service needs Entra ID RBAC (issue #30)", started)
     from jrhooks.azure import arm, request
 
     secret = f"mcp-key-{CONNECTION_TENANT}"

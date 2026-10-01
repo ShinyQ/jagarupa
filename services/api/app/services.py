@@ -551,6 +551,7 @@ class Services:
         from app.campaign.repository import CosmosCampaignRepository
         from app.campaign.storage import AzureCandidateStorage
         from app.composer.storage import AzureComposerStorage
+        from app.core.azure_auth import cognitive_credential, key_for_endpoint
         from app.eval.blobs import AzureEvalBlobStore
         from app.eval.repository import CosmosDocStore
         from app.guardrails.image_safety import ContentSafetyScreen
@@ -564,23 +565,27 @@ class Services:
         from app.library.storage import BlobLibraryStore
         from app.planner.repository import CosmosPlannerRepository
 
+        keys = settings.keys_mode
         db = CosmosDb.connect(settings)
         content_safety = None
         prompt_shield = None
         gate: InputGate = unconfigured_gate(settings.app_env)
         if settings.azure_content_safety_endpoint:
-            from azure.identity.aio import DefaultAzureCredential
-
             from app.guardrails.input_gate import ContentSafetyGate, ContentSafetyTextClient
 
             content_safety = ContentSafetyScreen(
-                settings.azure_content_safety_endpoint, DefaultAzureCredential()
+                settings.azure_content_safety_endpoint, cognitive_credential(settings, "ai")
             )
-            prompt_shield = ContentSafetyPromptShield(settings.azure_content_safety_endpoint)
+            # Identity mode: each REST client lazily builds its own Entra credential (unchanged).
+            shield_credential = cognitive_credential(settings, "ai") if keys else None
+            gate_credential = cognitive_credential(settings, "ai") if keys else None
+            prompt_shield = ContentSafetyPromptShield(
+                settings.azure_content_safety_endpoint, shield_credential
+            )
             # Real G1 (feature 006, research R8): Prompt Shields, text analysis with the
             # jr-id-terms and jr-brand-banned blocklists and the name check; fails closed.
             gate = ContentSafetyGate(
-                ContentSafetyTextClient(settings.azure_content_safety_endpoint),
+                ContentSafetyTextClient(settings.azure_content_safety_endpoint, gate_credential),
                 blocklists=settings.content_safety_blocklist_names,
             )
         elif isinstance(gate, AllowAllGate):
@@ -611,7 +616,7 @@ class Services:
         except Exception as exc:  # noqa: BLE001 - guidance is advisory; enforcement stays on
             logger.warning("UMKM playbook not wired: %s", type(exc).__name__)
         campaign_agents = None
-        if settings.azure_ai_project_endpoint:
+        if settings.azure_ai_project_endpoint or (keys and settings.azure_openai_endpoint):
             campaign_agents = build_agents(settings)
         else:
             logger.warning("AZURE_AI_PROJECT_ENDPOINT not set; the campaign run kind is disabled")
@@ -624,9 +629,7 @@ class Services:
         candidate_storage = AzureCandidateStorage(settings)
         guardian_read = guardian_embed = None
         if settings.azure_vision_endpoint:
-            from azure.identity.aio import DefaultAzureCredential
-
-            vision_credential = DefaultAzureCredential()
+            vision_credential = cognitive_credential(settings, "vision")
             guardian_read = VisionReadClient(settings.azure_vision_endpoint, vision_credential)
             guardian_embed = VisionEmbedClient.create(
                 settings.azure_vision_endpoint, vision_credential
@@ -654,6 +657,11 @@ class Services:
             image_generations=CosmosGenerationRepository(db["runs"]),
             image_usage=image_usage,
             image_blobs=AzureImageBlobStore(settings),
+            image_registry_options=(
+                {"api_key_for": lambda endpoint: key_for_endpoint(settings, endpoint)}
+                if keys
+                else {}
+            ),
             content_safety=content_safety,
             campaign_repo=CosmosCampaignRepository(db["runs"], db["brands"]),
             campaign_storage=candidate_storage,

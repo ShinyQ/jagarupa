@@ -24,6 +24,7 @@
 
 - **Keyless everywhere.** Apps authenticate with their own user-assigned identity (`id-jr-api`, `id-jr-mcp`, `id-jr-web`) through `DefaultAzureCredential` + `AZURE_CLIENT_ID`. All AI, Search, Cosmos and Storage resources have local auth disabled.
 - **Two secrets** in `kv-jr-{env}-{token5}`: `mcp-api-key`, consumed by `ca-jr-api` and `ca-jr-mcp` as a Container Apps Key Vault reference and by the Foundry project connection for the MCP tool, and `auth-session-secret` for `ca-jr-web` (`AUTH_SESSION_SECRET`). Key Vault references are attached only once role assignments exist (`JR_DEPLOY_ROLE_ASSIGNMENTS`).
+- **Dev-only exception: `JR_AUTH_MODE=keys`** (constitution XI v2.3.0) while the Owner grant of issue #30 is pending. Local auth is turned on for Foundry, Vision, Search, Storage and ACR, account keys reach `ca-jr-api` only as Container App secrets, and secrets move to an access-policy vault `kv-jr-{env}-{token5}-k`. Cosmos and Key Vault stay Entra ID. Details: [infra/README.md](../../infra/README.md), switch back: [05 Part E2b](05-deployment-runbook.md).
 - **Use role definition GUIDs in Bicep**, not names. Foundry roles were renamed (Azure AI User is now **Foundry User**, Azure AI Project Manager is now **Foundry Project Manager**) ([Foundry RBAC](https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry)).
 - **Cosmos needs a data-plane SQL role assignment** (`Cosmos DB Built-in Data Contributor`, `00000000-0000-0000-0000-000000000002`); ARM roles grant no data access.
 - Cross-region is not special for RBAC: all resources are in `RG-RnD-JagaRupa` in one subscription and tenant, so a role assignment on the Search service in Southeast Asia is created exactly like one on Storage in Indonesia Central.
@@ -334,7 +335,7 @@ az keyvault secret show --vault-name "$AZURE_KEY_VAULT_NAME" -n mcp-api-key --qu
 | Managed identity tokens | Automatic (platform), nothing to rotate |
 | GitHub OIDC | No secret; federated credential bound to `repo:<org>/<repo>:ref:refs/heads/main` and `environment:<env>`; remove the credential to revoke |
 | App Insights connection string | Not a secret; regenerate only if ingestion is abused (then consider Entra-authenticated ingestion with Monitoring Metrics Publisher, `3913510d-42f4-4e42-8a64-420c390055eb`) |
-| Account / admin keys (AI, Search, Cosmos, Storage, ACR) | Disabled (`disableLocalAuth`, `allowSharedKeyAccess: false`, `acrAdminUserEnabled: false`); nothing to rotate |
+| Account / admin keys (AI, Search, Cosmos, Storage, ACR) | Disabled (`disableLocalAuth`, `allowSharedKeyAccess: false`, `acrAdminUserEnabled: false`); nothing to rotate. Exception `JR_AUTH_MODE=keys` (dev only): keys are on; regenerate every key the apps saw when switching back (commands in [05 Part E2b](05-deployment-runbook.md)) |
 
 ## 8. Open issues and inconsistencies
 

@@ -51,7 +51,10 @@ class MaiProvider(BaseAdapter):
         return ImageEvent("final", base64.b64decode(data[0]["b64_json"]), usage=usage)
 
     async def _post(self, url: str, **kwargs: Any) -> dict[str, Any]:
-        headers = {"Authorization": f"Bearer {await self.token()}"}
+        if self.api_key:
+            headers = {"api-key": self.api_key}
+        else:
+            headers = {"Authorization": f"Bearer {await self.token()}"}
         try:
             res = await self.http().post(url, headers=headers, **kwargs)
         except httpx.TimeoutException as exc:
