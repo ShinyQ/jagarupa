@@ -277,6 +277,39 @@ export type OccurrencePage = {
   total: number;
 };
 
+export const SAFETY_SOURCES = [
+  "image_content_safety",
+  "guardian_safety",
+  "input_gate",
+] as const;
+export type SafetySource = (typeof SAFETY_SOURCES)[number];
+/** Guardian severity or a Content Safety level (0 to 7). */
+export const HEALTH_SAFETY_SEVERITY_PATTERN =
+  /^(BLOCKER|MAJOR|MINOR|INFO|[0-7])$/;
+
+export type SafetyEventFilters = {
+  source: SafetySource | null;
+  severity: string | null;
+};
+
+/** One deduplicated safety event (FR-018); `runId` is null for input gate refusals. */
+export type SafetyEvent = {
+  occurredAt: string;
+  runId: string | null;
+  subjectId: string | null;
+  source: SafetySource;
+  severity: string;
+};
+
+export type SafetyEventPage = {
+  query: HealthQuery;
+  computedAt: string;
+  items: SafetyEvent[];
+  page: number;
+  pageSize: number;
+  total: number;
+};
+
 export type SellerHealthCard = {
   period: SellerCardPeriod;
   computedAt: string;

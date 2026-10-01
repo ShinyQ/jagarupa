@@ -3,6 +3,7 @@
 import { useId, useTransition } from "react";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import {
@@ -31,7 +32,7 @@ import {
   type HealthHrefInput,
   healthViewHref,
 } from "@/lib/health/query-params";
-import { OPS_HEALTH_HREF } from "@/lib/nav/ops-menu";
+import { OPS_HEALTH_HREF, opsAuditHref } from "@/lib/nav/ops-menu";
 import {
   OPS_TENANT_SORTS,
   type OperatorTenantPage,
@@ -54,6 +55,7 @@ export function TenantTable({
 }) {
   const { locale, keyLabel } = useHealthLabels();
   const t = useTranslations("ops.tenants");
+  const tAudit = useTranslations("ops.audit");
   const router = useRouter();
   const ids = useId();
   const [pending, startTransition] = useTransition();
@@ -133,6 +135,13 @@ export function TenantTable({
                     <span className="block font-mono text-caption text-neutral-fg3">
                       {row.tenantId}
                     </span>
+                    <Link
+                      href={opsAuditHref(row.tenantId)}
+                      aria-label={tAudit("openFor", { name: row.name })}
+                      className="inline-flex min-h-11 items-center rounded-sm text-caption text-brand-foreground outline-hidden focus-ring hover:underline"
+                    >
+                      {tAudit("open")}
+                    </Link>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {keyLabel(`tenancy.plan.${row.plan}`)}

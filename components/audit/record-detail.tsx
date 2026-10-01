@@ -12,8 +12,8 @@ import { type AuditRow, type AuditTable, buildAuditSections, recordHeaderRows } 
 import type { AssetAuditRecord } from "@/lib/types/audit";
 import { cn } from "@/lib/utils";
 
-import { ChainVerifyCard } from "./chain-status-badge";
-import { ExportButtons } from "./export-buttons";
+import { ChainVerifyCard, type VerifyChainAction } from "./chain-status-badge";
+import { type ExportAuditAction, ExportButtons } from "./export-buttons";
 import { useAuditText } from "./use-audit-text";
 
 function Rows({ rows }: { rows: AuditRow[] }) {
@@ -95,6 +95,12 @@ export function RecordDetail({
 }: {
   record: AssetAuditRecord;
   operator?: { traceHref: string | null };
+  verifyAction,
+  exportAction,
+}: {
+  record: AssetAuditRecord;
+  verifyAction?: VerifyChainAction;
+  exportAction?: ExportAuditAction;
 }) {
   const t = useTranslations("audit");
   const text = useAuditText();
@@ -121,6 +127,10 @@ export function RecordDetail({
       </section>
 
       {operator ? null : <ChainVerifyCard />}
+        <ExportButtons approvalId={record.request.approvalId} exportAction={exportAction} />
+      </section>
+
+      <ChainVerifyCard verifyAction={verifyAction} />
 
       <section className="rounded-lg border border-neutral-stroke2 bg-card p-4">
         <RequestHistory entries={record.decisions} headingLevel={2} />

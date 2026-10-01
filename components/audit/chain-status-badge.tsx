@@ -9,12 +9,12 @@ import { ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
-import type { ActionErrorPayload } from "@/lib/actions/action-result";
+import type { ActionErrorPayload, ActionResult } from "@/lib/actions/action-result";
 import { verifyAuditChain } from "@/lib/actions/audit/audit.actions";
 import { formatDateTime, formatNumber } from "@/lib/i18n/format";
 import { localizeError } from "@/lib/i18n/error-message";
 import { isLocale } from "@/lib/i18n/locale";
-import type { AuditChainVerify, ChainBreakKind } from "@/lib/types/audit";
+import type { AuditChainVerify, ChainBreakKind, ChainMode } from "@/lib/types/audit";
 
 export type ChainBadgeStatus = "intact" | "broken" | "unverified";
 
@@ -55,8 +55,19 @@ export function ChainStatusBadge({
   );
 }
 
-/** "Verifikasi rantai": runs a full verification and shows the result. */
-export function ChainVerifyCard({ initial = null }: { initial?: AuditChainVerify | null }) {
+export type VerifyChainAction = (mode: ChainMode) => Promise<ActionResult<AuditChainVerify>>;
+
+/**
+ * "Verifikasi rantai": runs a full verification and shows the result. The
+ * operator audit page (010 T085) passes its tenant-bound `verifyAction`.
+ */
+export function ChainVerifyCard({
+  initial = null,
+  verifyAction = verifyAuditChain,
+}: {
+  initial?: AuditChainVerify | null;
+  verifyAction?: VerifyChainAction;
+}) {
   const t = useTranslations("audit.chain");
   const te = useTranslations("errors");
   const rawLocale = useLocale();
@@ -68,7 +79,7 @@ export function ChainVerifyCard({ initial = null }: { initial?: AuditChainVerify
   function verify() {
     setError(null);
     startTransition(async () => {
-      const verified = await verifyAuditChain("full");
+      const verified = await verifyAction("full");
       if (verified.ok) setResult(verified.data);
       else setError(verified.error);
     });

@@ -7,14 +7,16 @@ import { LogOut } from "lucide-react";
 
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { OpsNav } from "@/components/ops/ops-nav";
 import { BrandMark } from "@/components/seller/brand-mark";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/lib/actions/auth/auth.actions";
 import { OPS_HEALTH_HREF } from "@/lib/nav/ops-menu";
 
 /**
- * Desktop operator frame (013 T078): app bar with the operator label, no
- * tenant switcher and no seller navigation. The canvas scrolls on its own.
+ * Desktop operator frame (013 T078): app bar with the operator label and
+ * the operator sections (health, audit), no tenant switcher and no seller
+ * navigation. The canvas scrolls on its own.
  */
 export async function OpsShell({
   email,
@@ -41,6 +43,7 @@ export async function OpsShell({
           <BrandMark className="rounded-md border border-appbar-fg/40" />
           <span className="text-subtitle font-semibold">{t("title")}</span>
         </Link>
+        <OpsNav />
         <p className="min-w-0 flex-1 truncate text-caption">{email ?? ""}</p>
         <LanguageToggle appearance="appbar" />
         <ThemeToggle />

@@ -4245,7 +4245,20 @@
       "readOnly": "Hanya baca. Setiap akses tercatat di rantai audit tenant.",
       "records": "Catatan audit",
       "verify": "Verifikasi rantai",
-      "export": "Ekspor JSON"
+      "export": "Ekspor JSON",
+      "intro": "Catatan audit aset dan rantai audit satu tenant untuk operator platform.",
+      "nav": "Audit",
+      "navHealth": "Kesehatan",
+      "navLabel": "Navigasi operator",
+      "open": "Buka audit",
+      "openFor": "Buka audit {name}",
+      "show": "Tampilkan",
+      "noTenant": "Pilih tenant untuk melihat catatan audit dan memverifikasi rantainya.",
+      "tenantsError": "Daftar tenant tidak bisa dimuat. Coba lagi nanti.",
+      "invalidTenant": "Tenant tidak dikenal.",
+      "recordTitle": "Catatan audit tenant",
+      "back": "Kembali ke audit tenant",
+      "currentTenant": "Tenant: {tenant}"
     },
     "title": "Operasional JagaRupa",
     "intro": "Angka gabungan semua toko: kualitas, biaya, kuota mesin, dan anggaran. Tanpa isi brief, gambar, atau temuan.",
@@ -5133,7 +5146,24 @@
         "MINOR": "Kecil",
         "INFO": "Info"
       },
-      "severityLevel": "Tingkat {level}"
+      "severityLevel": "Tingkat {level}",
+      "openEvents": "Lihat kejadian {label}",
+      "viewAll": "Lihat semua kejadian",
+      "events": {
+        "title": "Daftar kejadian keamanan",
+        "back": "Kembali ke Kesehatan Brand",
+        "intro": "Semua kejadian keamanan di toko kamu sesuai filter, terbaru di atas.",
+        "introScoped": "Kejadian keamanan untuk {scope} sesuai filter, terbaru di atas.",
+        "showAll": "Tampilkan semua sumber dan tingkat",
+        "empty": "Nggak ada kejadian keamanan di periode dan filter yang dipilih.",
+        "tableLabel": "Daftar kejadian keamanan",
+        "date": "Waktu",
+        "source": "Sumber",
+        "severity": "Tingkat",
+        "run": "Proses",
+        "openRun": "Buka proses",
+        "noRun": "tanpa proses"
+      }
     },
     "latency": {
       "title": "Waktu proses",

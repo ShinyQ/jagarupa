@@ -249,6 +249,26 @@ class OccurrencePage(_Out):
     total: int
 
 
+SafetySource = Literal["image_content_safety", "guardian_safety", "input_gate"]
+
+
+class SafetyEvent(_Out):
+    occurredAt: str
+    runId: str | None
+    subjectId: str | None
+    source: SafetySource
+    severity: str
+
+
+class SafetyEventPage(_Out):
+    query: HealthQueryView
+    computedAt: str
+    items: list[SafetyEvent]
+    page: int = Field(ge=1)
+    pageSize: int
+    total: int
+
+
 class FinalCompliance(_Out):
     passed: int
     total: int

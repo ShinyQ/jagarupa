@@ -33,6 +33,7 @@ from app.health.models import (
     MetricValue,
     OccurrencePage,
     RulePage,
+    SafetyEventPage,
     SellerHealthCard,
     TenantHealthSnapshot,
 )
@@ -51,7 +52,7 @@ from app.health.reducers.percentiles import metric
 from app.health.reducers.quality import QualityResult, quality, series
 from app.health.reducers.refusals import refusals
 from app.health.reducers.rules import occurrence_rows, occurrences, rule_rows
-from app.health.reducers.safety import safety
+from app.health.reducers.safety import safety, safety_event_records, safety_event_rows
 from app.health.reducers.scope import slice_records
 from app.health.reducers.value import approved_assets, value
 from app.health.sources import HealthRecords
@@ -538,6 +539,56 @@ class HealthService(Sectioned):
             page=page,
             pageSize=page_size,
             total=len(rows),
+        )
+
+    # Safety events ----------------------------------------------------------------------------
+
+    async def safety_events(
+        self,
+        ctx: TenantContext,
+        query: HealthQuery,
+        source: str | None = None,
+        severity: str | None = None,
+        page: int = 1,
+        page_size: int = 20,
+    ) -> SafetyEventPage:
+        """Deduplicated safety events of the query window with their run (FR-018)."""
+
+        async def compute() -> list[dict[str, Any]]:
+            _, cur, _ = await self._periods(ctx, query)
+            m = self.config.metrics
+            return safety_event_rows(
+                safety_event_records(
+                    cur.generations,
+                    cur.verdicts,
+                    cur.audit,
+                    image_actions=m.image_safety_actions,
+                    gates=m.safety_gates,
+                    audit_actions=m.safety_audit_actions,
+                )
+            )
+
+        rows, _ = await self._cached(
+            ctx.tenant_id,
+            "safety_events",
+            query.canonical(),
+            self.config.metrics.tenant_ttl,
+            compute,
+            span_tenant=ctx.tenant_id,
+        )
+        mine = [
+            r
+            for r in rows
+            if (source is None or r["source"] == source)
+            and (severity is None or r["severity"] == severity)
+        ]
+        return SafetyEventPage(
+            query=HealthQueryView(**query.view()),
+            computedAt=iso(),
+            items=paginate(mine, page, page_size),
+            page=page,
+            pageSize=page_size,
+            total=len(mine),
         )
 
     # Seller card ------------------------------------------------------------------------------

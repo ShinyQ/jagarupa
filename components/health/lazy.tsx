@@ -19,6 +19,11 @@ export const LazyOccurrenceTable = dynamic(
   { loading: () => <DataTableSkeleton rows={5} columns={6} /> },
 );
 
+export const LazySafetyEventsTable = dynamic(
+  () => import("./safety-events-table").then((m) => m.SafetyEventsTable),
+  { loading: () => <DataTableSkeleton rows={5} columns={4} /> },
+);
+
 export const LazyExportMenu = dynamic(
   () => import("./export-menu").then((m) => m.ExportMenu),
   { ssr: false, loading: () => <div aria-hidden className="h-11 w-28" /> },

@@ -4245,7 +4245,20 @@
       "readOnly": "Read only. Every access is recorded in the tenant audit chain.",
       "records": "Audit records",
       "verify": "Verify chain",
-      "export": "Export JSON"
+      "export": "Export JSON",
+      "intro": "Asset audit records and the audit chain of one tenant for platform operators.",
+      "nav": "Audit",
+      "navHealth": "Health",
+      "navLabel": "Operator navigation",
+      "open": "Open audit",
+      "openFor": "Open audit for {name}",
+      "show": "Show",
+      "noTenant": "Pick a tenant to see its audit records and verify its chain.",
+      "tenantsError": "The tenant list could not be loaded. Try again later.",
+      "invalidTenant": "Unknown tenant.",
+      "recordTitle": "Tenant audit record",
+      "back": "Back to tenant audit",
+      "currentTenant": "Tenant: {tenant}"
     },
     "title": "JagaRupa operations",
     "intro": "Aggregates across all shops: quality, cost, engine quota and budget. No brief text, images or findings.",
@@ -5133,7 +5146,24 @@
         "MINOR": "Minor",
         "INFO": "Info"
       },
-      "severityLevel": "Level {level}"
+      "severityLevel": "Level {level}",
+      "openEvents": "View {label} events",
+      "viewAll": "View all events",
+      "events": {
+        "title": "Safety events",
+        "back": "Back to Brand Health",
+        "intro": "All safety events in your shop for these filters, newest first.",
+        "introScoped": "Safety events for {scope} with these filters, newest first.",
+        "showAll": "Show all sources and levels",
+        "empty": "No safety events in the selected period and filters.",
+        "tableLabel": "Safety events list",
+        "date": "Time",
+        "source": "Source",
+        "severity": "Level",
+        "run": "Run",
+        "openRun": "Open run",
+        "noRun": "no run"
+      }
     },
     "latency": {
       "title": "Run time",

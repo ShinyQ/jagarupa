@@ -52,6 +52,7 @@ export function FilterBar({
   engines,
   plans,
   sort,
+  extraQuery,
 }: {
   pathname: string;
   period: PeriodChoice;
@@ -61,6 +62,8 @@ export function FilterBar({
   engines?: FilterOption[];
   plans?: { id: string; label: string }[];
   sort?: string;
+  /** Extra page address params kept across filter changes (for example the safety source). */
+  extraQuery?: string;
 }) {
   const { t, optionLabel } = useHealthLabels();
   const router = useRouter();
@@ -78,7 +81,10 @@ export function FilterBar({
       ...next,
       page: 1,
     });
-    startTransition(() => router.push(href, { scroll: false }));
+    const full = extraQuery
+      ? `${href}${href.includes("?") ? "&" : "?"}${extraQuery}`
+      : href;
+    startTransition(() => router.push(full, { scroll: false }));
   }
 
   function setFilter(key: keyof Filters, value: string) {

@@ -13,9 +13,13 @@ import {
   HEALTH_PAGE_SIZES,
   HEALTH_PLAN_PATTERN,
   HEALTH_RULE_ID_PATTERN,
+  HEALTH_SAFETY_SEVERITY_PATTERN,
   type HealthFilters,
   type HealthPageSize,
   type OpsFilters,
+  SAFETY_SOURCES,
+  type SafetyEventFilters,
+  type SafetySource,
 } from "@/lib/types/health";
 
 /**
@@ -71,6 +75,28 @@ export function validateOpsFilters(input: unknown): OpsFilters {
     ...period(raw.from, raw.to),
     plan: optional(raw.plan, HEALTH_PLAN_PATTERN, "plan"),
     engineId: optional(raw.engineId, HEALTH_ENGINE_ID_PATTERN, "engineId"),
+  };
+}
+
+export function validateSafetyEventFilters(
+  input: unknown,
+): SafetyEventFilters {
+  const raw = (input ?? {}) as Record<string, unknown>;
+  const source = raw.source ?? null;
+  if (
+    source !== null &&
+    source !== "" &&
+    !(SAFETY_SOURCES as readonly unknown[]).includes(source)
+  ) {
+    throw new ActionError("VALIDATION_ERROR", "source", { field: "source" });
+  }
+  return {
+    source: source ? (source as SafetySource) : null,
+    severity: optional(
+      raw.severity,
+      HEALTH_SAFETY_SEVERITY_PATTERN,
+      "severity",
+    ),
   };
 }
 

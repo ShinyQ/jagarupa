@@ -69,3 +69,22 @@ def test_invalid_config_refuses_startup(tmp_path: Path):
     bad.write_text("version: v\nverified: false\n", encoding="utf-8")
     with pytest.raises(ValueError, match="value_model.yaml"):
         HealthConfig.load(CONFIG / "health_metrics.yaml", bad, CONFIG / "ops_budget.yaml")
+
+
+def test_validate_script_passes_on_shipped_config(capsys):
+    from scripts.validate_health_config import main
+
+    assert main([]) == 0
+    assert capsys.readouterr().out.startswith("ok health-1")
+
+
+def test_validate_script_names_failing_file(tmp_path: Path, capsys):
+    from scripts.validate_health_config import main
+
+    for name in ("health_metrics.yaml", "ops_budget.yaml"):
+        (tmp_path / name).write_text((CONFIG / name).read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "value_model.yaml").write_text("version: v\nverified: false\n", encoding="utf-8")
+    assert main([], config_dir=tmp_path) == 1
+    err = capsys.readouterr().err
+    assert "value_model.yaml" in err
+    assert "health_metrics.yaml" not in err and "ops_budget.yaml" not in err

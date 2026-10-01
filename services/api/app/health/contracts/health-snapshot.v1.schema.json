@@ -1035,6 +1035,86 @@
         "total"
       ]
     },
+    "SafetyEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One deduplicated safety event (FR-018): ids, source and severity only, no text. runId is null for input gate refusals that never created a run.",
+      "properties": {
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "runId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subjectId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "image_content_safety",
+            "guardian_safety",
+            "input_gate"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "description": "Guardian severity (BLOCKER, MAJOR, MINOR, INFO) or a Content Safety level (0 to 7)"
+        }
+      },
+      "required": [
+        "occurredAt",
+        "runId",
+        "subjectId",
+        "source",
+        "severity"
+      ]
+    },
+    "SafetyEventPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "$ref": "#/$defs/HealthQuery"
+        },
+        "computedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SafetyEvent"
+          }
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pageSize": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "query",
+        "computedAt",
+        "items",
+        "page",
+        "pageSize",
+        "total"
+      ]
+    },
     "SellerHealthCard": {
       "type": "object",
       "additionalProperties": false,

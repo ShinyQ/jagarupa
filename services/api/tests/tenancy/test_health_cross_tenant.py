@@ -17,6 +17,7 @@ PATHS = (
     "/api/v1/brand-health/engines",
     "/api/v1/brand-health/rules",
     "/api/v1/brand-health/rules/PROD-01/occurrences",
+    "/api/v1/brand-health/safety/events",
     "/api/v1/brand-health/export?format=pdf",
 )
 

@@ -130,6 +130,6 @@ def test_every_operation_is_get():
 
     paths = build_spec()["paths"]
     health = {p: ops for p, ops in paths.items() if "brand-health" in p}
-    assert len(health) == 11
+    assert len(health) == 12
     for path, ops in health.items():
         assert set(ops) == {"get"}, path

@@ -9,11 +9,15 @@ import {
   HEALTH_PAGE_SIZES,
   HEALTH_PERIOD_PRESETS,
   HEALTH_PLAN_PATTERN,
+  HEALTH_SAFETY_SEVERITY_PATTERN,
   type HealthFilters,
   type HealthPageSize,
   OPS_TENANT_SORTS,
   type OpsFilters,
   type OpsTenantSort,
+  SAFETY_SOURCES,
+  type SafetyEventFilters,
+  type SafetySource,
 } from "@/lib/types/health";
 
 /**
@@ -212,6 +216,31 @@ export function healthViewHref(pathname: string, view: HealthHrefInput): string 
         : null,
   });
   return query ? `${pathname}?${query}` : pathname;
+}
+
+/** Safety events drill-down filters from the page address (FR-018). */
+export function parseSafetyEventSearchParams(
+  sp: RawSearchParams,
+): SafetyEventFilters {
+  const source = first(sp.source);
+  return {
+    source: (SAFETY_SOURCES as readonly string[]).includes(source ?? "")
+      ? (source as SafetySource)
+      : null,
+    severity: match(first(sp.severity), HEALTH_SAFETY_SEVERITY_PATTERN),
+  };
+}
+
+/** Page address of the safety events list for a health view and source or severity. */
+export function safetyEventsHref(
+  pathname: string,
+  view: HealthHrefInput,
+  safety: Partial<SafetyEventFilters>,
+): string {
+  const base = healthViewHref(pathname, view);
+  const extra = build({ source: safety.source, severity: safety.severity });
+  if (!extra) return base;
+  return `${base}${base.includes("?") ? "&" : "?"}${extra}`;
 }
 
 /** Api query string for the tenant filters (validated by the Server Actions). */

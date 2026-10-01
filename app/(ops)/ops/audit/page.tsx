@@ -35,6 +35,44 @@ const backLinkClass =
  * Operator audit view (010 FR-050, 016 FR-045): read-only records of one
  * tenant; a record with a run trace id offers "Buka trace". Every api call is
  * audited as `audit.ops_accessed` in that tenant's chain.
+import { getTranslations } from "next-intl/server";
+
+import { ScrollText } from "lucide-react";
+
+import { ChainVerifyCard } from "@/components/audit/chain-status-badge";
+import { RecordList } from "@/components/audit/record-list";
+import { PageContainer } from "@/components/layout/page-container";
+import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/ui/error-state";
+import { inputClassName } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { MessageBar } from "@/components/ui/message-bar";
+import { readSession } from "@/lib/actions/auth/auth.repository";
+import { listOperatorAuditRecords } from "@/lib/actions/ops-audit/list-records";
+import { verifyOperatorAuditChain } from "@/lib/actions/ops-audit/verify-chain";
+import { listOpsTenantHealth } from "@/lib/actions/ops-health/list-tenants";
+import { parseOpsSearchParams } from "@/lib/health/query-params";
+import { OPS_AUDIT_HREF, opsAuditRecordBase } from "@/lib/nav/ops-menu";
+import type { AuditRecordFilters } from "@/lib/types/audit";
+import { cn } from "@/lib/utils";
+
+export async function generateMetadata() {
+  const t = await getTranslations("ops.audit");
+  return { title: t("title") };
+}
+
+const TENANT = /^t-[a-z0-9-]{3,60}$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function pick(value: string | string[] | undefined, pattern: RegExp): string | undefined {
+  return typeof value === "string" && pattern.test(value) ? value : undefined;
+}
+
+/**
+ * Operator audit (010 T085, FR-042, FR-050): one tenant's asset audit records,
+ * chain verification and exports, read-only. The tenant comes from the 013
+ * operator tenant list; every call is audited by the api as `audit.ops_accessed`.
  */
 export default async function OpsAuditPage({
   searchParams,
@@ -157,6 +195,110 @@ export default async function OpsAuditPage({
           )}
         </DataTableShell>
       )}
+  // The layout refuses non-operators; never call the operator paths for them.
+  const session = await readSession();
+  if (!session?.platformOps || session.demo) return null;
+
+  const params = await searchParams;
+  const tenantId = pick(params.tenantId, TENANT);
+  const [t, tAll] = await Promise.all([getTranslations("ops.audit"), getTranslations()]);
+  const rawPage = typeof params.page === "string" ? Number.parseInt(params.page, 10) : 1;
+  const filters: AuditRecordFilters = {
+    from: pick(params.from, DATE),
+    to: pick(params.to, DATE),
+    channelId: pick(params.channelId, /^[a-z][a-z0-9_]{1,59}$/),
+    ruleId: pick(params.ruleId, /^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/),
+    page: Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1,
+  };
+
+  const [tenants, records] = await Promise.all([
+    listOpsTenantHealth(parseOpsSearchParams({}).filters, "mtdUsd", 1, 100),
+    tenantId ? listOperatorAuditRecords(tenantId, filters) : Promise.resolve(null),
+  ]);
+
+  const options = tenants.ok
+    ? tenants.data.items.map((row) => ({ id: row.tenantId, label: `${row.name} (${row.tenantId})` }))
+    : [];
+  if (tenantId && !options.some((o) => o.id === tenantId)) {
+    options.unshift({ id: tenantId, label: tenantId });
+  }
+  const current = options.find((o) => o.id === tenantId);
+
+  const channelMessages = tAll.raw("channels.label") as Record<string, unknown>;
+  const channels = Object.entries(channelMessages)
+    .filter((entry): entry is [string, string] => typeof entry[1] === "string")
+    .map(([id, label]) => ({ id, label }));
+
+  return (
+    <PageContainer size="lg">
+      <PageHeader title={t("title")} description={t("intro")} icon={<ScrollText />} />
+      <div className="flex flex-col gap-4">
+        <MessageBar intent="info">{t("readOnly")}</MessageBar>
+        <section className="rounded-lg border border-neutral-stroke2 bg-card p-4">
+          <form method="get" action={OPS_AUDIT_HREF} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <Label htmlFor="ops-audit-tenant" className="text-caption">
+                {t("tenant")}
+              </Label>
+              <select
+                id="ops-audit-tenant"
+                name="tenantId"
+                required
+                defaultValue={tenantId ?? ""}
+                className={cn(inputClassName, "min-h-11")}
+              >
+                <option value="" disabled>
+                  {t("pickTenant")}
+                </option>
+                {options.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Button type="submit" className="min-h-11">
+              {t("show")}
+            </Button>
+          </form>
+          {tenants.ok ? null : (
+            <MessageBar intent="warning" className="mt-3">
+              {t("tenantsError")}
+            </MessageBar>
+          )}
+        </section>
+
+        {!tenantId ? (
+          <p className="text-body text-neutral-fg2">{t("noTenant")}</p>
+        ) : records && !records.ok && records.error.code === "NOT_FOUND" ? (
+          <ErrorState title={t("invalidTenant")} className="rounded-lg border border-neutral-stroke2 bg-card" />
+        ) : (
+          <>
+            <h2 className="text-subtitle font-semibold text-neutral-fg1">
+              {t("currentTenant", { tenant: current?.label ?? tenantId })}
+            </h2>
+            <ChainVerifyCard verifyAction={verifyOperatorAuditChain.bind(null, tenantId)} />
+            <h2 className="text-subtitle font-semibold text-neutral-fg1">{t("records")}</h2>
+            {records?.ok ? (
+              <RecordList
+                items={records.data.items}
+                page={records.data.page}
+                total={records.data.total}
+                filters={filters}
+                channels={channels}
+                basePath={OPS_AUDIT_HREF}
+                recordHrefBase={opsAuditRecordBase(tenantId)}
+                extraParams={{ tenantId }}
+              />
+            ) : (
+              <ErrorState
+                title={tAll("audit.loadError")}
+                className="rounded-lg border border-neutral-stroke2 bg-card"
+              />
+            )}
+          </>
+        )}
+      </div>
     </PageContainer>
   );
 }

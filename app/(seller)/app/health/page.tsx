@@ -101,7 +101,11 @@ export default async function BrandHealthPage({
           <Filters view={view} optionsP={optionsP} />
         </Suspense>
         <Suspense fallback={<SnapshotSkeleton />}>
-          <SnapshotSections snapshotP={snapshotP} refresh={view.refresh} />
+          <SnapshotSections
+            snapshotP={snapshotP}
+            refresh={view.refresh}
+            view={view}
+          />
         </Suspense>
         <Suspense fallback={<SectionSkeleton title={t("engines.title")} />}>
           <EnginesSection enginesP={enginesP} optionsP={optionsP} />
@@ -192,9 +196,11 @@ function isEmptySnapshot(snapshot: TenantHealthSnapshot): boolean {
 async function SnapshotSections({
   snapshotP,
   refresh,
+  view,
 }: {
   snapshotP: Promise<ActionResult<TenantHealthSnapshot>>;
   refresh: boolean;
+  view: HealthView;
 }) {
   const [result, t] = await Promise.all([snapshotP, getTranslations("health")]);
   if (!result.ok) {
@@ -255,7 +261,10 @@ async function SnapshotSections({
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               <FidelityCard fidelity={s.fidelity} />
               <RefusalsCard refusals={s.refusals} />
-              <SafetyCard safety={s.safety} />
+              <SafetyCard
+                safety={s.safety}
+                view={{ period: view.period, filters: view.filters }}
+              />
               <LatencyCard latency={s.latency} />
             </div>
           </SectionFrame>

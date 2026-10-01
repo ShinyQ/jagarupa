@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Path, Query
+from pydantic import AfterValidator
 
 from app.api.deps import ServicesDep
 from app.core.errors import JrError, error_body
@@ -21,6 +22,7 @@ from app.health.models import (
     HealthFilterOptions,
     OccurrencePage,
     RulePage,
+    SafetyEventPage,
     SellerHealthCard,
     TenantHealthSnapshot,
 )
@@ -65,7 +67,32 @@ RefreshQ = Annotated[
     Query(description="Bypass the cache if the last compute for this key is older than 30 s"),
 ]
 PageQ = Annotated[int, Query(ge=1)]
-PageSizeQ = Annotated[Literal[20, 50, 100], Query(alias="pageSize")]
+PAGE_SIZES = (20, 50, 100)
+
+
+def _page_size(value: int) -> int:
+    # A query string never matches `Literal[20, 50, 100]` (no str to int coercion), so the
+    # allowed sizes are checked after the int parse.
+    if value not in PAGE_SIZES:
+        raise ValueError("Input should be 20, 50 or 100")
+    return value
+
+
+PageSizeQ = Annotated[
+    int,
+    Query(alias="pageSize", json_schema_extra={"enum": list(PAGE_SIZES)}),
+    AfterValidator(_page_size),
+]
+SafetySourceQ = Annotated[
+    Literal["image_content_safety", "guardian_safety", "input_gate"] | None, Query()
+]
+SeverityQ = Annotated[
+    str | None,
+    Query(
+        description="Guardian severity (BLOCKER, MAJOR, MINOR, INFO) or a Content Safety level",
+        pattern=r"^(BLOCKER|MAJOR|MINOR|INFO|[0-7])$",
+    ),
+]
 RuleIdPath = Annotated[
     str,
     Path(json_schema_extra={"pattern": r"^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"}),
@@ -177,6 +204,31 @@ async def list_health_rule_occurrences(
     health = health_service(services)
     query = await health.parse(ctx, from_, to, brand_id, channel_id, engine_id)
     return await health.occurrences(ctx, ruleId, query, page, page_size)
+
+
+@router.get(
+    "/brand-health/safety/events",
+    operation_id="listHealthSafetyEvents",
+    response_model=SafetyEventPage,
+    responses={404: ERRORS[404], 422: ERRORS[422], 503: ERRORS[503]},
+)
+async def list_health_safety_events(
+    ctx: TenantCtx,
+    services: ServicesDep,
+    from_: FromQ = None,
+    to: ToQ = None,
+    brand_id: BrandQ = None,
+    channel_id: ChannelQ = None,
+    engine_id: EngineQ = None,
+    source: SafetySourceQ = None,
+    severity: SeverityQ = None,
+    page: PageQ = 1,
+    page_size: PageSizeQ = 20,
+) -> SafetyEventPage:
+    """Deduplicated safety events with their run, newest first (FR-018); ids only, no text."""
+    health = health_service(services)
+    query = await health.parse(ctx, from_, to, brand_id, channel_id, engine_id)
+    return await health.safety_events(ctx, query, source, severity, page, page_size)
 
 
 @router.get(

@@ -89,6 +89,26 @@ paths:
         "200": { description: Occurrences, content: { application/json: { schema: { $ref: "health-snapshot.v1.schema.json#/$defs/OccurrencePage" } } } }
         "404": { $ref: "#/components/responses/Error" }
         "422": { $ref: "#/components/responses/Error" }
+  /api/v1/brand-health/safety/events:
+    get:
+      operationId: listHealthSafetyEvents
+      summary: Deduplicated safety events (image Content Safety, Guardian safety gates, input gate refusals) for the tenant and query with their run, newest first (FR-018, additive 2026-10-01). Ids, source and severity only, no text; runId is null for input gate refusals without a run.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+        - { $ref: "#/components/parameters/TenantId" }
+        - { $ref: "#/components/parameters/From" }
+        - { $ref: "#/components/parameters/To" }
+        - { $ref: "#/components/parameters/BrandId" }
+        - { $ref: "#/components/parameters/ChannelId" }
+        - { $ref: "#/components/parameters/EngineId" }
+        - { name: source, in: query, required: false, schema: { type: string, enum: [image_content_safety, guardian_safety, input_gate] } }
+        - { name: severity, in: query, required: false, schema: { type: string, pattern: "^(BLOCKER|MAJOR|MINOR|INFO|[0-7])$" }, description: Guardian severity or a Content Safety level }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200": { description: Safety events, content: { application/json: { schema: { $ref: "health-snapshot.v1.schema.json#/$defs/SafetyEventPage" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
   /api/v1/brand-health/card:
     get:
       operationId: getSellerHealthCard

@@ -8,10 +8,10 @@ import { FileJson, FileText } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
-import type { ActionErrorPayload } from "@/lib/actions/action-result";
+import type { ActionErrorPayload, ActionResult } from "@/lib/actions/action-result";
 import { exportAudit } from "@/lib/actions/audit/audit.actions";
 import { localizeError } from "@/lib/i18n/error-message";
-import type { AuditExportFormat } from "@/lib/types/audit";
+import type { AuditExport, AuditExportFormat } from "@/lib/types/audit";
 
 import { useAuditText } from "./use-audit-text";
 
@@ -26,11 +26,24 @@ function downloadBlob(blob: Blob, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
 
+export type ExportAuditAction = (
+  approvalId: string,
+  format: AuditExportFormat,
+  locale: "id" | "en",
+) => Promise<ActionResult<AuditExport>>;
+
 /**
  * "Unduh JSON" (authoritative, audit-export.v1) and "Unduh PDF" (rendered in
  * the browser from the same JSON, FR-044). Every export is audited by the api.
+ * The operator audit page (010 T085) passes its tenant-bound `exportAction`.
  */
-export function ExportButtons({ approvalId }: { approvalId: string }) {
+export function ExportButtons({
+  approvalId,
+  exportAction = exportAudit,
+}: {
+  approvalId: string;
+  exportAction?: ExportAuditAction;
+}) {
   const t = useTranslations("audit.export");
   const te = useTranslations("errors");
   const labels = useAuditText();
@@ -45,7 +58,7 @@ export function ExportButtons({ approvalId }: { approvalId: string }) {
     setBusy(format);
     startTransition(async () => {
       try {
-        const result = await exportAudit(approvalId, format, labels.locale);
+        const result = await exportAction(approvalId, format, labels.locale);
         if (!result.ok) {
           setError(result.error);
           return;

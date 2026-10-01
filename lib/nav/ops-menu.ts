@@ -84,3 +84,23 @@ export function isOpsNavActive(pathname: string, item: OpsNavItem): boolean {
 }
 /** Operator area (013 US9): platform operators only, outside the seller surface. */
 export const OPS_HEALTH_HREF = "/ops/health";
+
+/** Operator audit (010 T085): one tenant's audit records and chain, read-only. */
+export const OPS_AUDIT_HREF = "/ops/audit";
+
+export function opsAuditHref(tenantId: string): string {
+  return `${OPS_AUDIT_HREF}?${new URLSearchParams({ tenantId }).toString()}`;
+}
+
+/** Base for record links: `${opsAuditRecordBase(tenantId)}/${recordId}`. */
+export function opsAuditRecordBase(tenantId: string): string {
+  return `${OPS_AUDIT_HREF}/${encodeURIComponent(tenantId)}`;
+}
+
+export type OpsMenuItem = { href: string; labelKey: "navHealth" | "nav" };
+
+/** Labels live under `ops.audit.*`. */
+export const OPS_MENU: readonly OpsMenuItem[] = [
+  { href: OPS_HEALTH_HREF, labelKey: "navHealth" },
+  { href: OPS_AUDIT_HREF, labelKey: "nav" },
+];
