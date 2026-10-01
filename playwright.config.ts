@@ -50,7 +50,7 @@ export default defineConfig({
       use: {
         ...devices["Desktop Chrome"],
         baseURL: BASE_URL,
-        locale: "id-ID",
+        locale: "en-US",
         trace: "retain-on-failure",
         screenshot: "only-on-failure",
       },

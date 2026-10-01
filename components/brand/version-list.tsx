@@ -17,7 +17,7 @@ import type { KitVersionSummary } from "@/lib/actions/brand/brand.types";
 import { rollbackKitVersion } from "@/lib/actions/brand/versions.actions";
 import { localizeError } from "@/lib/i18n/error-message";
 import { formatDateTime } from "@/lib/i18n/format";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 const RollbackDialog = dynamic(() => import("./rollback-dialog"), { ssr: false });
@@ -27,7 +27,7 @@ export function VersionList({ versions }: { versions: KitVersionSummary[] }) {
   const t = useTranslations("brand.history");
   const te = useTranslations("errors");
   const rawLocale = useLocale();
-  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const router = useRouter();
   const [target, setTarget] = useState<number | null>(null);
   const [pending, setPending] = useState(false);

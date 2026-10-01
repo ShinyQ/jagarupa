@@ -7,7 +7,7 @@ import { ChevronRight } from "lucide-react";
 
 import type { Run } from "@/lib/actions/runs/runs.types";
 import { formatDateTime } from "@/lib/i18n/format";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 
 import { runKindKey } from "./run-kind-label";
 import { RunStatusBadge } from "./run-status-badge";
@@ -16,7 +16,7 @@ import { RunStatusBadge } from "./run-status-badge";
 export function RunList({ runs }: { runs: Run[] }) {
   const t = useTranslations("runs");
   const rawLocale = useLocale();
-  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
 
   return (
     <ul className="divide-y divide-neutral-stroke2 overflow-hidden rounded-lg border border-neutral-stroke2 bg-card">

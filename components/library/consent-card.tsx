@@ -18,7 +18,7 @@ import type {
   ConsentStatus,
 } from "@/lib/actions/library/library.types";
 import { formatDateTime } from "@/lib/i18n/format";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 
 import { ActionErrorBar } from "./action-error-bar";
 
@@ -50,7 +50,7 @@ export function ConsentCard({
   const t = useTranslations("library.consent");
   const tb = useTranslations("library.badge");
   const rawLocale = useLocale();
-  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const router = useRouter();
   const [error, setError] = useState<ActionErrorPayload | null>(null);
   const [saved, setSaved] = useState(false);

@@ -16,7 +16,7 @@ import type { ActionErrorCode, ActionErrorPayload } from "@/lib/actions/action-r
 import { decideApproval, getRunApproval } from "@/lib/actions/approval/approval.actions";
 import { formatDateTime } from "@/lib/i18n/format";
 import { localizeError } from "@/lib/i18n/error-message";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import { studioRevisionHref, studioRunHref } from "@/lib/nav/seller-menu";
 import type { ApprovalRequest, OpenItem } from "@/lib/types/approval";
 
@@ -62,7 +62,7 @@ export function ApprovalPanel({
   const { channelLabel } = usePackText();
   const router = useRouter();
   const rawLocale = useLocale();
-  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const headingId = useId();
 
   const [approval, setApproval] = useState<ApprovalRequest | null>(initial);

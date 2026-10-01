@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 
-import { type AppLocale, isLocale } from "@/lib/i18n/locale";
+import { type AppLocale, DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import type { FilterOption } from "@/lib/types/health";
 
 const RULE_ID = /^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$/;
@@ -15,7 +15,7 @@ const MESSAGE_KEY = /^[a-z][a-zA-Z0-9_.-]{2,127}$/;
 export function useHealthLabels() {
   const t = useTranslations();
   const raw = useLocale();
-  const locale: AppLocale = isLocale(raw) ? raw : "id";
+  const locale: AppLocale = isLocale(raw) ? raw : DEFAULT_LOCALE;
 
   function plain(key: string): string | null {
     if (!MESSAGE_KEY.test(key) || !t.has(key)) return null;

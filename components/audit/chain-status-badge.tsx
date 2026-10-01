@@ -13,7 +13,7 @@ import type { ActionErrorPayload, ActionResult } from "@/lib/actions/action-resu
 import { verifyAuditChain } from "@/lib/actions/audit/audit.actions";
 import { formatDateTime, formatNumber } from "@/lib/i18n/format";
 import { localizeError } from "@/lib/i18n/error-message";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import type { AuditChainVerify, ChainBreakKind, ChainMode } from "@/lib/types/audit";
 
 export type ChainBadgeStatus = "intact" | "broken" | "unverified";
@@ -71,7 +71,7 @@ export function ChainVerifyCard({
   const t = useTranslations("audit.chain");
   const te = useTranslations("errors");
   const rawLocale = useLocale();
-  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const [result, setResult] = useState<AuditChainVerify | null>(initial);
   const [error, setError] = useState<ActionErrorPayload | null>(null);
   const [pending, startTransition] = useTransition();

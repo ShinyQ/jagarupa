@@ -261,7 +261,7 @@ class ImageCatalog:
 
     # Tenant settings (001 fields + imageAutoFallback) -----------------------------------------
 
-    def default_settings(self, locale: str = "id") -> TenantSettings:
+    def default_settings(self, locale: str = "en") -> TenantSettings:
         allowed = [e for e in self.allowlist if self.selectable(e)] or [self.platform_default]
         if self.platform_default not in allowed:
             allowed.insert(0, self.platform_default)

@@ -20,7 +20,7 @@ import { getEvalOverview } from "@/lib/actions/ops-eval/get-overview";
 import { getEvalRun } from "@/lib/actions/ops-eval/get-run";
 import { listEvalRuns } from "@/lib/actions/ops-eval/list-runs";
 import { formatRupiah } from "@/lib/i18n/format";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import { OPS_EVAL_HREF, opsEvalRunHref } from "@/lib/nav/ops-menu";
 import type { EvalRunView } from "@/lib/types/eval";
 
@@ -33,7 +33,7 @@ export async function generateMetadata() {
 export default async function EvalOverviewPage() {
   const t = await getTranslations("eval");
   const rawLocale = await getLocale();
-  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const [overview, runs] = await Promise.all([getEvalOverview(), listEvalRuns()]);
 
   if (!overview.ok) {

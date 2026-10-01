@@ -31,7 +31,7 @@ import {
   parseOpsSearchParams,
   type RawSearchParams,
 } from "@/lib/health/query-params";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import { OPS_HEALTH_HREF } from "@/lib/nav/ops-menu";
 import type {
   OperatorHealthSnapshot,
@@ -69,7 +69,7 @@ export default async function OpsHealthPage({
     getTranslations("tenancy.plan"),
     getLocale(),
   ]);
-  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const { filters } = view;
   const overviewP = getOpsHealthOverview(filters, { refresh: view.refresh });
   const tenantsP = listOpsTenantHealth(

@@ -28,7 +28,7 @@ import {
 } from "@/lib/actions/runs/runs.types";
 import { localizeError } from "@/lib/i18n/error-message";
 import { formatTime } from "@/lib/i18n/format";
-import { isLocale } from "@/lib/i18n/locale";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import { useRunEvents } from "@/lib/hooks/use-run-events";
 import {
   ENGINE_LABEL_KEYS,
@@ -87,7 +87,7 @@ export function RunTimeline({
   const tRoot = useTranslations();
   const { engineLabel } = useEngineText();
   const rawLocale = useLocale();
-  const locale = isLocale(rawLocale) ? rawLocale : "id";
+  const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const { events, lastSeq, status, errorCode } = useRunEvents(run.runId);
   const [cancelError, setCancelError] = useState<ActionErrorPayload | null>(
     null,

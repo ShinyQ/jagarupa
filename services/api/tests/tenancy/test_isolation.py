@@ -22,7 +22,7 @@ OPERATIONS = [
     ("GET", "/api/v1/credits", None),
     ("GET", "/api/v1/runs", None),
     ("POST", "/api/v1/runs", SELF_TEST),
-    ("PATCH", "/api/v1/tenant/settings", {"locale": "en"}),
+    ("PATCH", "/api/v1/tenant/settings", {"locale": "id"}),
 ]
 
 
@@ -34,7 +34,7 @@ async def test_tenant_ids_in_query_and_headers_are_ignored(env, method, path, bo
         )
         assert res.status_code < 400, res.text
         assert TENANT_B not in res.text
-    assert env.tenants.tenants[TENANT_B]["settings"]["locale"] == "id"
+    assert env.tenants.tenants[TENANT_B]["settings"]["locale"] == "en"
     assert not any(t == TENANT_B for (t, _) in env.runs.runs)
 
 
@@ -42,7 +42,7 @@ async def test_tenant_ids_in_query_and_headers_are_ignored(env, method, path, bo
     ("method", "path", "body"),
     [
         ("POST", "/api/v1/runs", {**SELF_TEST, "tenantId": TENANT_B}),
-        ("PATCH", "/api/v1/tenant/settings", {"locale": "en", "tenantId": TENANT_B}),
+        ("PATCH", "/api/v1/tenant/settings", {"locale": "id", "tenantId": TENANT_B}),
     ],
 )
 async def test_tenant_ids_in_bodies_are_rejected(env, method, path, body):
@@ -50,7 +50,7 @@ async def test_tenant_ids_in_bodies_are_rejected(env, method, path, body):
         res = await client.request(method, path, json=body)
         assert res.status_code == 422
         assert res.json()["error"]["code"] == "VALIDATION_ERROR"
-    assert env.tenants.tenants[TENANT_B]["settings"]["locale"] == "id"
+    assert env.tenants.tenants[TENANT_B]["settings"]["locale"] == "en"
     assert env.runs.runs == {}
 
 

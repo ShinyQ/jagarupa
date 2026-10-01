@@ -45,6 +45,10 @@ Terms used throughout:
 
 - Q: Can a person sign in with full (non-demo) rights without an Entra ID account? → A: Yes, for dev and the hackathon only: seeded email + password accounts (argon2id hashes, no sign-up, no reset flow) behind `PASSWORD_LOGIN_ENABLED` (default on in development, off otherwise). They get the same signed session as Entra ID, so tenant and role come from the membership, never from the request.
 
+### Session 2026-10-02 (English default UI, constitution v2.2.0)
+
+- Q: Which language does the interface open in? → A: English by default (sign-in page, new tenants' default shop language, missing-key fallback); Bahasa Indonesia stays one tap away through the toggle and is remembered per device. Generated campaign copy stays Bahasa-first. Existing tenants keep their saved default shop language.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Judge or evaluator signs in with demo login as Bu Sari (Priority: P1)
@@ -272,10 +276,10 @@ Removed by descope (2026-09-30): FR-029.
 
 **Language (i18n)**
 
-- **FR-033**: Bahasa Indonesia MUST be the default interface language; English MUST be available through a toggle on the seller surface and on the sign-in page.
+- **FR-033**: English MUST be the default interface language; Bahasa Indonesia MUST be available through a toggle on the seller surface and on the sign-in page (amended 2026-10-02, constitution v2.2.0; previously Bahasa default). Generated seller copy stays Bahasa-first.
 - **FR-034**: All interface copy (labels, messages, errors, empty states, emails or notices sent by JagaRupa) MUST come from per-language message files; no user-visible strings in component code.
 - **FR-035**: Money MUST be formatted as Indonesian Rupiah (for example `Rp25.000`) and dates and numbers per the active language.
-- **FR-036**: The language choice MUST persist per device; the first visit uses the tenant's default locale (or Bahasa before sign-in).
+- **FR-036**: The language choice MUST persist per device; the first visit uses the tenant's default locale (English for new tenants, and English before sign-in).
 - **FR-037**: Error messages returned by the business service that are shown to users MUST be identified by stable codes that map to message-file entries in both languages.
 
 **Run lifecycle**

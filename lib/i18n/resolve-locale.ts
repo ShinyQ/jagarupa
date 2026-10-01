@@ -9,7 +9,7 @@ import { type AppLocale, DEFAULT_LOCALE, isLocale, LOCALE_COOKIE } from "./local
 
 /**
  * Active locale (FR-036): the device cookie `jr_locale`, else the tenant
- * default when a tenant session exists, else Bahasa Indonesia.
+ * default when a tenant session exists, else English (constitution XII).
  */
 export async function resolveLocale(): Promise<AppLocale> {
   const store = await cookies();

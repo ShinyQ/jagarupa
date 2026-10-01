@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 
 import { localizeError } from "@/lib/i18n/error-message";
-import { type AppLocale, isLocale } from "@/lib/i18n/locale";
+import { type AppLocale, DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import type { ActionErrorPayload } from "@/lib/actions/action-result";
 import { attentionKey, noticeKey, occurrenceName } from "@/lib/planner/format";
 import type { Occurrence } from "@/lib/types/planner";
@@ -25,7 +25,7 @@ export function usePlannerText() {
   const t = useTranslations("planner");
   const te = useTranslations("errors");
   const raw = useLocale();
-  const locale: AppLocale = isLocale(raw) ? raw : "id";
+  const locale: AppLocale = isLocale(raw) ? raw : DEFAULT_LOCALE;
 
   function momentName(occurrence: Pick<Occurrence, "nameKey" | "customName">): string {
     return occurrenceName(root, occurrence);
