@@ -750,7 +750,7 @@
     "TIMEOUT": "Permintaannya kelamaan. Coba lagi ya.",
     "INTERNAL": "Ada kendala di sistem kami. Coba lagi sebentar lagi.",
     "CHANNEL_CHECK_UNAVAILABLE": "Pengecekan channel lagi nggak bisa dipakai. Coba lagi sebentar lagi.",
-    "EXPORT_LOCKED": "Unduh dan bagikan terbuka setelah disetujui.",
+    "EXPORT_LOCKED": "File ini belum bisa diunduh atau dibagikan.",
     "EXPORT_NOTHING_EXPORTABLE": "Belum ada file yang bisa diunduh.",
     "CHANNEL_UNKNOWN": "Channel tidak dikenal.",
     "IMAGE_TOO_LARGE": "Gambar terlalu besar (maksimal 8 MB).",
@@ -760,21 +760,6 @@
     "GUARDIAN_REPORT_UNAVAILABLE": "Hasil pengecekan belum ada. Tunggu sampai gambar selesai dicek ya.",
     "GUARDIAN_EVIDENCE_NOT_FOUND": "Gambar pembanding nggak ditemukan.",
     "GUARDIAN_CONFIG_INVALID": "Pengaturan pengecekan di sistem belum sesuai. Tim kami sedang menanganinya.",
-    "VOICE_DISABLED": "Brief suara lagi dimatikan. Ketik saja ya.",
-    "VOICE_CONSENT_REQUIRED": "Setujui dulu penjelasan brief suara ya.",
-    "VOICE_CONSENT_VERSION": "Penjelasan brief suara sudah diperbarui. Baca dan setujui lagi ya.",
-    "VOICE_LIMIT_REACHED": "Batas brief suara sudah habis. Tunggu sebentar atau coba besok.",
-    "VOICE_FORMAT_UNSUPPORTED": "Format rekamannya belum didukung. Coba rekam lagi.",
-    "VOICE_TOO_LARGE": "Rekamannya kebesaran. Coba rekam lebih singkat.",
-    "VOICE_TOO_SHORT": "Rekamannya terlalu pendek. Tahan tombolnya sambil bicara.",
-    "VOICE_TOO_LONG": "Rekamannya kepanjangan, maksimal 60 detik.",
-    "VOICE_NO_SPEECH": "Suaranya tidak terdengar.",
-    "SPEECH_UNAVAILABLE": "Layanan suara sedang sibuk, coba lagi sebentar atau ketik saja.",
-    "VOICE_SAMPLE_FORBIDDEN": "Contoh suara cuma untuk akun demo.",
-    "VOICE_BRIEF_STATE": "Langkah ini belum bisa sekarang. Muat ulang lalu coba lagi.",
-    "VOICE_MAPPING_FAILED": "Brief suara belum bisa disusun, silakan isi manual. Teksmu masih ada untuk disalin.",
-    "VOICE_BRIEF_UNCONFIRMED": "Cek dulu isian yang ditandai dari brief suara.",
-    "VOICE_BRIEF_USED": "Brief suara ini sudah dipakai. Pakai Buat ulang dari brief ini untuk mengulang.",
     "RULES_UNAVAILABLE": "Pengecekan aturan lagi gangguan. Coba lagi sebentar atau ketik saja.",
     "RULE_NOT_OVERRIDABLE": "Temuan ini wajib diubah dan nggak bisa dikonfirmasi.",
     "CONFIRMATION_REASON_INVALID": "Alasannya belum pas. Pilih salah satu alasan, atau tulis 10 sampai 300 karakter untuk Lainnya.",
@@ -818,10 +803,11 @@
     "APPROVAL_CONFLICT": "Ada keputusan lain yang masuk lebih dulu. Muat ulang lalu coba lagi.",
     "APPROVAL_OPEN_ITEMS": "Masih ada temuan yang perlu dikonfirmasi.",
     "APPROVAL_NO_ELIGIBLE_ASSETS": "Belum ada materi yang bisa disetujui.",
-    "APPROVAL_STALE": "Materi berubah. Periksa lagi sebelum menyetujui.",
+    "APPROVAL_STALE": "Materi berubah. Periksa lagi sebelum mengunduh atau membagikan.",
     "APPROVAL_COMMENT_REQUIRED": "Pilih minimal satu alasan, dan tulis catatan sesuai batas.",
     "APPROVAL_NOT_APPLICABLE": "Hasil ini tidak perlu persetujuan.",
-    "APPROVAL_REVISION_INVALID": "Permintaan revisi tidak cocok dengan brief ini."
+    "APPROVAL_REVISION_INVALID": "Permintaan revisi tidak cocok dengan brief ini.",
+    "APPROVAL_METHOD_REQUIRED": "Pilih unduh, ZIP, atau bagikan untuk menyetujui materi ini."
   },
   "brand": {
     "title": "Merek",
@@ -2694,12 +2680,13 @@
       "not_available": "Belum bisa disetujui"
     },
     "lock": {
-      "awaiting_approval": "Menunggu persetujuan",
       "approval_withdrawn": "Persetujuan ditarik",
       "open_blocker": "Masih ada masalah berat yang harus diperbaiki",
-      "missing": "File belum ada"
+      "missing": "File belum ada",
+      "approval_not_available": "Hasil ini tidak perlu persetujuan",
+      "not_eligible": "Tidak bisa diunduh atau dibagikan"
     },
-    "lockedNotice": "Pratinjau tetap bisa kamu lihat. Unduh dan bagikan terbuka setelah hasilnya disetujui.",
+    "lockedNotice": "Pratinjau tetap bisa kamu lihat.",
     "status": {
       "composed": "Siap",
       "blocked": "Tertahan",
@@ -2762,7 +2749,8 @@
       "fallback": "File sudah diunduh. Buka WhatsApp lalu lampirkan filenya ya.",
       "openWhatsApp": "Buka WhatsApp",
       "failed": "File gagal disiapkan. Coba lagi ya.",
-      "zipReady": "ZIP sudah diunduh."
+      "zipReady": "ZIP sudah diunduh.",
+      "approvesNote": "Mengunduh atau membagikan berarti kamu menyetujui materi ini."
     },
     "missing": {
       "title": "File belum ada",
@@ -2782,6 +2770,17 @@
       "file": "File: {fileName}",
       "close": "Tutup",
       "unavailable": "Panduan untuk channel ini belum tersedia."
+    },
+    "approveSheet": {
+      "title": "Cek dulu sebelum lanjut",
+      "body": "Selesaikan temuan di bawah. Setelah itu unduhan atau bagikan berjalan dan tercatat sebagai persetujuanmu.",
+      "cancel": "Batal",
+      "working": "Menyimpan persetujuan",
+      "continue": {
+        "download": "Setujui dan unduh",
+        "zip": "Setujui dan unduh ZIP",
+        "share": "Setujui dan bagikan"
+      }
     }
   },
   "composer": {
@@ -3074,193 +3073,6 @@
       "highlight": "Tunjukkan temuan {n} di gambar",
       "noRegion": "Nggak ada tanda di gambar",
       "imageAlt": "Gambar hasil dengan tanda temuan"
-    }
-  },
-  "voice": {
-    "title": "Brief suara",
-    "unsupported": "Brief suara belum bisa di browser ini. Isi formnya dengan ketik saja ya.",
-    "disabled": "Brief suara lagi nggak tersedia. Isi formnya dengan ketik saja ya.",
-    "limitReached": "Batas brief suara hari ini sudah habis. Besok bisa lagi, sekarang ketik saja ya.",
-    "typeInstead": "Ketik saja",
-    "locale": {
-      "label": "Bahasa bicara",
-      "id-ID": "Bahasa Indonesia",
-      "en-US": "English"
-    },
-    "mic": {
-      "hold": "Tahan untuk bicara",
-      "example": "Ceritakan promonya, misalnya: promo 12.12 keripik pedas, harga 20 ribu.",
-      "startLabel": "Mulai rekam brief suara",
-      "stopLabel": "Berhenti dan kirim"
-    },
-    "recording": {
-      "hint": "Lepas untuk kirim. Tekan Batal kalau mau ulang.",
-      "limitSoon": "Sisa {left} detik lagi, rekaman berhenti otomatis.",
-      "cancel": "Batal"
-    },
-    "steps": {
-      "sending": "Mengirim suara...",
-      "transcribing": "Mengubah suara jadi teks...",
-      "screening": "Mengecek kata-katanya...",
-      "mapping": "Menyusun brief...",
-      "permission": "Minta izin mikrofon..."
-    },
-    "interrupted": {
-      "body": "Rekaman berhenti karena layar terkunci atau ada telepon. Mau kirim yang sudah terekam?",
-      "send": "Kirim",
-      "discard": "Buang"
-    },
-    "error": {
-      "retry": "Coba kirim lagi",
-      "again": "Rekam lagi",
-      "generic": "Brief suara belum berhasil. Coba lagi atau ketik saja.",
-      "tips": "Coba dekatkan HP ke mulut dan cari tempat yang lebih sepi."
-    },
-    "consent": {
-      "title": "Sebelum pakai brief suara",
-      "intro": "Baca dulu sebentar ya, cuma sekali:",
-      "points": {
-        "purpose": "Suaramu dipakai hanya untuk diubah jadi teks lalu jadi isian brief promo.",
-        "audio": "Rekaman dikirim ke Azure AI Speech di wilayah {speechLocation} (Amerika Serikat) dan langsung dihapus setelah jadi teks. Rekaman nggak pernah disimpan.",
-        "processing": "Teksnya diproses model AI di Amerika Serikat, tapi disimpan di Indonesia.",
-        "retention": "Draf teks otomatis terhapus setelah 24 jam. Kalau dipakai untuk promo, teksnya ikut tersimpan bersama promo itu.",
-        "people": "Jangan sebut data pribadi orang lain, misalnya nama atau nomor HP.",
-        "withdraw": "Kamu bisa matikan brief suara kapan saja di Pengaturan."
-      },
-      "version": "Versi {version}",
-      "later": "Nanti saja",
-      "accept": "Setuju"
-    },
-    "permission": {
-      "title": "Izin mikrofon ditolak",
-      "retry": "Coba lagi",
-      "type": "Ketik saja",
-      "steps": {
-        "android": {
-          "1": "Ketuk ikon gembok di sebelah alamat situs.",
-          "2": "Pilih Izin, lalu nyalakan Mikrofon.",
-          "3": "Muat ulang halaman ini."
-        },
-        "ios": {
-          "1": "Buka Pengaturan iPhone, lalu Safari.",
-          "2": "Pilih Mikrofon, lalu pilih Izinkan.",
-          "3": "Kembali ke sini dan muat ulang halaman."
-        },
-        "desktop": {
-          "1": "Klik ikon gembok di sebelah alamat situs.",
-          "2": "Izinkan Mikrofon untuk situs ini.",
-          "3": "Muat ulang halaman ini."
-        }
-      }
-    },
-    "transcript": {
-      "lowWord": "Kata ini mungkin salah dengar",
-      "lowConfidence": "Sebagian kata mungkin salah dengar, cek dulu ya.",
-      "findingsLabel": "Temuan di teks",
-      "quoted": "Kata: \"{quote}\"",
-      "advice": "Saran, bukan kepastian hukum.",
-      "screenUnavailable": "Pengecekan kata lagi gangguan. Coba Pakai teks ini lagi sebentar, atau ketik saja.",
-      "editLabel": "Teks dari suaramu (boleh diubah)",
-      "counter": "{count}/{max}",
-      "accept": "Pakai teks ini",
-      "rerecord": "Rekam ulang",
-      "resendOther": "Kirim ulang dengan bahasa lain",
-      "discard": "Buang"
-    },
-    "blocked": {
-      "title": "Teks ini belum bisa dipakai",
-      "reasons": {
-        "prompt_attack": "Ada kalimat yang menyuruh sistem mengabaikan aturan. Hapus kalimat itu lalu coba lagi.",
-        "real_person": "Ada nama orang terkenal atau orang lain. Hapus namanya lalu coba lagi.",
-        "competitor": "Ada nama merek lain. Hapus namanya lalu coba lagi.",
-        "harm": "Ada kata yang kasar atau berbahaya. Ganti kata itu lalu coba lagi.",
-        "blocklist": "Ada kata yang dilarang. Ganti kata itu lalu coba lagi.",
-        "generic": "Ubah teksnya lalu coba lagi, atau ketik saja."
-      }
-    },
-    "fields": {
-      "names": {
-        "product": "Produk",
-        "goal": "Tujuan",
-        "occasion": "Momen",
-        "occasionLabel": "Nama acara",
-        "promoType": "Jenis promo",
-        "percent": "Diskon (%)",
-        "normalPriceIdr": "Harga normal",
-        "promoPriceIdr": "Harga promo",
-        "startDate": "Mulai promo",
-        "endDate": "Akhir promo",
-        "promoHeadline": "Judul promo",
-        "keyMessage": "Pesan utama",
-        "channels": "Tempat posting",
-        "facts": "Fakta produk",
-        "claims": "Klaim",
-        "useStorePhotos": "Foto toko",
-        "languages": "Bahasa teks",
-        "showHalalMark": "Logo halal",
-        "showRegistration": "Nomor izin edar",
-        "presetId": "Gaya foto",
-        "imageEngine": "Mesin gambar"
-      },
-      "reasons": {
-        "none": "Sudah jelas",
-        "inferred": "Ditebak dari ucapanmu, cek dulu",
-        "low_confidence": "Kurang yakin, cek dulu",
-        "low_speech_confidence": "Mungkin salah dengar, cek dulu",
-        "ambiguous": "Bisa dibaca lebih dari satu cara, cek dulu",
-        "missing_required": "Wajib diisi, belum disebut"
-      },
-      "quote": "Dari ucapan: \"{quote}\"",
-      "replaceWith": "Ganti jadi: {value}?",
-      "confirmed": "Sudah dicek",
-      "edited": "Sudah diubah",
-      "confirm": "Benar",
-      "degraded": "Brief disusun pakai model cadangan, hasilnya tetap dicek seperti biasa.",
-      "chooseProduct": "Produk mana yang kamu maksud?",
-      "notReady": "foto belum siap",
-      "productMissing": "Produk ini belum ada di Galeri. Pilih produk di form atau tambah fotonya dulu di Galeri.",
-      "checkTitle": "Isian yang perlu dicek",
-      "fromSettings": "Diisi dari pengaturan: {fields}"
-    },
-    "notUsable": {
-      "title": "Tidak bisa dipakai",
-      "real_person": "Nggak boleh pakai orang terkenal atau orang sungguhan.",
-      "second_product": "Satu promo untuk satu produk. Buat promo terpisah untuk produk lain.",
-      "publishing": "JagaRupa nggak posting langsung. Kamu bisa bagikan hasilnya sendiri.",
-      "scene_description": "Latar dan suasana dipilih lewat gaya foto, bukan dari ucapan.",
-      "image_engine": "Mesin gambar dipilih di form.",
-      "style_request": "Gaya foto dipilih di form.",
-      "halal_without_certificate": "Logo halal cuma bisa kalau sertifikat halal produk ini ada di Merek.",
-      "registration_not_on_file": "Nomor izin edar ini belum ada di Merek.",
-      "too_many_items": "Kebanyakan isian, sisanya nggak muat.",
-      "other": "Belum bisa dipakai di brief."
-    },
-    "resume": {
-      "body": "Lanjutkan brief suara tadi?",
-      "resume": "Lanjutkan",
-      "discard": "Buang"
-    },
-    "sample": {
-      "play": "Putar contoh suara"
-    },
-    "applied": {
-      "check": "Form sudah diisi dari suaramu. Cek dulu {count} isian yang ditandai.",
-      "done": "Form sudah diisi dari suaramu.",
-      "discard": "Buang brief suara",
-      "startBlocked": "Cek dulu {count} isian yang ditandai."
-    },
-    "settings": {
-      "title": "Brief suara",
-      "statusOn": "Aktif (persetujuan versi {version}).",
-      "statusOff": "Belum aktif. Nyalakan dengan menekan tombol mikrofon di Studio.",
-      "privacy": "Rekaman diproses di Azure AI Speech ({speechLocation}, Amerika Serikat) dan langsung dihapus. Draf teks disimpan di Indonesia paling lama 24 jam.",
-      "failed": "Belum berhasil mematikan brief suara. Coba lagi.",
-      "withdraw": "Matikan brief suara",
-      "enableHint": "Draf brief suara yang belum dipakai sudah dihapus.",
-      "confirmTitle": "Matikan brief suara?",
-      "confirmBody": "Draf brief suara yang belum dipakai akan dihapus. Kamu bisa nyalakan lagi kapan saja.",
-      "cancel": "Batal",
-      "confirm": "Matikan"
     }
   },
   "rules": {
@@ -4065,28 +3877,30 @@
       "run_not_succeeded": "Proses belum selesai dengan baik."
     },
     "actions": {
-      "seller_approve": "Setujui",
+      "seller_approve": "Disetujui",
       "seller_revise": "Revisi",
       "withdraw": "Tarik",
       "confirm": "Konfirmasi",
-      "superseded": "Diganti revisi"
+      "superseded": "Diganti revisi",
+      "approve_by_export": "Disetujui lewat unduh atau bagikan"
     },
     "panel": {
       "heading": "Cek dan setujui",
       "summary": "{eligible} materi siap, {excluded} tidak bisa dipakai",
-      "allClear": "Semua cek lolos. Siap disetujui.",
+      "allClear": "Semua cek lolos. Siap diunduh atau dibagikan.",
       "approvedAt": "Disetujui {date}",
       "loading": "Memuat persetujuan",
       "safetyAck": "Saya sudah melihat materi ini dan tetap ingin memakainya",
-      "exportUnlocked": "Unduhan dan bagikan sudah terbuka.",
+      "exportUnlocked": "Unduh dan bagikan lagi kapan saja.",
       "history": "Riwayat keputusan",
       "advice": "Saran, aturan belum terverifikasi",
-      "approving": "Menyimpan persetujuan",
       "loadError": "Persetujuan belum bisa dimuat.",
       "reloaded": "Data persetujuan sudah dimuat ulang. Periksa lagi ya.",
       "eligibleHeading": "Materi yang disetujui",
-      "revisionRequested": "Kamu sudah minta revisi. Hasil ini masih bisa disetujui kalau materinya tidak berubah.",
-      "openRevision": "Buka revisi di Studio"
+      "revisionRequested": "Kamu sudah minta revisi. Hasil ini masih bisa diunduh atau dibagikan kalau materinya tidak berubah.",
+      "openRevision": "Buka revisi di Studio",
+      "approvesOnExport": "Mengunduh atau membagikan berarti kamu menyetujui materi ini.",
+      "openPack": "Buka Paket Listing"
     },
     "openItems": {
       "heading": "Perlu dicek dulu",
@@ -4100,7 +3914,7 @@
       "missing": "Materi belum jadi",
       "blocker_finding": "Ada temuan yang tidak bisa dilewati",
       "final_gate_missing": "Belum dicek oleh Guardian",
-      "cannotApprove": "Tidak bisa disetujui"
+      "cannotApprove": "Tidak bisa diunduh atau dibagikan"
     },
     "clearance": {
       "title": "Konfirmasi temuan",
@@ -4134,7 +3948,7 @@
     },
     "blocked": {
       "open_items": "Selesaikan temuan dulu",
-      "no_eligible_assets": "Belum ada materi yang bisa disetujui",
+      "no_eligible_assets": "Belum ada materi yang bisa diunduh atau dibagikan",
       "stale": "Materi berubah, muat ulang",
       "terminal": "Keputusan sudah final"
     },
@@ -4142,10 +3956,10 @@
       "empty": "Belum ada keputusan.",
       "actor": "{name}, {role}, putaran {round}"
     },
-    "confirm": {
-      "title": "Setujui materi ini?",
-      "body": "{count, plural, other {# materi}} akan disetujui. Setelah itu kamu bisa langsung unduh dan bagikan.",
-      "cancel": "Batal"
+    "method": {
+      "download": "Lewat unduh file",
+      "zip": "Lewat Unduh semua (ZIP)",
+      "share": "Lewat Bagikan ke WhatsApp"
     }
   },
   "revision": {

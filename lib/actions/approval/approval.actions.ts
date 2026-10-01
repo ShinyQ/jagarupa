@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import type { ActionResult } from "@/lib/actions/action-result";
+import { ActionError, type ActionResult } from "@/lib/actions/action-result";
 import { assertRunId, JSON_HEADERS } from "@/lib/actions/campaign/campaign.service";
 import { withActionResult } from "@/lib/actions/middleware.actions";
 import { apiJson } from "@/lib/api-client";
@@ -10,6 +10,7 @@ import type {
   ApprovalClearanceRequest,
   ApprovalDecisionRequest,
   ApprovalRequest,
+  ExportMethod,
   RevisionPrefill,
 } from "@/lib/types/approval";
 
@@ -32,8 +33,8 @@ export async function getApproval(approvalId: string): Promise<ActionResult<Appr
 }
 
 /**
- * Owner decision: `seller_approve` (with safety acknowledgements),
- * `seller_revise` (chips and note, FR-014) or `withdraw`. Returns the updated
+ * Owner decision: `seller_revise` (chips and note, FR-014) or `withdraw`.
+ * `approve_by_export` goes through `approveByExport`. Returns the updated
  * view; APPROVAL_STALE and APPROVAL_CONFLICT mean the caller should reload.
  */
 export async function decideApproval(
@@ -74,5 +75,45 @@ export async function getRevisionPrefill(approvalId: string): Promise<ActionResu
   return withActionResult(async () => {
     assertApprovalId(approvalId);
     return apiJson<RevisionPrefill>(`/api/v1/approvals/${approvalId}/revision-prefill`);
+  });
+}
+
+export type ExportApproval = { approval: ApprovalRequest; recorded: boolean };
+
+/**
+ * Approval on export (010 FR-057, 009 FR-049; user, 2026-09-30): the seller's
+ * explicit download, ZIP or share action is her approval. Called by the
+ * export flow before it asks for read links: records `approve_by_export`
+ * with the method when the request is not yet approved, and records nothing
+ * when it already is. APPROVAL_OPEN_ITEMS means the action sheet must resolve
+ * the open items and retry with the acknowledgements.
+ */
+export async function approveByExport(
+  runId: string,
+  input: { method: ExportMethod; composedAssetIds?: string[]; acknowledgeSafetyReview?: string[] },
+): Promise<ActionResult<ExportApproval>> {
+  return withActionResult(async () => {
+    assertRunId(runId);
+    const view = await apiJson<ApprovalRequest>(`/api/v1/runs/${runId}/approval`);
+    if (view.state === "approved") return { approval: view, recorded: false };
+    if (!view.approvalId || !view.allowedActions.includes("approve_by_export")) {
+      throw new ActionError("EXPORT_LOCKED", "Export not available", {
+        reason: view.state === "withdrawn" ? "approval_withdrawn" : "awaiting_approval",
+      });
+    }
+    const body = sanitizeDecision({
+      action: "approve_by_export",
+      etag: view.etag,
+      round: view.round,
+      method: input?.method,
+      composedAssetIds: input?.composedAssetIds,
+      acknowledgeSafetyReview: input?.acknowledgeSafetyReview,
+    });
+    const updated = await apiJson<ApprovalRequest>(
+      `/api/v1/approvals/${view.approvalId}/decisions`,
+      { method: "POST", headers: JSON_HEADERS, body: JSON.stringify(body) },
+    );
+    revalidatePath("/app", "layout");
+    return { approval: updated, recorded: true };
   });
 }

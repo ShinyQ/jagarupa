@@ -64,8 +64,9 @@ async def get_approval(
     "/approvals/{approvalId}/decisions",
     operation_id="decideApproval",
     responses={c: ERRORS[c] for c in (403, 404, 409, 422)},
-    summary="Seller decision per the frozen state machine; seller_approve seals asset audit "
-    "records before committing. Demo allowed.",
+    summary="Seller decision per the frozen state machine (approve_by_export, seller_revise, "
+    "withdraw). approve_by_export (method download, zip or share) is sent by the web export flow "
+    "and seals asset audit records before committing. Demo allowed.",
 )
 async def decide_approval(
     approvalId: ApprovalIdPath,  # noqa: N803

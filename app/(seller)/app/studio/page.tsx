@@ -19,7 +19,6 @@ import { getEngineCatalog } from "@/lib/actions/images/catalog.actions";
 import { listSkuClusters } from "@/lib/actions/library/skus.actions";
 import { RUN_ID_PATTERN } from "@/lib/actions/runs/runs.types";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
-import { getCurrentVoiceBrief, getVoiceOptions } from "@/lib/actions/voice/voice.actions";
 import { PLANNER_HREF, STUDIO_REPLAYS_HREF } from "@/lib/nav/seller-menu";
 import { revisionChipLabelKey } from "@/lib/approval/revision-chips";
 import { APPROVAL_ID_PATTERN } from "@/lib/types/approval";
@@ -74,7 +73,7 @@ export default async function StudioPage({
   const tPlanner = await getTranslations("planner.entry");
   const tAll = await getTranslations();
 
-  const [options, catalog, skus, ctx, source, styleRefs, voiceOptions, voiceDraft, prefill] =
+  const [options, catalog, skus, ctx, source, styleRefs, prefill] =
     await Promise.all([
     getCampaignOptions(),
     getEngineCatalog(),
@@ -82,8 +81,6 @@ export default async function StudioPage({
     getTenantContext(),
     fromRunId && !revisionOf ? getCampaignRun(fromRunId) : Promise.resolve(null),
     resolveStyleRefs(styleRef),
-    getVoiceOptions(),
-    fromRunId ? Promise.resolve(null) : getCurrentVoiceBrief(),
     revisionOf ? getRevisionPrefill(revisionOf) : Promise.resolve(null),
   ]);
 
@@ -209,8 +206,6 @@ export default async function StudioPage({
         revisionOf={revision ? revisionOf : null}
         canStart={canStart}
         styleRefs={styleRefs}
-        voiceOptions={voiceOptions.ok ? voiceOptions.data : null}
-        voiceDraft={voiceDraft && voiceDraft.ok ? voiceDraft.data : null}
       />
     </PageContainer>
   );

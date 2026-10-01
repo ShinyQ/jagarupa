@@ -7,8 +7,6 @@
     "locationAi": { "value": "${AZURE_AI_LOCATION=eastus2}" },
     "locationVision": { "value": "${AZURE_VISION_LOCATION=eastus}" },
     "locationSearch": { "value": "${AZURE_SEARCH_LOCATION=southeastasia}" },
-    "locationSpeech": { "value": "${JR_SPEECH_LOCATION=eastus2}" },
-    "deploySpeechDedicated": { "value": "${JR_DEPLOY_SPEECH_DEDICATED=false}" },
     "owner": { "value": "${JR_OWNER}" },
     "principalId": { "value": "${AZURE_PRINCIPAL_ID}" },
     "principalType": { "value": "${AZURE_PRINCIPAL_TYPE=User}" },

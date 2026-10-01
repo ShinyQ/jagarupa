@@ -18,7 +18,15 @@ FROZEN = json.loads(
     ).read_text(encoding="utf-8")
 )
 STATES = FROZEN["states"]
-ACTIONS = ["withdraw", "seller_approve", "seller_revise", "superseded", "submit", "confirm"]
+ACTIONS = [
+    "withdraw",
+    "approve_by_export",
+    "seller_approve",
+    "seller_revise",
+    "superseded",
+    "submit",
+    "confirm",
+]
 ROLES = ["owner", "system", "marketing", "compliance"]
 LISTED = {(t["from"], t["action"], r): t["to"] for t in FROZEN["actions"] for r in t["roles"]}
 

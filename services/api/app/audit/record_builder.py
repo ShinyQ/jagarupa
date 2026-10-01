@@ -276,7 +276,9 @@ def build_record(record_id: str, src: SealInputs) -> dict[str, Any]:
             "approvalId": request["id"],
             "rounds": max(1, src.round),
             "finalState": "approved",
-            "policySteps": list((request.get("policy") or {}).get("steps") or ["seller_decision"]),
+            "policySteps": list(
+                (request.get("policy") or {}).get("steps") or ["seller_export_approval"]
+            ),
             "workflowVersion": int((request.get("policy") or {}).get("workflowVersion") or 1),
             "revisionOf": request.get("revisionOf"),
         },
@@ -294,6 +296,14 @@ def build_record(record_id: str, src: SealInputs) -> dict[str, Any]:
                 "reasonChips": list(d.get("reasonChips") or [])[:10],
                 "note": d.get("note"),
                 "demo": bool(d.get("demo", False)),
+                **(
+                    {
+                        "method": d.get("method"),
+                        "exportTargets": list(d.get("exportTargets") or [])[:20],
+                    }
+                    if d.get("method")
+                    else {}
+                ),
             }
             for d in src.decisions
         ][:200],
@@ -312,7 +322,6 @@ def build_record(record_id: str, src: SealInputs) -> dict[str, Any]:
         "brief": {
             "campaignBrief": dict(run.get("input") or {}),
             "structuredBrief": dict(campaign.get("structuredBrief") or {}),
-            **({"voice": dict(campaign["voice"])} if campaign.get("voice") else {}),
         },
         "libraryAssets": src.library_assets[:30],
         "rules": {

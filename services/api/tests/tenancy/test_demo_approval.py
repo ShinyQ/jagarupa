@@ -23,7 +23,12 @@ async def test_demo_seller_story(aenv):  # noqa: F811
         view = (await client.get(f"/api/v1/approvals/{ap}")).json()
         res = await client.post(
             f"/api/v1/approvals/{ap}/decisions",
-            json={"action": "seller_approve", "etag": view["etag"], "round": view["round"]},
+            json={
+                "action": "approve_by_export",
+                "method": "zip",
+                "etag": view["etag"],
+                "round": view["round"],
+            },
         )
         assert res.status_code == 200, res.text
         assert res.json()["state"] == "approved"

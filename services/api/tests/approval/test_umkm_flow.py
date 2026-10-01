@@ -33,7 +33,12 @@ async def test_major_blocks_until_confirmed_then_approve_seals(aenv):
     _valid(view)
     assert view["state"] == "pending_approval" and view["blockedReason"] == "open_items"
     assert [i["ruleId"] for i in view["openItems"]] == ["BPOM-FOOD-02"]  # MINOR never gates
-    body = {"action": "seller_approve", "etag": view["etag"], "round": view["round"]}
+    body = {
+        "action": "approve_by_export",
+        "method": "zip",
+        "etag": view["etag"],
+        "round": view["round"],
+    }
     with pytest.raises(JrError) as err:
         await aenv.service.decide(ctx, seeded["approvalId"], body)
     assert err.value.code == "APPROVAL_OPEN_ITEMS"
@@ -60,7 +65,7 @@ async def test_major_blocks_until_confirmed_then_approve_seals(aenv):
             "reasonText": "Izin edar sudah dicek manual",
         },
     )
-    assert view["openItems"] == [] and "seller_approve" in view["allowedActions"]
+    assert view["openItems"] == [] and "approve_by_export" in view["allowedActions"]
 
     view = await aenv.service.decide(
         ctx, seeded["approvalId"], {**body, "etag": view["etag"], "round": view["round"]}
@@ -77,7 +82,7 @@ async def test_major_blocks_until_confirmed_then_approve_seals(aenv):
     assert len(records) == 2
     assert records[0]["clearances"][0]["ruleId"] == "BPOM-FOOD-02"
     actions = [e["action"] for e in aenv.env.audit.entries if e["tenantId"] == TENANT_A]
-    assert "approval.cleared" in actions and "approval.seller_approved" in actions
+    assert "approval.cleared" in actions and "approval.approved_by_export" in actions
     # Terminal: no further decision.
     with pytest.raises(JrError) as err:
         await aenv.service.decide(
@@ -110,7 +115,7 @@ async def test_blocker_excluded_and_never_clearable(aenv):
     view = await aenv.service.decide(
         aenv.ctx(),
         seeded["approvalId"],
-        {"action": "seller_approve", "etag": view["etag"], "round": 0},
+        {"action": "approve_by_export", "method": "zip", "etag": view["etag"], "round": 0},
     )
     blocked = next(
         a for a in aenv.repo.of(TENANT_A, "composed_asset") if a["channelId"] == "wa_status_9x16"
@@ -126,7 +131,7 @@ async def test_no_verdict_means_no_eligible_asset(aenv):
         await aenv.service.decide(
             aenv.ctx(),
             seeded["approvalId"],
-            {"action": "seller_approve", "etag": view["etag"], "round": 0},
+            {"action": "approve_by_export", "method": "zip", "etag": view["etag"], "round": 0},
         )
     assert err.value.code == "APPROVAL_NO_ELIGIBLE_ASSETS"
 
@@ -138,7 +143,7 @@ async def test_stale_hash_and_conflict(aenv):
     asset = aenv.repo.of(TENANT_A, "composed_asset")[0]
     asset["file"]["contentHash"] = "f" * 64
     await aenv.repo.put_doc(ctx, asset)
-    body = {"action": "seller_approve", "etag": view["etag"], "round": 0}
+    body = {"action": "approve_by_export", "method": "zip", "etag": view["etag"], "round": 0}
     with pytest.raises(JrError) as err:
         await aenv.service.decide(ctx, seeded["approvalId"], body)
     assert err.value.code == "APPROVAL_STALE"
@@ -159,7 +164,8 @@ async def test_safety_review_needs_acknowledgement(aenv):
         aenv.ctx(),
         seeded["approvalId"],
         {
-            "action": "seller_approve",
+            "action": "approve_by_export",
+            "method": "zip",
             "etag": view["etag"],
             "round": 0,
             "acknowledgeSafetyReview": [ig],

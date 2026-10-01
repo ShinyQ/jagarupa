@@ -24,14 +24,14 @@
         "rounds": 1,
         "finalState": "approved",
         "policySteps": [
-          "seller_decision"
+          "seller_export_approval"
         ],
-        "workflowVersion": 1,
+        "workflowVersion": 2,
         "revisionOf": null
       },
       "decisions": [
         {
-          "action": "seller_approve",
+          "action": "approve_by_export",
           "actorId": "u-demo",
           "actorName": "Bu Sari (Demo)",
           "actorRole": "owner",
@@ -40,7 +40,12 @@
           "comment": null,
           "reasonChips": [],
           "note": null,
-          "demo": true
+          "demo": true,
+          "method": "share",
+          "exportTargets": [
+            "ca-01JCAIGFEED000000001",
+            "ca-01JCAWASTATUS0000001"
+          ]
         }
       ],
       "run": {

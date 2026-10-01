@@ -1,7 +1,8 @@
 """Approval workflow engine (T018, FR-002 to FR-004): states, actions, roles and gates come only
 from the frozen `config/approval_workflow.yaml` (equal to
 `contracts/approval/approval-state-machine.v1.json`), validated at load. No tier, no per-tenant
-setting: one seller-confirm policy.
+setting: one seller policy whose approval is the owner's explicit download, ZIP or share action
+(`approve_by_export`, workflowVersion 2).
 """
 
 from __future__ import annotations
@@ -36,6 +37,8 @@ class Transition:
     requires_chips: bool = False
     gates: tuple[str, ...] = ()
     demo_allowed: bool = False
+    trigger: str = "decision"
+    methods: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -93,6 +96,8 @@ def parse(data: dict[str, Any]) -> Workflow:
             requires_chips=bool(t.get("requiresChips", False)),
             gates=tuple(t.get("gates") or ()),
             demo_allowed=bool(t.get("demoAllowed", False)),
+            trigger=str(t.get("trigger") or "decision"),
+            methods=tuple(t.get("methods") or ()),
         )
         for t in data["actions"]
     )

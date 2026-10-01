@@ -60,7 +60,9 @@ async def test_approval_adds_composed_and_base_entries(aenv):
     await aenv.repo.put_doc(ctx, {**result, "pickedCandidateId": cand_id})
     view = await aenv.view(TENANT_A, seeded["approvalId"])
     view = await service.decide(
-        ctx, seeded["approvalId"], {"action": "seller_approve", "etag": view["etag"], "round": 0}
+        ctx,
+        seeded["approvalId"],
+        {"action": "approve_by_export", "method": "zip", "etag": view["etag"], "round": 0},
     )
     status = await service.index_library(ctx, seeded["approvalId"])
     assert status == "done"

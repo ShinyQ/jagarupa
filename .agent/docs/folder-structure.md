@@ -116,12 +116,6 @@ jagarupa/
 - `infra/hooks/postprovision.d/33-campaign-index.py` (additive `assets-idx` fields, merged into `infra/data/search/assets-idx.json`), `34-mcp-tenant-keys.py` (Key Vault `mcp-key-<tenantId>`), `35-foundry-jr-mcp.py` (connection `jr-mcp` and the `jagarupa_campaigns` tool on `jr-playbook-agent`); tests in `infra/hooks/tests/test_campaign_library_steps.py`
 - `infra/scripts/mcp-tenant-key.sh` (create, rotate, cleanup, list tenant keys), `infra/scripts/grant-rbac.sh --prune-mcp`
 - `.github/workflows/deploy.yml` step "MCP live check (011)" runs `services/api/scripts/mcp_live_check.py`
-## Feature 015 additions
-
-- `services/api/app/voice/`, `services/api/app/api/v1/voice.py`, `services/api/config/{voice,voice_kit_channels}.yaml`, `services/api/tests/voice/`
-- `contracts/voice/` (voice-brief, brief-mapping, voice-options, voice-consent, voice-config schemas, examples, audit patch)
-- `app/api/v1/voice-briefs/route.ts`, `lib/actions/voice/`, `lib/hooks/use-voice-brief.ts`, `lib/voice/`, `lib/types/voice.ts`, `components/campaign/voice/`
-- `infra/modules/ai/speech.bicep` (optional), `tests/demo/` (`bun test`)
 
 ## Feature 014 additions
 

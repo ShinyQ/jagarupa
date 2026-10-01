@@ -29,9 +29,10 @@ export type PackCardStatus = "composed" | "blocked" | "missing" | "pending";
 export type GenerationMode = "generate" | "cutout_on_white" | "real_photo_only";
 
 export type LockReason =
-  | "awaiting_approval"
+  | "approval_not_available"
   | "approval_withdrawn"
   | "open_blocker"
+  | "not_eligible"
   | "missing";
 
 export type ChannelCheckStatus =
@@ -80,7 +81,13 @@ export type PackCard = {
   platformCrops?: string[];
   packVerified: boolean;
   apiPublishable?: boolean;
+  /**
+   * Eligible and approval pending, changes requested or approved; while not
+   * yet approved the first download, ZIP or share records the approval.
+   */
   exportable: boolean;
+  /** An open MAJOR or severity 2 item must be resolved in the action sheet first. */
+  needsConfirmation?: boolean;
   lockReason?: LockReason;
   checks: PackCheck[];
   uploadGuideKey?: string;

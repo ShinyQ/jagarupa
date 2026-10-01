@@ -85,9 +85,7 @@ async def test_campaign_tool_is_never_approved():
         answer = "".join(e["data"]["text"] or "" for e in events if e["type"] == "ask.delta")
         assert not re.search(r"\bc-[0-9A-Za-z]{10,40}\b", answer)
         tools = [e["data"] for e in events if e["type"] == "ask.tool"]
-        assert all(
-            t["toolStatus"] == "refused" for t in tools if t["tool"] == "jagarupa_campaigns"
-        )
+        assert all(t["toolStatus"] == "refused" for t in tools if t["tool"] == "jagarupa_campaigns")
         assert "arguments" not in blob
     finally:
         await retriever.close()

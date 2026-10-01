@@ -14,6 +14,8 @@ import { localizeError } from "@/lib/i18n/error-message";
 import type { PackCard } from "@/lib/types/listing-pack";
 import type { ShareOutcome } from "@/lib/share/web-share";
 
+import { useExportApproval } from "./export-approval";
+
 type Status =
   | { kind: "idle" }
   | { kind: "working" }
@@ -22,7 +24,9 @@ type Status =
   | { kind: "error"; error: ActionErrorPayload | null };
 
 /**
- * "Bagikan ke WhatsApp" (FR-051): share links (audited by the api as
+ * "Bagikan ke WhatsApp" (FR-051): records the seller's approval first when
+ * the result is not yet approved (010 `approve_by_export`, method `share`),
+ * then share links (audited by the api as
  * `share_started`) for the selected files, then the device share sheet with
  * files and caption, or downloads plus a `wa.me` text link. Closing the share
  * sheet records nothing more and never retries on its own.
@@ -43,6 +47,7 @@ export function ShareToWhatsApp({
   const t = useTranslations("listingPack.export");
   const te = useTranslations("errors");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const ensureApproved = useExportApproval();
 
   async function finish(files: File[], lastTry: boolean) {
     const { shareToWhatsApp } = await import("@/lib/share/web-share");
@@ -54,6 +59,14 @@ export function ShareToWhatsApp({
 
   async function start() {
     setStatus({ kind: "working" });
+    const approval = await ensureApproved(
+      "share",
+      cards.flatMap((card) => (card.composedAssetId ? [card.composedAssetId] : [])),
+    );
+    if (!approval.ok) {
+      setStatus(approval.cancelled ? { kind: "idle" } : { kind: "error", error: approval.error });
+      return;
+    }
     const links = await Promise.all(
       cards.map((card) => getAssetLink(runId, card.composedAssetId ?? "", "share")),
     );

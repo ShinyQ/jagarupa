@@ -196,8 +196,8 @@ class RulesHookImpl:
         brand: BrandContext | None,
         product_category: str | None,
     ) -> ScanResult:
-        """015: the deterministic pre-check evaluators of the resolved packs over free text (the
-        voice transcript) as field `transcript`; category from the brand, else the product.
+        """The deterministic pre-check evaluators of the resolved packs over free text as
+        field `transcript`; category from the brand, else the product.
         Raises `RULES_UNAVAILABLE` when packs cannot load (the caller fails closed)."""
         rules = await self.resolve(ctx, brand, None, category=product_category)
         with rules_span("scan_text", ctx, jagarupa__rules__stage="precheck") as span:

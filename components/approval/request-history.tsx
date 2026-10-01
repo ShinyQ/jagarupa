@@ -16,6 +16,8 @@ export type HistoryEntry = {
   note?: string | null;
   comment?: string | null;
   demo?: boolean;
+  /** approve_by_export: the download, ZIP or share action that was the approval. */
+  method?: string | null;
 };
 
 /**
@@ -64,6 +66,9 @@ export function RequestHistory({
                   round: entry.round,
                 })}
               </p>
+              {entry.method && t.has(`approval.method.${entry.method}`) ? (
+                <p className="text-caption text-neutral-fg1">{t(`approval.method.${entry.method}`)}</p>
+              ) : null}
               {entry.reasonChips && entry.reasonChips.length > 0 ? (
                 <p className="text-caption text-neutral-fg1">{entry.reasonChips.map(chipLabel).join(", ")}</p>
               ) : null}

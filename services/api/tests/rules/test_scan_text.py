@@ -1,4 +1,4 @@
-"""015 `RulesHook.scan_text` on the 008 packs: transcript findings with exact offsets, category
+"""`RulesHook.scan_text` on the 008 packs: free-text findings with exact offsets, category
 from the product when the brand has none, benign text clean, store failure fails closed."""
 
 from __future__ import annotations
@@ -47,26 +47,3 @@ async def test_store_failure_raises_rules_unavailable():
     with pytest.raises(JrError) as exc:
         await hook(store).scan_text(CTX, "bikin langsing", None, "makanan_olahan")
     assert exc.value.code == "RULES_UNAVAILABLE"
-
-
-async def test_voice_screening_uses_the_registered_pack_hook():
-    from app.campaign import hooks
-    from app.voice.screening import TranscriptScreening
-    from tests.conftest import TENANT_A, build_env
-    from tests.voice.test_screening import DEMO, ScriptedGate
-
-    env = await build_env()
-    hooks.register("rules", hook())
-    try:
-        record = await TranscriptScreening(ScriptedGate(), 1.0).screen(
-            env.ctx(TENANT_A), DEMO, None, "makanan_olahan"
-        )
-    finally:
-        hooks.unregister("rules")
-        await env.services.runs.shutdown()
-    assert record["decision"] == "allow"
-    finding = next(f for f in record["findings"] if f["ruleId"] == "BPOM-FOOD-01")
-    ev = finding["evidence"]
-    assert DEMO[ev["start"] : ev["end"]] == "bikin langsing"
-    assert {"packId": "reg/bpom-food-id", "version": 1} in record["packVersions"]
-    assert len(record["rulesFingerprint"]) == 16

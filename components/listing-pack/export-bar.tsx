@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 
 import { useLocale, useTranslations } from "next-intl";
 
-import { FileArchive, Lock } from "lucide-react";
+import { FileArchive, Info, Lock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -19,13 +19,14 @@ import {
 } from "@/lib/types/listing-pack";
 
 import { captionText } from "./caption-panel";
+import { useExportApproval } from "./export-approval";
 import { ShareToWhatsApp } from "./share-to-whatsapp";
 
 /** Why exports are locked for the whole pack (FR-049). */
 export function packLockReason(pack: ListingPack): LockReason | null {
   if (pack.cards.some((card) => card.exportable)) return null;
   if (pack.approval === "withdrawn") return "approval_withdrawn";
-  if (pack.approval !== "approved") return "awaiting_approval";
+  if (pack.approval === "not_available") return "approval_not_available";
   return pack.cards.find((card) => card.lockReason)?.lockReason ?? "missing";
 }
 
@@ -48,8 +49,10 @@ type ZipStatus =
 
 /**
  * Share to WhatsApp and ZIP download at the top of the pack, so either is
- * one tap away (two with the share sheet). Disabled with the lock reason
- * until the run is approved and has exportable files.
+ * one tap away (two with the share sheet). There is no separate approve
+ * step: while the result is not yet approved the tap records the seller's
+ * approval first (010 `approve_by_export`). Disabled with the lock reason
+ * when no file is exportable.
  */
 export function ExportBar({ pack }: { pack: ListingPack }) {
   const t = useTranslations("listingPack");
@@ -57,6 +60,7 @@ export function ExportBar({ pack }: { pack: ListingPack }) {
   const locale = useLocale();
   const reasonId = useId();
   const [zip, setZip] = useState<ZipStatus>({ kind: "idle" });
+  const ensureApproved = useExportApproval();
 
   const lock = packLockReason(pack);
   const locked = lock !== null;
@@ -66,6 +70,14 @@ export function ExportBar({ pack }: { pack: ListingPack }) {
 
   async function downloadZip() {
     setZip({ kind: "working" });
+    const ids = pack.cards.flatMap((card) =>
+      card.exportable && card.composedAssetId ? [card.composedAssetId] : [],
+    );
+    const approval = await ensureApproved("zip", ids);
+    if (!approval.ok) {
+      setZip(approval.cancelled ? { kind: "idle" } : { kind: "error", error: approval.error });
+      return;
+    }
     const link = await getZipLink(pack.runId, "download");
     if (!link.ok) {
       setZip({ kind: "error", error: link.error });
@@ -91,7 +103,15 @@ export function ExportBar({ pack }: { pack: ListingPack }) {
           </span>
         </p>
       ) : (
-        <p className="text-caption text-neutral-fg2">{t("export.fileCount", { count: cards.length })}</p>
+        <div className="flex flex-col gap-1">
+          <p className="text-caption text-neutral-fg2">{t("export.fileCount", { count: cards.length })}</p>
+          {pack.approval !== "approved" ? (
+            <p data-testid="approve-on-export-note" className="flex items-start gap-2 text-caption text-neutral-fg1">
+              <Info aria-hidden strokeWidth={1.5} className="mt-0.5 size-4 shrink-0 text-brand-foreground" />
+              {t("export.approvesNote")}
+            </p>
+          ) : null}
+        </div>
       )}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <ShareToWhatsApp

@@ -1,9 +1,12 @@
 """Listing pack view, read links and ZIP export (T038, FR-047 to FR-054, research R18, R19).
 
-Previews are readable by the tenant as soon as composition ends. Download, ZIP and share unlock
-only when the run's approval status (010, stored on the 006 result) is `approved` and the asset has
-no open BLOCKER. Files reach the browser only through 15-minute per-blob read links. The ZIP is
-built with stored entries, cached by content hash and audited per download or share.
+Previews are readable by the tenant as soon as composition ends. There is no separate approve
+step (user, 2026-09-30): cards of assets eligible for approval (010) are `exportable` while the
+run's approval status (stored on the 006 result) is `pending_approval`, `changes_requested` or
+`approved`; the web export flow records the seller's approval through 010 `approve_by_export`
+before it asks for links, so the link and ZIP operations still deliver only approved assets.
+Files reach the browser only through 15-minute per-blob read links. The ZIP is built with stored
+entries, cached by content hash and audited per download or share.
 """
 
 from __future__ import annotations
@@ -12,7 +15,7 @@ import hashlib
 import io
 import json
 import zipfile
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Protocol
 
 from app.channels.catalog import Catalog
 from app.composer import storage as paths
@@ -34,6 +37,16 @@ APPROVAL_VIEW = {
     "withdrawn": "withdrawn",
 }
 PURPOSE_ACTION = {"download": "listing_pack.download", "share": "listing_pack.share_started"}
+OPEN_APPROVAL = ("pending_approval", "changes_requested")
+
+
+class ExportReadiness(Protocol):
+    """010 port: per composed asset id, `{eligible, needsConfirmation}` for a run whose approval
+    is not yet `approved`."""
+
+    async def export_readiness(
+        self, ctx: TenantContext, run_id: str
+    ) -> dict[str, dict[str, bool]]: ...
 
 
 def _has_blocker(doc: dict[str, Any]) -> bool:
@@ -58,6 +71,7 @@ class ListingPackService:
         self.runs = runs
         self.audit = audit
         self.catalog = catalog
+        self.readiness: ExportReadiness | None = None  # set by the 010 approval wiring
 
     async def _run(self, ctx: TenantContext, run_id: str) -> Any:
         run = await self.runs.get(ctx, run_id)
@@ -88,20 +102,48 @@ class ListingPackService:
             approval = "pending_approval"
         return run, assets, result, approval
 
-    def _lock(self, approval: str, doc: dict[str, Any] | None) -> str | None:
-        if doc is None or doc.get("status") == "missing":
+    def _lock(
+        self,
+        approval: str,
+        doc: dict[str, Any] | None,
+        ready: dict[str, dict[str, bool]] | None = None,
+    ) -> str | None:
+        """Lock reason of a card in the view (FR-049), None when the export actions are offered."""
+        if doc is None or doc.get("status") == "missing" or not doc.get("file"):
             return "missing"
+        if approval == "withdrawn":
+            return "approval_withdrawn"
+        if approval not in (*OPEN_APPROVAL, "approved"):
+            return "approval_not_available"
+        if _has_blocker(doc):
+            return "open_blocker"
+        if approval == "approved":
+            # 010 FR-030: excluded assets of an approved request stay locked.
+            return None if doc.get("approved") is True else "not_eligible"
+        if doc.get("status") != "composed":
+            return "not_eligible"
+        if ready is not None and not (ready.get(doc["id"]) or {}).get("eligible"):
+            return "not_eligible"
+        return None
+
+    def _deliver_lock(self, approval: str, doc: dict[str, Any]) -> str | None:
+        """Files are delivered only for assets the 010 decision service marked approved."""
         if approval == "withdrawn":
             return "approval_withdrawn"
         if approval != "approved":
             return "awaiting_approval"
         if _has_blocker(doc):
             return "open_blocker"
-        # 010 FR-030: only assets marked approved by the decision service unlock; excluded
-        # assets of an approved request stay locked.
         if doc.get("approved") is not True:
-            return "awaiting_approval"
+            return "not_eligible"
         return None
+
+    async def _readiness(
+        self, ctx: TenantContext, run_id: str, approval: str
+    ) -> dict[str, dict[str, bool]] | None:
+        if approval not in OPEN_APPROVAL or self.readiness is None:
+            return None
+        return await self.readiness.export_readiness(ctx, run_id)
 
     async def captions(self, ctx: TenantContext, run_id: str) -> list[dict[str, Any]]:
         copies = await self.repo.run_docs(ctx, run_id, "campaign_copy")
@@ -123,6 +165,7 @@ class ListingPackService:
     async def view(self, ctx: TenantContext, run_id: str) -> dict[str, Any]:
         run, assets, result, approval = await self._state(ctx, run_id)
         by_channel = {a["channelId"]: a for a in assets}
+        ready = await self._readiness(ctx, run_id, approval)
         selected = list((run.input or {}).get("channels") or []) or list(by_channel)
         cards = []
         for channel_id in dict.fromkeys(selected):
@@ -131,7 +174,7 @@ class ListingPackService:
             pack = self.catalog.get(channel_id)
             doc = by_channel.get(channel_id)
             status = doc["status"] if doc else "pending"
-            lock = self._lock(approval, doc)
+            lock = self._lock(approval, doc, ready)
             card: dict[str, Any] = {
                 "channelId": channel_id,
                 "labelKey": f"channels.label.{channel_id}",
@@ -142,6 +185,9 @@ class ListingPackService:
                 "packVerified": pack.verified,
                 "apiPublishable": pack.apiPublishable,
                 "exportable": lock is None,
+                "needsConfirmation": bool(
+                    lock is None and ready and (ready.get(doc["id"]) or {}).get("needsConfirmation")
+                ),
                 "checks": [
                     {
                         "ruleId": p["ruleId"],
@@ -153,10 +199,8 @@ class ListingPackService:
                     for p in (doc or {}).get("preflight") or []
                 ],
             }
-            if lock and status != "pending":
+            if lock:
                 card["lockReason"] = lock
-            elif status == "pending":
-                card["lockReason"] = "missing" if approval == "approved" else "awaiting_approval"
             if doc and doc.get("file"):
                 f = doc["file"]
                 card.update(
@@ -202,7 +246,7 @@ class ListingPackService:
         if doc is None or not doc.get("file"):
             raise JrError("NOT_FOUND")
         if purpose != "preview":
-            lock = self._lock(approval, doc)
+            lock = self._deliver_lock(approval, doc)
             if lock is not None:
                 raise JrError("EXPORT_LOCKED", details={"reason": lock})
         file = doc["file"]
@@ -217,7 +261,9 @@ class ListingPackService:
         if approval != "approved":
             reason = "approval_withdrawn" if approval == "withdrawn" else "awaiting_approval"
             raise JrError("EXPORT_LOCKED", details={"reason": reason})
-        exportable = [a for a in assets if a.get("file") and self._lock(approval, a) is None]
+        exportable = [
+            a for a in assets if a.get("file") and self._deliver_lock(approval, a) is None
+        ]
         if not exportable:
             raise JrError("EXPORT_NOTHING_EXPORTABLE")
         captions = await self.captions(ctx, run_id)

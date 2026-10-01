@@ -69,7 +69,6 @@ def test_campaign_schema_is_valid_2020_12(name):
 ADDITIVE_PATCHES = {
     "campaign-brief.v1": [
         REPO / "specs" / "011-campaign-library-mcp" / "contracts" / "campaign-brief.v1.patch.json",
-        REPO / "specs" / "015-voice-brief" / "contracts" / "campaign-brief.v1.patch.json",
         REPO
         / "specs"
         / "008-rules-packs-compliance"

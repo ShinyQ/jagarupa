@@ -19,8 +19,6 @@ resources:
   - {id: idWeb, type: Microsoft.ManagedIdentity/userAssignedIdentities, name: id-jr-web, location: locationApp}
   - {id: foundry, type: Microsoft.CognitiveServices/accounts, name: "ai-jr-eus2-{token}", location: locationAi, kind: AIServices, sku: S0, disableLocalAuth: true, project: "proj-jr-{env}"}
   - {id: vision, type: Microsoft.CognitiveServices/accounts, name: "ai-jr-eus-{token}", location: locationVision, kind: AIServices, sku: S0, disableLocalAuth: true}
-  # 015 voice brief: optional, only when JR_DEPLOY_SPEECH_DEDICATED=true (default path uses ai-jr-eus2-*).
-  - {id: speech, type: Microsoft.CognitiveServices/accounts, name: "spch-jr-{env}-{token}", location: locationSpeech, kind: SpeechServices, sku: S0, disableLocalAuth: true, optional: true, flag: JR_DEPLOY_SPEECH_DEDICATED}
   - {id: search, type: Microsoft.Search/searchServices, name: "srch-jr-{env}-{token}", location: locationSearch, sku: basic, semanticSearch: free, disableLocalAuth: true}
   - {id: ag, type: Microsoft.Insights/actionGroups, name: "ag-jr-{env}", location: global}
   - {id: wb, type: Microsoft.Insights/workbooks, displayName: "wb-jr-{env}", location: locationApp}
@@ -35,7 +33,7 @@ cosmosContainers:
   - {name: brands, partitionKey: [/tenantId, /id]}
   - {name: assets, partitionKey: [/tenantId, /id]}
   - {name: approvals, partitionKey: [/tenantId, /id]}
-  - {name: voice_briefs, partitionKey: [/tenantId, /id], defaultTtl: 86400}
+  # Removed (2026-09-30, voice brief dropped): container voice_briefs and the optional speech account spch-jr-* (015).
 textDeployments:
   - {name: chat, model: gpt-6-luna, version: "2026-09-22", capacityParam: JR_CHAT_CAPACITY}
   - {name: vision-judge, model: gpt-6-sol, version: "2026-09-22", capacityParam: JR_JUDGE_CAPACITY}

@@ -1,25 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useId, useState, useTransition } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { CheckCircle2, PencilLine } from "lucide-react";
+import { CheckCircle2, Info, PencilLine } from "lucide-react";
 
 import { usePackText } from "@/components/listing-pack/use-pack-text";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
 import { Tag } from "@/components/ui/tag";
@@ -28,7 +17,7 @@ import { decideApproval, getRunApproval } from "@/lib/actions/approval/approval.
 import { formatDateTime } from "@/lib/i18n/format";
 import { localizeError } from "@/lib/i18n/error-message";
 import { isLocale } from "@/lib/i18n/locale";
-import { studioRevisionHref } from "@/lib/nav/seller-menu";
+import { studioRevisionHref, studioRunHref } from "@/lib/nav/seller-menu";
 import type { ApprovalRequest, OpenItem } from "@/lib/types/approval";
 
 import { ClearanceDialog } from "./clearance-dialog";
@@ -39,6 +28,8 @@ import { type RevisePayload, ReviseSheet } from "./revise-sheet";
 import { ApprovalStateBadge } from "./state-badge";
 
 /** Errors after which the server view changed: reload it (FR-012, US1). */
+const NO_ACKS: ReadonlySet<string> = new Set();
+
 const RELOAD_CODES: readonly ActionErrorCode[] = [
   "APPROVAL_STALE",
   "APPROVAL_CONFLICT",
@@ -48,13 +39,12 @@ const RELOAD_CODES: readonly ActionErrorCode[] = [
   "FINDING_NOT_OPEN",
 ];
 
-const HARD_BLOCKS = new Set(["no_eligible_assets", "stale", "terminal"]);
-
 /**
  * Seller approval on the result screen (010 US1, FR-012 to FR-015): plain
- * summary, eligible and excluded assets, open items, "Setujui" (two taps
- * with no open items) and "Revisi". Replays show `not_applicable` without
- * actions. After approval the page refreshes so the listing pack unlocks.
+ * summary, eligible and excluded assets, open items and "Revisi". There is
+ * no separate approve button (user, 2026-09-30): the note explains that
+ * downloading or sharing from the listing pack is the approval, recorded as
+ * `approve_by_export`. Replays show `not_applicable` without actions.
  */
 export function ApprovalPanel({
   runId,
@@ -78,12 +68,9 @@ export function ApprovalPanel({
   const [approval, setApproval] = useState<ApprovalRequest | null>(initial);
   const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState<ActionErrorPayload | null>(null);
-  const [notice, setNotice] = useState<"reloaded" | "approved" | null>(null);
-  const [acks, setAcks] = useState<Set<string>>(() => new Set());
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [notice, setNotice] = useState<"reloaded" | null>(null);
   const [reviseOpen, setReviseOpen] = useState(false);
   const [clearItem, setClearItem] = useState<OpenItem | null>(null);
-  const [pending, startTransition] = useTransition();
 
   const reload = useCallback(async () => {
     const result = await getRunApproval(runId);
@@ -158,50 +145,8 @@ export function ApprovalPanel({
 
   const approvalId = approval.approvalId ?? null;
   const allowed = new Set(approval.allowedActions);
-  // Without an eligible asset only "Revisi" is offered (US1 scenario 3).
-  const showApprove = allowed.has("seller_approve") && approval.eligibleAssets.length > 0;
-  const majorOpen = approval.openItems.filter((item) => item.kind === "major_unconfirmed");
-  const safetyPending = approval.openItems.filter(
-    (item) => item.kind === "safety_review" && item.composedAssetId && !acks.has(item.composedAssetId),
-  );
-  const hardBlocked = approval.blockedReason ? HARD_BLOCKS.has(approval.blockedReason) : false;
-  const canApprove =
-    !!approvalId &&
-    showApprove &&
-    !hardBlocked &&
-    approval.eligibleAssets.length > 0 &&
-    majorOpen.length === 0 &&
-    safetyPending.length === 0;
-  const blockedText = !showApprove && allowed.has("seller_approve")
-    ? t("blocked.no_eligible_assets")
-    : showApprove && !canApprove
-      ? majorOpen.length > 0 || safetyPending.length > 0
-        ? t("blocked.open_items")
-        : approval.blockedReason
-          ? t(`blocked.${approval.blockedReason}`)
-          : null
-      : null;
+  const approvable = allowed.has("approve_by_export") && approval.eligibleAssets.length > 0;
   const decisionBase = { etag: approval.etag ?? "", round: approval.round };
-
-  function approve() {
-    if (!approvalId) return;
-    setError(null);
-    startTransition(async () => {
-      const result = await decideApproval(approvalId, {
-        action: "seller_approve",
-        ...decisionBase,
-        acknowledgeSafetyReview: [...acks],
-      });
-      setConfirmOpen(false);
-      if (!result.ok) {
-        handleError(result.error);
-        return;
-      }
-      setApproval(result.data);
-      setNotice("approved");
-      router.refresh();
-    });
-  }
 
   async function revise(payload: RevisePayload): Promise<ActionErrorPayload | null> {
     if (!approvalId) return null;
@@ -288,17 +233,11 @@ export function ApprovalPanel({
             items={approval.openItems}
             assets={approval.eligibleAssets}
             canConfirm={allowed.has("confirm") && !!approvalId}
-            acknowledged={acks}
-            disabled={pending}
+            acknowledged={NO_ACKS}
+            disabled={false}
             onConfirm={setClearItem}
-            onToggleAck={(id, checked) =>
-              setAcks((current) => {
-                const next = new Set(current);
-                if (checked) next.add(id);
-                else next.delete(id);
-                return next;
-              })
-            }
+            onToggleAck={() => undefined}
+            showAck={false}
           />
           <ExcludedAssets assets={approval.excludedAssets} />
         </>
@@ -307,65 +246,34 @@ export function ApprovalPanel({
       {notice === "reloaded" ? <MessageBar intent="info">{t("panel.reloaded")}</MessageBar> : null}
       {error ? <MessageBar intent="error">{localizeError(te, error)}</MessageBar> : null}
 
-      {!notApplicable && (showApprove || allowed.has("seller_revise")) ? (
-        <div className="flex flex-col gap-2">
-          <div className="grid grid-cols-2 gap-2">
-            {showApprove ? (
-              <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-                <AlertDialogTrigger asChild>
-                  <Button
-                    type="button"
-                    size="lg"
-                    className="min-h-11 w-full"
-                    disabled={!canApprove || pending}
-                    aria-describedby={blockedText ? `${headingId}-blocked` : undefined}
-                    data-testid="approval-approve"
-                  >
-                    {pending ? t("panel.approving") : t("actions.seller_approve")}
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>{t("confirm.title")}</AlertDialogTitle>
-                    <AlertDialogDescription>{t("confirm.body", { count: eligibleCount })}</AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel className="min-h-11">{t("confirm.cancel")}</AlertDialogCancel>
-                    <AlertDialogAction
-                      className="min-h-11"
-                      disabled={pending}
-                      data-testid="approval-approve-confirm"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        approve();
-                      }}
-                    >
-                      {pending ? t("panel.approving") : t("actions.seller_approve")}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            ) : null}
-            {allowed.has("seller_revise") ? (
-              <Button
-                type="button"
-                size="lg"
-                variant="outline"
-                className={showApprove ? "min-h-11 w-full" : "col-span-2 min-h-11 w-full"}
-                disabled={pending || !approvalId}
-                onClick={() => setReviseOpen(true)}
-                data-testid="approval-revise"
-              >
-                {t("actions.seller_revise")}
-              </Button>
-            ) : null}
-          </div>
-          {blockedText ? (
-            <p id={`${headingId}-blocked`} className="text-caption text-neutral-fg2">
-              {blockedText}
-            </p>
-          ) : null}
-        </div>
+      {approvable && approval.state !== "approved" ? (
+        <p data-testid="approve-on-export-note" className="flex items-start gap-2 text-body text-neutral-fg1">
+          <Info aria-hidden strokeWidth={1.5} className="mt-0.5 size-4 shrink-0 text-brand-foreground" />
+          <span>
+            {t("panel.approvesOnExport")}{" "}
+            <Link
+              href={`${studioRunHref(runId)}/pack`}
+              className="rounded-sm font-semibold text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
+              data-testid="approval-open-pack"
+            >
+              {t("panel.openPack")}
+            </Link>
+          </span>
+        </p>
+      ) : null}
+
+      {!notApplicable && allowed.has("seller_revise") ? (
+        <Button
+          type="button"
+          size="lg"
+          variant="outline"
+          className="min-h-11 w-full"
+          disabled={!approvalId}
+          onClick={() => setReviseOpen(true)}
+          data-testid="approval-revise"
+        >
+          {t("actions.seller_revise")}
+        </Button>
       ) : null}
 
       {approval.decisions.length > 0 ? <RequestHistory entries={approval.decisions} /> : null}
