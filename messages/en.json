@@ -807,6 +807,7 @@
     "APPROVAL_NO_ELIGIBLE_ASSETS": "No asset can be approved yet.",
     "APPROVAL_STALE": "The asset changed. Check it again before downloading or sharing.",
     "APPROVAL_COMMENT_REQUIRED": "Pick at least one reason, and keep notes within the limit.",
+    "APPROVAL_METHOD_REQUIRED": "Choose an approval method (download, ZIP or share) for eligible assets.",
     "APPROVAL_NOT_APPLICABLE": "This result does not need approval.",
     "APPROVAL_REVISION_INVALID": "The revision request does not match this brief.",
     "APPROVAL_METHOD_REQUIRED": "Choose download, ZIP or share to approve these assets.",
