@@ -590,8 +590,9 @@ module api 'modules/app/containerapp.bicep' = {
     exists: apiExists
     external: false
     targetPort: 8000
-    cpu: '1.0'
-    memory: '2Gi'
+    // isnet segmentation peaks above 1.8 GiB per photo (issue #25); 2 GiB OOM-killed ingest on dev.
+    cpu: '2.0'
+    memory: '4Gi'
     minReplicas: 1
     maxReplicas: 1
     probePath: '/health'
