@@ -526,6 +526,7 @@ var mcpSecrets = appsReady ? [{ name: 'mcp-api-key', keyVaultUrl: '${kvUri}secre
 module web 'modules/app/containerapp.bicep' = {
   name: 'jr-app-web'
   // Keys mode: listKeys()/listCredentials() in the params need local auth switched on first.
+  #disable-next-line no-unnecessary-dependson
   dependsOn: [rbacRegistry, rbacKeyVault, registry, keyvault]
   params: {
     location: locationApp
@@ -574,6 +575,7 @@ module web 'modules/app/containerapp.bicep' = {
 
 module api 'modules/app/containerapp.bicep' = {
   name: 'jr-app-api'
+  #disable-next-line no-unnecessary-dependson
   dependsOn: [rbacRegistry, rbacKeyVault, rbacStorage, rbacFoundry, rbacVision, rbacSearch, rbacLogAnalytics, models, registry, keyvault, storage, foundry, vision, search]
   params: {
     location: locationApp
@@ -696,6 +698,7 @@ module api 'modules/app/containerapp.bicep' = {
 module mcp 'modules/app/containerapp.bicep' = {
   name: 'jr-app-mcp'
   // Keys mode: listKeys()/listCredentials() in the params need local auth switched on first.
+  #disable-next-line no-unnecessary-dependson
   dependsOn: [rbacRegistry, rbacKeyVault, registry, keyvault]
   params: {
     location: locationApp
