@@ -100,3 +100,16 @@ def test_fail_reports_missing_cosmos_role(monkeypatch):
     _valid(result)
     assert result["status"] == "fail"
     assert result["missingRole"] == "Cosmos DB Built-in Data Contributor"
+
+
+def test_pass_reports_kept_passwords(monkeypatch):
+    step = _step()
+    out = (
+        "seller@jagarupa.dev: kept; userId=u-x tenant=t-umkm-busari password[existing] -> unchanged "
+        "(Key Vault read denied (403); use --rotate to reset)\n"
+    )
+    monkeypatch.setattr(step.subprocess, "run", _fake_run(out))
+    result = step.run({"AZURE_COSMOS_ENDPOINT": "https://cosmos-jr-dev"})
+    _valid(result)
+    assert result["status"] == "pass"
+    assert "kept" in result["summary"]

@@ -102,4 +102,11 @@ def run(ctx: Any = None) -> dict[str, Any]:
             resource="kv-jr-*",
             missingRole="Key Vault Secrets Officer on kv-jr-*",
         )
+    kept = [ln.split(":", 1)[0] for ln in lines if ": kept;" in ln]
+    if kept:
+        return result(
+            "pass",
+            f"seeded {', '.join(accounts)}; existing passwords kept for {', '.join(kept)} "
+            "(Key Vault seed-password-* or --rotate)",
+        )
     return result("pass", f"seeded {', '.join(accounts)}; passwords in Key Vault seed-password-*")

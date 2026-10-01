@@ -6,9 +6,11 @@ Accounts:
   `PLATFORM_OPS_ALLOWLIST` (web and api) to open `/ops`.
 
 Passwords come from `JR_SEED_PASSWORD_SELLER` / `JR_SEED_PASSWORD_OPS` when set. Otherwise the
-current value of Key Vault secret `seed-password-seller` / `seed-password-ops` is reused, or a
-random 20 character password is generated and written there. When Key Vault is not reachable
-(no endpoint, or RBAC denied) the generated password is printed once to stdout. Passwords are never
+current value of Key Vault secret `seed-password-seller` / `seed-password-ops` is reused. Without
+either, an existing account keeps its hash (no silent reset, even when Key Vault is unreadable);
+only a new account, or `--rotate`, gets a random 20 character password written to Key Vault.
+When Key Vault is not reachable (no endpoint, or RBAC denied) the generated password is printed
+once to stdout. Passwords are never
 logged otherwise and never committed. Only the argon2id hash reaches Cosmos.
 
 Usage: `uv run python -m scripts.seed_password_users [--no-keyvault] [--rotate]`
@@ -24,7 +26,7 @@ from dataclasses import dataclass
 
 from app.core.config import DEMO_TENANT_ID, get_settings
 from app.services import Services
-from app.tenancy.password import generate_password
+from app.tenancy.password import generate_password, password_user_id
 
 VAULT_ENV = ("AZURE_KEY_VAULT_ENDPOINT", "AZURE_KEY_VAULT_NAME")
 
@@ -164,6 +166,20 @@ async def seed(use_vault: bool, rotate: bool) -> int:
                 if not password and not rotate:
                     password = (await vault.get(account.secret)) or ""
                     source = "keyvault"
+                if not password and not rotate:
+                    # No pinned or stored value (absent, or Key Vault unreadable): never reset a
+                    # working account; keep its hash and only refresh tenant and membership.
+                    found = await services.users.system_get(password_user_id(account.email))
+                    if found is not None and found[0].password_hash:
+                        await services.password_auth.ensure_membership(
+                            email=account.email, tenant_id=account.tenant_id
+                        )
+                        print(
+                            f"{account.email}: kept; userId={found[0].user_id} "
+                            f"tenant={account.tenant_id or '-'} password[existing] -> unchanged "
+                            f"({vault.note or 'no stored value'}; use --rotate to reset)"
+                        )
+                        continue
                 if not password:
                     password = generate_password(20)
                     source = "generated"
@@ -190,8 +206,6 @@ async def seed(use_vault: bool, rotate: bool) -> int:
                     # Printed once so the operator can sign in; rerun with the env var to keep it.
                     print(f"  password for {account.email}: {password}")
             ops = next(a for a in ACCOUNTS if a.key == "ops")
-            from app.tenancy.password import password_user_id
-
             print(
                 "PLATFORM_OPS_ALLOWLIST must include "
                 f"{password_user_id(ops.email)} (web and api) for {ops.email}"

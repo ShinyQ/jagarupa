@@ -268,6 +268,28 @@ class PasswordAuthService:
 
     # Seeding (scripts/seed_password_users.py) ----------------------------------------------
 
+    async def ensure_membership(self, *, email: str, tenant_id: str | None) -> None:
+        """Idempotent active owner membership for a seeded account (no-op without a tenant)."""
+        if tenant_id is None:
+            return
+        email = normalize_email(email)
+        user_id = password_user_id(email)
+        now = iso()
+        if await self.tenants.system_get_tenant(tenant_id) is None:
+            raise RuntimeError(f"Tenant {tenant_id} does not exist; seed it first.")
+        existing = await self.tenants.system_get_membership(tenant_id, user_id)
+        if existing is None or existing.status != "active" or "owner" not in existing.roles:
+            await self.tenants.system_upsert_membership(
+                Membership(
+                    tenant_id=tenant_id,
+                    user_id=user_id,
+                    email=email,
+                    roles=["owner"],
+                    created_at=existing.created_at if existing else now,
+                    updated_at=now,
+                )
+            )
+
     async def seed_user(
         self,
         *,
@@ -282,21 +304,7 @@ class PasswordAuthService:
         user_id = password_user_id(email)
         password_hash = hash_password(password)
         now = iso()
-        if tenant_id is not None:
-            if await self.tenants.system_get_tenant(tenant_id) is None:
-                raise RuntimeError(f"Tenant {tenant_id} does not exist; seed it first.")
-            existing = await self.tenants.system_get_membership(tenant_id, user_id)
-            if existing is None or existing.status != "active" or "owner" not in existing.roles:
-                await self.tenants.system_upsert_membership(
-                    Membership(
-                        tenant_id=tenant_id,
-                        user_id=user_id,
-                        email=email,
-                        roles=["owner"],
-                        created_at=existing.created_at if existing else now,
-                        updated_at=now,
-                    )
-                )
+        await self.ensure_membership(email=email, tenant_id=tenant_id)
         for _ in range(10):
             found = await self.users.system_get(user_id)
             if found is None:

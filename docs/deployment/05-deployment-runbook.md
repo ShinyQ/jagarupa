@@ -882,7 +882,7 @@ uv run python -m scripts.seed_password_users --rotate   # force new passwords
 JR_SEED_PASSWORD_SELLER='...' JR_SEED_PASSWORD_OPS='...' uv run python -m scripts.seed_password_users  # pin values
 ```
 
-Passwords are 20 random characters, stored as argon2id hashes in `users` (never plaintext) and as Key Vault secrets `seed-password-seller` / `seed-password-ops`. When the Key Vault write is denied (RBAC pending) the seeder prints each generated password once; keep it or pin it with the env vars, because the next run without Key Vault generates new ones. Read them back:
+Passwords are 20 random characters, stored as argon2id hashes in `users` (never plaintext) and as Key Vault secrets `seed-password-seller` / `seed-password-ops`. When the Key Vault write is denied (RBAC pending) the seeder prints each generated password once; keep it or pin it with the env vars, because reruns keep existing hashes (no silent reset) unless `--rotate` is passed. Read them back:
 
 ```bash
 KV=$(azd env get-value AZURE_KEY_VAULT_NAME)   # kv-jr-dev-swynp

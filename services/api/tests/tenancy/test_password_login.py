@@ -232,3 +232,16 @@ def test_flag_defaults_on_only_in_development():
     assert make_settings(app_env="pilot").password_login_on is False
     assert make_settings(app_env="production", password_login_enabled=True).password_login_on
     assert not make_settings(password_login_enabled=False).password_login_on
+
+
+async def test_ensure_membership_restores_owner_without_touching_the_hash(env):
+    await _seed(env)
+    user_id = password_user_id(SELLER)
+    before = env.users.users[user_id][0]["passwordHash"]
+    membership = await env.tenants.system_get_membership(DEMO_TENANT_ID, user_id)
+    membership.status = "removed"
+    await env.tenants.system_upsert_membership(membership)
+    await env.services.password_auth.ensure_membership(email=SELLER, tenant_id=DEMO_TENANT_ID)
+    restored = await env.tenants.system_get_membership(DEMO_TENANT_ID, user_id)
+    assert restored.status == "active" and restored.roles == ["owner"]
+    assert env.users.users[user_id][0]["passwordHash"] == before
