@@ -2,17 +2,24 @@ import {
   Activity,
   ClipboardCheck,
   FlaskConical,
+  HeartPulse,
   type LucideIcon,
+  Route,
   Ruler,
   Tags,
   Users,
 } from "lucide-react";
 
+/** Brand health of all tenants (013 US9); the operator area home. */
+export const OPS_HEALTH_HREF = "/ops/health";
+/** Where sign-in, `/ops` and the no-access page send a platform operator. */
+export const OPS_HOME_HREF = OPS_HEALTH_HREF;
 export const OPS_EVAL_HREF = "/ops/eval";
 export const OPS_LABELS_HREF = "/ops/eval/labels";
 export const OPS_STUDIES_HREF = "/ops/eval/studies";
 export const OPS_CALIBRATION_HREF = "/ops/eval/calibration";
 export const OPS_AUDIT_HREF = "/ops/audit";
+export const OPS_TRACES_HREF = "/ops/traces";
 
 export function opsEvalRunHref(evalRunId: string): string {
   return `${OPS_EVAL_HREF}/runs/${encodeURIComponent(evalRunId)}`;
@@ -28,11 +35,18 @@ export function opsStudyHref(studyId: string): string {
   return `${OPS_STUDIES_HREF}/${encodeURIComponent(studyId)}`;
 }
 
-/** Operator audit view of one tenant, optionally one record (010 FR-050, 016 FR-045). */
+/** Base for record links: `${opsAuditRecordBase(tenantId)}/${recordId}` (010 T085). */
+export function opsAuditRecordBase(tenantId: string): string {
+  return `${OPS_AUDIT_HREF}/${encodeURIComponent(tenantId)}`;
+}
+
+/** Operator audit view of one tenant, optionally one record (010 FR-050, T085, 016 FR-045). */
 export function opsAuditHref(tenantId?: string | null, recordId?: string | null, page?: number): string {
+  if (tenantId && recordId) {
+    return `${opsAuditRecordBase(tenantId)}/${encodeURIComponent(recordId)}`;
+  }
   const params = new URLSearchParams();
   if (tenantId) params.set("tenant", tenantId);
-  if (recordId) params.set("record", recordId);
   if (page && page > 1) params.set("page", String(page));
   const query = params.toString();
   return query ? `${OPS_AUDIT_HREF}?${query}` : OPS_AUDIT_HREF;
@@ -40,20 +54,26 @@ export function opsAuditHref(tenantId?: string | null, recordId?: string | null,
 
 /** Operator trace view of one run (016 FR-045, FR-046). */
 export function opsTraceHref(runId: string): string {
-  return `/ops/traces/${encodeURIComponent(runId)}`;
+  return `${OPS_TRACES_HREF}/${encodeURIComponent(runId)}`;
 }
 
+type OpsNavId = "health" | "overview" | "labels" | "studies" | "calibration" | "audit" | "traces";
+
 export type OpsNavItem = {
-  id: "overview" | "labels" | "studies" | "calibration" | "audit";
+  id: OpsNavId;
   href: string;
   /** Key under `eval.nav`. */
-  labelKey: "overview" | "labels" | "studies" | "calibration" | "audit";
+  labelKey: OpsNavId;
   icon: LucideIcon;
   exact?: boolean;
 };
 
-/** Operator destinations (016 eval, 010 audit). The seller menu stays untouched; Akun links here for operators. */
+/**
+ * Operator destinations: 013 health, 016 eval and traces, 010 audit. The
+ * seller menu stays untouched; Akun links here for operators.
+ */
 export const OPS_MENU: readonly OpsNavItem[] = [
+  { id: "health", href: OPS_HEALTH_HREF, labelKey: "health", icon: HeartPulse },
   {
     id: "overview",
     href: OPS_EVAL_HREF,
@@ -70,6 +90,7 @@ export const OPS_MENU: readonly OpsNavItem[] = [
     icon: Ruler,
   },
   { id: "audit", href: OPS_AUDIT_HREF, labelKey: "audit", icon: ClipboardCheck },
+  { id: "traces", href: OPS_TRACES_HREF, labelKey: "traces", icon: Route },
 ];
 
 export const OPS_ACCOUNT_ICON: LucideIcon = FlaskConical;
@@ -82,25 +103,3 @@ export function isOpsNavActive(pathname: string, item: OpsNavItem): boolean {
   }
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
-/** Operator area (013 US9): platform operators only, outside the seller surface. */
-export const OPS_HEALTH_HREF = "/ops/health";
-
-/** Operator audit (010 T085): one tenant's audit records and chain, read-only. */
-export const OPS_AUDIT_HREF = "/ops/audit";
-
-export function opsAuditHref(tenantId: string): string {
-  return `${OPS_AUDIT_HREF}?${new URLSearchParams({ tenantId }).toString()}`;
-}
-
-/** Base for record links: `${opsAuditRecordBase(tenantId)}/${recordId}`. */
-export function opsAuditRecordBase(tenantId: string): string {
-  return `${OPS_AUDIT_HREF}/${encodeURIComponent(tenantId)}`;
-}
-
-export type OpsMenuItem = { href: string; labelKey: "navHealth" | "nav" };
-
-/** Labels live under `ops.audit.*`. */
-export const OPS_MENU: readonly OpsMenuItem[] = [
-  { href: OPS_HEALTH_HREF, labelKey: "navHealth" },
-  { href: OPS_AUDIT_HREF, labelKey: "nav" },
-];

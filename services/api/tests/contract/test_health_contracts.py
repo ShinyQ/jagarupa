@@ -71,8 +71,12 @@ def test_snapshot_examples_validate(example, definition):
     getattr(models, definition).model_validate(doc)
 
 
-def test_eval_example_validates():
-    doc = json.loads((CONTRACTS / "examples" / "eval-summary.example.json").read_text())
+@pytest.mark.parametrize(
+    "example", ["eval-summary.example.json", "eval-summary.v1.1.example.json"]
+)
+def test_eval_example_validates(example):
+    """The 013 reader accepts the 1.0 example and the 016 minor 1.1 example."""
+    doc = json.loads((CONTRACTS / "examples" / example).read_text())
     validator = Draft202012Validator(load(SCHEMAS[1]), format_checker=FormatChecker())
     assert not list(validator.iter_errors(doc))
     models.EvalSummary.model_validate(doc)

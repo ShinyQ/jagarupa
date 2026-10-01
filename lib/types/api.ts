@@ -1,4 +1,4 @@
-/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003 to 007, 009 to 011, 013 and 014 additions. */
+/** Error codes frozen for 001 (specs/001-platform-foundation/contracts/error-codes.md) plus 003 to 007, 009 to 011, 013, 014 and 016 additions. */
 export const API_ERROR_CODES = [
   "UNAUTHENTICATED",
   "NO_ACCESS",

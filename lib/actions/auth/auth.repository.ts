@@ -111,7 +111,6 @@ export async function readSession(): Promise<SessionUser | null> {
     demo: session.demo,
     platformOps:
       session.provider === "entra" && !session.demo && session.platformOps === true,
-    platformOps: session.platformOps === true && !session.demo,
   };
 }
 
@@ -121,8 +120,7 @@ export type WriteSessionInput = {
   email: string;
   name: string;
   activeTenantId: string | null;
-  /** Operator flag (016); ignored unless the provider is `entra`. */
-  /** Platform operator flag (013); ignored for demo sessions. */
+  /** Platform operator flag (016, 013 allowlist); ignored unless the provider is `entra`. */
   platformOps?: boolean;
 };
 
@@ -142,7 +140,6 @@ export async function writeSession(input: WriteSessionInput): Promise<void> {
     ...(input.provider === "entra" && input.platformOps === true
       ? { platformOps: true }
       : {}),
-    ...(input.platformOps === true && !demo ? { platformOps: true } : {}),
     iat: now,
     exp: now + ttl,
   });

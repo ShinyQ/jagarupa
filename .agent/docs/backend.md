@@ -84,7 +84,7 @@ Feature 013 adds read-only brand health routes (see `specs/013-brand-health-dash
 | `GET /api/v1/brand-health/card` | `getSellerHealthCard` | Seller home card (credits, assets made, "X dari Y aset lolos", money saved) |
 | `GET /api/v1/brand-health/eval` | `getHealthEval` | Eval tile from the 016 `eval_summary` (`reportUrl` removed for tenant callers) |
 | `GET /api/v1/brand-health/export` | `getHealthExportDataset` | Rows for the browser-built CSV, Excel and PDF export; audited `health.exported` |
-| `GET /api/v1/ops/brand-health`, `GET .../tenants`, `GET .../export` | `getOperatorHealth`, `listOperatorTenantHealth`, `getOperatorHealthExportDataset` | Operator only (see section 7) |
+| `GET /api/v1/ops/brand-health`, `GET .../tenants`, `GET .../export` | `getOperatorHealth`, `listOperatorTenantHealth`, `getOperatorHealthExportDataset` | Operator only (see section 9) |
 
 All health routes are GET, so demo sessions may read them. Error codes: `HEALTH_PERIOD_INVALID` / `HEALTH_FILTER_INVALID` 422, `HEALTH_COMPUTE_TIMEOUT` 503, `OPS_FORBIDDEN` 403.
 
@@ -159,18 +159,19 @@ Interfaces for later features: `AuditService.append(ctx, action, target, before,
 
 `JR_LIVE_TESTS=1 uv run pytest -q -m live` repeats the guarantees against the real `dev` Cosmos once feature 002 provisions it.
 
-## 7. Eval and Observability (feature 016)
+## 8. Eval and Observability (feature 016)
 
 - Slice `app/eval/` (runner, scheduler, judge, metrics, summary publisher, repository over Cosmos `tenants` partition `_platform` and `runs` partition `t-jr-eval`, operator guard `ops_guard.py`), golden set `evals/golden/v1/`, telemetry helpers `app/telemetry/`.
 - Operator routes (allowlist `PLATFORM_OPS_ALLOWLIST`, refusal `EVAL_FORBIDDEN` plus audit `eval.access_refused`): `/api/v1/ops/eval` (runs, summaries, gates), `/api/v1/ops/studies` (blind A/B/C preference studies), `/api/v1/ops/calibration` (calibration set builder), `/api/v1/ops/traces/{runId}` (Log Analytics by operation id, allowlisted columns, 500 span cap, `TRACE_EXPIRED` after 30 days). Public rater routes `/api/v1/study/*` (invite token only). OpenAPI source: `specs/016-eval-and-observability/contracts/openapi.eval.yaml`.
 - Settings: `EVAL_TENANT_ID`, `EVAL_SCHEDULE_CRON`, `EVAL_SCHEDULE_TZ`, `EVAL_MAX_IMAGE_CALLS`, `EVAL_MAX_USD`, `EVAL_MAX_DURATION_S`, `EVAL_FOUNDRY_ENABLED`, `EVAL_JUDGE_DEPLOYMENT`, `EVAL_SENSITIVE_DATA`, `CODE_VERSION` (baked into the image), `LOG_ANALYTICS_WORKSPACE_ID`, `PLATFORM_OPS_ALLOWLIST`.
 - Scripts: `eval_gate_offline` (CI, no Azure), `eval_gate_wait` (CD), `seed_eval_tenant`, `lint_telemetry_attributes`, `gen_telemetry_attributes --check`. Tests: `tests/eval`, `tests/telemetry`, `tests/contract/test_alert_rules.py`.
-## 7. Brand Health (feature 013)
+
+## 9. Brand Health (feature 013)
 
 - **Scope**: the `health` slice never writes business data. It recomputes aggregates on request from records features 001 to 011 already write, always with the session tenant as partition prefix (the recording Cosmos double asserts this in `tests/health`), and reduces them with metric definitions in `config/health_metrics.yaml` (`definitionsVersion` is returned with every snapshot). The money saved estimate uses `config/value_model.yaml`; the operator budget mirrors `budget-jr-{env}` through `config/ops_budget.yaml`.
 - **Cache**: in-process TTL cache keyed by tenant plus normalized filters (300 s tenant, 900 s operator, forced refresh throttled by `refreshMinSeconds`). Keys never mix tenants. The single api replica keeps it coherent; revisit before scaling out.
 - **Eval tile**: reads the latest `eval_summary` (`ev-<evalRunId>`, schema `eval-summary.v1`, written by 016) from partition `_platform` of `tenants`; missing summaries render an empty tile, never an error.
-- **Operator scope**: `/api/v1/ops/*` requires `X-JR-Platform-Ops: 1` (sent by `internalFetch` only when the signed session has `platformOps`) and `require_platform_ops` re-checks the caller user id against the api copy of `PLATFORM_OPS_ALLOWLIST`; otherwise `OPS_FORBIDDEN`. Operators need no tenant membership, operator routes never accept a tenant id (only `plan` and `engineId` filters), tenants are enumerated server side, and the projection drops every content field. Views and refusals are audited as `health.ops_viewed` and `health.ops_refused` in partition `_platform` of `audit`.
+- **Operator scope**: `/api/v1/ops/*` requires `X-JR-Platform-Ops: 1` (sent by `internalFetch` only when the signed session has `platformOps`). Every operator guard (`app/health/ops.py` for brand health, `app/eval/ops_guard.py` for 016, `api/v1/ops_audit.py` for 010) re-checks the caller user id against `Settings.platform_ops_ids` (the one `PLATFORM_OPS_ALLOWLIST` setting, lower-cased); brand health refuses with `OPS_FORBIDDEN`. Operators need no tenant membership, operator routes never accept a tenant id (only `plan` and `engineId` filters), tenants are enumerated server side (skipping `excludedTenantIds` of `config/health_metrics.yaml`, the eval tenant `t-jr-eval`), and the projection drops every content field. Views and refusals are audited as `health.ops_viewed` and `health.ops_refused` in partition `_platform` of `audit`.
 - **Audit**: `health.exported` (seller export) and the 008 pre-check refusal `rules.precheck_refused` (additive) make exports and refusals countable.
 - **Telemetry**: each section runs in span `jr.health.<section>`; App Insights data feeds only the operator workbook `wb-jr-{env}` (doc 08 section 5), never the seller numbers.
 - **Live check**: `scripts/health_live_check.py` compares dashboard values with direct Cosmos queries on `dev` (step "Brand health live check (013)" in `.github/workflows/deploy.yml`, OIDC only, no image runs).

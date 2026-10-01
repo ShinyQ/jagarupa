@@ -139,6 +139,10 @@ class HealthMetricsConfig:
     def eval_targets(self) -> dict[str, float]:
         return dict(self.raw["evalTargets"])
 
+    @property
+    def excluded_tenant_ids(self) -> frozenset[str]:
+        return frozenset(self.raw.get("excludedTenantIds") or ())
+
 
 @dataclass(frozen=True)
 class ValueModel:

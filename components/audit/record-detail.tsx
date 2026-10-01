@@ -86,51 +86,48 @@ function DataTable({ table, empty }: { table: AuditTable; empty: string }) {
  * Asset audit record (010 US3, FR-040, FR-042): every recorded field, the
  * decision history of its request, chain position and exports. Deleted
  * library assets keep their reference and hash with "berkas sudah dihapus".
- * `operator` (016 FR-045) is the read-only operator view: no seller export or
- * chain actions, plus "Buka trace" when the record carries a run trace id.
+ * `operator` (016 FR-045) is the read-only operator view: "Buka trace" when
+ * the record carries a run trace id; exports and chain verification appear
+ * only when the operator page passes its own actions (010 T085), otherwise
+ * the seller actions are used.
  */
 export function RecordDetail({
   record,
   operator,
-}: {
-  record: AssetAuditRecord;
-  operator?: { traceHref: string | null };
   verifyAction,
   exportAction,
 }: {
   record: AssetAuditRecord;
+  operator?: { traceHref: string | null };
   verifyAction?: VerifyChainAction;
   exportAction?: ExportAuditAction;
 }) {
   const t = useTranslations("audit");
   const text = useAuditText();
   const sections = buildAuditSections(record, text);
+  const showExport = !operator || !!exportAction;
+  const showVerify = !operator || !!verifyAction;
 
   return (
     <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4">
         <Rows rows={recordHeaderRows(record, text)} />
-        {operator ? (
-          operator.traceHref ? (
-            <div>
-              <Button asChild variant="outline" className="min-h-11">
-                <Link href={operator.traceHref}>
-                  <Activity aria-hidden />
-                  {t("ops.openTrace")}
-                </Link>
-              </Button>
-            </div>
-          ) : null
-        ) : (
-          <ExportButtons approvalId={record.request.approvalId} />
-        )}
+        {showExport ? (
+          <ExportButtons approvalId={record.request.approvalId} exportAction={exportAction} />
+        ) : null}
+        {operator?.traceHref ? (
+          <div>
+            <Button asChild variant="outline" className="min-h-11">
+              <Link href={operator.traceHref}>
+                <Activity aria-hidden />
+                {t("ops.openTrace")}
+              </Link>
+            </Button>
+          </div>
+        ) : null}
       </section>
 
-      {operator ? null : <ChainVerifyCard />}
-        <ExportButtons approvalId={record.request.approvalId} exportAction={exportAction} />
-      </section>
-
-      <ChainVerifyCard verifyAction={verifyAction} />
+      {showVerify ? <ChainVerifyCard verifyAction={verifyAction} /> : null}
 
       <section className="rounded-lg border border-neutral-stroke2 bg-card p-4">
         <RequestHistory entries={record.decisions} headingLevel={2} />

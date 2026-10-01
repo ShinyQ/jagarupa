@@ -146,12 +146,13 @@ Pilot network names (VNet, subnets, private endpoints, DNS zones) are defined in
 | `CODE_VERSION` | api | Git SHA of the image, baked at build time (`azure.yaml` build arg from `JR_IMAGE_TAG`); keys the post-deploy eval gate `eg-<sha>` |
 | `LOG_ANALYTICS_WORKSPACE_ID` | api | Workspace (customer) id GUID of `log-jr-{env}` for the operator trace view (`id-jr-api` has Log Analytics Reader, row A14) |
 | `APPLICATIONINSIGHTS_RESOURCE_ID` | api | ARM id of `appi-jr-{env}`, used only to build the Azure portal link of the operator trace view |
-| `PLATFORM_OPS_ALLOWLIST` | web, api | Comma list of Entra object ids or user ids allowed into the operator area `/ops` (eval, studies, calibration, traces); empty disables it; never a demo session |
+| `PLATFORM_OPS_ALLOWLIST` | web, api | 013 allowlist, 016 guard: comma-separated JagaRupa user ids (`u-` + base32 of sha256 of the Entra issuer and subject) of MII operators allowed into the operator area `/ops` (health, eval, studies, calibration, audit, traces) and `/api/v1/ops/*`; empty disables it. The web checks it only at Entra ID sign-in and sets `platformOps` in the signed session; the api re-checks the user id (case-insensitive, both tiers) on every operator call. Demo sessions never qualify. Not a secret (plain app setting, no Key Vault) |
 | `OTEL_SERVICE_NAME` (`jr-web`, `jr-api`, `jr-mcp`) | web, api, mcp | `cloud_RoleName` in App Insights |
+
 ## Brand health app settings (feature 013)
 | Setting | App | Purpose |
 |---|---|---|
-| `PLATFORM_OPS_ALLOWLIST` | web, api | Comma-separated JagaRupa user ids (`u-` + base32 of sha256 of the Entra issuer and subject) of MII operators allowed on `/ops/health` and `/api/v1/ops/brand-health/*`. The web checks it only at Entra ID sign-in and sets `platformOps` in the signed session; the api re-checks the user id on every operator call. Demo sessions never qualify. Not a secret (plain app setting, no Key Vault) |
+| `PLATFORM_OPS_ALLOWLIST` | web, api | Shared with 016, see the table above |
 | `OPS_WORKBOOK_URL` | web | Portal link to `wb-jr-{env}` shown in the operator view. Bicep derives it from the workbook; post-provision step `70-ops-workbook-url.py` verifies the workbook and writes the value to the azd env |
 
 The health metric definitions, value model and operator budget are config data in `services/api/config/{health_metrics,value_model,ops_budget}.yaml` (not app settings).
@@ -168,12 +169,11 @@ The health metric definitions, value model and operator budget are config data i
 | `JR_GUARDRAIL_BLOCKLISTS_READY` | `false` | Set by post-provision after the first run; `jr-guardrail` then references `jr-id-terms` and `jr-brand-banned` in Bicep |
 | `JR_MCP_KEY_TENANTS` | `t-umkm-busari` | 011: becomes `MCP_TENANT_KEY_SECRETS`; create a key with `mcp-tenant-key.sh create` before adding a tenant |
 | `JR_MCP_TENANT_KEYS_READY` | `false` | 011: set by post-provision step 34 once every `mcp-key-<tenantId>` exists; Bicep then grants row M9 (id-jr-mcp Secrets User per secret) |
-| `JR_PLATFORM_OPS_ALLOWLIST` | empty | 013: becomes `PLATFORM_OPS_ALLOWLIST` on web and api (GitHub variable of the same name in CD) |
 | `OPS_WORKBOOK_URL` | derived | 013: set by post-provision step 70; becomes `OPS_WORKBOOK_URL` on web. Set it by hand only to point at another workbook |
 | `JR_BUDGET_AMOUNT` | `150` (USD) | Monthly `budget-jr-{env}` amount |
 | `JR_DEMO_LOGIN_ENABLED` | `true` | Becomes `DEMO_LOGIN_ENABLED` on web and api |
 | `JR_RUN_GLOBAL_CONCURRENCY` | `2` | Becomes `RUN_GLOBAL_CONCURRENCY` |
-| `JR_PLATFORM_OPS_ALLOWLIST` | empty | 016: becomes `PLATFORM_OPS_ALLOWLIST` on web and api (operator area) |
+| `JR_PLATFORM_OPS_ALLOWLIST` | empty | 013 and 016: becomes `PLATFORM_OPS_ALLOWLIST` on web and api (operator area; GitHub variable of the same name in CD) |
 | `JR_REMOTE_BUILD` | unset | `true` builds images in ACR (no local Docker) |
 | `JR_MCP_API_KEY`, `JR_AUTH_SESSION_SECRET` | generated | Written to Key Vault by the preprovision hook; never printed |
 

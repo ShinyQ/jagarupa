@@ -435,10 +435,9 @@ In Bicep, use `Microsoft.Insights/metricAlerts` and `Microsoft.Insights/schedule
 
 ## 5. Workbook and dashboard
 
-Workbook `wb-jr-{env}` (**PROPOSED**) in `RG-RnD-JagaRupa`, data source `appi-jr-{env}`, time picker default 24 h (016: no tier parameter; eval traffic excluded; canonical names per section 2.2). The in-app `/dashboard` page ([16](../research/technical/16-eval-and-observability.md#demo-dashboard-small)) stays the stage view; the workbook is the operator view.
-Workbook `wb-jr-{env}` (final in feature 013, contract `specs/013-brand-health-dashboard/contracts/workbook.md`) in `RG-RnD-JagaRupa`, data source `appi-jr-{env}` (classic `dependencies` / `requests` / `traces` tables with `customDimensions`). Parameters: `TimeRange` (default 24 h), `Tenant` (distinct tenant attribute values in range, default all) and `Engine` (distinct `image.engine_id`, falling back to `image.model`, default all). There is no tier parameter or tier attribute (one UMKM product, descope 2026-09-30); the Q1, Q6 and Q15 `tier` splits above are dropped in the workbook. `Tenant` filters every `jagarupa.*` tile; `Engine` filters the image engine tiles; Q5 is platform wide because raw HTTP spans carry no tenant.
+Workbook `wb-jr-{env}` (final in feature 013, contract `specs/013-brand-health-dashboard/contracts/workbook.md`) in `RG-RnD-JagaRupa`, data source `appi-jr-{env}` (classic `dependencies` / `requests` / `traces` tables with `customDimensions`). Parameters: `TimeRange` (default 24 h), `Tenant` (distinct tenant attribute values in range, default all) and `Engine` (distinct `image.engine_id`, falling back to `image.model`, default all). There is no tier parameter or tier attribute (one UMKM product, descope 2026-09-30; 016 forbids `jagarupa.tier`); eval traffic is excluded from every telemetry tile (`isempty(customDimensions["jagarupa.eval_run"])`, 016); the Q1, Q6 and Q15 `tier` splits above are dropped in the workbook. `Tenant` filters every `jagarupa.*` tile; `Engine` filters the image engine tiles; Q5 is platform wide because raw HTTP spans carry no tenant.
 
-Attribute access until 016 normalizes names: tenant is `coalesce(customDimensions["jagarupa.tenant_id"], customDimensions["jagarupa.tenant"], customDimensions["jagarupa.tenant.id"])` and the run id likewise from `jagarupa.run_id`, `jagarupa.run`, `jagarupa.run.id`, because features 001 to 011 used variants.
+Attribute access: canonical names per section 2.2 (016 registry `contracts/telemetry/telemetry-attributes.v1.yaml`). Until the deprecated aliases are dropped (`removeQueriesAfter` 2026-11-15, issue #79 T092), tenant is `coalesce(customDimensions["jagarupa.tenant_id"], customDimensions["jagarupa.tenant"], customDimensions["jagarupa.tenant.id"])` and the run id likewise from `jagarupa.run_id`, `jagarupa.run`, `jagarupa.run.id`, because features 001 to 011 used variants.
 
 | Row | Tile | Query / metric | Visual |
 |---|---|---|---|
@@ -449,13 +448,6 @@ Attribute access until 016 normalizes names: tenant is `coalesce(customDimension
 | 2 | Slop score trend | Q4 | Line with 60 and 75 reference lines |
 | 2 | Step latency | Q10 | Bar |
 | 3 | 429s per deployment | Q5 | Stacked area |
-| 3 | Reasoning tokens and p95 latency by effort; judge escalation rate | Q14, Q15 | Grid + line |
-| 3 | Image engines: p50/p95 latency, cost per image, 429 rate by `image.model` | Q11, Q12, Q13 | Grid + stacked area |
-| 3 | Safety blocks by gate | Q7 | Table + bar |
-| 3 | SSE abnormal disconnect % | Q8 | Line |
-| 4 | Platform: `Replicas`, `RestartCount`, `Requests` 5xx (ca-jr-*) | Metrics | Metric charts |
-| 4 | Platform: Cosmos `TotalRequests` by `StatusCode`, Search `ThrottledSearchQueriesPercentage`, AOAI `ModelRequests` by `StatusCode` | Metrics | Metric charts |
-| 5 | Top 10 most expensive runs with link to end-to-end transaction (`operation_Id`) | Q6 variant | Grid |
 | 3 | Reasoning tokens and p50 / p95 latency by deployment and effort; judge escalation rate (borderline only) and judge latency | Q14, Q15 | Grid + grid |
 | 3 | Image engines: p50/p95 latency, cost per image, 429 rate and fallbacks per engine; 429s per engine over time | Q11, Q12, Q13 | Grid + stacked area |
 | 3 | Safety blocks by stage and category | Q7 | Table |
@@ -475,7 +467,7 @@ The workbook is the telemetry view. Business numbers come from Cosmos through th
 | Seller home card and `/app/health` "Kesehatan Brand" (plus `/app/health/rules/[ruleId]`) | Seller (own tenant only; demo read only) | `GET /api/v1/brand-health/*` (8 routes) over tenant-prefixed Cosmos queries on `runs`, `usage_ledger`, `approvals` and `audit`, plus the `eval_summary` document in the `_platform` partition of `tenants` | Cached in process for 300 s per tenant and filter set (single api replica). CSV, Excel and PDF exports are built in the browser and audited as `health.exported` |
 | `/ops/health` (route group `app/(ops)`) | MII operators on `PLATFORM_OPS_ALLOWLIST` | `GET /api/v1/ops/brand-health/*` (3 routes) | Aggregates only across tenants (no content fields, no tenant ids accepted), engine quota usage and month-to-date cost against `services/api/config/ops_budget.yaml` (mirrors `budget-jr-{env}`). Cached 900 s. Every view is audited as `health.ops_viewed` and every refusal as `health.ops_refused` in the `_platform` partition. Links to this workbook through `OPS_WORKBOOK_URL` |
 
-Operator access: the web sets `platformOps` in the signed session only at Entra ID sign-in when the user is on `PLATFORM_OPS_ALLOWLIST` (never for demo), and `internalFetch` adds `X-JR-Platform-Ops: 1` only for `/api/v1/ops/*`; the api dependency `require_platform_ops` re-checks the user id against its own copy of the list and refuses with `OPS_FORBIDDEN` otherwise. `OPS_WORKBOOK_URL` is derived in Bicep and verified by post-provision step `70-ops-workbook-url.py`.
+Operator access: the web sets `platformOps` in the signed session only at Entra ID sign-in when the user is on `PLATFORM_OPS_ALLOWLIST` (never for demo), and `internalFetch` adds `X-JR-Platform-Ops: 1` only for `/api/v1/ops/*`; the api dependency `require_platform_ops` re-checks the user id against its own copy of the list and refuses with `OPS_FORBIDDEN` otherwise. `OPS_WORKBOOK_URL` is derived in Bicep and verified by post-provision step `70-ops-workbook-url.py`. Operator platform totals, the tenant table, engine quota rows and the export skip the tenants in `excludedTenantIds` of `services/api/config/health_metrics.yaml` (default `t-jr-eval`, the 016 eval tenant).
 
 Telemetry: each health section runs in a span `jr.health.<section>`, so slow sections show up in Q10-style latency queries (`dependencies | where name startswith "jr.health."`). The 008 pre-check refusal audit `rules.precheck_refused` makes refusals countable on the dashboard.
 

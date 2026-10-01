@@ -4,28 +4,35 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { OPS_MENU } from "@/lib/nav/ops-menu";
+import { isOpsNavActive, OPS_MENU } from "@/lib/nav/ops-menu";
 import { cn } from "@/lib/utils";
 
-/** Operator area sections (013 health, 010 T085 audit) in the app bar. */
+/** Tab row of the operator area; selected tab = brand underline. */
 export function OpsNav() {
-  const t = useTranslations("ops.audit");
-  const pathname = usePathname();
+  const t = useTranslations("eval");
+  const pathname = usePathname() ?? "";
   return (
-    <nav aria-label={t("navLabel")} className="flex items-center gap-1">
+    <nav
+      aria-label={t("shell.navLabel")}
+      className="flex shrink-0 scrollbar-thin gap-1 overflow-x-auto border-b border-neutral-stroke2 bg-card px-2 sm:px-4"
+    >
       {OPS_MENU.map((item) => {
-        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const active = isOpsNavActive(pathname, item);
+        const Icon = item.icon;
         return (
           <Link
-            key={item.href}
+            key={item.id}
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "inline-flex min-h-11 items-center rounded-md border px-3 text-body outline-hidden focus-ring-appbar",
-              active ? "border-appbar-fg/60 font-semibold" : "border-transparent hover:border-appbar-fg/40",
+              "flex min-h-11 shrink-0 items-center gap-1.5 border-b-2 px-3 text-body outline-hidden focus-ring transition-colors duration-100 ease-fluent motion-reduce:transition-none",
+              active
+                ? "border-brand-foreground font-semibold text-neutral-fg1"
+                : "border-transparent text-neutral-fg2 hover:bg-subtle-hover hover:text-neutral-fg1",
             )}
           >
-            {t(item.labelKey)}
+            <Icon aria-hidden className="size-4" strokeWidth={1.5} />
+            {t(`nav.${item.labelKey}`)}
           </Link>
         );
       })}

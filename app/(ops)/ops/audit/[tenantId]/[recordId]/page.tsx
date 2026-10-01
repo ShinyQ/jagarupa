@@ -8,60 +8,68 @@ import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
 import { ErrorState } from "@/components/ui/error-state";
 import { MessageBar } from "@/components/ui/message-bar";
+import {
+  exportOpsAudit,
+  getOpsAuditRecord,
+  verifyOpsAuditChain,
+} from "@/lib/actions/audit/ops-audit.actions";
 import { readSession } from "@/lib/actions/auth/auth.repository";
-import { exportOperatorAudit } from "@/lib/actions/ops-audit/export-audit";
-import { getOperatorAuditRecord } from "@/lib/actions/ops-audit/get-record";
-import { verifyOperatorAuditChain } from "@/lib/actions/ops-audit/verify-chain";
-import { OPS_AUDIT_HREF, opsAuditHref } from "@/lib/nav/ops-menu";
+import { hasPlatformOps } from "@/lib/auth/ops";
+import { opsAuditHref, opsTraceHref } from "@/lib/nav/ops-menu";
 
 export async function generateMetadata() {
-  const t = await getTranslations("ops.audit");
-  return { title: t("recordTitle") };
+  const t = await getTranslations("audit");
+  return { title: t("recordTitle"), robots: { index: false } };
 }
 
 const TENANT = /^t-[a-z0-9-]{3,60}$/;
 
-/** One tenant asset audit record for platform operators, read-only (010 T085). */
+/**
+ * One tenant asset audit record for platform operators, read-only (010 T085,
+ * 016 FR-045): exports and chain verification bound to the tenant, plus
+ * "Buka trace" when the record carries a run trace id.
+ */
 export default async function OpsAuditRecordPage({
   params,
 }: {
   params: Promise<{ tenantId: string; recordId: string }>;
 }) {
   const session = await readSession();
-  if (!session?.platformOps || session.demo) return null;
+  if (!hasPlatformOps(session)) return null;
 
   const { tenantId, recordId } = await params;
   const validTenant = TENANT.test(tenantId);
-  const [t, tAudit] = await Promise.all([getTranslations("ops.audit"), getTranslations("audit")]);
-  const record = validTenant ? await getOperatorAuditRecord(tenantId, recordId) : null;
+  const [t, tOps] = await Promise.all([getTranslations("audit"), getTranslations("ops.audit")]);
+  const record = validTenant ? await getOpsAuditRecord(tenantId, recordId) : null;
 
   return (
     <PageContainer size="lg">
       <div className="pt-3">
         <Link
-          href={validTenant ? opsAuditHref(tenantId) : OPS_AUDIT_HREF}
+          href={opsAuditHref(validTenant ? tenantId : null)}
           className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
         >
           <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
-          {t("back")}
+          {t("ops.backToList")}
         </Link>
       </div>
       <PageHeader
         title={t("recordTitle")}
-        description={validTenant ? t("currentTenant", { tenant: tenantId }) : undefined}
+        description={validTenant ? tOps("currentTenant", { tenant: tenantId }) : undefined}
         className="pt-1 md:pt-1"
       />
       <div className="flex flex-col gap-4">
-        <MessageBar intent="info">{t("readOnly")}</MessageBar>
+        <MessageBar intent="info">{tOps("readOnly")}</MessageBar>
         {record?.ok ? (
           <RecordDetail
             record={record.data}
-            verifyAction={verifyOperatorAuditChain.bind(null, tenantId)}
-            exportAction={exportOperatorAudit.bind(null, tenantId)}
+            operator={{ traceHref: record.data.run.traceId ? opsTraceHref(record.data.run.runId) : null }}
+            verifyAction={verifyOpsAuditChain.bind(null, tenantId)}
+            exportAction={exportOpsAudit.bind(null, tenantId)}
           />
         ) : (
           <ErrorState
-            title={!record || record.error.code === "NOT_FOUND" ? tAudit("notFound") : tAudit("loadError")}
+            title={!record || record.error.code === "NOT_FOUND" ? t("notFound") : t("loadError")}
             className="rounded-lg border border-neutral-stroke2 bg-card"
           />
         )}

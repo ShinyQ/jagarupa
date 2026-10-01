@@ -6,6 +6,9 @@ else is `OPS_FORBIDDEN` and audited as `health.ops_refused` in the `_platform` a
 Operators need no tenant membership. Tenant partitions are enumerated server-side from `tenants`
 and read one by one with a per-tenant system context (never from request ids). Responses carry
 aggregates only: no brief text, prompts, image refs, finding text, asset links or member ids.
+Tenants in `excludedTenantIds` (health_metrics.yaml, the 016 eval tenant `t-jr-eval`) are left
+out of platform totals, the tenant table, engine quota rows and exports; only the budget counts
+their spend.
 """
 
 from __future__ import annotations
@@ -133,6 +136,16 @@ class TenantAgg:
     last_activity: str | None
     balance: dict[str, Any] | None = None
     extras: dict[str, Any] = field(default_factory=dict)
+    # `excludedTenantIds` of health_metrics.yaml (016 eval tenant): budget only, never shown.
+    excluded: bool = False
+
+
+def _shown(aggs: list[TenantAgg]) -> list[TenantAgg]:
+    """Tenants of platform totals, the tenant table, engine quota rows and exports (016 T020).
+
+    The budget keeps every tenant: it mirrors `budget-jr-{env}`, which also pays for eval runs.
+    """
+    return [a for a in aggs if not a.excluded]
 
 
 def _merge(parts: list[HealthRecords]) -> HealthRecords:
@@ -197,6 +210,7 @@ class OperatorHealthService(Sectioned):
             window = query.window
             span = window.previous().union(window).union(month)
             hq = HealthQuery(window, engine_id=query.engine_id)
+            excluded = self.config.metrics.excluded_tenant_ids
             out = []
             for doc in docs:
                 tenant = Tenant(
@@ -224,6 +238,7 @@ class OperatorHealthService(Sectioned):
                         mtd=slice_records(rec, month, None, None),
                         last_activity=max(created) if created else None,
                         balance=rec.balance,
+                        excluded=tenant.tenant_id in excluded,
                     )
                 )
             return out
@@ -400,8 +415,9 @@ class OperatorHealthService(Sectioned):
     ) -> OperatorHealthSnapshot:
         async def compute() -> OperatorHealthSnapshot:
             aggs = await self._tenant_aggs(query, force)
-            cur = _merge([a.cur for a in aggs])
-            prev = _merge([a.prev for a in aggs])
+            shown = _shown(aggs)
+            cur = _merge([a.cur for a in shown])
+            prev = _merge([a.prev for a in shown])
             return OperatorHealthSnapshot(
                 query=OperatorQueryView(**query.view()),
                 computedAt=iso(),
@@ -412,7 +428,7 @@ class OperatorHealthService(Sectioned):
                 engines=self._engine_quota(cur),
                 eval=await self.health.eval_tile(None, operator=True),
                 workbookAvailable=bool(self.settings.applicationinsights_connection_string),
-                tenantsIncluded=len(aggs),
+                tenantsIncluded=len(shown),
             )
 
         snap, hit = await self._cached(
@@ -467,7 +483,7 @@ class OperatorHealthService(Sectioned):
         )
 
     async def tenant_rows(self, query: OpsQuery, sort: str) -> list[OperatorTenantRow]:
-        rows = [self._row(a) for a in await self._tenant_aggs(query)]
+        rows = [self._row(a) for a in _shown(await self._tenant_aggs(query))]
         key = sort if sort in SORTS else "mtdUsd"
         present = [r for r in rows if getattr(r, key) is not None]
         missing = [r for r in rows if getattr(r, key) is None]
@@ -499,8 +515,9 @@ class OperatorHealthService(Sectioned):
 
     async def export_dataset(self, ops: OpsContext, query: OpsQuery, fmt: str) -> ExportDataset:
         aggs = await self._tenant_aggs(query)
-        cur = _merge([a.cur for a in aggs])
-        prev = _merge([a.prev for a in aggs])
+        shown = _shown(aggs)
+        cur = _merge([a.cur for a in shown])
+        prev = _merge([a.prev for a in shown])
         rows = await self.tenant_rows(query, "mtdUsd")
         budget = self._budget(aggs)
         await self.audit.record(

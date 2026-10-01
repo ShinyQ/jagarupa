@@ -14,7 +14,6 @@ import { readSession } from "@/lib/actions/auth/auth.repository";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { hasPlatformOps } from "@/lib/auth/ops";
 import { OPS_ACCOUNT_ICON, OPS_EVAL_HREF } from "@/lib/nav/ops-menu";
-import { SETTINGS_MENU } from "@/lib/nav/seller-menu";
 import { SETTINGS_MENU } from "@/lib/nav/settings-menu";
 
 export async function generateMetadata() {

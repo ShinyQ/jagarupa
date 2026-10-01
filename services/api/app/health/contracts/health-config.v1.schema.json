@@ -158,6 +158,15 @@
         },
         "evalTargets": {
           "$ref": "health-snapshot.v1.schema.json#/$defs/EvalTargets"
+        },
+        "excludedTenantIds": {
+          "description": "016 patch (contracts/eval/patches/health-config.v1.patch.json): tenants skipped by operator platform totals, tenant tables, engine quota rows and exports. Default [t-jr-eval].",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^t-[a-z0-9-]{3,40}$"
+          },
+          "maxItems": 20
         }
       }
     },

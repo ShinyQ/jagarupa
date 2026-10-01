@@ -24,6 +24,7 @@ import type { ActionResult } from "@/lib/actions/action-result";
 import { readSession } from "@/lib/actions/auth/auth.repository";
 import { getOpsHealthOverview } from "@/lib/actions/ops-health/get-overview";
 import { listOpsTenantHealth } from "@/lib/actions/ops-health/list-tenants";
+import { hasPlatformOps } from "@/lib/auth/ops";
 import { periodLine } from "@/lib/health/labels.server";
 import {
   type OpsView,
@@ -60,7 +61,7 @@ export default async function OpsHealthPage({
   // Layouts and pages render in parallel: never call the operator paths
   // for a session the layout refuses (it reports the refusal itself).
   const session = await readSession();
-  if (!session?.platformOps || session.demo) return null;
+  if (!hasPlatformOps(session)) return null;
 
   const view = parseOpsSearchParams(await searchParams);
   const [t, tPlan, rawLocale] = await Promise.all([

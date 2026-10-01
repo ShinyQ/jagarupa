@@ -51,9 +51,6 @@ import { EstimateBar } from "./estimate-bar";
 import { TextListField } from "./text-list-field";
 import { useCampaignText } from "./use-campaign-text";
 
-// The pre-check panel renders only after a pre-check (seller first-load JS budget).
-const PrecheckPanel = dynamic(() => import("./precheck-panel").then((m) => m.PrecheckPanel));
-// 015: the voice panel is loaded after first paint to keep the Studio in its bundle budget.
 // Shown only after a pre-check or a refusal; lazy so the Studio first load stays in budget.
 const PrecheckPanel = dynamic(() => import("./precheck-panel").then((m) => m.PrecheckPanel));
 const RefusalBanner = dynamic(() => import("./refusal-banner").then((m) => m.RefusalBanner));

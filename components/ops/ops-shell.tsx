@@ -3,66 +3,73 @@ import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
-import { LogOut } from "lucide-react";
-
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { OpsNav } from "@/components/ops/ops-nav";
 import { BrandMark } from "@/components/seller/brand-mark";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/lib/actions/auth/auth.actions";
-import { OPS_HEALTH_HREF } from "@/lib/nav/ops-menu";
+import { OPS_HOME_HREF } from "@/lib/nav/ops-menu";
+
+import { OpsNav } from "./ops-nav";
 
 /**
- * Desktop operator frame (013 T078): app bar with the operator label and
- * the operator sections (health, audit), no tenant switcher and no seller
- * navigation. The canvas scrolls on its own.
+ * Desktop-first frame of the whole operator area (013 health, 016 eval and
+ * traces, 010 audit), rendered once by `app/(ops)/ops/layout.tsx`: app bar
+ * with brand, area name and preferences, then the tab row.
  */
 export async function OpsShell({
-  email,
+  hasTenant,
   children,
 }: {
-  email: string | null;
+  hasTenant: boolean;
   children: ReactNode;
 }) {
-  const t = await getTranslations("ops.shell");
+  const t = await getTranslations("eval.shell");
   const tc = await getTranslations("common");
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-canvas">
+    <div className="flex min-h-dvh flex-col bg-canvas">
       <a
-        href="#ops-content"
+        href="#main-content"
         className="sr-only z-50 rounded-md bg-card px-3 py-2 text-body focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus-ring"
       >
         {tc("skipToContent")}
       </a>
       <header className="flex h-14 shrink-0 items-center gap-2 bg-appbar-bg px-2 text-appbar-fg sm:px-4">
         <Link
-          href={OPS_HEALTH_HREF}
+          href={OPS_HOME_HREF}
           className="flex min-h-11 min-w-0 items-center gap-2 rounded-md px-1 outline-hidden focus-ring-appbar"
         >
           <BrandMark className="rounded-md border border-appbar-fg/40" />
           <span className="text-subtitle font-semibold">{t("title")}</span>
         </Link>
-        <OpsNav />
-        <p className="min-w-0 flex-1 truncate text-caption">{email ?? ""}</p>
+        <span aria-hidden className="hidden h-6 w-px bg-appbar-fg/40 sm:block" />
+        <p className="hidden min-w-0 flex-1 truncate text-body sm:block">
+          {t("subtitle")}
+        </p>
+        <span className="flex-1 sm:hidden" />
+        {hasTenant ? (
+          <Link
+            href="/app"
+            className="hidden min-h-11 items-center rounded-md px-2 text-body font-semibold outline-hidden focus-ring-appbar hover:underline md:flex"
+          >
+            {t("backToApp")}
+          </Link>
+        ) : null}
         <LanguageToggle appearance="appbar" />
         <ThemeToggle />
         <form action={signOutAction}>
           <Button
             type="submit"
             variant="transparent"
+            size="sm"
             className="min-h-11 text-appbar-fg hover:text-appbar-fg"
-            aria-label={tc("signOut")}
           >
-            <LogOut aria-hidden />
-            <span className="hidden sm:inline">{tc("signOut")}</span>
+            {tc("signOut")}
           </Button>
         </form>
       </header>
-      <main
-        id="ops-content"
-        className="min-h-0 min-w-0 flex-1 scrollbar-thin overflow-y-auto overscroll-none bg-canvas pb-8"
-      >
+      <OpsNav />
+      <main id="main-content" className="min-w-0 flex-1 pb-10">
         {children}
       </main>
     </div>

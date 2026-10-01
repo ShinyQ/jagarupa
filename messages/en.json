@@ -4239,32 +4239,15 @@
   },
   "ops": {
     "audit": {
-      "title": "Tenant audit",
-      "tenant": "Tenant",
-      "pickTenant": "Pick a tenant",
       "readOnly": "Read only. Every access is recorded in the tenant audit chain.",
       "records": "Audit records",
-      "verify": "Verify chain",
-      "export": "Export JSON",
-      "intro": "Asset audit records and the audit chain of one tenant for platform operators.",
-      "nav": "Audit",
-      "navHealth": "Health",
-      "navLabel": "Operator navigation",
       "open": "Open audit",
       "openFor": "Open audit for {name}",
-      "show": "Show",
-      "noTenant": "Pick a tenant to see its audit records and verify its chain.",
       "tenantsError": "The tenant list could not be loaded. Try again later.",
-      "invalidTenant": "Unknown tenant.",
-      "recordTitle": "Tenant audit record",
-      "back": "Back to tenant audit",
       "currentTenant": "Tenant: {tenant}"
     },
     "title": "JagaRupa operations",
     "intro": "Aggregates across all shops: quality, cost, engine quota and budget. No brief text, images or findings.",
-    "shell": {
-      "title": "JagaRupa Ops"
-    },
     "forbidden": {
       "title": "You do not have access",
       "body": "This page is for registered MII operations staff only. This attempt has been recorded."
@@ -4345,13 +4328,15 @@
       "backToApp": "Go to the seller app"
     },
     "nav": {
-      "overview": "Overview",
+      "health": "Health",
+      "overview": "Evaluation",
       "labels": "Labels",
       "studies": "Preference studies",
       "calibration": "Calibration",
       "accountLink": "Evaluation",
       "accountHint": "Golden set, human labels, preference studies and traces. Operations team only.",
-      "audit": "Audit"
+      "audit": "Audit",
+      "traces": "Traces"
     },
     "common": {
       "noValue": "None yet",
@@ -4798,6 +4783,14 @@
       "latency": "Latency {value} ms",
       "outcome": "Outcome {value}",
       "goldenBrief": "Brief {value}"
+    },
+    "lookup": {
+      "title": "Find a run trace",
+      "description": "Enter a run ID to see all its spans in time order. Operations team only.",
+      "runIdLabel": "Run ID",
+      "runIdPlaceholder": "r-01HZX...",
+      "open": "Open trace",
+      "invalid": "Invalid run ID. It is r- followed by 10 to 40 letters or digits."
     }
   },
   "rate": {

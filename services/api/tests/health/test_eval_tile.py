@@ -65,6 +65,16 @@ def test_partial_badge_and_operator_link():
     assert ops.latest["reportUrl"] == "https://ai.azure.com/report/1"
 
 
+def test_minor_1_1_summary_is_shown():
+    """016 writes minor 1.1 (optional additions); the 1.0 reader shows it next to 1.0 docs."""
+    doc = json.loads(EXAMPLE.with_name("eval-summary.v1.1.example.json").read_text())
+    docs = [summary("run-000001", "2026-09-01T00:00:00Z"), doc]
+    tile = eval_tile(docs, TARGETS, operator=False)
+    assert tile.latest is not None and tile.latest["schemaVersion"] == "1.1"
+    assert tile.latest["reportUrl"] is None and "tenantId" not in tile.latest
+    assert len(tile.history) == 2
+
+
 def test_empty():
     tile = eval_tile([], TARGETS, operator=False)
     assert tile.latest is None and tile.history == [] and tile.targets.kappaMin == 0.6

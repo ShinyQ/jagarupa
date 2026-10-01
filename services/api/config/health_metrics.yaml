@@ -52,3 +52,7 @@ evalTargets:
   rawAgreementMin: 0.8
   abWinMin: 0.6
   latencyP50MaxMs: 60000
+# 016 patch (contracts/eval/patches/health-config.v1.patch.json): operator platform totals, the tenant
+# table, engine quota rows and the export skip these tenants (the eval tenant runs golden briefs).
+# The seller view needs no exclusion: it only ever reads the session tenant.
+excludedTenantIds: [t-jr-eval]

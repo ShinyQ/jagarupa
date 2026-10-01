@@ -3,10 +3,9 @@ name: Deploy (dev)
 # CD for the single `dev` environment (feature 002, research R16 and R17).
 # OIDC federated login as sp-jr-gh-dev (no secrets), azd provision when infra changed or
 # requested, azd deploy per changed or selected service, then the Playwright happy path
-# and the 001 live cross-tenant suite, then the 011 MCP live check. After an api deploy the 016
-# eval gate step waits for the must-refuse result of this commit (vars.JR_EVAL_GATE_ENABLED). This is the only
 # and the 001 live cross-tenant suite, then the 011 MCP live check and the 013 brand health live
-# check. This is the only
+# check. After an api deploy the 016 eval gate step waits for the must-refuse result of this
+# commit (vars.JR_EVAL_GATE_ENABLED). This is the only
 # workflow allowed to request an OIDC token (checked by the workflow-guard job in ci.yml).
 on:
   push:
@@ -212,7 +211,6 @@ jobs:
           JR_API_APP_ID: ${{ vars.JR_API_APP_ID }}
           JR_WEB_APP_CLIENT_ID: ${{ vars.JR_WEB_APP_CLIENT_ID }}
           JR_SELLER_ALLOWLIST: ${{ vars.JR_SELLER_ALLOWLIST }}
-          JR_PLATFORM_OPS_ALLOWLIST: ${{ vars.JR_PLATFORM_OPS_ALLOWLIST }}
           JR_DEPLOY_ROLE_ASSIGNMENTS: ${{ vars.JR_DEPLOY_ROLE_ASSIGNMENTS || 'false' }}
           JR_RBAC_READY: ${{ vars.JR_RBAC_READY || 'false' }}
           JR_GUARDRAIL_BLOCKLISTS_READY: ${{ vars.JR_GUARDRAIL_BLOCKLISTS_READY || 'true' }}
@@ -256,7 +254,7 @@ jobs:
           set_value JR_IMAGE_TAG "$JR_IMAGE_TAG"
           for name in AZURE_LOCATION AZURE_AI_LOCATION AZURE_VISION_LOCATION AZURE_SEARCH_LOCATION \
             JR_OWNER JR_OPERATOR_OIDS JR_CI_PRINCIPAL_ID JR_API_APP_ID JR_WEB_APP_CLIENT_ID \
-            JR_SELLER_ALLOWLIST JR_PLATFORM_OPS_ALLOWLIST JR_DEPLOY_ROLE_ASSIGNMENTS JR_RBAC_READY JR_GUARDRAIL_BLOCKLISTS_READY \
+            JR_SELLER_ALLOWLIST JR_DEPLOY_ROLE_ASSIGNMENTS JR_RBAC_READY JR_GUARDRAIL_BLOCKLISTS_READY \
             JR_DEMO_LOGIN_ENABLED JR_TEXT_MODEL_SKU \
             JR_CHAT_CAPACITY JR_JUDGE_CAPACITY JR_FALLBACK_CAPACITY JR_KB_CAPACITY JR_EMBED_CAPACITY \
             CHAT_REASONING_EFFORT JUDGE_REASONING_EFFORT FALLBACK_REASONING_EFFORT JUDGE_BORDERLINE_MARGIN \

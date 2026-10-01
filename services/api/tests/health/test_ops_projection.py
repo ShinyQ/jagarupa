@@ -96,3 +96,41 @@ async def test_engine_filter_applies_to_previous_period(henv):
     assert runs(unfiltered.json())["previous"]
     assert runs(filtered.json())["value"] in (0, None)
     assert runs(filtered.json())["previous"] in (0, None)
+
+
+async def test_eval_tenant_is_excluded(henv):
+    """016 T020: `excludedTenantIds` (t-jr-eval) never reaches platform totals, the tenant table,
+    engine quota rows or the export; only the budget counts its spend."""
+    env, sources = henv
+    eval_tenant = env.services.health.config.metrics.excluded_tenant_ids
+    assert eval_tenant == frozenset({"t-jr-eval"})
+    async with ops_client(env) as client:
+        before = (await client.get("/api/v1/ops/brand-health", params=PERIOD)).json()
+
+    # The eval tenant gets a full copy of tenant A's records (runs, generations, usage, audit).
+    for name, container in sources.containers.items():
+        for doc in [d for d in container.docs if d.get("tenantId") == TENANT_A]:
+            clone = json.loads(json.dumps(doc).replace(TENANT_A, "t-jr-eval"))
+            if name == "tenants" and clone.get("type") == "tenant":
+                clone["displayName"] = "JagaRupa eval"
+            container.add(clone)
+    env.services.health.cache._by_ttl.clear()
+
+    async with ops_client(env) as client:
+        overview = await client.get("/api/v1/ops/brand-health", params=PERIOD)
+        tenants = await client.get("/api/v1/ops/brand-health/tenants", params=PERIOD)
+        export = await client.get(
+            "/api/v1/ops/brand-health/export", params={**PERIOD, "format": "csv"}
+        )
+    after = overview.json()
+    validate("OperatorHealthSnapshot", after)
+    assert after["tenantsIncluded"] == before["tenantsIncluded"] == 2
+    assert after["platform"] == before["platform"]
+    assert after["engines"] == before["engines"]
+    assert {r["tenantId"] for r in tenants.json()["items"]} == {TENANT_A, TENANT_B}
+    assert tenants.json()["total"] == 2
+    tenant_rows = [r for s in export.json()["sheets"] for r in s["rows"] if "tenantId" in r]
+    assert {r["tenantId"] for r in tenant_rows} == {TENANT_A, TENANT_B}
+    assert "JagaRupa eval" not in export.text and "t-jr-eval" not in overview.text
+    # The budget mirrors budget-jr-{env}, which also pays for eval runs.
+    assert after["budget"]["mtdUsd"] > before["budget"]["mtdUsd"]

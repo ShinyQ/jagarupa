@@ -511,6 +511,7 @@ class Services:
             from app.eval.baseline_kind import EvalBaselineKind
 
             register(EvalBaselineKind(self))
+
     def _wire_health(self) -> None:
         """Feature 013: brand health dashboard (tenant and operator services, one cache)."""
         if self.health_sources is None:

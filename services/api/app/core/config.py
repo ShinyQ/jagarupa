@@ -175,7 +175,7 @@ class Settings(BaseSettings):
     eval_gate_drill: bool = False
     eval_scheduler_enabled: bool = True
     eval_root: Path = SERVICE_ROOT / "evals"
-    # Platform operators (013 allowlist, 016 guard): Entra object ids or api user ids, comma list.
+    # Platform operators (013 allowlist, 016 guard): JagaRupa user ids (`u-...`), comma list.
     platform_ops_allowlist: Annotated[list[str], NoDecode] = Field(default_factory=list)
 
     # Configuration data
@@ -191,8 +191,6 @@ class Settings(BaseSettings):
     health_metrics_path: Path = SERVICE_ROOT / "config" / "health_metrics.yaml"
     value_model_path: Path = SERVICE_ROOT / "config" / "value_model.yaml"
     ops_budget_path: Path = SERVICE_ROOT / "config" / "ops_budget.yaml"
-    # Comma-separated JagaRupa user ids (`u-...`) of MII platform operators (013, research R9).
-    platform_ops_allowlist: str = ""
 
     @field_validator("platform_ops_allowlist", mode="before")
     @classmethod
@@ -272,7 +270,10 @@ class Settings(BaseSettings):
 
     @property
     def platform_ops_ids(self) -> set[str]:
-        return {v.lower() for v in _csv(self.platform_ops_allowlist)}
+        """Lower-cased allowlisted user ids; the only operator check every `/ops` guard uses."""
+        raw = self.platform_ops_allowlist
+        parts = _csv(raw) if isinstance(raw, str) else raw
+        return {str(v).strip().lower() for v in parts if str(v).strip()}
 
     @property
     def api_audiences(self) -> list[str]:

@@ -24,8 +24,6 @@ export type CallerIdentity = {
   userId: string;
   tenantId: string | null;
   demo: boolean;
-  /** Platform operator flag from the signed session (013); never set for demo. */
-  platformOps?: boolean;
 };
 
 export type InternalFetchInit = RequestInit & {
@@ -42,9 +40,6 @@ export type InternalFetchInit = RequestInit & {
    */
   signIn?: boolean;
 };
-
-/** Operator paths (013); only these may carry `X-JR-Platform-Ops`. */
-const OPS_PATH_PREFIX = "/api/v1/ops/";
 
 /** Inbound identity headers that must never reach the api from the caller. */
 const STRIPPED_HEADER = /^(x-jr-|x-user-|x-tenant-)|^authorization$/i;
@@ -129,7 +124,6 @@ export async function internalFetch(
         userId: session.userId,
         tenantId: session.activeTenantId,
         demo: session.demo,
-        platformOps: session.platformOps === true,
       };
       platformOps =
         !session.demo &&
@@ -157,13 +151,6 @@ export async function internalFetch(
     headers.set("X-JR-User-Id", identity.userId);
     if (identity.tenantId) headers.set("X-JR-Tenant-Id", identity.tenantId);
     headers.set("X-JR-Demo", identity.demo ? "1" : "0");
-    if (
-      identity.platformOps === true &&
-      !identity.demo &&
-      pathname.startsWith(OPS_PATH_PREFIX)
-    ) {
-      headers.set("X-JR-Platform-Ops", "1");
-    }
   }
   if (platformOps && identity && pathname.startsWith(OPS_PREFIX)) {
     headers.set("X-JR-Platform-Ops", "1");

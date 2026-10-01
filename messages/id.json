@@ -4239,32 +4239,15 @@
   },
   "ops": {
     "audit": {
-      "title": "Audit tenant",
-      "tenant": "Tenant",
-      "pickTenant": "Pilih tenant",
       "readOnly": "Hanya baca. Setiap akses tercatat di rantai audit tenant.",
       "records": "Catatan audit",
-      "verify": "Verifikasi rantai",
-      "export": "Ekspor JSON",
-      "intro": "Catatan audit aset dan rantai audit satu tenant untuk operator platform.",
-      "nav": "Audit",
-      "navHealth": "Kesehatan",
-      "navLabel": "Navigasi operator",
       "open": "Buka audit",
       "openFor": "Buka audit {name}",
-      "show": "Tampilkan",
-      "noTenant": "Pilih tenant untuk melihat catatan audit dan memverifikasi rantainya.",
       "tenantsError": "Daftar tenant tidak bisa dimuat. Coba lagi nanti.",
-      "invalidTenant": "Tenant tidak dikenal.",
-      "recordTitle": "Catatan audit tenant",
-      "back": "Kembali ke audit tenant",
       "currentTenant": "Tenant: {tenant}"
     },
     "title": "Operasional JagaRupa",
     "intro": "Angka gabungan semua toko: kualitas, biaya, kuota mesin, dan anggaran. Tanpa isi brief, gambar, atau temuan.",
-    "shell": {
-      "title": "JagaRupa Ops"
-    },
     "forbidden": {
       "title": "Kamu tidak punya akses",
       "body": "Halaman ini hanya untuk tim operasional MII yang terdaftar. Percobaan ini sudah dicatat."
@@ -4345,13 +4328,15 @@
       "backToApp": "Ke aplikasi penjual"
     },
     "nav": {
-      "overview": "Ringkasan",
+      "health": "Kesehatan",
+      "overview": "Evaluasi",
       "labels": "Label",
       "studies": "Studi preferensi",
       "calibration": "Kalibrasi",
       "accountLink": "Evaluasi",
       "accountHint": "Golden set, label manusia, studi preferensi dan trace. Khusus tim operasional.",
-      "audit": "Audit"
+      "audit": "Audit",
+      "traces": "Trace"
     },
     "common": {
       "noValue": "Belum ada",
@@ -4798,6 +4783,14 @@
       "latency": "Latensi {value} ms",
       "outcome": "Hasil {value}",
       "goldenBrief": "Brief {value}"
+    },
+    "lookup": {
+      "title": "Cari trace run",
+      "description": "Masukkan ID run untuk melihat semua span-nya urut waktu. Khusus tim operasional.",
+      "runIdLabel": "ID run",
+      "runIdPlaceholder": "r-01HZX...",
+      "open": "Buka trace",
+      "invalid": "ID run tidak valid. Formatnya r- diikuti 10 sampai 40 huruf atau angka."
     }
   },
   "rate": {

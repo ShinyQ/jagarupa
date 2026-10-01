@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { readSession } from "@/lib/actions/auth/auth.repository";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
+import { hasPlatformOps, OPS_HOME_HREF } from "@/lib/auth/ops";
 
 /**
  * Seller surface guard (FR-027): no or invalid session goes to sign-in; no
@@ -23,7 +24,7 @@ export default async function SellerLayout({
   if (!session) redirect("/login");
   // A platform operator without a seller tenant works in the operator area (013).
   if (!session.activeTenantId) {
-    redirect(session.platformOps ? "/ops/health" : "/no-access");
+    redirect(hasPlatformOps(session) ? OPS_HOME_HREF : "/no-access");
   }
 
   const ctx = await getTenantContext();

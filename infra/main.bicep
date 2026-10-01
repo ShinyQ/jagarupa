@@ -40,10 +40,7 @@ param apiAppId string = ''
 param webAppClientId string = ''
 param sellerAllowlist string = ''
 param demoLoginEnabled bool = true
-@description('016: comma list of Entra object ids or user ids allowed into the operator area (/ops); empty disables it')
-param platformOpsAllowlist string = ''
-@description('013: comma list of MII operator ids for /ops/health (JagaRupa user ids u-..., the web also accepts Entra object ids); not a secret')
-@description('013: comma list of MII operator ids for /ops/health (JagaRupa user ids u-...); not a secret')
+@description('013 allowlist, 016 guard: comma list of JagaRupa user ids (u-...) allowed into the operator area (/ops: health, eval, audit, traces); empty disables it; not a secret')
 param platformOpsAllowlist string = ''
 @description('013: portal link to wb-jr-{env} for the operator view; empty derives it from the workbook (post-provision step 70 writes the verified value)')
 param opsWorkbookUrl string = ''
@@ -491,7 +488,6 @@ module web 'modules/app/containerapp.bicep' = {
       { name: 'INTERNAL_API_URL', value: apiInternalUrl }
       { name: 'API_AUDIENCE', value: apiAudience }
       { name: 'DEMO_LOGIN_ENABLED', value: string(demoLoginEnabled) }
-      { name: 'PLATFORM_OPS_ALLOWLIST', value: platformOpsAllowlist }
       { name: 'OPS_WORKBOOK_URL', value: empty(opsWorkbookUrl) ? workbook.outputs.portalUrl : opsWorkbookUrl }
       { name: 'ENTRA_CLIENT_ID', value: resolvedWebClientId }
       { name: 'ENTRA_TENANT_ID', value: 'organizations' }
@@ -534,7 +530,6 @@ module api 'modules/app/containerapp.bicep' = {
       { name: 'API_TRUSTED_CALLER_OIDS', value: trustedCallerOids }
       { name: 'SELLER_ALLOWLIST', value: sellerAllowlist }
       { name: 'DEMO_LOGIN_ENABLED', value: string(demoLoginEnabled) }
-      { name: 'PLATFORM_OPS_ALLOWLIST', value: platformOpsAllowlist }
       { name: 'RUN_GLOBAL_CONCURRENCY', value: string(runGlobalConcurrency) }
       { name: 'RUN_STREAM_MAX_SECONDS', value: '200' }
       { name: 'RUN_REGISTRY', value: 'memory' }

@@ -174,6 +174,187 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/brand-health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tenant Health
+         * @description Summary metrics, daily series, slop bands, fidelity, refusals, safety, cost, credits,
+         *     latency and value for the tenant and query.
+         */
+        get: operations["getTenantHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand-health/card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Seller Health Card
+         * @description Seller home card for this month or the last 30 days.
+         */
+        get: operations["getSellerHealthCard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand-health/engines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Health Engines
+         * @description Per image engine breakdown for the tenant and query.
+         */
+        get: operations["getHealthEngines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand-health/eval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Health Eval
+         * @description Latest valid eval summary (016) with targets and history; report link omitted.
+         */
+        get: operations["getHealthEval"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand-health/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Health Export
+         * @description Sheet data for the current query; writes audit `health.exported`.
+         */
+        get: operations["getHealthExportDataset"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand-health/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Health Options
+         * @description Filter options from the tenant's own brands, channels used, allowed engines, presets.
+         */
+        get: operations["getHealthFilterOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand-health/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Health Rules
+         * @description Top violated rules for the tenant and query, ordered by occurrences then severity.
+         */
+        get: operations["listHealthRules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand-health/rules/{ruleId}/occurrences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Health Rule Occurrences
+         * @description Occurrences of one rule with links to run, composed asset and audit record.
+         */
+        get: operations["listHealthRuleOccurrences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand-health/safety/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Health Safety Events
+         * @description Deduplicated safety events with their run, newest first (FR-018); ids only, no text.
+         */
+        get: operations["listHealthSafetyEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/brand/catalog": {
         parameters: {
             query?: never;
@@ -1006,6 +1187,66 @@ export interface paths {
         };
         /** Platform operators only. One asset audit record of the tenant, read-only. */
         get: operations["getOperatorAuditRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/brand-health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Operator Health
+         * @description Platform metrics, budget status, engine quota usage, eval tile. Aggregates only.
+         */
+        get: operations["getOperatorHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/brand-health/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Operator Health Export
+         * @description Sheet data for the operator view (platform, tenants, engines, budget).
+         */
+        get: operations["getOperatorHealthExportDataset"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ops/brand-health/tenants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Operator Tenant Health
+         * @description Aggregate row per tenant, sortable and paginated.
+         */
+        get: operations["listOperatorTenantHealth"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2299,6 +2540,26 @@ export interface components {
             /** Maxusd */
             maxUsd: number;
         };
+        /** BudgetStatus */
+        BudgetStatus: {
+            /** Forecastusd */
+            forecastUsd: number;
+            /** Monthlyusd */
+            monthlyUsd: number;
+            /** Mtdidr */
+            mtdIdr: number;
+            /** Mtdusd */
+            mtdUsd: number;
+            /** Name */
+            name: string;
+            /** Pct */
+            pct: number;
+            /**
+             * Thresholdstate
+             * @enum {string}
+             */
+            thresholdState: "ok" | "warn50" | "warn80" | "over100";
+        };
         /**
          * CalendarMonths
          * @enum {integer}
@@ -2919,6 +3180,41 @@ export interface components {
              */
             consent: "granted" | "declined";
         };
+        /** Cost */
+        Cost: {
+            estimate: components["schemas"]["CostEstimate"];
+            /** Fxmax */
+            fxMax: number | null;
+            /** Fxmin */
+            fxMin: number | null;
+            /** Incompleteruns */
+            incompleteRuns: number;
+            /** Perassetidr */
+            perAssetIdr: number | null;
+            /** Perassetusd */
+            perAssetUsd: number | null;
+            /** Perrunidr */
+            perRunIdr: number | null;
+            /** Perrunusd */
+            perRunUsd: number | null;
+            /** Runs */
+            runs: number;
+            /** Totalidr */
+            totalIdr: number;
+            /** Totalusd */
+            totalUsd: number;
+        };
+        /** CostEstimate */
+        CostEstimate: {
+            /** Comparedruns */
+            comparedRuns: number;
+            /** Excludedruns */
+            excludedRuns: number;
+            /** Meandiffpct */
+            meanDiffPct: number | null;
+            /** Overrunshare */
+            overrunShare: number | null;
+        };
         /** CostEstimateOut */
         CostEstimateOut: {
             /** Approximate */
@@ -2939,6 +3235,13 @@ export interface components {
             priceTableVersion: string;
             /** Usd */
             usd: number;
+        };
+        /** CountBy */
+        CountBy: {
+            /** Count */
+            count: number;
+            /** Key */
+            key: string;
         };
         /** CreateBatchFile */
         CreateBatchFile: {
@@ -3027,6 +3330,19 @@ export interface components {
             available: number;
             /** Recent */
             recent: components["schemas"]["CreditEntry"][];
+            /** Reserved */
+            reserved: number;
+        };
+        /** Credits */
+        Credits: {
+            /** Available */
+            available: number;
+            /** Consumed */
+            consumed: number;
+            /** Granted */
+            granted: number;
+            /** Refunded */
+            refunded: number;
             /** Reserved */
             reserved: number;
         };
@@ -3131,15 +3447,32 @@ export interface components {
              */
             action: "not_duplicate" | "make_primary";
         };
-        /** EngineRow */
-        EngineRow: {
+        /** EngineBreakdown */
+        EngineBreakdown: {
+            /** Computedat */
+            computedAt: string;
+            /** Items */
+            items: components["schemas"]["app__health__models__EngineRow"][];
+            query: components["schemas"]["HealthQueryView"];
+        };
+        /** EngineQuotaRow */
+        EngineQuotaRow: {
             /** Engineid */
             engineId: string;
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "default" | "slice";
+            /** Fallbacks */
+            fallbacks: number;
+            /** Limitrpm */
+            limitRpm: number | null;
+            /** Peakrpm */
+            peakRpm: number;
+            /** Preview */
+            preview: boolean;
+            /** Queuep95Ms */
+            queueP95Ms: number | null;
+            /** Requests */
+            requests: number;
+            /** Throttledshare */
+            throttledShare: number | null;
         };
         /** EstimateList */
         EstimateList: {
@@ -3147,6 +3480,17 @@ export interface components {
             fxIdrPerUsd: number;
             /** Items */
             items: components["schemas"]["CostEstimateOut"][];
+        };
+        /** EvalHistoryPoint */
+        EvalHistoryPoint: {
+            /** Completedat */
+            completedAt: string;
+            /** Datasetversion */
+            datasetVersion: string;
+            /** Final */
+            final: number | null;
+            /** Firstpass */
+            firstPass: number | null;
         };
         /** EvalOverview */
         EvalOverview: {
@@ -3156,7 +3500,7 @@ export interface components {
             /** Datasets */
             datasets: components["schemas"]["DatasetRow"][];
             /** Engines */
-            engines: components["schemas"]["EngineRow"][];
+            engines: components["schemas"]["app__eval__models__EngineRow"][];
             /** Recent */
             recent: components["schemas"]["EvalRunRow"][];
             schedule: components["schemas"]["ScheduleView"];
@@ -3221,6 +3565,41 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** EvalTargets */
+        EvalTargets: {
+            /** Abwinmin */
+            abWinMin: number;
+            /** Avgloopsmax */
+            avgLoopsMax: number;
+            /** Final */
+            final: number;
+            /** Firstpass */
+            firstPass: number;
+            /** Kappamin */
+            kappaMin: number;
+            /** Latencyp50Maxms */
+            latencyP50MaxMs: number;
+            /** Mustrefuse */
+            mustRefuse: number;
+            /** Rawagreementmin */
+            rawAgreementMin: number;
+            /** Rubricmin */
+            rubricMin: number;
+            /** Safetymax */
+            safetyMax: number;
+        };
+        /** EvalTile */
+        EvalTile: {
+            /** History */
+            history: components["schemas"]["EvalHistoryPoint"][];
+            /** Latest */
+            latest: {
+                [key: string]: unknown;
+            } | null;
+            /** Latestpartial */
+            latestPartial: boolean;
+            targets: components["schemas"]["EvalTargets"];
+        };
         /** Evidence */
         Evidence: {
             /** End */
@@ -3241,6 +3620,77 @@ export interface components {
         /** Explanation */
         Explanation: {
             seller: components["schemas"]["SellerText"];
+        };
+        /** ExportDataset */
+        ExportDataset: {
+            /** Filebasename */
+            fileBaseName: string;
+            /** Generatedat */
+            generatedAt: string;
+            /** Labels */
+            labels: string[];
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "tenant" | "platform";
+            /** Sheets */
+            sheets: components["schemas"]["ExportSheet"][];
+            /** Titlekey */
+            titleKey: string;
+        };
+        /** ExportHeader */
+        ExportHeader: {
+            /** Key */
+            key: string;
+            /** Labelkey */
+            labelKey: string;
+        };
+        /** ExportSheet */
+        ExportSheet: {
+            /** Headers */
+            headers: components["schemas"]["ExportHeader"][];
+            /** Rows */
+            rows: {
+                [key: string]: string | number | null;
+            }[];
+            /** Sheetname */
+            sheetName: string;
+        };
+        /** Fidelity */
+        Fidelity: {
+            /** Excludednongenerated */
+            excludedNonGenerated: number;
+            /** N */
+            n: number;
+            /** Rate */
+            rate: number | null;
+        };
+        /** FilterOption */
+        FilterOption: {
+            /**
+             * Archived
+             * @default false
+             */
+            archived: boolean;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string | null;
+            /** Labelkey */
+            labelKey: string | null;
+            /**
+             * Preview
+             * @default false
+             */
+            preview: boolean;
+        };
+        /** FinalCompliance */
+        FinalCompliance: {
+            /** Passed */
+            passed: number;
+            /** Total */
+            total: number;
         };
         /** Finding */
         Finding: {
@@ -3437,6 +3887,34 @@ export interface components {
             status: "ok";
             /** Version */
             version?: string | null;
+        };
+        /** HealthFilterOptions */
+        HealthFilterOptions: {
+            /** Brands */
+            brands: components["schemas"]["FilterOption"][];
+            /** Channels */
+            channels: components["schemas"]["FilterOption"][];
+            /** Defaultdays */
+            defaultDays: number;
+            /** Engines */
+            engines: components["schemas"]["FilterOption"][];
+            /** Maxdays */
+            maxDays: number;
+            /** Periodpresets */
+            periodPresets: number[];
+        };
+        /** HealthQueryView */
+        HealthQueryView: {
+            /** Brandid */
+            brandId: string | null;
+            /** Channelid */
+            channelId: string | null;
+            /** Engineid */
+            engineId: string | null;
+            /** From */
+            from: string;
+            /** To */
+            to: string;
         };
         /** HistoryTurn */
         HistoryTurn: {
@@ -3757,6 +4235,17 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** Latency */
+        Latency: {
+            /** N */
+            n: number;
+            /** P50Ms */
+            p50Ms: number | null;
+            /** P95Ms */
+            p95Ms: number | null;
+            /** Queuep50Ms */
+            queueP50Ms: number | null;
+        };
         /** LibraryAssetSummary */
         LibraryAssetSummary: {
             /**
@@ -4045,6 +4534,33 @@ export interface components {
             /** Targetid */
             targetId: string;
         };
+        /** MetricValue */
+        MetricValue: {
+            /** Delta */
+            delta: number | null;
+            /**
+             * Metricid
+             * @enum {string}
+             */
+            metricId: "runs" | "first_pass" | "final" | "avg_loops" | "rubric" | "slop" | "fidelity" | "refusal_rate" | "safety_events" | "cost_per_run" | "cost_per_asset" | "credits_available" | "latency_p50" | "latency_p95";
+            /** N */
+            n: number;
+            /** Previous */
+            previous: number | null;
+            /** Smalln */
+            smallN: boolean;
+            /** Target */
+            target: number | null;
+            /** Targetmet */
+            targetMet: boolean | null;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "ratio" | "count" | "score" | "loops" | "usd" | "idr" | "ms" | "credits";
+            /** Value */
+            value: number | null;
+        };
         /** NearDuplicate */
         NearDuplicate: {
             /** Cosine */
@@ -4067,6 +4583,20 @@ export interface components {
             code: "MOMENT_DATE_UPDATED" | "MOMENT_REMOVED" | "STYLE_REF_DROPPED" | "SERIES_LOOK_CHANGED" | "PRESET_FALLBACK" | "DUPLICATE_MOMENT_PRODUCT";
             /** Itemid */
             itemId?: string | null;
+        };
+        /** OccurrencePage */
+        OccurrencePage: {
+            /** Computedat */
+            computedAt: string;
+            /** Items */
+            items: components["schemas"]["RuleOccurrence"][];
+            /** Page */
+            page: number;
+            /** Pagesize */
+            pageSize: number;
+            query: components["schemas"]["HealthQueryView"];
+            /** Total */
+            total: number;
         };
         /** OccurrenceView */
         OccurrenceView: {
@@ -4122,6 +4652,81 @@ export interface components {
             windowEnd: string | null;
             /** Windowstart */
             windowStart: string | null;
+        };
+        /** OperatorHealthSnapshot */
+        OperatorHealthSnapshot: {
+            budget: components["schemas"]["BudgetStatus"];
+            /** Cached */
+            cached: boolean;
+            /** Computedat */
+            computedAt: string;
+            /** Definitionsversion */
+            definitionsVersion: string;
+            /** Engines */
+            engines: components["schemas"]["EngineQuotaRow"][];
+            eval: components["schemas"]["EvalTile"];
+            /** Platform */
+            platform: components["schemas"]["MetricValue"][];
+            query: components["schemas"]["OperatorQueryView"];
+            /** Tenantsincluded */
+            tenantsIncluded: number;
+            /** Workbookavailable */
+            workbookAvailable: boolean;
+        };
+        /** OperatorQueryView */
+        OperatorQueryView: {
+            /** Engineid */
+            engineId: string | null;
+            /** From */
+            from: string;
+            /** Plan */
+            plan: string | null;
+            /** To */
+            to: string;
+        };
+        /** OperatorTenantPage */
+        OperatorTenantPage: {
+            /** Computedat */
+            computedAt: string;
+            /** Items */
+            items: components["schemas"]["OperatorTenantRow"][];
+            /** Page */
+            page: number;
+            /** Pagesize */
+            pageSize: number;
+            /** Total */
+            total: number;
+        };
+        /** OperatorTenantRow */
+        OperatorTenantRow: {
+            /** Budgetusd */
+            budgetUsd: number | null;
+            /** Costperrunusd */
+            costPerRunUsd: number | null;
+            /** Creditsavailable */
+            creditsAvailable: number;
+            /** Creditsusedmtd */
+            creditsUsedMtd: number;
+            /** Finalcompliance */
+            finalCompliance: number | null;
+            /** Lastactivityat */
+            lastActivityAt: string | null;
+            /** Mtdidr */
+            mtdIdr: number;
+            /** Mtdusd */
+            mtdUsd: number;
+            /** Name */
+            name: string;
+            /** Plan */
+            plan: string;
+            /** Quotausedpct */
+            quotaUsedPct: number | null;
+            /** Runs */
+            runs: number;
+            /** Safetyevents */
+            safetyEvents: number;
+            /** Tenantid */
+            tenantId: string;
         };
         /** OptionItem */
         OptionItem: {
@@ -4711,6 +5316,21 @@ export interface components {
             /** Working */
             working?: string | null;
         };
+        /** Refusals */
+        Refusals: {
+            /** Count */
+            count: number;
+            /** Inputgate */
+            inputGate: number;
+            /** N */
+            n: number;
+            /** Precheck */
+            precheck: number;
+            /** Rate */
+            rate: number | null;
+            /** Toprules */
+            topRules: components["schemas"]["CountBy"][];
+        };
         /** RegisterItem */
         RegisterItem: {
             /** Emojimax */
@@ -5074,6 +5694,80 @@ export interface components {
             /** Verified */
             verified: boolean;
         };
+        /** RuleOccurrence */
+        RuleOccurrence: {
+            /** Auditrecordid */
+            auditRecordId: string | null;
+            /** Brandid */
+            brandId: string | null;
+            /** Brandname */
+            brandName: string | null;
+            /** Channelid */
+            channelId: string | null;
+            /** Composedassetid */
+            composedAssetId: string | null;
+            /** Engineid */
+            engineId: string | null;
+            /** Occurredat */
+            occurredAt: string;
+            /** Runid */
+            runId: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "BLOCKER" | "MAJOR" | "MINOR" | "INFO";
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "precheck" | "in_loop" | "final";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "fixed_in_post" | "resolved" | "confirmed";
+        };
+        /** RulePage */
+        RulePage: {
+            /** Computedat */
+            computedAt: string;
+            /** Items */
+            items: components["schemas"]["RuleRow"][];
+            /** Page */
+            page: number;
+            /** Pagesize */
+            pageSize: number;
+            query: components["schemas"]["HealthQueryView"];
+            /** Total */
+            total: number;
+        };
+        /** RuleRow */
+        RuleRow: {
+            /** Confirmations */
+            confirmations: number;
+            /** Delta */
+            delta: number | null;
+            /** Fixedinpostshare */
+            fixedInPostShare: number | null;
+            /** Occurrences */
+            occurrences: number;
+            /** Packid */
+            packId: string | null;
+            /** Packversions */
+            packVersions: number[];
+            /** Previousoccurrences */
+            previousOccurrences: number;
+            /** Ruleid */
+            ruleId: string;
+            /** Runs */
+            runs: number;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "BLOCKER" | "MAJOR" | "MINOR" | "INFO";
+        };
         /** RuleSourceView */
         RuleSourceView: {
             /** Citation */
@@ -5247,6 +5941,45 @@ export interface components {
             /** Top */
             top: number;
         };
+        /** Safety */
+        Safety: {
+            /** Byseverity */
+            bySeverity: components["schemas"]["CountBy"][];
+            /** Bysource */
+            bySource: components["schemas"]["CountBy"][];
+            /** Total */
+            total: number;
+        };
+        /** SafetyEvent */
+        SafetyEvent: {
+            /** Occurredat */
+            occurredAt: string;
+            /** Runid */
+            runId: string | null;
+            /** Severity */
+            severity: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "image_content_safety" | "guardian_safety" | "input_gate";
+            /** Subjectid */
+            subjectId: string | null;
+        };
+        /** SafetyEventPage */
+        SafetyEventPage: {
+            /** Computedat */
+            computedAt: string;
+            /** Items */
+            items: components["schemas"]["SafetyEvent"][];
+            /** Page */
+            page: number;
+            /** Pagesize */
+            pageSize: number;
+            query: components["schemas"]["HealthQueryView"];
+            /** Total */
+            total: number;
+        };
         /** ScheduleInput */
         ScheduleInput: {
             /** Paused */
@@ -5300,6 +6033,27 @@ export interface components {
              * @description Free text passed to the G1 input gate
              */
             note?: string | null;
+        };
+        /** SellerHealthCard */
+        SellerHealthCard: {
+            /** Assetsmade */
+            assetsMade: number;
+            /** Computedat */
+            computedAt: string;
+            /** Creditsavailable */
+            creditsAvailable: number;
+            /** Empty */
+            empty: boolean;
+            finalCompliance: components["schemas"]["FinalCompliance"];
+            /** Modelversion */
+            modelVersion: string;
+            /** Moneysavedidr */
+            moneySavedIdr: number | null;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "month" | "30d";
         };
         /** SellerText */
         SellerText: {
@@ -5358,6 +6112,27 @@ export interface components {
             paletteSpreadDeltaE: number | null;
             /** Presetmatch */
             presetMatch: number | null;
+        };
+        /** SeriesPoint */
+        SeriesPoint: {
+            /** Avgloops */
+            avgLoops: number | null;
+            /** Date */
+            date: string;
+            /** Final */
+            final: number | null;
+            /** Firstpass */
+            firstPass: number | null;
+            /** P50Ms */
+            p50Ms: number | null;
+            /** P95Ms */
+            p95Ms: number | null;
+            /** Rubric */
+            rubric: number | null;
+            /** Runs */
+            runs: number;
+            /** Slop */
+            slop: number | null;
         };
         /** SessionPair */
         SessionPair: {
@@ -5482,6 +6257,24 @@ export interface components {
             /** Items */
             items: components["schemas"]["SkuCluster"][];
         };
+        /** SlopBands */
+        SlopBands: {
+            /**
+             * Band60To74
+             * @default 0
+             */
+            band60to74: number;
+            /**
+             * Below60
+             * @default 0
+             */
+            below60: number;
+            /**
+             * Pass75
+             * @default 0
+             */
+            pass75: number;
+        };
         /** SplitRequest */
         SplitRequest: {
             /** Assetids */
@@ -5565,6 +6358,30 @@ export interface components {
         TaglinePatch: {
             /** Id */
             id: string;
+        };
+        /** TenantHealthSnapshot */
+        TenantHealthSnapshot: {
+            /** Cached */
+            cached: boolean;
+            /** Computedat */
+            computedAt: string;
+            cost: components["schemas"]["Cost"];
+            credits: components["schemas"]["Credits"];
+            /** Definitionsversion */
+            definitionsVersion: string;
+            fidelity: components["schemas"]["Fidelity"];
+            latency: components["schemas"]["Latency"];
+            query: components["schemas"]["HealthQueryView"];
+            refusals: components["schemas"]["Refusals"];
+            safety: components["schemas"]["Safety"];
+            /** Series */
+            series: components["schemas"]["SeriesPoint"][];
+            slopBands: components["schemas"]["SlopBands"];
+            /** Summary */
+            summary: components["schemas"]["MetricValue"][];
+            /** Truncated */
+            truncated: boolean;
+            value: components["schemas"]["Value"];
         };
         /** TenantOut */
         TenantOut: {
@@ -5780,6 +6597,21 @@ export interface components {
             /** Width */
             width?: number | null;
         };
+        /** Value */
+        Value: {
+            /** Assetsmade */
+            assetsMade: number;
+            /** Idr */
+            idr: number | null;
+            /**
+             * Kind
+             * @default umkm_money_saved
+             * @constant
+             */
+            kind: "umkm_money_saved";
+            /** Modelversion */
+            modelVersion: string;
+        };
         /** Warning_ */
         Warning_: {
             /** Code */
@@ -5828,6 +6660,51 @@ export interface components {
             expiresAt: string;
             /** Url */
             url: string;
+        };
+        /** EngineRow */
+        app__eval__models__EngineRow: {
+            /** Engineid */
+            engineId: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "default" | "slice";
+        };
+        /** EngineRow */
+        app__health__models__EngineRow: {
+            /** Costperimageidr */
+            costPerImageIdr: number | null;
+            /** Costperimageusd */
+            costPerImageUsd: number | null;
+            /** Costperrunidr */
+            costPerRunIdr: number | null;
+            /** Costperrunusd */
+            costPerRunUsd: number | null;
+            /** Engineid */
+            engineId: string;
+            /** Fallbacks */
+            fallbacks: number;
+            /** Final */
+            final: number | null;
+            /** Firstpass */
+            firstPass: number | null;
+            /** Images */
+            images: number;
+            /** Preview */
+            preview: boolean;
+            /** Renderp50Ms */
+            renderP50Ms: number | null;
+            /** Renderp95Ms */
+            renderP95Ms: number | null;
+            /** Runs */
+            runs: number;
+            /** Safetydiscards */
+            safetyDiscards: number;
+            /** Slopmean */
+            slopMean: number | null;
+            /** Throttled */
+            throttled: number;
         };
         /** ConfirmRequest */
         app__planner__models__ConfirmRequest: {
@@ -6459,6 +7336,636 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getTenantHealth: {
+        parameters: {
+            query?: {
+                /** @description Inclusive Asia/Jakarta day; default today minus 29 days */
+                from?: string | null;
+                /** @description Inclusive Asia/Jakarta day; default today; span at most 90 days */
+                to?: string | null;
+                brandId?: string | null;
+                channelId?: string | null;
+                engineId?: string | null;
+                /** @description Bypass the cache if the last compute for this key is older than 30 s */
+                refresh?: boolean;
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenantHealthSnapshot"];
+                };
+            };
+            /** @description Error (001 envelope) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getSellerHealthCard: {
+        parameters: {
+            query?: {
+                period?: "month" | "30d";
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SellerHealthCard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getHealthEngines: {
+        parameters: {
+            query?: {
+                /** @description Inclusive Asia/Jakarta day; default today minus 29 days */
+                from?: string | null;
+                /** @description Inclusive Asia/Jakarta day; default today; span at most 90 days */
+                to?: string | null;
+                brandId?: string | null;
+                channelId?: string | null;
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngineBreakdown"];
+                };
+            };
+            /** @description Error (001 envelope) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getHealthEval: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalTile"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getHealthExportDataset: {
+        parameters: {
+            query: {
+                format: "csv" | "xlsx" | "pdf";
+                /** @description Inclusive Asia/Jakarta day; default today minus 29 days */
+                from?: string | null;
+                /** @description Inclusive Asia/Jakarta day; default today; span at most 90 days */
+                to?: string | null;
+                brandId?: string | null;
+                channelId?: string | null;
+                engineId?: string | null;
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportDataset"];
+                };
+            };
+            /** @description Error (001 envelope) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getHealthFilterOptions: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthFilterOptions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listHealthRules: {
+        parameters: {
+            query?: {
+                /** @description Inclusive Asia/Jakarta day; default today minus 29 days */
+                from?: string | null;
+                /** @description Inclusive Asia/Jakarta day; default today; span at most 90 days */
+                to?: string | null;
+                brandId?: string | null;
+                channelId?: string | null;
+                engineId?: string | null;
+                page?: number;
+                pageSize?: 20 | 50 | 100;
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulePage"];
+                };
+            };
+            /** @description Error (001 envelope) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    listHealthRuleOccurrences: {
+        parameters: {
+            query?: {
+                /** @description Inclusive Asia/Jakarta day; default today minus 29 days */
+                from?: string | null;
+                /** @description Inclusive Asia/Jakarta day; default today; span at most 90 days */
+                to?: string | null;
+                brandId?: string | null;
+                channelId?: string | null;
+                engineId?: string | null;
+                page?: number;
+                pageSize?: 20 | 50 | 100;
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path: {
+                ruleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OccurrencePage"];
+                };
+            };
+            /** @description Error (001 envelope) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    listHealthSafetyEvents: {
+        parameters: {
+            query?: {
+                /** @description Inclusive Asia/Jakarta day; default today minus 29 days */
+                from?: string | null;
+                /** @description Inclusive Asia/Jakarta day; default today; span at most 90 days */
+                to?: string | null;
+                brandId?: string | null;
+                channelId?: string | null;
+                engineId?: string | null;
+                source?: ("image_content_safety" | "guardian_safety" | "input_gate") | null;
+                /** @description Guardian severity (BLOCKER, MAJOR, MINOR, INFO) or a Content Safety level */
+                severity?: string | null;
+                page?: number;
+                pageSize?: 20 | 50 | 100;
+            };
+            header?: {
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SafetyEventPage"];
+                };
+            };
+            /** @description Error (001 envelope) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
                 };
             };
         };
@@ -10058,6 +11565,237 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getOperatorHealth: {
+        parameters: {
+            query?: {
+                /** @description Inclusive Asia/Jakarta day; default today minus 29 days */
+                from?: string | null;
+                /** @description Inclusive Asia/Jakarta day; default today; span at most 90 days */
+                to?: string | null;
+                /** @description Optional filter on the tenant plan (for example free or demo) */
+                plan?: string | null;
+                engineId?: string | null;
+                /** @description Bypass the cache if the last compute for this key is older than 30 s */
+                refresh?: boolean;
+            };
+            header?: {
+                /** @description Set by the web tier only when the signed session carries platformOps; the api re-checks the allowlist */
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperatorHealthSnapshot"];
+                };
+            };
+            /** @description Error (001 envelope) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "OPS_FORBIDDEN",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    getOperatorHealthExportDataset: {
+        parameters: {
+            query: {
+                format: "csv" | "xlsx" | "pdf";
+                /** @description Inclusive Asia/Jakarta day; default today minus 29 days */
+                from?: string | null;
+                /** @description Inclusive Asia/Jakarta day; default today; span at most 90 days */
+                to?: string | null;
+                /** @description Optional filter on the tenant plan (for example free or demo) */
+                plan?: string | null;
+            };
+            header?: {
+                /** @description Set by the web tier only when the signed session carries platformOps; the api re-checks the allowlist */
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportDataset"];
+                };
+            };
+            /** @description Error (001 envelope) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "OPS_FORBIDDEN",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    listOperatorTenantHealth: {
+        parameters: {
+            query?: {
+                /** @description Inclusive Asia/Jakarta day; default today minus 29 days */
+                from?: string | null;
+                /** @description Inclusive Asia/Jakarta day; default today; span at most 90 days */
+                to?: string | null;
+                /** @description Optional filter on the tenant plan (for example free or demo) */
+                plan?: string | null;
+                sort?: "mtdUsd" | "runs" | "finalCompliance" | "safetyEvents" | "lastActivityAt";
+                page?: number;
+                pageSize?: 20 | 50 | 100;
+            };
+            header?: {
+                /** @description Set by the web tier only when the signed session carries platformOps; the api re-checks the allowlist */
+                "X-JR-Platform-Ops"?: string | null;
+                "X-JR-User-Id"?: string | null;
+                /** @description Set by the web tier from the signed session */
+                "X-JR-Tenant-Id"?: string | null;
+                "X-JR-Demo"?: string | null;
+                "X-Request-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperatorTenantPage"];
+                };
+            };
+            /** @description Error (001 envelope) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "OPS_FORBIDDEN",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
+                };
+            };
+            /** @description Error (001 envelope) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "CODE",
+                     *         "message": ""
+                     *       }
+                     *     }
+                     */
+                    "application/json": unknown;
                 };
             };
         };

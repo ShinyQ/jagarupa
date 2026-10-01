@@ -123,8 +123,8 @@ jobs:
       - name: Ruff
         run: uv run ruff check .
 
-      - name: Contract, tenancy, runs, credits, queue, library, brand, images, campaign, eval and telemetry tests
-        run: uv run pytest -q tests/contract tests/tenancy tests/runs tests/credits tests/queue tests/library tests/brand tests/images tests/campaign tests/campaign_library tests/mcp_client tests/guardian tests/rules tests/planner tests/approval tests/audit tests/eval tests/telemetry
+      - name: Contract, tenancy, runs, credits, queue, library, brand, images, campaign, eval, telemetry and health tests
+        run: uv run pytest -q tests/contract tests/tenancy tests/runs tests/credits tests/queue tests/library tests/brand tests/images tests/campaign tests/campaign_library tests/mcp_client tests/guardian tests/rules tests/planner tests/approval tests/audit tests/eval tests/telemetry tests/health
 
       # 016 (FR-033, FR-040): offline must-refuse gate and telemetry standard, no Azure.
       - name: Eval gate (offline must-refuse)
@@ -134,7 +134,7 @@ jobs:
         run: uv run python -m scripts.lint_telemetry_attributes
 
       - name: Telemetry attribute constants in sync with the registry
-        run: uv run python -m scripts.gen_telemetry_attributes --check tests/health
+        run: uv run python -m scripts.gen_telemetry_attributes --check
 
   mcp:
     name: Mcp (ruff, tests)

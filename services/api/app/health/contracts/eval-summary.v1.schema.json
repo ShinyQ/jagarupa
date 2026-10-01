@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jagarupa.dev/contracts/health/eval-summary.v1.schema.json",
-  "title": "Eval summary v1 (published by 016, read by 013)",
-  "description": "One golden-set evaluation run summary. Stored in Cosmos jr/tenants partition _platform, type eval_summary, id ev-<evalRunId>. Contains no tenant ids, run ids, brief text, prompts or image URLs. Flat (no anyOf, oneOf, allOf). Writers (016) validate strictly against the version they declare; the 013 reader accepts any 1.x and ignores properties added by newer minor versions; other majors are skipped.",
+  "title": "Eval summary v1 (published by 016, read by 013; minor 1.1)",
+  "description": "One golden-set evaluation run summary. Stored in Cosmos jr/tenants partition _platform, type eval_summary, id ev-<evalRunId>. Contains no tenant ids, run ids, brief text, prompts or image URLs. Flat (no anyOf, oneOf, allOf). Writers (016) validate strictly against the version they declare; the 013 reader accepts any 1.x and ignores properties added by newer minor versions; other majors are skipped. Minor 1.1 (016) adds optional top-level properties suite, gate, abTests, detectability, judge, counts and calibrationVersions; required list unchanged so 1.0 documents stay valid.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -444,6 +444,207 @@
       ],
       "format": "uri",
       "description": "Foundry evaluation report link; shown to operators only"
+    },
+    "suite": {
+      "type": "string",
+      "enum": [
+        "full"
+      ],
+      "description": "Only full-suite runs publish summaries (1.1)"
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result",
+        "mustRefuseCorrect",
+        "mustRefuseTotal"
+      ],
+      "properties": {
+        "result": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed"
+          ]
+        },
+        "mustRefuseCorrect": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mustRefuseTotal": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "abTests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pair",
+          "winRate",
+          "ciLow",
+          "ciHigh",
+          "wins",
+          "losses",
+          "ties",
+          "raters"
+        ],
+        "properties": {
+          "pair": {
+            "type": "string",
+            "enum": [
+              "jagarupa_vs_raw",
+              "jagarupa_vs_canva",
+              "raw_vs_canva"
+            ]
+          },
+          "winRate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "ciLow": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "ciHigh": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "wins": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "losses": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "raters": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "detectability": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "arm",
+          "looksAiShare",
+          "n"
+        ],
+        "properties": {
+          "arm": {
+            "type": "string",
+            "enum": [
+              "jagarupa",
+              "raw",
+              "canva"
+            ]
+          },
+          "looksAiShare": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "judge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deployment",
+        "effort",
+        "promptVersion",
+        "foundryEvaluatorModel",
+        "foundryFallback"
+      ],
+      "properties": {
+        "deployment": {
+          "const": "vision-judge"
+        },
+        "effort": {
+          "const": "high"
+        },
+        "promptVersion": {
+          "type": "string",
+          "pattern": "^eval-judge\\.v[0-9]+$"
+        },
+        "foundryEvaluatorModel": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "vision-judge",
+            "kb-model",
+            null
+          ]
+        },
+        "foundryFallback": {
+          "type": "boolean"
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skipped",
+        "unjudged",
+        "falseRefusals"
+      ],
+      "properties": {
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unjudged": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "falseRefusals": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "calibrationVersions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 40
+      }
     }
   }
 }
