@@ -4,7 +4,7 @@ Real Azure `dev` only (no mock mode). Prerequisites: features 001 to 011 deploye
 
 ## 1. Configure
 
-1. Add your Entra ID object id to `PLATFORM_OPS_ALLOWLIST` for `ca-jr-web` and `ca-jr-api` (azd env value, applied by `azd deploy`); `OPS_WORKBOOK_URL` is written by the postprovision step after the workbook deploys.
+1. Add your JagaRupa user id (`u-...`, derived from your Entra issuer and subject) to `PLATFORM_OPS_ALLOWLIST` for `ca-jr-web` and `ca-jr-api` (azd env value, applied by `azd deploy`); `OPS_WORKBOOK_URL` is written by the postprovision step after the workbook deploys.
 2. Review `services/api/config/health_metrics.yaml`, `value_model.yaml`, `ops_budget.yaml`; `uv run python -m scripts.validate_health_config` validates them against `contracts/health/health-config.v1.schema.json`.
 
 ## 2. PR checks (no Azure)

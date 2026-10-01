@@ -78,3 +78,21 @@ async def _plan_filter(env):
             "/api/v1/ops/brand-health/tenants", params={**PERIOD, "plan": "demo"}
         )
     return res.json()["items"]
+
+
+async def test_engine_filter_applies_to_previous_period(henv):
+    """Review fix: the previous period is sliced with the same engine filter as the current one."""
+    env, _ = henv
+    async with ops_client(env) as client:
+        unfiltered = await client.get("/api/v1/ops/brand-health", params=PERIOD)
+        filtered = await client.get(
+            "/api/v1/ops/brand-health", params={**PERIOD, "engineId": "mai-image-2.6-flash"}
+        )
+    assert filtered.status_code == 200, filtered.text
+
+    def runs(body):
+        return next(m for m in body["platform"] if m["metricId"] == "runs")
+
+    assert runs(unfiltered.json())["previous"]
+    assert runs(filtered.json())["value"] in (0, None)
+    assert runs(filtered.json())["previous"] in (0, None)

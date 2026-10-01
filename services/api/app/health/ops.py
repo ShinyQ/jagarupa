@@ -216,7 +216,10 @@ class OperatorHealthService(Sectioned):
                         plan=tenant.plan,
                         cur=slice_records(rec, window, hq, None),
                         prev=slice_records(
-                            rec, window.previous(), HealthQuery(window.previous()), None
+                            rec,
+                            window.previous(),
+                            HealthQuery(window.previous(), engine_id=query.engine_id),
+                            None,
                         ),
                         mtd=slice_records(rec, month, None, None),
                         last_activity=max(created) if created else None,

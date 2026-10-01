@@ -43,6 +43,7 @@ param demoLoginEnabled bool = true
 @description('016: comma list of Entra object ids or user ids allowed into the operator area (/ops); empty disables it')
 param platformOpsAllowlist string = ''
 @description('013: comma list of MII operator ids for /ops/health (JagaRupa user ids u-..., the web also accepts Entra object ids); not a secret')
+@description('013: comma list of MII operator ids for /ops/health (JagaRupa user ids u-...); not a secret')
 param platformOpsAllowlist string = ''
 @description('013: portal link to wb-jr-{env} for the operator view; empty derives it from the workbook (post-provision step 70 writes the verified value)')
 param opsWorkbookUrl string = ''

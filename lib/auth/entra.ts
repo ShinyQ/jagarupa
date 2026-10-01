@@ -20,8 +20,6 @@ export type EntraClaims = {
   subject: string;
   email: string;
   name: string;
-  /** Entra object id (`oid`), used only for the platform ops allowlist (013). */
-  objectId: string | null;
 };
 
 export class EntraClaimError extends Error {
@@ -217,7 +215,6 @@ export function decodeIdTokenClaims(
     subject,
     email: normalized,
     name: claims.name?.trim() || normalized,
-    objectId: typeof claims.oid === "string" ? claims.oid : null,
   };
 }
 

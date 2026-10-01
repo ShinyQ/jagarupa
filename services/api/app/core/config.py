@@ -191,7 +191,7 @@ class Settings(BaseSettings):
     health_metrics_path: Path = SERVICE_ROOT / "config" / "health_metrics.yaml"
     value_model_path: Path = SERVICE_ROOT / "config" / "value_model.yaml"
     ops_budget_path: Path = SERVICE_ROOT / "config" / "ops_budget.yaml"
-    # Comma-separated user ids (or Entra object ids) of MII platform operators (013, research R9).
+    # Comma-separated JagaRupa user ids (`u-...`) of MII platform operators (013, research R9).
     platform_ops_allowlist: str = ""
 
     @field_validator("platform_ops_allowlist", mode="before")

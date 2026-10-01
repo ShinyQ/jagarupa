@@ -77,6 +77,7 @@ export async function GET(request: Request) {
       objectId: claims.objectId,
       userId: resolved.userId,
     });
+    const platformOps = isPlatformOperator({ userId: resolved.userId });
 
     await writeSession({
       userId: resolved.userId,

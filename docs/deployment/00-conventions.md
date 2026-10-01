@@ -151,7 +151,7 @@ Pilot network names (VNet, subnets, private endpoints, DNS zones) are defined in
 ## Brand health app settings (feature 013)
 | Setting | App | Purpose |
 |---|---|---|
-| `PLATFORM_OPS_ALLOWLIST` | web, api | Comma-separated JagaRupa user ids (`u-` + base32 of sha256 of the Entra issuer and subject) of MII operators allowed on `/ops/health` and `/api/v1/ops/brand-health/*`. The web checks it only at Entra ID sign-in (it also accepts Entra object ids) and sets `platformOps` in the signed session; the api re-checks the user id on every operator call. Demo sessions never qualify. Not a secret (plain app setting, no Key Vault) |
+| `PLATFORM_OPS_ALLOWLIST` | web, api | Comma-separated JagaRupa user ids (`u-` + base32 of sha256 of the Entra issuer and subject) of MII operators allowed on `/ops/health` and `/api/v1/ops/brand-health/*`. The web checks it only at Entra ID sign-in and sets `platformOps` in the signed session; the api re-checks the user id on every operator call. Demo sessions never qualify. Not a secret (plain app setting, no Key Vault) |
 | `OPS_WORKBOOK_URL` | web | Portal link to `wb-jr-{env}` shown in the operator view. Bicep derives it from the workbook; post-provision step `70-ops-workbook-url.py` verifies the workbook and writes the value to the azd env |
 
 The health metric definitions, value model and operator budget are config data in `services/api/config/{health_metrics,value_model,ops_budget}.yaml` (not app settings).

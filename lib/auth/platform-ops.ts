@@ -1,8 +1,9 @@
 import "server-only";
 
 /**
- * Platform operations allowlist (013 FR-005): comma separated Entra object
- * ids or JagaRupa user ids in `PLATFORM_OPS_ALLOWLIST`. Checked only at
+ * Platform operations allowlist (013 FR-005): comma separated JagaRupa user
+ * ids (`u-...`) in `PLATFORM_OPS_ALLOWLIST`, matched exactly like the api
+ * re-check (the api never sees the Entra object id). Checked only at
  * Entra ID sign-in; demo sign-in never calls it. The api keeps its own copy
  * of the list and re-checks every operator request.
  */
@@ -15,13 +16,7 @@ function allowlist(): Set<string> {
   );
 }
 
-export function isPlatformOperator(identity: {
-  objectId: string | null;
-  userId: string;
-}): boolean {
+export function isPlatformOperator(identity: { userId: string }): boolean {
   const list = allowlist();
-  if (list.size === 0) return false;
-  return [identity.objectId, identity.userId].some(
-    (id) => typeof id === "string" && list.has(id.trim().toLowerCase()),
-  );
+  return list.size > 0 && list.has(identity.userId.trim().toLowerCase());
 }
