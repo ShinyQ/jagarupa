@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/eval/calibration-set.v1.schema.json",
+  "title": "Calibration set v1 (016, for 007)",
+  "description": "Cosmos jr/tenants partition _platform, type calibration_set, id cs-<setId>-<version>. The export writes manifest.json under platform/calibration/<setId>/<version>/ in the 007 calibration manifest format (images with class, engine, fidelity pair ids, hard-gate labels, consent attestation). Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "tenantId",
+    "schemaVersion",
+    "setId",
+    "version",
+    "state",
+    "images",
+    "counts",
+    "manifestPath",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "type": {
+      "const": "calibration_set"
+    },
+    "tenantId": {
+      "const": "_platform"
+    },
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "setId": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{3,40}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "building",
+        "labeling",
+        "ready",
+        "exported"
+      ]
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "imageId",
+          "class",
+          "engine",
+          "blobPath",
+          "sha256",
+          "pairId",
+          "pairRole",
+          "consent",
+          "labels",
+          "labelStatus"
+        ],
+        "properties": {
+          "imageId": {
+            "type": "string",
+            "pattern": "^ci-[0-9a-z]{10}$"
+          },
+          "class": {
+            "type": "string",
+            "enum": [
+              "real",
+              "generated",
+              "fidelity_pair",
+              "hard_gate"
+            ]
+          },
+          "engine": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blobPath": {
+            "type": "string",
+            "pattern": "^platform/calibration/[A-Za-z0-9._/-]+$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "pairId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pairRole": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "original",
+              "composite",
+              null
+            ]
+          },
+          "consent": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "photographer",
+              "date",
+              "license",
+              "peoplePresent",
+              "peopleConsentTag"
+            ],
+            "properties": {
+              "photographer": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "license": {
+                "type": "string",
+                "enum": [
+                  "team_owned",
+                  "written_consent",
+                  "public_domain"
+                ]
+              },
+              "peoplePresent": {
+                "type": "boolean"
+              },
+              "peopleConsentTag": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 80
+              }
+            }
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "labelerId",
+                "gates",
+                "at"
+              ],
+              "properties": {
+                "labelerId": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "gates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "gateId",
+                      "result"
+                    ],
+                    "properties": {
+                      "gateId": {
+                        "type": "string",
+                        "pattern": "^[A-Z][A-Z0-9]{1,9}(-[A-Z0-9]{1,10}){1,3}$"
+                      },
+                      "result": {
+                        "type": "string",
+                        "enum": [
+                          "pass",
+                          "fail"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "labelStatus": {
+            "type": "string",
+            "enum": [
+              "unlabeled",
+              "needs_second",
+              "agreed",
+              "disputed"
+            ]
+          }
+        }
+      },
+      "maxItems": 300
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "real",
+        "generated",
+        "fidelityPairs",
+        "hardGate"
+      ],
+      "properties": {
+        "real": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "generated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fidelityPairs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hardGate": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "manifestPath": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

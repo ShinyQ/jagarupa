@@ -19,6 +19,7 @@
     "webAppClientId": { "value": "${JR_WEB_APP_CLIENT_ID=}" },
     "sellerAllowlist": { "value": "${JR_SELLER_ALLOWLIST=}" },
     "demoLoginEnabled": { "value": "${JR_DEMO_LOGIN_ENABLED=true}" },
+    "platformOpsAllowlist": { "value": "${JR_PLATFORM_OPS_ALLOWLIST=}" },
     "textModelSku": { "value": "${JR_TEXT_MODEL_SKU=GlobalStandard}" },
     "chatCapacity": { "value": "${JR_CHAT_CAPACITY=200}" },
     "judgeCapacity": { "value": "${JR_JUDGE_CAPACITY=150}" },

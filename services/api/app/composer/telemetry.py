@@ -1,5 +1,5 @@
-"""Composer telemetry (T018, FR-061, constitution X): `jr.composer.*` spans with whitelisted
-`jagarupa.*` attributes and counters for missing and blocked assets. No text or URLs."""
+"""Composer telemetry (T018, FR-061, constitution X): `jr.composer.*` spans with registry
+`jagarupa.*` attributes (016) and counters for missing and blocked assets. No text or URLs."""
 
 from __future__ import annotations
 
@@ -9,36 +9,17 @@ from typing import Any
 
 from opentelemetry import metrics, trace
 
+from app.telemetry.spans import canonical_attributes
+
 _tracer = trace.get_tracer("jagarupa.api.composer")
 _meter = metrics.get_meter("jagarupa.api.composer")
 _missing = _meter.create_counter("jr.composer.missing", description="Channels without a file")
 _blocked = _meter.create_counter("jr.composer.blocked", description="Composed files blocked")
 
-ALLOWED = frozenset(
-    {
-        "jagarupa.tenant",
-        "jagarupa.run",
-        "jagarupa.channel",
-        "jagarupa.generation_mode",
-        "jagarupa.catalog_version",
-        "jagarupa.asset_status",
-        "jagarupa.duration_ms",
-        "jagarupa.bytes",
-        "jagarupa.quality",
-        "jagarupa.attempt",
-        "jagarupa.reason_code",
-    }
-)
-
 
 def _attrs(values: dict[str, Any]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    for key, value in values.items():
-        name = key.replace("__", ".")
-        if name not in ALLOWED or value is None:
-            continue
-        out[name] = value if isinstance(value, bool | int | float) else str(value)[:64]
-    return out
+    """Registry attributes (016); strings are redacted and capped at 64 characters."""
+    return canonical_attributes(values, max_chars=64)
 
 
 @contextmanager

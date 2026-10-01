@@ -4,6 +4,8 @@
 
 > **As built (feature 002, 2026-09-30).** `infra/modules/ops/` provides action group `ag-jr-dev` (owner email, optional Teams webhook `JR_ALERT_TEAMS_WEBHOOK`), six alert rules (A1 image 429s, A4 RAI rejections, A5 api replicas, A6 api restarts, A7 api 5xx, A15 mcp 401s; feature 011 adds A17 MCP tool list drift and A18 MCP fallback burst in `infra/modules/ops/alerts.bicep`), workbook `wb-jr-dev` (`infra/monitoring/wb-jr.workbook.json`) and diagnostic settings for the AI accounts, Search, Cosmos, Storage and Key Vault into `log-jr-dev`; the Container Apps environment also logs through a diagnostic setting (no shared key). The web exports too (`instrumentation.ts`, `OTEL_SERVICE_NAME=jr-web`), next to `jr-api` and `jr-mcp`. **A14 (daily spend) is replaced by the budget forecast notification** on `budget-jr-dev` (Forecasted 100%), because budgets have no daily grain. Engine ids equal the model names (`FLUX.2-pro`, `MAI-Image-2.6-Flash`); Foundry IQ KB `kb-umkm-playbook`, agent `jr-playbook-agent`. Key rotation: `infra/scripts/rotate-mcp-key.sh` (workflow key) and `infra/scripts/mcp-tenant-key.sh` (011 tenant connection keys). Tenant-tier alerts and the `enterprise` escalation rate are descoped.
 
+> **As built (feature 016, eval and observability).** Alert rules are data: `infra/monitoring/alert-rules.yaml` (schema `contracts/monitoring/alert-rules.v1.schema.json`, catalog `specs/016-eval-and-observability/contracts/alert-rules.catalog.md`) is loaded by `infra/modules/ops/alerts.bicep` (`loadYamlContent`) and deployed as scheduled query rules on `appi-jr-dev` routed to `ag-jr-dev`: A2, A9, A10, A14 (now built, from span estimates), A16 (one rule per engine in `IMAGE_MODELS_ENABLED`), A17 judge latency, A18 reasoning spike, A19 to A23 (section 4). Thresholds, windows and minimum samples change in the YAML without code changes; `services/api/tests/contract/test_alert_rules.py` checks the file on every PR. The 002 starter rules (A1, A4, A5, A6, A7, A15), the 011 MCP rules and the budget are unchanged. Attributes follow the registry `contracts/telemetry/telemetry-attributes.v1.yaml` (section 2.2); tier is gone from every query; eval traffic (`jagarupa.eval_run`) is excluded from live alerts and the workbook; `ENABLE_SENSITIVE_DATA` is `false` in `dev` (FR-039). The api can query `log-jr-dev` (Log Analytics Reader, row A14 in doc 04) for the operator trace view.
+
 ## TL;DR
 
 - One telemetry sink: `appi-jr-{env}` (workspace-based, backed by `log-jr-{env}`, both in `indonesiacentral`). `api` and `mcp` export with `azure-monitor-opentelemetry`; Agent Framework (MAF) adds GenAI spans (`invoke_agent`, `chat`, `execute_tool`, `workflow.run`, `executor.process`).
@@ -55,7 +57,7 @@ def init_telemetry() -> None:
 | `OTEL_SERVICE_NAME` | `jr-api` / `jr-mcp` | same | same | Becomes `cloud_RoleName` in App Insights |
 | `OTEL_RESOURCE_ATTRIBUTES` | `deployment.environment=dev` | `...=demo` | `...=pilot` | Filter per env if a workspace is ever shared |
 | `ENABLE_INSTRUMENTATION` | `true` | `true` | `true` | MAF default is `true` |
-| `ENABLE_SENSITIVE_DATA` | `true` | `false` (on only for the demo tenant, via code) | `false` | Prompts, responses, tool args. Keep off with real UMKM data |
+| `ENABLE_SENSITIVE_DATA` | `false` (016 FR-039; was `true`) | `false` | `false` | Prompts, responses, tool args. Off for every tenant; only the eval tenant may opt in with `EVAL_SENSITIVE_DATA=true` |
 | `OTEL_SEMCONV_STABILITY_OPT_IN` | `gen_ai_latest_experimental` | same | same | Latest GenAI conventions |
 
 Source: [MAF observability, environment variables](https://learn.microsoft.com/agent-framework/agents/observability#enable-observability-python), [azure-monitor-opentelemetry usage](https://learn.microsoft.com/python/api/overview/azure/monitor-opentelemetry-readme).
@@ -98,31 +100,33 @@ Check once on day 0 which table each custom span lands in (span kind decides) an
 
 ### 2.2 Attributes (`customDimensions`)
 
-| Attribute | On span | Example | Used by |
+> **016: canonical names.** The single source of truth is the registry [`contracts/telemetry/telemetry-attributes.v1.yaml`](../../contracts/telemetry/telemetry-attributes.v1.yaml) (schema `telemetry-attributes.v1.schema.json`). Emitters set attributes only through `services/api/app/telemetry/` (api), `services/mcp` telemetry and `lib/telemetry/` (web); `scripts.lint_telemetry_attributes` fails a PR on an unknown or forbidden name. `jagarupa.tier` is forbidden (never an alias). Queries in the workbook, the alert rules and this doc use canonical names and may coalesce the deprecated aliases (right column) until **2026-11-15**, then the aliases are removed from queries (FR-042).
+
+| Canonical attribute | On span | Example | Replaces (alias, coalesced until 2026-11-15) |
 |---|---|---|---|
-| `jagarupa.run_id` | all | `run_20260929_0142` | Joins, [05](05-deployment-runbook.md) fallback lookup |
-| `jagarupa.tenant_id` | all | `t-umkm-busari` | Per-tenant cost and credits |
-| `jagarupa.tier` | `jagarupa.run` | `umkm`, `enterprise` | Split dashboards |
-| `jagarupa.step` | executor spans | `brief`, `knowledge`, `art_director`, `guardian`, `slop`, `copywriter`, `composer` | Step latency |
-| `jagarupa.iteration` | art_director, guardian, slop | `1`..`3` | Iterations per run |
-| `jagarupa.guardian.score` / `.pass` / `.failed_criteria` | `jagarupa.guardian` | `0.82` / `true` / `["logo_zone"]` | Pass rate |
-| `jagarupa.slop.score` / `.pass` / `.failed_checks` | `jagarupa.slop` | `82` (0..100, higher = less sloppy) / `true` / `["SLP-C07"]` | Slop dashboard ([20](../research/technical/20-anti-ai-slop.md)) |
-| `jagarupa.loop.exit_reason` | `jagarupa.run` | `passed`, `max_iterations`, `safety_block`, `quota`, `error` | Funnel |
-| `image.model` | image spans | `gpt-image-2`, `gpt-image-2.5-flare`, `FLUX.2-pro`, `MAI-Image-2.6-Flash` | Per-engine latency, cost, 429s (Q11 to Q13, A16) |
-| `image.engine_id` / `.provider` / `.deployment` / `.region` / `.operation` | image spans | `FLUX.2-pro` / `bfl` / `image-flux` / `eastus2` / `generate` | Per-engine splits, adapter debugging |
-| `image.fallback_from` / `.throttled` / `.cost_usd_est` | image spans | `gpt-image-2` / `true` / `0.045` | Fallback usage, 429s, cost ([22 section 4.5](../research/technical/22-model-selection.md#45-rate-limiting-quota-cost-display-telemetry)) |
-| `jagarupa.image.deployment` / `.quality` / `.size` / `.n` | image spans | `image-gpt2`, `image-flare`, `image-flux`, `image-mai` / `medium` / `1024x1024` / `1` | Cost model, fallback usage (kept for existing queries; same value as `image.deployment`) |
-| `jagarupa.image.raw_blob` | image spans | `raw-generations/<tenant>/<run>/<n>.png` | C2PA lineage (never a SAS URL) |
-| `jagarupa.image.latency_ms` | image spans | `18400` | Latency |
-| `jagarupa.cost_usd_est` | chat, image, vision, safety spans | `0.053` | Cost per step |
-| `jagarupa.cost_usd_est_total` | `jagarupa.run` | `0.141` | Cost per run ([09](09-cost-and-teardown.md)) |
-| `jagarupa.safety.blocked` / `.stage` / `.category` | any | `true` / `G4` / `sexual` | Safety blocks ([13](../research/technical/13-guardrails-and-safety.md) G1 to G8) |
-| `jagarupa.quota.wait_s` | image, chat | `12` | 429 back-off time |
-| `jagarupa.sse.close_reason` / `.resumed` / `.replayed_events` / `.duration_s` | `jagarupa.sse.stream` | `server_rotate`, `client_gone`, `run_done`, `error` / `true` / `12` / `200` | SSE health, replay from Cosmos `events` |
-| `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | `chat` spans (MAF) | `gpt-6-luna` (also `gpt-6-sol`, `gpt-5.6-luna`), `2100`, `3640` (output includes reasoning tokens) | Token cost |
-| `gen_ai.request.reasoning_effort` | every GPT-6 `chat` span (set by our model client wrapper when MAF does not emit it, **UNVERIFIED**) | `xhigh` (`chat`), `high` (`vision-judge`, `chat-fallback`); never `max`; absent on `kb-model` | Effort audit (C-27 in [07](07-verification-and-smoke-tests.md)), Q14, Q15 |
-| `jagarupa.llm.deployment` / `jagarupa.usage.reasoning_tokens` | every text model span | `chat`, `vision-judge`, `chat-fallback`, `kb-model` / `3000` (from `usage.completion_tokens_details.reasoning_tokens`) | Split by deployment (`gen_ai.request.model` is the model name), reasoning cost |
-| `jagarupa.judge.escalated` / `.escalation_mode` / `.margin` | `jagarupa.guardian`, `jagarupa.slop` | `true` / `borderline` (UMKM) or `always` (enterprise) / `8` | Escalation rate vs the about 30% planning value ([09](09-cost-and-teardown.md)) |
+| `jagarupa.tenant` | `jr.*`, `mcp.*`, agent and chat spans | `t-umkm-busari` | `jagarupa.tenant_id`, `jagarupa.tenant.id` |
+| `jagarupa.run` | `jr.*`, `mcp.*`, workflow and executor spans | `run_20260929_0142` | `jagarupa.run_id`, `jagarupa.run.id` |
+| `jagarupa.run_kind` | `jr.run.*` | `campaign`, `campaign_replay`, `eval_baseline` | |
+| `jagarupa.outcome` | `jr.*` (on `jr.run.execute`: run result) | `passed`, `needs_review`, `refused`, `cancelled`, `failed`, `error` | `jagarupa.loop.exit_reason` |
+| `jagarupa.step` | `jr.campaign.*`, `executor.*` | `art_director`, `guardian`, `composer` | |
+| `jagarupa.stage` | `jr.guardian.*`, `jr.rules.*`, `jr.image.*`, `jr.composer.*` | `precheck`, `in_loop`, `final` | |
+| `jagarupa.engine` | `jr.image.*`, `jr.guardian.*`, `jr.campaign.*`, `jr.run.execute` | `gpt-image-2` (same value as `image.engine_id`) | |
+| `jagarupa.loop` | campaign, guardian and image spans | `0`..`3` | `jagarupa.iteration` |
+| `jagarupa.verdict` / `jagarupa.rule_ids` | `jr.guardian.*` | `pass` / `["CLM-HEALTH-01"]` | |
+| `jagarupa.score` / `jagarupa.slop_score` / `jagarupa.escalated` | `jr.guardian.*` | `82` / `78` / `true` | `jagarupa.guardian.score`, `jagarupa.slop.score`, `jagarupa.judge.escalated` |
+| `jagarupa.cost_usd` + `jagarupa.cost_source` | image, chat, guardian spans | `0.053` + `estimate` | `jagarupa.cost`, `jagarupa.cost_usd_est` |
+| `jagarupa.cost_usd_total` | `jr.run.execute` | `0.141` | `jagarupa.cost_usd_est_total` |
+| `jagarupa.latency_ms` | `jr.*` when it differs from the span duration | `18400` | `jagarupa.image.latency_ms` |
+| `jagarupa.safety.blocked` / `.stage` / `.category` | any `jr.*` | `true` / `G4` / `sexual` | |
+| `jagarupa.llm.deployment` / `jagarupa.usage.reasoning_tokens` | text model spans | `vision-judge` / `3000` | |
+| `jagarupa.eval_run` / `jagarupa.golden_brief` | eval traffic only | `er-20261005-01` / `GB-03` | |
+| `jagarupa.quota.wait_s`, `jagarupa.sse.close_reason` | image, chat, `jr.queue.wait` / `jr.sse.stream` | `12` / `server_rotate` | |
+| `image.*` (005) | `jr.image.*` | `image.engine_id`, `image.deployment`, `image.throttled`, `image.safety_action`, `image.cost_usd_est` | `jagarupa.image.deployment` becomes `image.deployment` |
+| `gen_ai.*` (OTel GenAI) | chat and agent spans | `gen_ai.request.model`, `gen_ai.request.reasoning_effort`, `gen_ai.usage.output_tokens` | |
+
+Domain names frozen by other features (`jagarupa.mcp.*`, `jagarupa.rules.*`, `jagarupa.playbook.*`, `jagarupa.approval.*`, `jagarupa.audit.*`, `jagarupa.library.*`, `jagarupa.brandkit.*`, `jagarupa.plan`, `jagarupa.voice_brief`) are listed in the registry too. Span names moved to the `jr.*` family (`jr.run.admit`, `jr.run.execute`, `jr.image.generate`, `jr.guardian.*`); the `jagarupa.*` span names in section 2.1 are the 002 research draft.
+
+**Eval traffic.** Spans of golden-set eval runs (tenant `t-jr-eval`) carry `jagarupa.eval_run` and `jagarupa.golden_brief`. Live metrics and alerts exclude them with `| where isempty(tostring(customDimensions["jagarupa.eval_run"]))` (`Properties` in the workspace tables), except the eval failure rule A21, the spend rules A14 and A22 (eval spend is real spend, capped by `EVAL_MAX_USD`) and the missing telemetry rule A23.
 
 Never put image bytes, SAS URLs, phone numbers or brief text in attributes. Use asset ids and Blob paths only.
 
@@ -130,14 +134,15 @@ Never put image bytes, SAS URLs, phone numbers or brief text in attributes. Use 
 
 Workspace-based App Insights also exposes these as `AppRequests`, `AppDependencies` (column `Properties` instead of `customDimensions`) in `log-jr-{env}`. Illustrative; validate names on day 0.
 
-**Q1. Run latency p50 / p95 (end to end, per tier)**
+**Q1. Run latency p50 / p95 (end to end, per run kind)**
 
 ```kusto
 dependencies
-| where timestamp > ago(24h) and name == "jagarupa.run"
-| extend tier = tostring(customDimensions["jagarupa.tier"])
+| where timestamp > ago(24h) and name == "jr.run.execute"
+| where isempty(tostring(customDimensions["jagarupa.eval_run"]))
+| extend kind = tostring(customDimensions["jagarupa.run_kind"])
 | summarize runs = count(), p50_s = percentile(duration, 50) / 1000.0,
-            p95_s = percentile(duration, 95) / 1000.0 by tier, bin(timestamp, 1h)
+            p95_s = percentile(duration, 95) / 1000.0 by kind, bin(timestamp, 1h)
 | order by timestamp asc
 ```
 
@@ -145,10 +150,11 @@ dependencies
 
 ```kusto
 dependencies
-| where timestamp > ago(24h) and name == "jagarupa.guardian"
-| extend run = tostring(customDimensions["jagarupa.run_id"]),
-         it = toint(customDimensions["jagarupa.iteration"]),
-         ok = iif(tobool(customDimensions["jagarupa.guardian.pass"]), 1, 0)
+| where timestamp > ago(24h) and name startswith "jr.guardian."
+| where isempty(tostring(customDimensions["jagarupa.eval_run"]))
+| extend run = coalesce(tostring(customDimensions["jagarupa.run"]), tostring(customDimensions["jagarupa.run_id"])),
+         it = toint(coalesce(tostring(customDimensions["jagarupa.loop"]), tostring(customDimensions["jagarupa.iteration"]))),
+         ok = iif(tostring(customDimensions["jagarupa.verdict"]) in ("pass", "post"), 1, 0)
 | summarize first_pass = maxif(ok, it == 1), final_pass = max(ok), iters = max(it) by run
 | summarize runs = count(), first_pass_rate = round(avg(first_pass), 2),
             final_pass_rate = round(avg(final_pass), 2), avg_iterations = round(avg(iters), 2)
@@ -160,13 +166,13 @@ Targets from [16 section 7](../research/technical/16-eval-and-observability.md#7
 
 ```kusto
 dependencies
-| where timestamp > ago(7d) and name == "jagarupa.run"
-| extend run = tostring(customDimensions["jagarupa.run_id"]),
-         exit = tostring(customDimensions["jagarupa.loop.exit_reason"])
+| where timestamp > ago(7d) and name == "jr.run.execute"
+| extend run = coalesce(tostring(customDimensions["jagarupa.run"]), tostring(customDimensions["jagarupa.run_id"])),
+         exit = coalesce(tostring(customDimensions["jagarupa.outcome"]), tostring(customDimensions["jagarupa.loop.exit_reason"]))
 | join kind=leftouter (
-    dependencies | where timestamp > ago(7d) and name == "jagarupa.guardian"
-    | extend run = tostring(customDimensions["jagarupa.run_id"])
-    | summarize iters = max(toint(customDimensions["jagarupa.iteration"])) by run
+    dependencies | where timestamp > ago(7d) and name startswith "jr.guardian."
+    | extend run = coalesce(tostring(customDimensions["jagarupa.run"]), tostring(customDimensions["jagarupa.run_id"]))
+    | summarize iters = max(toint(coalesce(tostring(customDimensions["jagarupa.loop"]), tostring(customDimensions["jagarupa.iteration"])))) by run
   ) on run
 | summarize runs = count() by iters = coalesce(iters, 0), exit
 | order by iters asc
@@ -182,10 +188,10 @@ dependencies
 
 ```kusto
 dependencies
-| where timestamp > ago(24h) and name == "jagarupa.slop"
-| extend run = tostring(customDimensions["jagarupa.run_id"]),
-         it = toint(customDimensions["jagarupa.iteration"]),
-         score = todouble(customDimensions["jagarupa.slop.score"])
+| where timestamp > ago(24h) and name startswith "jr.guardian."
+| extend run = coalesce(tostring(customDimensions["jagarupa.run"]), tostring(customDimensions["jagarupa.run_id"])),
+         it = toint(coalesce(tostring(customDimensions["jagarupa.loop"]), tostring(customDimensions["jagarupa.iteration"]))),
+         score = coalesce(todouble(customDimensions["jagarupa.slop_score"]), todouble(customDimensions["jagarupa.slop.score"]))
 | summarize arg_max(it, score) by run
 | summarize runs = count(), avg_score = round(avg(score), 1), p10_score = round(percentile(score, 10), 1),
             below_pass = countif(score < 75), hard_fail = countif(score < 60)
@@ -201,7 +207,7 @@ dependencies
 | where target has_any ("openai.azure.com", "cognitiveservices.azure.com", "services.ai.azure.com")
 | extend deployment = coalesce(
       tostring(customDimensions["image.deployment"]),
-      tostring(customDimensions["jagarupa.image.deployment"]),
+      tostring(customDimensions["jagarupa.image.deployment"]),   // alias, drop after 2026-11-15
       extract(@"/deployments/([^/?]+)", 1, data),
       tostring(customDimensions["gen_ai.request.model"]), "unknown")
 | summarize calls = count(), throttled = countif(resultCode == "429") by deployment, bin(timestamp, 5m)
@@ -216,12 +222,11 @@ v1 routes (`/openai/v1/...`) carry the deployment in the body, not the URL, henc
 ```kusto
 let fx_idr = 17900.0;   // USD to IDR, doc 05 / 07 assumption
 dependencies
-| where timestamp > ago(30d) and name == "jagarupa.run"
-| extend tenant = tostring(customDimensions["jagarupa.tenant_id"]),
-         tier = tostring(customDimensions["jagarupa.tier"]),
-         cost = todouble(customDimensions["jagarupa.cost_usd_est_total"])
+| where timestamp > ago(30d) and name == "jr.run.execute"
+| extend tenant = coalesce(tostring(customDimensions["jagarupa.tenant"]), tostring(customDimensions["jagarupa.tenant_id"])),
+         cost = coalesce(todouble(customDimensions["jagarupa.cost_usd_total"]), todouble(customDimensions["jagarupa.cost_usd_est_total"]))
 | summarize runs = count(), avg_usd = round(avg(cost), 3), p95_usd = round(percentile(cost, 95), 3),
-            total_usd = round(sum(cost), 2) by tier, tenant
+            total_usd = round(sum(cost), 2) by tenant
 | extend avg_idr = round(avg_usd * fx_idr, 0)
 | order by total_usd desc
 ```
@@ -289,7 +294,7 @@ dependencies
 dependencies
 | where timestamp > ago(7d) and isnotempty(customDimensions["image.model"])
 | extend model = tostring(customDimensions["image.model"]),
-         run = tostring(customDimensions["jagarupa.run_id"]),
+         run = coalesce(tostring(customDimensions["jagarupa.run"]), tostring(customDimensions["jagarupa.run_id"])),
          cost = todouble(customDimensions["image.cost_usd_est"])
 | summarize images = count(), runs = dcount(run), image_usd = round(sum(cost), 3) by model
 | extend usd_per_image = round(image_usd / images, 4), image_usd_per_run = round(image_usd / runs, 3)
@@ -334,27 +339,24 @@ Planning value (09): about 3K reasoning tokens per call at Luna `xhigh` and Sol 
 **Q15. Judge escalation rate and judge latency p95**
 
 ```kusto
-let tiers = dependencies
-| where timestamp > ago(24h) and name == "jagarupa.run"
-| project run = tostring(customDimensions["jagarupa.run_id"]), tier = tostring(customDimensions["jagarupa.tier"]);
-let escalation = dependencies
-| where timestamp > ago(24h) and name in ("jagarupa.guardian", "jagarupa.slop")
-| extend run = tostring(customDimensions["jagarupa.run_id"]),
-         escalated = toint(tobool(customDimensions["jagarupa.judge.escalated"]))
+let live = dependencies
+| where timestamp > ago(24h)
+| where isempty(tostring(customDimensions["jagarupa.eval_run"]));
+let escalation = live
+| where name startswith "jr.guardian."
+| extend run = coalesce(tostring(customDimensions["jagarupa.run"]), tostring(customDimensions["jagarupa.run_id"])),
+         escalated = toint(tobool(coalesce(tostring(customDimensions["jagarupa.escalated"]), tostring(customDimensions["jagarupa.judge.escalated"]))))
 | summarize escalated = max(escalated) by run
-| join kind=inner tiers on run
-| summarize runs = count(), escalation_rate = round(avg(escalated), 2) by tier;
-let judge = dependencies
-| where timestamp > ago(24h) and tostring(customDimensions["jagarupa.llm.deployment"]) == "vision-judge"
-| extend run = tostring(customDimensions["jagarupa.run_id"])
-| join kind=inner tiers on run
+| summarize runs = count(), escalation_rate = round(avg(escalated), 2);
+let judge = live
+| where tostring(customDimensions["jagarupa.llm.deployment"]) == "vision-judge"
 | summarize judge_calls = count(), judge_p50_s = percentile(duration, 50) / 1000.0,
-            judge_p95_s = percentile(duration, 95) / 1000.0 by tier;
-escalation | join kind=leftouter judge on tier
-| project tier, runs, escalation_rate, judge_calls, judge_p50_s, judge_p95_s
+            judge_p95_s = percentile(duration, 95) / 1000.0;
+escalation | extend k = 1 | join kind=leftouter (judge | extend k = 1) on k
+| project runs, escalation_rate, judge_calls, judge_p50_s, judge_p95_s
 ```
 
-Expect `escalation_rate` near 0.30 for `umkm` (borderline only, `JUDGE_BORDERLINE_MARGIN` 8). A rate well above 0.30 pushes cost toward the always-escalate figure in [09](09-cost-and-teardown.md).
+Expect `escalation_rate` near 0.30 (borderline only, `JUDGE_BORDERLINE_MARGIN` 8). A rate well above 0.30 pushes cost toward the always-escalate figure in [09](09-cost-and-teardown.md).
 
 ## 4. Azure Monitor alerts
 
@@ -375,15 +377,34 @@ One action group `ag-jr-{env}` (**PROPOSED**; email to the builder, optional Tea
 | A11 | Cosmos RU throttling | Metric, `cosmos-jr-{env}` | `TotalRequests` filter `StatusCode = 429` | Total > 50 in 5 min | 3 | SDK retries 429 up to 9 times, so only sustained 429s matter ([Cosmos alerts](https://learn.microsoft.com/azure/cosmos-db/create-alerts)) |
 | A12 | Search throttling | Metric, `srch-jr-*` | `ThrottledSearchQueriesPercentage` | Avg > 5% over 5 min | 2 | Runbook 7.1 (add replica), pause indexing |
 | A13 | Budget | Cost Management budget on `RG-RnD-JagaRupa` | Actual 50/80/100%, forecast 100% | See [09 section 5](09-cost-and-teardown.md) | n/a | Email + `ag-jr-{env}` |
-| A14 | Daily spend estimate (not built in 002: replaced by the `budget-jr-dev` Forecasted 100% notification) | Log, `appi-jr-{env}` | `sum(jagarupa.cost_usd_est_total)` per day | > USD 30/day (`dev`, `demo`) | 2 | Budgets evaluate only once per day on lagging data; this is the fast signal |
+| A14 | Daily spend estimate (not built in 002; built by 016, section 4.1) | Log, `appi-jr-{env}` | `sum(jagarupa.cost_usd_total)` per day | > USD 30/day (`dev`, `demo`) | 2 | Budgets evaluate only once per day on lagging data; this is the fast signal |
 | A15 | MCP unauthorized calls | Log, `appi-jr-{env}` | `requests \| where cloud_RoleName == "jr-mcp" and resultCode == "401"` | > 50 in 15 min | 3 | External ingress is internet-facing: check source IPs, rotate `mcp-api-key` (runbook 7.2) if it leaked |
 | A16 | Per-engine image throttling | Log, `appi-jr-{env}` | Q13 split by `model` (one dimension per enabled engine) | `rate_429_pct > 20` over 10 min, min 5 calls, for any engine | 3 | Runbook 7.4 (image engine fallback); the engine RPMs differ (5 for `gpt-image-2` / `gpt-image-2.5-*`, 15 for FLUX.2-pro, 6 for MAI), so alert per engine, not on the total |
-| A17 (002 draft, not built; id reused by 011) | Judge latency p95 | Log, `appi-jr-{env}` | Q15 `judge_p95_s` (spans with `jagarupa.llm.deployment == "vision-judge"`, effort `high`) | p95 > 45 s over 30 min, min 5 calls (**PROPOSED**; tune after S1) | 3 | Check Q14 for rising reasoning tokens and timeouts; [10](10-troubleshooting.md) "xhigh / high latency"; never raise Sol effort above `high` |
-| A18 (002 draft, not built; id reused by 011) | Reasoning token spike | Log, `appi-jr-{env}` | Q14 `avg_reasoning_tok` per deployment | > 2x the 7-day baseline (or > 6,000 per call) over 1 h, min 10 calls | 3 | [10](10-troubleshooting.md) "Reasoning token cost spike"; check Q15 escalation rate and prompt versions |
+| A17 (002 draft; built by 016, section 4.1; id also used by 011) | Judge latency p95 | Log, `appi-jr-{env}` | Q15 `judge_p95_s` (spans with `jagarupa.llm.deployment == "vision-judge"`, effort `high`) | p95 > 45 s over 30 min, min 5 calls (**PROPOSED**; tune after S1) | 3 | Check Q14 for rising reasoning tokens and timeouts; [10](10-troubleshooting.md) "xhigh / high latency"; never raise Sol effort above `high` |
+| A18 (002 draft; built by 016 with the fixed 6,000 threshold, section 4.1; id also used by 011) | Reasoning token spike | Log, `appi-jr-{env}` | Q14 `avg_reasoning_tok` per deployment | > 2x the 7-day baseline (or > 6,000 per call) over 1 h, min 10 calls | 3 | [10](10-troubleshooting.md) "Reasoning token cost spike"; check Q15 escalation rate and prompt versions |
 | A17 (011, built) | MCP tool list drift | Log, `appi-jr-{env}` (`alert-jr-{env}-a17-mcp-tool-drift`) | `union traces, customEvents \| where cloud_RoleName == "jr-api" \| where name == "jagarupa.mcp.hash_drift" or message has "jagarupa.mcp.hash_drift"` (the api hashed the server's `tools/list` and it differs from `contracts/mcp/tools.sha256`) | > 0 in 15 min | 2 | Tool poisoning guard: the api stops using MCP tools and falls back in process. Compare the deployed `mcp` image with `contracts/mcp/`; redeploy `mcp` from `main`; if unexpected, rotate `mcp-api-key` and the tenant keys |
 | A18 (011, built) | MCP fallback burst | Log, `appi-jr-{env}` (`alert-jr-{env}-a18-mcp-fallback`) | `union requests, dependencies \| where cloud_RoleName == "jr-api" \| where tostring(customDimensions["jagarupa.mcp.fallback"]) == "true"` | > 5 in 15 min | 3 | Runs still complete in process (SC-011). Check `ca-jr-mcp` health, its 401/429/5xx (A15), `mcp-api-key` on both apps and the `id-jr-mcp` token for the internal tool hop (`API_TOOL_CALLER_OIDS`) |
 
 A15 to A18 CLI follow the A1 pattern with the query in the table (A16: one scheduled-query rule per enabled engine, filtered on `image.model`, is the simplest form).
+
+### 4.1 Rules as data (feature 016)
+
+Source: `infra/monitoring/alert-rules.yaml`. Each log rule's KQL ends with one numeric column `value`; the rule fires on `Maximum(value)` against the threshold. `alerts.bicep` replaces `{minSample}`, `{engine}` (per-engine rules) and `{budgetAmount}` (`JR_BUDGET_AMOUNT`). Resource names: `alert-jr-{env}-a<n>-<name>`; the 011 rules keep their names (`alert-jr-{env}-a17-mcp-tool-drift`, `alert-jr-{env}-a18-mcp-fallback`) next to the 016 A17 and A18. Aliases are coalesced until 2026-11-15 (FR-042); the rules test fails after that date while an alias remains.
+
+| # | Rule | Signal | Threshold, window, min sample | Sev | Eval excluded | Runbook |
+|---|---|---|---|---|---|---|
+| A2 | `jr-chat-judge-429` | 429 percent per text deployment (`chat`, `vision-judge`, `kb-model`, `embed`), Q5 | > 10% over 15 min, min 20 calls | 3 | yes | 7.4 |
+| A9 | `jr-run-latency-p95` | `jr.run.execute` p95 for `jagarupa.run_kind == "campaign"`, Q1 | > 180 s over 1 h, min 5 runs | 3 | yes | Q10 |
+| A10 | `jr-guardian-final-pass` | share of runs whose `jr.guardian.*` span with `jagarupa.stage == "final"` has `jagarupa.verdict` pass, Q2 | < 0.7 over 1 h, min 5 runs | 3 | yes | 7.3 |
+| A14 | `jr-spend-daily` | `sum(jagarupa.cost_usd_total)` on `jr.run.execute` | > USD 30 per day | 2 | no (real spend) | doc 09 |
+| A16 | `jr-image-429-engine` (one per engine) | throttled percent of `jr.image.generate|edit` per `image.engine_id`, Q13 | > 20% over 10 min, min 5 calls | 3 | yes | 7.7 |
+| A17 | `jr-judge-latency-p95` | `jagarupa.llm.deployment == "vision-judge"` p95, Q15 | > 45 s over 30 min, min 5 calls | 3 | yes | doc 10 |
+| A18 | `jr-reasoning-spike` | max over deployments of avg `jagarupa.usage.reasoning_tokens`, Q14 | > 6,000 per call over 1 h, min 10 calls | 3 | yes | doc 10 |
+| A19 | `jr-run-failure-rate` | failed percent of `jr.run.execute` (`jagarupa.outcome` in `failed`, `error`; `refused` and `cancelled` excluded) | > 20% over 1 h, min 5 runs | 2 | yes | doc 10 |
+| A20 | `jr-safety-events` | spans with `jagarupa.safety.blocked == true` or `image.safety_action == "discard"`, Q7 | > 5 in 15 min | 2 | yes | doc 13 section 6 |
+| A21 | `jr-eval-gate-failed` | `customEvents` `jr.eval.gate` with `result == "failed"` or `jr.eval.run` with `state == "failed"` | >= 1 in 15 min | 2 | no (watches eval) | 7.8 |
+| A22 | `jr-spend-mtd` | 24 h estimated spend x 30 as a percent of `budgetAmount` (log alerts query at most 48 h, so month to date is projected; the budget A13 keeps the billed month to date) | > 80% | 2 | no (real spend) | doc 09 |
+| A23 | `jr-telemetry-missing` | `jr.run.admit` > 0 and `jr.run.execute` = 0 | true over 30 min | 3 | no | section 1 |
 
 Illustrative CLI (one of each kind):
 
@@ -414,7 +435,7 @@ In Bicep, use `Microsoft.Insights/metricAlerts` and `Microsoft.Insights/schedule
 
 ## 5. Workbook and dashboard
 
-Workbook `wb-jr-{env}` (**PROPOSED**) in `RG-RnD-JagaRupa`, data source `appi-jr-{env}`, time picker default 24 h, parameter `tier` (`umkm`, `enterprise`, all). The in-app `/dashboard` page ([16](../research/technical/16-eval-and-observability.md#demo-dashboard-small)) stays the stage view; the workbook is the operator view.
+Workbook `wb-jr-{env}` (**PROPOSED**) in `RG-RnD-JagaRupa`, data source `appi-jr-{env}`, time picker default 24 h (016: no tier parameter; eval traffic excluded; canonical names per section 2.2). The in-app `/dashboard` page ([16](../research/technical/16-eval-and-observability.md#demo-dashboard-small)) stays the stage view; the workbook is the operator view.
 
 | Row | Tile | Query / metric | Visual |
 |---|---|---|---|
@@ -425,7 +446,7 @@ Workbook `wb-jr-{env}` (**PROPOSED**) in `RG-RnD-JagaRupa`, data source `appi-jr
 | 2 | Slop score trend | Q4 | Line with 60 and 75 reference lines |
 | 2 | Step latency | Q10 | Horizontal bar |
 | 3 | 429s per deployment | Q5 | Stacked area |
-| 3 | Reasoning tokens and p95 latency by effort; judge escalation rate per tier | Q14, Q15 | Grid + line |
+| 3 | Reasoning tokens and p95 latency by effort; judge escalation rate | Q14, Q15 | Grid + line |
 | 3 | Image engines: p50/p95 latency, cost per image, 429 rate by `image.model` | Q11, Q12, Q13 | Grid + stacked area |
 | 3 | Safety blocks by gate | Q7 | Table + bar |
 | 3 | SSE abnormal disconnect % | Q8 | Line |
@@ -581,6 +602,12 @@ Runbook:
 2. Confirm `IMAGE_AUTO_FALLBACK=true` and that `IMAGE_MODEL_FALLBACK_ORDER` lists deployed engines after the throttled one; tenants with fallback consent switch once per run (sticky) and see `image.engine_switched`.
 3. Without consent, runs wait up to 180 s per operation, then fail `IMAGE_QUOTA_EXHAUSTED` with a full refund; tell sellers to pick another engine or retry later.
 4. For a longer outage, remove the engine from `IMAGE_MODELS_ENABLED` (availability becomes `not_deployed`, so it is neither selectable nor a fallback target) or set its rpm to 0 (`no_quota`).
+
+### 7.8 Eval gate failed (feature 016, A21)
+
+1. Open the operator area `/ops/eval` (allowlisted operators only, `PLATFORM_OPS_ALLOWLIST`) and read the gate `eg-<sha>` and the failing must-refuse briefs; each result links to its run trace (`/ops/traces/<runId>`).
+2. A failed post-deploy gate also fails `deploy.yml` (step "Eval gate", 20 minutes max). Roll back the api revision (7.3) or fix the rules pack or G1 term list, then redeploy.
+3. Drill: `EVAL_GATE_DRILL=true` (dev only) marks one result failed without publishing a summary; see `specs/016-eval-and-observability/quickstart.md` section 6.
 
 ## 8. Open issues and inconsistencies
 

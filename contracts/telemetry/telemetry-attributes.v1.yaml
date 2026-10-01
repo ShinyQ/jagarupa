@@ -1,0 +1,147 @@
+# Canonical telemetry attribute registry (016). Source of truth for api, workflow, mcp and web emitters.
+# Validated by telemetry-attributes.v1.schema.json; enforced by scripts/lint_telemetry_attributes.py on every PR.
+version: 1.0.0
+attributes:
+  # Core identity (sensitivity id: opaque ids only, never names or emails)
+  - {name: jagarupa.tenant, type: string, format: "^(t-[a-z0-9-]{3,40}|_platform)$", setOn: ["jr.*", "mcp.*", "invoke_agent*", "execute_tool*", "chat*"], sensitivity: id, owner: "001", description: Tenant id from the session or the eval context}
+  - {name: jagarupa.run, type: string, format: "^run_[0-9A-Za-z]{6,40}$", setOn: ["jr.*", "mcp.*", "workflow.*", "executor.*"], sensitivity: id, owner: "001", description: Run id when the span belongs to a run}
+  - {name: jagarupa.run_kind, type: string, format: "campaign|campaign_replay|library_ingest|brand_kit|engine_probe|self_test|eval_baseline", setOn: ["jr.run.*"], sensitivity: enum, owner: "001", description: Registered run kind}
+  - {name: jagarupa.outcome, type: string, format: "passed|needs_review|partial|refused|cancelled|failed|error|ok", setOn: ["jr.*"], sensitivity: enum, owner: "001", description: Result of the operation or run (replaces jagarupa.loop.exit_reason)}
+  - {name: jagarupa.step, type: string, format: "brief|knowledge|art_director|image|guardian|slop|copywriter|composer|final_gate|save", setOn: ["jr.campaign.*", "executor.*"], sensitivity: enum, owner: "006", description: Workflow node}
+  - {name: jagarupa.stage, type: string, format: "g1|precheck|in_loop|final|compose|export", setOn: ["jr.guardian.*", "jr.rules.*", "jr.image.*", "jr.composer.*"], sensitivity: enum, owner: "007", description: Check or pipeline stage}
+  - {name: jagarupa.engine, type: string, format: "^[a-z0-9][a-z0-9.-]{1,40}$", setOn: ["jr.image.*", "jr.guardian.*", "jr.campaign.*", "jr.run.execute"], sensitivity: enum, owner: "005", description: Image engine id (same value as image.engine_id)}
+  - {name: jagarupa.loop, type: int, format: "0..3", setOn: ["jr.campaign.*", "jr.guardian.*", "jr.image.*"], sensitivity: metric, owner: "006", description: Refine loop index (replaces jagarupa.iteration)}
+  - {name: jagarupa.verdict, type: string, format: "pass|refine|fail|needs_review|post", setOn: ["jr.guardian.*", "jr.campaign.*"], sensitivity: enum, owner: "007", description: Guardian verdict}
+  - {name: jagarupa.rule_ids, type: "string[]", format: "max 20 rule ids", setOn: ["jr.guardian.*", "jr.rules.*", "jr.composer.*"], sensitivity: enum, owner: "008", description: Rule ids with open findings}
+  - {name: jagarupa.cost_usd, type: double, format: ">= 0", setOn: ["jr.image.*", "chat*", "jr.guardian.*", "jr.playbook.*"], sensitivity: metric, owner: "005", description: Cost of this span (estimate or actual)}
+  - {name: jagarupa.cost_source, type: string, format: "estimate|actual", setOn: ["jr.*"], sensitivity: enum, owner: "016", description: Whether jagarupa.cost_usd is an estimate or ledger actual}
+  - {name: jagarupa.cost_usd_total, type: double, format: ">= 0", setOn: ["jr.run.execute"], sensitivity: metric, owner: "016", description: Run total (replaces jagarupa.cost_usd_est_total)}
+  - {name: jagarupa.latency_ms, type: int, format: ">= 0", setOn: ["jr.*"], sensitivity: metric, owner: "016", description: Measured latency when it differs from span duration (for example excluding queue wait)}
+  - {name: jagarupa.safety.blocked, type: bool, format: "", setOn: ["jr.*"], sensitivity: enum, owner: "016", description: A guardrail blocked or discarded content}
+  - {name: jagarupa.safety.stage, type: string, format: "G1|G2|G3|G4|G5|G6|G7|G8", setOn: ["jr.*"], sensitivity: enum, owner: "016", description: Guardrail layer (doc 13)}
+  - {name: jagarupa.safety.category, type: string, format: "hate|sexual|violence|self_harm|prompt_attack|blocklist|protected_material|other", setOn: ["jr.*"], sensitivity: enum, owner: "016", description: Safety category}
+  - {name: jagarupa.llm.deployment, type: string, format: "chat|vision-judge|chat-fallback|kb-model|embed", setOn: ["chat*", "jr.*"], sensitivity: enum, owner: "016", description: Text model deployment name}
+  - {name: jagarupa.usage.reasoning_tokens, type: int, format: ">= 0", setOn: ["chat*"], sensitivity: metric, owner: "016", description: Reasoning tokens from usage.completion_tokens_details}
+  - {name: jagarupa.eval_run, type: string, format: "^[0-9A-Za-z_-]{6,60}$", setOn: ["jr.*", "mcp.*"], sensitivity: id, owner: "016", description: Present only on eval traffic}
+  - {name: jagarupa.golden_brief, type: string, format: "^(GB|MR)-[0-9]{2}$", setOn: ["jr.*"], sensitivity: id, owner: "016", description: Golden brief id on eval traffic}
+  - {name: jagarupa.quota.wait_s, type: double, format: ">= 0", setOn: ["jr.image.*", "chat*", "jr.queue.wait"], sensitivity: metric, owner: "005", description: Backoff or queue wait}
+  - {name: jagarupa.sse.close_reason, type: string, format: "server_rotate|client_gone|run_done|error", setOn: ["jr.sse.stream"], sensitivity: enum, owner: "001", description: SSE close reason}
+  # Guardian domain (007)
+  - {name: jagarupa.score, type: double, format: "0..100", setOn: ["jr.guardian.*"], sensitivity: metric, owner: "007", description: Brand rubric score}
+  - {name: jagarupa.slop_score, type: double, format: "0..100", setOn: ["jr.guardian.*"], sensitivity: metric, owner: "007", description: Slop score}
+  - {name: jagarupa.judge, type: string, format: "first|final|eval", setOn: ["jr.guardian.*", "jr.eval.*"], sensitivity: enum, owner: "007", description: Which judge produced the judgment}
+  - {name: jagarupa.borderline, type: bool, format: "", setOn: ["jr.guardian.*"], sensitivity: enum, owner: "007", description: First pass within margin}
+  - {name: jagarupa.escalated, type: bool, format: "", setOn: ["jr.guardian.*"], sensitivity: enum, owner: "007", description: Final judge ran}
+  - {name: jagarupa.hard_gates, type: "string[]", format: "failed gate ids", setOn: ["jr.guardian.*"], sensitivity: enum, owner: "007", description: Failed hard gates}
+  - {name: jagarupa.calibration, type: string, format: "semver", setOn: ["jr.guardian.*"], sensitivity: enum, owner: "007", description: Calibration version}
+  # Other domains keep their frozen names (listed so the lint accepts them)
+  - {name: jagarupa.mcp.tool, type: string, format: "tool name", setOn: ["mcp.*"], sensitivity: enum, owner: "011", description: MCP tool}
+  - {name: jagarupa.mcp.caller_class, type: string, format: "workflow|foundry_agent|external", setOn: ["mcp.*"], sensitivity: enum, owner: "011", description: Caller class}
+  - {name: jagarupa.mcp.fallback, type: bool, format: "", setOn: ["mcp.*", "jr.*"], sensitivity: enum, owner: "011", description: In-process fallback used}
+  - {name: jagarupa.mcp.error_code, type: string, format: "error code", setOn: ["mcp.*"], sensitivity: enum, owner: "011", description: Error code}
+  - {name: jagarupa.mcp.result_count, type: int, format: ">= 0", setOn: ["mcp.*"], sensitivity: metric, owner: "011", description: Items returned}
+  - {name: jagarupa.rules.fingerprint, type: string, format: "hex", setOn: ["jr.rules.*"], sensitivity: id, owner: "008", description: Resolved packs fingerprint}
+  - {name: jagarupa.rules.pack_count, type: int, format: ">= 0", setOn: ["jr.rules.*"], sensitivity: metric, owner: "008", description: Packs resolved}
+  - {name: jagarupa.rules.findings.blocker, type: int, format: ">= 0", setOn: ["jr.rules.*"], sensitivity: metric, owner: "008", description: BLOCKER findings}
+  - {name: jagarupa.rules.llm.status, type: string, format: "ok|dropped|skipped|error", setOn: ["jr.rules.llm"], sensitivity: enum, owner: "008", description: LLM evaluator status}
+  - {name: jagarupa.playbook.status, type: string, format: "ok|degraded|unavailable", setOn: ["jr.playbook.*"], sensitivity: enum, owner: "008", description: Playbook status}
+  - {name: jagarupa.approval.id, type: string, format: "id", setOn: ["jr.approval.*"], sensitivity: id, owner: "010", description: Approval request id}
+  - {name: jagarupa.approval.state, type: string, format: "state", setOn: ["jr.approval.*"], sensitivity: enum, owner: "010", description: Approval state}
+  - {name: jagarupa.audit.seq, type: int, format: ">= 0", setOn: ["jr.audit.*"], sensitivity: metric, owner: "010", description: Chain position}
+  - {name: jagarupa.audit.chain_ok, type: bool, format: "", setOn: ["jr.audit.*"], sensitivity: enum, owner: "010", description: Chain verified}
+  - {name: jagarupa.library.assets, type: int, format: ">= 0", setOn: ["jr.library.*"], sensitivity: metric, owner: "003", description: Assets processed}
+  - {name: jagarupa.brandkit.version, type: int, format: ">= 1", setOn: ["jr.brandkit.*"], sensitivity: metric, owner: "004", description: Kit version}
+  - {name: jagarupa.plan, type: string, format: "id", setOn: ["jr.planner.*", "jr.run.*", "jr.campaign.*"], sensitivity: id, owner: "014", description: Campaign plan id (014 campaign.plan link on runs)}
+  - {name: jagarupa.plan_item, type: string, format: "id", setOn: ["jr.planner.*", "jr.run.*", "jr.campaign.*"], sensitivity: id, owner: "014", description: Campaign plan item id from the server-set campaign.plan link}
+  # 010 approval and audit (jr.approval.*, jr.audit.*): ids, states, counts and durations only
+  - {name: jagarupa.approval, type: string, format: "id", setOn: ["jr.approval.*"], sensitivity: id, owner: "010", description: Approval request id}
+  - {name: jagarupa.state, type: string, format: "pending_approval|changes_requested|approved|withdrawn", setOn: ["jr.approval.*"], sensitivity: enum, owner: "010", description: "Approval request state (workflowVersion 2, approval on export)"}
+  - {name: jagarupa.action, type: string, format: "approve_by_export|seller_revise|withdraw|superseded|approve|revise", setOn: ["jr.approval.*"], sensitivity: enum, owner: "010", description: "Approval action (workflowVersion 2 export-as-approval; approve and revise are the jr.approval.lead_time metric dimension values)"}
+  - {name: jagarupa.round, type: int, format: ">= 0", setOn: ["jr.approval.*"], sensitivity: metric, owner: "010", description: Revision round}
+  - {name: jagarupa.open_items, type: int, format: ">= 0", setOn: ["jr.approval.*"], sensitivity: metric, owner: "010", description: Open checklist or finding items}
+  - {name: jagarupa.wait_seconds, type: double, format: ">= 0", setOn: ["jr.approval.*"], sensitivity: metric, owner: "010", description: Seconds waited for a decision}
+  - {name: jagarupa.records, type: int, format: ">= 0", setOn: ["jr.audit.*"], sensitivity: metric, owner: "010", description: Audit records in an export or verify}
+  - {name: jagarupa.mode, type: string, format: "enum", setOn: ["jr.audit.*", "jr.approval.*"], sensitivity: enum, owner: "010", description: Audit verify or export mode}
+  - {name: jagarupa.status, type: string, format: "enum", setOn: ["jr.audit.*", "jr.approval.*"], sensitivity: enum, owner: "010", description: Audit chain or operation status}
+  - {name: jagarupa.seq, type: int, format: ">= 0", setOn: ["jr.audit.*"], sensitivity: metric, owner: "010", description: Audit chain sequence number}
+  # Removed (2026-09-30, voice brief dropped): jagarupa.voice_brief (015).
+  - {name: jagarupa.demo_refused, type: bool, format: "", setOn: ["jr.web.*", "jr.audit.*"], sensitivity: enum, owner: "001", description: Demo policy refusal}
+  # Additive in 016 so existing emitters (001, 003 to 007, 009, 011) validate against the registry
+  - {name: jagarupa.credits, type: int, format: ">= 0", setOn: ["jr.credits.*", "jr.campaign.*"], sensitivity: metric, owner: "001", description: Credits reserved or charged}
+  - {name: jagarupa.queue_position, type: int, format: ">= 0", setOn: ["jr.queue.*"], sensitivity: metric, owner: "001", description: Fair queue position}
+  - {name: jagarupa.demo, type: bool, format: "", setOn: ["jr.*", "jagarupa.*"], sensitivity: enum, owner: "001", description: Demo session}
+  - {name: jagarupa.gate_version, type: string, format: "semver", setOn: ["jr.run.*"], sensitivity: enum, owner: "001", description: G1 input gate version}
+  - {name: jagarupa.reason_code, type: string, format: "coded reason or exception class", setOn: ["jr.*", "jagarupa.*"], sensitivity: enum, owner: "001", description: "Coded reason, never free text"}
+  - {name: jagarupa.usage.calls, type: int, format: ">= 0", setOn: ["jagarupa.library.*", "jagarupa.brandkit.*"], sensitivity: metric, owner: "003", description: Model calls in the step}
+  - {name: jagarupa.llm.fallback, type: bool, format: "", setOn: ["jagarupa.library.*", "jagarupa.brandkit.*", "chat*"], sensitivity: enum, owner: "004", description: Fallback deployment used}
+  - {name: jagarupa.attempt, type: int, format: ">= 0", setOn: ["jr.image.*", "jr.composer.*"], sensitivity: metric, owner: "005", description: Attempt number}
+  - {name: jagarupa.loop_cap, type: int, format: "0..3", setOn: ["jr.campaign.run"], sensitivity: metric, owner: "006", description: Refine loop cap}
+  - {name: jagarupa.hook, type: string, format: "hook name", setOn: ["jr.campaign.*"], sensitivity: enum, owner: "006", description: Workflow hook}
+  - {name: jagarupa.preset, type: string, format: "preset id", setOn: ["jr.campaign.*"], sensitivity: enum, owner: "006", description: Campaign preset}
+  - {name: jagarupa.degraded, type: bool, format: "", setOn: ["jr.campaign.*"], sensitivity: enum, owner: "006", description: Fallback deployment or degraded path used}
+  - {name: jagarupa.findings, type: int, format: ">= 0", setOn: ["jr.guardian.*", "jr.campaign.*"], sensitivity: metric, owner: "007", description: Finding count}
+  - {name: jagarupa.channel, type: string, format: "channel id", setOn: ["jr.composer.*"], sensitivity: enum, owner: "009", description: Channel id}
+  - {name: jagarupa.generation_mode, type: string, format: "mode", setOn: ["jr.composer.*"], sensitivity: enum, owner: "009", description: Composer generation mode}
+  - {name: jagarupa.catalog_version, type: string, format: "semver", setOn: ["jr.composer.*"], sensitivity: enum, owner: "009", description: Channel catalog version}
+  # Additive in 016 for 008 rules and playbook, 014 planner emitters (015 voice brief dropped 2026-09-30)
+  - {name: jagarupa.rules.rule_count, type: int, format: ">= 0", setOn: ["jr.rules.*"], sensitivity: metric, owner: "008", description: Active rules resolved}
+  - {name: jagarupa.rules.unresolved, type: int, format: ">= 0", setOn: ["jr.rules.*"], sensitivity: metric, owner: "008", description: Rule references that did not resolve}
+  - {name: jagarupa.rules.findings.major, type: int, format: ">= 0", setOn: ["jr.rules.*"], sensitivity: metric, owner: "008", description: MAJOR findings}
+  - {name: jagarupa.rules.findings.minor, type: int, format: ">= 0", setOn: ["jr.rules.*"], sensitivity: metric, owner: "008", description: MINOR findings}
+  - {name: jagarupa.rules.findings.info, type: int, format: ">= 0", setOn: ["jr.rules.*"], sensitivity: metric, owner: "008", description: INFO findings}
+  - {name: jagarupa.playbook.knowledge_base, type: string, format: "knowledge base name", setOn: ["jr.playbook.*"], sensitivity: enum, owner: "008", description: Foundry IQ knowledge base}
+  - {name: jagarupa.playbook.effort, type: string, format: "minimal|low", setOn: ["jr.playbook.*"], sensitivity: enum, owner: "008", description: Retrieval effort requested}
+  - {name: jagarupa.playbook.mode, type: string, format: "minimal|low|ga_minimal", setOn: ["jr.playbook.*"], sensitivity: enum, owner: "008", description: Retrieval mode used}
+  - {name: jagarupa.playbook.fallback, type: string, format: "minimal|ga_minimal", setOn: ["jr.playbook.*"], sensitivity: enum, owner: "008", description: Fallback retrieval mode}
+  - {name: jagarupa.playbook.documents, type: int, format: ">= 0", setOn: ["jr.playbook.*"], sensitivity: metric, owner: "008", description: Passages kept}
+  - {name: jagarupa.playbook.dropped, type: int, format: ">= 0", setOn: ["jr.playbook.*"], sensitivity: metric, owner: "008", description: Passages dropped by screening}
+  - {name: jagarupa.playbook.rule_count, type: int, format: ">= 0", setOn: ["jr.playbook.retrieve"], sensitivity: metric, owner: "008", description: Rules asked for guidance}
+  - {name: jagarupa.playbook.question_length, type: int, format: ">= 0", setOn: ["jr.playbook.ask"], sensitivity: metric, owner: "008", description: Question length in characters}
+  - {name: jagarupa.playbook.citations, type: int, format: ">= 0", setOn: ["jr.playbook.ask"], sensitivity: metric, owner: "008", description: Citations in the answer}
+  - {name: jagarupa.playbook.tool_calls, type: int, format: ">= 0", setOn: ["jr.playbook.ask"], sensitivity: metric, owner: "008", description: Tool calls}
+  - {name: jagarupa.playbook.tool_refused, type: int, format: ">= 0", setOn: ["jr.playbook.ask"], sensitivity: metric, owner: "008", description: Tool calls refused}
+  - {name: jagarupa.playbook.notices, type: "string[]", format: "notice codes", setOn: ["jr.playbook.ask"], sensitivity: enum, owner: "008", description: Answer notice codes}
+  - {name: jagarupa.locale, type: string, format: "id|en", setOn: ["jr.playbook.*"], sensitivity: enum, owner: "008", description: Content locale}
+  - {name: jagarupa.items, type: int, format: ">= 0", setOn: ["jr.planner.*"], sensitivity: metric, owner: "014", description: Plan items processed}
+  # image.* (005 FR-056) and gen_ai.* (OTel GenAI semconv) accepted by the lint
+  - {name: image.engine_id, type: string, format: "engine id", setOn: ["jr.image.*"], sensitivity: enum, owner: "005", description: Engine id}
+  - {name: image.model, type: string, format: "model name", setOn: ["jr.image.*"], sensitivity: enum, owner: "005", description: Model}
+  - {name: image.provider, type: string, format: "aoai|bfl|mai", setOn: ["jr.image.*"], sensitivity: enum, owner: "005", description: Provider}
+  - {name: image.deployment, type: string, format: "deployment", setOn: ["jr.image.*"], sensitivity: enum, owner: "005", description: Deployment}
+  - {name: image.region, type: string, format: "region", setOn: ["jr.image.*"], sensitivity: enum, owner: "005", description: Region}
+  - {name: image.operation, type: string, format: "generate|edit", setOn: ["jr.image.*"], sensitivity: enum, owner: "005", description: Operation}
+  - {name: image.quality, type: string, format: "low|medium", setOn: ["jr.image.*"], sensitivity: enum, owner: "005", description: Quality}
+  - {name: image.size_requested, type: string, format: "WxH", setOn: ["jr.image.*"], sensitivity: enum, owner: "005", description: Requested size}
+  - {name: image.size_delivered, type: string, format: "WxH", setOn: ["jr.image.*"], sensitivity: enum, owner: "005", description: Delivered size}
+  - {name: image.reference_count, type: int, format: ">= 0", setOn: ["jr.image.*"], sensitivity: metric, owner: "005", description: References}
+  - {name: image.masked, type: bool, format: "", setOn: ["jr.image.*"], sensitivity: enum, owner: "005", description: Mask used}
+  - {name: image.fallback_from, type: string, format: "engine id", setOn: ["jr.image.*"], sensitivity: enum, owner: "005", description: Fallback source}
+  - {name: image.cost_usd_est, type: double, format: ">= 0", setOn: ["jr.image.*"], sensitivity: metric, owner: "005", description: Estimated cost}
+  - {name: image.cost_usd, type: double, format: ">= 0", setOn: ["jr.image.*"], sensitivity: metric, owner: "005", description: Actual cost}
+  - {name: image.throttled, type: bool, format: "", setOn: ["jr.image.*"], sensitivity: enum, owner: "005", description: 429 seen}
+  - {name: image.safety_action, type: string, format: "none|flag|discard", setOn: ["jr.image.*"], sensitivity: enum, owner: "005", description: Safety action}
+  - {name: gen_ai.request.model, type: string, format: "model", setOn: ["chat*", "invoke_agent*"], sensitivity: enum, owner: "016", description: OTel GenAI}
+  - {name: gen_ai.request.reasoning_effort, type: string, format: "xhigh|high", setOn: ["chat*"], sensitivity: enum, owner: "016", description: Effort sent (never max; never xhigh on Sol)}
+  - {name: gen_ai.usage.input_tokens, type: int, format: ">= 0", setOn: ["chat*", "jr.image.*"], sensitivity: metric, owner: "016", description: OTel GenAI}
+  - {name: gen_ai.usage.output_tokens, type: int, format: ">= 0", setOn: ["chat*", "jr.image.*"], sensitivity: metric, owner: "016", description: OTel GenAI}
+  - {name: gen_ai.operation.name, type: string, format: "chat|invoke_agent|execute_tool", setOn: ["chat*", "invoke_agent*", "execute_tool*"], sensitivity: enum, owner: "016", description: OTel GenAI}
+  - {name: gen_ai.agent.name, type: string, format: "agent name", setOn: ["invoke_agent*"], sensitivity: enum, owner: "016", description: OTel GenAI}
+  - {name: gen_ai.tool.name, type: string, format: "tool name", setOn: ["mcp.*", "execute_tool*"], sensitivity: enum, owner: "011", description: OTel GenAI tool name}
+deprecated:
+  - {alias: jagarupa.tenant_id, canonical: jagarupa.tenant, removeQueriesAfter: "2026-11-15"}
+  - {alias: jagarupa.tenant.id, canonical: jagarupa.tenant, removeQueriesAfter: "2026-11-15"}
+  - {alias: jagarupa.run_id, canonical: jagarupa.run, removeQueriesAfter: "2026-11-15"}
+  - {alias: jagarupa.run.id, canonical: jagarupa.run, removeQueriesAfter: "2026-11-15"}
+  - {alias: jagarupa.iteration, canonical: jagarupa.loop, removeQueriesAfter: "2026-11-15"}
+  - {alias: jagarupa.cost, canonical: jagarupa.cost_usd, removeQueriesAfter: "2026-11-15"}
+  - {alias: jagarupa.cost_usd_est, canonical: jagarupa.cost_usd, removeQueriesAfter: "2026-11-15"}
+  - {alias: jagarupa.cost_usd_est_total, canonical: jagarupa.cost_usd_total, removeQueriesAfter: "2026-11-15"}
+  - {alias: jagarupa.loop.exit_reason, canonical: jagarupa.outcome, removeQueriesAfter: "2026-11-15"}
+  - {alias: jagarupa.guardian.score, canonical: jagarupa.score, removeQueriesAfter: "2026-11-15"}
+  - {alias: jagarupa.slop.score, canonical: jagarupa.slop_score, removeQueriesAfter: "2026-11-15"}
+  - {alias: jagarupa.judge.escalated, canonical: jagarupa.escalated, removeQueriesAfter: "2026-11-15"}
+  - {alias: jagarupa.image.deployment, canonical: image.deployment, removeQueriesAfter: "2026-11-15"}
+  - {alias: jagarupa.image.latency_ms, canonical: jagarupa.latency_ms, removeQueriesAfter: "2026-11-15"}
+forbidden:
+  names: [jagarupa.tier, jagarupa.tier_id, jagarupa.bank]
+  fragments: [text, prompt, transcript, email, phone, token, sas, url, caption, copy_body]

@@ -1,8 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
+
+import { Activity } from "lucide-react";
 
 import { RequestHistory } from "@/components/approval/request-history";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { type AuditRow, type AuditTable, buildAuditSections, recordHeaderRows } from "@/lib/audit/record-view";
 import type { AssetAuditRecord } from "@/lib/types/audit";
@@ -82,8 +86,16 @@ function DataTable({ table, empty }: { table: AuditTable; empty: string }) {
  * Asset audit record (010 US3, FR-040, FR-042): every recorded field, the
  * decision history of its request, chain position and exports. Deleted
  * library assets keep their reference and hash with "berkas sudah dihapus".
+ * `operator` (016 FR-045) is the read-only operator view: no seller export or
+ * chain actions, plus "Buka trace" when the record carries a run trace id.
  */
-export function RecordDetail({ record }: { record: AssetAuditRecord }) {
+export function RecordDetail({
+  record,
+  operator,
+}: {
+  record: AssetAuditRecord;
+  operator?: { traceHref: string | null };
+}) {
   const t = useTranslations("audit");
   const text = useAuditText();
   const sections = buildAuditSections(record, text);
@@ -92,10 +104,23 @@ export function RecordDetail({ record }: { record: AssetAuditRecord }) {
     <div className="flex flex-col gap-4">
       <section className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4">
         <Rows rows={recordHeaderRows(record, text)} />
-        <ExportButtons approvalId={record.request.approvalId} />
+        {operator ? (
+          operator.traceHref ? (
+            <div>
+              <Button asChild variant="outline" className="min-h-11">
+                <Link href={operator.traceHref}>
+                  <Activity aria-hidden />
+                  {t("ops.openTrace")}
+                </Link>
+              </Button>
+            </div>
+          ) : null
+        ) : (
+          <ExportButtons approvalId={record.request.approvalId} />
+        )}
       </section>
 
-      <ChainVerifyCard />
+      {operator ? null : <ChainVerifyCard />}
 
       <section className="rounded-lg border border-neutral-stroke2 bg-card p-4">
         <RequestHistory entries={record.decisions} headingLevel={2} />

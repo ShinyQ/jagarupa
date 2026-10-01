@@ -132,6 +132,8 @@ export type AssetAuditRecord = {
     outcome: string;
     loopsUsed: number;
     loopCap: number;
+    /** 016: run trace id (32 lowercase hex), present on records sealed after 016. */
+    traceId?: string;
   };
   brief: {
     campaignBrief: Record<string, unknown>;

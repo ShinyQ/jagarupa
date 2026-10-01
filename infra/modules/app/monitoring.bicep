@@ -28,6 +28,8 @@ resource appi 'Microsoft.Insights/components@2020-02-02' = {
 
 output workspaceId string = logs.id
 output workspaceName string = logs.name
+@description('Workspace (customer) id GUID for Log Analytics queries (016 LOG_ANALYTICS_WORKSPACE_ID)')
+output workspaceCustomerId string = logs.properties.customerId
 output appInsightsId string = appi.id
 output appInsightsName string = appi.name
 output appInsightsConnectionString string = appi.properties.ConnectionString

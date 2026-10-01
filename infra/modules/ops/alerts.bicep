@@ -1,4 +1,5 @@
-// Starter alerts (research R18): A1, A4, A5, A6, A7, A15; 011 adds A17 and A18.
+// Starter alerts (research R18): A1, A4, A5, A6, A7, A15; 011 adds A17 and A18 (MCP).
+// 016 adds rules as data from infra/monitoring/alert-rules.yaml (end of this file).
 param location string
 param envName string
 param tags object
@@ -6,6 +7,10 @@ param actionGroupId string
 param appInsightsId string
 param foundryId string
 param apiAppId string
+@description('016: enabled image engine ids (IMAGE_MODELS_ENABLED); perEngine rules get one alert per engine')
+param enabledEngineIds array = []
+@description('016: monthly budget in USD (JR_BUDGET_AMOUNT) for the A22 projection')
+param budgetAmount int = 150
 
 var actions = { actionGroups: [actionGroupId] }
 
@@ -179,3 +184,57 @@ resource appAlerts 'Microsoft.Insights/metricAlerts@2018-03-01' = [for a in appM
     actions: [{ actionGroupId: actionGroupId }]
   }
 }]
+
+// ================= 016: alert rules as data (FR-047, FR-048) =================
+// Thresholds, windows and minimum samples live in the YAML; changing them needs no code change.
+var ruleCatalog = loadYamlContent('../../monitoring/alert-rules.yaml')
+var logRules = filter(ruleCatalog.rules, r => r.kind == 'log' && r.scope == 'appi')
+var singleLogRules = map(filter(logRules, r => !r.perEngine), r => {
+  rule: r
+  suffix: substring(r.name, 3)
+  engine: ''
+})
+var perEngineRules = filter(logRules, r => r.perEngine)
+var engineCount = length(enabledEngineIds)
+var engineLogRules = [for i in range(0, length(perEngineRules) * engineCount): {
+  rule: perEngineRules[i / engineCount]
+  suffix: '${substring(perEngineRules[i / engineCount].name, 3)}-${toLower(replace(enabledEngineIds[i % engineCount], '.', '-'))}'
+  engine: enabledEngineIds[i % engineCount]
+}]
+var expandedLogRules = concat(singleLogRules, engineLogRules)
+
+func isoDuration(minutes int) string => minutes == 1440 ? 'P1D' : (minutes % 60 == 0 ? 'PT${minutes / 60}H' : 'PT${minutes}M')
+
+func renderQuery(query string, minSample int, engine string, budget int) string =>
+  replace(replace(replace(query, '{minSample}', string(minSample)), '{engine}', engine), '{budgetAmount}', string(budget))
+
+resource dataAlerts 'Microsoft.Insights/scheduledQueryRules@2023-12-01' = [for x in expandedLogRules: {
+  name: 'alert-jr-${envName}-${toLower(x.rule.id)}-${x.suffix}'
+  location: location
+  tags: tags
+  properties: {
+    displayName: empty(x.engine) ? '${x.rule.id} ${x.rule.name}' : '${x.rule.id} ${x.rule.name} ${x.engine}'
+    description: 'Runbook: ${x.rule.runbook}. Minimum sample ${x.rule.minSample}. Source: infra/monitoring/alert-rules.yaml ${ruleCatalog.version}.'
+    severity: x.rule.severity
+    enabled: x.rule.enabled
+    scopes: [appInsightsId]
+    evaluationFrequency: isoDuration(x.rule.frequencyMinutes)
+    windowSize: isoDuration(x.rule.windowMinutes)
+    autoMitigate: true
+    criteria: {
+      allOf: [
+        {
+          query: renderQuery(x.rule.query, x.rule.minSample, x.engine, budgetAmount)
+          timeAggregation: 'Maximum'
+          metricMeasureColumn: 'value'
+          operator: x.rule.operator
+          threshold: x.rule.threshold
+          failingPeriods: { numberOfEvaluationPeriods: 1, minFailingPeriodsToAlert: 1 }
+        }
+      ]
+    }
+    actions: actions
+  }
+}]
+
+output dataAlertNames array = [for (x, i) in expandedLogRules: dataAlerts[i].name]

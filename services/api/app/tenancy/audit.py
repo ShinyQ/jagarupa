@@ -68,6 +68,20 @@ AUDIT_ACTIONS = {
     "audit.ops_accessed",
     "chain.genesis",
     "chain.checkpoint",
+    # 016 evaluation (platform partition `_platform`; no rater identities)
+    "eval.run_started",
+    "eval.run_cancelled",
+    "eval.run_completed",
+    "eval.schedule_paused",
+    "eval.schedule_resumed",
+    "eval.study_created",
+    "eval.study_opened",
+    "eval.study_closed",
+    "eval.invite_issued",
+    "eval.invite_revoked",
+    "eval.calibration_exported",
+    "eval.access_refused",
+    "trace.viewed",
 }
 
 

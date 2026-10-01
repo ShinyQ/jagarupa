@@ -1,11 +1,16 @@
-import { trace } from "@opentelemetry/api";
-
+import { SpanKind, trace } from "@opentelemetry/api";
 import "server-only";
 
 import { readSession } from "@/lib/actions/auth/auth.repository";
 import { internalApiUrl } from "@/lib/config/backend";
-import { DEMO_REFUSAL_PATH } from "@/lib/demo/demo.config";
 import { assertDemoCanWrite, DemoReadOnlyError } from "@/lib/demo/demo";
+import { DEMO_REFUSAL_PATH } from "@/lib/demo/demo.config";
+import { ATTR } from "@/lib/telemetry/attributes";
+import {
+  injectTraceContext,
+  setCanonical,
+  withSpan,
+} from "@/lib/telemetry/spans";
 import {
   ApiError,
   type ApiErrorEnvelope,
@@ -39,6 +44,11 @@ export type InternalFetchInit = RequestInit & {
 /** Inbound identity headers that must never reach the api from the caller. */
 const STRIPPED_HEADER = /^(x-jr-|x-user-|x-tenant-)|^authorization$/i;
 
+/** Operator routes: `X-JR-Platform-Ops` is sent only here (016, 013 guard). */
+const OPS_PREFIX = "/api/v1/ops/";
+/** Unauthenticated rater routes reached only through `internalFetchStudy`. */
+const STUDY_PREFIX = "/api/v1/study/";
+
 const REFUSAL_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 function reportDemoRefusal(
@@ -50,7 +60,7 @@ function reportDemoRefusal(
     .getTracer("jagarupa-web")
     .startSpan("jagarupa.demo_refused", {
       attributes: {
-        "jagarupa.tenant": identity.tenantId ?? "",
+        [ATTR.JAGARUPA_TENANT]: identity.tenantId ?? "",
         "http.request.method": method,
         "url.path": path,
       },
@@ -93,8 +103,19 @@ export async function internalFetch(
   const method = (rest.method ?? "GET").toString().toUpperCase();
 
   let identity: CallerIdentity | null = null;
+  let platformOps = false;
   if (explicitIdentity !== undefined) {
     identity = explicitIdentity;
+    // BFF routes (proxyToBackend) pass the session identity explicitly; the
+    // operator flag still comes only from the same signed session.
+    if (identity && pathname.startsWith(OPS_PREFIX)) {
+      const session = await readSession().catch(() => null);
+      platformOps =
+        !!session &&
+        !session.demo &&
+        session.userId === identity.userId &&
+        session.platformOps === true;
+    }
   } else {
     const session = await readSession().catch(() => null);
     if (session) {
@@ -103,6 +124,9 @@ export async function internalFetch(
         tenantId: session.activeTenantId,
         demo: session.demo,
       };
+      platformOps =
+        !session.demo &&
+        (session as { platformOps?: unknown }).platformOps === true;
     }
   }
 
@@ -127,15 +151,78 @@ export async function internalFetch(
     if (identity.tenantId) headers.set("X-JR-Tenant-Id", identity.tenantId);
     headers.set("X-JR-Demo", identity.demo ? "1" : "0");
   }
+  if (platformOps && identity && pathname.startsWith(OPS_PREFIX)) {
+    headers.set("X-JR-Platform-Ops", "1");
+  }
   const token = await getCallerToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
-  return fetch(internalApiUrl(normalizedPath), {
-    ...rest,
-    method,
-    headers,
-    cache: "no-store",
+  return tracedFetch(normalizedPath, method, headers, rest, identity?.tenantId);
+}
+
+/**
+ * Client span `jr.web.internal_fetch` around the api call with the session
+ * tenant, and W3C trace context on the request (016 FR-040).
+ */
+function tracedFetch(
+  path: string,
+  method: string,
+  headers: Headers,
+  init: RequestInit,
+  tenantId: string | null | undefined,
+): Promise<Response> {
+  return withSpan(
+    "jr.web.internal_fetch",
+    { [ATTR.JAGARUPA_TENANT]: tenantId ?? undefined },
+    async (span) => {
+      injectTraceContext(headers);
+      const res = await fetch(internalApiUrl(path), {
+        ...init,
+        method,
+        headers,
+        cache: "no-store",
+      });
+      span.setAttribute("http.response.status_code", res.status);
+      if (res.status >= 500)
+        setCanonical(span, { [ATTR.JAGARUPA_OUTCOME]: "error" });
+      return res;
+    },
+    { kind: SpanKind.CLIENT, extra: { "http.request.method": method } },
+  );
+}
+
+/**
+ * Unauthenticated rater call (016 preference studies): only `/api/v1/study/*`,
+ * sending the study token, the web caller token and `X-Request-Id`, never
+ * tenant or user headers.
+ */
+export async function internalFetchStudy(
+  path: string,
+  init: RequestInit & { requestId?: string } = {},
+  studyToken: string,
+): Promise<Response> {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const pathname = normalizedPath.split("?")[0];
+  if (
+    /^https?:\/\//i.test(path) ||
+    path.startsWith("//") ||
+    !pathname.startsWith(STUDY_PREFIX) ||
+    pathname.includes("..")
+  ) {
+    throw new Error("internalFetchStudy only reaches /api/v1/study/*");
+  }
+  if (!studyToken) throw new Error("internalFetchStudy requires a study token");
+  const { requestId: incomingId, ...rest } = init;
+  const method = (rest.method ?? "GET").toString().toUpperCase();
+  const headers = new Headers();
+  new Headers(rest.headers).forEach((value, key) => {
+    if (!STRIPPED_HEADER.test(key)) headers.set(key, value);
   });
+  headers.set("X-Request-Id", incomingId ?? crypto.randomUUID());
+  headers.set("X-JR-Study-Token", studyToken);
+  const token = await getCallerToken();
+  if (token) headers.set("Authorization", ["Bearer", token].join(" "));
+  return tracedFetch(normalizedPath, method, headers, rest, null);
 }
 
 /** Parse an api error body into an `ApiError`. */

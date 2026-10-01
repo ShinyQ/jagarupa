@@ -264,7 +264,7 @@ class AskService:
             citations=len(s.cited),
             tool_calls=s.tool_calls,
             tool_refused=s.tool_refused,
-            notices=",".join(s.notices) or None,
+            notices=list(s.notices) or None,
             outcome=meta["outcome"],
         ) as current:
             telemetry.set_attrs(current, latency_ms=latency)

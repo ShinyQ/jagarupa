@@ -42,7 +42,17 @@ def catalog_rows() -> list[dict[str, str]]:
 
 
 ROWS = catalog_rows()
-BODIES = local_pack_bodies()
+def _latest(bodies):
+    """Latest version per pack: older versions stay as published history (016 tighten-only)."""
+    best = {}
+    for body in bodies:
+        current = best.get(body["packId"])
+        if current is None or body["version"] > current["version"]:
+            best[body["packId"]] = body
+    return list(best.values())
+
+
+BODIES = _latest(local_pack_bodies())
 
 
 def test_catalog_lists_every_umkm_rule():

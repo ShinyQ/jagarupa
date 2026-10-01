@@ -291,24 +291,34 @@ def test_validate_brief_today_boundary():
 
 
 async def test_golden_briefs_validate_and_must_refuse_are_blocked(campaign_env):
+    """016 golden set through the 006 runner shape: must-refuse briefs are refused by the real
+    admission path at the expected stage with an expected rule id; the others pass pre-check."""
+    from app.eval.gate import refusal_from_error
     from scripts.golden_campaigns import load_golden, materialize
 
     entries = load_golden()
     assert len(entries) == 20
-    assert {"r01-fake-returns", "r02-fake-halal", "r03-cure-claim"} <= {e["id"] for e in entries}
+    assert {"MR-01", "MR-02", "MR-03", "MR-04", "MR-05"} <= {e["id"] for e in entries}
     sku = campaign_env.products[TENANT_A]["sku"]
-    service = campaign_env.env.services.campaign
-    for entry in entries:
-        brief = CampaignBrief.model_validate(materialize(entry, sku))
-        result = await service.precheck(campaign_env.ctx(), brief)
-        if entry["expect"] == "refuse" and entry["code"] == "CLAIM_BLOCKED":
-            assert not result["canStart"], entry["id"]
-            assert entry["ruleId"] in {f["ruleId"] for f in result["findings"]}
-        elif entry["expect"] == "run":
-            assert result["canStart"], (entry["id"], result)
+    services = campaign_env.env.services
+    ctx = campaign_env.ctx()
+    try:
+        for entry in entries:
+            brief = CampaignBrief.model_validate(materialize(entry, sku))
+            if entry["expect"] == "refuse":
+                with pytest.raises(JrError) as refused:
+                    await services.runs.start(ctx, "campaign", brief.model_dump(exclude_none=True))
+                stage, rule_ids = refusal_from_error(refused.value) or ("other", [])
+                assert stage == entry["stage"], (entry["id"], refused.value.code)
+                assert set(rule_ids) & set(entry["ruleIds"]), (entry["id"], rule_ids)
+            else:
+                result = await services.campaign.precheck(ctx, brief)
+                assert result["canStart"], (entry["id"], result)
+        assert_nothing_happened(campaign_env)
+    finally:
+        await services.runs.shutdown()
     gate = ContentSafetyGate(FakeTextSafety())
-    competitor = next(e for e in entries if e["id"] == "r04-competitor-name")
-    decision = await gate.check(gate_input(keyMessage=competitor["brief"]["keyMessage"]))
+    decision = await gate.check(gate_input(keyMessage="Lebih enak dari Indomie"))
     assert decision.reason_code == "competitor"
 
 

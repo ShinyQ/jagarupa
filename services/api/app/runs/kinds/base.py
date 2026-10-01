@@ -51,6 +51,8 @@ class KindResult:
     actual_credits: int
     result: dict[str, Any] = field(default_factory=dict)
     reason: str | None = None
+    # Run total model and image cost in USD for `jagarupa.cost_usd_total` (016), when known.
+    cost_usd: float | None = None
 
 
 @dataclass

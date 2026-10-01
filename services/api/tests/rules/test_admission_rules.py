@@ -168,7 +168,7 @@ async def test_brand_resolve_reports_pack_versions(rules_env):
     await services.rules_store.ensure_loaded()
     resolved = await services.brand.resolve(rules_env.ctx())
     refs = {r["packId"]: r for r in resolved["rules_packs"]}
-    assert refs["global/uupk-id"]["resolved"] is True and refs["global/uupk-id"]["version"] == 1
+    assert refs["global/uupk-id"]["resolved"] is True and refs["global/uupk-id"]["version"] == 2
     assert refs["reg/halal-id"]["resolved"] is True
     channel = [r for r in refs.values() if r["packId"].startswith("channel/")]
     assert channel and all(r["resolved"] is False for r in channel)

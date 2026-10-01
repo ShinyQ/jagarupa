@@ -43,6 +43,7 @@
     "JR_BUDGET_AMOUNT": {"type": "string", "pattern": "^[0-9]+$", "default": "150"},
     "JR_ALERT_TEAMS_WEBHOOK": {"type": "string"},
     "JR_RUN_GLOBAL_CONCURRENCY": {"type": "string", "pattern": "^[0-9]+$", "default": "2"},
+    "JR_PLATFORM_OPS_ALLOWLIST": {"type": "string", "default": "", "description": "016: comma list of Entra object ids or user ids allowed into the operator area; becomes PLATFORM_OPS_ALLOWLIST on web and api"},
     "JR_IMAGE_TAG": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$"},
     "JR_REMOTE_BUILD": {"type": "string", "enum": ["true", "false"], "default": "false"},
     "JR_DEPLOY_ROLE_ASSIGNMENTS": {"type": "string", "enum": ["true", "false"], "default": "false", "description": "ARM role assignments (needs roleAssignments/write on the RG); Cosmos SQL role assignments are always created"},

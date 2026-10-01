@@ -81,6 +81,6 @@ async def test_run_spans_carry_no_brief_text(campaign_env, monkeypatch):
     for attrs in spy.attrs:
         for key in attrs:
             assert key.startswith(("jagarupa.", "gen_ai.")), key
-    assert any(a.get("jagarupa.deployment") == "chat" for a in spy.attrs)
-    assert any(a.get("jagarupa.effort") == "xhigh" for a in spy.attrs)
+    assert any(a.get("jagarupa.llm.deployment") == "chat" for a in spy.attrs)
+    assert any(a.get("gen_ai.request.reasoning_effort") == "xhigh" for a in spy.attrs)
     assert any("jagarupa.credits" in a for a in spy.attrs)

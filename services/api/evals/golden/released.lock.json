@@ -1,0 +1,4 @@
+{
+    "$comment": "Checksums of released golden set versions (sha256 of golden-set.yaml). Released versions are immutable; CI fails on drift.",
+    "versions": {}
+}

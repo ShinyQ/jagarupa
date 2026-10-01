@@ -12,6 +12,8 @@ import { Card } from "@/components/ui/card";
 import { signOutAction } from "@/lib/actions/auth/auth.actions";
 import { readSession } from "@/lib/actions/auth/auth.repository";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
+import { hasPlatformOps } from "@/lib/auth/ops";
+import { OPS_ACCOUNT_ICON, OPS_EVAL_HREF } from "@/lib/nav/ops-menu";
 import { SETTINGS_MENU } from "@/lib/nav/seller-menu";
 
 export async function generateMetadata() {
@@ -24,6 +26,7 @@ export default async function AccountPage() {
   const t = await getTranslations("seller.account");
   const tc = await getTranslations("common");
   const tPlan = await getTranslations("tenancy.plan");
+  const tEval = await getTranslations("eval.nav");
   const [ctx, session] = await Promise.all([getTenantContext(), readSession()]);
   if (!ctx.ok || !session) return null;
 
@@ -102,6 +105,34 @@ export default async function AccountPage() {
             </Link>
           </Card>
         ))}
+
+        {hasPlatformOps(session) ? (
+          <Card interactive className="p-0">
+            <Link
+              href={OPS_EVAL_HREF}
+              className="flex min-h-14 items-center gap-3 rounded-lg px-4 py-3 outline-hidden focus-ring"
+            >
+              <OPS_ACCOUNT_ICON
+                aria-hidden
+                strokeWidth={1.5}
+                className="size-5 shrink-0 text-brand-foreground"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block text-body font-semibold text-neutral-fg1">
+                  {tEval("accountLink")}
+                </span>
+                <span className="block text-caption text-neutral-fg3">
+                  {tEval("accountHint")}
+                </span>
+              </span>
+              <ChevronRight
+                aria-hidden
+                strokeWidth={1.5}
+                className="size-4 shrink-0 text-neutral-fg3"
+              />
+            </Link>
+          </Card>
+        ) : null}
 
         <form action={signOutAction}>
           <Button

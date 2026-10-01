@@ -8,6 +8,9 @@
 # Usage: infra/scripts/grant-rbac.sh [--plan plan.json] [--dry-run] [--prune-mcp]
 #   --prune-mcp  (011) also delete id-jr-mcp role assignments that are no longer in the plan
 #                (the former M1 to M5 Blob, Search and Cosmos data roles)
+# 016: the plan includes A14 (id-jr-api Log Analytics Reader on log-jr-{env}); the script also ensures G5,
+# Cosmos DB Built-in Data Reader on database jr for sp-jr-gh-dev (azd value JR_CI_PRINCIPAL_ID), which
+# Bicep creates too (Cosmos SQL role assignments need Contributor, not roleAssignments/write).
 set -euo pipefail
 
 RG_ID="/subscriptions/c0f8e8db-df85-4636-89a4-6f7f749a9791/resourceGroups/RG-RnD-JagaRupa"
@@ -19,7 +22,7 @@ while [[ $# -gt 0 ]]; do
     --plan) plan_file="$2"; shift 2 ;;
     --dry-run) dry_run=true; shift ;;
     --prune-mcp) prune_mcp=true; shift ;;
-    -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -67,6 +70,28 @@ while IFS=$'\t' read -r ref principal ptype role scope; do
     failed=$((failed + 1)); echo "  FAIL  $ref $role ${scope##*/providers/}" >&2
   fi
 done < <(jq -r '.[] | [.ref, .principalId, .principalType, .roleId, .scope] | @tsv' <<<"$plan")
+
+# 016 G5: Cosmos DB Built-in Data Reader (SQL role ...0001) on /dbs/jr for the pipeline identity.
+ci_oid=$(azd env get-value JR_CI_PRINCIPAL_ID 2>/dev/null || true)
+cosmos_account=$(azd env get-value AZURE_COSMOS_ACCOUNT_NAME 2>/dev/null || true)
+if [[ -n "$ci_oid" && -n "$cosmos_account" ]]; then
+  reader_scope="/dbs/jr"
+  reader_found=$(az cosmosdb sql role assignment list -a "$cosmos_account" -g RG-RnD-JagaRupa \
+    --query "length([?principalId=='$ci_oid' && ends_with(roleDefinitionId, '00000000-0000-0000-0000-000000000001') && ends_with(scope, '$reader_scope')])" \
+    -o tsv 2>/dev/null || echo 0)
+  if [[ "$reader_found" != "0" ]]; then
+    existing=$((existing + 1)); echo "  OK    G5 Cosmos DB Built-in Data Reader $cosmos_account$reader_scope"
+  elif $dry_run; then
+    echo "  PLAN  az cosmosdb sql role assignment create -a $cosmos_account -g RG-RnD-JagaRupa -p $ci_oid -d 00000000-0000-0000-0000-000000000001 -s $reader_scope"
+  elif az cosmosdb sql role assignment create -a "$cosmos_account" -g RG-RnD-JagaRupa -p "$ci_oid" \
+      -d 00000000-0000-0000-0000-000000000001 -s "$reader_scope" -o none --only-show-errors; then
+    created=$((created + 1)); echo "  NEW   G5 Cosmos DB Built-in Data Reader $cosmos_account$reader_scope"
+  else
+    failed=$((failed + 1)); echo "  FAIL  G5 Cosmos DB Built-in Data Reader $cosmos_account$reader_scope" >&2
+  fi
+else
+  echo "  SKIP  G5 Cosmos DB Built-in Data Reader (JR_CI_PRINCIPAL_ID or AZURE_COSMOS_ACCOUNT_NAME not set)"
+fi
 
 echo "created=$created existing=$existing failed=$failed pending=$pending"
 

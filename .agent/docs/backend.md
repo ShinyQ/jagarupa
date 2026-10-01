@@ -141,3 +141,10 @@ Interfaces for later features: `AuditService.append(ctx, action, target, before,
 - `tests/rules` (008): resolution, must-refuse and benign UMKM fixtures, halal dates, no-tier lint, copy and OCR checks (LLM stubbed at the chat transport), gate coverage, versioning, confirmations; `tests/contract/test_rules_contracts.py` and `test_pack_catalog.py` for the 008 contracts.
 
 `JR_LIVE_TESTS=1 uv run pytest -q -m live` repeats the guarantees against the real `dev` Cosmos once feature 002 provisions it.
+
+## 7. Eval and Observability (feature 016)
+
+- Slice `app/eval/` (runner, scheduler, judge, metrics, summary publisher, repository over Cosmos `tenants` partition `_platform` and `runs` partition `t-jr-eval`, operator guard `ops_guard.py`), golden set `evals/golden/v1/`, telemetry helpers `app/telemetry/`.
+- Operator routes (allowlist `PLATFORM_OPS_ALLOWLIST`, refusal `EVAL_FORBIDDEN` plus audit `eval.access_refused`): `/api/v1/ops/eval` (runs, summaries, gates), `/api/v1/ops/studies` (blind A/B/C preference studies), `/api/v1/ops/calibration` (calibration set builder), `/api/v1/ops/traces/{runId}` (Log Analytics by operation id, allowlisted columns, 500 span cap, `TRACE_EXPIRED` after 30 days). Public rater routes `/api/v1/study/*` (invite token only). OpenAPI source: `specs/016-eval-and-observability/contracts/openapi.eval.yaml`.
+- Settings: `EVAL_TENANT_ID`, `EVAL_SCHEDULE_CRON`, `EVAL_SCHEDULE_TZ`, `EVAL_MAX_IMAGE_CALLS`, `EVAL_MAX_USD`, `EVAL_MAX_DURATION_S`, `EVAL_FOUNDRY_ENABLED`, `EVAL_JUDGE_DEPLOYMENT`, `EVAL_SENSITIVE_DATA`, `CODE_VERSION` (baked into the image), `LOG_ANALYTICS_WORKSPACE_ID`, `PLATFORM_OPS_ALLOWLIST`.
+- Scripts: `eval_gate_offline` (CI, no Azure), `eval_gate_wait` (CD), `seed_eval_tenant`, `lint_telemetry_attributes`, `gen_telemetry_attributes --check`. Tests: `tests/eval`, `tests/telemetry`, `tests/contract/test_alert_rules.py`.

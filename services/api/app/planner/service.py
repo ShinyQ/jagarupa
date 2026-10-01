@@ -16,7 +16,7 @@ from app.campaign import options
 from app.campaign import plan as render_plan
 from app.core.errors import JrError
 from app.core.ids import iso
-from app.core.telemetry import span
+from app.core.telemetry import set_attrs, span
 from app.db.errors import PreconditionFailed
 from app.planner import briefs, estimate, occurrences, precheck
 from app.planner.core import new_id
@@ -316,8 +316,8 @@ class PlanService:
                 )
             await self._duplicate_notices(ctx, doc, doc["items"])
             etag = await self.core.repo.create_plan(ctx, doc)
-            current.set_attribute("jagarupa.plan", doc["id"])
-            current.set_attribute("jagarupa.items", len(doc["items"]))
+            set_attrs(current, plan=doc["id"])
+            set_attrs(current, items=len(doc["items"]))
             return self.view(doc, etag)
 
     async def delete_draft(self, ctx: TenantContext, plan_id: str, if_match: str) -> None:
@@ -568,8 +568,8 @@ class PlanService:
             await self.core.audit.record(
                 ctx, "plan.confirmed", target=f"plan:{plan_id}", after=after
             )
-            current.set_attribute("jagarupa.items", len(drafts))
-            current.set_attribute("jagarupa.outcome", "confirmed")
+            set_attrs(current, items=len(drafts))
+            set_attrs(current, outcome="confirmed")
         self.core.kick()
         return self.view(doc, etag)
 

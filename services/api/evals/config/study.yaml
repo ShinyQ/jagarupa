@@ -1,0 +1,24 @@
+# Blind A/B/C preference study template (feature 016, US6, research R9).
+version: 1
+arms:
+  - {armId: jagarupa, label: JagaRupa}
+  - {armId: raw, label: raw-gpt-image-2}
+  - {armId: canva, label: Canva}
+pairsPerBrief: 3
+minRaters: 5
+maxRaters: 30
+invite:
+  validDays: 14
+  rateLimitPerMinute: 60
+stimulus:
+  maxBytes: 10485760
+  longEdgePx: 1080
+  format: jpeg
+  quality: 88
+baseline:
+  engine: gpt-image-2
+  quality: medium
+  width: 1024
+  height: 1024
+  # Naive prompt of the raw arm (doc 20): what a seller would type without JagaRupa.
+  promptTemplate: "Foto promosi {product} untuk {channel}, {occasion}. Tulis teks: {headline}"

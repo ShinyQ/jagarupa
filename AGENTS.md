@@ -81,6 +81,7 @@ One category, one home. Do not reintroduce root-level `types/`, `hooks/`, or `co
 | Campaign planner (014; entry from Studio and home, nav stays at 5) | `app/(seller)/app/planner/`, `components/planner/`, `lib/actions/planner/`, `lib/planner/`, `lib/types/planner.ts`, `services/api/app/planner/`, `services/api/config/{moment_calendar,planner}.yaml`, `contracts/planner/` |
 | Studio (006) | `app/(seller)/app/studio/`, `components/campaign/`, `lib/actions/campaign/` |
 | Rules packs and compliance (008: packs, engine, hook, confirmations, playbook) | `services/api/app/rules/` (`playbook/`), `services/api/rules_packs/`, `services/api/app/api/v1/rules.py`, `services/api/scripts/publish_rules_packs.py`, `contracts/rules/` |
+| Eval and observability (016) | `services/api/app/{eval,telemetry}/`, `services/api/evals/`, `lib/telemetry/`, `app/(ops)/`, `app/(public)/rate/`, `contracts/{eval,telemetry,monitoring}/`, `infra/monitoring/alert-rules.yaml`, `infra/modules/ops/alerts.bicep` |
 | Platform config (plans, prices, engines) | `services/api/config/{platform,image_engines}.yaml` |
 | Frozen contracts | `contracts/` (`openapi/`, `events/`, `mcp/`) |
 | CI, CD | `.github/workflows/ci.yml` (`ci-gate` is the single required check), `.github/workflows/deploy.yml` |

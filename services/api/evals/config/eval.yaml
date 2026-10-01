@@ -1,0 +1,41 @@
+# Eval runner configuration (feature 016, research R6). Rules as data: caps, schedule, engine
+# roles, per-brief deadline and estimate inputs. App settings EVAL_MAX_* and EVAL_SCHEDULE_* override
+# the budget and schedule defaults below at runtime (docs/deployment/00-conventions.md).
+version: 1
+goldenSetId: jr-golden-umkm
+budget:
+  maxImageCalls: 180
+  maxUsd: 10
+  maxDurationS: 10800
+schedule:
+  cron: "0 2 * * 1"
+  timezone: Asia/Jakarta
+  tickSeconds: 60
+postDeploy:
+  # The must-refuse suite starts within 10 minutes of a new CODE_VERSION serving (FR-009).
+  delaySeconds: 60
+  retryWindowSeconds: 600
+briefDeadlineSeconds: 720
+# Engine roles (FR-012): the default engine (IMAGE_MODEL_DEFAULT) runs every generative brief; every
+# other enabled engine offered to UMKM runs the engine slice of the golden set.
+engines:
+  sliceFromEnabled: true
+  exclude: []
+# Planned maximum image calls of one generative brief: nDefault drafts per round, rounds =
+# 1 + loopCap (006 profile), plus one final per generative channel (005 plan).
+planned:
+  finalsPerChannel: 1
+estimate:
+  expectedImagesPerBrief: 5
+  usdPerImageCall:
+    default: 0.06
+    gpt-image-2: 0.053
+    gpt-image-2.5-flare: 0.04
+    flux-2-pro: 0.06
+    mai-image-2.6-flash: 0.03
+  idrPerUsd: 16500
+lock:
+  # A lock older than the wall clock cap plus a margin is stale (api restart during a run).
+  staleAfterSeconds: 11400
+retention:
+  resultDays: 365

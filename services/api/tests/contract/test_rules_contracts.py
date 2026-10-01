@@ -260,11 +260,9 @@ async def test_engine_outputs_validate():
     assert registration["text"] == "P-IRT No. 206320101234567"
     assert result.vision_rules and result.generation_constraints
     statuses = {r["ruleId"]: r for r in result.rule_results}
-    assert statuses["UUPK-01"] == {
-        "ruleId": "UUPK-01",
-        "status": "not_evaluated",
-        "reason": "llm_unavailable",
-    }
+    # uupk-id@2 (016): UUPK-01 is deterministic first (lexicon misleading_guarantee); its
+    # llm_text pass is the secondary evaluator, so the rule reports the lexicon result.
+    assert statuses["UUPK-01"] == {"ruleId": "UUPK-01", "status": "pass"}
     assert statuses["MKT-ALL-04"]["status"] == "delegated"
     final = await hook.text_checks(ctx, {"ocr": "Keripik Bu Sari"}, brief, brand, "final")
     assert not errors("copy-rules.v1", final.document)

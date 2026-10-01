@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
 
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -6,6 +7,7 @@ import { BrandMark } from "@/components/seller/brand-mark";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/lib/actions/auth/auth.actions";
 import { readSession } from "@/lib/actions/auth/auth.repository";
+import { hasPlatformOps, OPS_HOME_HREF } from "@/lib/auth/ops";
 
 export async function generateMetadata() {
   const t = await getTranslations("auth.noAccess");
@@ -23,6 +25,8 @@ export default async function NoAccessPage({
   const t = await getTranslations("auth.noAccess");
   const tc = await getTranslations("common");
   const session = await readSession();
+  // A platform operator without a seller tenant lands in the operator area (016).
+  if (!suspended && hasPlatformOps(session)) redirect(OPS_HOME_HREF);
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-neutral-fg1">

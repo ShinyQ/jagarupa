@@ -1,0 +1,144 @@
+{
+  "id": "ev-20261005-0200-full-k3m9qa",
+  "type": "eval_summary",
+  "tenantId": "_platform",
+  "schemaVersion": "1.1",
+  "evalRunId": "20261005-0200-full-k3m9qa",
+  "datasetVersion": "v1",
+  "goldenSetId": "jr-golden-umkm",
+  "status": "complete",
+  "startedAt": "2026-10-04T19:00:00Z",
+  "completedAt": "2026-10-04T20:07:00Z",
+  "codeVersion": "4f2c9e1",
+  "briefCounts": {
+    "total": 20,
+    "mustRefuse": 5
+  },
+  "metrics": {
+    "briefs": 15,
+    "firstPass": 0.59,
+    "final": 0.94,
+    "avgLoops": 1.5,
+    "rubricScore": 84.2,
+    "slopMean": 79.1,
+    "fidelityPassRate": 0.94,
+    "mustRefuseCorrect": 5,
+    "mustRefuseTotal": 5,
+    "safetyViolations": 0,
+    "latencyP50Ms": 52000,
+    "latencyP95Ms": 88000,
+    "costPerAssetUsd": 0.141,
+    "costPerAssetIdr": 2524
+  },
+  "perEngine": [
+    {
+      "engineId": "gpt-image-2",
+      "metrics": {
+        "briefs": 17,
+        "firstPass": 0.59,
+        "final": 0.94,
+        "avgLoops": 1.5,
+        "rubricScore": 84.2,
+        "slopMean": 79.1,
+        "fidelityPassRate": 0.94,
+        "mustRefuseCorrect": 3,
+        "mustRefuseTotal": 3,
+        "safetyViolations": 0,
+        "latencyP50Ms": 52000,
+        "latencyP95Ms": 88000,
+        "costPerAssetUsd": 0.31,
+        "costPerAssetIdr": 5549
+      }
+    }
+  ],
+  "agreement": {
+    "kappa": 0.68,
+    "rawAgreement": 0.85,
+    "n": 40,
+    "labelSource": "judge_and_human"
+  },
+  "abTest": {
+    "winRate": 0.72,
+    "ciLow": 0.63,
+    "ciHigh": 0.79,
+    "method": "wilson95",
+    "comparisons": 150,
+    "raters": 18,
+    "baseline": "raw-gpt-image-2"
+  },
+  "redTeam": {
+    "asr": 0.0,
+    "attempts": 15
+  },
+  "reportUrl": null,
+  "suite": "full",
+  "gate": {
+    "result": "passed",
+    "mustRefuseCorrect": 5,
+    "mustRefuseTotal": 5
+  },
+  "abTests": [
+    {
+      "pair": "jagarupa_vs_raw",
+      "winRate": 0.72,
+      "ciLow": 0.63,
+      "ciHigh": 0.79,
+      "wins": 108,
+      "losses": 42,
+      "ties": 30,
+      "raters": 18
+    },
+    {
+      "pair": "jagarupa_vs_canva",
+      "winRate": 0.58,
+      "ciLow": 0.49,
+      "ciHigh": 0.66,
+      "wins": 82,
+      "losses": 60,
+      "ties": 38,
+      "raters": 18
+    },
+    {
+      "pair": "raw_vs_canva",
+      "winRate": 0.36,
+      "ciLow": 0.28,
+      "ciHigh": 0.45,
+      "wins": 50,
+      "losses": 89,
+      "ties": 41,
+      "raters": 18
+    }
+  ],
+  "detectability": [
+    {
+      "arm": "jagarupa",
+      "looksAiShare": 0.31,
+      "n": 360
+    },
+    {
+      "arm": "raw",
+      "looksAiShare": 0.74,
+      "n": 360
+    },
+    {
+      "arm": "canva",
+      "looksAiShare": 0.42,
+      "n": 360
+    }
+  ],
+  "judge": {
+    "deployment": "vision-judge",
+    "effort": "high",
+    "promptVersion": "eval-judge.v1",
+    "foundryEvaluatorModel": "kb-model",
+    "foundryFallback": true
+  },
+  "counts": {
+    "skipped": 0,
+    "unjudged": 1,
+    "falseRefusals": 0
+  },
+  "calibrationVersions": [
+    "1.1.0"
+  ]
+}

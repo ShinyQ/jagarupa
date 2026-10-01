@@ -141,7 +141,7 @@ class RulesHookImpl:
         self, ctx: TenantContext, brief: Any, brand: BrandContext | None
     ) -> list[PrecheckFinding]:
         rules = await self.resolve(ctx, brand, brief)
-        with rules_span("precheck", ctx, jagarupa__rules__stage="precheck") as span:
+        with rules_span("precheck", ctx, jagarupa__stage="precheck") as span:
             result = evaluate_stage(
                 rules, "precheck", brief=brief, brand=brand, at=rules.evaluation_date
             )
@@ -154,7 +154,7 @@ class RulesHookImpl:
     ) -> CopyRules:
         rules = await self._rules_for(ctx, brand, brief)
         texts = copy_texts(copy) if copy is not None else {}
-        with rules_span("copy_checks", ctx, jagarupa__rules__stage="copy") as span:
+        with rules_span("copy_checks", ctx, jagarupa__stage="copy") as span:
             result = evaluate_stage(
                 rules, "copy", brief=brief, brand=brand, texts=texts, at=self.today()
             )
@@ -180,7 +180,7 @@ class RulesHookImpl:
         stage: str,
     ) -> CopyRules:
         rules = await self._rules_for(ctx, brand, brief)
-        with rules_span("text_checks", ctx, jagarupa__rules__stage=stage) as span:
+        with rules_span("text_checks", ctx, jagarupa__stage=stage) as span:
             result = evaluate_stage(
                 rules, stage, brief=brief, brand=brand, texts=dict(texts), at=self.today()
             )
@@ -200,7 +200,7 @@ class RulesHookImpl:
         field `transcript`; category from the brand, else the product.
         Raises `RULES_UNAVAILABLE` when packs cannot load (the caller fails closed)."""
         rules = await self.resolve(ctx, brand, None, category=product_category)
-        with rules_span("scan_text", ctx, jagarupa__rules__stage="precheck") as span:
+        with rules_span("scan_text", ctx, jagarupa__stage="precheck") as span:
             result = evaluate_stage(
                 rules,
                 "precheck",

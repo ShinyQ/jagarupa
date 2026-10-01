@@ -22,6 +22,7 @@ import httpx
 from opentelemetry import metrics, propagate, trace
 
 from app.mcp_client.hash_check import matches_contract
+from app.telemetry.spans import canonical_attributes
 
 if TYPE_CHECKING:
     from app.mcp_client.token_issuer import TenantTokenIssuer
@@ -58,15 +59,13 @@ class McpUnavailable(Exception):
 
 
 def mcp_attrs(**attrs: Any) -> dict[str, Any]:
-    out: dict[str, Any] = {}
+    named: dict[str, Any] = {}
     for key, value in attrs.items():
         name = key.replace("__", ".")
         if name not in MCP_ATTRS:
             raise ValueError(f"span attribute {name!r} is not allowed")
-        if value is None:
-            continue
-        out[f"jagarupa.{name}"] = value if isinstance(value, bool | int | float) else str(value)
-    return out
+        named[f"jagarupa.{name}"] = value
+    return canonical_attributes(named)
 
 
 @contextmanager

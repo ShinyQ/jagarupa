@@ -232,7 +232,7 @@ class PlaybookRetriever:
             stage=stage,
             knowledge_base=self.knowledge_base,
             effort="minimal",
-            rule_ids=len(rule_ids),
+            rule_count=len(rule_ids),
         ) as current:
             try:
                 guidance = await asyncio.wait_for(

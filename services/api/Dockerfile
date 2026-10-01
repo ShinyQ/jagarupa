@@ -29,6 +29,10 @@ RUN mkdir -p /opt/models \
     && python -m scripts.fetch_segmenter_models \
     && chown -R app:app /opt/models
 
+# 016: git SHA of this image (azure.yaml buildArgs from JR_IMAGE_TAG); keys the post-deploy eval gate.
+ARG CODE_VERSION=""
+ENV CODE_VERSION=${CODE_VERSION}
+
 USER app
 
 EXPOSE 8000

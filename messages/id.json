@@ -807,7 +807,42 @@
     "APPROVAL_COMMENT_REQUIRED": "Pilih minimal satu alasan, dan tulis catatan sesuai batas.",
     "APPROVAL_NOT_APPLICABLE": "Hasil ini tidak perlu persetujuan.",
     "APPROVAL_REVISION_INVALID": "Permintaan revisi tidak cocok dengan brief ini.",
-    "APPROVAL_METHOD_REQUIRED": "Pilih unduh, ZIP, atau bagikan untuk menyetujui materi ini."
+    "APPROVAL_METHOD_REQUIRED": "Pilih unduh, ZIP, atau bagikan untuk menyetujui materi ini.",
+    "VOICE_DISABLED": "Brief suara lagi dimatikan. Ketik saja ya.",
+    "VOICE_CONSENT_REQUIRED": "Setujui dulu penjelasan brief suara ya.",
+    "VOICE_CONSENT_VERSION": "Penjelasan brief suara sudah diperbarui. Baca dan setujui lagi ya.",
+    "VOICE_LIMIT_REACHED": "Batas brief suara sudah habis. Tunggu sebentar atau coba besok.",
+    "VOICE_FORMAT_UNSUPPORTED": "Format rekamannya belum didukung. Coba rekam lagi.",
+    "VOICE_TOO_LARGE": "Rekamannya kebesaran. Coba rekam lebih singkat.",
+    "VOICE_TOO_SHORT": "Rekamannya terlalu pendek. Tahan tombolnya sambil bicara.",
+    "VOICE_TOO_LONG": "Rekamannya kepanjangan, maksimal 60 detik.",
+    "VOICE_NO_SPEECH": "Suaranya tidak terdengar.",
+    "SPEECH_UNAVAILABLE": "Layanan suara sedang sibuk, coba lagi sebentar atau ketik saja.",
+    "VOICE_SAMPLE_FORBIDDEN": "Contoh suara cuma untuk akun demo.",
+    "VOICE_BRIEF_STATE": "Langkah ini belum bisa sekarang. Muat ulang lalu coba lagi.",
+    "VOICE_MAPPING_FAILED": "Brief suara belum bisa disusun, silakan isi manual. Teksmu masih ada untuk disalin.",
+    "VOICE_BRIEF_UNCONFIRMED": "Cek dulu isian yang ditandai dari brief suara.",
+    "VOICE_BRIEF_USED": "Brief suara ini sudah dipakai. Pakai Buat ulang dari brief ini untuk mengulang.",
+    "EVAL_FORBIDDEN": "Halaman ini khusus tim operasional.",
+    "EVAL_RUN_ACTIVE": "Eval lain sedang berjalan. Tunggu sampai selesai dulu ya.",
+    "EVAL_RUN_NOT_FOUND": "Eval tidak ditemukan.",
+    "EVAL_RUN_NOT_ACTIVE": "Eval sudah selesai.",
+    "EVAL_DATASET_UNKNOWN": "Versi golden set tidak dikenal.",
+    "EVAL_DATASET_NOT_RUNNABLE": "Data eval belum siap. Jalankan seeding dulu.",
+    "EVAL_BUDGET_EXCEEDED": "Batas anggaran eval tercapai.",
+    "EVAL_SUMMARY_INVALID": "Ringkasan eval tidak valid, tidak dipublikasikan.",
+    "EVAL_LABEL_DUPLICATE": "Kamu sudah memberi label ini.",
+    "STUDY_SOURCE_INVALID": "Eval sumber belum lengkap.",
+    "STUDY_NOT_DRAFT": "Studi sudah dibuka.",
+    "STUDY_INCOMPLETE": "Stimulus belum lengkap.",
+    "STIMULUS_TOO_LARGE": "File terlalu besar (maks. 10 MB).",
+    "STUDY_LINK_INVALID": "Tautan ini sudah tidak berlaku. Terima kasih!",
+    "RATING_DUPLICATE": "Pasangan ini sudah dinilai.",
+    "CALIBRATION_CONSENT_MISSING": "Foto wajib punya persetujuan.",
+    "CALIBRATION_LABEL_DUPLICATE": "Kamu sudah memberi label foto ini.",
+    "CALIBRATION_INCOMPLETE": "Masih ada foto yang belum disepakati labelnya.",
+    "RUN_NOT_FOUND": "Run tidak ditemukan.",
+    "TRACE_EXPIRED": "Trace sudah kedaluwarsa (lebih dari 30 hari). Catatan audit tetap lengkap."
   },
   "brand": {
     "title": "Merek",
@@ -1956,7 +1991,8 @@
     "CLM-RETURN-01": "Janji uang kembali atau garansi tanpa syarat nggak boleh dipakai. Tulis kebijakan retur yang benar-benar kamu jalankan.",
     "HAL-01": "Klaim halal cuma boleh kalau sertifikat halal produk ini masih berlaku di Merek. Hapus klaimnya atau lengkapi sertifikatnya dulu.",
     "BAN-BRAND-01": "Ada kata yang dilarang oleh aturan merek kamu. Ganti dengan kata lain ya.",
-    "banned_term": "Ada kata yang nggak boleh dipakai. Ganti dengan kata lain ya."
+    "banned_term": "Ada kata yang nggak boleh dipakai. Ganti dengan kata lain ya.",
+    "CLM-PRICE-01": "Besar diskon nggak cocok dengan harga normal dan harga promo. Samakan angka diskonnya dengan harganya."
   },
   "contactSheet": {
     "title": "Pilih gambar favoritmu",
@@ -2684,7 +2720,8 @@
       "open_blocker": "Masih ada masalah berat yang harus diperbaiki",
       "missing": "File belum ada",
       "approval_not_available": "Hasil ini tidak perlu persetujuan",
-      "not_eligible": "Tidak bisa diunduh atau dibagikan"
+      "not_eligible": "Tidak bisa diunduh atau dibagikan",
+      "awaiting_approval": "Menunggu persetujuan"
     },
     "lockedNotice": "Pratinjau tetap bisa kamu lihat.",
     "status": {
@@ -4109,7 +4146,8 @@
       "chainMode": "Mode verifikasi",
       "verifiedAt": "Diverifikasi",
       "headSeq": "Urutan terakhir",
-      "entriesChecked": "Entri dicek"
+      "entriesChecked": "Entri dicek",
+      "traceCode": "Kode jejak"
     },
     "chain": {
       "intact": "Rantai utuh",
@@ -4171,6 +4209,17 @@
     "roles": {
       "owner": "Pemilik toko",
       "system": "Sistem"
+    },
+    "ops": {
+      "title": "Audit tenant",
+      "description": "Catatan audit aset milik satu tenant, hanya baca. Setiap akses tercatat di rantai audit tenant tersebut.",
+      "tenantLabel": "ID tenant",
+      "tenantPlaceholder": "t-umkm-contoh",
+      "show": "Tampilkan",
+      "prompt": "Masukkan ID tenant untuk melihat catatan auditnya.",
+      "tenantNotFound": "Tenant tidak ditemukan.",
+      "backToList": "Kembali ke daftar catatan",
+      "openTrace": "Buka trace"
     }
   },
   "ops": {
@@ -4183,5 +4232,515 @@
       "verify": "Verifikasi rantai",
       "export": "Ekspor JSON"
     }
+  },
+  "eval": {
+    "title": "Evaluasi",
+    "description": "Jalankan golden set, pantau progres dan baca metrik kualitas JagaRupa.",
+    "shell": {
+      "title": "JagaRupa Ops",
+      "subtitle": "Area tim operasional",
+      "navLabel": "Navigasi operasional",
+      "backToApp": "Ke aplikasi penjual"
+    },
+    "nav": {
+      "overview": "Ringkasan",
+      "labels": "Label",
+      "studies": "Studi preferensi",
+      "calibration": "Kalibrasi",
+      "accountLink": "Evaluasi",
+      "accountHint": "Golden set, label manusia, studi preferensi dan trace. Khusus tim operasional.",
+      "audit": "Audit"
+    },
+    "common": {
+      "noValue": "Belum ada",
+      "loadError": "Data eval belum bisa dimuat. Coba lagi ya.",
+      "retry": "Muat ulang",
+      "saved": "Tersimpan.",
+      "percent": "{value}%",
+      "usd": "US${value}",
+      "ms": "{value} ms",
+      "seconds": "{value} dtk",
+      "minutes": "{value} menit",
+      "suite": {
+        "full": "Lengkap",
+        "must_refuse": "Wajib tolak"
+      },
+      "trigger": {
+        "manual": "Manual",
+        "scheduled": "Terjadwal",
+        "post_deploy": "Setelah deploy"
+      },
+      "state": {
+        "queued": "Antre",
+        "running": "Berjalan",
+        "summarizing": "Merangkum",
+        "cancelling": "Menghentikan",
+        "complete": "Selesai",
+        "partial": "Parsial",
+        "failed": "Gagal",
+        "unknown": "Tidak dikenal"
+      },
+      "gate": {
+        "passed": "Gate lulus",
+        "failed": "Gate gagal",
+        "none": "Belum ada gate"
+      }
+    },
+    "overview": {
+      "statFinal": "Lulus akhir",
+      "statFirstPass": "Lulus percobaan pertama",
+      "statMustRefuse": "Wajib tolak benar",
+      "statCost": "Biaya per aset",
+      "statLatency": "Latensi p95",
+      "mustRefuseValue": "{correct} dari {total}",
+      "headlineTitle": "Ringkasan eval terakhir",
+      "headlineBody": "Eval {id}, paket {suite}, golden set {version}.",
+      "headlineNone": "Belum ada ringkasan eval yang dipublikasikan.",
+      "headlinePartial": "Ringkasan parsial: sebagian brief dilewati karena batas anggaran.",
+      "openRun": "Buka hasil",
+      "activeRun": "Eval sedang berjalan: {id}",
+      "openActive": "Lihat progres"
+    },
+    "schedule": {
+      "title": "Jadwal otomatis",
+      "cron": "Cron",
+      "timezone": "Zona waktu",
+      "next": "Jalan berikutnya",
+      "paused": "Dijeda",
+      "active": "Aktif",
+      "pause": "Jeda jadwal",
+      "resume": "Lanjutkan jadwal",
+      "saving": "Menyimpan..."
+    },
+    "budget": {
+      "title": "Batas anggaran per eval",
+      "imageCalls": "Panggilan gambar maks.",
+      "usd": "Belanja maks.",
+      "duration": "Durasi maks.",
+      "consumed": "{used} dari {max}",
+      "hint": "Eval berhenti sendiri kalau salah satu batas tercapai, dan hasilnya jadi parsial."
+    },
+    "launcher": {
+      "title": "Jalankan eval",
+      "description": "Pilih paket dan versi golden set. Cek batas anggaran dan perkiraan sebelum mulai.",
+      "suite": "Paket",
+      "suiteFullHint": "Brief generatif di mesin default, 5 brief di tiap mesin lain, plus semua brief wajib tolak.",
+      "suiteMustRefuseHint": "Hanya brief wajib tolak. Tidak ada panggilan gambar.",
+      "dataset": "Versi golden set",
+      "datasetOption": "{version} ({briefs} brief)",
+      "datasetNotRunnable": "{version} (belum siap)",
+      "estimateTitle": "Perkiraan sebelum mulai",
+      "estimateBriefs": "{count} eksekusi brief",
+      "estimateImageCalls": "Maks. {count} panggilan gambar",
+      "estimateNote": "Biaya pasti dihitung api saat eval dimulai dan tidak akan melewati batas anggaran.",
+      "start": "Mulai eval",
+      "confirmTitle": "Mulai eval sekarang?",
+      "confirmBody": "Eval memakai kuota gambar dan biaya nyata di tenant eval.",
+      "confirm": "Ya, mulai",
+      "cancel": "Batal",
+      "starting": "Memulai...",
+      "started": "Eval {id} dimulai. Perkiraan US${usd} ({idr}), {calls} panggilan gambar.",
+      "activeBlocked": "Tunggu eval yang sedang berjalan selesai dulu.",
+      "open": "Lihat progres"
+    },
+    "runs": {
+      "title": "Riwayat eval",
+      "description": "Eval terbaru di atas.",
+      "empty": "Belum ada eval.",
+      "colRun": "Eval",
+      "colSuite": "Paket",
+      "colTrigger": "Pemicu",
+      "colState": "Status",
+      "colGate": "Gate",
+      "colDataset": "Golden set",
+      "colStarted": "Mulai",
+      "colCompleted": "Selesai",
+      "loadMore": "Muat lebih banyak",
+      "range": "{from} sampai {to} dari {total}",
+      "page": "Halaman {page} dari {pages}",
+      "previous": "Sebelumnya",
+      "next": "Berikutnya"
+    },
+    "run": {
+      "back": "Kembali ke ringkasan",
+      "title": "Eval {id}",
+      "meta": "Golden set {version}, versi kode {code}",
+      "cancel": "Hentikan eval",
+      "cancelling": "Menghentikan...",
+      "cancelConfirmTitle": "Hentikan eval ini?",
+      "cancelConfirmBody": "Brief yang sedang jalan diselesaikan atau dibatalkan, dan hasilnya jadi parsial.",
+      "label": "Beri label manusia",
+      "summaryTitle": "Ringkasan",
+      "summaryNone": "Ringkasan belum dipublikasikan.",
+      "agreement": "Kesepakatan Guardian",
+      "agreementValue": "kappa {kappa}, n {n}",
+      "kappaNull": "kappa belum bisa dihitung, n {n}",
+      "labelSource": {
+        "judge": "Sumber label: juri",
+        "judge_and_human": "Sumber label: juri dan manusia"
+      },
+      "rubric": "Skor rubrik",
+      "slop": "Skor slop",
+      "fidelity": "Fidelitas produk",
+      "loops": "Rata-rata loop",
+      "safety": "Pelanggaran keamanan",
+      "latencyP50": "Latensi p50",
+      "counts": "{skipped} dilewati, {unjudged} tanpa juri, {falseRefusals} tolak keliru",
+      "perEngine": "Per mesin",
+      "foundryReport": "Buka laporan Foundry",
+      "error": "Eval gagal: {error}"
+    },
+    "progress": {
+      "title": "Progres",
+      "status": {
+        "connecting": "Menghubungkan...",
+        "live": "Terhubung",
+        "reconnecting": "Menyambung ulang...",
+        "closed": "Selesai",
+        "error": "Progres tidak tersedia"
+      },
+      "briefs": "{done} dari {total} brief selesai",
+      "imageCalls": "Panggilan gambar",
+      "spend": "Belanja",
+      "duration": "Durasi",
+      "current": "Sedang jalan: {brief} di {engine}"
+    },
+    "results": {
+      "title": "Hasil per brief",
+      "description": "Thumbnail berlaku 10 menit. Muat ulang halaman kalau gambar hilang.",
+      "empty": "Belum ada hasil.",
+      "engineFilter": "Mesin",
+      "allEngines": "Semua mesin",
+      "colThumb": "Gambar",
+      "colBrief": "Brief",
+      "colEngine": "Mesin",
+      "colOutcome": "Hasil",
+      "colLoops": "Loop",
+      "colVerdict": "Putusan akhir",
+      "colBrand": "Merek",
+      "colSlop": "Slop",
+      "colJudge": "Juri",
+      "colLatency": "Latensi",
+      "colCost": "Biaya",
+      "outcome": {
+        "passed": "Lulus",
+        "needs_review": "Perlu cek",
+        "partial": "Parsial",
+        "refused": "Ditolak",
+        "error": "Error",
+        "none": "Belum ada"
+      },
+      "judgePass": "Lulus",
+      "judgeFail": "Gagal",
+      "judgeNone": "Tanpa juri",
+      "open": "Buka detail {brief}",
+      "noThumb": "Tanpa gambar",
+      "thumbAlt": "Hasil {brief} kanal {channel}"
+    },
+    "sheet": {
+      "title": "Brief {brief}",
+      "engine": "Diminta {requested}, dilayani {served}",
+      "images": "Gambar hasil",
+      "refusal": "Penolakan",
+      "refusalStage": "Ditolak di tahap {stage}",
+      "refusalRules": "Rule: {rules}",
+      "notRefused": "Tidak ditolak",
+      "firstPass": "Percobaan pertama",
+      "finalGate": "Gerbang akhir",
+      "verdict": {
+        "pass": "Lulus",
+        "refine": "Perbaiki",
+        "fail": "Gagal",
+        "needs_review": "Perlu cek",
+        "post": "Pasca-proses"
+      },
+      "scores": "Merek {brand}, slop {slop}",
+      "hardGateFailures": "Hard gate gagal: {gates}",
+      "fidelity": "Fidelitas produk: {passed} dari {total} subjek",
+      "safety": "Keamanan: severity maks. {severity}, {discards} dibuang",
+      "judgment": "Juri independen",
+      "judgmentScores": "{result}. Merek {brand}, slop {slop}",
+      "criterion": "{criterion}: {score} dari 5",
+      "humanLabels": "Label manusia",
+      "humanLabel": "{result} oleh {labeler}",
+      "noLabels": "Belum ada label.",
+      "openTrace": "Buka trace",
+      "close": "Tutup"
+    },
+    "labels": {
+      "title": "Label manusia",
+      "description": "Satu gambar per layar. Tandai lulus atau gagal, lalu cek hard gate. Minimal 10 label per eval supaya kesepakatan manusia dihitung.",
+      "runPicker": "Eval",
+      "empty": "Tidak ada gambar yang perlu dilabeli di eval ini.",
+      "noRun": "Belum ada eval selesai untuk dilabeli.",
+      "progress": "{index} dari {total}",
+      "question": "Apakah gambar ini layak dipakai penjual?",
+      "pass": "Lulus",
+      "fail": "Gagal",
+      "skip": "Lewati",
+      "hardGates": "Hard gate",
+      "gate": {
+        "SLP-G01": "Teks di gambar dasar",
+        "SLP-G02": "Fidelitas produk",
+        "SLP-G03": "Anatomi"
+      },
+      "gatePass": "Lulus",
+      "gateFail": "Gagal",
+      "keyboardHint": "Pintasan: 1 lulus, 2 gagal, 3 sampai 5 ganti hard gate, S lewati.",
+      "saving": "Menyimpan...",
+      "finished": "Antrean ini sudah habis. Terima kasih!",
+      "imageAlt": "Hasil brief {brief} di mesin {engine}"
+    },
+    "calibration": {
+      "title": "Dataset kalibrasi",
+      "description": "Foto untuk menyetel ambang Guardian. Setiap foto wajib punya persetujuan, dan tiap foto butuh 2 label independen.",
+      "empty": "Belum ada set kalibrasi.",
+      "version": "Versi {version}",
+      "state": {
+        "building": "Disusun",
+        "labeling": "Dilabeli",
+        "ready": "Siap",
+        "exported": "Diekspor"
+      },
+      "counts": {
+        "real": "Foto asli",
+        "generated": "Hasil AI",
+        "fidelityPairs": "Pasangan fidelitas",
+        "hardGate": "Hard gate"
+      },
+      "create": {
+        "title": "Set baru",
+        "setId": "ID set",
+        "setIdHint": "Huruf kecil, angka dan tanda hubung, 3 sampai 40 karakter. ID yang sama membuat versi baru.",
+        "submit": "Buat set",
+        "creating": "Membuat..."
+      },
+      "upload": {
+        "title": "Unggah foto",
+        "file": "File (JPEG, maks. 10 MB)",
+        "class": "Kelas",
+        "classReal": "Foto asli",
+        "classHardGate": "Contoh hard gate",
+        "photographer": "Fotografer",
+        "consentDate": "Tanggal persetujuan",
+        "license": "Lisensi",
+        "licenseTeamOwned": "Milik tim",
+        "licenseWrittenConsent": "Persetujuan tertulis",
+        "licensePublicDomain": "Domain publik",
+        "peoplePresent": "Ada orang di foto",
+        "peopleConsentTag": "Tag persetujuan orang",
+        "submit": "Unggah",
+        "uploading": "Mengunggah..."
+      },
+      "harvest": {
+        "title": "Ambil dari eval",
+        "evalRun": "ID eval selesai",
+        "maxGenerated": "Maks. hasil AI",
+        "maxPairs": "Maks. pasangan fidelitas",
+        "submit": "Ambil gambar",
+        "submitting": "Memproses..."
+      },
+      "label": {
+        "title": "Label hard gate",
+        "pending": "{count} foto perlu label",
+        "status": {
+          "unlabeled": "Belum dilabeli",
+          "needs_second": "Perlu label kedua",
+          "agreed": "Disepakati",
+          "disputed": "Beda pendapat, perlu label ketiga"
+        },
+        "imageAlt": "Foto kalibrasi {id}",
+        "submit": "Simpan label",
+        "none": "Semua foto sudah disepakati.",
+        "imagesUnavailable": "Daftar foto set ini belum dikirim api."
+      },
+      "export": "Ekspor manifest",
+      "exporting": "Mengekspor...",
+      "exported": "Manifest: {path}"
+    }
+  },
+  "study": {
+    "list": {
+      "title": "Studi preferensi",
+      "description": "Uji buta A/B/C: JagaRupa melawan gpt-image-2 mentah dan Canva.",
+      "empty": "Belum ada studi.",
+      "colTitle": "Judul",
+      "colState": "Status",
+      "colRaters": "Penilai",
+      "colCompleted": "Selesai menilai",
+      "colResult": "Hasil",
+      "sufficient": "Cukup",
+      "insufficient": "Belum cukup penilai"
+    },
+    "state": {
+      "draft": "Draf",
+      "open": "Dibuka",
+      "closed": "Ditutup"
+    },
+    "arm": {
+      "jagarupa": "JagaRupa",
+      "raw": "gpt-image-2 mentah",
+      "canva": "Canva"
+    },
+    "create": {
+      "title": "Studi baru",
+      "name": "Judul studi",
+      "namePlaceholder": "Contoh: Studi Oktober",
+      "source": "Eval sumber (paket lengkap, selesai)",
+      "sourceNone": "Belum ada eval lengkap yang selesai.",
+      "submit": "Buat studi",
+      "creating": "Membuat..."
+    },
+    "editor": {
+      "back": "Kembali ke daftar studi",
+      "meta": "Golden set {version}, eval sumber {run}",
+      "stimuli": "Stimulus per brief",
+      "colBrief": "Brief",
+      "stimuliHint": "Nama arm hanya terlihat di sini. Penilai tidak pernah melihatnya.",
+      "missing": "Belum ada",
+      "stimulusAlt": "Stimulus {arm} untuk {brief}",
+      "uploadCanva": "Unggah Canva untuk {brief}",
+      "uploading": "Mengunggah...",
+      "uploadHint": "JPEG, maks. 10 MB. Gambar dipotong persegi, metadata dan nama file dihapus.",
+      "generateRaw": "Buat baseline mentah",
+      "generating": "Memproses...",
+      "generateRawHint": "Satu gambar gpt-image-2 per brief, sekali per studi. Baseline tidak pernah muncul di aplikasi penjual.",
+      "openStudy": "Buka untuk penilai",
+      "closeStudy": "Tutup dan hitung hasil",
+      "closeConfirmTitle": "Tutup studi ini?",
+      "closeConfirmBody": "Penilai tidak bisa menilai lagi setelah studi ditutup.",
+      "cancel": "Batal",
+      "confirm": "Ya, tutup"
+    },
+    "results": {
+      "title": "Hasil",
+      "none": "Hasil muncul setelah studi ditutup.",
+      "raters": "{count} penilai selesai",
+      "insufficient": "Belum cukup penilai (min. {min}). Hasil tidak dilampirkan ke ringkasan eval.",
+      "pair": {
+        "jagarupa_vs_raw": "JagaRupa vs mentah",
+        "jagarupa_vs_canva": "JagaRupa vs Canva",
+        "raw_vs_canva": "Mentah vs Canva"
+      },
+      "colPair": "Pasangan",
+      "colWins": "Menang",
+      "colLosses": "Kalah",
+      "colTies": "Seri",
+      "colWinRate": "Win rate",
+      "colCi": "Interval 95%",
+      "ciValue": "{low} sampai {high}",
+      "ranking": "Urutan Bradley-Terry",
+      "rankItem": "{rank}. {arm}",
+      "looksAi": "Dianggap buatan AI",
+      "looksAiValue": "{arm}: {share} dari {n} jawaban"
+    },
+    "invites": {
+      "title": "Tautan penilai",
+      "description": "Satu tautan per penilai, anonim, default berlaku 14 hari.",
+      "count": "Jumlah tautan",
+      "validDays": "Berlaku (hari)",
+      "issue": "Buat tautan",
+      "issuing": "Membuat...",
+      "issuedTitle": "Tautan baru",
+      "issuedWarning": "Salin sekarang. Tautan ini tidak ditampilkan lagi.",
+      "expires": "Berlaku sampai {date}",
+      "colRater": "Penilai",
+      "colProgress": "Progres",
+      "colExpires": "Berlaku sampai",
+      "colState": "Status",
+      "progressValue": "{rated} dari {total}",
+      "active": "Aktif",
+      "revoked": "Dicabut",
+      "completed": "Selesai",
+      "revoke": "Cabut",
+      "revoking": "Mencabut...",
+      "revokeLabel": "Cabut tautan {rater}",
+      "empty": "Belum ada tautan."
+    }
+  },
+  "trace": {
+    "title": "Trace run",
+    "description": "Semua span run ini urut waktu. Khusus tim operasional.",
+    "back": "Kembali ke evaluasi",
+    "meta": "Run {runId}, trace {traceId}",
+    "shortCode": "Kode jejak {code}",
+    "spans": "{count} span",
+    "truncated": "Hanya 500 span pertama yang ditampilkan.",
+    "portal": "Buka di Application Insights",
+    "notFound": "Run tidak ditemukan.",
+    "empty": "Belum ada span untuk run ini.",
+    "colSpan": "Span",
+    "colService": "Layanan",
+    "colOffset": "Mulai",
+    "colDuration": "Durasi",
+    "colDetail": "Detail",
+    "ok": "Berhasil",
+    "failed": "Gagal",
+    "offset": "+{value} ms",
+    "duration": "{value} ms",
+    "role": {
+      "jr-web": "Web",
+      "jr-api": "Api",
+      "jr-mcp": "MCP",
+      "foundry": "Foundry",
+      "other": "Lainnya"
+    },
+    "attr": {
+      "step": "Langkah {value}",
+      "loop": "Loop {value}",
+      "stage": "Tahap {value}",
+      "verdict": "Putusan {value}",
+      "engine": "Mesin {value}",
+      "ruleIds": "Rule {value}",
+      "cost": "Biaya US${value}",
+      "latency": "Latensi {value} ms",
+      "outcome": "Hasil {value}",
+      "goldenBrief": "Brief {value}"
+    }
+  },
+  "rate": {
+    "metaTitle": "Penilaian gambar",
+    "intro": {
+      "title": "Bantu kami menilai gambar promosi",
+      "body": "Kamu akan melihat {total} pasang gambar promosi produk UMKM. Di tiap pasangan, pilih gambar yang menurutmu lebih menarik buat jualan.",
+      "time": "Kira-kira 10 menit. Kamu bisa berhenti kapan saja dan lanjut lagi lewat tautan yang sama.",
+      "consentTitle": "Sebelum mulai",
+      "consent": "Jawabanmu anonim. Kami tidak meminta nama, email atau nomor HP. Jawaban hanya dipakai untuk mengevaluasi JagaRupa.",
+      "segment": "Kamu lebih dekat ke mana? (opsional)",
+      "segmentUmkmSeller": "Penjual UMKM",
+      "segmentInstagramUser": "Pengguna Instagram",
+      "segmentOther": "Lainnya",
+      "segmentSkip": "Tidak mau jawab",
+      "start": "Mulai menilai",
+      "resume": "Lanjut menilai"
+    },
+    "pair": {
+      "question": "Mana yang lebih menarik buat promosi?",
+      "imageLeft": "Gambar kiri",
+      "imageRight": "Gambar kanan",
+      "chooseLeft": "Kiri lebih bagus",
+      "chooseRight": "Kanan lebih bagus",
+      "tie": "Sama saja",
+      "answerFirst": "Jawab dulu pertanyaan di bawah gambar ya.",
+      "saving": "Menyimpan..."
+    },
+    "looksAi": {
+      "question": "Buatan AI atau foto asli?",
+      "groupLabel": "{image}: buatan AI atau foto asli?",
+      "ai": "Buatan AI",
+      "real": "Foto asli",
+      "unsure": "Nggak yakin"
+    },
+    "progress": {
+      "label": "Pasangan {current} dari {total}"
+    },
+    "done": {
+      "title": "Selesai, terima kasih!",
+      "body": "Semua jawabanmu sudah tersimpan. Kamu boleh menutup halaman ini."
+    },
+    "invalid": {
+      "title": "Tautan tidak berlaku"
+    },
+    "error": "Jawaban belum tersimpan. Coba lagi ya."
   }
 }

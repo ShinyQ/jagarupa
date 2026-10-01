@@ -91,7 +91,7 @@ async def call_agent(
         except AgentFailed as failed:
             await _usage(state, role, failed)
             raise
-        record_agent(current, result)
+        record_agent(current, result, tenant_id=state.ctx.tenant_id)
     state.record_agent(role, result)
     await _usage(state, role, result)
     return result

@@ -90,6 +90,9 @@ Guardrail policy name: `jr-guardrail` (attached to every deployment; replicate t
 | Action group | `ag-jr-{env}` | Email/Teams for alerts (doc 08) |
 | Workbook | `wb-jr-{env}` | Brand health + ops dashboard (doc 08) |
 | Budget | `budget-jr-{env}` | Subscription or RG budget with 50/80/100% alerts (doc 09) |
+| Alert rules (016) | `alert-jr-{env}-a<n>-<name>` (per engine: `alert-jr-{env}-a16-image-429-engine-<engine>`) | Rules as data in `infra/monitoring/alert-rules.yaml` (A2, A9, A10, A14, A16 to A23), deployed by `infra/modules/ops/alerts.bicep` to `appi-jr-{env}` and routed to `ag-jr-{env}`; the 002 starter rules and the 011 MCP rules stay explicit in Bicep |
+| Telemetry attribute registry (016) | `contracts/telemetry/telemetry-attributes.v1.yaml` | Canonical `jagarupa.*`, `image.*`, `gen_ai.*` names; alert and workbook queries use only these (deprecated aliases coalesced until 2026-11-15); no tier |
+| Eval tenant and store (016) | tenant `t-jr-eval`; Cosmos `tenants` partition `_platform`; Blob `assets/platform/eval/` | Golden-set eval runs; `platform/eval/runs/` deleted after 365 days by a lifecycle rule |
 
 Pilot network names (VNet, subnets, private endpoints, DNS zones) are defined in [11-security-hardening-for-pilot](11-security-hardening-for-pilot.md) and are not used in `dev`/`demo`.
 
@@ -130,6 +133,22 @@ Pilot network names (VNet, subnets, private endpoints, DNS zones) are defined in
 | `INTERNAL_API_URL`, `API_AUDIENCE` | mcp | Internal tool hop `POST /internal/v1/tools/{tool}` with an `id-jr-mcp` token |
 | `API_TOOL_CALLER_OIDS` | api | Object id of `id-jr-mcp`, the only caller of the internal tool routes |
 
+## Eval and observability app settings (feature 016)
+| Setting | App | Purpose |
+|---|---|---|
+| `EVAL_TENANT_ID` (`t-jr-eval`) | api | Dedicated platform eval tenant; never reachable from a seller or demo session |
+| `EVAL_SCHEDULE_CRON` (`0 2 * * 1`), `EVAL_SCHEDULE_TZ` (`Asia/Jakarta`) | api | Weekly full eval run (in-process scheduler) |
+| `EVAL_MAX_IMAGE_CALLS` (180), `EVAL_MAX_USD` (10), `EVAL_MAX_DURATION_S` (10800) | api | Hard budget caps per eval run |
+| `EVAL_FOUNDRY_ENABLED` (`false`) | api | Optional Foundry evaluation submission |
+| `EVAL_JUDGE_DEPLOYMENT` (`vision-judge`) | api | Independent eval judge (`gpt-6-sol`, effort `high`) |
+| `EVAL_SENSITIVE_DATA` (`false`) | api | Opt the eval tenant into prompt and response capture in spans; off by default |
+| `ENABLE_SENSITIVE_DATA` (`false`) | api | FR-039: prompts and responses never land in spans in `dev` (was `true` before 016) |
+| `CODE_VERSION` | api | Git SHA of the image, baked at build time (`azure.yaml` build arg from `JR_IMAGE_TAG`); keys the post-deploy eval gate `eg-<sha>` |
+| `LOG_ANALYTICS_WORKSPACE_ID` | api | Workspace (customer) id GUID of `log-jr-{env}` for the operator trace view (`id-jr-api` has Log Analytics Reader, row A14) |
+| `APPLICATIONINSIGHTS_RESOURCE_ID` | api | ARM id of `appi-jr-{env}`, used only to build the Azure portal link of the operator trace view |
+| `PLATFORM_OPS_ALLOWLIST` | web, api | Comma list of Entra object ids or user ids allowed into the operator area `/ops` (eval, studies, calibration, traces); empty disables it; never a demo session |
+| `OTEL_SERVICE_NAME` (`jr-web`, `jr-api`, `jr-mcp`) | web, api, mcp | `cloud_RoleName` in App Insights |
+
 ## azd environment values (feature 002)
 | Value | Default | Purpose |
 |---|---|---|
@@ -145,6 +164,7 @@ Pilot network names (VNet, subnets, private endpoints, DNS zones) are defined in
 | `JR_BUDGET_AMOUNT` | `150` (USD) | Monthly `budget-jr-{env}` amount |
 | `JR_DEMO_LOGIN_ENABLED` | `true` | Becomes `DEMO_LOGIN_ENABLED` on web and api |
 | `JR_RUN_GLOBAL_CONCURRENCY` | `2` | Becomes `RUN_GLOBAL_CONCURRENCY` |
+| `JR_PLATFORM_OPS_ALLOWLIST` | empty | 016: becomes `PLATFORM_OPS_ALLOWLIST` on web and api (operator area) |
 | `JR_REMOTE_BUILD` | unset | `true` builds images in ACR (no local Docker) |
 | `JR_MCP_API_KEY`, `JR_AUTH_SESSION_SECRET` | generated | Written to Key Vault by the preprovision hook; never printed |
 

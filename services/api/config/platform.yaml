@@ -11,6 +11,13 @@ plans:
     maxActiveRuns: 1
     maxQueuedRuns: 3
     grantCredits: 200
+  # 016 eval tenant `t-jr-eval`: one eval brief at a time (background priority in the fair queue);
+  # the eval runner tops the balance up to grantCredits before each eval run (weekly budget).
+  eval:
+    weight: 1
+    maxActiveRuns: 1
+    maxQueuedRuns: 1
+    grantCredits: 200
 
 # Credits per run kind (later kinds add preview 1, final 4 per doc 19).
 runKindPrices:

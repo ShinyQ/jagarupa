@@ -18,7 +18,7 @@ Permission = Literal[
     "brand.write",
 ]
 Locale = Literal["id", "en"]
-Plan = Literal["free", "demo"]
+Plan = Literal["free", "demo", "eval"]
 
 # FR-014: the owner is the only role.
 ROLE_PERMISSIONS: dict[str, tuple[Permission, ...]] = {

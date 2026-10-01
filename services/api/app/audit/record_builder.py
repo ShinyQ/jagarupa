@@ -10,6 +10,7 @@ against the frozen schema before it is sealed.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -28,6 +29,7 @@ RULE_STAGES = ("precheck", "copy", "in_loop", "final")
 EFFORTS = ("low", "medium", "high", "xhigh")
 SEVERITIES = ("BLOCKER", "MAJOR", "MINOR", "INFO")
 OUTCOMES = ("passed", "needs_review", "partial")
+_TRACE_ID = re.compile(r"^[0-9a-f]{32}$")
 
 
 @lru_cache
@@ -318,6 +320,7 @@ def build_record(record_id: str, src: SealInputs) -> dict[str, Any]:
             "outcome": outcome if outcome in OUTCOMES else "needs_review",
             "loopsUsed": int(result.get("loopsUsed") or 0),
             "loopCap": max(1, int(result.get("loopCap") or 1)),
+            **({"traceId": run["traceId"]} if _TRACE_ID.match(run.get("traceId") or "") else {}),
         },
         "brief": {
             "campaignBrief": dict(run.get("input") or {}),

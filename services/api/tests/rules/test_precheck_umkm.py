@@ -121,7 +121,7 @@ async def test_findings_are_explainable(hook):
     findings = await _precheck(hook, case, suite)
     f = next(f for f in findings if f.ruleId == "BPOM-FOOD-01")
     assert f.messageKey == "rules.BPOM-FOOD-01" and f.packId == "reg/bpom-food-id"
-    assert f.packVersion == 1 and f.verified is False and len(f.fingerprint) == 16
+    assert f.packVersion == 2 and f.verified is False and len(f.fingerprint) == 16
     assert f.explanation["seller"]["id"] and f.explanation["seller"]["en"]
     assert "{" not in f.explanation["seller"]["id"]
     again = await _precheck(hook, case, suite)

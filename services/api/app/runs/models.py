@@ -163,6 +163,8 @@ class Run(BaseModel):
     # Feature 006 campaign block (data-model section 1); mutated by the run kind and persisted
     # with run updates and the terminal write, like `image`.
     campaign: dict[str, Any] | None = None
+    # 016: W3C trace id of the admission span (32 lowercase hex); never accepted from requests.
+    traceId: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
     createdAt: str
     startedAt: str | None = None
     endedAt: str | None = None

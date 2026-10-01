@@ -46,4 +46,4 @@ async def test_notes_and_reasons_stay_out_of_audit_and_notifications(aenv, caplo
     notes = await aenv.service.notifications.list(ctx)
     assert notes["items"] and NOTE not in json.dumps(notes) and REASON not in json.dumps(notes)
     assert NOTE not in caplog.text and REASON not in caplog.text
-    assert not {"note", "reason", "comment", "user", "email"} & ALLOWED_ATTRIBUTES
+    assert not {"note", "reason", "comment", "user", "email"} & set(ALLOWED_ATTRIBUTES)

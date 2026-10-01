@@ -82,6 +82,10 @@ jobs:
           node scripts/lint-mcp-schemas.mjs
           node --test scripts/lint-mcp-schemas.test.mjs
 
+      # 016 (FR-035): lib/telemetry/attributes.ts in sync with the telemetry registry.
+      - name: Telemetry attribute constants (web)
+        run: bun scripts/gen-telemetry-attributes.ts --check
+
       - name: Typecheck
         run: bun run typecheck
 
@@ -119,8 +123,18 @@ jobs:
       - name: Ruff
         run: uv run ruff check .
 
-      - name: Contract, tenancy, runs, credits, queue, library, brand, images and campaign tests
-        run: uv run pytest -q tests/contract tests/tenancy tests/runs tests/credits tests/queue tests/library tests/brand tests/images tests/campaign tests/campaign_library tests/mcp_client tests/guardian tests/rules tests/planner tests/approval tests/audit
+      - name: Contract, tenancy, runs, credits, queue, library, brand, images, campaign, eval and telemetry tests
+        run: uv run pytest -q tests/contract tests/tenancy tests/runs tests/credits tests/queue tests/library tests/brand tests/images tests/campaign tests/campaign_library tests/mcp_client tests/guardian tests/rules tests/planner tests/approval tests/audit tests/eval tests/telemetry
+
+      # 016 (FR-033, FR-040): offline must-refuse gate and telemetry standard, no Azure.
+      - name: Eval gate (offline must-refuse)
+        run: uv run python -m scripts.eval_gate_offline
+
+      - name: Telemetry attribute lint
+        run: uv run python -m scripts.lint_telemetry_attributes
+
+      - name: Telemetry attribute constants in sync with the registry
+        run: uv run python -m scripts.gen_telemetry_attributes --check
 
   mcp:
     name: Mcp (ruff, tests)

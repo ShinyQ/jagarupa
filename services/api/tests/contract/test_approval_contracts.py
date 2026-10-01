@@ -51,7 +51,11 @@ def test_workflow_yaml_equals_frozen_state_machine():
 def test_repo_copy_equals_spec_and_is_flat(path):
     if path.name == "audit-entry.v1.schema.json":
         return
-    assert _load(path) == _load(SPEC / path.name)
+    repo_copy = _load(path)
+    if path.name == "asset-audit-record.v1.schema.json":
+        # 016 merged an optional run.traceId (see contracts/eval/patches).
+        repo_copy["properties"]["run"]["properties"].pop("traceId")
+    assert repo_copy == _load(SPEC / path.name)
     text = path.read_text(encoding="utf-8")
     for word in ("anyOf", "oneOf", "allOf"):
         assert f'"{word}"' not in text

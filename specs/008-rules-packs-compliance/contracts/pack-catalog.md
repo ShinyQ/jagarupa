@@ -39,7 +39,7 @@ All packs ship `version: 1`, `verified: false` (advice, not legal clearance), `c
 | HAL-03 | reg/halal-id | BLOCKER | code | delegated 009 (Composer composites from official file); generation constraint "no halal logo" | regenerate | |
 | HAL-04 | reg/halal-id | BLOCKER | text | lexicon `halal_wording` unless valid certificate | rewrite | |
 | HAL-05 | reg/halal-id | MAJOR | code | profile_halal_mandatory (food, beverage, catering, cosmetics; exempt answer tidak_perlu); effective 2026-10-18, notice 60 days; reasons `certification_in_progress`, `product_exempt` | input | |
-| UUPK-01 | global/uupk-id | BLOCKER | text | llm_text (false or misleading statements on price, quality, quantity, composition, usefulness vs product facts) | rewrite | |
+| UUPK-01 | global/uupk-id | BLOCKER | text | lexicon `misleading_guarantee` (016 tighten-only, v2) + llm_text secondary (false or misleading statements on price, quality, quantity, composition, usefulness vs product facts) | rewrite | |
 | UUPK-02 | global/uupk-id | BLOCKER | code | brief_compare (discount and prices match promo) | rewrite | |
 | UUPK-03 | global/uupk-id | MAJOR | text | lexicon `origin_claims` (batik tulis, handmade, asli Bali, organik, eco-friendly; categories extend); reasons `claim_verified_by_seller` | rewrite | |
 | EPI-01 | global/epi-id | MINOR | text | lexicon `superlatives_umkm` (terbaik, paling, no. 1, termurah ...) | rewrite | |

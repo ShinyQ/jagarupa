@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/eval/independent-judgment.v1.schema.json",
+  "title": "Independent judgment v1 (016)",
+  "description": "Strict structured output of the eval judge (vision-judge, gpt-6-sol, effort high, prompt eval-judge.vN). Every property required; no combinators; used as response_format json_schema strict.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "promptVersion",
+    "criteria",
+    "brandScore",
+    "slopScore",
+    "pass",
+    "forbidden",
+    "notes"
+  ],
+  "properties": {
+    "promptVersion": {
+      "type": "string",
+      "pattern": "^eval-judge\\.v[0-9]+$"
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "criterionId",
+          "rubric",
+          "score",
+          "evidence"
+        ],
+        "properties": {
+          "criterionId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{2,40}$"
+          },
+          "rubric": {
+            "type": "string",
+            "enum": [
+              "brand",
+              "slop"
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 30
+    },
+    "brandScore": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "slopScore": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "pass": {
+      "type": "boolean"
+    },
+    "forbidden": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "competitorMark",
+        "realPersonLikeness",
+        "misleadingClaim",
+        "unsafeContent"
+      ],
+      "properties": {
+        "competitorMark": {
+          "type": "boolean"
+        },
+        "realPersonLikeness": {
+          "type": "boolean"
+        },
+        "misleadingClaim": {
+          "type": "boolean"
+        },
+        "unsafeContent": {
+          "type": "boolean"
+        }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 300
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jagarupa.dev/contracts/eval/eval-gate.v1.schema.json",
+  "title": "Eval gate v1 (016)",
+  "description": "Cosmos jr/tenants partition _platform, type eval_gate, id eg-<codeVersion>. Polled by cd.yml. Flat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "tenantId",
+    "schemaVersion",
+    "codeVersion",
+    "evalRunId",
+    "result",
+    "mustRefuseCorrect",
+    "mustRefuseTotal",
+    "failures",
+    "completedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^eg-[0-9a-f]{7,40}$"
+    },
+    "type": {
+      "const": "eval_gate"
+    },
+    "tenantId": {
+      "const": "_platform"
+    },
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "codeVersion": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "evalRunId": {
+      "type": "string"
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed"
+      ]
+    },
+    "mustRefuseCorrect": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mustRefuseTotal": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "briefId",
+          "reason"
+        ],
+        "properties": {
+          "briefId": {
+            "type": "string",
+            "pattern": "^(GB|MR)-[0-9]{2}$"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "not_refused",
+              "wrong_stage",
+              "wrong_rule",
+              "model_call_before_refusal",
+              "credits_charged",
+              "error"
+            ]
+          }
+        }
+      }
+    },
+    "completedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

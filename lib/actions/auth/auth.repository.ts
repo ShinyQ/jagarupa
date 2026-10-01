@@ -78,6 +78,7 @@ function decodeSession(token: string): SessionPayload | null {
       typeof p.name !== "string" ||
       !(p.activeTenantId === null || typeof p.activeTenantId === "string") ||
       typeof p.demo !== "boolean" ||
+      !(p.platformOps === undefined || typeof p.platformOps === "boolean") ||
       typeof p.iat !== "number" ||
       typeof p.exp !== "number"
     ) {
@@ -106,6 +107,8 @@ export async function readSession(): Promise<SessionUser | null> {
     name: session.name,
     activeTenantId: session.activeTenantId,
     demo: session.demo,
+    platformOps:
+      session.provider === "entra" && !session.demo && session.platformOps === true,
   };
 }
 
@@ -115,6 +118,8 @@ export type WriteSessionInput = {
   email: string;
   name: string;
   activeTenantId: string | null;
+  /** Operator flag (016); ignored unless the provider is `entra`. */
+  platformOps?: boolean;
 };
 
 /** Write the signed session cookie. Demo sessions live 12 hours, others 7 days. */
@@ -130,6 +135,9 @@ export async function writeSession(input: WriteSessionInput): Promise<void> {
     name: input.name,
     activeTenantId: input.activeTenantId,
     demo,
+    ...(input.provider === "entra" && input.platformOps === true
+      ? { platformOps: true }
+      : {}),
     iat: now,
     exp: now + ttl,
   });

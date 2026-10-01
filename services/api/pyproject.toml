@@ -48,6 +48,10 @@ dev = [
     "pytest-asyncio>=1.4.0",
     "ruff>=0.16.9",
 ]
+# Local red-team scan only (`scripts/redteam_scan.py`, feature 016); never in the api image.
+redteam = [
+    "azure-ai-evaluation[redteam]>=1.11.0",
+]
 
 [tool.ruff]
 target-version = "py311"

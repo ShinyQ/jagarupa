@@ -39,6 +39,7 @@ from app.guardian.repository import verdict_id
 from app.guardian.telemetry import guardian_span, record_verdict, set_attrs
 from app.guardian.vision.escalation import EscalationInput, should_escalate
 from app.guardian.vision.prompts import CriterionSpec, JudgeRequest, RuleSpec, vision_rules
+from app.telemetry.spans import record_cost, record_text_usage
 
 if TYPE_CHECKING:
     from app.campaign.hooks.base import BrandContext
@@ -112,6 +113,10 @@ class Subject:
     loops_left: bool = True
     generative: bool = True
     previous: dict[str, Any] | None = None
+
+
+def _last(entries: list[dict[str, Any]]) -> dict[str, Any] | None:
+    return entries[-1] if entries else None
 
 
 @dataclass
@@ -516,11 +521,22 @@ class GuardianEngine:
                 jagarupa__judge=result.verdict.judge,
                 jagarupa__borderline=bool(result.verdict.borderline),
                 jagarupa__escalated=result.escalated,
-                jagarupa__hard_gates=len(
-                    [g for g in result.verdict.hardGates or [] if g.result == "fail"]
-                ),
+                jagarupa__hard_gates=[
+                    g.gateId for g in result.verdict.hardGates or [] if g.result == "fail"
+                ],
                 jagarupa__calibration=self.deps.calibration.status,
                 jagarupa__findings=len(result.verdict.findings),
+                jagarupa__rule_ids=sorted({f.ruleId for f in result.verdict.findings if f.ruleId})[
+                    :20
+                ],
+            )
+            record_cost(
+                span,
+                sum(float(u.get("usd") or 0.0) for u in result.doc.get("usage") or []),
+                "estimate",
+                engine=subject.engine_id or None,
+                tenant_id=ctx.tenant_id,
+                metric=False,
             )
         return result
 
@@ -657,10 +673,11 @@ class GuardianEngine:
             t2 = time.monotonic()
             with guardian_span(
                 "vision.first", ctx, run_id=subject.run_id, jagarupa__stage=subject.stage
-            ):
+            ) as judge_span:
                 first = await deps.judges.judge(
                     req, final=False, run_id=subject.run_id, user=ctx.user_id
                 )
+                record_text_usage(judge_span, _last(first.usage), tenant_id=ctx.tenant_id)
             usage.extend(first.usage)
             judges.append(first.info)
             phases.append(
@@ -705,10 +722,11 @@ class GuardianEngine:
                 t3 = time.monotonic()
                 with guardian_span(
                     "vision.final", ctx, run_id=subject.run_id, jagarupa__stage=subject.stage
-                ):
+                ) as judge_span:
                     final = await deps.judges.judge(
                         req, final=True, run_id=subject.run_id, user=ctx.user_id
                     )
+                    record_text_usage(judge_span, _last(final.usage), tenant_id=ctx.tenant_id)
                 usage.extend(final.usage)
                 judges.append(final.info)
                 phases.append(
