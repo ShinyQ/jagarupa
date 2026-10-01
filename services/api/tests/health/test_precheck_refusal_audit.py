@@ -71,8 +71,10 @@ async def test_admission_refusal_is_audited(env, monkeypatch):
     with pytest.raises(JrError) as exc:
         await admission.check(deps, ctx, brief, profile=SimpleNamespace())
     assert exc.value.code == "CLAIM_BLOCKED"
-    assert len(repo.entries) == 1
-    entry = repo.entries[0]
+    # The 010 chain may add its genesis entry first; exactly one refusal entry is written.
+    refused = [e for e in repo.entries if e["action"] == "rules.precheck_refused"]
+    assert len(refused) == 1
+    entry = refused[0]
     assert entry["action"] == "rules.precheck_refused" and entry["target"] == "campaign"
     assert entry["after"]["ruleIds"] == ["HAL-01"] and entry["tenantId"] == "t-umkm-alpha"
     assert "claims" not in str(entry) and "messageKey" not in str(entry)
