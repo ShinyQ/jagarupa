@@ -11,7 +11,6 @@ if TYPE_CHECKING:
     from app.rules.resolve import EffectiveRule, ResolvedRuleSet
 
 _INDEX = re.compile(r"\[\d+\]$")
-BRIEF_TEXT_FIELDS = frozenset({"claims", "facts", "keyMessage", "promo"})
 
 
 def field_category(path: str) -> str:
@@ -48,9 +47,6 @@ class EvalContext:
 
     def texts_for(self, fields: list[str]) -> list[tuple[str, str]]:
         wanted = set(fields)
-        if wanted & BRIEF_TEXT_FIELDS:
-            # Free text scanned as `transcript`: checked like the brief's claim and promo fields.
-            wanted.add("transcript")
         return [(p, t) for p, t in self.texts.items() if t and field_category(p) in wanted]
 
     @property

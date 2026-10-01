@@ -22,7 +22,6 @@ from app.campaign.hooks.base import (
     RulesResolution,
     SaveApprovalHook,
     SaveResult,
-    ScanResult,
 )
 
 HOOK_NAMES: tuple[str, ...] = (
@@ -95,7 +94,6 @@ __all__ = [
     "RulesResolution",
     "SaveApprovalHook",
     "SaveResult",
-    "ScanResult",
     "get",
     "is_registered",
     "register",
