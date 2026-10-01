@@ -238,3 +238,10 @@ Removed by descope (2026-09-30): T066, T067, T068, T069, T070 (approvals, turnar
 
 - Every task keeps tenant identity from `TenantContext`; no task accepts tenant ids from requests.
 - No mock mode; fixtures only feed reducers and the 001 recording double in PR tests.
+
+---
+
+## Phase 13: Convergence
+
+- [ ] T093 [US1] Add the safety events drill-down to runs: expose the deduplicated `(source, runId, subject, severity)` events from `services/api/app/health/reducers/safety.py` through a tenant-scoped, paginated (20/50/100) read (additive `GET /api/v1/brand-health/safety/events` with the same filters, or an additive optional field in the snapshot, reflected in `contracts/health/health-snapshot.v1.schema.json`, `openapi.health.yaml` and `contracts/openapi/api.snapshot.json`), a Server Action in `lib/actions/health/`, and links from `components/health/safety-card.tsx` (per source and severity) to a list whose rows open the seller run detail; add the path to `services/api/tests/tenancy/test_health_cross_tenant.py` and a reducer test for the run listing; Bahasa first copy in `messages/{id,en}.json` per FR-018 (partial)
+- [ ] T094 [P] Create `services/api/scripts/validate_health_config.py` (runnable as `uv run python -m scripts.validate_health_config`, validates `health_metrics.yaml`, `value_model.yaml` and `ops_budget.yaml` against `contracts/health/health-config.v1.schema.json` via `app/health/config.py`, non-zero exit with the failing path on error) and a small test in `services/api/tests/contract/test_health_config.py` that invokes it, per plan: scripts and quickstart step 2 (missing)
