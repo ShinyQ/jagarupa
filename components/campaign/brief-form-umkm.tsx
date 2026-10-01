@@ -57,10 +57,6 @@ const PrecheckPanel = dynamic(() => import("./precheck-panel").then((m) => m.Pre
 // Shown only after a pre-check or a refusal; lazy so the Studio first load stays in budget.
 const PrecheckPanel = dynamic(() => import("./precheck-panel").then((m) => m.PrecheckPanel));
 const RefusalBanner = dynamic(() => import("./refusal-banner").then((m) => m.RefusalBanner));
-const VoiceBriefPanel = dynamic(
-  () => import("./voice/voice-brief-panel").then((m) => m.VoiceBriefPanel),
-  { ssr: false },
-);
 
 const ESTIMATE_DEBOUNCE_MS = 400;
 /** Rules pre-check runs once the brief stops changing for 400 ms (008 T032). */
