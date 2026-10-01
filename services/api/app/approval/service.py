@@ -650,6 +650,11 @@ class ApprovalService:
         marker = {"round": rnd, "assetIds": [a["composedAssetId"] for a in elig.eligible]}
         etag = await self._commit(ctx, {**request, "sealing": marker}, etag)
         request["sealing"] = marker
+        # Requests opened under workflowVersion 1 are approved under the current policy.
+        request["policy"] = {
+            "workflowVersion": self.deps.flow.version,
+            "steps": list(self.deps.flow.policy_steps),
+        }
         decision = await self._decision(ctx, request, APPROVE, to_state, rnd)
         decision.update(method=method, exportTargets=targets[:20])
         at = decision["at"]

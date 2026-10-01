@@ -149,3 +149,20 @@ def test_listing_pack_gate_offers_export_before_approval():
     assert svc._deliver_lock("pending_approval", doc) == "awaiting_approval"
     assert svc._deliver_lock("approved", doc) == "not_eligible"
     assert svc._deliver_lock("approved", {**doc, "approved": True}) is None
+
+
+async def test_v1_pending_request_seals_under_current_policy(aenv):
+    seeded = await aenv.seed()
+    ctx = aenv.ctx()
+    request, etag = await aenv.service.deps.repo.get(ctx, seeded["approvalId"])
+    request["policy"] = {"workflowVersion": 1, "steps": ["seller_decision"]}
+    await aenv.service.deps.repo.replace(ctx, request, etag)
+    view = await aenv.view(TENANT_A, seeded["approvalId"])
+    await aenv.service.decide(
+        ctx,
+        seeded["approvalId"],
+        {"action": "approve_by_export", "method": "download", "etag": view["etag"], "round": 0},
+    )
+    for record in [e for e in aenv.env.audit.entries if e["type"] == "asset_audit_record"]:
+        assert record["request"]["workflowVersion"] == 2
+        assert record["request"]["policySteps"] == ["seller_export_approval"]
