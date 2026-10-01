@@ -377,5 +377,5 @@ Removed by descope (2026-09-30): SC-013.
 - UMKM staff members, membership management screens, and a self-service allowlist editor (operators maintain it as configuration).
 - Banks / enterprise tier, the enterprise console, bank roles and the members screen, Entra External ID and Google sign-in, the bank demo tenant and tenant switching (hard-removed 2026-09-30).
 - The brand health dashboard and approval workflow.
-- WhatsApp integration, voice brief, MCP server and its tools (only the schema lint is delivered).
+- WhatsApp integration, MCP server and its tools (only the schema lint is delivered).
 - Rate limiting of sign-in and demo endpoints beyond the identity providers' own protections (revisit for pilot).

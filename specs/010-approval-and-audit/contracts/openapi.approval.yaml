@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: JagaRupa api, approval and audit surface (010)
-  version: 0.10.0
+  version: 0.10.1
   description: >
     Additive fragment merged into contracts/openapi/api.snapshot.json. Paths are api paths behind the web tier
     (Server Actions via internalFetch); no new BFF Route Handler. Tenant and person come only from the verified caller
@@ -32,7 +32,7 @@ paths:
   /api/v1/approvals/{approvalId}/decisions:
     post:
       operationId: decideApproval
-      summary: Record a seller decision (seller_approve, seller_revise) per the frozen state machine; optimistic concurrency by etag and round; seller_approve seals asset audit records before committing. seller_revise returns a Studio prefill reference. Demo allowed.
+      summary: Record a seller decision (approve_by_export, seller_revise, withdraw) per the frozen state machine; optimistic concurrency by etag and round. There is no separate approve step; approve_by_export (method download, zip or share) is sent by the web export flow (009) when the seller taps download, ZIP or share on a not yet approved result, and seals the asset audit records before committing; the files are delivered only after it succeeds. seller_revise returns a Studio prefill reference. Demo allowed.
       parameters: [{ $ref: "#/components/parameters/UserId" }, { $ref: "#/components/parameters/TenantId" }, { $ref: "#/components/parameters/ApprovalId" }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DecisionRequest" } } } }
       responses:

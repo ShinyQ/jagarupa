@@ -123,16 +123,16 @@ Every item of the plan uses the same style preset, the same pinned style referen
 
 ### User Story 5 - Review and approve each item, with in-app reminders before moments (Priority: P2)
 
-Each finished item goes through the Guardian and arrives as a normal campaign result waiting for Bu Sari's approval (010). The plan screen lists "Siap dicek" items and steps through them one by one; she approves or asks for a revision per item, never in bulk. Before each moment she gets in-app reminders: "11.11 tinggal 14 hari lagi, sudah punya rencana?" when no plan covers it, and "4 promo 11.11 siap dicek, 6 hari lagi" when items still wait for approval.
+Each finished item goes through the Guardian and arrives as a normal campaign result waiting for Bu Sari's approval (010). The plan screen lists "Siap dicek" items and steps through them one by one; she approves each item by downloading or sharing it (010: the explicit download, ZIP or share action is the approval) or asks for a revision per item, never in bulk. Before each moment she gets in-app reminders: "11.11 tinggal 14 hari lagi, sudah punya rencana?" when no plan covers it, and "4 promo 11.11 siap dicek, 6 hari lagi" when items still wait for approval.
 
 **Why this priority**: Human approval is a constitution rule (V); reminders make the plan actually used before the moment, but generation and approval work without them.
 
-**Independent Test**: With one finished plan item on `dev`, verify the item's result is `pending_approval`, the plan shows it under "Siap dicek", approving it through the 010 screen updates the item to "Disetujui", and the reminder job creates exactly one reminder per moment and kind at the configured offsets, visible in the notification list within 10 seconds of creation.
+**Independent Test**: With one finished plan item on `dev`, verify the item's result is `pending_approval`, the plan shows it under "Siap dicek", downloading or sharing it from the 010 result screen (which records the approval) updates the item to "Disetujui", and the reminder job creates exactly one reminder per moment and kind at the configured offsets, visible in the notification list within 10 seconds of creation.
 
 **Acceptance Scenarios**:
 
-1. **Given** a finished item run, **When** its result is ready, **Then** it has the same Guardian verdict, findings and approval request as any Studio run, and nothing is exported or shared until the owner approves it.
-2. **Given** several items "Siap dicek", **When** the owner opens the first, **Then** the 010 approval screen shows next and previous controls within the plan; there is no approve-all action.
+1. **Given** a finished item run, **When** its result is ready, **Then** it has the same Guardian verdict, findings and approval request as any Studio run, and nothing is exported or shared until the owner's own explicit download, ZIP or share action approves it.
+2. **Given** several items "Siap dicek", **When** the owner opens the first, **Then** the 010 result screen shows next and previous controls within the plan; there is no approve-all, download-all or share-all action across items.
 3. **Given** the owner taps "Revisi" on a plan item, **When** the revised run is started from the Studio, **Then** the new run is linked to the same plan item and the item shows the latest attempt.
 4. **Given** a moment in 14 days (configured offset) with no plan item covering it and reminders on, **When** the reminder job runs after 08:00 local time, **Then** the owner gets one in-app reminder linking to the planner with that moment preselected; it is never repeated for the same moment and year.
 5. **Given** a moment in 3 days with plan items still `pending_approval`, **When** the reminder job runs, **Then** the owner gets one reminder with the count of items waiting, linking to the plan's "Siap dicek" list.
@@ -257,7 +257,7 @@ Pak Wayan sets his province to Bali and time zone to WITA, sees Nyepi as a regio
 **Guardian and approval**
 
 - **FR-037**: Every plan item result MUST pass the unchanged 007 Guardian and final gate and the 010 seller approval; the planner MUST NOT approve, export, share or publish anything and MUST NOT offer an approve-all action.
-- **FR-038**: The plan screen MUST list items "Siap dicek" and open the 010 approval screen for each with next and previous navigation within the plan.
+- **FR-038**: The plan screen MUST list items "Siap dicek" and open the 010 result screen (download, ZIP and share approve; "Revisi") for each with next and previous navigation within the plan.
 - **FR-039**: A revision run started from a plan item's approval ("Revisi") MUST be linked to the same plan item server-side (from the approval it revises), and the item MUST show its latest attempt and history of attempts.
 
 **Reminders**
@@ -315,7 +315,7 @@ Pak Wayan sets his province to Bali and time zone to WITA, sees Nyepi as a regio
 - **SC-002**: 100% of confirmed plans show a total IDR and credit estimate before confirmation, and for 95% of finished items the actual credits are within the reserved maximum (never above).
 - **SC-003**: A 12-item plan with all windows open finishes (every item terminal) within 60 minutes at the default quota of about 5 images per minute, while interactive Studio runs of other tenants wait no longer than they would behind one ordinary campaign run.
 - **SC-004**: 0 plan items start without their own credit reservation, and 0 tenant balances go negative in a test with 3 plans and concurrent interactive runs.
-- **SC-005**: 100% of plan item results pass through the Guardian and require an individual seller approval before export; 0 items are exported or shared without approval.
+- **SC-005**: 100% of plan item results pass through the Guardian and are approved only individually, by the owner's own explicit download, ZIP or share action on that item (010); 0 items are exported or shared without that recorded approval.
 - **SC-006**: 100% of Hijri and lunar moment dates shown come from configured entries, and 100% of unverified dates are labelled "perkiraan".
 - **SC-007**: Cancelling a plan refunds 100% of unused reservations of its started items and creates 0 charges for unstarted items, and the plan shows the refunded amount matching the ledger to the Rupiah.
 - **SC-008**: Plans with a series look reach a series consistency score of at least 70 in 80% of plans with 3 or more finished items, and 100% of near-duplicate pairs meeting the thresholds are flagged.
@@ -338,11 +338,11 @@ Pak Wayan sets his province to Bali and time zone to WITA, sees Nyepi as a regio
 
 ## Out of Scope
 
-- Publishing or scheduling posts to marketplaces, Instagram, TikTok, WhatsApp or any channel (no auto-publish; export stays behind 010 approval).
+- Publishing or scheduling posts to marketplaces, Instagram, TikTok, WhatsApp or any channel (no auto-publish; export is the owner's explicit per-item action, which 010 records as her approval).
 - Importing performance data (marketplace CSV, Meta insights) or learning from sales.
 - Computing Hijri, lunar or regional dates in code.
 - Bulk approve, bulk export or auto-approve of plan items.
 - Multi-product bundle items (one product per item, as in 006).
-- Voice briefs, auto catalog and listing titles.
+- Auto catalog and listing titles (voice brief input was dropped on 2026-09-30; briefs are typed).
 - Email, WhatsApp, Teams or push notifications.
 - Any banking, enterprise, tier, multi-role approval or bank calendar feature (hard-removed by constitution v2.0.0).

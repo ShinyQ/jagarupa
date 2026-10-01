@@ -28,7 +28,6 @@ Set by provisioning from outputs (FR-031); never edited by hand. `kv:` = Key Vau
 | Caller trust (001) | `API_AUDIENCE=api://jr-api-dev`, `API_TRUSTED_CALLER_OIDS=<id-jr-web oid>,<JR_OPERATOR_OIDS>` |
 | Tenancy and runs (001) | `SELLER_ALLOWLIST`, `DEMO_LOGIN_ENABLED`, `RUN_GLOBAL_CONCURRENCY=2`, `RUN_STREAM_MAX_SECONDS=200`, `RUN_REGISTRY=memory` |
 | Endpoints | `AZURE_AI_ENDPOINT`, `AZURE_OPENAI_ENDPOINT`, `AZURE_AI_PROJECT_ENDPOINT`, `AZURE_CONTENT_SAFETY_ENDPOINT` (= AI endpoint), `AZURE_VISION_ENDPOINT` |
-| Voice brief (015) | `VOICE_BRIEF_ENABLED` (`true`), `AZURE_SPEECH_ENDPOINT` (AI endpoint, or `spch-jr-*` with `JR_DEPLOY_SPEECH_DEDICATED`), `SPEECH_API_VERSION` (`2025-10-15`), `SPEECH_LOCATION_LABEL`, `AZURE_COSMOS_VOICE_CONTAINER` (`voice_briefs`) |
 | Deployments | `AOAI_DEPLOYMENT_CHAT=chat`, `AOAI_DEPLOYMENT_VISION_JUDGE=vision-judge`, `AOAI_DEPLOYMENT_CHAT_FALLBACK=chat-fallback`, `AOAI_DEPLOYMENT_KB_MODEL=kb-model`, `AOAI_DEPLOYMENT_EMBED=embed` |
 | Effort | `CHAT_REASONING_EFFORT=xhigh`, `JUDGE_REASONING_EFFORT=high`, `FALLBACK_REASONING_EFFORT=high`, `GUARDIAN_FIRST_PASS_DEPLOYMENT=chat`, `JUDGE_BORDERLINE_MARGIN=8`, `CAMPAIGN_AGENT_TIMEOUT_SECONDS=60` (006) |
 | Image engines | `IMAGE_MODELS_ENABLED`, `IMAGE_MODEL_DEFAULT=gpt-image-2`, `IMAGE_MODELS_ALLOWED_UMKM=gpt-image-2,gpt-image-2.5-flare,FLUX.2-pro` (the single allowlist, filtered to enabled), `IMAGE_MODEL_FALLBACK_ORDER` (filtered), `IMAGE_ALLOW_PREVIEW_MODELS=false`, `IMAGE_AUTO_FALLBACK=true`, `IMAGE_DEPLOYMENTS` (JSON), `IMAGE_ENDPOINTS` (JSON), `IMAGE_RATE_LIMITS_RPM` |
@@ -37,6 +36,8 @@ Set by provisioning from outputs (FR-031); never edited by hand. `kv:` = Key Vau
 | Data | `AZURE_COSMOS_ENDPOINT`, `AZURE_COSMOS_DATABASE=jr`, `AZURE_COSMOS_EVENTS_CONTAINER=events`, `AZURE_STORAGE_BLOB_ENDPOINT`, `STORAGE_CONTAINERS=originals,library,assets,brandkits,playbooks,raw-generations,cutouts` |
 | MCP | `MCP_SERVER_URL=https://ca-jr-mcp.<defaultDomain>/mcp`, `MCP_API_KEY`=kv:`mcp-api-key` |
 | Telemetry | `APPLICATIONINSIGHTS_CONNECTION_STRING`, `OTEL_SERVICE_NAME=jr-api`, `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=dev`, `ENABLE_INSTRUMENTATION=true`, `ENABLE_SENSITIVE_DATA=true`, `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental` |
+
+Removed (2026-09-30, voice brief dropped): the 015 group `VOICE_BRIEF_ENABLED`, `AZURE_SPEECH_ENDPOINT`, `SPEECH_API_VERSION`, `SPEECH_LOCATION_LABEL`, `AZURE_COSMOS_VOICE_CONTAINER`.
 
 ## ca-jr-mcp
 

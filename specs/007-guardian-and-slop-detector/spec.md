@@ -173,7 +173,7 @@ An operator runs the calibration procedure on `dev`: about 30 consented real UMK
 - Product label legitimately contains text: OCR words inside the product region placed by composite-back are excluded from `SLP-C07` and compared against the library label text for fidelity instead.
 - Brand with fewer than 3 prior outputs: sameness compares with what exists; with none, `SLP-C08` is `not_applicable`.
 - The resolved rubric contains a hard gate with no registered evaluator for its method (for example a category gate whose pack is not yet published by 008): the gate is reported `not_evaluated`, INFO finding `GRD-GATE-01` is added, and the verdict cannot be `pass`.
-- Process gates owned by other features (for example consent tags for people photos, 003; seller approval before export, 010) are reported `delegated` to the owning features and do not block the Guardian verdict.
+- Process gates owned by other features (for example consent tags for people photos, 003; seller approval recorded on her explicit download, ZIP or share action, 010) are reported `delegated` to the owning features and do not block the Guardian verdict.
 - Vision judge returns a region outside the image or with zero area: the region is clamped to the image or dropped; the finding stays.
 - Vision judge hallucinates a finding for a check that code already decided (for example claims stray text where OCR found none): code wins for code-decided checks; the disagreement is recorded as a judge warning for calibration.
 - Content Safety result missing for a candidate from an engine without a verified built-in filter: the Guardian runs image analysis before any other check; unavailable means fail closed with `IMAGE_SAFETY_UNAVAILABLE` semantics (no verdict other than `fail`).

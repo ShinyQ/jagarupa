@@ -4,7 +4,7 @@ Everything runs against the real `dev` environment (no mock mode). Contracts: [c
 
 ## 0. Prerequisites
 
-- `dev` deployed by 002 with features 001 to 015; you are on the 013 platform operations allowlist (Entra ID).
+- `dev` deployed by 002 with features 001 to 014; you are on the 013 platform operations allowlist (Entra ID).
 - App settings on `ca-jr-api`: `EVAL_TENANT_ID=t-jr-eval`, `EVAL_SCHEDULE_CRON=0 2 * * 1`, `EVAL_SCHEDULE_TZ=Asia/Jakarta`, `EVAL_MAX_IMAGE_CALLS=180`, `EVAL_MAX_USD=10`, `EVAL_MAX_DURATION_S=10800`, `EVAL_FOUNDRY_ENABLED=true`, `EVAL_JUDGE_DEPLOYMENT=vision-judge`, `JUDGE_REASONING_EFFORT=high`, `CODE_VERSION=<git sha>` (set by azd), `LOG_ANALYTICS_WORKSPACE_ID` (trace view). `ca-jr-web`: `APPLICATIONINSIGHTS_CONNECTION_STRING`, `OTEL_SERVICE_NAME=jr-web`.
 - Golden photos uploaded to `assets/platform/eval/golden/v1/photos/` with checksums matching `photos.manifest.json`.
 
@@ -42,7 +42,7 @@ Operator area, "Evaluasi", "Jalankan suite wajib-tolak". Expected within 2 minut
 
 ## 5. Traces and audit link
 
-1. As the demo tenant, run one campaign, approve it (010).
+1. As the demo tenant, run one campaign, download or share it, which records the approval (010).
 2. Operator area, "Audit", pick the record, "Buka trace": the trace view lists web, api, workflow, Guardian, image and MCP spans under one trace id, all with `jagarupa.tenant` and `jagarupa.run`, no alias.
 3. Seller app, "Jejak Audit", "Detail": only "Kode jejak" (8 characters), no link.
 4. In `appi-jr-dev`: `union dependencies, requests | where timestamp > ago(1h) | where isnotempty(customDimensions["jagarupa.tenant_id"]) or isnotempty(customDimensions["jagarupa.tier"]) | count` returns 0.

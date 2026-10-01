@@ -33,9 +33,9 @@ Source of truth for the convention check: [contracts/resource-inventory.yaml](co
 | `events` | `/runId` | 604800 s | 001 |
 | `usage_ledger` | `/tenantId`, `/id` | none | 001 |
 | `audit` | `/tenantId`, `/id` | none | 001 |
-| `brands` | `/tenantId`, `/id` | none | later (assumed key) |
-| `assets` | `/tenantId`, `/id` | none | later (assumed key) |
-| `approvals` | `/tenantId`, `/id` | none | later (assumed key) |
+| `brands` | `/tenantId`, `/id` | none | later (key confirmed by user 2026-09-30) |
+| `assets` | `/tenantId`, `/id` | none | later (key confirmed by user 2026-09-30) |
+| `approvals` | `/tenantId`, `/id` | none | later (key confirmed by user 2026-09-30) |
 
 Indexing: default consistent policy; `events` excludes `/data/*` from indexing (payload never queried).
 

@@ -100,9 +100,9 @@ Removed by descope (2026-09-30): T019 (no tier concept remains).
 
 ## Phase 5: User Story 3 - Listing pack preview, download, share to WhatsApp and upload guidance (Priority: P1)
 
-**Goal**: Sellers and reviewers preview every channel with safe zones, then download, ZIP or share after approval, with upload guides.
+**Goal**: Sellers preview every channel with safe zones, then download, ZIP or share, with upload guides; the first explicit download, ZIP or share action is the seller's approval, recorded by 010 before files are delivered (user, 2026-09-30).
 
-**Independent Test**: quickstart section 5: previews and overlays for every channel; locked before approval; ZIP contents, share sheet on Android, `wa.me` fallback on desktop; 404 for another tenant.
+**Independent Test**: quickstart section 5: previews and overlays for every channel; first export records one approval (010) with its method; blocked assets locked; open MAJOR confirmed in the action sheet first; ZIP contents, share sheet on Android, `wa.me` fallback on desktop; 404 for another tenant.
 
 - [x] T038 [US3] Export service in `services/api/app/composer/export.py` (listing pack view per `listing-pack.v1`, approval gate from the 006 result approval field, exportable and lock reasons, per-blob read links with purposes, ZIP build with stored entries, captions per language with caption-placement disclaimers, `README_upload.txt` from i18n, content-hash reuse, audit entries for download, ZIP and share)
 - [x] T039 [US3] Thin routes in `services/api/app/api/v1/listing_pack.py` (`GET /listing-pack`, `GET /assets/{id}/link`, `GET /zip`) and `services/api/app/api/v1/channel_packs.py` (`GET /channel-packs`) with tenant context and 404 on foreign runs (depends on T038)
@@ -113,7 +113,10 @@ Removed by descope (2026-09-30): T019 (no tier concept remains).
 - [x] T044 [P] [US3] Fill `channels.label.*`, `channels.upload.*` (numbered steps per marketplace, catalog and food channel), `listingPack.*` copy and the unverified-spec note in `messages/{id,en}.json`
 - [x] T045 [P] [US3] Api test `services/api/tests/composer/test_export.py` (locked states per approval value and open BLOCKER, ZIP entries and names, captions, hash reuse, audit entries, demo session can read view and links)
 
-**Checkpoint**: The listing pack is usable end to end once approval exists.
+- [ ] T070 [US3] Rework the export gate in `services/api/app/composer/export.py` for approval on export (spec FR-049, Clarifications 2026-09-30): `exportable` true for eligible assets while approval is `pending_approval`, `changes_requested` or `approved`; lock reasons `approval_not_available`, `approval_withdrawn`, `open_blocker`, `not_eligible`, `missing`; per-card `needsConfirmation` (open MAJOR without confirmation, unacknowledged severity 2); link and ZIP purposes `download` and `share` still require `approved`; extend `services/api/tests/composer/test_export.py` accordingly
+- [ ] T071 [US3] Web export flow in `lib/actions/listing-pack/` and `components/listing-pack/` export-bar: the download, "Unduh semua" and "Bagikan ke WhatsApp" taps call 010 `approve_by_export` (method `download`, `zip` or `share`, etag, round, acknowledgements) when the approval is not yet `approved`, show the action sheet for 008 MAJOR confirmation and severity 2 acknowledgement on `APPROVAL_OPEN_ITEMS`, then request the link; replace the "Menunggu persetujuan" locked notice with a short note "Mengunduh atau membagikan berarti kamu menyetujui materi ini"; update `listingPack.*` keys in `messages/{id,en}.json` (depends on T070 and 010 T084)
+
+**Checkpoint**: The listing pack is usable end to end; the first export records the seller's approval.
 
 ---
 
@@ -173,7 +176,7 @@ Removed by descope (2026-09-30): T059, T060, T061, T062, T063 (bank legal footer
 
 - [x] T064 [P] Cross-tenant negative suite `services/api/tests/tenancy/test_composer_tenancy.py` (tenant A gets 404 for tenant B listing pack, asset links, ZIP, composed asset ids and image refs in validation)
 - [ ] T065 [P] Live test `services/api/tests/live/test_composer_live.py` (`-m live`, manual dispatch: compose the seeded candidate for `ig_feed_4x5`, `wa_status_9x16`, `shopee_main`, `gofood_menu`; Content Safety results; final gate CH gates evaluated; 0 image calls in `usage_ledger`; record composition duration from the final image to `composer.completed` over 3 runs and assert the SC-006 targets) (implemented; live run tracked in issue #59, needs-azure)
-- [ ] T066 Extend `e2e/studio.spec.ts` (merge and manual only, still 1 image run): open the listing pack, toggle the safe-zone overlay, assert the locked export state (implemented in `e2e/dev/studio.spec.ts`; live run tracked in issue #59, needs-azure)
+- [ ] T066 Extend `e2e/studio.spec.ts` (merge and manual only, still 1 image run): open the listing pack, toggle the safe-zone overlay, assert that the first ZIP download records one approval with method `zip` (implemented in `e2e/dev/studio.spec.ts`; live run tracked in issue #59, needs-azure)
 - [x] T067 [P] Update `.agent/docs/architecture.md` and `.agent/docs/backend.md` (composer and channels slices, catalog, hooks, export) and `docs/deployment/00-conventions.md` (composed and exports paths in `assets`)
 - [x] T068 Run the em dash grep over `specs/`, `messages/`, `services/api/config/` and fix hits; run `bun run lint`, `bun run typecheck`, `uv run ruff check app` and the contract suite
 - [ ] T069 Validate quickstart sections 1 to 5 and 7 on `dev`, measure SC-008 (share of `post` findings resolved in one Composer pass) on the 007 calibration set, and record results in `.agent/memory/` per AGENTS.md (tracked in issue #59, needs-azure)
@@ -187,7 +190,7 @@ Removed by descope (2026-09-30): T059, T060, T061, T062, T063 (bank legal footer
 - Setup (Phase 1): no dependencies.
 - Foundational (Phase 2): depends on Setup; blocks all user stories.
 - US1 (Phase 3) and US2 (Phase 4): depend on Phase 2; US2 reuses the planner, encoder and handoff from US1 (T026, T028, T029).
-- US3 (Phase 5): depends on US1 or US2 for composed assets; approval status comes from 010 (locked until then).
+- US3 (Phase 5): depends on US1 or US2 for composed assets; approval status and approval on export come from 010 (locked until then); T070 and T071 rework export for approval on export.
 - US4 (Phase 6): depends on Phase 2; T046 and T047 can run in parallel with US1; T048 needs the 007 final gate.
 - US5 (Phase 7): depends on US1 planner and encoder.
 - US6 (Phase 8): depends on US1.
@@ -217,7 +220,7 @@ Task: "Encoding and metadata in services/api/app/composer/encode.py"
 ### MVP First (User Stories 1 to 3)
 
 1. Phases 1 and 2 (contracts, catalog, hooks).
-2. US1 (social assets with exact text) and US2 (Mode A), then US3 (listing pack; export unlocks when 010 lands).
+2. US1 (social assets with exact text) and US2 (Mode A), then US3 (listing pack; export, which records the approval, unlocks when 010 lands).
 3. Validate quickstart sections 1, 2, 4 and 5; demo.
 
 ### Incremental Delivery

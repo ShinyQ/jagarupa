@@ -19,7 +19,7 @@ paths:
         "404": { description: NOT_FOUND }
   /api/v1/runs/{runId}/listing-pack/assets/{composedAssetId}/link:
     get:
-      summary: Per-file read link. purpose=preview is always allowed to readers; download and share require approval approved and no open BLOCKER, and write an audit entry.
+      summary: Per-file read link. purpose=preview is always allowed to readers; download and share require approval approved (recorded by 010 approve_by_export on the seller's first download, ZIP or share action) and no open BLOCKER, and write an audit entry.
       parameters:
         - { name: runId, in: path, required: true, schema: { type: string } }
         - { name: composedAssetId, in: path, required: true, schema: { type: string, pattern: "^ca-[0-9A-Za-z]{10,40}$" } }
@@ -30,7 +30,7 @@ paths:
         "404": { description: NOT_FOUND }
   /api/v1/runs/{runId}/listing-pack/zip:
     get:
-      summary: ZIP of all exportable files plus captions and upload guide; built on first request and reused while the content hash is unchanged; requires approval approved; audited.
+      summary: ZIP of all exportable files plus captions and upload guide; built on first request and reused while the content hash is unchanged; requires approval approved (recorded by 010 approve_by_export on the first export action); audited.
       parameters:
         - { name: runId, in: path, required: true, schema: { type: string } }
         - { name: purpose, in: query, required: true, schema: { type: string, enum: [download, share] } }

@@ -37,7 +37,7 @@ Expected: calendar valid; OpenAPI snapshot shows 20 planner operations and no ot
 
 1. On the active plan tap "Buat sekarang" on one item.
 2. Within one dispatcher cycle (60 s) expect exactly one campaign run with `campaign.plan` linkage and a reservation for that item only; the plan shows the live timeline (agent steps, image partials, Guardian verdict) through the existing run events; no pick step (N = 1).
-3. When it ends expect the item `ready`, a "Promo siap dicek" notification, the 010 approval screen with plan navigation; approve and expect the item `approved`.
+3. When it ends expect the item `ready`, a "Promo siap dicek" notification, the 010 result screen with plan navigation; download or share the item (which records the approval, 010) and expect the item `approved`.
 4. Series check shows "not enough items" until a second item has a result.
 
 Live test equivalent: `cd services/api && uv run pytest tests/live/test_planner_live.py -q` (manual workflow dispatch only).

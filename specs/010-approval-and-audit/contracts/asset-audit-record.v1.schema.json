@@ -109,7 +109,8 @@
           "items": {
             "type": "string",
             "enum": [
-              "seller_decision"
+              "seller_decision",
+              "seller_export_approval"
             ]
           }
         },
@@ -143,7 +144,8 @@
         "properties": {
           "action": {
             "type": "string",
-            "maxLength": 20
+            "maxLength": 20,
+            "description": "withdraw, approve_by_export, seller_revise or superseded"
           },
           "actorId": {
             "type": "string",
@@ -192,6 +194,29 @@
           },
           "demo": {
             "type": "boolean"
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "download",
+              "zip",
+              "share",
+              null
+            ],
+            "description": "approve_by_export only: the seller's explicit export action that counted as her approval (user, 2026-09-30); null for other actions"
+          },
+          "exportTargets": {
+            "type": "array",
+            "maxItems": 20,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^ca-[0-9A-Za-z]{10,40}$"
+            },
+            "description": "approve_by_export only: composed assets the download, ZIP or share action was for; the approval itself covers every eligible asset frozen in this round"
           }
         }
       }
@@ -278,13 +303,6 @@
         "structuredBrief": {
           "type": "object",
           "description": "structured-brief.v1 (006)"
-        },
-        "voice": {
-          "type": [
-            "object",
-            "null"
-          ],
-          "description": "015 voice brief provenance copied from the run (campaign.voice: voiceBriefId, transcript, screening rule ids, field outcomes); never audio. Tenant business data."
         }
       }
     },
@@ -1010,7 +1028,8 @@
         },
         "approvedAt": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Time the seller's download, ZIP or share action recorded the approval"
         }
       }
     },

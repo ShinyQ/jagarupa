@@ -24,7 +24,7 @@ Chosen focus (autonomous, no user input; UMKM only after the 2026-09-30 descope)
 - [x] CHK011 Are legal and headline minimum sizes quantified for every layout class? [Clarity, Spec §FR-021, Assumptions, contracts/channel-pack-catalog.md]
 - [x] CHK012 Is the grade order (LUT, vignette, sharpen, grain after resize, overlays on top) stated so a reviewer can verify it from output? [Clarity, Spec §FR-014, §FR-015]
 - [x] CHK013 Is the upscale limit and the no-padding rule stated for crops from masters and real photos? [Clarity, Spec §FR-010, §FR-012, Edge Cases]
-- [x] CHK014 Is "exportable" defined as a combination of approval status and open BLOCKER findings, with lock reasons? [Clarity, Spec §FR-049, contracts/listing-pack.v1.schema.json]
+- [x] CHK014 Is "exportable" defined as a combination of approval status, eligibility and open BLOCKER findings, with lock reasons, and is it stated that the first download, ZIP or share records the approval (user, 2026-09-30)? [Clarity, Spec §FR-049, contracts/listing-pack.v1.schema.json]
 
 ## Requirement Consistency
 

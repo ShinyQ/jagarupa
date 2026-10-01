@@ -26,5 +26,6 @@ Rules (inherited from 001 and 006 to 008): no tenant ids in request bodies, quer
 - 007 final gate: passes its OCR lines to `channel_checks` and maps `delegated` CH results with `visionInstruction` into its vision judge prompt; `guardian_gates.yaml` gains CH-001 to CH-027 entries (source `rules_hook`).
 - Layout role mapping to 007 `composed-asset-input.v1`: `registration` maps to `other`, and `ai_label` maps to `disclaimer`.
 - 006 additive: run doc `composer` block.
+- 010: there is no separate approve step (user, 2026-09-30). The web export flow posts 010 `approve_by_export` (method `download`, `zip` or `share`) when the approval is not yet `approved`, then requests the link; `listing-pack.v1` cards carry `exportable` for eligible assets while approval is `pending_approval`, `changes_requested` or `approved`, plus `needsConfirmation`.
 - Removed by descope (2026-09-30): the co-brand patches `campaign-brief.v1.patch.json` (006 brief `enterprise.partnerId`) and `library-asset.v1.patch.json` (003 LibraryAsset `partner`), the partner permission operations and `COBRAND_PERMISSION_MISSING`.
 - MCP: 011 registers `validate_channel_spec` with [mcp/validate_channel_spec.json](mcp/validate_channel_spec.json) and calls `POST /api/v1/channel-packs/validate` with the tenant from its server context.

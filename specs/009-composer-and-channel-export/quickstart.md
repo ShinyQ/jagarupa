@@ -46,8 +46,8 @@ Expected: composing the seeded candidate for `ig_feed_4x5`, `wa_status_9x16`, `s
 
 1. Sign in with demo login as `t-umkm-busari`, run a campaign with Instagram feed, WhatsApp Status and Shopee main (1 image run).
 2. Open "Paket Listing": cards show previews, file facts, check status and the advice label on unverified packs; toggle "Tampilkan area aman" to see safe zones and the 3:4 grid crop.
-3. Before approval: download, ZIP and share are disabled with "Menunggu persetujuan".
-4. After approval (010, or set the result approval to `approved` in the dev seed for a smoke check): "Unduh semua" downloads a ZIP with `<channelId>.jpg`, `caption_id.txt` and `README_upload.txt`; "Bagikan ke WhatsApp" opens the share sheet with files on Android Chrome; on desktop the files download and a `wa.me` link opens with the caption.
+3. There is no separate approve step: the export bar shows "Mengunduh atau membagikan berarti kamu menyetujui materi ini"; assets with an open BLOCKER stay locked; an open MAJOR item opens the confirmation sheet first.
+4. With 010 installed (or the result approval set to `approved` in the dev seed for a smoke check): "Unduh semua" records the approval (method `zip`) on first use, then downloads a ZIP with `<channelId>.jpg`, `caption_id.txt` and `README_upload.txt`; "Bagikan ke WhatsApp" opens the share sheet with files on Android Chrome; on desktop the files download and a `wa.me` link opens with the caption.
 5. "Cara upload" on `shopee_main` shows numbered steps.
 
 ## 6. Bank flow (removed)
@@ -64,4 +64,4 @@ Expected: tenant A gets 404 for tenant B's listing pack, asset links, ZIP, compo
 
 ## 8. End-to-end (merge to `main` or manual dispatch only)
 
-`e2e/studio.spec.ts` (006 happy path, still 1 image run) additionally opens the listing pack, toggles the safe-zone overlay and asserts the locked export state.
+`e2e/studio.spec.ts` (006 happy path, still 1 image run) additionally opens the listing pack, toggles the safe-zone overlay and asserts that the first ZIP download records the approval.

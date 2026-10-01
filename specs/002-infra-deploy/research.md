@@ -19,7 +19,7 @@ Decisions that resolve the plan's technical unknowns. Sources: spec Clarificatio
 ## R2. Cosmos containers
 
 - **Decision**: database `jr`, serverless, `disableLocalAuthentication: true`. Containers: `tenants` `/tenantId`; `users` `/userId`; `runs`, `usage_ledger`, `audit`, `brands`, `assets`, `approvals` hierarchical `/tenantId,/id` (MultiHash, version 2); `events` `/runId`, `defaultTtl 604800`. Cosmos SQL role `00000000-0000-0000-0000-000000000002` assigned at `/dbs/jr` to `id-jr-api` and `id-jr-mcp` (mcp is later narrowed by the MCP feature), and to the Operator and pipeline identities.
-- **Rationale**: union of 001 data model and 00-conventions; `brands/assets/approvals` key assumed per Clarifications (ASSUMED-DECISIONS.md).
+- **Rationale**: union of 001 data model and 00-conventions; `brands/assets/approvals` key confirmed by the user on 2026-09-30 (Clarifications).
 - **Alternatives**: per-feature container creation (Clarification Q5 alternative D).
 
 ## R3. Entra app registrations via the Microsoft Graph Bicep extension
