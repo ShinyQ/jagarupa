@@ -1,7 +1,7 @@
 """Azure helpers: `az` subprocess wrapper, ARM and data-plane REST with retry.
 
 This is the one credential factory of the hooks. With `JR_AUTH_MODE=keys` (dev-only exception,
-constitution XI v2.2.0, issue #30) Search and Cognitive Services data-plane calls send the account
+constitution XI v2.3.0, issue #30) Search and Cognitive Services data-plane calls send the account
 key (fetched with `az ... keys list` per run, cached in memory only, never printed or persisted);
 ARM, Key Vault, Cosmos DB and Storage always use the Entra ID token.
 """

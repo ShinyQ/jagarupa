@@ -1,4 +1,4 @@
-"""JR_AUTH_MODE=keys in the hooks (dev-only exception, constitution XI v2.2.0, issue #30)."""
+"""JR_AUTH_MODE=keys in the hooks (dev-only exception, constitution XI v2.3.0, issue #30)."""
 
 from __future__ import annotations
 

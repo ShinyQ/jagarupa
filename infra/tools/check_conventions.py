@@ -99,7 +99,7 @@ def static_checks() -> list[str]:
         errors.append("cosmos container rules_packs must use /tenantId,/id and no TTL")
     if "disableLocalAuth: true" not in cosmos:
         errors.append("cosmos must disable local auth")
-    # Local auth is off by default; only the dev-only keys mode (constitution XI v2.2.0) flips the param.
+    # Local auth is off by default; only the dev-only keys mode (constitution XI v2.3.0) flips the param.
     st = sources["modules/app/storage.bicep"]
     if "param allowSharedKeyAccess bool = false" not in st or "allowSharedKeyAccess: allowSharedKeyAccess" not in st:
         errors.append("storage must disable shared key access by default")
@@ -130,7 +130,7 @@ def static_checks() -> list[str]:
         text = path.read_text(errors="ignore")
         if path == INFRA / "main.bicep":
             errors.extend(keys_mode_guard(text))
-            # Constitution XI v2.2.0: main.bicep may read keys only for the dev-only keys mode.
+            # Constitution XI v2.3.0: main.bicep may read keys only for the dev-only keys mode.
             text = text.replace("listKeys(", "")
         for word in INVENTORY["forbidden"]:
             if word in text:
@@ -142,7 +142,7 @@ def keys_mode_guard(text: str) -> list[str]:
     """Account keys (JR_AUTH_MODE=keys) stay dev-only and never reach an output."""
     errors = []
     if "var keysMode = authMode == 'keys' && environmentName == 'dev'" not in text:
-        errors.append("main.bicep: keysMode must be gated on environmentName == 'dev' (constitution XI v2.2.0)")
+        errors.append("main.bicep: keysMode must be gated on environmentName == 'dev' (constitution XI v2.3.0)")
     for line in text.splitlines():
         if re.search(r"\blist(Keys|AdminKeys|Credentials)\(", line):
             if line.lstrip().startswith("output ") or "keysMode" not in line and "value:" not in line:

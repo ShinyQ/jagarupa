@@ -170,7 +170,7 @@ Names follow `docs/deployment/00-conventions.md`.
 | `IMAGE_MODELS_ENABLED`, `IMAGE_MODEL_DEFAULT`, `IMAGE_MODELS_ALLOWED_UMKM`, `IMAGE_ALLOW_PREVIEW_MODELS` | Image engine catalog and allowlist |
 | `CHAT_REASONING_EFFORT`, `JUDGE_REASONING_EFFORT`, `FALLBACK_REASONING_EFFORT` | Effort ceilings validated at startup (never `max`, Sol at most `high`, no `gpt-6-astra`) |
 | `RUN_GLOBAL_CONCURRENCY`, `RUN_STREAM_MAX_SECONDS` | Fair queue slots (2), SSE self-close (200 s) |
-| `JR_AUTH_MODE` | `identity` (default, keyless) or `keys` (constitution v2.2.0 dev-only exception while issue #30 is open; needs `AZURE_AI_API_KEY`, `AZURE_VISION_API_KEY`, `AZURE_SEARCH_API_KEY`, `AZURE_STORAGE_ACCOUNT_KEY`; factory `app/core/azure_auth.py`) |
+| `JR_AUTH_MODE` | `identity` (default, keyless) or `keys` (constitution v2.3.0 dev-only exception while issue #30 is open; needs `AZURE_AI_API_KEY`, `AZURE_VISION_API_KEY`, `AZURE_SEARCH_API_KEY`, `AZURE_STORAGE_ACCOUNT_KEY`; factory `app/core/azure_auth.py`) |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | Optional OTel export |
 
 The api refuses to start without Cosmos and caller-trust settings; there is no `SKIP_DATABASE` or mock mode.

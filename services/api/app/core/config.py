@@ -53,7 +53,7 @@ class Settings(BaseSettings):
     # Blob Storage (keyless)
     azure_storage_blob_endpoint: str = ""
 
-    # Data-plane auth mode (constitution XI, v2.2.0 dev-only exception, issue #30). `identity`
+    # Data-plane auth mode (constitution XI, v2.3.0 dev-only exception, issue #30). `identity`
     # (default) is keyless everywhere. `keys` is allowed only for APP_ENV dev, development or
     # local while the Owner RBAC grant is pending: Foundry, Vision, Content Safety, Search and
     # Blob use the keys below (Container App secrets or a gitignored .env); Cosmos and Key Vault

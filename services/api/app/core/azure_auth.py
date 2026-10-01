@@ -1,4 +1,4 @@
-"""The one credential factory of the api (JR_AUTH_MODE, constitution XI v2.2.0, issue #30).
+"""The one credential factory of the api (JR_AUTH_MODE, constitution XI v2.3.0, issue #30).
 
 `identity` (default): every Azure client gets `DefaultAzureCredential` (the api managed identity
 in Azure, `az login` locally), exactly as before this module existed.

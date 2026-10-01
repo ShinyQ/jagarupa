@@ -288,7 +288,7 @@ def check_auth_mode(ctx: context.Context) -> Check:
         return Check(
             "auth mode",
             "warn",
-            "keys (dev-only exception, constitution XI v2.2.0, issue #30): keys only in Container App secrets",
+            "keys (dev-only exception, constitution XI v2.3.0, issue #30): keys only in Container App secrets",
             "switch back to identity once the Owner RBAC grant lands (runbook Part E)",
         )
     return Check("auth mode", "pass", "identity (keyless)")

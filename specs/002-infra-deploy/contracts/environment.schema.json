@@ -50,6 +50,6 @@
     "JR_DEPLOY_ROLE_ASSIGNMENTS": {"type": "string", "enum": ["true", "false"], "default": "false", "description": "ARM role assignments (needs roleAssignments/write on the RG); Cosmos SQL role assignments are always created"},
     "JR_RBAC_READY": {"type": "string", "enum": ["true", "false"], "default": "false", "description": "an Owner already created the role assignments with infra/scripts/grant-rbac.sh"},
     "JR_BUDGET_START_DATE": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-01$", "description": "start date of budget-jr-{env}; budgets reject start date changes, so pin it once the budget exists"},
-    "JR_AUTH_MODE": {"type": "string", "enum": ["identity", "keys"], "default": "identity", "description": "data-plane auth; keys is the dev-only exception of constitution XI v2.2.0 while the Owner RBAC grant (issue #30) is pending"}
+    "JR_AUTH_MODE": {"type": "string", "enum": ["identity", "keys"], "default": "identity", "description": "data-plane auth; keys is the dev-only exception of constitution XI v2.3.0 while the Owner RBAC grant (issue #30) is pending"}
   }
 }

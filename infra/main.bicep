@@ -32,7 +32,7 @@ param operatorOids string = ''
 param deployRoleAssignments bool = false
 @description('Role assignments already exist (an Owner ran infra/scripts/grant-rbac.sh): attach Key Vault references without creating assignments')
 param rbacReady bool = false
-@description('Data-plane auth (azd JR_AUTH_MODE). identity: keyless (constitution XI). keys: dev-only exception (v2.2.0) while the Owner RBAC grant is pending (issue #30): ACR admin user, storage shared key, local auth on Foundry, Vision and Search, and an access-policy vault kv-jr-{env}-{token5}-k. Keys go straight from the ARM list functions into Container App secrets, never into outputs. Cosmos stays Entra ID.')
+@description('Data-plane auth (azd JR_AUTH_MODE). identity: keyless (constitution XI). keys: dev-only exception (v2.3.0) while the Owner RBAC grant is pending (issue #30): ACR admin user, storage shared key, local auth on Foundry, Vision and Search, and an access-policy vault kv-jr-{env}-{token5}-k. Keys go straight from the ARM list functions into Container App secrets, never into outputs. Cosmos stays Entra ID.')
 @allowed(['identity', 'keys'])
 param authMode string = 'identity'
 
@@ -109,7 +109,7 @@ param budgetStartNow string = utcNow('yyyy-MM-01')
 param alertTeamsWebhook string = ''
 
 var resourceToken = toLower(uniqueString(subscription().id, environmentName))
-// Constitution XI v2.2.0: keys mode only in env dev (environmentName is @allowed dev only today).
+// Constitution XI v2.3.0: keys mode only in env dev (environmentName is @allowed dev only today).
 var keysMode = authMode == 'keys' && environmentName == 'dev'
 // CD runs as the pipeline identity, which is then both principalId and ciPrincipalId.
 var ciPrincipalDistinct = ciPrincipalId == principalId ? '' : ciPrincipalId
@@ -502,7 +502,7 @@ var appsReady = rbacInPlace || keysMode
 var registryServer = appsReady ? registry.outputs.loginServer : ''
 var registryUsername = keysMode ? registryName : ''
 
-// ---------- Keys mode (dev-only, constitution XI v2.2.0): read keys, never output them ----------
+// ---------- Keys mode (dev-only, constitution XI v2.3.0): read keys, never output them ----------
 resource acrRef 'Microsoft.ContainerRegistry/registries@2023-07-01' existing = {
   name: registryName
 }

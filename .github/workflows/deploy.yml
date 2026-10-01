@@ -213,7 +213,7 @@ jobs:
           JR_SELLER_ALLOWLIST: ${{ vars.JR_SELLER_ALLOWLIST }}
           JR_DEPLOY_ROLE_ASSIGNMENTS: ${{ vars.JR_DEPLOY_ROLE_ASSIGNMENTS || 'false' }}
           JR_RBAC_READY: ${{ vars.JR_RBAC_READY || 'false' }}
-          # Constitution XI v2.2.0: keys is a dev-only exception while issue #30 is open.
+          # Constitution XI v2.3.0: keys is a dev-only exception while issue #30 is open.
           JR_AUTH_MODE: ${{ vars.JR_AUTH_MODE || 'identity' }}
           JR_GUARDRAIL_BLOCKLISTS_READY: ${{ vars.JR_GUARDRAIL_BLOCKLISTS_READY || 'true' }}
           JR_DEMO_LOGIN_ENABLED: ${{ vars.JR_DEMO_LOGIN_ENABLED || 'true' }}

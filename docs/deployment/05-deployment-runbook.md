@@ -921,7 +921,7 @@ Open `http://localhost:3000/login`, fill the email form ("Masuk dengan email") a
 
 #### E2a. Local run in keys mode (dev only, while issue #30 is open)
 
-Without data-plane roles your own `az login` cannot call Foundry, Vision, Content Safety, Search or Blob, so image generation fails locally. While `dev` runs with `JR_AUTH_MODE=keys` (constitution XI v2.2.0), pull the keys into the gitignored `services/api/.env` (never commit, paste or log them). Cosmos and Key Vault keep using your Entra login.
+Without data-plane roles your own `az login` cannot call Foundry, Vision, Content Safety, Search or Blob, so image generation fails locally. While `dev` runs with `JR_AUTH_MODE=keys` (constitution XI v2.3.0), pull the keys into the gitignored `services/api/.env` (never commit, paste or log them). Cosmos and Key Vault keep using your Entra login.
 
 ```bash
 cd services/api
