@@ -81,8 +81,8 @@ test("demo seller creates a promo, picks a candidate and sees the result", async
   expect(quotaGuard.imageRuns()).toBeLessThanOrEqual(quotaGuard.maxImageRuns);
   studioRunId = page.url().match(/r-[0-9A-Za-z]+$/)?.[0];
 
-  const sheet = page.getByRole("region", { name: id.contactSheet.sheetLabel });
-  const result = page.getByRole("region", { name: id.result.title });
+  const sheet = page.getByRole("region", { name: id.contactSheet.sheetLabel, exact: true });
+  const result = page.getByRole("region", { name: id.result.title, exact: true });
   await expect(sheet.or(result).first()).toBeVisible({ timeout: RUN_TIMEOUT_MS });
 
   // With N > 1 the run waits for a pick; with N = 1 it goes straight on (FR-039).
