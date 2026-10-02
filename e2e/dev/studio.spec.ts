@@ -45,17 +45,28 @@ test("demo seller creates a promo, picks a candidate and sees the result", async
   const start = page.getByRole("button", { name: id.studio.start, exact: true });
 
   // 008 pre-check: a must-refuse claim shows a BLOCKER and keeps start disabled, then the
-  // corrected claim clears it (no run is spent on the refused brief).
-  const claims = page.getByRole("group", { name: id.studio.claims.label }).or(page.locator("body"));
-  const addClaim = claims.getByRole("button", { name: id.studio.claims.add });
-  if (await addClaim.isVisible()) await addClaim.click();
+  // corrected claim clears it (no run is spent on the refused brief). The claims list always
+  // renders one empty row ("Klaim 1"); "Tambah klaim" stays disabled until that row has text.
   const claim = page.getByRole("textbox", { name: id.studio.claims.item.replace("{n}", "1") });
   await claim.fill("Kue ini bikin langsing");
-  await expect(page.getByText(id.rules.groups.BLOCKER, { exact: true }).first()).toBeVisible({ timeout: 30_000 });
+  // The BLOCKER group is a region named by its title; its heading also carries the finding count.
+  await expect(page.getByRole("region", { name: id.rules.groups.BLOCKER, exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(id.rules.precheck.blockerNote)).toBeVisible();
   await expect(start).toBeDisabled();
   await claim.fill("Tanpa pengawet");
   await expect(page.getByText(id.rules.precheck.blockerNote)).toBeHidden({ timeout: 30_000 });
+
+  // "Tanpa pengawet" is a MAJOR finding (BPOM-FOOD-02): start stays disabled until the seller
+  // confirms it with a reason; the confirmation is sent with the run (pending note).
+  const major = page.getByRole("region", { name: id.rules.groups.MAJOR, exact: true });
+  await expect(major).toBeVisible({ timeout: 30_000 });
+  await expect(start).toBeDisabled();
+  await major.getByRole("button", { name: id.rules.finding.confirm, exact: true }).first().click();
+  const confirmSheet = page.getByRole("dialog", { name: id.rules.confirm.title });
+  await confirmSheet.getByText(id.rules.confirm.reasons.claim_on_label, { exact: true }).click();
+  await confirmSheet.getByRole("button", { name: id.rules.confirm.submit, exact: true }).click();
+  await expect(confirmSheet).toBeHidden();
+  await expect(page.getByText(id.rules.precheck.allConfirmed)).toBeVisible({ timeout: 30_000 });
 
   // Start stays disabled until the estimate arrives (FR-006).
   await expect(start).toBeEnabled({ timeout: 30_000 });
@@ -70,8 +81,8 @@ test("demo seller creates a promo, picks a candidate and sees the result", async
   expect(quotaGuard.imageRuns()).toBeLessThanOrEqual(quotaGuard.maxImageRuns);
   studioRunId = page.url().match(/r-[0-9A-Za-z]+$/)?.[0];
 
-  const sheet = page.getByRole("region", { name: id.contactSheet.sheetLabel });
-  const result = page.getByRole("region", { name: id.result.title });
+  const sheet = page.getByRole("region", { name: id.contactSheet.sheetLabel, exact: true });
+  const result = page.getByRole("region", { name: id.result.title, exact: true });
   await expect(sheet.or(result).first()).toBeVisible({ timeout: RUN_TIMEOUT_MS });
 
   // With N > 1 the run waits for a pick; with N = 1 it goes straight on (FR-039).

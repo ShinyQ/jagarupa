@@ -178,6 +178,7 @@ The health metric definitions, value model and operator budget are config data i
 | `JR_MCP_TENANT_KEYS_READY` | `false` | 011: set by post-provision step 34 once every `mcp-key-<tenantId>` exists; Bicep then grants row M9 (id-jr-mcp Secrets User per secret) |
 | `OPS_WORKBOOK_URL` | derived | 013: set by post-provision step 70; becomes `OPS_WORKBOOK_URL` on web. Set it by hand only to point at another workbook |
 | `JR_BUDGET_AMOUNT` | `150` (USD) | Monthly `budget-jr-{env}` amount |
+| `JR_BUDGET_START_DATE` | empty | First day of a month (`YYYY-MM-01`) for `budget-jr-{env}`; empty = current month. Budgets reject start date changes, so pin it once the budget exists (dev: `2026-09-01`, GitHub variable of the same name in CD) |
 | `JR_DEMO_LOGIN_ENABLED` | `true` | Becomes `DEMO_LOGIN_ENABLED` on web and api |
 | `JR_PASSWORD_LOGIN_ENABLED` | empty | Becomes `PASSWORD_LOGIN_ENABLED` on web and api; empty = `true` only for env `dev` |
 | `JR_RUN_GLOBAL_CONCURRENCY` | `2` | Becomes `RUN_GLOBAL_CONCURRENCY` |
