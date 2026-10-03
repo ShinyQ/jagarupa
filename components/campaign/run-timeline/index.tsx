@@ -54,7 +54,7 @@ export function timelineRows(events: RunEvent[]): Row[] {
 
 type Marker = "done" | "current" | "warn" | "danger" | "muted";
 
-/** Step marker of a row: teal check when done, clay dot for the live step, muted when skipped or waiting. */
+/** Step marker of a row: teal check when done, pulsing clay dot for the live step, muted when skipped or waiting. */
 function markerOf(event: RunEvent, last: boolean, live: boolean): Marker {
   const current = last && live;
   switch (event.type) {
@@ -105,7 +105,12 @@ function StepMarker({ marker }: { marker: Marker }) {
       )}
     >
       {marker === "done" ? <Check /> : null}
-      {marker === "current" ? <span className="size-2 rounded-full bg-primary" /> : null}
+      {marker === "current" ? (
+        <>
+          <span className="absolute -inset-0.5 rounded-full border-2 border-primary opacity-60 animate-ping motion-reduce:hidden" />
+          <span className="size-2 rounded-full bg-primary animate-pulse motion-reduce:animate-none" />
+        </>
+      ) : null}
       {marker === "warn" ? <TriangleAlert /> : null}
       {marker === "danger" ? <X /> : null}
       {marker === "muted" ? <Minus /> : null}

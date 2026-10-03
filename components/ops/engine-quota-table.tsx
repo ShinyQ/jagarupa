@@ -24,7 +24,7 @@ export function EngineQuotaTable({ items }: { items: EngineQuotaRow[] }) {
   const t = useTranslations("ops.engines");
   if (items.length === 0) {
     return (
-      <p className="rounded-lg border border-neutral-stroke2 bg-card p-4 text-[14px] leading-5 text-neutral-fg3">
+      <p className="rounded-lg border border-neutral-stroke2 bg-card p-4 text-dense text-neutral-fg3">
         {t("empty")}
       </p>
     );
@@ -53,7 +53,7 @@ export function EngineQuotaTable({ items }: { items: EngineQuotaRow[] }) {
                 <TableRow key={row.engineId}>
                   <TableCell>
                     <span className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-mono text-[13px]">{row.engineId}</span>
+                      <span className="font-mono text-[13px] whitespace-nowrap">{row.engineId}</span>
                       {row.preview ? (
                         <Badge variant="warning" size="sm">
                           {t("preview")}

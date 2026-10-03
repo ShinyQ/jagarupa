@@ -30,7 +30,7 @@ export default async function BrandSetupPage({
     status.ok && status.data.latestVersion === 0 && !status.data.draft;
 
   return (
-    <PageContainer size="lg" className="pb-24 md:pb-6">
+    <PageContainer className="pb-24 md:pb-6">
       <div className="pt-3">
         <Link
           href="/app/brand"

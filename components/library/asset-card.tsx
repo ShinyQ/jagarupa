@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Copy, Scissors, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import {
   isLibraryCategory,
   type LibraryAssetSummary,
@@ -12,7 +13,6 @@ import { cn } from "@/lib/utils";
 
 import { AssetThumb } from "./asset-thumb";
 import { PhotoPill, PhotoPills, type PhotoPillTone } from "./photo-pill";
-import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const QUIET_STATUSES = new Set(["ready", "duplicate"]);
 

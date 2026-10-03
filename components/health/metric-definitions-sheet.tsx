@@ -49,13 +49,13 @@ export function MetricDefinitionsSheet({
         />
       </summary>
       <div className="border-t border-neutral-stroke2 px-4 py-3">
-        <dl className="grid gap-3 md:grid-cols-2">
+        <dl className="grid gap-x-8 gap-y-4 md:grid-cols-2">
           {DEFINITION_KEYS.map((key) => (
-            <div key={key} className="min-w-0">
+            <div key={key} className="min-w-0 max-w-[70ch]">
               <dt className="text-body font-semibold text-neutral-fg1">
                 {t(`${key}.term`)}
               </dt>
-              <dd className="text-caption text-neutral-fg2">
+              <dd className="mt-0.5 max-w-[60ch] text-body text-neutral-fg2">
                 {t(`${key}.body`)}
               </dd>
             </div>

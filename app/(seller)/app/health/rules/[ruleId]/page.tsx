@@ -69,7 +69,7 @@ export default async function RuleOccurrencesPage({
   });
 
   return (
-    <PageContainer size="xl">
+    <PageContainer>
       <div className="pt-3">
         <Link
           href={back}

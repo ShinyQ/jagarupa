@@ -99,10 +99,22 @@ function CreateSetForm() {
           <p className="text-caption text-neutral-fg3">{t("create.setIdHint")}</p>
         </div>
         <FeedbackBar feedback={feedback} />
-        <Button type="submit" variant="primary" className="self-start" disabled={pending || !setId}>
-          <FolderPlus aria-hidden />
-          {pending ? t("create.creating") : t("create.submit")}
-        </Button>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={pending || !setId}
+            aria-describedby={setId ? undefined : `${ids}-reason`}
+          >
+            <FolderPlus aria-hidden />
+            {pending ? t("create.creating") : t("create.submit")}
+          </Button>
+          {setId ? null : (
+            <p id={`${ids}-reason`} className="text-caption text-neutral-fg3">
+              {t("create.reasonNoId")}
+            </p>
+          )}
+        </div>
       </form>
     </Card>
   );
@@ -156,7 +168,7 @@ function UploadForm({ setId }: { setId: string }) {
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1 sm:col-span-2">
           <label htmlFor={`${ids}-file`} className={labelClass}>{t("file")}</label>
-          <input id={`${ids}-file`} name="file" type="file" accept="image/jpeg" required className={`${fieldClass} py-2.5 text-[14px]`} />
+          <input id={`${ids}-file`} name="file" type="file" accept="image/jpeg" required className={`${fieldClass} py-2.5 text-dense`} />
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor={`${ids}-class`} className={labelClass}>{t("class")}</label>
@@ -181,7 +193,7 @@ function UploadForm({ setId }: { setId: string }) {
           <label htmlFor={`${ids}-date`} className={labelClass}>{t("consentDate")}</label>
           <input id={`${ids}-date`} name="consentDate" type="date" required className={fieldClass} />
         </div>
-        <label className="flex min-h-11 items-center gap-2 text-[14px] leading-5 text-neutral-fg1">
+        <label className="flex min-h-11 items-center gap-2 text-dense text-neutral-fg1">
           <input type="checkbox" checked={people} onChange={(e) => setPeople(e.target.checked)} className="size-4 rounded-sm accent-[hsl(var(--primary))]" />
           {t("peoplePresent")}
         </label>
@@ -232,9 +244,21 @@ function HarvestForm({ setId }: { setId: string }) {
         </div>
       </div>
       <FeedbackBar feedback={feedback} />
-      <Button type="submit" variant="outline" className="self-start" disabled={pending || !evalRunId}>
-        {pending ? t("submitting") : t("submit")}
-      </Button>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Button
+          type="submit"
+          variant="outline"
+          disabled={pending || !evalRunId}
+          aria-describedby={evalRunId ? undefined : `${ids}-reason`}
+        >
+          {pending ? t("submitting") : t("submit")}
+        </Button>
+        {evalRunId ? null : (
+          <p id={`${ids}-reason`} className="text-caption text-neutral-fg3">
+            {t("reasonNoRun")}
+          </p>
+        )}
+      </div>
     </form>
   );
 }
@@ -273,7 +297,7 @@ function ImageLabeler({ setId, image }: { setId: string; image: CalibrationImage
                 aria-pressed={failed}
                 onClick={() => setGates((g) => ({ ...g, [gateId]: failed ? "pass" : "fail" }))}
                 className={cn(
-                  "min-h-11 rounded-md px-3 text-[14px] leading-5 outline-hidden focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none",
+                  "min-h-11 rounded-md px-3 text-dense outline-hidden focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none",
                   failed
                     ? "bg-status-danger-bg font-semibold text-status-danger-fg"
                     : "bg-card text-neutral-fg1 hover:bg-subtle-hover",
@@ -370,9 +394,9 @@ function SetCard({ set }: { set: CalibrationSet }) {
             ) : null}
           </div>
           {!set.images ? (
-            <p className="mt-1 text-[14px] leading-5 text-neutral-fg3">{t("label.imagesUnavailable")}</p>
+            <p className="mt-1 text-dense text-neutral-fg3">{t("label.imagesUnavailable")}</p>
           ) : pendingImages.length === 0 ? (
-            <p className="mt-1 text-[14px] leading-5 text-neutral-fg3">{t("label.none")}</p>
+            <p className="mt-1 text-dense text-neutral-fg3">{t("label.none")}</p>
           ) : (
             <ul className="mt-2 flex flex-col gap-2">
               {pendingImages.slice(0, 20).map((image) => (
@@ -395,7 +419,7 @@ export function CalibrationBuilder({ sets }: { sets: CalibrationSet[] }) {
         {sets.length === 0 ? (
           <EmptyState
             title={t("empty")}
-            description={t("description")}
+            description={t("emptyBody")}
             className="rounded-lg border border-neutral-stroke2 bg-card"
           />
         ) : (

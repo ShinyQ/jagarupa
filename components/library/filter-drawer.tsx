@@ -17,6 +17,10 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import {
+  type FilterOption,
+  FilterSelect,
+} from "@/components/ui/filter-dropdown";
+import {
   CONSENT_STATUSES,
   CUTOUT_STATUSES,
   LIBRARY_CATEGORIES,
@@ -26,9 +30,6 @@ import {
 import { type LibraryFilters, libraryHref } from "@/lib/library/filters";
 
 import type { ProductOption } from "./filter-sheet";
-
-const FIELD =
-  "h-11 w-full rounded-md border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong";
 
 /** Filter drawer body, loaded on demand by `FilterSheet`. */
 export default function FilterDrawer({
@@ -77,10 +78,26 @@ export default function FilterDrawer({
     });
   }
 
-  const label = (key: string) => (
-    <label htmlFor={`${ids}-${key}`} className="text-subtitle text-neutral-fg1">
-      {t(`filter.${key}`)}
-    </label>
+  const field = (
+    key: string,
+    value: string,
+    options: FilterOption[],
+    onChange: (value: string) => void,
+  ) => (
+    <div className="flex flex-col gap-1.5">
+      <span aria-hidden className="text-subtitle text-neutral-fg1">
+        {t(`filter.${key}`)}
+      </span>
+      <FilterSelect
+        id={`${ids}-${key}`}
+        label={t(`filter.${key}`)}
+        value={value}
+        allValue=""
+        options={[{ value: "", label: t("filter.any") }, ...options]}
+        onChange={onChange}
+        className="[&_select]:w-full [&_select]:max-w-none"
+      />
+    </div>
   );
 
   return (
@@ -107,138 +124,89 @@ export default function FilterDrawer({
             </div>
           </fieldset>
 
-          {products.length > 0 ? (
-            <div className="flex flex-col gap-1">
-              {label("product")}
-              <select
-                id={`${ids}-product`}
-                className={FIELD}
-                value={draft.sku ?? ""}
-                onChange={(e) =>
-                  setDraft({ ...draft, sku: e.target.value || null })
-                }
-              >
-                <option value="">{t("filter.any")}</option>
-                {products.map((product) => (
-                  <option key={product.id} value={product.id}>
-                    {product.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : null}
+          {products.length > 0
+            ? field(
+                "product",
+                draft.sku ?? "",
+                products.map((product) => ({
+                  value: product.id,
+                  label: product.name,
+                })),
+                (value) => setDraft({ ...draft, sku: value || null }),
+              )
+            : null}
 
-          <div className="flex flex-col gap-1">
-            {label("quality")}
-            <select
-              id={`${ids}-quality`}
-              className={FIELD}
-              value={draft.band ?? ""}
-              onChange={(e) =>
-                setDraft({
-                  ...draft,
-                  band: (e.target.value || null) as LibraryFilters["band"],
-                })
-              }
-            >
-              <option value="">{t("filter.any")}</option>
-              <option value="retake">{t("filter.retake")}</option>
-              <option value="good">{t("band.good")}</option>
-              <option value="fair">{t("band.fair")}</option>
-              <option value="poor">{t("band.poor")}</option>
-            </select>
-          </div>
+          {field(
+            "quality",
+            draft.band ?? "",
+            [
+              { value: "retake", label: t("filter.retake") },
+              { value: "good", label: t("band.good") },
+              { value: "fair", label: t("band.fair") },
+              { value: "poor", label: t("band.poor") },
+            ],
+            (value) =>
+              setDraft({
+                ...draft,
+                band: (value || null) as LibraryFilters["band"],
+              }),
+          )}
 
-          <div className="flex flex-col gap-1">
-            {label("cutout")}
-            <select
-              id={`${ids}-cutout`}
-              className={FIELD}
-              value={draft.cutout ?? ""}
-              onChange={(e) =>
-                setDraft({
-                  ...draft,
-                  cutout: (e.target.value || null) as LibraryFilters["cutout"],
-                })
-              }
-            >
-              <option value="">{t("filter.any")}</option>
-              {CUTOUT_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {t(`cutout.status.${status}`)}
-                </option>
-              ))}
-            </select>
-          </div>
+          {field(
+            "cutout",
+            draft.cutout ?? "",
+            CUTOUT_STATUSES.map((status) => ({
+              value: status,
+              label: t(`cutout.status.${status}`),
+            })),
+            (value) =>
+              setDraft({
+                ...draft,
+                cutout: (value || null) as LibraryFilters["cutout"],
+              }),
+          )}
 
-          <div className="flex flex-col gap-1">
-            {label("people")}
-            <select
-              id={`${ids}-people`}
-              className={FIELD}
-              value={draft.people === null ? "" : draft.people ? "yes" : "no"}
-              onChange={(e) =>
-                setDraft({
-                  ...draft,
-                  people:
-                    e.target.value === "yes"
-                      ? true
-                      : e.target.value === "no"
-                        ? false
-                        : null,
-                })
-              }
-            >
-              <option value="">{t("filter.any")}</option>
-              <option value="yes">{t("filter.peopleYes")}</option>
-              <option value="no">{t("filter.peopleNo")}</option>
-            </select>
-          </div>
+          {field(
+            "people",
+            draft.people === null ? "" : draft.people ? "yes" : "no",
+            [
+              { value: "yes", label: t("filter.peopleYes") },
+              { value: "no", label: t("filter.peopleNo") },
+            ],
+            (value) =>
+              setDraft({
+                ...draft,
+                people: value === "yes" ? true : value === "no" ? false : null,
+              }),
+          )}
 
-          <div className="flex flex-col gap-1">
-            {label("consent")}
-            <select
-              id={`${ids}-consent`}
-              className={FIELD}
-              value={draft.consent ?? ""}
-              onChange={(e) =>
-                setDraft({
-                  ...draft,
-                  consent: (e.target.value ||
-                    null) as LibraryFilters["consent"],
-                })
-              }
-            >
-              <option value="">{t("filter.any")}</option>
-              {CONSENT_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {t(`consent.status.${status}`)}
-                </option>
-              ))}
-            </select>
-          </div>
+          {field(
+            "consent",
+            draft.consent ?? "",
+            CONSENT_STATUSES.map((status) => ({
+              value: status,
+              label: t(`consent.status.${status}`),
+            })),
+            (value) =>
+              setDraft({
+                ...draft,
+                consent: (value || null) as LibraryFilters["consent"],
+              }),
+          )}
 
-          <div className="flex flex-col gap-1">
-            {label("status")}
-            <select
-              id={`${ids}-status`}
-              className={FIELD}
-              value={draft.status ?? ""}
-              onChange={(e) =>
-                setDraft({
-                  ...draft,
-                  status: (e.target.value || null) as LibraryFilters["status"],
-                })
-              }
-            >
-              <option value="">{t("filter.any")}</option>
-              {LIST_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {t(`status.${status}`)}
-                </option>
-              ))}
-            </select>
-          </div>
+          {field(
+            "status",
+            draft.status ?? "",
+            LIST_STATUSES.map((status) => ({
+              value: status,
+              label: t(`status.${status}`),
+            })),
+            (value) =>
+              setDraft({
+                ...draft,
+                status: (value || null) as LibraryFilters["status"],
+              }),
+          )}
 
           <Checkbox
             className="min-h-11"

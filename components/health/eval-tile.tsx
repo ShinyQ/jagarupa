@@ -152,7 +152,7 @@ export function EvalTile({
           })}
         </span>
         {data.latestPartial || latest.status === "partial" ? (
-          <span className="inline-flex h-5 items-center rounded-full bg-status-warning-bg px-2 text-xs-sm font-semibold text-status-warning-fg">
+          <span className="inline-flex h-5 items-center rounded-full bg-status-warning-bg px-2 text-caption font-semibold text-status-warning-fg">
             {t("partial")}
           </span>
         ) : null}

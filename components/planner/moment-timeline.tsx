@@ -43,14 +43,50 @@ function SelectToggle({
 }) {
   const { t, momentName } = usePlannerText();
   if (!plannable) return null;
+  const name = momentName(occurrence);
+  const box = (
+    <span
+      aria-hidden
+      className={cn(
+        "flex size-6 shrink-0 items-center justify-center rounded-sm border-2 transition-colors duration-150 ease-jr motion-reduce:transition-none",
+        selected ? "border-primary bg-primary text-primary-foreground" : "border-neutral-stroke1 bg-card",
+      )}
+    >
+      {selected ? <Check strokeWidth={ICON_STROKE_BOLD} className="size-4" /> : null}
+    </span>
+  );
+
+  // The teal block shows its checkbox as a labeled "Pick" pill under its content, never a stray box.
+  if (inverse) {
+    return (
+      <label
+        className={cn(
+          "inline-flex min-h-11 cursor-pointer self-start items-center gap-2 rounded-full pr-4 pl-2.5 text-body font-semibold transition-colors duration-150 ease-jr motion-reduce:transition-none",
+          "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white",
+          selected ? "bg-white text-teal-700 hover:bg-teal-50" : "bg-teal-700 text-white hover:bg-teal-800",
+        )}
+      >
+        <input type="checkbox" className="peer sr-only" checked={selected} onChange={() => onToggle(occurrence)} />
+        <span
+          aria-hidden
+          className={cn(
+            "flex size-5 shrink-0 items-center justify-center rounded-sm border-2",
+            selected ? "border-teal-700 bg-teal-700 text-white" : "border-white/90",
+          )}
+        >
+          {selected ? <Check strokeWidth={ICON_STROKE_BOLD} className="size-3.5" /> : null}
+        </span>
+        <span>{selected ? t("calendar.picked") : t("calendar.pick")}</span>
+        <span className="sr-only">{name}</span>
+      </label>
+    );
+  }
+
   return (
     <label
       className={cn(
         "absolute top-1 right-1 flex size-11 cursor-pointer items-center justify-center rounded-md",
-        "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[-2px]",
-        inverse
-          ? "has-[:focus-visible]:outline-white"
-          : "has-[:focus-visible]:outline-[hsl(var(--focus-stroke-inner))]",
+        "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[-2px] has-[:focus-visible]:outline-[hsl(var(--focus-stroke-inner))]",
       )}
     >
       <input
@@ -58,23 +94,9 @@ function SelectToggle({
         className="peer sr-only"
         checked={selected}
         onChange={() => onToggle(occurrence)}
-        aria-label={t("calendar.selectMoment", { name: momentName(occurrence) })}
+        aria-label={t("calendar.selectMoment", { name })}
       />
-      <span
-        aria-hidden
-        className={cn(
-          "flex size-6 items-center justify-center rounded-sm border-2 transition-colors duration-150 ease-jr motion-reduce:transition-none",
-          inverse
-            ? selected
-              ? "border-white bg-white text-teal-700"
-              : "border-white/80 bg-transparent"
-            : selected
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-neutral-stroke1 bg-card",
-        )}
-      >
-        {selected ? <Check strokeWidth={ICON_STROKE_BOLD} className="size-4" /> : null}
-      </span>
+      {box}
     </label>
   );
 }
@@ -124,7 +146,7 @@ export function MomentCard({
     return (
       <div
         className={cn(
-          "relative flex rounded-lg bg-teal-500 text-white",
+          "relative flex flex-col rounded-lg bg-teal-500 text-white",
           selected && "outline-3 outline-offset-2 outline-primary",
           className,
         )}
@@ -133,7 +155,7 @@ export function MomentCard({
           type="button"
           onClick={() => onOpen(occurrence)}
           aria-label={`${name}, ${status}`}
-          className="flex min-h-36 w-full flex-col gap-3 rounded-lg p-4 pr-14 text-left outline-hidden focus-ring-inverse transition-colors duration-150 ease-jr hover:bg-teal-600 motion-reduce:transition-none"
+          className="flex w-full flex-1 flex-col gap-3 rounded-t-lg p-4 pb-3 text-left outline-hidden focus-ring-inverse transition-colors duration-150 ease-jr hover:bg-teal-600 motion-reduce:transition-none"
         >
           <span className="text-caption font-semibold text-white/90">{t("calendar.nextMoment")}</span>
           <span className="flex items-end gap-2">
@@ -159,13 +181,17 @@ export function MomentCard({
             </span>
           ) : null}
         </button>
-        <SelectToggle
-          occurrence={occurrence}
-          selected={selected}
-          plannable={plannable}
-          inverse
-          onToggle={onToggle}
-        />
+        {plannable ? (
+          <div className="px-4 pb-4">
+            <SelectToggle
+              occurrence={occurrence}
+              selected={selected}
+              plannable={plannable}
+              inverse
+              onToggle={onToggle}
+            />
+          </div>
+        ) : null}
       </div>
     );
   }

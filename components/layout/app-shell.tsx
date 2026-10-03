@@ -7,8 +7,10 @@ import { BottomNav } from "@/components/seller/bottom-nav";
 import { SellerHeader } from "@/components/seller/seller-header";
 
 /**
- * Seller surface frame (spec 017): slim white header and bottom navigation
- * below md, espresso rail from md up. The content canvas scrolls on its own.
+ * Seller surface frame (spec 017): slim white header (sticky) and bottom
+ * navigation below md, espresso rail (sticky, full height) from md up. The
+ * document scrolls, not an inner container, so phone URL bars collapse,
+ * pull-to-refresh works and `position: sticky` resolves against the viewport.
  */
 export async function AppShell({
   tenantName,
@@ -24,14 +26,14 @@ export async function AppShell({
 }) {
   const t = await getTranslations("common");
   return (
-    <div className="flex h-dvh overflow-hidden bg-canvas">
+    <div className="flex min-h-dvh bg-canvas">
       <a
         href="#main-content"
         className="sr-only z-50 rounded-md bg-card px-3 py-2 text-body focus-ring focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
       >
         {t("skipToContent")}
       </a>
-      <aside className="hidden h-full shrink-0 md:flex">
+      <aside className="sticky top-0 hidden h-dvh shrink-0 md:flex">
         <AppSidebar tenantName={tenantName} demo={demo} showOps={showOps} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -39,20 +41,14 @@ export async function AppShell({
           tenantName={tenantName}
           demo={demo}
           showOps={showOps}
-          className="md:hidden"
+          className="sticky top-0 z-30 md:hidden"
         />
-        <main
-          id="main-content"
-          className="min-h-0 min-w-0 flex-1 scrollbar-thin overflow-y-auto overscroll-none bg-canvas"
-        >
+        <main id="main-content" className="min-w-0 flex-1 bg-canvas">
           {children}
-          {/* Spacer instead of padding: scroll-container padding shrinks the
-              sticky area, which would lift sticky action bars off the bottom
-              nav. Clears the nav and its raised Create button on phones. */}
-          <div
-            aria-hidden
-            className="h-[calc(7rem+env(safe-area-inset-bottom))] md:h-10"
-          />
+          {/* Clears the fixed bottom nav and its raised Create button on
+              phones (2.5rem from md up and where the nav is hidden). Sticky
+              bars use `bottom-above-nav`. */}
+          <div aria-hidden className="bottom-nav-spacer" />
         </main>
       </div>
       <BottomNav />

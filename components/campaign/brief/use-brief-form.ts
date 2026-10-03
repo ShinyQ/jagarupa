@@ -70,6 +70,12 @@ export type BriefFormProps = {
   styleRefs?: BriefStyleRefs | null;
   /** 010: approval request this brief revises (`?revisionOf=`, FR-014). */
   revisionOf?: string | null;
+  /**
+   * 017 B4: occasions of the upcoming planner moments, soonest first. The
+   * first one is preselected on a fresh brief when the Studio offers it, and
+   * the list ranks the occasion chips.
+   */
+  upcomingOccasions?: string[];
 };
 
 export type FieldErrors = Partial<Record<FieldErrorKey, string>>;
@@ -88,6 +94,7 @@ export function useBriefForm(
     canStart,
     styleRefs = null,
     revisionOf = null,
+    upcomingOccasions = [],
   }: BriefFormProps,
   onFieldError?: (field: string, path: string | null) => void,
 ) {
@@ -95,8 +102,15 @@ export function useBriefForm(
   const router = useRouter();
   const [state, setState] = useState<BriefFormState>(() => {
     const initial = initialBriefState(options, initialBrief);
+    const next = upcomingOccasions[0];
+    const suggest =
+      !initialBrief &&
+      !!next &&
+      options.fields.visible.includes("occasion") &&
+      options.occasions.some((o) => o.id === next);
     return {
       ...initial,
+      ...(suggest ? { occasion: next as BriefFormState["occasion"] } : {}),
       channels: defaultChannels(initial.channels, options.channels),
     };
   });
@@ -393,6 +407,7 @@ export function useBriefForm(
 
   return {
     options,
+    upcomingOccasions,
     canStart,
     styleRefs,
     state,

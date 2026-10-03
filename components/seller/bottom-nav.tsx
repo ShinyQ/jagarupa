@@ -5,18 +5,29 @@ import { usePathname } from "next/navigation";
 
 import { useTranslations } from "next-intl";
 
-import { isSellerNavActive, SELLER_MENU } from "@/lib/nav/seller-menu";
+import {
+  isBottomNavHidden,
+  isSellerNavActive,
+  SELLER_MENU,
+} from "@/lib/nav/seller-menu";
 import { cn } from "@/lib/utils";
 import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 /**
  * Mobile bottom navigation (FR-028, spec 017), hidden from md up: five slots
- * with the clay Create square raised in the center. The bar stays 56px tall
- * so sticky page action bars (`bottom-14`) keep clearing it.
+ * with the clay Create square raised in the center. The bar stays 56px tall;
+ * sticky page action bars use the `bottom-above-nav` utility to clear it.
+ * On the Studio wizard the nav steps aside and leaves a
+ * `[data-bottom-nav="hidden"]` marker, which drops `--bottom-nav-offset` to 0
+ * (globals.css) so the step bar sits on the bottom edge.
  */
 export function BottomNav() {
   const t = useTranslations("common.nav");
   const pathname = usePathname() ?? "";
+
+  if (isBottomNavHidden(pathname)) {
+    return <span hidden data-bottom-nav="hidden" />;
+  }
 
   return (
     <nav
@@ -33,7 +44,7 @@ export function BottomNav() {
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className="group -mt-4 flex min-w-16 flex-col items-center gap-0.5 rounded-lg outline-hidden focus-ring"
+                  className="group -mt-4 flex min-w-16 flex-col items-center rounded-lg outline-hidden focus-ring"
                 >
                   <span
                     className={cn(
@@ -45,7 +56,7 @@ export function BottomNav() {
                   </span>
                   <span
                     className={cn(
-                      "text-[11px] leading-3 font-semibold",
+                      "text-caption font-semibold",
                       active ? "text-primary" : "text-neutral-fg2",
                     )}
                   >
@@ -61,7 +72,7 @@ export function BottomNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-md text-[11px] leading-3 font-semibold outline-hidden focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none",
+                  "group flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-md text-caption font-semibold outline-hidden focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none",
                   active
                     ? "text-primary"
                     : "text-neutral-fg3 hover:text-neutral-fg1",

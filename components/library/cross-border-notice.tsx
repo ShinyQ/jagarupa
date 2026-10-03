@@ -1,8 +1,8 @@
 import { Globe } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { cn } from "@/lib/utils";
 import { ICON_STROKE } from "@/components/ui/icon-stroke";
+import { cn } from "@/lib/utils";
 
 /**
  * Short cross-border processing notice on upload screens (FR-044), with the

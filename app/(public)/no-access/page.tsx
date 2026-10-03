@@ -1,11 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
-import { LogOut, PauseCircle, UserX } from "lucide-react";
+import { LogOut } from "lucide-react";
 
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { StatePage, StatePanel } from "@/components/public/state-page";
+import { StateSplit } from "@/components/public/state-page";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/lib/actions/auth/auth.actions";
 import { readSession } from "@/lib/actions/auth/auth.repository";
@@ -31,42 +31,34 @@ export default async function NoAccessPage({
   if (!suspended && hasPlatformOps(session)) redirect(OPS_HOME_HREF);
 
   return (
-    <StatePage
+    <StateSplit
+      message={suspended ? t("panelSuspended") : t("panel")}
+      tileTag={tc("exampleTag")}
       topEnd={
         <>
           <LanguageToggle />
           <ThemeToggle appearance="subtle" />
         </>
       }
+      title={suspended ? t("suspendedTitle") : t("title")}
+      actions={
+        <form action={signOutAction}>
+          <Button type="submit" variant="primary" size="lg" className="w-full">
+            <LogOut aria-hidden />
+            {session ? t("tryOther") : tc("signOut")}
+          </Button>
+        </form>
+      }
     >
-      <StatePanel
-        icon={suspended ? PauseCircle : UserX}
-        tone="brand"
-        title={suspended ? t("suspendedTitle") : t("title")}
-        actions={
-          <form action={signOutAction} className="w-full sm:w-auto">
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              className="w-full sm:w-auto"
-            >
-              <LogOut aria-hidden />
-              {session ? t("tryOther") : tc("signOut")}
-            </Button>
-          </form>
-        }
-      >
-        <p className="text-neutral-fg1">
-          {suspended ? t("suspendedBody") : t("body")}
+      <p className="text-neutral-fg1">
+        {suspended ? t("suspendedBody") : t("body")}
+      </p>
+      <p>{t("guidance")}</p>
+      {session?.email ? (
+        <p className="mt-2 inline-flex max-w-full items-center self-start rounded-full bg-neutral-bg3 px-3 py-1 text-caption break-all text-neutral-fg2">
+          {t("signedInAs", { email: session.email })}
         </p>
-        <p>{t("guidance")}</p>
-        {session?.email ? (
-          <p className="mt-2 inline-flex max-w-full items-center justify-center self-center rounded-full bg-neutral-bg3 px-3 py-1 text-caption break-all text-neutral-fg2">
-            {t("signedInAs", { email: session.email })}
-          </p>
-        ) : null}
-      </StatePanel>
-    </StatePage>
+      ) : null}
+    </StateSplit>
   );
 }

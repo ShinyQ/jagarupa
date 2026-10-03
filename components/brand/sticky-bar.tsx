@@ -19,7 +19,7 @@ export function StickyBar({
   return (
     <div
       className={cn(
-        "sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 -mx-4 border-t border-neutral-stroke2 bg-card px-4 pt-3 pb-5 md:bottom-0 md:py-3 md:mx-0 md:rounded-lg md:border md:px-5",
+        "sticky bottom-above-nav z-20 -mx-4 border-t border-neutral-stroke2 bg-card px-4 pt-3 pb-5 md:bottom-0 md:py-3 md:mx-0 md:rounded-lg md:border md:px-5",
         className,
       )}
     >

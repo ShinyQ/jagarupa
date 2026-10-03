@@ -49,7 +49,7 @@ export default async function EvalRunPage({
 
   if (!view.ok) {
     return (
-      <PageContainer size="xl">
+      <PageContainer size="full">
         <OpsPageHeader title={t("run.title", { id })} back={back} />
         <ErrorState title={t("run.title", { id })} description={localizeError(te, view.error)} />
       </PageContainer>
@@ -103,7 +103,7 @@ export default async function EvalRunPage({
     : [];
 
   return (
-    <PageContainer size="xl">
+    <PageContainer size="full">
       <OpsPageHeader
         back={back}
         title={<span className="font-mono">{t("run.title", { id: run.evalRunId })}</span>}

@@ -1,5 +1,121 @@
 {
   "$comment": "Demo starter library for t-umkm-busari (FR-055, research R17). Every image must be fictional and consented. List files relative to this folder; slot is photo or logo; consent presets granted or declined for photos that show people. Image files are added by the follow-up issue for demo photos.",
   "tenantId": "t-umkm-busari",
-  "files": []
+  "files": [
+    {
+      "file": "logo.png",
+      "slot": "logo",
+      "consent": null
+    },
+    {
+      "file": "keripik-hero.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "keripik-hero-2.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "keripik-angle.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "keripik-scene.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "keripik-hand.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "keripik-blurry.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "sambal-hero.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "sambal-hero-2.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "sambal-angle.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "sambal-scene.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "sambal-ingredients.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "nastar-hero.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "nastar-angle.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "nastar-scene.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "nastar-tray.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "rempeyek-hero.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "rempeyek-angle.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "rempeyek-scene.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "pack-box.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "pack-hamper.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "storefront.jpg",
+      "slot": "photo",
+      "consent": null
+    },
+    {
+      "file": "staff-packing.jpg",
+      "slot": "photo",
+      "consent": "granted"
+    }
+  ]
 }

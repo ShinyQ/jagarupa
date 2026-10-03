@@ -37,7 +37,7 @@ export default async function StudiesPage() {
   const sources = runs.ok ? runs.data.items.filter((r) => r.state === "complete") : [];
 
   return (
-    <PageContainer size="xl">
+    <PageContainer size="full">
       <OpsPageHeader
         title={t("list.title")}
         description={t("list.description")}
@@ -50,7 +50,7 @@ export default async function StudiesPage() {
           ) : (
             <DataTableShell title={t("list.title")}>
               {studies.data.length === 0 ? (
-                <EmptyState title={t("list.empty")} description={t("list.description")} size="sm" />
+                <EmptyState title={t("list.empty")} description={t("list.emptyBody")} size="sm" />
               ) : (
                 <DataTableScrollRegion>
                   <Table className={denseTable}>

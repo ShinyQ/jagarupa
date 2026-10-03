@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
-import { ArrowLeft, Palette } from "lucide-react";
+import { Palette } from "lucide-react";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
@@ -15,7 +15,6 @@ import { PLANNER_HREF } from "@/lib/nav/seller-menu";
 import { addMonths, monthOf, monthsBetween, occurrenceIdDate } from "@/lib/planner/format";
 import { parseOccurrenceIds, plannerCatalog, plannerToday } from "@/lib/planner/page-data";
 import { MONTH_PATTERN, PLANNER_LIMITS } from "@/lib/types/planner";
-import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Demo plans are capped by the api (DEMO_PLAN_LIMIT, research R15). */
 const DEMO_MAX_ITEMS = 3;
@@ -25,7 +24,10 @@ export async function generateMetadata() {
   return { title: t("title") };
 }
 
-/** Plan wizard (014 US2, T044): at most 6 steps from the calendar to a confirmed plan. */
+/**
+ * Plan wizard (014 US2, T044): at most 6 steps from the calendar to a confirmed
+ * plan. `?occ=` preselects moments and `?sku=` a product (the planner's "Make it").
+ */
 export default async function NewPlanPage({
   searchParams,
 }: {
@@ -59,23 +61,20 @@ export default async function NewPlanPage({
   const canEdit = ctx.ok ? ctx.data.permissions.includes("runs.start") : false;
 
   const header = (
-    <>
-      <div className="pt-3">
-        <Link
-          href={PLANNER_HREF}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
-        >
-          <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
-          {t("title")}
-        </Link>
-      </div>
-      <PageHeader title={t("wizard.title")} description={t("wizard.description")} className="pt-1 md:pt-1" />
-    </>
+    <PageHeader
+      className="pt-3 md:pt-4"
+      back={{ href: PLANNER_HREF, label: t("title") }}
+      title={t("wizard.title")}
+      description={t("wizard.description")}
+      compact
+    />
   );
+  const skuParam = typeof params.sku === "string" ? params.sku : "";
+  const initialSkus = catalog.products.some((p) => p.skuClusterId === skuParam) ? [skuParam] : [];
 
   if (!calendar.ok || !catalog.options.ok) {
     return (
-      <PageContainer size="md">
+      <PageContainer>
         {header}
         <ErrorState title={t("wizard.loadError")} className="rounded-lg border border-neutral-stroke2 bg-card" />
       </PageContainer>
@@ -84,7 +83,7 @@ export default async function NewPlanPage({
 
   if (!catalog.options.data.brandReady) {
     return (
-      <PageContainer size="md">
+      <PageContainer>
         {header}
         <EmptyState
           icon={Palette}
@@ -102,11 +101,12 @@ export default async function NewPlanPage({
   }
 
   return (
-    <PageContainer size="md" className="pb-24 md:pb-6">
+    <PageContainer className="pb-24 md:pb-6">
       {header}
       <PlanWizard
         occurrences={calendar.data.occurrences}
         initialSelected={selected}
+        initialSkus={initialSkus}
         today={today}
         products={catalog.products}
         thumbs={catalog.thumbs}

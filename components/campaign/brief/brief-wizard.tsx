@@ -8,6 +8,11 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import {
+  PageGrid,
+  PageGridAside,
+  PageGridMain,
+} from "@/components/layout/page-grid";
 import { PlaybookAskProvider } from "@/components/rules/playbook-ask-provider";
 import { Button } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -23,8 +28,8 @@ import {
 import type { ImageEngineList } from "@/lib/types/images";
 import { cn } from "@/lib/utils";
 
+import type { ProductPhotoInfo } from "../product-picker";
 import { StepProduct } from "./step-product";
-import { StepPromo } from "./step-promo";
 import { type BriefFormProps, useBriefForm } from "./use-brief-form";
 
 // Shown only after a refusal; lazy so the Studio first load stays in budget.
@@ -33,19 +38,42 @@ import { type BriefFormProps, useBriefForm } from "./use-brief-form";
 // Step 3 loads in its own chunk (FR-032 budget). It mounts as soon as it
 // arrives and stays mounted; Start stays disabled until its engine picker has
 // reported, so a brief can never go out without the step 3 inputs.
+// Step 2 has no mount effects (all state lives in useBriefForm), so it can load
+// in its own chunk too; validation and payload do not depend on it mounting.
+const StepPromo = dynamic(
+  () => import("./step-promo").then((m) => m.StepPromo),
+  {
+    loading: () => (
+      <div className="flex flex-col gap-3" aria-hidden>
+        <div className="h-24 skeleton-shimmer rounded-lg" />
+        <div className="h-24 skeleton-shimmer rounded-lg" />
+      </div>
+    ),
+  },
+);
 const StepStyle = dynamic(
   () => import("./step-style").then((m) => m.StepStyle),
   {
     loading: () => (
       <div className="flex flex-col gap-3" aria-hidden>
-        <div className="h-28 rounded-lg skeleton-shimmer" />
-        <div className="h-14 rounded-lg skeleton-shimmer" />
+        <div className="h-28 skeleton-shimmer rounded-lg" />
+        <div className="h-14 skeleton-shimmer rounded-lg" />
       </div>
     ),
   },
 );
 const BriefSummary = dynamic(() =>
   import("./brief-summary").then((m) => m.BriefSummary),
+);
+// Desktop rail live preview (017 B4): composited product on the style
+// backdrop; lazy so the Studio first load does not grow.
+const LivePreview = dynamic(
+  () => import("../preview/live-preview").then((m) => m.LivePreview),
+  {
+    loading: () => (
+      <div className="h-72 skeleton-shimmer rounded-lg" aria-hidden />
+    ),
+  },
 );
 const RefusalBanner = dynamic(() =>
   import("../refusal-banner").then((m) => m.RefusalBanner),
@@ -124,6 +152,8 @@ function focusField(root: HTMLElement, target: string): boolean {
 export type BriefWizardProps = BriefFormProps & {
   catalog: ImageEngineList | null;
   thumbs: Record<string, string | null>;
+  /** Cover photo facts per product (count, quality, cutout) for tiles and previews. */
+  photos?: Record<string, ProductPhotoInfo>;
 };
 
 /**
@@ -134,7 +164,12 @@ export type BriefWizardProps = BriefFormProps & {
  * Next checks the current step; Start checks all of them and routes a client
  * or server field error to the step that owns the field.
  */
-export function BriefWizard({ catalog, thumbs, ...props }: BriefWizardProps) {
+export function BriefWizard({
+  catalog,
+  thumbs,
+  photos,
+  ...props
+}: BriefWizardProps) {
   const t = useTranslations("studio");
   const searchParams = useSearchParams();
   const rootRef = useRef<HTMLFormElement>(null);
@@ -142,6 +177,8 @@ export function BriefWizard({ catalog, thumbs, ...props }: BriefWizardProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const pendingFocus = useRef<string | null>(null);
   const [focusNonce, setFocusNonce] = useState(0);
+  // Step slide direction for animate-step-in (back slides in from the left).
+  const [backward, setBackward] = useState(false);
   // Steps a failed Next or Start (client check or server field error) routed
   // the seller to; shown in crimson on the stepper until they pass that step.
   const [flagged, setFlagged] = useState<ReadonlySet<BriefStep>>(
@@ -182,6 +219,7 @@ export function BriefWizard({ catalog, thumbs, ...props }: BriefWizardProps) {
     pendingFocus.current = focus;
     setFocusNonce((n) => n + 1);
     if (next === step) return;
+    setBackward(next < step);
     const params = new URLSearchParams(searchParams.toString());
     params.set("step", String(next));
     window.history.pushState(null, "", `?${params.toString()}`);
@@ -244,135 +282,151 @@ export function BriefWizard({ catalog, thumbs, ...props }: BriefWizardProps) {
       <form
         ref={rootRef}
         noValidate
-        className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_16rem] lg:grid-cols-[minmax(0,1fr)_18rem]"
         onSubmit={(e) => {
           e.preventDefault();
           if (step < BRIEF_STEP_COUNT) onNext();
           else if (form.startEnabled) onStart();
         }}
       >
-        <div className="flex w-full max-w-2xl min-w-0 flex-col gap-4">
-          <div ref={topRef} className="flex scroll-mt-20 flex-col gap-3">
-            <Stepper
-              steps={BRIEF_STEPS.map((id) => ({ label: t(`steps.${id}`) }))}
-              activeStep={step - 1}
-              errorSteps={[...flagged].map((s) => s - 1)}
-              errorLabel={t("steps.needsAttention")}
-            />
-            <div className="flex flex-col gap-1">
-              <p className="text-caption text-neutral-fg3">
-                {t("steps.stepOf", { current: step, total: BRIEF_STEP_COUNT })}
-              </p>
-              <h2
-                ref={headingRef}
-                tabIndex={-1}
-                className="text-title2 text-neutral-fg1 outline-hidden"
+        <PageGrid variant="8-4">
+          <PageGridMain className="gap-4">
+            <div ref={topRef} className="flex scroll-mt-20 flex-col gap-3">
+              <Stepper
+                steps={BRIEF_STEPS.map((id) => ({ label: t(`steps.${id}`) }))}
+                activeStep={step - 1}
+                errorSteps={[...flagged].map((s) => s - 1)}
+                errorLabel={t("steps.needsAttention")}
+              />
+              <div className="flex flex-col gap-1">
+                <p className="text-caption text-neutral-fg3">
+                  {t("steps.stepOf", {
+                    current: step,
+                    total: BRIEF_STEP_COUNT,
+                  })}
+                </p>
+                <h2
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className="text-title2 text-neutral-fg1 outline-hidden"
+                >
+                  {t(`steps.titles.${stepId}`)}
+                </h2>
+                <p className="text-caption text-neutral-fg3">
+                  {t("noPromptNote")}
+                </p>
+              </div>
+            </div>
+
+            {!form.canStart ? (
+              <MessageBar intent="warning">{t("noPermission")}</MessageBar>
+            ) : null}
+            {form.refusal ? (
+              <RefusalBanner
+                error={form.refusal}
+                onDismiss={form.dismissRefusal}
+              />
+            ) : null}
+            {form.showErrors && form.hasFieldErrors ? (
+              <MessageBar intent="error">{t("fixErrors")}</MessageBar>
+            ) : null}
+
+            {BRIEF_STEPS.map((id, index) => (
+              <section
+                key={id}
+                aria-label={t(`steps.${id}`)}
+                hidden={step !== index + 1}
+                className={cn(
+                  "animate-step-in",
+                  backward && "[--step-from:-8px]",
+                )}
               >
-                {t(`steps.titles.${stepId}`)}
-              </h2>
-              <p className="text-caption text-neutral-fg3">
-                {t("noPromptNote")}
-              </p>
-            </div>
-          </div>
+                {id === "product" ? (
+                  <StepProduct
+                    form={form}
+                    thumbs={thumbs}
+                    photos={photos}
+                  />
+                ) : null}
+                {id === "promo" ? <StepPromo form={form} /> : null}
+                {id === "style" ? (
+                  <StepStyle
+                    form={form}
+                    catalog={catalog}
+                    thumbs={thumbs}
+                    photos={photos}
+                    moreOpen={moreOpen}
+                    onMoreOpenChange={setMoreOpen}
+                  />
+                ) : null}
+              </section>
+            ))}
 
-          {!form.canStart ? (
-            <MessageBar intent="warning">{t("noPermission")}</MessageBar>
-          ) : null}
-          {form.refusal ? (
-            <RefusalBanner
-              error={form.refusal}
-              onDismiss={form.dismissRefusal}
-            />
-          ) : null}
-          {form.showErrors && form.hasFieldErrors ? (
-            <MessageBar intent="error">{t("fixErrors")}</MessageBar>
-          ) : null}
-
-          {BRIEF_STEPS.map((id, index) => (
-            <section
-              key={id}
-              aria-label={t(`steps.${id}`)}
-              hidden={step !== index + 1}
-              className="duration-200 ease-jr animate-in fade-in-0 slide-in-from-right-2 motion-reduce:animate-none"
-            >
-              {id === "product" ? (
-                <StepProduct form={form} thumbs={thumbs} />
-              ) : null}
-              {id === "promo" ? <StepPromo form={form} /> : null}
-              {id === "style" ? (
-                <StepStyle
-                  form={form}
-                  catalog={catalog}
-                  moreOpen={moreOpen}
-                  onMoreOpenChange={setMoreOpen}
-                />
-              ) : null}
-            </section>
-          ))}
-
-          <div
-            className={cn(
-              // Mobile: sits on top of the fixed bottom nav (h-14 + safe area, z-30); the
-              // raised Create button overlaps the bar's bottom 16px in the center, so the
-              // full-width actions keep 24px of bottom padding.
-              "sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 -mx-4 border-t border-neutral-stroke2 bg-card px-4 pt-3 pb-6 sm:-mx-6 sm:px-6",
-              "md:bottom-0 md:mx-0 md:pt-3 md:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
-              step < BRIEF_STEP_COUNT
-                ? "md:static md:border-0 md:bg-transparent md:px-0 md:pt-0 md:pb-0"
-                : "md:rounded-lg md:border md:px-4",
-            )}
-          >
-            <div className="flex items-center gap-3">
-              {step > 1 ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  onClick={onBack}
-                >
-                  <ArrowLeft aria-hidden />
-                  {t("steps.back")}
-                </Button>
-              ) : null}
-              {step < BRIEF_STEP_COUNT ? (
-                <Button
-                  type="button"
-                  size="lg"
-                  className="flex-1 md:ml-auto md:min-w-40 md:flex-none"
-                  onClick={onNext}
-                >
-                  {t("steps.next")}
-                  <ArrowRight aria-hidden />
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  size="lg"
-                  className="flex-1 md:ml-auto md:min-w-48 md:flex-none"
-                  disabled={startDisabled}
-                  onClick={onStart}
-                >
-                  {form.starting ? (
-                    <Loader2
-                      aria-hidden
-                      className="animate-spin motion-reduce:animate-none"
-                    />
-                  ) : null}
-                  {form.starting ? t("starting") : t("start")}
-                </Button>
+            <div
+              className={cn(
+                // Mobile: the bottom nav is hidden on the Studio wizard, so
+                // `bottom-above-nav` resolves to 0 and pads the bar for the safe
+                // area; on routes with the nav it sits above it with 24px of
+                // bottom padding to clear the raised Create button.
+                "sticky bottom-above-nav z-20 -mx-4 border-t border-neutral-stroke2 bg-card px-4 pt-3 pb-6 sm:-mx-6 sm:px-6",
+                "md:bottom-0 md:mx-0 md:pt-3 md:pb-[calc(0.75rem+env(safe-area-inset-bottom))]",
+                step < BRIEF_STEP_COUNT
+                  ? "md:static md:border-0 md:bg-transparent md:px-0 md:pt-0 md:pb-0"
+                  : "md:rounded-lg md:border md:px-4",
               )}
+            >
+              <div className="flex items-center gap-3">
+                {step > 1 ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    onClick={onBack}
+                  >
+                    <ArrowLeft aria-hidden />
+                    {t("steps.back")}
+                  </Button>
+                ) : null}
+                {step < BRIEF_STEP_COUNT ? (
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="flex-1 md:ml-auto md:min-w-40 md:flex-none"
+                    onClick={onNext}
+                  >
+                    {t("steps.next")}
+                    <ArrowRight aria-hidden />
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="flex-1 md:ml-auto md:min-w-48 md:flex-none"
+                    disabled={startDisabled}
+                    onClick={onStart}
+                  >
+                    {form.starting ? (
+                      <Loader2
+                        aria-hidden
+                        className="animate-spin motion-reduce:animate-none"
+                      />
+                    ) : null}
+                    {form.starting ? t("starting") : t("start")}
+                  </Button>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
+          </PageGridMain>
 
-        <BriefSummary
-          form={form}
-          thumbs={thumbs}
-          step={step}
-          onJump={jumpTo}
-          className="hidden md:sticky md:top-4 md:flex"
-        />
+          <PageGridAside sticky hideOnMobile>
+            <LivePreview form={form} thumbs={thumbs} photos={photos} />
+            <BriefSummary
+              form={form}
+              thumbs={thumbs}
+              step={step}
+              onJump={jumpTo}
+            />
+          </PageGridAside>
+        </PageGrid>
       </form>
     </PlaybookAskProvider>
   );

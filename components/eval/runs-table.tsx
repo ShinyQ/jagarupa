@@ -96,7 +96,7 @@ export function RunsTable({ initial }: { initial: EvalRunPage }) {
         </MessageBar>
       ) : null}
       {items.length === 0 ? (
-        <EmptyState title={t("runs.empty")} description={t("description")} size="sm" />
+        <EmptyState title={t("runs.empty")} description={null} size="sm" />
       ) : (
         <DataTableScrollRegion>
           <Table className={denseTable}>
@@ -118,7 +118,7 @@ export function RunsTable({ initial }: { initial: EvalRunPage }) {
                   <TableCell>
                     <Link
                       href={opsEvalRunHref(row.evalRunId)}
-                      className={cn(denseLink, "font-mono text-[13px] font-medium")}
+                      className={cn(denseLink, "font-mono font-medium")}
                     >
                       {row.evalRunId}
                     </Link>
@@ -131,7 +131,7 @@ export function RunsTable({ initial }: { initial: EvalRunPage }) {
                   <TableCell>
                     <EvalGateBadge gate={row.gate} />
                   </TableCell>
-                  <TableCell className="font-mono text-[13px]">{row.datasetVersion}</TableCell>
+                  <TableCell className="font-mono">{row.datasetVersion}</TableCell>
                   <TableCell className="whitespace-nowrap text-neutral-fg2">{when(row.startedAt)}</TableCell>
                   <TableCell className="whitespace-nowrap text-neutral-fg2">{when(row.completedAt)}</TableCell>
                 </TableRow>

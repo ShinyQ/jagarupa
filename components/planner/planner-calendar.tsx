@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 
 import { CalendarX2, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 
+import { PageGrid, PageGridAside, PageGridMain } from "@/components/layout/page-grid";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -37,7 +38,9 @@ const OccurrenceSheet = dynamic(() => import("./occurrence-sheet").then((m) => m
 
 /**
  * Calendar of selling moments (US1, T033, T034): month by default, quarter
- * toggle, up to 12 months ahead; pick moments, then "Buat rencana".
+ * toggle, up to 12 months ahead; pick moments, then "Buat rencana". From lg
+ * it is the 8 column side of an 8-4 grid; the 4 column rail starts with the
+ * teal next-moment block, then the server-rendered `rail` (coming up, plans).
  */
 export function PlannerCalendar({
   calendar,
@@ -47,6 +50,7 @@ export function PlannerCalendar({
   today,
   initialSelected,
   provinceSet,
+  rail,
 }: {
   calendar: CalendarView;
   view: PeriodView;
@@ -55,6 +59,7 @@ export function PlannerCalendar({
   today: string;
   initialSelected: string[];
   provinceSet: boolean;
+  rail?: ReactNode;
 }) {
   const { t, locale } = usePlannerText();
   const router = useRouter();
@@ -106,69 +111,69 @@ export function PlannerCalendar({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <PeriodToggle value={view} onChange={(nextView) => router.push(href(fromMonth, nextView))} />
-        <div className="flex items-center gap-1">
-          <Link
-            aria-label={t("calendar.prev")}
-            aria-disabled={!prev}
-            tabIndex={prev ? undefined : -1}
-            href={prev ? href(prev) : "#"}
-            className={cn(
-              buttonVariants({ variant: "subtle", size: "icon-lg" }),
-              "size-11",
-              !prev && "pointer-events-none text-neutral-fg3/60",
-            )}
-          >
-            <ChevronLeft aria-hidden />
-          </Link>
-          <p
-            className={cn("min-w-36 text-center text-neutral-fg1", months === 1 ? "text-title3" : "text-subtitle font-semibold")}
-            aria-live="polite"
-          >
-            {months === 1
-              ? formatMonth(calendar.fromMonth, locale)
-              : `${formatMonth(monthList[0], locale)} ${t("common.until")} ${formatMonth(monthList[2], locale)}`}
-          </p>
-          <Link
-            aria-label={t("calendar.next")}
-            aria-disabled={!next}
-            tabIndex={next ? undefined : -1}
-            href={next ? href(next) : "#"}
-            className={cn(
-              buttonVariants({ variant: "subtle", size: "icon-lg" }),
-              "size-11",
-              !next && "pointer-events-none text-neutral-fg3/60",
-            )}
-          >
-            <ChevronRight aria-hidden />
-          </Link>
-        </div>
-      </div>
+      <PageGrid variant="8-4">
+        <PageGridMain className="gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <PeriodToggle value={view} onChange={(nextView) => router.push(href(fromMonth, nextView))} />
+            <div className="flex items-center gap-1">
+              <Link
+                aria-label={t("calendar.prev")}
+                aria-disabled={!prev}
+                tabIndex={prev ? undefined : -1}
+                href={prev ? href(prev) : "#"}
+                className={cn(
+                  buttonVariants({ variant: "subtle", size: "icon-lg" }),
+                  "size-11",
+                  !prev && "pointer-events-none text-neutral-fg3/60",
+                )}
+              >
+                <ChevronLeft aria-hidden />
+              </Link>
+              <p
+                className={cn("min-w-36 text-center text-neutral-fg1", months === 1 ? "text-title3" : "text-subtitle font-semibold")}
+                aria-live="polite"
+              >
+                {months === 1
+                  ? formatMonth(calendar.fromMonth, locale)
+                  : `${formatMonth(monthList[0], locale)} ${t("common.until")} ${formatMonth(monthList[2], locale)}`}
+              </p>
+              <Link
+                aria-label={t("calendar.next")}
+                aria-disabled={!next}
+                tabIndex={next ? undefined : -1}
+                href={next ? href(next) : "#"}
+                className={cn(
+                  buttonVariants({ variant: "subtle", size: "icon-lg" }),
+                  "size-11",
+                  !next && "pointer-events-none text-neutral-fg3/60",
+                )}
+              >
+                <ChevronRight aria-hidden />
+              </Link>
+            </div>
+          </div>
 
-      {monthsBetween(horizonEnd(today), monthList[monthList.length - 1]) > 0 ? (
-        <MessageBar intent="info">
-          {t("calendar.beyondHorizon", {
-            max: PLANNER_LIMITS.maxMonths,
-            month: formatMonth(horizonEnd(today), locale),
-          })}
-        </MessageBar>
-      ) : null}
+          {monthsBetween(horizonEnd(today), monthList[monthList.length - 1]) > 0 ? (
+            <MessageBar intent="info">
+              {t("calendar.beyondHorizon", {
+                max: PLANNER_LIMITS.maxMonths,
+                month: formatMonth(horizonEnd(today), locale),
+              })}
+            </MessageBar>
+          ) : null}
 
-      {!provinceSet ? (
-        <MessageBar intent="info" icon={<MapPin />}>
-          {t("calendar.provinceHint")}{" "}
-          <Link
-            href={PLANNER_SETTINGS_HREF}
-            className="rounded-sm font-semibold text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
-          >
-            {t("nav.settings")}
-          </Link>
-        </MessageBar>
-      ) : null}
+          {!provinceSet ? (
+            <MessageBar intent="info" icon={<MapPin />}>
+              {t("calendar.provinceHint")}{" "}
+              <Link
+                href={PLANNER_SETTINGS_HREF}
+                className="rounded-sm font-semibold text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
+              >
+                {t("nav.settings")}
+              </Link>
+            </MessageBar>
+          ) : null}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-5">
           {monthList.map((month) => {
             const list = byMonth.get(month) ?? [];
             return (
@@ -222,30 +227,41 @@ export function PlannerCalendar({
           })}
           <ul className="hidden flex-wrap items-center gap-x-5 gap-y-2 text-caption text-neutral-fg2 md:flex">
             <li className="inline-flex items-center gap-2">
+              <span aria-hidden className="h-3 w-5 rounded-full border border-tone-teal-accent/40 bg-tone-teal-bg" />
+              {t("calendar.legendCalendar")}
+            </li>
+            <li className="inline-flex items-center gap-2">
+              <span aria-hidden className="h-3 w-5 rounded-full border border-primary/40 bg-brand-subtle" />
+              {t("nav.moments")}
+            </li>
+            <li className="inline-flex items-center gap-2">
+              <span aria-hidden className="h-3 w-5 rounded-full bg-primary" />
+              {t("calendar.selected")}
+            </li>
+            <li className="inline-flex items-center gap-2">
               <span aria-hidden className="size-2 rounded-full bg-primary" />
               {t("calendar.covered")}
             </li>
-            <li className="inline-flex items-center gap-2">
-              <span aria-hidden className="size-3 rounded-sm bg-status-success-bg ring-1 ring-status-success-border" />
-              {t("nav.moments")}
-            </li>
           </ul>
-        </div>
-        {upcoming ? (
-          <aside aria-label={t("calendar.nextMoment")} className="hidden md:order-first md:block lg:sticky lg:top-4 lg:order-last">
-            <MomentCard
-              occurrence={upcoming}
-              today={today}
-              locale={locale}
-              featured
-              selected={selected.has(upcoming.occurrenceId)}
-              plannable={plannable(upcoming)}
-              onOpen={(o) => setSheet([o])}
-              onToggle={toggle}
-            />
-          </aside>
-        ) : null}
-      </div>
+        </PageGridMain>
+        <PageGridAside>
+          {upcoming ? (
+            <section aria-label={t("calendar.nextMoment")} className="hidden md:block">
+              <MomentCard
+                occurrence={upcoming}
+                today={today}
+                locale={locale}
+                featured
+                selected={selected.has(upcoming.occurrenceId)}
+                plannable={plannable(upcoming)}
+                onOpen={(o) => setSheet([o])}
+                onToggle={toggle}
+              />
+            </section>
+          ) : null}
+          {rail}
+        </PageGridAside>
+      </PageGrid>
 
       {selected.size > 0 ? (
         <ActionBar>

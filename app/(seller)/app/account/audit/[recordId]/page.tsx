@@ -1,6 +1,3 @@
-import Link from "next/link";
-
-import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { RecordDetail } from "@/components/audit/record-detail";
@@ -9,7 +6,6 @@ import { PageHeader } from "@/components/layout/page-header";
 import { ErrorState } from "@/components/ui/error-state";
 import { getAuditRecord } from "@/lib/actions/audit/audit.actions";
 import { AUDIT_HREF } from "@/lib/nav/seller-menu";
-import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("audit");
@@ -27,17 +23,11 @@ export default async function AuditRecordPage({
   const record = await getAuditRecord(recordId);
 
   return (
-    <PageContainer size="lg" className="pb-24 md:pb-6">
-      <div className="pt-3">
-        <Link
-          href={AUDIT_HREF}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover motion-reduce:transition-none"
-        >
-          <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-[18px]" />
-          {t("back")}
-        </Link>
-      </div>
-      <PageHeader title={t("recordTitle")} className="pt-1 md:pt-1" />
+    <PageContainer className="pb-24 md:pb-6">
+      <PageHeader
+        back={{ href: AUDIT_HREF, label: t("back") }}
+        title={t("recordTitle")}
+      />
       {record.ok ? (
         <RecordDetail record={record.data} />
       ) : (

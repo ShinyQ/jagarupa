@@ -115,6 +115,21 @@ export function isSellerNavActive(pathname: string, item: SellerNavItem) {
   );
 }
 
+/**
+ * Routes where the phone bottom nav steps aside so the sticky step bar owns
+ * the bottom edge: the Studio wizard only (`/app/studio`, any `?step=`), not
+ * its runs or replays.
+ */
+export const BOTTOM_NAV_HIDDEN_ROUTES: readonly string[] = [STUDIO_HREF];
+
+export function isBottomNavHidden(pathname: string): boolean {
+  const path =
+    pathname.length > 1 && pathname.endsWith("/")
+      ? pathname.slice(0, -1)
+      : pathname;
+  return BOTTOM_NAV_HIDDEN_ROUTES.includes(path);
+}
+
 export const SHOP_SETTINGS_HREF = "/app/settings";
 export const ENGINE_SETTINGS_HREF = "/app/settings/engines";
 /** "Aturan yang dicek" (008 FR-063), opened from Akun; its back link returns there. */

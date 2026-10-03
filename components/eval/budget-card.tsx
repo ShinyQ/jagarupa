@@ -60,8 +60,8 @@ export function BudgetCard({
           {rows.map((row) => (
             <div key={row.key} className="flex flex-col gap-1">
               <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-[14px] leading-5 text-neutral-fg2">{row.label}</dt>
-                <dd className="metric text-[14px] leading-5 font-semibold text-neutral-fg1">
+                <dt className="text-dense text-neutral-fg2">{row.label}</dt>
+                <dd className="metric text-dense font-semibold text-neutral-fg1">
                   {row.used !== null
                     ? t("budget.consumed", { used: row.used, max: row.max })
                     : row.max}

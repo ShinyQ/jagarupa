@@ -1,8 +1,10 @@
 "use client";
 
+import { useId, useState } from "react";
+
 import Link from "next/link";
 
-import { CalendarRange } from "lucide-react";
+import { CalendarRange, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Input } from "@/components/ui/input";
@@ -21,8 +23,49 @@ import { ChoiceChips, FieldShell, FormSection } from "../form-bits";
 import { useCampaignText } from "../use-campaign-text";
 import type { BriefForm } from "./use-brief-form";
 import { ICON_STROKE } from "@/components/ui/icon-stroke";
+import { cn } from "@/lib/utils";
 
 const digits = (value: string) => value.replace(/[^\d]/g, "");
+
+/** Channels shown before "More places" (017 B4); selected ones always show. */
+const POPULAR_CHANNELS = [
+  "shopee_main",
+  "tokopedia_main",
+  "tiktokshop_main",
+  "ig_feed_4x5",
+  "ig_story_9x16",
+  "wa_status_9x16",
+  "fb_feed_4x5",
+  "tiktok_vertical",
+] as const;
+
+/** Occasion chips shown before "More occasions" (017 B4). */
+const TOP_OCCASIONS = 5;
+
+/**
+ * Occasions by relevance: none, the upcoming planner moments (soonest
+ * first), payday, then the catalog order. The selected one is always among
+ * the top chips.
+ */
+function rankOccasions<T extends { id: string }>(
+  occasions: T[],
+  upcoming: string[],
+  selected: string,
+): { top: T[]; rest: T[] } {
+  const order = ["none", ...upcoming, "payday"];
+  const rank = (id: string) => {
+    const i = order.indexOf(id);
+    return i === -1 ? order.length : i;
+  };
+  const ranked = occasions
+    .map((o, i) => ({ o, i }))
+    .sort((a, b) => rank(a.o.id) - rank(b.o.id) || a.i - b.i)
+    .map(({ o }) => o);
+  const top = ranked.slice(0, TOP_OCCASIONS);
+  const chosen = ranked.find((o) => o.id === selected);
+  if (chosen && !top.includes(chosen)) top[top.length - 1] = chosen;
+  return { top, rest: ranked.filter((o) => !top.includes(o)) };
+}
 
 /** Step 2, Promo (017 design 4.1): goal and occasion chips, promo type and prices, channels. */
 export function StepPromo({ form }: { form: BriefForm }) {
@@ -36,6 +79,25 @@ export function StepPromo({ form }: { form: BriefForm }) {
       label: labelFor(item.labelKey, item.id),
     }));
   const channelsMissing = showErrors && state.channels.length === 0;
+  const moreId = useId();
+  const [allOccasions, setAllOccasions] = useState(false);
+  const occasionGroups = rankOccasions(
+    options.occasions,
+    form.upcomingOccasions,
+    state.occasion,
+  );
+  const shownOccasions = allOccasions
+    ? [...occasionGroups.top, ...occasionGroups.rest]
+    : occasionGroups.top;
+  const nextMoment = options.occasions.find(
+    (o) => o.id === form.upcomingOccasions[0],
+  );
+  const occasionHint =
+    nextMoment && state.occasion === nextMoment.id
+      ? t("goal.nextMomentHint", {
+          name: labelFor(nextMoment.labelKey, nextMoment.id),
+        })
+      : t("goal.occasionHint");
 
   return (
     <div className="flex flex-col gap-4">
@@ -57,18 +119,43 @@ export function StepPromo({ form }: { form: BriefForm }) {
           <div data-brief-field="occasion">
             <FieldShell
               label={t("goal.occasionLabel")}
-              hint={t("goal.occasionHint")}
+              hint={occasionHint}
               required={req("occasion")}
             >
-              <ChoiceChips
-                name="occasion"
-                label={t("goal.occasionLabel")}
-                choices={choices(options.occasions)}
-                value={state.occasion}
-                onChange={(value) =>
-                  patch({ occasion: value as CampaignOccasion })
-                }
-              />
+              <div id={moreId}>
+                <ChoiceChips
+                  name="occasion"
+                  label={t("goal.occasionLabel")}
+                  choices={choices(shownOccasions)}
+                  value={state.occasion}
+                  onChange={(value) =>
+                    patch({ occasion: value as CampaignOccasion })
+                  }
+                />
+              </div>
+              {occasionGroups.rest.length > 0 ? (
+                <button
+                  type="button"
+                  aria-expanded={allOccasions}
+                  aria-controls={moreId}
+                  onClick={() => setAllOccasions((v) => !v)}
+                  className="inline-flex min-h-11 w-fit items-center gap-1 rounded-md px-1 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
+                >
+                  {allOccasions
+                    ? t("goal.fewerOccasions")
+                    : t("goal.moreOccasions", {
+                        count: occasionGroups.rest.length,
+                      })}
+                  <ChevronDown
+                    aria-hidden
+                    strokeWidth={ICON_STROKE}
+                    className={cn(
+                      "size-4 transition-transform duration-150 ease-jr motion-reduce:transition-none",
+                      allOccasions && "rotate-180",
+                    )}
+                  />
+                </button>
+              ) : null}
             </FieldShell>
           </div>
         ) : null}
@@ -237,6 +324,7 @@ export function StepPromo({ form }: { form: BriefForm }) {
           value={state.channels}
           onChange={(channels) => patch({ channels })}
           layout="chips"
+          popular={POPULAR_CHANNELS}
         />
         {channelsMissing ? (
           <ValidationMessage message={t("steps.errors.channels")} />

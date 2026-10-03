@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 import { MomentChip } from "./moment-chip";
 
-const VISIBLE_PER_DAY = 2;
+const VISIBLE_PER_DAY = 3;
 
 /** Occurrences shown on a day: their start date, or day 1 when they began last month. */
 export function occurrencesByDay(month: string, occurrences: Occurrence[]): Map<string, Occurrence[]> {
@@ -26,8 +26,9 @@ export function occurrencesByDay(month: string, occurrences: Occurrence[]): Map<
 }
 
 /**
- * Month grid from 768 px (research R16): 7 columns, Monday first, up to two
- * moment chips per day and a "+n" button that opens the rest in the sheet.
+ * Month grid from 768 px (research R16): 7 columns, Monday first, up to three
+ * color-blocked moment pills per day and a "+n" button that opens the rest in
+ * the sheet. Today keeps its dark marker.
  * Moments already in a plan carry a clay dot (legend under the grid).
  */
 export function MonthGrid({
@@ -70,14 +71,14 @@ export function MonthGrid({
               key={date}
               aria-label={list.length > 0 ? `${date}: ${list.length}` : undefined}
               className={cn(
-                "flex min-h-28 flex-col gap-1 border-r border-b border-neutral-stroke2 p-1.5 [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0",
+                "flex min-h-24 min-w-0 flex-col gap-1 border-r border-b border-neutral-stroke2 p-1.5 [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0 lg:min-h-26",
                 !inMonth && "bg-neutral-bg2",
               )}
             >
               <span
                 className={cn(
-                  "inline-flex size-7 items-center justify-center rounded-full font-display text-caption font-bold metric",
-                  inMonth ? "text-neutral-fg1" : "text-neutral-fg3",
+                  "inline-flex size-7 shrink-0 items-center justify-center rounded-full font-display text-caption font-bold metric",
+                  inMonth && date >= today ? "text-neutral-fg1" : "text-neutral-fg3",
                   isToday && "bg-neutral-fg1 text-neutral-bg1",
                 )}
                 aria-label={isToday ? t("today") : undefined}

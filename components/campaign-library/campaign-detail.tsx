@@ -9,6 +9,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { PhotoPill, PhotoPills } from "@/components/library/photo-pill";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import { Tag } from "@/components/ui/tag";
 import type { CampaignLabels } from "@/lib/campaign-library/filters";
 import { formatDate } from "@/lib/i18n/format";
@@ -29,7 +30,6 @@ import {
 } from "./campaign-meta";
 import { ReuseStyleButton } from "./reuse-style-button";
 import { SimilarStrip } from "./similar-strip";
-import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 function byChannel(
   assets: CampaignAsset[],

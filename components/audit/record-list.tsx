@@ -1,17 +1,27 @@
 "use client";
 
+import { useState } from "react";
+
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { ChevronLeft, ChevronRight, SlidersHorizontal } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  FileCheck2,
+  SlidersHorizontal,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { badgeVariants } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { FilterSelect } from "@/components/ui/filter-dropdown";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import { inputClassName } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AUDIT_HREF } from "@/lib/nav/seller-menu";
+import { AUDIT_HREF, RUNS_HREF } from "@/lib/nav/seller-menu";
 import {
   AUDIT_PAGE_SIZE,
   type AuditRecordFilters,
@@ -19,8 +29,8 @@ import {
 } from "@/lib/types/audit";
 import { cn } from "@/lib/utils";
 
+import { hasAuditFilters } from "./audit-filters";
 import { useAuditText } from "./use-audit-text";
-import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 // The desktop grid (Table, PaginationBar with its menu) loads on demand to keep
 // the seller first-load JS budget (FR-032).
@@ -47,9 +57,11 @@ function hrefFor(
 /**
  * Audit record list (010 US3, FR-042): filters by date range, channel and
  * rule id (brand through the URL), 20 per page. Cards with page links on
- * phones, a DataTableShell grid with PaginationBar from `md`. The operator
- * audit page (010 T085) passes its own `basePath`, `recordHrefBase` and the
- * tenant in `extraParams`.
+ * phones, a DataTableShell grid with PaginationBar from `md`. With no records
+ * and no filters the filters are hidden and an empty state explains when
+ * records appear (spec 017 polish); the seller list links to History. The
+ * operator audit page (010 T085) passes its own `basePath`, `recordHrefBase`
+ * and the tenant in `extraParams`.
  */
 export function RecordList({
   items,
@@ -73,8 +85,31 @@ export function RecordList({
   const t = useTranslations("audit");
   const text = useAuditText();
   const router = useRouter();
+  const [channelId, setChannelId] = useState(filters.channelId ?? "");
   const title = (r: AuditRecordSummary) =>
     text.title(r.titleKey, r.titleParams);
+
+  if (total === 0 && items.length === 0 && !hasAuditFilters(filters)) {
+    return (
+      <EmptyState
+        icon={FileCheck2}
+        tone="neutral"
+        title={t("empty")}
+        description={t("emptyHint")}
+        action={
+          basePath === AUDIT_HREF ? (
+            <Link
+              href={RUNS_HREF}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              {t("emptyAction")}
+            </Link>
+          ) : undefined
+        }
+        className="rounded-lg border border-neutral-stroke2 bg-card"
+      />
+    );
+  }
 
   const filterForm = (
     <form
@@ -112,19 +147,21 @@ export function RecordList({
           <Label htmlFor="audit-channel" className="text-caption">
             {t("filters.channel")}
           </Label>
-          <select
+          <FilterSelect
             id="audit-channel"
-            name="channelId"
-            defaultValue={filters.channelId ?? ""}
-            className={cn(inputClassName, "min-h-11")}
-          >
-            <option value="">{t("filters.all")}</option>
-            {channels.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </select>
+            label={t("filters.channel")}
+            value={channelId}
+            allValue=""
+            onChange={setChannelId}
+            options={[
+              { value: "", label: t("filters.all") },
+              ...channels.map((c) => ({ value: c.id, label: c.label })),
+            ]}
+            className="[&_select]:w-full [&_select]:max-w-none"
+          />
+          {channelId ? (
+            <input type="hidden" name="channelId" value={channelId} />
+          ) : null}
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="audit-rule" className="text-caption">
@@ -174,7 +211,7 @@ export function RecordList({
       <div className="flex flex-col gap-2 md:hidden">
         {items.length === 0 ? (
           <p className="rounded-lg border border-neutral-stroke2 bg-card p-4 text-body text-neutral-fg2">
-            {t("empty")}
+            {t("emptyFiltered")}
           </p>
         ) : (
           <ul className="flex flex-col gap-2">
@@ -271,6 +308,7 @@ export function RecordList({
           page={page}
           total={total}
           recordHrefBase={recordHrefBase}
+          emptyText={t("emptyFiltered")}
           onPageChange={(next) =>
             router.push(hrefFor(basePath, extraParams, filters, next))
           }

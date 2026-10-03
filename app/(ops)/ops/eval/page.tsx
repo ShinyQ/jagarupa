@@ -1,20 +1,26 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 
-import { Activity, Coins, ShieldCheck, Timer, TrendingUp } from "lucide-react";
+import { Activity } from "lucide-react";
 
 import { BudgetCard } from "@/components/eval/budget-card";
 import { EvalGateBadge, EvalStateBadge } from "@/components/eval/eval-badges";
 import { num, pct, seconds } from "@/components/eval/eval-format";
 import { EvalRunLauncher } from "@/components/eval/eval-run-launcher";
+import { EvalReadinessStrip } from "@/components/eval/readiness-strip";
 import { RunsTable } from "@/components/eval/runs-table";
 import { ScheduleCard } from "@/components/eval/schedule-card";
 import { PageContainer } from "@/components/layout/page-container";
+import {
+  PageGrid,
+  PageGridAside,
+  PageGridMain,
+} from "@/components/layout/page-grid";
+import { type KpiItem, KpiStrip } from "@/components/ops/kpi-strip";
 import { OpsPageHeader } from "@/components/ops/ops-page-header";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { MessageBar } from "@/components/ui/message-bar";
-import { StatCard } from "@/components/ui/stat-card";
 import { getEvalOverview } from "@/lib/actions/ops-eval/get-overview";
 import { getEvalRun } from "@/lib/actions/ops-eval/get-run";
 import { listEvalRuns } from "@/lib/actions/ops-eval/list-runs";
@@ -37,7 +43,7 @@ export default async function EvalOverviewPage() {
 
   if (!overview.ok) {
     return (
-      <PageContainer size="xl">
+      <PageContainer size="full">
         <OpsPageHeader title={t("title")} description={t("description")} icon={<Activity />} />
         <ErrorState
           title={t("common.loadError")}
@@ -60,37 +66,80 @@ export default async function EvalOverviewPage() {
   }
   const summary = latest?.summary ?? null;
   const m = summary?.metrics;
-  const none = t("common.noValue");
+  const noData = t("overview.noData");
   const percent = (v: number | null | undefined) => {
     const p = pct(v, locale);
-    return p === null ? none : t("common.percent", { value: p });
+    return p === null ? null : t("common.percent", { value: p });
   };
   const p95 = seconds(m?.latencyP95Ms, locale);
+  const kpis: KpiItem[] = m
+    ? [
+        {
+          id: "final",
+          label: t("overview.statFinal"),
+          value: percent(m.final),
+          muted: m.final == null ? noData : undefined,
+          meta: t("overview.briefsMeta", { count: m.briefs }),
+        },
+        {
+          id: "firstPass",
+          label: t("overview.statFirstPass"),
+          value: percent(m.firstPass),
+          muted: m.firstPass == null ? noData : undefined,
+          meta: t("overview.briefsMeta", { count: m.briefs }),
+        },
+        {
+          id: "mustRefuse",
+          label: t("overview.statMustRefuse"),
+          value: t("overview.mustRefuseValue", {
+            correct: m.mustRefuseCorrect,
+            total: m.mustRefuseTotal,
+          }),
+          tone: m.mustRefuseCorrect < m.mustRefuseTotal ? "bad" : "good",
+        },
+        {
+          id: "cost",
+          label: t("overview.statCost"),
+          value:
+            m.costPerAssetIdr != null ? formatRupiah(m.costPerAssetIdr) : null,
+          muted: m.costPerAssetIdr == null ? noData : undefined,
+          meta:
+            m.costPerAssetUsd != null
+              ? t("common.usd", { value: num(m.costPerAssetUsd, locale, 3) ?? "" })
+              : undefined,
+        },
+        {
+          id: "latency",
+          label: t("overview.statLatency"),
+          value: p95 === null ? null : t("common.seconds", { value: p95 }),
+          muted: p95 === null ? noData : undefined,
+        },
+      ]
+    : [];
 
   const gate = latest?.run.gate?.result ?? null;
-  const verdictFill = !latest
-    ? "bg-espresso dark:bg-espresso-600"
-    : gate === "passed"
+  const verdictFill =
+    gate === "passed"
       ? "bg-teal-500"
       : gate
         ? "bg-crimson"
         : "bg-espresso dark:bg-espresso-600";
 
   return (
-    <PageContainer size="xl">
+    <PageContainer size="full">
       <OpsPageHeader title={t("title")} description={t("description")} icon={<Activity />} />
 
-      <section
-        aria-labelledby="eval-headline-title"
-        className={`flex flex-col gap-3 rounded-lg p-4 text-white sm:flex-row sm:items-center sm:justify-between md:p-5 ${verdictFill}`}
-      >
-        <div className="min-w-0">
-          <h2 id="eval-headline-title" className="text-caption font-semibold text-white/85">
-            {t("overview.headlineTitle")}
-          </h2>
-          {latest ? (
-            <>
-              <p className="mt-1 text-subtitle text-white">
+      {latest ? (
+        <div className="flex flex-col gap-2">
+          <section
+            aria-labelledby="eval-headline-title"
+            className={`flex flex-col gap-3 rounded-lg px-4 py-3 text-white sm:flex-row sm:items-center sm:justify-between ${verdictFill}`}
+          >
+            <div className="min-w-0">
+              <h2 id="eval-headline-title" className="text-caption font-semibold text-white/85">
+                {t("overview.headlineTitle")}
+              </h2>
+              <p className="mt-0.5 text-subtitle text-white">
                 {t("overview.headlineBody", {
                   id: latest.run.evalRunId,
                   suite: t(`common.suite.${latest.run.suite}`),
@@ -104,67 +153,20 @@ export default async function EvalOverviewPage() {
               {latest.run.state === "partial" ? (
                 <p className="mt-2 text-caption text-white/85">{t("overview.headlinePartial")}</p>
               ) : null}
-            </>
-          ) : (
-            <p className="mt-1 text-subtitle text-white">{t("overview.headlineNone")}</p>
-          )}
+            </div>
+            <Button asChild variant="outline" className="shrink-0 border-transparent">
+              <Link href={opsEvalRunHref(latest.run.evalRunId)}>{t("overview.openRun")}</Link>
+            </Button>
+          </section>
+          {kpis.length > 0 ? (
+            <KpiStrip items={kpis} aria-label={t("overview.headlineTitle")} />
+          ) : null}
         </div>
-        {latest ? (
-          <Button asChild variant="outline" className="shrink-0 border-transparent">
-            <Link href={opsEvalRunHref(latest.run.evalRunId)}>{t("overview.openRun")}</Link>
-          </Button>
-        ) : null}
-      </section>
+      ) : (
+        <EvalReadinessStrip overview={data} />
+      )}
 
-      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <StatCard
-          icon={TrendingUp}
-          label={t("overview.statFinal")}
-          value={percent(m?.final)}
-          tone="teal"
-          valueClassName="text-title2"
-        />
-        <StatCard
-          icon={Activity}
-          label={t("overview.statFirstPass")}
-          value={percent(m?.firstPass)}
-          tone="espresso"
-          valueClassName="text-title2"
-        />
-        <StatCard
-          icon={ShieldCheck}
-          tone={m && m.mustRefuseCorrect < m.mustRefuseTotal ? "red" : "teal"}
-          label={t("overview.statMustRefuse")}
-          value={
-            m
-              ? t("overview.mustRefuseValue", { correct: m.mustRefuseCorrect, total: m.mustRefuseTotal })
-              : none
-          }
-          valueClassName="text-title2"
-        />
-        <StatCard
-          icon={Coins}
-          tone="espresso"
-          label={t("overview.statCost")}
-          value={m?.costPerAssetIdr != null ? formatRupiah(m.costPerAssetIdr) : none}
-          hint={
-            m?.costPerAssetUsd != null
-              ? t("common.usd", { value: num(m.costPerAssetUsd, locale, 3) ?? "" })
-              : undefined
-          }
-          valueClassName="text-title2"
-        />
-        <StatCard
-          icon={Timer}
-          tone="espresso"
-          label={t("overview.statLatency")}
-          value={p95 === null ? none : t("common.seconds", { value: p95 })}
-          valueClassName="text-title2"
-          className="col-span-2 lg:col-span-1"
-        />
-      </div>
-
-      {data.activeEvalRunId ? (
+      {latest && data.activeEvalRunId ? (
         <MessageBar intent="info" className="mt-4">
           {t("overview.activeRun", { id: data.activeEvalRunId })}{" "}
           <Link
@@ -176,15 +178,15 @@ export default async function EvalOverviewPage() {
         </MessageBar>
       ) : null}
 
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <PageGrid variant="8-4" className="mt-4 gap-4 lg:gap-4">
+        <PageGridMain className="gap-4">
           <EvalRunLauncher overview={data} />
-        </div>
-        <div className="flex flex-col gap-4">
+        </PageGridMain>
+        <PageGridAside>
           <ScheduleCard schedule={data.schedule} />
           <BudgetCard budget={data.budget} />
-        </div>
-      </div>
+        </PageGridAside>
+      </PageGrid>
 
       <div className="mt-4">
         <RunsTable initial={runs.ok ? runs.data : { items: data.recent, nextCursor: null }} />

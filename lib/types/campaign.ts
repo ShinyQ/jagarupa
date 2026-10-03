@@ -35,6 +35,8 @@ export const CAMPAIGN_OCCASIONS = [
   "natal",
   "imlek",
   "tahun_baru",
+  "twin_9_9",
+  "twin_10_10",
 ] as const;
 export type CampaignOccasion = (typeof CAMPAIGN_OCCASIONS)[number];
 

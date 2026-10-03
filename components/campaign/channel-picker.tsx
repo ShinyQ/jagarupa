@@ -1,20 +1,23 @@
 "use client";
 
+import { useId, useState } from "react";
+
 import { useTranslations } from "next-intl";
 
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 
 import { BRIEF_LIMITS, type ChannelOption } from "@/lib/types/campaign";
 import { cn } from "@/lib/utils";
 
 import { FOCUS_RING_WITHIN } from "./form-bits";
 import { useCampaignText } from "./use-campaign-text";
-import { ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
+import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 /**
  * Channel catalog with ratio and generation mode (FR-002, FR-037). `chips`
  * (017 Studio wizard) shows full radius 40px chips with the ratio; `cards`
- * also names the generation mode.
+ * also names the generation mode. `popular` (017 B4) shows only those and
+ * the selected channels until "More places" opens the rest.
  */
 export function ChannelPicker({
   channels,
@@ -22,12 +25,14 @@ export function ChannelPicker({
   onChange,
   disabled = false,
   layout = "cards",
+  popular,
 }: {
   channels: ChannelOption[];
   value: string[];
   onChange: (next: string[]) => void;
   disabled?: boolean;
   layout?: "cards" | "chips";
+  popular?: readonly string[];
 }) {
   const t = useTranslations("studio.channels");
   const { labelFor } = useCampaignText();
@@ -42,15 +47,22 @@ export function ChannelPicker({
   }
 
   const chips = layout === "chips";
+  const listId = useId();
+  const [showAll, setShowAll] = useState(false);
+  const isTop = (c: ChannelOption) =>
+    !popular || popular.includes(c.id) || value.includes(c.id);
+  const hiddenCount = channels.filter((c) => !isTop(c)).length;
+  const shown = showAll ? channels : channels.filter(isTop);
 
   return (
     <div className="flex flex-col gap-2">
       <div
+        id={listId}
         role={chips ? "group" : undefined}
         aria-label={chips ? t("label") : undefined}
         className={chips ? "flex flex-wrap gap-2" : "grid gap-2 sm:grid-cols-2"}
       >
-        {channels.map((channel) => {
+        {shown.map((channel) => {
           const checked = value.includes(channel.id);
           const blocked = !checked && value.length >= max;
           if (chips) {
@@ -123,6 +135,25 @@ export function ChannelPicker({
           );
         })}
       </div>
+      {hiddenCount > 0 ? (
+        <button
+          type="button"
+          aria-expanded={showAll}
+          aria-controls={listId}
+          onClick={() => setShowAll((v) => !v)}
+          className="inline-flex min-h-11 w-fit items-center gap-1 rounded-md px-1 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
+        >
+          {showAll ? t("fewer") : t("more", { count: hiddenCount })}
+          <ChevronDown
+            aria-hidden
+            strokeWidth={ICON_STROKE}
+            className={cn(
+              "size-4 transition-transform duration-150 ease-jr motion-reduce:transition-none",
+              showAll && "rotate-180",
+            )}
+          />
+        </button>
+      ) : null}
       {selectedModes.has("cutout_on_white") ? (
         <p className="text-caption text-neutral-fg2">{t("modeHint.cutout_on_white")}</p>
       ) : null}

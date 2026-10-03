@@ -30,7 +30,7 @@ export default async function StudyPage({
 
   if (!study.ok) {
     return (
-      <PageContainer size="xl">
+      <PageContainer size="full">
         <OpsPageHeader title={t("list.title")} back={back} />
         <ErrorState title={t("list.title")} description={localizeError(te, study.error)} />
       </PageContainer>
@@ -39,7 +39,7 @@ export default async function StudyPage({
 
   const s = study.data;
   return (
-    <PageContainer size="xl">
+    <PageContainer size="full">
       <OpsPageHeader
         back={back}
         title={s.title}

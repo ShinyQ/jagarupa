@@ -4,8 +4,8 @@ import { ImagePlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { ICON_STROKE } from "@/components/ui/icon-stroke";
+import { cn } from "@/lib/utils";
 
 const TIPS = ["angles", "light", "brand"] as const;
 

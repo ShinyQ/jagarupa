@@ -305,3 +305,23 @@ Docs: T061, T062, T063 together.
 | FR-058 | T074, T075, T076 |
 | FR-059 | T027, T029, T036, T049, T066, T067 |
 | FR-060 | T002, T068, T069, T070 |
+
+## Phase 12: Deep polish after the live critique (2026-10-04)
+
+Source: impeccable critique (22/40) on 80 live screenshots; plan in the session plan.md.
+
+- [x] T077 Layout and motion foundation: two widths, `PageGrid`, PageHeader spec, `NoticeChip`, sand info bar, `FilterSelect`, motion utilities, `useCountUp`, document scrolling shell, no bottom nav inside Studio, `bottom-above-nav`, `text-dense`
+- [x] T078 Additive run summary fields (`heroThumbUrl`, `title`, `occasion`, `channels`, `verdictStatus`), contract snapshot, generated types, api tests
+- [x] T079 Home hub with promo thumbnails, next moment with product, This month summary, checklist
+- [x] T080 Studio live preview rail and preset preview tiles; step 2 preselects the next moment; one-line rules check
+- [x] T081 State-aware result (Fix N things, pass celebration, blocked) and pack showing every brief channel
+- [x] T082 History table with thumbnails, Promos / All activity, run detail phases
+- [x] T083 Library, upload examples, asset detail, campaigns empty state
+- [x] T084 Brand kit board and overflow actions, health score tone and collecting-data state
+- [x] T085 Planner coming-up rail, calendar pills, wizard summary rail
+- [x] T086 Account two-column, rules topics nav, engines radio list, audit empty state
+- [x] T087 Ops dense KPI strip, eval readiness strip, labels copy, traces recent runs, audit tenant picker
+- [x] T088 Login demo tiles and panel grammar for 404, offline, no-access and error pages
+- [x] T089 Seller copy pass in en and id
+- [x] T090 Demo product photos with gpt-image-2, dev demo library reset and reseed, brand kit regenerated
+- [x] T091 Verification: checks, api tests, e2e, bundle budget, recapture, layout metrics, detector

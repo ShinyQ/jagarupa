@@ -83,7 +83,7 @@ export default async function BrandHealthPage({
   const evalP = getHealthEval();
 
   return (
-    <PageContainer size="xl">
+    <PageContainer>
       <PageHeader
         title={t("title")}
         description={t("intro")}
@@ -235,7 +235,7 @@ async function SnapshotSections({
       ) : (
         <>
           <SectionFrame id="summary" title={t("summary.title")} computedAt={at} bare>
-            <SummaryRow metrics={s.summary} heroMetric="rubric" />
+            <SummaryRow metrics={s.summary} heroMetric="rubric" series={s.series} />
           </SectionFrame>
           <SectionFrame
             id="trends"

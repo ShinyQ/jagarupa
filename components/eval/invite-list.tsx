@@ -134,7 +134,7 @@ export function InviteList({
 
         {issued.length > 0 ? (
           <div className="rounded-md bg-status-warning-bg p-3">
-            <p className="text-[14px] leading-5 font-semibold text-status-warning-fg">{t("issuedTitle")}</p>
+            <p className="text-dense font-semibold text-status-warning-fg">{t("issuedTitle")}</p>
             <p className="text-caption text-neutral-fg2">{t("issuedWarning")}</p>
             <ul className="mt-2 flex flex-col gap-1.5">
               {issued.map((invite) => (
@@ -151,7 +151,7 @@ export function InviteList({
         ) : null}
 
         {invites.length === 0 ? (
-          <p className="text-[14px] leading-5 text-neutral-fg3">{t("empty")}</p>
+          <p className="text-dense text-neutral-fg3">{t("empty")}</p>
         ) : (
           <div className="-mx-4 scrollbar-thin overflow-x-auto border-t border-neutral-stroke2 md:-mx-5">
             <Table className={denseTable}>

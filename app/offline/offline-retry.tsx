@@ -10,7 +10,7 @@ export function OfflineRetry({ label }: { label: string }) {
       type="button"
       variant="primary"
       size="lg"
-      className="w-full sm:w-auto"
+      className="w-full"
       onClick={() => window.location.reload()}
     >
       <RotateCcw aria-hidden />

@@ -1,135 +1,59 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { Search, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  type FilterOption,
+  FilterSelect,
+} from "@/components/ui/filter-dropdown";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import {
   activeCampaignFilterCount,
   type CampaignFilterOptions,
   campaignsHref,
   type CampaignFilters as Filters,
 } from "@/lib/campaign-library/filters";
-import { cn } from "@/lib/utils";
-import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
-const FIELD =
-  "h-11 w-full rounded-md border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong";
+const PERIODS = [7, 30, 90] as const;
+const DAY_MS = 86_400_000;
+const PILL_WIDTH = "[&_select]:max-w-48";
 
-const FilterDrawer = dynamic(() => import("./campaign-filter-drawer"), {
-  ssr: false,
-});
+function isoDaysAgo(days: number): string {
+  const date = new Date(Date.now() - days * DAY_MS);
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Which period preset the URL dates match. A day of slack keeps the server
+ * and the browser (different time zones) on the same answer.
+ */
+function currentPeriod(filters: Filters): string {
+  if (!filters.from && !filters.to) return "all";
+  if (filters.to) return "custom";
+  const from = Date.parse(`${filters.from}T00:00:00Z`);
+  if (Number.isNaN(from)) return "custom";
+  const days = Math.round((Date.now() - from) / DAY_MS);
+  const match = PERIODS.find((preset) => Math.abs(days - preset) <= 1);
+  return match ? String(match) : "custom";
+}
 
 export function clearedFilters(filters: Filters): Filters {
   return { ...filters, channel: "", occasion: "", sku: "", from: "", to: "" };
 }
 
-export function datesInvalid(filters: Filters): boolean {
-  return !!filters.from && !!filters.to && filters.to < filters.from;
-}
-
-/** Channel, occasion, product and approval date range fields (FR-036). */
-export function FilterFields({
-  draft,
-  onChange,
-  options,
-  layout,
-}: {
-  draft: Filters;
-  onChange: (next: Filters) => void;
-  options: CampaignFilterOptions;
-  layout: "stack" | "row";
-}) {
-  const t = useTranslations("campaignLibrary.filters");
-  const ids = useId();
-  const select = (
-    key: "channel" | "occasion" | "sku",
-    label: string,
-    items: CampaignFilterOptions["channels"],
-  ) => (
-    <div className="flex min-w-0 flex-col gap-1">
-      <label
-        htmlFor={`${ids}-${key}`}
-        className="text-body font-semibold text-neutral-fg1"
-      >
-        {label}
-      </label>
-      <select
-        id={`${ids}-${key}`}
-        className={FIELD}
-        value={draft[key]}
-        onChange={(e) => onChange({ ...draft, [key]: e.target.value })}
-      >
-        <option value="">{t("any")}</option>
-        {items.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.label}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-  const date = (key: "from" | "to", label: string) => (
-    <div className="flex min-w-0 flex-col gap-1">
-      <label
-        htmlFor={`${ids}-${key}`}
-        className="text-body font-semibold text-neutral-fg1"
-      >
-        {label}
-      </label>
-      <input
-        id={`${ids}-${key}`}
-        type="date"
-        className={FIELD}
-        value={draft[key]}
-        min={key === "to" ? draft.from || undefined : undefined}
-        aria-invalid={key === "to" && datesInvalid(draft) ? true : undefined}
-        aria-describedby={
-          key === "to" && datesInvalid(draft) ? `${ids}-date-error` : undefined
-        }
-        onChange={(e) => onChange({ ...draft, [key]: e.target.value })}
-      />
-    </div>
-  );
-  return (
-    <div className="flex flex-col gap-2">
-      <div
-        className={cn(
-          "grid gap-3",
-          layout === "row" ? "grid-cols-5 gap-2" : "grid-cols-1 sm:grid-cols-2",
-        )}
-      >
-        {select("channel", t("channel"), options.channels)}
-        {select(
-          "occasion",
-          t("occasion"),
-          options.occasions.filter((o) => o.id !== "none"),
-        )}
-        {select("sku", t("product"), options.products)}
-        {date("from", t("from"))}
-        {date("to", t("to"))}
-      </div>
-      {datesInvalid(draft) ? (
-        <p
-          id={`${ids}-date-error`}
-          className="text-caption text-status-danger-fg"
-        >
-          {t("dateError")}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
 /**
- * Search plus filters (FR-036): a filter sheet on phones, an inline filter
- * row from `md` up. Filters live in the URL, so the page renders on the server.
+ * Search plus filter pills (FR-036): channel, occasion, product and approval
+ * period apply as soon as they change. Filters live in the URL, so the page
+ * renders on the server.
  */
 export function CampaignFilters({
   filters,
@@ -141,117 +65,142 @@ export function CampaignFilters({
   const t = useTranslations("campaignLibrary.filters");
   const router = useRouter();
   const ids = useId();
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<Filters>(filters);
   const active = activeCampaignFilterCount(filters);
+  const period = currentPeriod(filters);
 
   function apply(next: Filters) {
-    if (datesInvalid(next)) return;
     router.push(campaignsHref(next));
   }
 
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex gap-2">
-        <form
-          role="search"
-          className="flex min-w-0 flex-1 gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const q = String(new FormData(e.currentTarget).get("q") ?? "")
-              .trim()
-              .slice(0, 100);
-            apply({ ...filters, q });
-          }}
-        >
-          <label htmlFor={`${ids}-q`} className="sr-only">
-            {t("searchLabel")}
-          </label>
-          <div className="relative min-w-0 flex-1">
-            <Search
-              aria-hidden
-              strokeWidth={ICON_STROKE}
-              className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-neutral-fg3"
-            />
-            <input
-              id={`${ids}-q`}
-              name="q"
-              type="search"
-              defaultValue={filters.q}
-              maxLength={100}
-              placeholder={t("searchPlaceholder")}
-              className="h-11 w-full min-w-0 rounded-md border border-neutral-stroke1 bg-card pr-3 pl-10 text-body text-neutral-fg1 outline-hidden focus-ring placeholder:text-neutral-fg3 hover:border-border-strong"
-            />
-          </div>
-          <button
-            type="submit"
-            className={buttonVariants({ variant: "outline" })}
-          >
-            {t("searchSubmit")}
-          </button>
-        </form>
-        <Button
-          type="button"
-          variant="outline"
-          className="shrink-0 md:hidden"
-          onClick={() => setOpen(true)}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-        >
-          <SlidersHorizontal aria-hidden />
-          {t("open")}
-          {active > 0 ? (
-            <span className="inline-flex h-6 items-center rounded-full bg-brand-subtle px-2 text-caption font-semibold text-brand-subtle-foreground tabular-nums">
-              {t("active", { count: active })}
-            </span>
-          ) : null}
-        </Button>
-      </div>
+  const withAny = (
+    label: string,
+    items: Array<{ id: string; label: string }>,
+  ) =>
+    [
+      { value: "", label },
+      ...items.map((item) => ({ value: item.id, label: item.label })),
+    ] satisfies FilterOption[];
 
+  const periodOptions: FilterOption[] = [
+    { value: "all", label: t("period.all") },
+    ...PERIODS.map((days) => ({
+      value: String(days),
+      label: t("period.last", { days }),
+    })),
+    ...(period === "custom"
+      ? [
+          {
+            value: "custom",
+            label: filters.to
+              ? t("period.range", {
+                  from: filters.from || "...",
+                  to: filters.to,
+                })
+              : t("period.since", { from: filters.from }),
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
       <form
-        aria-label={t("title")}
-        className="hidden flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4 md:flex"
+        role="search"
+        className="relative min-w-0 flex-1 lg:min-w-64"
         onSubmit={(e) => {
           e.preventDefault();
-          apply(draft);
+          const q = String(new FormData(e.currentTarget).get("q") ?? "")
+            .trim()
+            .slice(0, 100);
+          apply({ ...filters, q });
         }}
       >
-        <FilterFields
-          draft={draft}
-          onChange={setDraft}
-          options={options}
-          layout="row"
+        <label htmlFor={`${ids}-q`} className="sr-only">
+          {t("searchLabel")}
+        </label>
+        <Search
+          aria-hidden
+          strokeWidth={ICON_STROKE}
+          className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-neutral-fg3"
         />
-        <div className="flex items-center justify-end gap-2">
-          {active > 0 ? (
-            <Link
-              href={campaignsHref(clearedFilters(filters))}
-              className={buttonVariants({ variant: "subtle" })}
-            >
-              {t("clear")}
-            </Link>
-          ) : null}
-          <Button
-            type="submit"
-            variant="secondary"
-            disabled={datesInvalid(draft)}
-          >
-            {t("apply")}
-          </Button>
-        </div>
+        <input
+          id={`${ids}-q`}
+          name="q"
+          type="search"
+          defaultValue={filters.q}
+          maxLength={100}
+          placeholder={t("searchPlaceholder")}
+          className="h-11 w-full min-w-0 rounded-full border border-neutral-stroke2 bg-card pr-12 pl-10 text-body text-neutral-fg1 outline-hidden focus-ring placeholder:text-neutral-fg3 hover:border-border-strong [&::-webkit-search-cancel-button]:hidden"
+        />
+        <button
+          type="submit"
+          aria-label={t("searchSubmit")}
+          title={t("searchSubmit")}
+          className="group/submit absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-full outline-hidden focus-ring"
+        >
+          <span className="flex size-8 items-center justify-center rounded-full bg-neutral-bg3 text-neutral-fg1 transition-colors duration-150 ease-jr group-hover/submit:bg-clay-500 group-hover/submit:text-white motion-reduce:transition-none">
+            <ArrowRight
+              aria-hidden
+              strokeWidth={ICON_STROKE}
+              className="size-4"
+            />
+          </span>
+        </button>
       </form>
 
-      {open ? (
-        <FilterDrawer
-          filters={filters}
-          options={options}
-          onApply={(next) => {
-            setOpen(false);
-            apply(next);
-          }}
-          onClose={() => setOpen(false)}
+      <div className="-mx-4 scrollbar-none flex items-center gap-2 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:px-0">
+        <FilterSelect
+          label={t("channel")}
+          value={filters.channel}
+          allValue=""
+          options={withAny(t("anyChannel"), options.channels)}
+          onChange={(channel) => apply({ ...filters, channel })}
+          className={PILL_WIDTH}
         />
-      ) : null}
+        <FilterSelect
+          label={t("occasion")}
+          value={filters.occasion}
+          allValue=""
+          options={withAny(
+            t("anyOccasion"),
+            options.occasions.filter((o) => o.id !== "none"),
+          )}
+          onChange={(occasion) => apply({ ...filters, occasion })}
+          className={PILL_WIDTH}
+        />
+        {options.products.length > 0 ? (
+          <FilterSelect
+            label={t("product")}
+            value={filters.sku}
+            allValue=""
+            options={withAny(t("anyProduct"), options.products)}
+            onChange={(sku) => apply({ ...filters, sku })}
+            className={PILL_WIDTH}
+          />
+        ) : null}
+        <FilterSelect
+          label={t("period.label")}
+          value={period}
+          allValue="all"
+          options={periodOptions}
+          onChange={(value) => {
+            if (value === "custom") return;
+            apply({
+              ...filters,
+              from: value === "all" ? "" : isoDaysAgo(Number(value)),
+              to: "",
+            });
+          }}
+        />
+        {active > 0 ? (
+          <Link
+            href={campaignsHref(clearedFilters(filters))}
+            className="inline-flex min-h-11 shrink-0 items-center rounded-md px-2 text-body font-semibold whitespace-nowrap text-brand-foreground outline-hidden focus-ring hover:underline"
+          >
+            {t("clear")}
+          </Link>
+        ) : null}
+      </div>
     </div>
   );
 }

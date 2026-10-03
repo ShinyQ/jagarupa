@@ -1,11 +1,8 @@
-import Link from "next/link";
-
-import { ArrowLeft } from "lucide-react";
+import { Scale } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
-import { AdviceLabel } from "@/components/rules/advice-label";
 import {
   AskRulesButton,
   PlaybookAskProvider,
@@ -14,11 +11,11 @@ import { RulesList } from "@/components/rules/rules-list";
 import { badgeVariants } from "@/components/ui/badge";
 import { ErrorState } from "@/components/ui/error-state";
 import { MessageBar } from "@/components/ui/message-bar";
+import { NoticeChip } from "@/components/ui/notice-chip";
 import { getActiveRules } from "@/lib/actions/rules/getActiveRules";
 import { getPackVersion } from "@/lib/actions/rules/getPackVersion";
 import { RULES_BACK_HREF } from "@/lib/nav/seller-menu";
 import type { PackView } from "@/lib/types/rules";
-import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("rules.views");
@@ -26,33 +23,22 @@ export async function generateMetadata() {
 }
 
 /**
- * "Aturan yang dicek" (008 US7, FR-063, T056): the packs a pre-check would use
- * today for the seller's shop and brand, grouped by topic, read only, with the
- * advice label once at the top and a "Tanya aturan" entry.
+ * "Aturan yang dicek" (008 US7, FR-063, T056; spec 017 polish): the packs a
+ * pre-check would use today for the seller's shop and brand, grouped by
+ * topic, read only. The advice disclaimer appears once, as a chip in the
+ * header meta; rows carry only severity, title and rule ID.
  */
 export default async function RulesPage() {
   const t = await getTranslations("rules");
   const tAccount = await getTranslations("seller.account");
   const format = await getFormatter();
   const active = await getActiveRules();
-
-  const back = (
-    <div className="pt-3">
-      <Link
-        href={RULES_BACK_HREF}
-        className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover motion-reduce:transition-none"
-      >
-        <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-[18px]" />
-        {tAccount("title")}
-      </Link>
-    </div>
-  );
+  const back = { href: RULES_BACK_HREF, label: tAccount("title") };
 
   if (!active.ok) {
     return (
-      <PageContainer size="md" className="pb-24 md:pb-6">
-        {back}
-        <PageHeader title={t("views.title")} className="pt-1 md:pt-1" />
+      <PageContainer className="pb-24 md:pb-6">
+        <PageHeader back={back} title={t("views.title")} />
         <ErrorState
           title={t("views.loadError")}
           className="rounded-lg border border-neutral-stroke2 bg-card"
@@ -81,29 +67,22 @@ export default async function RulesPage() {
         timeZone: "Asia/Jakarta",
       })
     : null;
+  const chip = badgeVariants({ appearance: "tint", color: "neutral" });
 
   return (
     <PlaybookAskProvider>
-      <PageContainer size="md" className="pb-24 md:pb-6">
-        {back}
+      <PageContainer className="pb-24 md:pb-6">
         <PageHeader
+          back={back}
           title={t("views.title")}
           description={t("views.description")}
-          className="pt-1 md:pt-1"
           actions={<AskRulesButton variant="outline" />}
-        />
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4 md:p-5">
-            <AdviceLabel withHint />
-            <p className="text-body text-neutral-fg2">{t("views.readOnly")}</p>
-            <p className="flex flex-wrap gap-2">
-              <span
-                className={badgeVariants({
-                  appearance: "tint",
-                  color: "neutral",
-                  size: "lg",
-                })}
-              >
+          meta={
+            <>
+              <NoticeChip icon={Scale} title={t("adviceHint")}>
+                {t("advice")}
+              </NoticeChip>
+              <span className={chip}>
                 {t("views.ruleCount", { count: resolved.ruleCount.total })}
               </span>
               {resolved.ruleCount.unverified > 0 ? (
@@ -111,7 +90,6 @@ export default async function RulesPage() {
                   className={badgeVariants({
                     appearance: "tint",
                     color: "warning",
-                    size: "lg",
                   })}
                 >
                   {t("views.unverifiedCount", {
@@ -120,37 +98,33 @@ export default async function RulesPage() {
                 </span>
               ) : null}
               {evaluationDate ? (
-                <span
-                  className={badgeVariants({
-                    appearance: "outline",
-                    color: "neutral",
-                    size: "lg",
-                  })}
-                >
+                <span className="text-caption text-neutral-fg3">
                   {t("views.evaluationDate", { date: evaluationDate })}
                 </span>
               ) : null}
-            </p>
-          </div>
-
-          {resolved.warnings.length > 0 ? (
-            <MessageBar
-              intent="info"
-              title={t("warnings.title")}
-              layout="multiline"
-            >
-              <ul className="flex flex-col gap-0.5">
-                {[...new Set(resolved.warnings.map((w) => w.code))].map(
-                  (code) => (
-                    <li key={code}>{t(`warnings.${code}`)}</li>
-                  ),
-                )}
-              </ul>
-            </MessageBar>
-          ) : null}
-
-          <RulesList packs={packs} />
-
+            </>
+          }
+        />
+        <RulesList
+          packs={packs}
+          lead={
+            resolved.warnings.length > 0 ? (
+              <MessageBar
+                intent="info"
+                title={t("warnings.title")}
+                layout="multiline"
+              >
+                <ul className="flex flex-col gap-0.5">
+                  {[...new Set(resolved.warnings.map((w) => w.code))].map(
+                    (code) => (
+                      <li key={code}>{t(`warnings.${code}`)}</li>
+                    ),
+                  )}
+                </ul>
+              </MessageBar>
+            ) : null
+          }
+        >
           <section
             aria-labelledby="packs-title"
             className="flex flex-col gap-2"
@@ -172,12 +146,7 @@ export default async function RulesPage() {
                   </span>
                   <span className="flex flex-wrap items-center gap-1.5">
                     {pack.version ? (
-                      <span
-                        className={badgeVariants({
-                          appearance: "tint",
-                          color: "neutral",
-                        })}
-                      >
+                      <span className={chip}>
                         {t("views.packVersion", { version: pack.version })}
                       </span>
                     ) : null}
@@ -205,8 +174,11 @@ export default async function RulesPage() {
                 </li>
               ))}
             </ul>
+            <p className="px-1 text-caption text-neutral-fg3">
+              {t("views.readOnly")}
+            </p>
           </section>
-        </div>
+        </RulesList>
       </PageContainer>
     </PlaybookAskProvider>
   );

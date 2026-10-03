@@ -2,8 +2,9 @@
 
 import { useState, useTransition } from "react";
 
-import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
+
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";

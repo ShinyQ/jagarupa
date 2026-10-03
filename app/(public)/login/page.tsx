@@ -4,11 +4,14 @@ import { Lock, Share2, ShieldCheck } from "lucide-react";
 
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { DemoTile } from "@/components/public/state-page";
 import { BrandLockup } from "@/components/seller/brand-mark";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import { MessageBar } from "@/components/ui/message-bar";
 import { isEntraConfigured } from "@/lib/auth/entra";
 import { isPasswordLoginEnabled } from "@/lib/auth/password";
 import { isDemoLoginEnabled } from "@/lib/demo/demo.config";
+import { cn } from "@/lib/utils";
 
 import {
   DemoSignInButton,
@@ -43,6 +46,7 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string | string[] }>;
 }) {
   const t = await getTranslations("auth");
+  const tc = await getTranslations("common");
   const { error } = await searchParams;
   const errorKey =
     typeof error === "string"
@@ -58,38 +62,74 @@ export default async function LoginPage({
     { icon: ShieldCheck, label: t("login.panel.proofRules") },
     { icon: Share2, label: t("login.panel.proofShare") },
   ];
+  // Fictional demo-shop results (Bu Sari), labeled as examples on the panel.
+  // Plain img on purpose: the tiles are pre-sized 480x600 webp files (under
+  // 60 KB) and next/image (even getImageProps) adds its ~5 KB client
+  // component to this route's first-load JS.
+  const examples = [
+    { key: "shopee", src: "/login/demo-1.webp", stagger: "" },
+    { key: "whatsapp", src: "/login/demo-2.webp", stagger: "md:mt-8" },
+    { key: "instagram", src: "/login/demo-3.webp", stagger: "md:mt-4" },
+  ] as const;
 
   return (
     <div className="flex min-h-dvh flex-col bg-card text-neutral-fg1 md:flex-row">
       {/* Clay promise panel: compact block on mobile, 55% column from md. */}
       <section
         aria-labelledby="login-promise"
-        className="flex flex-col gap-6 bg-login-panel-bg px-5 pt-5 pb-7 text-login-panel-fg sm:px-8 md:w-[55%] md:shrink-0 md:justify-between md:gap-12 md:px-12 md:py-10 lg:px-16 lg:py-14"
+        className="flex flex-col gap-5 bg-login-panel-bg px-5 pt-5 pb-6 text-login-panel-fg sm:px-8 md:w-[55%] md:shrink-0 md:gap-10 md:px-12 md:py-10 lg:px-16 lg:py-14"
       >
         <BrandLockup
           className="text-login-panel-fg"
           markClassName="rounded-[9px] outline-1 outline-login-panel-stroke"
         />
-        <div className="flex max-w-xl flex-col gap-4 md:gap-5">
+        <div className="flex flex-col gap-4 md:flex-1 md:justify-center md:gap-5">
           <h2
             id="login-promise"
-            className="text-title1 break-words md:text-large-title"
+            className="max-w-xl text-title1 break-words md:text-large-title"
           >
             {t("login.panel.headline")}
           </h2>
-          <p className="hidden text-subtitle font-semibold md:block">
+          <p className="hidden max-w-xl text-subtitle font-semibold md:block">
             {t("login.panel.body")}
           </p>
           <ul
+            aria-label={t("login.panel.examplesLabel")}
+            className="grid max-w-[17rem] grid-cols-3 items-start gap-2 md:mt-3 md:max-w-[36rem] md:gap-4"
+          >
+            {examples.map(({ key, src, stagger }, index) => (
+              <li key={key} className={cn("min-w-0", stagger)}>
+                <DemoTile tag={tc("exampleTag")}>
+                  <img
+                    src={src}
+                    alt={t(`login.panel.examples.${key}Alt`)}
+                    width={480}
+                    height={600}
+                    decoding="async"
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    className="absolute inset-0 size-full object-cover"
+                  />
+                </DemoTile>
+                <p className="mt-2 hidden text-subtitle break-words md:block">
+                  {t(`login.panel.examples.${key}`)}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <ul
             aria-label={t("login.panel.proofLabel")}
-            className="mt-2 hidden flex-wrap gap-2 md:flex"
+            className="mt-2 hidden flex-wrap gap-2 lg:flex"
           >
             {proofs.map(({ icon: Icon, label }) => (
               <li
                 key={label}
                 className="inline-flex min-h-10 items-center gap-2 rounded-full bg-clay-700 px-4 text-subtitle font-semibold"
               >
-                <Icon aria-hidden className="size-[18px] stroke-[1.75]" />
+                <Icon
+                  aria-hidden
+                  strokeWidth={ICON_STROKE}
+                  className="size-[18px]"
+                />
                 {label}
               </li>
             ))}
@@ -141,9 +181,9 @@ export default async function LoginPage({
               {entraEnabled ? (
                 <MicrosoftSignInLink label={t("login.microsoft")} />
               ) : (
-                <MessageBar intent="info">
+                <p className="text-center text-caption text-neutral-fg2">
                   {t("login.microsoftUnavailable")}
-                </MessageBar>
+                </p>
               )}
 
               {demoEnabled ? (

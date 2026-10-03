@@ -71,7 +71,7 @@ function Label({ children, className }: { children: string; className?: string }
   return (
     <span
       className={cn(
-        "absolute top-0 left-0 max-w-full truncate rounded-br-[2px] border-r border-b px-1 text-[10px] leading-4 font-semibold",
+        "absolute top-0 left-0 max-w-full truncate rounded-br-[2px] border-r border-b px-1 text-caption font-semibold",
         className,
       )}
     >

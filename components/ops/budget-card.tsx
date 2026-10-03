@@ -28,7 +28,7 @@ export function BudgetCard({ budget }: { budget: BudgetStatus }) {
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4 md:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-[14px] leading-5 font-semibold text-neutral-fg2">
+        <h3 className="text-dense font-semibold text-neutral-fg2">
           {t("title", { name: budget.name })}
         </h3>
         <span className="metric text-caption text-neutral-fg3">
@@ -44,7 +44,7 @@ export function BudgetCard({ budget }: { budget: BudgetStatus }) {
         >
           {formatUsd(budget.mtdUsd, locale)}
         </span>
-        <span className="metric text-[14px] leading-5 text-neutral-fg3">
+        <span className="metric text-dense text-neutral-fg3">
           {formatIdr(budget.mtdIdr)}
         </span>
       </p>
@@ -92,7 +92,7 @@ export function BudgetCard({ budget }: { budget: BudgetStatus }) {
           </span>
         ))}
       </div>
-      <p className="metric text-[14px] leading-5 text-neutral-fg2">
+      <p className="metric text-dense text-neutral-fg2">
         {t("forecast", {
           usd: formatUsd(budget.forecastUsd, locale),
           pct: formatPercent(forecastRatio, locale),

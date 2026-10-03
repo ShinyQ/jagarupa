@@ -6,12 +6,14 @@ import { Palette } from "lucide-react";
 import { BrandTabs } from "@/components/brand/brand-tabs";
 import { BrandbookDownload } from "@/components/brand/brandbook-download";
 import { KitActions } from "@/components/brand/kit-actions";
-import { KitCard } from "@/components/brand/kit-card";
+import { KitBoard } from "@/components/brand/kit-board";
+import { KIT_SECONDARY_LINKS } from "@/components/brand/kit-links";
 import { ReminderChips } from "@/components/brand/reminder-chips";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import { MessageBar } from "@/components/ui/message-bar";
 import { getBrand } from "@/lib/actions/brand/brand.actions";
 import { getKitVersion } from "@/lib/actions/brand/versions.actions";
@@ -29,9 +31,11 @@ function intParam(value: string | string[] | undefined): number | null {
 }
 
 /**
- * Brand home (T024, T043): the active kit card in read mode with "Ubah",
- * "Buat ulang", history, regulated data and the brand book; empty state to
- * setup when there is no kit; `?version=n` views an older version.
+ * Brand home (T024, T043): the active kit as a read-only board with "Edit"
+ * as the one primary action next to the tabs (Regenerate, history and
+ * regulated data as subtle buttons on desktop, a "more" menu below), the
+ * brand book; empty state to setup when there is no kit; `?version=n` views
+ * an older version.
  */
 export default async function BrandPage({
   searchParams,
@@ -44,7 +48,7 @@ export default async function BrandPage({
 
   if (!status.ok) {
     return (
-      <PageContainer size="lg" className="pb-24 md:pb-6">
+      <PageContainer className="pb-24 md:pb-6">
         <PageHeader title={t("title")} description={t("description")} />
         <BrandTabs />
         <MessageBar className="mt-4" intent="error">
@@ -63,21 +67,42 @@ export default async function BrandPage({
     requested !== null && brand.activeVersion !== null && requested !== brand.activeVersion;
   const primaryLink = cn(buttonVariants({ variant: "primary", size: "lg" }), "min-h-11");
   const outlineLink = cn(buttonVariants({ variant: "outline" }), "min-h-11");
+  const subtleLink = cn(buttonVariants({ variant: "subtle" }), "min-h-11 px-3");
+
+  const showActions = !!brand.activeVersion && !viewingOld && !!version?.ok;
 
   return (
-    <PageContainer size="lg" className="pb-24 md:pb-6">
+    <PageContainer className="pb-24 md:pb-6">
       <PageHeader
         title={t("title")}
         description={t("description")}
         meta={
           brand.activeVersion ? (
-            <p className="inline-flex h-7 items-center rounded-full bg-status-success-bg px-3 text-caption font-semibold text-status-success-fg tabular-nums">
+            <p className="inline-flex min-h-8 items-center rounded-full bg-status-success-bg px-3 text-caption font-semibold text-status-success-fg tabular-nums">
               {t("page.activeVersion", { version: brand.activeVersion })}
             </p>
           ) : undefined
         }
       />
-      <BrandTabs />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <BrandTabs />
+        {showActions ? (
+          <div className="flex items-center gap-2">
+            <nav aria-label={t("page.moreActions")} className="hidden items-center gap-1 xl:flex">
+              {KIT_SECONDARY_LINKS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link key={item.id} href={item.href} className={subtleLink}>
+                    <Icon aria-hidden strokeWidth={ICON_STROKE} />
+                    {t(`page.${item.id}`)}
+                  </Link>
+                );
+              })}
+            </nav>
+            <KitActions hasDraft={!!brand.draft} />
+          </div>
+        ) : null}
+      </div>
 
       <div className="mt-4 flex flex-col gap-3 empty:hidden">
         {confirmed ? (
@@ -151,10 +176,8 @@ export default async function BrandPage({
               >
                 {t("history.viewing", { version: version.data.version })}
               </MessageBar>
-            ) : (
-              <KitActions hasDraft={!!brand.draft} />
-            )}
-            <KitCard
+            ) : null}
+            <KitBoard
               data={{
                 profile: version.data.kit.profile,
                 rubric: version.data.kit.rubric,

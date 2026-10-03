@@ -38,10 +38,13 @@ type DownloadState =
   | { kind: "working" }
   | { kind: "error"; error: ActionErrorPayload | null };
 
-function PendingBox() {
+function PendingBox({ ratio }: { ratio?: string }) {
   const t = useTranslations("listingPack");
   return (
-    <div className="flex aspect-square w-full items-center justify-center rounded-md border border-neutral-stroke2 bg-neutral-bg3 p-4 text-center text-caption text-neutral-fg2">
+    <div
+      className="flex w-full items-center justify-center rounded-md border border-neutral-stroke2 bg-neutral-bg3 p-4 text-center text-caption text-neutral-fg2"
+      style={{ aspectRatio: ratio ?? "1 / 1" }}
+    >
       {t("status.pending")}
     </div>
   );
@@ -57,10 +60,13 @@ export function ChannelCard({
   runId,
   card,
   showSafeZone,
+  ratio,
 }: {
   runId: string;
   card: PackCard;
   showSafeZone: boolean;
+  /** Channel aspect ratio ("9 / 16") for placeholders before the file exists. */
+  ratio?: string;
 }) {
   const { channelLabel } = usePackText();
   const t = useTranslations("listingPack");
@@ -68,7 +74,7 @@ export function ChannelCard({
   const [download, setDownload] = useState<DownloadState>({ kind: "idle" });
   const ensureApproved = useExportApproval();
 
-  if (card.status === "missing") return <MissingCard card={card} />;
+  if (card.status === "missing") return <MissingCard card={card} ratio={ratio} />;
 
   const label = channelLabel(card);
   const manualOnly = MANUAL_UPLOAD_ONLY_CHANNELS.includes(card.channelId);
@@ -123,7 +129,7 @@ export function ChannelCard({
           ) : null}
         </PackPreview>
       ) : (
-        <PendingBox />
+        <PendingBox ratio={ratio} />
       )}
 
       <FileFacts card={card} />

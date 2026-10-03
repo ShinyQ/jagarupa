@@ -1,36 +1,29 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
-import { Compass, Home } from "lucide-react";
+import { Home } from "lucide-react";
 
-import { StatePage, StatePanel } from "@/components/public/state-page";
+import { StateSplit } from "@/components/public/state-page";
 import { Button } from "@/components/ui/button";
 
 export default async function NotFound() {
-  const t = await getTranslations("common.notFound");
+  const t = await getTranslations("common");
   return (
-    <StatePage>
-      <StatePanel
-        icon={Compass}
-        tone="brand"
-        eyebrow={t("code")}
-        title={t("title")}
-        actions={
-          <Button
-            asChild
-            variant="primary"
-            size="lg"
-            className="w-full sm:w-auto"
-          >
-            <Link href="/app">
-              <Home aria-hidden />
-              {t("home")}
-            </Link>
-          </Button>
-        }
-      >
-        <p>{t("body")}</p>
-      </StatePanel>
-    </StatePage>
+    <StateSplit
+      message={t("notFound.panel")}
+      tileTag={t("exampleTag")}
+      eyebrow={t("notFound.code")}
+      title={t("notFound.title")}
+      actions={
+        <Button asChild variant="primary" size="lg" className="w-full">
+          <Link href="/app">
+            <Home aria-hidden />
+            {t("notFound.home")}
+          </Link>
+        </Button>
+      }
+    >
+      <p>{t("notFound.body")}</p>
+    </StateSplit>
   );
 }

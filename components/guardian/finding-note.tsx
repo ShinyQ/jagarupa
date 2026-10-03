@@ -59,7 +59,8 @@ function isMessage(t: Translator, key: string): boolean {
 /**
  * Seller copy for Guardian findings (FR-054): the finding's message key, then
  * `guardian.rules.<ruleId>.seller`, then the 006 `findings.<ruleId>` note,
- * then a generic note. Model evidence text and fix hints are never shown.
+ * then a generic note. Model evidence text and model fix hints are never shown
+ * (the result shows a generic plain fix line per finding kind instead).
  * Numbers are rounded; the ICU message formats them for the active locale.
  */
 export function useGuardianText() {
@@ -132,10 +133,13 @@ export function FindingNote({
   item,
   active,
   onSelect,
+  hint,
 }: {
   item: DisplayFinding;
   active: boolean;
   onSelect?: (n: number) => void;
+  /** One plain line on how to fix it (017 result). */
+  hint?: string;
 }) {
   const { t, note, severity } = useGuardianText();
   const { finding, n } = item;
@@ -157,6 +161,7 @@ export function FindingNote({
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
         <span className="text-body text-neutral-fg1">{note(finding)}</span>
+        {hint ? <span className="text-caption text-neutral-fg2">{hint}</span> : null}
         <span className="flex flex-wrap items-center gap-x-2 text-caption">
           <span className={cn("inline-flex items-center gap-1 font-semibold", style.text)}>
             <Icon aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />

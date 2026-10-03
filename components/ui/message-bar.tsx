@@ -17,7 +17,9 @@ import { ICON_STROKE } from "@/components/ui/icon-stroke";
   status line and 12px radius. The intent icon sits in a 28px tinted circle,
   followed by an optional bold title in the status ink, body text, an actions
   slot and a dismiss button. Intents: success teal, warning amber, error
-  crimson, info blue.
+  crimson, info a calm sand bar with a clay icon (no blue). For quiet
+  page-level notices (demo data, read-only, disclaimers) prefer a NoticeChip
+  in the PageHeader meta row.
 */
 
 export type MessageBarIntent = "info" | "success" | "warning" | "error";
@@ -27,9 +29,9 @@ const intentStyles: Record<
   { surface: string; icon: string; title: string; Icon: LucideIcon }
 > = {
   info: {
-    surface: "border-status-info-border bg-status-info-bg",
-    icon: "text-status-info-fg",
-    title: "text-status-info-fg",
+    surface: "border-neutral-stroke2 bg-neutral-bg3",
+    icon: "text-brand-foreground",
+    title: "text-neutral-fg1",
     Icon: Info,
   },
   success: {

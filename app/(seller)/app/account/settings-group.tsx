@@ -4,8 +4,8 @@ import Link from "next/link";
 
 import { ChevronRight, type LucideIcon } from "lucide-react";
 
-import { cn } from "@/lib/utils";
 import { ICON_STROKE } from "@/components/ui/icon-stroke";
+import { cn } from "@/lib/utils";
 
 /** Grouped settings list: a caption heading over one white card of rows. */
 export function SettingsGroup({
@@ -18,7 +18,11 @@ export function SettingsGroup({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={title ? `${id}-title` : undefined}>
+    <section
+      id={id}
+      aria-labelledby={title ? `${id}-title` : undefined}
+      className="scroll-mt-6"
+    >
       {title ? (
         <h2
           id={`${id}-title`}

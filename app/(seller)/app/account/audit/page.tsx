@@ -1,16 +1,14 @@
-import Link from "next/link";
-
-import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+import { hasAuditFilters } from "@/components/audit/audit-filters";
 import { ChainVerifyCard } from "@/components/audit/chain-status-badge";
 import { RecordList } from "@/components/audit/record-list";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
 import { ErrorState } from "@/components/ui/error-state";
 import { listAuditRecords } from "@/lib/actions/audit/audit.actions";
+import { ACCOUNT_HREF } from "@/lib/nav/seller-menu";
 import type { AuditRecordFilters } from "@/lib/types/audit";
-import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("audit");
@@ -54,24 +52,18 @@ export default async function AuditPage({
     .filter((entry): entry is [string, string] => typeof entry[1] === "string")
     .map(([id, label]) => ({ id, label }));
 
+  const empty =
+    records.ok && records.data.total === 0 && !hasAuditFilters(filters);
+
   return (
-    <PageContainer size="lg" className="pb-24 md:pb-6">
-      <div className="pt-3">
-        <Link
-          href="/app/account"
-          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover motion-reduce:transition-none"
-        >
-          <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-[18px]" />
-          {tAccount("title")}
-        </Link>
-      </div>
+    <PageContainer className="pb-24 md:pb-6">
       <PageHeader
+        back={{ href: ACCOUNT_HREF, label: tAccount("title") }}
         title={t("title")}
         description={t("subtitle")}
-        className="pt-1 md:pt-1"
       />
       <div className="flex flex-col gap-4">
-        <ChainVerifyCard />
+        {records.ok && !empty ? <ChainVerifyCard /> : null}
         {records.ok ? (
           <RecordList
             items={records.data.items}

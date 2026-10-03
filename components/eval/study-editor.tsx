@@ -3,6 +3,7 @@
 import { useId, useState, useTransition } from "react";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { ImagePlus, Lock, Plus, Unlock, Upload } from "lucide-react";
@@ -38,7 +39,7 @@ import {
   openStudy,
 } from "@/lib/actions/ops-eval/studies";
 import { localizeError } from "@/lib/i18n/error-message";
-import { opsStudyHref } from "@/lib/nav/ops-menu";
+import { opsStudyHref, OPS_EVAL_HREF } from "@/lib/nav/ops-menu";
 import type { EvalRunRow, StudyArm, StudyDoc } from "@/lib/types/eval";
 
 import { num, pct } from "./eval-format";
@@ -100,7 +101,15 @@ export function StudyCreateForm({ sources }: { sources: EvalRunRow[] }) {
             {t("source")}
           </label>
           {sources.length === 0 ? (
-            <p className="text-[14px] leading-5 text-neutral-fg3">{t("sourceNone")}</p>
+            <p id={`${ids}-reason`} className="text-dense text-neutral-fg3">
+              {t("sourceNone")}{" "}
+              <Link
+                href={OPS_EVAL_HREF}
+                className="font-semibold text-brand-foreground underline-offset-2 outline-hidden hover:underline focus-ring"
+              >
+                {t("sourceNoneLink")}
+              </Link>
+            </p>
           ) : (
             <select
               id={`${ids}-source`}
@@ -122,6 +131,7 @@ export function StudyCreateForm({ sources }: { sources: EvalRunRow[] }) {
           variant="primary"
           className="self-start"
           disabled={pending || !title.trim() || !source}
+          aria-describedby={source ? undefined : `${ids}-reason`}
         >
           <Plus aria-hidden />
           {pending ? t("creating") : t("submit")}
@@ -260,7 +270,7 @@ export function StudyEditor({ study }: { study: StudyDoc }) {
         {error ? <MessageBar intent="error">{localizeError(te, error)}</MessageBar> : null}
 
         <div className="-mx-4 scrollbar-thin overflow-x-auto border-t border-neutral-stroke2 md:-mx-5">
-          <Table className="text-[14px] leading-5">
+          <Table className="text-dense">
             <TableHeader>
               <TableRow>
                 <TableHead>{t("editor.colBrief")}</TableHead>
@@ -357,10 +367,10 @@ export function StudyResultsPanel({ study }: { study: StudyDoc }) {
           ) : null}
         </div>
         {!r ? (
-          <p className="text-[14px] leading-5 text-neutral-fg3">{t("results.none")}</p>
+          <p className="text-dense text-neutral-fg3">{t("results.none")}</p>
         ) : (
           <>
-            <p className="metric text-[14px] leading-5 text-neutral-fg2">{t("results.raters", { count: r.raters })}</p>
+            <p className="metric text-dense text-neutral-fg2">{t("results.raters", { count: r.raters })}</p>
             {!r.sufficient ? (
               <MessageBar intent="warning">{t("results.insufficient", { min: study.minRaters })}</MessageBar>
             ) : null}
@@ -395,7 +405,7 @@ export function StudyResultsPanel({ study }: { study: StudyDoc }) {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <h3 className="text-caption font-semibold text-neutral-fg3">{t("results.ranking")}</h3>
-                <ol className="mt-1 flex flex-col gap-0.5 text-[14px] leading-5 text-neutral-fg1">
+                <ol className="mt-1 flex flex-col gap-0.5 text-dense text-neutral-fg1">
                   {[...r.bradleyTerry]
                     .sort((a, b) => a.rank - b.rank)
                     .map((row) => (
@@ -408,7 +418,7 @@ export function StudyResultsPanel({ study }: { study: StudyDoc }) {
               </div>
               <div>
                 <h3 className="text-caption font-semibold text-neutral-fg3">{t("results.looksAi")}</h3>
-                <ul className="mt-1 flex flex-col gap-0.5 metric text-[14px] leading-5 text-neutral-fg1">
+                <ul className="mt-1 flex flex-col gap-0.5 metric text-dense text-neutral-fg1">
                   {r.detectability.map((row) => (
                     <li key={row.armId}>
                       {t("results.looksAiValue", {

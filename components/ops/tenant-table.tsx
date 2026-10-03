@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useTransition } from "react";
+import { useTransition } from "react";
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -12,7 +12,8 @@ import {
 } from "@/components/data/data-table-shell";
 import { PaginationBar } from "@/components/data/pagination-bar";
 import { usePaginationLabels } from "@/components/health/use-pagination-labels";
-import { denseLink, denseTable, opsField } from "@/components/ops/dense";
+import { denseLink, denseTable } from "@/components/ops/dense";
+import { FilterSelect } from "@/components/ui/filter-dropdown";
 import {
   Table,
   TableBody,
@@ -59,60 +60,31 @@ export function TenantTable({
   const t = useTranslations("ops.tenants");
   const tAudit = useTranslations("ops.audit");
   const router = useRouter();
-  const ids = useId();
   const [pending, startTransition] = useTransition();
   const labels = usePaginationLabels();
 
-  function go(next: { page?: number; sort?: OpsTenantSort }) {
+  function go(page: number) {
     startTransition(() =>
-      router.push(
-        healthViewHref(OPS_HEALTH_HREF, {
-          ...view,
-          sort: next.sort ?? sort,
-          page: next.page ?? 1,
-        }),
-        { scroll: false },
-      ),
+      router.push(healthViewHref(OPS_HEALTH_HREF, { ...view, sort, page }), {
+        scroll: false,
+      }),
     );
   }
 
   return (
     <DataTableShell
-      toolbar={
-        <div className="flex items-center gap-2">
-          <label
-            htmlFor={`${ids}-sort`}
-            className="shrink-0 text-caption font-semibold text-neutral-fg2"
-          >
-            {t("sortLabel")}
-          </label>
-          <select
-            id={`${ids}-sort`}
-            className={cn(opsField, "w-auto min-w-48 text-[14px]")}
-            value={sort}
-            disabled={pending}
-            onChange={(e) => go({ sort: e.target.value as OpsTenantSort })}
-          >
-            {OPS_TENANT_SORTS.map((value) => (
-              <option key={value} value={value}>
-                {t(`sort.${value}`)}
-              </option>
-            ))}
-          </select>
-        </div>
-      }
       footer={
         <PaginationBar
           page={data.page}
           pageSize={data.pageSize}
           totalItems={data.total}
-          onPageChange={(page) => go({ page })}
+          onPageChange={go}
           labels={labels}
         />
       }
     >
       {data.items.length === 0 ? (
-        <p className="p-4 text-[14px] leading-5 text-neutral-fg3">
+        <p className="p-4 text-dense text-neutral-fg3">
           {t("empty")}
         </p>
       ) : (
@@ -215,5 +187,41 @@ export function TenantTable({
         </DataTableScrollRegion>
       )}
     </DataTableShell>
+  );
+}
+
+/** Sort pill of the per-shop table; lives in the section header. */
+export function TenantSort({
+  view,
+  sort,
+}: {
+  view: HealthHrefInput;
+  sort: OpsTenantSort;
+}) {
+  const t = useTranslations("ops.tenants");
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  return (
+    <FilterSelect
+      label={t("sortLabel")}
+      value={sort}
+      disabled={pending}
+      onChange={(value) =>
+        startTransition(() =>
+          router.push(
+            healthViewHref(OPS_HEALTH_HREF, {
+              ...view,
+              sort: value as OpsTenantSort,
+              page: 1,
+            }),
+            { scroll: false },
+          ),
+        )
+      }
+      options={OPS_TENANT_SORTS.map((value) => ({
+        value,
+        label: t("sortValue", { sort: t(`sort.${value}`) }),
+      }))}
+    />
   );
 }

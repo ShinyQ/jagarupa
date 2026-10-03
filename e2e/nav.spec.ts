@@ -48,9 +48,8 @@ test("bottom navigation on a phone viewport", async ({ page }) => {
   await expect(page).toHaveURL(/\/app\/runs$/);
   await nav.getByRole("link", { name: /^(buat|create)$/i }).click();
   await expect(page).toHaveURL(/\/app\/studio(\?.*)?$/);
-  await expect(
-    nav.getByRole("link", { name: /^(buat|create)$/i }),
-  ).toHaveAttribute("aria-current", "page");
+  // Inside the 3 Studio steps the sticky step bar replaces the bottom nav (017 polish).
+  await expect(nav).toBeHidden();
 });
 
 test("account menu opens from the header avatar on a phone", async ({
@@ -91,6 +90,7 @@ test("desktop rail reaches Create promo and the account menu", async ({
 test("short self-test run reaches a terminal state", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/app");
+  await page.getByText(/^(cek sistem|check the system)$/i).click();
   await page
     .getByRole("button", { name: /mulai proses uji|start self-test/i })
     .click();

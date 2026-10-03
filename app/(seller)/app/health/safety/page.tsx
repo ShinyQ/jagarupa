@@ -76,7 +76,7 @@ export default async function SafetyEventsPage({
   ].filter(Boolean);
 
   return (
-    <PageContainer size="xl">
+    <PageContainer>
       <div className="pt-3">
         <Link
           href={back}

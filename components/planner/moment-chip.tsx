@@ -11,9 +11,10 @@ import { usePlannerText } from "./use-planner-text";
 import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
- * One moment on the month calendar. Selected moments use the clay fill;
- * moments already covered by a plan carry a clay dot; unset or estimated
- * dates are marked.
+ * One moment on the month calendar as a color-blocked pill: calendar
+ * (national) moments in a teal tint, the shop's own moments in a clay tint,
+ * selected moments in the clay fill. Moments already covered by a plan carry
+ * a dot; unset or estimated dates are marked.
  */
 export function MomentChip({
   occurrence,
@@ -49,14 +50,16 @@ export function MomentChip({
         .join(", ")}
       className={cn(
         "inline-flex max-w-full items-center gap-1.5 text-left focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none",
-        size === "compact" ? "min-h-7 rounded-sm px-2 text-caption font-medium" : "min-h-11 rounded-md px-3 text-body",
+        size === "compact"
+          ? "min-h-7 w-full rounded-full px-2.5 text-caption font-semibold"
+          : "min-h-11 rounded-md px-3 text-body",
         selected
           ? "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed"
           : !plannable
-            ? "border border-dashed border-neutral-stroke1 text-neutral-fg3 hover:bg-subtle-hover"
+            ? "border border-dashed border-neutral-stroke1 font-medium text-neutral-fg3 hover:bg-subtle-hover"
             : occurrence.source === "custom"
-              ? "bg-status-success-bg text-status-success-fg hover:bg-subtle-hover"
-              : "bg-neutral-bg3 text-neutral-fg1 hover:bg-neutral-bg4 active:bg-neutral-bg5",
+              ? "bg-brand-subtle text-brand-subtle-foreground hover:bg-clay-100 active:bg-clay-200 dark:hover:bg-clay-900 dark:active:bg-clay-800"
+              : "bg-tone-teal-bg text-tone-teal-fg hover:bg-teal-100 active:bg-teal-200 dark:hover:bg-teal-900 dark:active:bg-teal-800",
         className,
       )}
     >

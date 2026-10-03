@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import Link from "next/link";
 
-import { ArrowLeft } from "lucide-react";
+import { ChevronLeft, Megaphone } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/layout/page-container";
@@ -24,8 +24,10 @@ import {
 import { RetakeTips } from "@/components/library/retake-tips";
 import { SimilarStrip } from "@/components/library/similar-strip";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import { MessageBar } from "@/components/ui/message-bar";
 import { Tag } from "@/components/ui/tag";
 import { getLibraryAsset } from "@/lib/actions/library/assets.actions";
@@ -37,7 +39,8 @@ import { listSkuClusters } from "@/lib/actions/library/skus.actions";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { formatDateTime } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
-import { ICON_STROKE } from "@/components/ui/icon-stroke";
+import { STUDIO_HREF } from "@/lib/nav/seller-menu";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata() {
   const t = await getTranslations("library.detail");
@@ -85,20 +88,18 @@ export default async function LibraryAssetPage({
   ]);
 
   const back = (
-    <div>
-      <Link
-        href="/app/library"
-        className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
-      >
-        <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
-        {t("detail.back")}
-      </Link>
-    </div>
+    <Link
+      href="/app/library"
+      className="-ml-1.5 inline-flex min-h-11 w-fit items-center gap-1 rounded-md pr-2 pl-0.5 text-body font-semibold text-neutral-fg2 outline-hidden focus-ring transition-colors duration-150 ease-jr hover:text-neutral-fg1 motion-reduce:transition-none md:min-h-9"
+    >
+      <ChevronLeft aria-hidden strokeWidth={ICON_STROKE} className="size-5" />
+      {t("detail.back")}
+    </Link>
   );
 
   if (!result.ok || !ctx.ok) {
     return (
-      <PageContainer size="md">
+      <PageContainer>
         {back}
         <ErrorState
           title={
@@ -150,6 +151,8 @@ export default async function LibraryAssetPage({
     asset.status === "ready" &&
     PRODUCT_CATEGORIES.has(category) &&
     asset.cutout?.status === "none";
+  const canPromo =
+    !quarantined && !processing && !failed && asset.status !== "deleted";
   const similarAvailable =
     !quarantined && !processing && !failed && asset.status !== "deleted";
 
@@ -161,10 +164,10 @@ export default async function LibraryAssetPage({
     ) : null;
 
   return (
-    <PageContainer size="xl">
+    <PageContainer>
       {back}
-      <div className="mt-2 grid items-start gap-4 lg:mt-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-6">
-        <div className="-mx-4 sm:mx-0 lg:sticky lg:top-6">
+      <div className="mt-2 grid items-start gap-4 lg:mt-3 lg:grid-cols-12 lg:gap-8">
+        <div className="-mx-4 flex flex-col gap-3 sm:mx-0 lg:sticky lg:top-6 lg:col-span-7">
           {imageSrc && !quarantined ? (
             <div className="relative overflow-hidden bg-neutral-bg3 sm:rounded-lg">
               {category === "logo" ? <Checkerboard /> : null}
@@ -173,7 +176,7 @@ export default async function LibraryAssetPage({
                 alt={caption || t("detail.imageAlt", { name })}
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="relative mx-auto max-h-[70dvh] w-full object-contain lg:max-h-[calc(100dvh-8rem)]"
+                className="relative mx-auto max-h-[62dvh] w-full object-contain lg:max-h-[calc(100dvh-7rem)]"
               />
             </div>
           ) : (
@@ -188,13 +191,13 @@ export default async function LibraryAssetPage({
           )}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-5">
           <Card className="flex flex-col gap-4 p-4 md:p-5">
             <div>
               <PageHeader
                 size="sm"
                 divider={false}
-                className="[&_h1]:text-title2"
+                className="[&_h1]:text-title2 max-sm:[&>div]:flex-row max-sm:[&>div]:items-start"
                 title={name}
                 description={asset.variant ? asset.variant : undefined}
                 meta={
@@ -229,6 +232,35 @@ export default async function LibraryAssetPage({
                 }
               />
             </div>
+
+            {description?.tags?.length ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <ul
+                  aria-label={t("detail.tags")}
+                  className="flex flex-wrap gap-1.5"
+                >
+                  {description.tags.map((tag) => (
+                    <li key={tag}>
+                      <Tag variant="neutral">{tag}</Tag>
+                    </li>
+                  ))}
+                </ul>
+                {editedMark("tags")}
+              </div>
+            ) : null}
+
+            {canPromo ? (
+              <Link
+                href={STUDIO_HREF}
+                className={cn(
+                  buttonVariants({ variant: "primary", size: "lg" }),
+                  "w-full",
+                )}
+              >
+                <Megaphone aria-hidden />
+                {t("detail.usePromo")}
+              </Link>
+            ) : null}
 
             {quarantined ? (
               <MessageBar
@@ -429,28 +461,6 @@ export default async function LibraryAssetPage({
               />
             </Section>
           ) : null}
-
-          <Section
-            id="tags"
-            title={
-              <span className="flex items-center gap-2">
-                {t("detail.tags")}
-                {editedMark("tags")}
-              </span>
-            }
-          >
-            {description?.tags?.length ? (
-              <ul className="flex flex-wrap gap-1.5">
-                {description.tags.map((tag) => (
-                  <li key={tag}>
-                    <Tag variant="neutral">{tag}</Tag>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-body text-neutral-fg2">{t("detail.noTags")}</p>
-            )}
-          </Section>
 
           <Section id="source" title={t("detail.source")}>
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-body">

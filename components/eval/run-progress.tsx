@@ -17,7 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Badge, type BadgeColor } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -33,22 +33,12 @@ import {
   type EvalRunState,
 } from "@/lib/types/eval";
 
+import { BRIEF_COLOR } from "./brief-state";
 import { BudgetCard } from "./budget-card";
 import { EvalStateBadge } from "./eval-badges";
 
 const DONE_STATES = new Set(["done", "complete", "completed", "succeeded", "failed", "skipped", "cancelled", "refused", "error"]);
 
-const BRIEF_COLOR: Record<string, BadgeColor> = {
-  running: "informative",
-  done: "success",
-  complete: "success",
-  succeeded: "success",
-  refused: "danger",
-  failed: "danger",
-  error: "danger",
-  skipped: "warning",
-  cancelled: "neutral",
-};
 
 function key(b: { briefId?: string; engineId?: string }) {
   return `${b.briefId ?? ""}|${b.engineId ?? ""}`;
@@ -131,7 +121,7 @@ export function RunProgress({ run }: { run: EvalRunDoc }) {
               ) : null}
             </div>
           </div>
-          <p className="mt-2 metric text-[14px] leading-5 text-neutral-fg2">
+          <p className="mt-2 metric text-dense text-neutral-fg2">
             {t("progress.briefs", { done, total: briefs.length })}
           </p>
           <ProgressBar

@@ -44,7 +44,9 @@ test("demo seller signs in and a self-test run succeeds", async ({ page }) => {
   await page.getByRole("button", { name: en.runs.launcher.start }).click();
   await expect(page).toHaveURL(/\/app\/runs\/[^/?#]+$/, { timeout: 30_000 });
 
-  const timeline = page.getByRole("region", { name: en.runs.detail.timeline });
+  // Raw events sit behind the "Show all events" disclosure under the phases.
+  const timeline = page.getByRole("group", { name: en.runs.detail.timeline });
+  await timeline.locator("summary").click();
   await expect(timeline.getByText(en.runs.events.succeeded)).toBeVisible({
     timeout: 150_000,
   });

@@ -48,9 +48,10 @@ export function AssetEditSheet({
         }}
         aria-haspopup="dialog"
         aria-expanded={open}
+        className="max-sm:size-11 max-sm:px-0"
       >
         <Pencil aria-hidden />
-        {t("edit")}
+        <span className="max-sm:sr-only">{t("edit")}</span>
       </Button>
       {open ? (
         <AssetEditDrawer

@@ -40,7 +40,7 @@ export default async function OpsAuditRecordPage({
   const record = validTenant ? await getOpsAuditRecord(tenantId, recordId) : null;
 
   return (
-    <PageContainer size="xl">
+    <PageContainer size="full">
       <OpsPageHeader
         back={{ href: opsAuditHref(validTenant ? tenantId : null), label: t("ops.backToList") }}
         title={t("recordTitle")}

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 
 import { TriangleAlert } from "lucide-react";
 
@@ -15,19 +16,24 @@ import {
 } from "@/lib/actions/brand/brand.types";
 
 import { DiffMarker } from "./diff-marker";
-import { DoDontSection } from "./do-dont-section";
 import { sectionReady } from "./kit-sections";
 import type { KitCardData, KitEditor } from "./kit-types";
 import { LogoSection } from "./logo-section";
 import { PaletteSection } from "./palette-section";
-import { PhotoStyleSection } from "./photo-style-section";
-import { PresetsSection } from "./presets-section";
-import { RulesSummary } from "./rules-summary";
 import { SectionShell } from "./section-shell";
 import { SectionSkeleton } from "./section-skeleton";
 import { ToneSection } from "./tone-section";
 import { TypographySection } from "./typography-section";
 import { ICON_STROKE } from "@/components/ui/icon-stroke";
+
+// Lower board sections load as their own chunks (server rendered) to keep the
+// draft screen inside the seller first-load budget (FR-032).
+const PhotoStyleSection = dynamic(() =>
+  import("./photo-style-section").then((m) => m.PhotoStyleSection),
+);
+const PresetsSection = dynamic(() => import("./presets-section").then((m) => m.PresetsSection));
+const DoDontSection = dynamic(() => import("./do-dont-section").then((m) => m.DoDontSection));
+const RulesSummary = dynamic(() => import("./rules-summary").then((m) => m.RulesSummary));
 
 /** Brand board layout: tiles pair up on wide screens, lists run full width. */
 export const KIT_BOARD_SPAN: Record<KitSection, string> = {

@@ -2,12 +2,17 @@ import { getTranslations } from "next-intl/server";
 
 import { CampaignFilters } from "@/components/campaign-library/campaign-filters";
 import { CampaignGrid } from "@/components/campaign-library/campaign-grid";
-import { CampaignsEmptyState } from "@/components/campaign-library/empty-state";
+import {
+  CampaignsEmptyState,
+  type LatestPromo,
+} from "@/components/campaign-library/empty-state";
 import { LibraryTabs } from "@/components/campaign-library/library-tabs";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
+import { isCampaignKind } from "@/components/runs/run-kind-label";
 import { MessageBar } from "@/components/ui/message-bar";
 import { listLibraryCampaigns } from "@/lib/actions/campaign-library/campaigns.actions";
+import { listRuns } from "@/lib/actions/runs/runs.actions";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { loadCampaignFilterOptions } from "@/lib/campaign-library/filter-options";
 import {
@@ -47,9 +52,11 @@ export default async function CampaignsPage({
   const filtered =
     activeCampaignFilterCount(filters) > 0 || filters.q.length > 0;
   const labels = labelsFromOptions(options);
+  const empty = page.ok && page.data.items.length === 0 && !filtered;
+  const latest = empty ? await latestPromo() : null;
 
   return (
-    <PageContainer size="xl">
+    <PageContainer>
       <PageHeader
         title={t("title")}
         description={t("description")}
@@ -57,13 +64,17 @@ export default async function CampaignsPage({
       />
       <LibraryTabs active="campaigns" />
 
-      <CampaignFilters
-        key={JSON.stringify(filters)}
-        filters={filters}
-        options={options}
-      />
+      {empty ? null : (
+        <CampaignFilters
+          key={JSON.stringify(filters)}
+          filters={filters}
+          options={options}
+        />
+      )}
 
-      <div className="mt-6 flex flex-col gap-3">
+      <div
+        className={empty ? "flex flex-col gap-3" : "mt-6 flex flex-col gap-3"}
+      >
         {!page.ok ? (
           <MessageBar
             intent={
@@ -81,7 +92,7 @@ export default async function CampaignsPage({
               {t("grid.noResults")}
             </p>
           ) : (
-            <CampaignsEmptyState canCreate={canCreate} />
+            <CampaignsEmptyState canCreate={canCreate} latest={latest} />
           )
         ) : (
           <>
@@ -106,4 +117,20 @@ export default async function CampaignsPage({
       </div>
     </PageContainer>
   );
+}
+
+/** The newest finished promo, shown in the empty state as the way in. */
+async function latestPromo(): Promise<LatestPromo | null> {
+  const runs = await listRuns(20);
+  if (!runs.ok) return null;
+  const run = runs.data.find(
+    (item) => isCampaignKind(item.kind) && item.state === "succeeded",
+  );
+  return run
+    ? {
+        runId: run.runId,
+        title: run.title ?? null,
+        thumb: run.heroThumbUrl ?? null,
+      }
+    : null;
 }

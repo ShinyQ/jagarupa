@@ -13,14 +13,15 @@ import { MessageBar } from "@/components/ui/message-bar";
 import type { ActionErrorPayload } from "@/lib/actions/action-result";
 import { startSelfTestRun } from "@/lib/actions/runs/runs.actions";
 import { localizeError } from "@/lib/i18n/error-message";
+import { cn } from "@/lib/utils";
 import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const DURATIONS = [30, 60, 300, 600] as const;
 const INTERVAL_SECONDS = 5;
 const NOTE_MAX = 200;
 
-/** Starts a self-test run and opens its timeline (US3). A quiet secondary card on the home. */
-export function SelfTestLauncher({ canStart }: { canStart: boolean }) {
+/** Starts a self-test run and opens its timeline (US3). Sits in the Home "Check the system" disclosure. */
+export function SelfTestLauncher({ canStart, className }: { canStart: boolean; className?: string }) {
   const t = useTranslations("runs.launcher");
   const te = useTranslations("errors");
   const router = useRouter();
@@ -57,7 +58,7 @@ export function SelfTestLauncher({ canStart }: { canStart: boolean }) {
     "min-h-11 w-full rounded-md border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong disabled:bg-neutral-bg3";
 
   return (
-    <Card className="h-full p-4 sm:p-5">
+    <Card className={cn("h-full p-4 sm:p-5", className)}>
       <div className="flex items-start gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-neutral-bg3 text-neutral-fg2">
           <FlaskConical aria-hidden strokeWidth={ICON_STROKE} className="size-5" />

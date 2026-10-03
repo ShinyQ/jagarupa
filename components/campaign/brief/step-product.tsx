@@ -4,16 +4,18 @@ import { useTranslations } from "next-intl";
 
 import { ValidationMessage } from "@/components/ui/validation-message";
 
-import { ProductPicker } from "../product-picker";
+import { type ProductPhotoInfo, ProductPicker } from "../product-picker";
 import type { BriefForm } from "./use-brief-form";
 
 /** Step 1, Product (017 design 4.1): one product from the library, plus an upload shortcut. */
 export function StepProduct({
   form,
   thumbs,
+  photos,
 }: {
   form: BriefForm;
   thumbs: Record<string, string | null>;
+  photos?: Record<string, ProductPhotoInfo>;
 }) {
   const t = useTranslations("studio");
   const { options, state, patch, visible, showErrors } = form;
@@ -26,6 +28,7 @@ export function StepProduct({
       <ProductPicker
         products={options.products}
         thumbs={thumbs}
+        photos={photos}
         value={state.productSkuClusterId}
         onChange={(id) =>
           patch({

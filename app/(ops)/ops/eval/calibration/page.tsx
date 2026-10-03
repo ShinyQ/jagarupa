@@ -19,7 +19,7 @@ export default async function CalibrationPage() {
   const te = await getTranslations("errors");
   const sets = await listCalibrationSets();
   return (
-    <PageContainer size="xl">
+    <PageContainer size="full">
       <OpsPageHeader
         title={t("title")}
         description={t("description")}

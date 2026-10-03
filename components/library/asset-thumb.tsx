@@ -1,7 +1,7 @@
 import { EyeOff, ImageIcon } from "lucide-react";
 
-import { cn } from "@/lib/utils";
 import { ICON_STROKE } from "@/components/ui/icon-stroke";
+import { cn } from "@/lib/utils";
 
 /**
  * Thumbnail through a short-lived read link (FR-038). Quarantined or missing

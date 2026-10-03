@@ -10,9 +10,10 @@ import {
 
 import { useRouter } from "next/navigation";
 
-import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { FilterSelect } from "@/components/ui/filter-dropdown";
 import { useHealthLabels } from "@/lib/hooks/use-health-labels";
 import {
   type HealthHrefInput,
@@ -126,95 +127,94 @@ export function FilterBar({
         >
           <SlidersHorizontal strokeWidth={ICON_STROKE} className="size-[18px]" />
         </span>
-        <ChipSelect
+        <FilterSelect
           id={`${ids}-period`}
           label={t("health.filters.period")}
-          active={custom || period !== HEALTH_DEFAULT_DAYS}
+          allValue={String(HEALTH_DEFAULT_DAYS)}
           value={custom ? "custom" : String(period)}
           disabled={pending}
           onChange={onPeriod}
-        >
-          {HEALTH_PERIOD_PRESETS.map((days) => (
-            <option key={days} value={days}>
-              {t("health.filters.lastDays", { days })}
-            </option>
-          ))}
-          <option value="custom">{t("health.filters.custom")}</option>
-        </ChipSelect>
+          options={[
+            ...HEALTH_PERIOD_PRESETS.map((days) => ({
+              value: String(days),
+              label: t("health.filters.lastDays", { days }),
+            })),
+            { value: "custom", label: t("health.filters.custom") },
+          ]}
+        />
 
         {brands ? (
-          <ChipSelect
+          <FilterSelect
             id={`${ids}-brand`}
             label={t("health.filters.brand")}
-            active={!!filters.brandId}
+            allValue=""
             value={filters.brandId ?? ""}
             disabled={pending}
-            describedBy={brandHint ? `${ids}-brand-hint` : undefined}
+            aria-describedby={brandHint ? `${ids}-brand-hint` : undefined}
             onChange={(value) => setFilter("brandId", value)}
-          >
-            <option value="">{t("health.filters.allBrands")}</option>
-            {brands.map((option) => (
-              <option key={option.id} value={option.id}>
-                {optionLabel(option, option.id)}
-                {option.archived ? ` (${t("health.filters.archived")})` : ""}
-              </option>
-            ))}
-          </ChipSelect>
+            options={[
+              { value: "", label: t("health.filters.allBrands") },
+              ...brands.map((option) => ({
+                value: option.id,
+                label: `${optionLabel(option, option.id)}${
+                  option.archived ? ` (${t("health.filters.archived")})` : ""
+                }`,
+              })),
+            ]}
+          />
         ) : null}
 
         {channels ? (
-          <ChipSelect
+          <FilterSelect
             id={`${ids}-channel`}
             label={t("health.filters.channel")}
-            active={!!filters.channelId}
+            allValue=""
             value={filters.channelId ?? ""}
             disabled={pending}
             onChange={(value) => setFilter("channelId", value)}
-          >
-            <option value="">{t("health.filters.allChannels")}</option>
-            {channels.map((option) => (
-              <option key={option.id} value={option.id}>
-                {optionLabel(option, option.id)}
-              </option>
-            ))}
-          </ChipSelect>
+            options={[
+              { value: "", label: t("health.filters.allChannels") },
+              ...channels.map((option) => ({
+                value: option.id,
+                label: optionLabel(option, option.id),
+              })),
+            ]}
+          />
         ) : null}
 
         {plans ? (
-          <ChipSelect
+          <FilterSelect
             id={`${ids}-plan`}
             label={t("ops.filters.plan")}
-            active={!!filters.plan}
+            allValue=""
             value={filters.plan ?? ""}
             disabled={pending}
             onChange={(value) => setFilter("plan", value)}
-          >
-            <option value="">{t("ops.filters.allPlans")}</option>
-            {plans.map((plan) => (
-              <option key={plan.id} value={plan.id}>
-                {plan.label}
-              </option>
-            ))}
-          </ChipSelect>
+            options={[
+              { value: "", label: t("ops.filters.allPlans") },
+              ...plans.map((plan) => ({ value: plan.id, label: plan.label })),
+            ]}
+          />
         ) : null}
 
         {engines ? (
-          <ChipSelect
+          <FilterSelect
             id={`${ids}-engine`}
             label={t("health.filters.engine")}
-            active={!!filters.engineId}
+            allValue=""
             value={filters.engineId ?? ""}
             disabled={pending}
             onChange={(value) => setFilter("engineId", value)}
-          >
-            <option value="">{t("health.filters.allEngines")}</option>
-            {engines.map((option) => (
-              <option key={option.id} value={option.id}>
-                {optionLabel(option, option.id)}
-                {option.preview ? ` (${t("health.preview")})` : ""}
-              </option>
-            ))}
-          </ChipSelect>
+            options={[
+              { value: "", label: t("health.filters.allEngines") },
+              ...engines.map((option) => ({
+                value: option.id,
+                label: `${optionLabel(option, option.id)}${
+                  option.preview ? ` (${t("health.preview")})` : ""
+                }`,
+              })),
+            ]}
+          />
         ) : null}
       </div>
 
@@ -264,63 +264,6 @@ export function FilterBar({
           ) : null}
         </form>
       ) : null}
-    </div>
-  );
-}
-
-/**
- * One filter as a pill chip: a native select (keyboard, screen reader and
- * mobile picker for free) with a visually hidden label. A chip that narrows
- * the view gets the clay tint.
- */
-function ChipSelect({
-  id,
-  label,
-  active,
-  value,
-  disabled,
-  describedBy,
-  onChange,
-  children,
-}: {
-  id: string;
-  label: string;
-  active: boolean;
-  value: string;
-  disabled?: boolean;
-  describedBy?: string;
-  onChange: (value: string) => void;
-  children: ReactNode;
-}) {
-  return (
-    <div className="relative shrink-0">
-      <label htmlFor={id} className="sr-only">
-        {label}
-      </label>
-      <select
-        id={id}
-        title={label}
-        value={value}
-        disabled={disabled}
-        aria-describedby={describedBy}
-        onChange={(e) => onChange(e.target.value)}
-        className={cn(
-          "h-11 max-w-64 cursor-pointer appearance-none truncate rounded-full border pr-9 pl-4 text-body outline-hidden focus-ring transition-colors duration-150 ease-jr disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none",
-          active
-            ? "border-transparent bg-brand-subtle font-semibold text-brand-subtle-foreground"
-            : "border-neutral-stroke2 bg-card text-neutral-fg1 hover:bg-subtle-hover",
-        )}
-      >
-        {children}
-      </select>
-      <ChevronDown
-        aria-hidden
-        strokeWidth={ICON_STROKE}
-        className={cn(
-          "pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2",
-          active ? "text-brand-subtle-foreground" : "text-neutral-fg3",
-        )}
-      />
     </div>
   );
 }

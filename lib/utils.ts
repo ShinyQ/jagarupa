@@ -11,6 +11,7 @@ const twMerge = extendTailwindMerge({
         "xs-sm",
         "caption",
         "body",
+        "dense",
         "subtitle",
         "title3",
         "title2",

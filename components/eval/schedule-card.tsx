@@ -67,7 +67,7 @@ export function ScheduleCard({ schedule }: { schedule: EvalSchedule }) {
         <dl className="mt-3 flex flex-col divide-y divide-neutral-stroke2">
           {rows.map(([label, value]) => (
             <div key={label} className="flex min-h-9 items-center justify-between gap-3 py-1.5">
-              <dt className="text-[14px] leading-5 text-neutral-fg2">{label}</dt>
+              <dt className="text-dense text-neutral-fg2">{label}</dt>
               <dd className="min-w-0 truncate text-right font-mono text-[13px] leading-5 text-neutral-fg1">
                 {value}
               </dd>

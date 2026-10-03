@@ -6,6 +6,7 @@ import type {
   GuardianReportVerdict,
   GuardianSeverity,
 } from "@/lib/types/guardian";
+import { studioRestoreHref } from "@/lib/nav/seller-menu";
 
 /** A finding as shown to the seller: numbered, grouped, drawn when it has a region on the shown image. */
 export type DisplayFinding = {
@@ -103,4 +104,60 @@ export function buildDisplayFindings(
       SEVERITY_RANK[a.finding.severity] - SEVERITY_RANK[b.finding.severity],
   );
   return items.map((item, index) => ({ ...item, n: index + 1 }));
+}
+
+/** Seller fix tiers (017 result): must change, worth fixing, minor. */
+export type FixTier = "must" | "worth" | "minor";
+export const FIX_TIERS: readonly FixTier[] = ["must", "worth", "minor"];
+
+export function tierOf(severity: GuardianSeverity): FixTier {
+  if (severity === "BLOCKER") return "must";
+  if (severity === "MAJOR") return "worth";
+  return "minor";
+}
+
+/** Plain one-line fix hint per finding, keyed under `result.fixHint.*`. */
+export type FixHintKey = "product" | "channel" | "words" | "layout" | "look" | "self";
+
+export function fixHintOf(finding: GuardianFinding): FixHintKey {
+  if (/^PROD-/.test(finding.ruleId)) return "product";
+  if (finding.gate === "channel" || /^(MKT|CH)-/.test(finding.ruleId)) return "channel";
+  if (finding.targetAgent === "copywriter" || finding.fix === "rewrite") return "words";
+  if (finding.targetAgent === "composer" || finding.fix === "post") return "layout";
+  if (finding.targetAgent === "art_director" || finding.fix === "regenerate") return "look";
+  return "self";
+}
+
+/** Studio brief step that owns the fix (1 product, 2 promo and channels, 3 style and words). */
+export function fixStepOf(finding: GuardianFinding): 1 | 2 | 3 {
+  const hint = fixHintOf(finding);
+  if (hint === "product") return 1;
+  if (hint === "channel") return 2;
+  return 3;
+}
+
+export type FixSummary = {
+  /** Things to fix: open must-change and worth-fixing findings, else every open finding. */
+  count: number;
+  /** Studio step of the most serious open finding. */
+  step: 1 | 2 | 3;
+  /** Up to three most serious open findings (verdict block chips). */
+  top: DisplayFinding[];
+};
+
+/** What "Fix N things" points at, from the seller findings of the shown verdict. */
+export function fixSummary(items: DisplayFinding[]): FixSummary {
+  const open = items.filter((item) => item.group === "check");
+  const serious = open.filter((item) => tierOf(item.finding.severity) !== "minor");
+  const top = (serious.length > 0 ? serious : open).slice(0, 3);
+  return {
+    count: serious.length > 0 ? serious.length : open.length,
+    step: top[0] ? fixStepOf(top[0].finding) : 3,
+    top,
+  };
+}
+
+/** Studio brief prefilled from the run, opened at the step that owns the fix. */
+export function fixHref(runId: string, step: 1 | 2 | 3): string {
+  return `${studioRestoreHref(runId)}&step=${step}`;
 }

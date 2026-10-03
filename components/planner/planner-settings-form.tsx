@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { type ReactNode, useState, useTransition } from "react";
 
-import { FieldShell } from "@/components/campaign/form-bits";
+import { PageGrid, PageGridMain } from "@/components/layout/page-grid";
 import { Button } from "@/components/ui/button";
-import { inputClassName } from "@/components/ui/input";
+import { FilterSelect } from "@/components/ui/filter-dropdown";
 import { MessageBar } from "@/components/ui/message-bar";
 import { Switch } from "@/components/ui/switch";
 import type { ActionErrorPayload } from "@/lib/actions/action-result";
@@ -16,11 +16,48 @@ import {
   PLANNER_TIME_ZONES,
   TIME_ZONE_KEYS,
 } from "@/lib/types/planner";
-import { cn } from "@/lib/utils";
 
 import { usePlannerText } from "./use-planner-text";
 
-/** Time zone, province and moment reminders (US1, T034). Read-only for demo sessions. */
+function SettingField({
+  id,
+  label,
+  hint,
+  children,
+}: {
+  id: string;
+  label: string;
+  hint: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-body font-semibold text-neutral-fg1">
+        {label}
+      </span>
+      {children}
+      <p id={`${id}-hint`} className="text-caption text-neutral-fg3">
+        {hint}
+      </p>
+    </div>
+  );
+}
+
+function SettingsCard({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-4 rounded-lg border border-neutral-stroke2 bg-card p-4 md:p-5">
+      <h2 id={id} className="text-subtitle font-semibold text-neutral-fg1">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * Time zone, province and moment reminders (US1, T034) as two cards with
+ * FilterSelect pills. Read-only for demo sessions (the page header says so).
+ */
 export function PlannerSettingsForm({ initial, canEdit }: { initial: PlannerSettings; canEdit: boolean }) {
   const { t, error: errorText } = usePlannerText();
   const [timeZone, setTimeZone] = useState<PlannerTimeZone>(initial.timeZone);
@@ -31,7 +68,6 @@ export function PlannerSettingsForm({ initial, canEdit }: { initial: PlannerSett
   const [error, setError] = useState<ActionErrorPayload | null>(null);
   const [pending, startTransition] = useTransition();
   const disabled = pending || !canEdit;
-  const selectClass = cn(inputClassName, "min-h-11 appearance-auto");
 
   function save() {
     setError(null);
@@ -51,64 +87,73 @@ export function PlannerSettingsForm({ initial, canEdit }: { initial: PlannerSett
   }
 
   return (
-    <form
-      className="flex flex-col gap-4 rounded-lg border border-neutral-stroke2 bg-card p-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        save();
-      }}
-    >
-      {!canEdit ? <MessageBar intent="info">{t("settings.demoNote")}</MessageBar> : null}
-      <FieldShell htmlFor="planner-tz" label={t("settings.timeZone")} hint={t("settings.timeZoneHint")} required>
-        <select
-          id="planner-tz"
-          className={selectClass}
-          value={timeZone}
-          disabled={disabled}
-          onChange={(e) => setTimeZone(e.target.value as PlannerTimeZone)}
+    <PageGrid variant="8-4">
+      <PageGridMain>
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save();
+          }}
         >
-          {PLANNER_TIME_ZONES.map((zone) => (
-            <option key={zone} value={zone}>
-              {t(`settings.tz.${TIME_ZONE_KEYS[zone]}`)}
-            </option>
-          ))}
-        </select>
-      </FieldShell>
-      <FieldShell htmlFor="planner-province" label={t("settings.province")} hint={t("settings.provinceHint")}>
-        <select
-          id="planner-province"
-          className={selectClass}
-          value={province}
-          disabled={disabled}
-          onChange={(e) => setProvince(e.target.value)}
-        >
-          <option value="">{t("settings.provinceNone")}</option>
-          {ID_PROVINCES.map((code) => (
-            <option key={code} value={code}>
-              {t(`provinces.${code}`)}
-            </option>
-          ))}
-        </select>
-      </FieldShell>
-      <div className="flex flex-col gap-1">
-        <Switch
-          className="min-h-11"
-          checked={reminders}
-          disabled={disabled}
-          label={t("settings.reminders")}
-          onChange={(e) => setReminders(e.target.checked)}
-        />
-        <p className="text-caption text-neutral-fg3">{t("settings.remindersHint")}</p>
-      </div>
-      {error ? <MessageBar intent="error">{errorText(error)}</MessageBar> : null}
-      {saved ? (
-        <MessageBar intent="success" role="status">
-          {t("settings.saved")}
-        </MessageBar>
-      ) : null}
-      <Button type="submit" className="min-h-11 self-start" disabled={disabled}>
-        {pending ? t("common.saving") : t("common.save")}
-      </Button>
-    </form>
+          <SettingsCard id="planner-settings-region" title={t("settings.regionTitle")}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <SettingField id="planner-tz" label={t("settings.timeZone")} hint={t("settings.timeZoneHint")}>
+                <FilterSelect
+                  id="planner-tz"
+                  label={t("settings.timeZone")}
+                  value={timeZone}
+                  disabled={disabled}
+                  aria-describedby="planner-tz-hint"
+                  onChange={(value) => setTimeZone(value as PlannerTimeZone)}
+                  options={PLANNER_TIME_ZONES.map((zone) => ({
+                    value: zone,
+                    label: t(`settings.tz.${TIME_ZONE_KEYS[zone]}`),
+                  }))}
+                  className="self-start"
+                />
+              </SettingField>
+              <SettingField id="planner-province" label={t("settings.province")} hint={t("settings.provinceHint")}>
+                <FilterSelect
+                  id="planner-province"
+                  label={t("settings.province")}
+                  value={province}
+                  allValue=""
+                  disabled={disabled}
+                  aria-describedby="planner-province-hint"
+                  onChange={setProvince}
+                  options={[
+                    { value: "", label: t("settings.provinceNone") },
+                    ...ID_PROVINCES.map((code) => ({ value: code, label: t(`provinces.${code}`) })),
+                  ]}
+                  className="self-start"
+                />
+              </SettingField>
+            </div>
+          </SettingsCard>
+          <SettingsCard id="planner-settings-reminders" title={t("settings.remindersTitle")}>
+            <div className="flex flex-col gap-1">
+              <Switch
+                className="min-h-11"
+                checked={reminders}
+                disabled={disabled}
+                label={t("settings.reminders")}
+                onChange={(e) => setReminders(e.target.checked)}
+              />
+              <p className="text-caption text-neutral-fg3">{t("settings.remindersHint")}</p>
+            </div>
+          </SettingsCard>
+          {error ? <MessageBar intent="error">{errorText(error)}</MessageBar> : null}
+          {saved ? (
+            <MessageBar intent="success" role="status">
+              {t("settings.saved")}
+            </MessageBar>
+          ) : null}
+          <Button type="submit" className="min-h-11 self-start" disabled={disabled}>
+            {pending ? t("common.saving") : t("common.save")}
+          </Button>
+        </form>
+      </PageGridMain>
+    </PageGrid>
   );
 }

@@ -27,12 +27,14 @@ export default function RecordTable({
   total,
   onPageChange,
   recordHrefBase = AUDIT_HREF,
+  emptyText,
 }: {
   items: AuditRecordSummary[];
   page: number;
   total: number;
   onPageChange: (page: number) => void;
   recordHrefBase?: string;
+  emptyText?: string;
 }) {
   const t = useTranslations("audit");
   const text = useAuditText();
@@ -59,7 +61,9 @@ export default function RecordTable({
       }
     >
       {items.length === 0 ? (
-        <p className="p-4 text-body text-neutral-fg2">{t("empty")}</p>
+        <p className="p-4 text-body text-neutral-fg2">
+          {emptyText ?? t("empty")}
+        </p>
       ) : (
         <Table aria-label={t("title")}>
           <TableHeader>

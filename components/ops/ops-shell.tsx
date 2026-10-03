@@ -12,7 +12,7 @@ import { OpsNav, OpsNavFooter } from "./ops-nav";
 
 function OpsTag({ label }: { label: string }) {
   return (
-    <span className="shrink-0 rounded-full bg-teal-500 px-2 py-0.5 text-[10px] leading-3 font-bold tracking-wide text-white">
+    <span className="shrink-0 rounded-full bg-teal-500 px-2 py-0.5 text-caption leading-4 font-bold text-white">
       {label}
     </span>
   );

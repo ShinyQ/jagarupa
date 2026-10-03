@@ -7,12 +7,12 @@ import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import type { UploadItem } from "@/lib/hooks/use-library-upload";
 import { cn } from "@/lib/utils";
 
 import { AssetThumb } from "./asset-thumb";
-import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Selected files with per-file state and upload progress (FR-004). Loaded after the first selection. */
 export default function UploadFileList({
@@ -115,9 +115,17 @@ function FileRow({
           )}
         >
           {failed ? (
-            <CircleAlert aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
+            <CircleAlert
+              aria-hidden
+              strokeWidth={ICON_STROKE}
+              className="size-4"
+            />
           ) : done ? (
-            <CircleCheck aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
+            <CircleCheck
+              aria-hidden
+              strokeWidth={ICON_STROKE}
+              className="size-4"
+            />
           ) : null}
           {t(`phase.${item.phase}`)}
           {errorText ? (

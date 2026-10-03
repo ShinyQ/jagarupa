@@ -67,7 +67,7 @@ export default async function StudioRunPage({
   const demo = ctx.ok ? ctx.data.demo : false;
 
   return (
-    <PageContainer size="xl" className="pb-24 md:pb-6">
+    <PageContainer className="pb-24 md:pb-6">
       <div className="pt-3">{back}</div>
       <PageHeader title={t("title")} className="pt-1 md:pt-1" />
       {plan && plan.ok ? (

@@ -41,7 +41,7 @@ export default async function CampaignDetailPage({
       detail.error.code === "CAMPAIGN_LIBRARY_NOT_FOUND" ||
       detail.error.code === "NOT_FOUND";
     return (
-      <PageContainer size="lg">
+      <PageContainer>
         <ErrorState
           title={
             missing ? localizeError(te, detail.error) : t("detail.loadError")
@@ -62,7 +62,7 @@ export default async function CampaignDetailPage({
   }
 
   return (
-    <PageContainer size="xl">
+    <PageContainer>
       <CampaignDetail
         detail={detail.data}
         labels={labelsFromOptions(options)}

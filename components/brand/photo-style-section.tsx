@@ -29,14 +29,14 @@ export function PhotoStyleSection({ profile }: { profile: BrandProfile }) {
         {rows.map((row) => (
           <div key={row.label} className="flex min-w-0 flex-col gap-2 rounded-lg bg-neutral-bg3 p-3">
             <dt className="text-caption text-neutral-fg2">{row.label}</dt>
-            <dd className="flex flex-wrap gap-1.5">
+            <dd className="flex flex-col gap-1.5">
               {row.values.length === 1 ? (
                 <span className="text-body font-semibold text-neutral-fg1">{row.values[0]}</span>
               ) : (
                 row.values.map((value, i) => (
                   <span
                     key={i}
-                    className="inline-flex min-h-7 items-center rounded-full bg-card px-3 text-caption font-semibold text-neutral-fg1"
+                    className="flex min-h-9 items-center rounded-md bg-card px-3 py-2 text-body text-neutral-fg1"
                   >
                     {value}
                   </span>

@@ -29,7 +29,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-t border-neutral-stroke2 pt-3">
       <h3 className="text-caption font-semibold text-neutral-fg3">{title}</h3>
-      <div className="mt-1 flex flex-col gap-1 text-[14px] leading-5 text-neutral-fg1">{children}</div>
+      <div className="mt-1 flex flex-col gap-1 text-dense text-neutral-fg1">{children}</div>
     </section>
   );
 }

@@ -155,15 +155,20 @@ No serif display face. Brand-kit fonts under `public/fonts` are for generated im
 | Class              | Size / line height               | Weight            | Face      |
 | ------------------ | -------------------------------- | ----------------- | --------- |
 | `text-caption`     | 12 / 16px                        | 500 by convention | Onest     |
-| `text-body`        | 15 / 22px (ops dense: 14 / 20px) | 400               | Onest     |
+| `text-body`        | 15 / 22px                        | 400               | Onest     |
+| `text-dense`       | 14 / 20px (ops and eval only)    | 400               | Onest     |
 | `text-subtitle`    | 16 / 22px                        | 600               | Onest     |
 | `text-title3`      | 20 / 26px                        | 700               | Bricolage |
 | `text-title2`      | 24 / 28px                        | 700               | Bricolage |
 | `text-title1`      | 32 / 36px                        | 800               | Bricolage |
 | `text-large-title` | 40 / 44px                        | 800               | Bricolage |
 
-- Aliases: `text-display` = large title, `text-title` = title2, `text-heading` = title3. Micro
-  sizes `text-2xs` (10/14) and `text-xs-sm` (11/16) are for badges only.
+- Aliases: `text-display` = large title, `text-title` = title2, `text-heading` = title3.
+- Seller UI never goes below 12px (`text-caption`), bottom nav labels included. The only
+  exception is the numeric notification count (10px). Micro sizes `text-2xs` (10/14) and
+  `text-xs-sm` (11/16) are legacy; ops may use them for keyboard hints and trace chips.
+- Ops dense mode uses `text-dense` (never `text-[14px]`); `components/ops/dense.ts` holds the
+  shared dense class strings.
 - Body defaults to `text-body`; page titles use `text-title2`; hero greetings use `text-title1`.
 - KPI numbers: `font-display font-extrabold metric` (tabular numerals), 22 to 40px.
 
@@ -195,7 +200,7 @@ No serif display face. Brand-kit fonts under `public/fonts` are for generated im
 | Focus                        | `focus-ring`: 2px clay outline, 2px offset, on `:focus-visible` (outline, never box-shadow); `focus-ring-appbar` on the header bar |
 | Disabled                     | Sand fill with muted text at 70%                                                                                                   |
 | Loading / empty / error      | `skeleton-shimmer`, `components/ui/state-shell.tsx`, `empty-state`, `error-state` with retry                                       |
-| Demo read-only               | Info `MessageBar`; demo writes return 403                                                                                          |
+| Demo read-only               | Neutral `NoticeChip` in the `PageHeader` meta row; demo writes return 403                                                          |
 
 ## Motion
 
@@ -203,7 +208,20 @@ No serif display face. Brand-kit fonts under `public/fonts` are for generated im
   aliases until the codemod.
 - Functional only: fades, 4 to 8px slides for step transitions and entry (`animate-enter`),
   drawers. No decorative or looping animation besides loading shimmer.
-- `prefers-reduced-motion` collapses all animation and transitions (end of `globals.css`).
+- Utilities (`app/globals.css`):
+
+  | Utility              | Use                                                                          |
+  | -------------------- | ---------------------------------------------------------------------------- |
+  | `animate-enter`      | Page and card entry: 4px rise + fade (PageContainer plays it).               |
+  | `animate-step-in`    | Wizard step change: 8px slide + fade, 200ms. Back: add `[--step-from:-8px]`. |
+  | `stagger-in`         | On a list: children fade up in 30ms steps (first 8, the rest together).      |
+  | `animate-reveal`     | Verdict or result reveal: scale 0.98 to 1 + fade, 240ms.                     |
+  | `animate-check-draw` | On an svg: draws the stroke of its `.check-path` (set `pathLength={1}`).     |
+
+- Numbers that count up (credits, scores): `useCountUp(target)` from `lib/hooks/use-count-up.ts`
+  (rAF, SSR renders the final value, reduced motion skips the count).
+- `prefers-reduced-motion` collapses all animation and transitions (end of `globals.css`); the
+  utilities above also render their end state.
 
 ## Iconography
 
@@ -229,6 +247,12 @@ No serif display face. Brand-kit fonts under `public/fonts` are for generated im
   espresso fill, white text and a clay-400 bar (`nav-pill`).
 - Planner (`/app/planner`) is entered from the Beranda moment card and Studio step 2. Existing
   URLs stay valid.
+- **Document scrolling**: the page scrolls the document, not an inner container (phone URL bars
+  collapse, pull-to-refresh works, `sticky` resolves against the viewport). The phone header is
+  `sticky top-0`; the desktop rail is `sticky top-0 h-dvh`. Ops uses the same frame.
+- **Bottom nav steps aside on the Studio wizard** (`/app/studio` exactly, not runs or replays;
+  `isBottomNavHidden` in `lib/nav/seller-menu.ts`): it leaves a `[data-bottom-nav="hidden"]`
+  marker that sets `--bottom-nav-offset` to 0, so the step bar owns the bottom edge.
 - Skip link to `#main-content`. Pages use `PageContainer` + `PageHeader`.
 
 ### Ops (`/ops`)
@@ -261,6 +285,34 @@ Destinations come from `OPS_MENU`.
 - **Overlays**: menus, popovers, selects, tooltips, toasts on a solid surface with a 1px
   `border-border-strong`; dialogs and sheets at 20px radius over `bg-scrim`; detail drawers from
   the right on desktop and as bottom sheets on mobile.
+
+## Layout
+
+- **Widths** (`components/layout/page-container.tsx`): two in practice. `xl` (default, every seller
+  page) is centered at max 1280px; `full` (every ops page) is fluid. Gutters 16px on phones, 32px
+  from md. `sm`, `md`, `lg` are legacy names that resolve to `xl`.
+- **Page grid** (`components/layout/page-grid.tsx`): `<PageGrid variant="8-4" | "7-5" | "single">`
+  with `<PageGridMain>` and `<PageGridAside sticky hideOnMobile>`. 12 columns from lg; 8/4 for
+  wizards and forms with a working rail (live preview, summary), 7/5 for media-led pages (result,
+  asset detail, account). Below lg the aside stacks under the main; `sticky` pins it at `top-6`
+  from lg. A right rail must do work (preview, summary, examples), never filler.
+- **Page header** (`components/layout/page-header.tsx`), one spec: `back` ({href, label} link above
+  the title), `eyebrow`, `title`, `description`, `meta` (chips row), `actions` (right of the
+  title, wraps under it on phones), `commandBar`, `compact` (phones: Title3 title, description
+  hidden below sm; use on Studio and wizards), `divider` (off by default). The next block always
+  sits 20px (24px from md) below it.
+- **Notices**: quiet page-level notices (demo data, read-only, "advice, not legal clearance") are a
+  `NoticeChip` (`components/ui/notice-chip.tsx`, tones `neutral` sand, `info` white with a clay
+  icon, `warning` amber) in the header meta row, said once per page. `MessageBar` is for
+  messages that need attention or an action: `info` is a calm sand bar (no blue), `success`
+  teal, `warning` amber, `error` crimson.
+- **Filters**: `components/ui/filter-dropdown.tsx` is the one filter control: `FilterSelect`
+  (single choice, styled native select) and `FilterDropdown` (multiple choice popover). Both are
+  44px pills that show the active value and turn clay tint while filtering. No native select
+  forms or date fields above lists; hide filters when the list is empty.
+- **Sticky bottom bars**: add `sticky bottom-above-nav md:bottom-0` (plus `-mx-4 md:mx-0` to
+  bleed on phones). It sits above the phone bottom nav, and at the bottom edge with safe-area
+  padding where the nav is hidden. Never hard-code `bottom-14` or the nav height.
 
 ## Mandated building blocks
 

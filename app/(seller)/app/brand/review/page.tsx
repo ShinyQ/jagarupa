@@ -40,7 +40,7 @@ export default async function BrandReviewPage({
         : null;
 
   return (
-    <PageContainer size="lg" className="pb-24 md:pb-6">
+    <PageContainer className="pb-24 md:pb-6">
       <div className="pt-3">
         <Link
           href="/app/brand"

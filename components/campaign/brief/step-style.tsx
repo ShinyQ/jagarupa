@@ -15,7 +15,7 @@ import type { ImageEngineList } from "@/lib/types/images";
 import { cn } from "@/lib/utils";
 
 import { FieldShell, FormSection } from "../form-bits";
-import { PresetPicker } from "../preset-picker";
+import type { ProductPhotoInfo } from "../product-picker";
 import { refusalField } from "../refusal-field";
 import { TextListField } from "../text-list-field";
 import type { BriefForm } from "./use-brief-form";
@@ -40,13 +40,27 @@ const StyleReferences = dynamic(() =>
   import("./style-references").then((m) => m.StyleReferences),
 );
 
+// Preset preview tiles (017 B4): composited product per style; own chunk.
+const PresetTiles = dynamic(
+  () => import("../preview/preset-tiles").then((m) => m.PresetTiles),
+  {
+    loading: () => (
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-hidden>
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="aspect-[4/5] rounded-lg skeleton-shimmer" />
+        ))}
+      </div>
+    ),
+  },
+);
+
 // Shown only after a pre-check; lazy so the Studio first load stays in budget.
 const PrecheckPanel = dynamic(() =>
   import("../precheck-panel").then((m) => m.PrecheckPanel),
 );
 
 /**
- * Step 3, Style (017 design 4.1): preset cards, then "More options" (story,
+ * Step 3, Style (017 design 4.1): preset preview tiles (B4), then "More options" (story,
  * claims, display, style references, languages, engine), the pre-check
  * verdict and the credit estimate. Every section stays mounted while closed
  * so the engine choice and style references keep feeding the brief.
@@ -54,11 +68,15 @@ const PrecheckPanel = dynamic(() =>
 export function StepStyle({
   form,
   catalog,
+  thumbs,
+  photos,
   moreOpen,
   onMoreOpenChange,
 }: {
   form: BriefForm;
   catalog: ImageEngineList | null;
+  thumbs: Record<string, string | null>;
+  photos?: Record<string, ProductPhotoInfo>;
   moreOpen: boolean;
   onMoreOpenChange: (open: boolean) => void;
 }) {
@@ -102,17 +120,23 @@ export function StepStyle({
     state.english,
   ].filter(Boolean).length;
   const refusalAt = refusal ? refusalField(refusal) : null;
+  const photo = product ? photos?.[product.skuClusterId] : undefined;
+  const cutout =
+    product?.cutoutReady && photo?.cutoutUrl && photo.cutoutBox
+      ? { url: photo.cutoutUrl, box: photo.cutoutBox }
+      : null;
 
   return (
     <div className="flex flex-col gap-4">
       {visible("presetId") ? (
         <div data-brief-field="presetId" className="flex flex-col gap-3">
           <p className="text-body text-neutral-fg2">{t("presets.hint")}</p>
-          <PresetPicker
+          <PresetTiles
             presets={options.presets}
             value={state.presetId}
             onChange={(presetId) => patch({ presetId })}
-            size="lg"
+            photoUrl={product ? (thumbs[product.skuClusterId] ?? null) : null}
+            cutout={cutout}
           />
         </div>
       ) : null}

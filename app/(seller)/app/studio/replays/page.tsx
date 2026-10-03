@@ -28,7 +28,7 @@ export default async function StudioReplaysPage() {
   const canPlay = permissions.includes("runs.start");
 
   return (
-    <PageContainer size="md" className="pb-24 md:pb-6">
+    <PageContainer className="pb-24 md:pb-6">
       <div className="pt-3">
         <Link
           href={STUDIO_HREF}

@@ -136,7 +136,7 @@ const badgeBase = cva(
     variants: {
       size: {
         default: "h-6 px-3 text-caption",
-        sm: "h-5 px-2 text-xs-sm [&_svg]:size-3",
+        sm: "h-5 px-2 text-caption [&_svg]:size-3",
         lg: "h-7 px-3 text-caption [&_svg]:size-4",
       },
       shape: {

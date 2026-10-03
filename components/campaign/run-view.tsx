@@ -6,10 +6,11 @@ import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 
-import { Hourglass } from "lucide-react";
+import { ChevronDown, Hourglass } from "lucide-react";
 
 import { useEngineText } from "@/components/images/use-engine-text";
 import { RunStatusBadge } from "@/components/runs/run-status-badge";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import { MessageBar } from "@/components/ui/message-bar";
 import { getCampaignRun } from "@/lib/actions/campaign/detail.actions";
 import type { Run, RunEvent } from "@/lib/actions/runs/runs.types";
@@ -57,8 +58,9 @@ const NO_EVENTS: RunEvent[] = [];
  * Seller campaign run (T039, T057, T058, T061; 017 layout). While live: a
  * status card, then the contact sheet or focused candidate (first on phones)
  * and the step timeline (two panes from `md`). Once the run ends: the result
- * leads (verdict block, large images, copy, actions with the approval panel
- * in the right column), with the run record and timeline below. Events stream
+ * leads (verdict block, image viewer, actions, findings, copy and approval
+ * in the right rail), with the run record and timeline in a closed "All
+ * steps" disclosure below. Events stream
  * through `use-run-events`; after the terminal event, or when events expired,
  * the stored detail fills the summary.
  */
@@ -205,10 +207,20 @@ export function CampaignRunView({
           candidates={contactSheet}
           aside={<ApprovalPanel runId={run.runId} initial={initialApproval} refreshKey={terminalSeq} />}
         />
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-          {timeline}
-          <div className="order-first lg:order-none">{statusCard}</div>
-        </div>
+        <details className="group/steps rounded-lg border border-neutral-stroke2 bg-card">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-lg px-4 text-body font-semibold text-neutral-fg1 outline-hidden focus-ring hover:bg-subtle-hover [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 flex-1">{t("studio.run.allSteps")}</span>
+            <ChevronDown
+              aria-hidden
+              strokeWidth={ICON_STROKE}
+              className="size-4 shrink-0 text-neutral-fg2 transition-transform duration-150 ease-jr group-open/steps:rotate-180 motion-reduce:transition-none"
+            />
+          </summary>
+          <div className="grid gap-4 px-4 pb-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+            {timeline}
+            <div className="order-first lg:order-none">{statusCard}</div>
+          </div>
+        </details>
       </div>
     );
   }

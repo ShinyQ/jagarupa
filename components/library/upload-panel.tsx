@@ -10,6 +10,7 @@ import { useTranslations } from "next-intl";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import { MessageBar } from "@/components/ui/message-bar";
 import type { UploadSlot } from "@/lib/actions/library/library.types";
 import { useLibraryUpload } from "@/lib/hooks/use-library-upload";
@@ -18,7 +19,6 @@ import { cn } from "@/lib/utils";
 
 import { AssetThumb } from "./asset-thumb";
 import { CrossBorderNotice } from "./cross-border-notice";
-import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 // Loaded when first needed (after selection, commit or finish) to keep the
 // seller first-load budget.
@@ -50,6 +50,8 @@ type PanelProps = {
   returnTo?: string | null;
   demo: boolean;
   canUpload: boolean;
+  /** Extra classes for the processing notice (the page may show it in a rail). */
+  noticeClassName?: string;
 };
 
 /**
@@ -73,6 +75,7 @@ function UploadRound({
   returnTo = null,
   demo,
   canUpload,
+  noticeClassName,
   onRestart,
 }: PanelProps & { onRestart: () => void }) {
   const t = useTranslations("library.upload");
@@ -273,7 +276,7 @@ function UploadRound({
 
       {canUpload && (idle || upload.stage === "declaring") ? (
         <>
-          <CrossBorderNotice />
+          <CrossBorderNotice className={noticeClassName} />
           {upload.error ? (
             <MessageBar intent="error" layout="multiline">
               {localizeError(te, upload.error)}

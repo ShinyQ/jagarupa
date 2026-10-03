@@ -85,6 +85,7 @@ export function CandidateImage({
   runId: string;
   candidateId: string;
   alt: string;
+  /** CSS aspect ratio, or "auto" to follow the image once loaded (4:5 until then). */
   ratio?: string;
   className?: string;
   imgClassName?: string;
@@ -100,6 +101,7 @@ export function CandidateImage({
     return url ? { key, url } : null;
   });
   const [attempt, setAttempt] = useState(0);
+  const [natural, setNatural] = useState<{ key: string; w: number; h: number } | null>(null);
   const eager = layout === "full";
   const { ref, near } = useNearViewport(eager);
   const current = link?.key === key ? link : null;
@@ -126,6 +128,9 @@ export function CandidateImage({
     };
   }, [runId, candidateId, key, attempt, hasLink, near]);
 
+  const autoRatio =
+    natural?.key === key && natural.w > 0 && natural.h > 0 ? `${natural.w} / ${natural.h}` : "4 / 5";
+
   function onError() {
     linkCache.delete(key);
     if (attempt < 1) setAttempt((n) => n + 1);
@@ -139,7 +144,7 @@ export function CandidateImage({
         "relative w-full overflow-hidden rounded-lg bg-neutral-bg3",
         className,
       )}
-      style={{ aspectRatio: ratio }}
+      style={{ aspectRatio: ratio === "auto" ? autoRatio : ratio }}
     >
       {current === null ? (
         <>
@@ -158,6 +163,16 @@ export function CandidateImage({
           decoding="async"
           referrerPolicy="no-referrer"
           onError={onError}
+          onLoad={
+            ratio === "auto"
+              ? (event) =>
+                  setNatural({
+                    key,
+                    w: event.currentTarget.naturalWidth,
+                    h: event.currentTarget.naturalHeight,
+                  })
+              : undefined
+          }
           className={cn("size-full object-contain", imgClassName)}
         />
       ) : (

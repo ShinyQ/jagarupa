@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
  * row height of the shared Table primitive without forking it.
  */
 export const denseTable =
-  "metric text-[14px] leading-5 [&_td]:h-9 [&_td]:py-1.5 [&_th]:h-9";
+  "metric text-dense [&_td]:h-9 [&_td]:py-1.5 [&_th]:h-9";
 
 /** 44px on touch screens, 32px with a precise pointer (desktop register). */
 export const denseTarget = "min-h-11 pointer-fine:min-h-8";
@@ -22,7 +22,7 @@ export const denseLink = cn(
 export const opsField = cn(inputClassName, "py-0");
 
 /** Field label above an `opsField`. */
-export const opsLabel = "text-[14px] leading-5 font-semibold text-neutral-fg1";
+export const opsLabel = "text-dense font-semibold text-neutral-fg1";
 
 /** Filter chip in a toolbar row; selected uses the clay tint. */
 export function opsChip(selected: boolean) {

@@ -252,6 +252,9 @@
   --text-caption--line-height: 1rem;
   --text-body: 0.9375rem;
   --text-body--line-height: 1.375rem;
+  /* Ops dense body (tables, filters, meta): 14 / 20px. Ops and eval only. */
+  --text-dense: 0.875rem;
+  --text-dense--line-height: 1.25rem;
   --text-subtitle: 1rem;
   --text-subtitle--line-height: 1.375rem;
   --text-subtitle--font-weight: 600;
@@ -341,20 +344,20 @@
   --ease-spring: cubic-bezier(0.33, 0, 0.67, 1);
 
   --animate-accordion-down: accordion-down 200ms cubic-bezier(0.1, 0.9, 0.2, 1);
-  --animate-accordion-up: accordion-up 150ms cubic-bezier(0.9, 0.1, 1, 0.2);
+  --animate-accordion-up: accordion-up 150ms cubic-bezier(0.2, 0, 0, 1);
   --animate-fade-in: fade-in 200ms cubic-bezier(0.33, 0, 0.67, 1) both;
   --animate-login-enter: login-enter 240ms cubic-bezier(0.1, 0.9, 0.2, 1) both;
-  --animate-fade-out: fade-out 150ms cubic-bezier(0.9, 0.1, 1, 0.2) both;
+  --animate-fade-out: fade-out 150ms cubic-bezier(0.2, 0, 0, 1) both;
   --animate-enter: ds-enter 200ms cubic-bezier(0.1, 0.9, 0.2, 1) both;
   --animate-slide-in-right: drawer-in-right 300ms cubic-bezier(0.1, 0.9, 0.2, 1)
     both;
   --animate-drawer-in-right: drawer-in-right 300ms
     cubic-bezier(0.1, 0.9, 0.2, 1) both;
   --animate-drawer-out-right: drawer-out-right 200ms
-    cubic-bezier(0.9, 0.1, 1, 0.2) both;
+    cubic-bezier(0.2, 0, 0, 1) both;
   --animate-collapsible-down: collapsible-down 200ms
     cubic-bezier(0.1, 0.9, 0.2, 1);
-  --animate-collapsible-up: collapsible-up 150ms cubic-bezier(0.9, 0.1, 1, 0.2);
+  --animate-collapsible-up: collapsible-up 150ms cubic-bezier(0.2, 0, 0, 1);
 
   @keyframes accordion-down {
     from {
@@ -422,6 +425,14 @@
     --curve-easy-ease: cubic-bezier(0.33, 0, 0.67, 1);
     --curve-decelerate-mid: cubic-bezier(0.1, 0.9, 0.2, 1);
     --curve-accelerate-mid: cubic-bezier(0.9, 0.1, 1, 0.2);
+    /* ease-jr as a runtime variable for @utility rules (the theme is inline). */
+    --curve-jr: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Seller bottom nav (phones): sticky bars sit above it via the
+       `bottom-above-nav` utility. Collapses to 0 from md up and on routes
+       that hide the nav (`[data-bottom-nav="hidden"]` marker, Studio). */
+    --bottom-nav-offset: calc(3.5rem + env(safe-area-inset-bottom));
+    --bottom-nav-spacer: calc(7rem + env(safe-area-inset-bottom));
 
     /* Fluent neutrals. */
     --neutral-bg1: 0 0% 100%; /* #FFFFFF */
@@ -824,9 +835,23 @@
     animate-enter            150-200ms fade + 4px slide up (decelerate).
     animate-fade-in / -out   Opacity fade.
     animate-drawer-in-right / animate-drawer-out-right  OverlayDrawer slide.
-    stagger                  Children enter in sequence (30ms steps).
+    animate-step-in          Wizard step change: 8px slide + fade, 200ms ease-jr.
+                             Slides in from the right; add [--step-from:-8px]
+                             when going back. Re-key the step to replay it.
+    stagger-in               Children fade up in sequence (30ms steps, 8 max).
+    stagger                  Older 4px variant of stagger-in (kept).
+    animate-reveal           Verdict or result reveal: scale 0.98 to 1 + fade, 240ms.
+    animate-check-draw       On an svg: draws its `.check-path` stroke. Give
+                             the path pathLength={1}.
     shimmer                  Soft opacity pulse for streaming/status text.
     skeleton-shimmer         Subtle Fluent skeleton wave (give it a size).
+    Count-up numbers: lib/hooks/use-count-up.ts.
+  Layout
+    bottom-above-nav         Sticky bottom bars: sits above the phone bottom
+                             nav (56px + safe area), at 0 from md up, and at 0
+                             with safe-area padding where the nav is hidden
+                             (Studio wizard). Reads --bottom-nav-offset.
+    bottom-nav-spacer        Shell spacer under the page that clears the nav.
   Misc
     metric                   Tabular numerals for KPIs.
     scrollbar-thin           Thin neutral scrollbar on a scroll container.
@@ -905,7 +930,7 @@
 
 @utility stagger {
   & > * {
-    animation: ds-enter var(--duration-normal) var(--curve-decelerate-mid) both;
+    animation: ds-enter var(--duration-normal) var(--curve-jr) both;
     animation-delay: calc(var(--stagger-index, 8) * 30ms);
   }
   & > *:nth-child(1) {
@@ -931,6 +956,81 @@
   }
   & > *:nth-child(8) {
     --stagger-index: 7;
+  }
+}
+
+@utility stagger-in {
+  & > * {
+    animation: fade-up 200ms var(--curve-jr) both;
+    animation-delay: calc(var(--stagger-index, 8) * 30ms);
+  }
+  & > *:nth-child(1) {
+    --stagger-index: 0;
+  }
+  & > *:nth-child(2) {
+    --stagger-index: 1;
+  }
+  & > *:nth-child(3) {
+    --stagger-index: 2;
+  }
+  & > *:nth-child(4) {
+    --stagger-index: 3;
+  }
+  & > *:nth-child(5) {
+    --stagger-index: 4;
+  }
+  & > *:nth-child(6) {
+    --stagger-index: 5;
+  }
+  & > *:nth-child(7) {
+    --stagger-index: 6;
+  }
+  & > *:nth-child(8) {
+    --stagger-index: 7;
+  }
+}
+
+@utility animate-step-in {
+  animation: step-in 200ms var(--curve-jr) both;
+}
+
+@utility animate-reveal {
+  transform-origin: center;
+  animation: reveal 240ms var(--curve-jr) both;
+}
+
+@utility animate-check-draw {
+  & .check-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: check-draw 320ms var(--curve-jr) 120ms forwards;
+  }
+}
+
+@utility bottom-above-nav {
+  bottom: var(--bottom-nav-offset);
+}
+
+@utility bottom-nav-spacer {
+  height: var(--bottom-nav-spacer);
+}
+
+/* Bottom nav state. The nav renders a `[data-bottom-nav="hidden"]` marker on
+   routes that hide it (Studio wizard), so the offsets are right on the first
+   server render with no client script. */
+@media (width >= 48rem) {
+  :root {
+    --bottom-nav-offset: 0px;
+    --bottom-nav-spacer: 2.5rem;
+  }
+}
+:root:has([data-bottom-nav="hidden"]) {
+  --bottom-nav-offset: 0px;
+  --bottom-nav-spacer: 2.5rem;
+}
+@media (width < 48rem) {
+  :root:has([data-bottom-nav="hidden"]) .bottom-above-nav {
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
   }
 }
 
@@ -1069,6 +1169,45 @@
   }
 }
 
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--step-from, 8px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @keyframes shimmer {
   0% {
     opacity: 1;
@@ -1119,12 +1258,20 @@
   .shimmer,
   .skeleton-shimmer,
   .stagger > *,
+  .stagger-in > *,
+  .animate-step-in,
+  .animate-reveal,
+  .animate-check-draw .check-path,
   .animate-enter,
   .animate-fade-in,
   .animate-drawer-in-right,
   .animate-slide-in-right,
   .nav-pill {
     animation: none !important;
+  }
+
+  .animate-check-draw .check-path {
+    stroke-dashoffset: 0 !important;
   }
 }
 

@@ -21,7 +21,7 @@ import { localizeError } from "@/lib/i18n/error-message";
 import { AssetCard } from "./asset-card";
 
 const GRID =
-  "grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:gap-x-4 lg:grid-cols-4 xl:grid-cols-5";
+  "grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:gap-x-4 lg:grid-cols-4 xl:grid-cols-5 min-[87.5rem]:grid-cols-6";
 
 /**
  * Paged grid of thumbnails (FR-031, US6-5). With `grouped`, tiles are shown

@@ -1,10 +1,12 @@
 import { Suspense } from "react";
 
 import { getLocale, getTranslations } from "next-intl/server";
+import Link from "next/link";
 
-import { HeartPulse } from "lucide-react";
+import { ArrowRight, HeartPulse } from "lucide-react";
 
 import { EvalTile } from "@/components/health/eval-tile";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import { ExportMenu } from "@/components/health/export-menu";
 import { FilterBar } from "@/components/health/filter-bar";
 import { RefreshButton } from "@/components/health/refresh-button";
@@ -17,8 +19,9 @@ import { BudgetCard } from "@/components/ops/budget-card";
 import { EngineQuotaTable } from "@/components/ops/engine-quota-table";
 import { OpsPageHeader } from "@/components/ops/ops-page-header";
 import { OpsSummary } from "@/components/ops/ops-summary";
-import { TenantTable } from "@/components/ops/tenant-table";
+import { TenantSort, TenantTable } from "@/components/ops/tenant-table";
 import { WorkbookLink } from "@/components/ops/workbook-link";
+import { denseLink } from "@/components/ops/dense";
 import { MessageBar } from "@/components/ui/message-bar";
 import type { ActionResult } from "@/lib/actions/action-result";
 import { readSession } from "@/lib/actions/auth/auth.repository";
@@ -32,7 +35,7 @@ import {
   type RawSearchParams,
 } from "@/lib/health/query-params";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
-import { OPS_HEALTH_HREF } from "@/lib/nav/ops-menu";
+import { OPS_EVAL_HREF, OPS_HEALTH_HREF } from "@/lib/nav/ops-menu";
 import type {
   OperatorHealthSnapshot,
   OperatorTenantPage,
@@ -113,18 +116,21 @@ export default async function OpsHealthPage({
         }
       />
       <div className="flex flex-col gap-5">
-        <Suspense fallback={<SectionSkeleton height={76} />}>
+        <Suspense fallback={<SectionSkeleton height={60} />}>
           <OpsFilters view={view} overviewP={overviewP} plans={plans} />
         </Suspense>
-        <Suspense fallback={<SectionSkeleton height={420} />}>
-          <Overview overviewP={overviewP} refresh={view.refresh} />
+        <Suspense fallback={<SectionSkeleton height={248} />}>
+          <OverviewKpis overviewP={overviewP} refresh={view.refresh} />
         </Suspense>
         <Suspense
           fallback={
-            <SectionSkeleton title={t("ops.tenants.title")} height={320} />
+            <SectionSkeleton title={t("ops.tenants.title")} height={200} />
           }
         >
           <Tenants tenantsP={tenantsP} view={view} />
+        </Suspense>
+        <Suspense fallback={<SectionSkeleton height={280} />}>
+          <OverviewDetail overviewP={overviewP} />
         </Suspense>
       </div>
     </PageContainer>
@@ -175,7 +181,7 @@ async function OpsFilters({
   );
 }
 
-async function Overview({
+async function OverviewKpis({
   overviewP,
   refresh,
 }: {
@@ -194,18 +200,36 @@ async function Overview({
   }
   const o = result.data;
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3">
       {refresh && o.cached ? (
         <MessageBar intent="info">{t("health.refreshTooSoon")}</MessageBar>
       ) : null}
       <SectionFrame
         id="ops-summary"
         title={t("ops.summary.title")}
+        description={t("ops.summary.tenantsIncluded", {
+          count: o.tenantsIncluded,
+        })}
         computedAt={o.computedAt}
         bare
       >
-        <OpsSummary metrics={o.platform} tenantsIncluded={o.tenantsIncluded} />
+        <OpsSummary metrics={o.platform} />
       </SectionFrame>
+    </div>
+  );
+}
+
+async function OverviewDetail({
+  overviewP,
+}: {
+  overviewP: Promise<OverviewResult>;
+}) {
+  const [result, t] = await Promise.all([overviewP, getTranslations()]);
+  // The KPI section above already reports a failed overview.
+  if (!result.ok) return null;
+  const o = result.data;
+  return (
+    <div className="flex flex-col gap-5">
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <SectionFrame
           id="ops-budget"
@@ -219,7 +243,6 @@ async function Overview({
           id="ops-engines"
           title={t("ops.engines.title")}
           description={t("ops.engines.description")}
-          computedAt={o.computedAt}
           bare
         >
           <EngineQuotaTable items={o.engines} />
@@ -231,7 +254,23 @@ async function Overview({
         description={t("health.eval.description")}
         bare
       >
-        <EvalTile data={o.eval} variant="operator" />
+        {o.eval.latest ? (
+          <EvalTile data={o.eval} variant="operator" />
+        ) : (
+          <div className="flex flex-col gap-1 rounded-lg border border-neutral-stroke2 bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <p className="text-dense text-neutral-fg3">
+              {t("ops.evalEmpty.body")}
+            </p>
+            <Link href={OPS_EVAL_HREF} className={denseLink}>
+              {t("ops.evalEmpty.link")}
+              <ArrowRight
+                aria-hidden
+                strokeWidth={ICON_STROKE}
+                className="size-4"
+              />
+            </Link>
+          </div>
+        )}
       </SectionFrame>
     </div>
   );
@@ -252,6 +291,18 @@ async function Tenants({
       description={t("tenants.description")}
       computedAt={result.ok ? result.data.computedAt : null}
       error={result.ok ? null : result.error}
+      actions={
+        result.ok ? (
+          <TenantSort
+            sort={view.sort}
+            view={{
+              period: view.period,
+              filters: view.filters,
+              pageSize: view.pageSize,
+            }}
+          />
+        ) : null
+      }
       bare
     >
       {result.ok ? (

@@ -170,7 +170,7 @@ export function LabelQueue({ items }: { items: EvalResultItem[] }) {
                 aria-pressed={failed}
                 onClick={() => toggleGate(gateId)}
                 className={cn(
-                  "flex min-h-11 items-center justify-between gap-3 rounded-md px-3 text-left text-[14px] leading-5 outline-hidden focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none",
+                  "flex min-h-11 items-center justify-between gap-3 rounded-md px-3 text-left text-dense outline-hidden focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none",
                   failed
                     ? "bg-status-danger-bg text-status-danger-fg"
                     : "bg-neutral-bg3 text-neutral-fg1 hover:bg-neutral-bg4",

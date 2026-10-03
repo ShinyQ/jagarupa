@@ -8,8 +8,9 @@ export const WIZARD_STEPS = ["moments", "products", "channels", "look", "review"
 export type WizardStep = (typeof WIZARD_STEPS)[number];
 
 /**
- * Wizard progress (research R16) on the clay Stepper: the calendar is step 1,
- * these five follow, so a plan is confirmed in at most 6 steps (SC-001).
+ * Wizard progress (research R16) on the clay Stepper. The counter follows the
+ * five visible segments ("Step 1 of 5"); with the calendar pick before it a
+ * plan is still confirmed in at most 6 steps (SC-001).
  */
 export function WizardSteps({ current }: { current: WizardStep }) {
   const t = useTranslations("planner.wizard");
@@ -17,7 +18,7 @@ export function WizardSteps({ current }: { current: WizardStep }) {
   return (
     <nav aria-label={t("progressLabel")} className="flex flex-col gap-2">
       <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-caption text-neutral-fg3">
-        <span>{t("stepOf", { current: index + 2, total: WIZARD_STEPS.length + 1 })}</span>
+        <span>{t("stepOf", { current: index + 1, total: WIZARD_STEPS.length })}</span>
         <span aria-hidden className="text-subtitle font-semibold text-neutral-fg1 sm:hidden">{t(`steps.${current}`)}</span>
       </p>
       <Stepper

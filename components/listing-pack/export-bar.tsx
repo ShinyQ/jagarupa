@@ -3,14 +3,16 @@
 import { useId, useState } from "react";
 
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 
-import { FileArchive, Info, Lock } from "lucide-react";
+import { FileArchive, Info, Lock, PencilLine } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
 import type { ActionErrorPayload } from "@/lib/actions/action-result";
 import { getZipLink } from "@/lib/actions/listing-pack/listing-pack.actions";
 import { localizeError } from "@/lib/i18n/error-message";
+import { cn } from "@/lib/utils";
 import {
   type ListingPack,
   type LockReason,
@@ -42,6 +44,52 @@ export function shareableCards(pack: ListingPack): PackCard[] {
   );
 }
 
+/**
+ * Locked pack (017 B5): a slim amber bar instead of a card of disabled
+ * buttons. Open findings get "Fix N things" (the Studio brief prefilled at the
+ * owning step); other reasons say why in plain words. Previews stay visible.
+ */
+export function LockBar({
+  reason,
+  fix,
+}: {
+  reason: LockReason;
+  fix: { count: number; href: string } | null;
+}) {
+  const t = useTranslations("listingPack");
+  const fixable = fix !== null && (reason === "open_blocker" || reason === "not_eligible");
+  return (
+    <section
+      aria-label={t("export.title")}
+      data-testid="pack-export-bar"
+      data-locked="true"
+      className="flex flex-col gap-3 rounded-lg bg-warning px-4 py-3 text-warning-foreground sm:flex-row sm:items-center"
+    >
+      <p className="flex min-w-0 flex-1 items-start gap-2.5 text-body">
+        <Lock aria-hidden strokeWidth={ICON_STROKE} className="mt-0.5 size-5 shrink-0" />
+        <span>
+          <span className="font-semibold">
+            {fixable ? t("lockBar.fixTitle", { count: fix.count }) : t("export.locked", { reason: t(`lock.${reason}`) })}
+          </span>{" "}
+          <span className="opacity-90">{t("lockedNotice")}</span>
+        </span>
+      </p>
+      {fixable ? (
+        <Link
+          href={fix.href}
+          className={buttonVariants({
+            className:
+              "shrink-0 border-transparent bg-white text-espresso hover:bg-white/90 active:bg-white/80",
+          })}
+        >
+          <PencilLine aria-hidden />
+          {t("lockBar.fix", { count: fix.count })}
+        </Link>
+      ) : null}
+    </section>
+  );
+}
+
 type ZipStatus =
   | { kind: "idle" }
   | { kind: "working" }
@@ -55,7 +103,7 @@ type ZipStatus =
  * approval first (010 `approve_by_export`). Disabled with the lock reason
  * when no file is exportable.
  */
-export function ExportBar({ pack }: { pack: ListingPack }) {
+export function ExportBar({ pack, className }: { pack: ListingPack; className?: string }) {
   const t = useTranslations("listingPack");
   const te = useTranslations("errors");
   const locale = useLocale();
@@ -93,7 +141,7 @@ export function ExportBar({ pack }: { pack: ListingPack }) {
     <section
       aria-label={t("export.title")}
       data-testid="pack-export-bar"
-      className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4"
+      className={cn("flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4", className)}
     >
       {locked ? (
         <p id={reasonId} className="flex items-start gap-2 text-body text-neutral-fg1">
@@ -114,7 +162,7 @@ export function ExportBar({ pack }: { pack: ListingPack }) {
           ) : null}
         </div>
       )}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
         <ShareToWhatsApp
           runId={pack.runId}
           cards={cards}
