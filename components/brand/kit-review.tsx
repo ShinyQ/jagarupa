@@ -27,12 +27,16 @@ import { cn } from "@/lib/utils";
 
 import { ConfirmBar } from "./confirm-bar";
 import { KIT_BOARD_SPAN, KitCard } from "./kit-card";
-import { KitProgress, type KitRunOutcome } from "./kit-progress";
+import type { KitRunOutcome } from "./kit-progress";
 import { sectionReady } from "./kit-sections";
 import type { KitEditor } from "./kit-types";
 import { SectionShell } from "./section-shell";
 import { SectionSkeleton } from "./section-skeleton";
 
+// Live progress shows only while a kit run is going (FR-032 budget).
+const KitProgress = dynamic(() =>
+  import("./kit-progress").then((m) => m.KitProgress),
+);
 const ConfirmDialog = dynamic(() => import("@/components/library/confirm-dialog"), {
   ssr: false,
 });

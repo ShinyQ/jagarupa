@@ -356,3 +356,15 @@ export function Fallback() {
   const { t } = useCampaignText();
   return <p>{t("timeline.stepFallback")}</p>;
 }
+
+/** Body of one timeline row; the timeline loads this module lazily (FR-032). */
+export function TimelineEventBody({
+  event,
+  ctx,
+}: {
+  event: RunEvent;
+  ctx: RendererContext;
+}) {
+  const Render = TIMELINE_RENDERERS[event.type] ?? Fallback;
+  return <Render event={event} ctx={ctx} />;
+}

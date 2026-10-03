@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 
 import { ArrowLeft } from "lucide-react";
@@ -6,7 +7,6 @@ import { ArrowLeft } from "lucide-react";
 import { CampaignRunView } from "@/components/campaign/run-view";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
-import { ReviewNav } from "@/components/planner/review-nav";
 import { ErrorState } from "@/components/ui/error-state";
 import { MessageBar } from "@/components/ui/message-bar";
 import { getRunApproval } from "@/lib/actions/approval/approval.actions";
@@ -18,6 +18,12 @@ import { STUDIO_HREF } from "@/lib/nav/seller-menu";
 import { CAMPAIGN_RUN_KINDS } from "@/lib/types/campaign";
 import { PLAN_ID_PATTERN } from "@/lib/types/planner";
 import { ICON_STROKE } from "@/components/ui/icon-stroke";
+
+// Only planner runs show the review nav; lazy keeps it out of the run page's
+// first load (FR-032).
+const ReviewNav = dynamic(() =>
+  import("@/components/planner/review-nav").then((m) => m.ReviewNav),
+);
 
 export async function generateMetadata() {
   const t = await getTranslations("studio.run");

@@ -25,12 +25,25 @@ import { cn } from "@/lib/utils";
 
 import { StepProduct } from "./step-product";
 import { StepPromo } from "./step-promo";
-import { StepStyle } from "./step-style";
 import { type BriefFormProps, useBriefForm } from "./use-brief-form";
 
 // Shown only after a refusal; lazy so the Studio first load stays in budget.
 // Desktop-only summary column; lazy so the Studio first load stays inside the
 // FR-032 budget on phones.
+// Step 3 loads in its own chunk (FR-032 budget). It mounts as soon as it
+// arrives and stays mounted; Start stays disabled until its engine picker has
+// reported, so a brief can never go out without the step 3 inputs.
+const StepStyle = dynamic(
+  () => import("./step-style").then((m) => m.StepStyle),
+  {
+    loading: () => (
+      <div className="flex flex-col gap-3" aria-hidden>
+        <div className="h-28 rounded-lg skeleton-shimmer" />
+        <div className="h-14 rounded-lg skeleton-shimmer" />
+      </div>
+    ),
+  },
+);
 const BriefSummary = dynamic(() =>
   import("./brief-summary").then((m) => m.BriefSummary),
 );

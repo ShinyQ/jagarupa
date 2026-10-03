@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 
 import { Check, Minus, TriangleAlert, X } from "lucide-react";
 
@@ -10,7 +11,7 @@ import type { AppLocale } from "@/lib/i18n/locale";
 import type { AgentStepData, GuardianFindingData, GuardianVerdictData } from "@/lib/types/campaign";
 import { cn } from "@/lib/utils";
 
-import { Fallback, type RendererContext, TIMELINE_RENDERERS } from "./renderers";
+import type { RendererContext } from "./renderers";
 
 type Row = { key: string; event: RunEvent };
 
@@ -19,6 +20,17 @@ type Row = { key: string; event: RunEvent };
  * loop and candidate replaces the earlier one in place (started, then
  * completed), so the list reads as steps rather than raw events.
  */
+// Event renderers (engine, Guardian, composer and pack cards) load in their own
+// chunk; the step markers and times render right away (FR-032 budget).
+const TimelineEventBody = dynamic(
+  () => import("./renderers").then((m) => m.TimelineEventBody),
+  {
+    loading: () => (
+      <span className="block h-5 w-40 max-w-full rounded-sm skeleton-shimmer" />
+    ),
+  },
+);
+
 export function timelineRows(events: RunEvent[]): Row[] {
   const rows: Row[] = [];
   const stepRow = new Map<string, number>();
@@ -132,7 +144,6 @@ export function CampaignTimeline({
       className="flex flex-col rounded-lg border border-neutral-stroke2 bg-card px-4 py-4"
     >
       {rows.map(({ key, event }, index) => {
-        const Render = TIMELINE_RENDERERS[event.type] ?? Fallback;
         const marker = markerOf(event, index === rows.length - 1, live);
         return (
           <li
@@ -151,7 +162,7 @@ export function CampaignTimeline({
                 marker === "current" ? "font-semibold text-neutral-fg1" : "text-neutral-fg1",
               )}
             >
-              <Render event={event} ctx={ctx} />
+              <TimelineEventBody event={event} ctx={ctx} />
             </div>
             <time
               dateTime={event.ts}

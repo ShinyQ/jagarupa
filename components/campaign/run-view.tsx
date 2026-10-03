@@ -19,9 +19,6 @@ import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import type { CampaignRunDetail } from "@/lib/types/campaign";
 import { ENGINE_LABEL_KEYS } from "@/lib/types/images";
 
-import { CandidateImage } from "./candidate-image";
-import { LoopIndicator } from "./loop-indicator";
-import { ReplayBadge } from "./replay-badge";
 import { buildCampaignModel, sheetCandidates } from "./run-model";
 import { CampaignTimeline } from "./run-timeline";
 import { ConnectionStatus } from "./run-timeline/connection-status";
@@ -36,6 +33,16 @@ const FindingOverlay = dynamic(() =>
 );
 const FindingsList = dynamic(() =>
   import("./findings-list").then((m) => m.FindingsList),
+);
+// Candidates and the loop counter appear only once generation has output.
+const CandidateImage = dynamic(() =>
+  import("./candidate-image").then((m) => m.CandidateImage),
+);
+const LoopIndicator = dynamic(() =>
+  import("./loop-indicator").then((m) => m.LoopIndicator),
+);
+const ReplayBadge = dynamic(() =>
+  import("./replay-badge").then((m) => m.ReplayBadge),
 );
 const ContactSheet = dynamic(() => import("./contact-sheet").then((m) => m.ContactSheet));
 const ResultView = dynamic(() => import("./result-view").then((m) => m.ResultView));

@@ -14,7 +14,6 @@ import { BRIEF_LIMITS } from "@/lib/types/campaign";
 import type { ImageEngineList } from "@/lib/types/images";
 import { cn } from "@/lib/utils";
 
-import { EstimateBar } from "../estimate-bar";
 import { FieldShell, FormSection } from "../form-bits";
 import { PresetPicker } from "../preset-picker";
 import { refusalField } from "../refusal-field";
@@ -25,6 +24,9 @@ import { ICON_STROKE } from "@/components/ui/icon-stroke";
 // "More options" sections still mount right away (the engine choice and style
 // references feed the brief), but their code loads in separate chunks so the
 // Studio first load stays inside the FR-032 budget.
+const EstimateBar = dynamic(() =>
+  import("../estimate-bar").then((m) => m.EstimateBar),
+);
 const EnginePicker = dynamic(() =>
   import("@/components/images/engine-picker").then((m) => m.EnginePicker),
 );
