@@ -32,7 +32,7 @@ import { usePlannerText } from "./use-planner-text";
 
 /** Bottom sheet on phones, side sheet from `md` (research R16). */
 export const SHEET_CLASSES =
-  "max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:h-auto max-md:max-h-[85dvh] max-md:rounded-t-lg max-md:border-t max-md:border-l-0";
+  "max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:h-auto max-md:max-h-[85dvh] max-md:max-w-none max-md:rounded-t-2xl max-md:border-x-0 max-md:border-t";
 
 function OccurrenceDetail({
   occurrence,
@@ -75,7 +75,7 @@ function OccurrenceDetail({
         <dd className="text-neutral-fg1">
           {occurrence.dateStatus === "unset" || !occurrence.date ? (
             <span className="inline-flex items-center gap-1 text-status-warning-fg">
-              <CircleDashed aria-hidden className="size-4" strokeWidth={1.5} />
+              <CircleDashed aria-hidden className="size-4" strokeWidth={1.75} />
               {t("calendar.unset")}
             </span>
           ) : (
@@ -121,7 +121,7 @@ function OccurrenceDetail({
       {hint ? <p className="text-body text-neutral-fg2">{hint}</p> : null}
       {occurrence.dateStatus === "unverified" && occurrence.sourceNote ? (
         <p className="flex items-start gap-1.5 text-caption text-neutral-fg3">
-          <Info aria-hidden strokeWidth={1.5} className="mt-0.5 size-3.5 shrink-0" />
+          <Info aria-hidden strokeWidth={1.75} className="mt-0.5 size-3.5 shrink-0" />
           {t("sheet.unverifiedNote")}
         </p>
       ) : null}

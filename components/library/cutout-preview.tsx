@@ -1,6 +1,5 @@
-import { useTranslations } from "next-intl";
-
 import { Scissors } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge, type BadgeColor } from "@/components/ui/badge";
 import type {
@@ -31,7 +30,9 @@ export function CutoutPreview({
   className?: string;
 }) {
   const t = useTranslations("library.cutout");
-  const status: CutoutStatus = STATUS_COLOR[cutout.status] ? cutout.status : "none";
+  const status: CutoutStatus = STATUS_COLOR[cutout.status]
+    ? cutout.status
+    : "none";
   const ratio =
     typeof cutout.foregroundRatio === "number"
       ? Math.round(cutout.foregroundRatio * 100)
@@ -41,7 +42,7 @@ export function CutoutPreview({
     <div className={cn("flex flex-col gap-3", className)}>
       <div className="flex flex-wrap items-center gap-2">
         <Badge appearance="tint" color={STATUS_COLOR[status]}>
-          <Scissors aria-hidden strokeWidth={1.5} className="size-3.5" />
+          <Scissors aria-hidden strokeWidth={1.75} className="size-3.5" />
           {t(`status.${status}`)}
         </Badge>
         {ratio !== null ? (

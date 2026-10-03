@@ -41,7 +41,7 @@ export function DiffMarker({
           type="button"
           variant="outline"
           size="sm"
-          className="min-h-9"
+          className="min-h-11"
           disabled={pending}
           onClick={onKeepOld}
         >

@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { Activity } from "lucide-react";
 
+import { BrandTabs } from "@/components/brand/brand-tabs";
 import { CostSection } from "@/components/health/cost-section";
 import { EngineTable } from "@/components/health/engine-table";
 import { EvalTile } from "@/components/health/eval-tile";
@@ -86,18 +87,18 @@ export default async function BrandHealthPage({
       <PageHeader
         title={t("title")}
         description={t("intro")}
-        icon={<Activity />}
-        commandBar={
-          <div className="flex w-full flex-wrap items-start justify-end gap-2">
+        actions={
+          <>
             <RefreshButton />
             <Suspense fallback={null}>
               <ExportControl view={view} optionsP={optionsP} />
             </Suspense>
-          </div>
+          </>
         }
       />
-      <div className="flex flex-col gap-6">
-        <Suspense fallback={<SectionSkeleton height={76} />}>
+      <BrandTabs />
+      <div className="mt-4 flex flex-col gap-6 md:mt-5 md:gap-8">
+        <Suspense fallback={<SectionSkeleton height={44} />}>
           <Filters view={view} optionsP={optionsP} />
         </Suspense>
         <Suspense fallback={<SnapshotSkeleton />}>
@@ -212,7 +213,7 @@ async function SnapshotSections({
   const at = s.computedAt;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 md:gap-8">
       {refresh && s.cached ? (
         <MessageBar intent="info">{t("refreshTooSoon")}</MessageBar>
       ) : null}
@@ -224,9 +225,9 @@ async function SnapshotSections({
           icon={Activity}
           title={t("empty.title")}
           description={t("empty.body")}
-          className="rounded-lg border border-neutral-stroke2 bg-card"
+          className="rounded-lg border border-neutral-stroke2 bg-card py-12"
           action={
-            <Button asChild variant="primary" size="lg" className="min-h-11">
+            <Button asChild variant="primary" size="lg">
               <Link href={STUDIO_HREF}>{t("empty.action")}</Link>
             </Button>
           }
@@ -234,7 +235,7 @@ async function SnapshotSections({
       ) : (
         <>
           <SectionFrame id="summary" title={t("summary.title")} computedAt={at} bare>
-            <SummaryRow metrics={s.summary} />
+            <SummaryRow metrics={s.summary} heroMetric="rubric" />
           </SectionFrame>
           <SectionFrame
             id="trends"
@@ -244,7 +245,7 @@ async function SnapshotSections({
           >
             <QualityTrends series={s.series} />
           </SectionFrame>
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <SectionFrame
               id="slop-bands"
               title={t("slopBands.title")}
@@ -258,7 +259,7 @@ async function SnapshotSections({
             </SectionFrame>
           </div>
           <SectionFrame id="signals" title={t("signals.title")} computedAt={at} bare>
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <FidelityCard fidelity={s.fidelity} />
               <RefusalsCard refusals={s.refusals} />
               <SafetyCard
@@ -284,7 +285,7 @@ async function SnapshotSections({
 async function SnapshotSkeleton() {
   const t = await getTranslations("health");
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 md:gap-8">
       <SectionSkeleton title={t("summary.title")} height={240} />
       <SectionSkeleton title={t("trends.title")} height={260} />
     </div>

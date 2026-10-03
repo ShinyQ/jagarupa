@@ -37,13 +37,13 @@ export function MetricDefinitionsSheet({
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-4 py-2 text-body font-semibold text-neutral-fg1 outline-hidden focus-ring hover:bg-neutral-bg2 [&::-webkit-details-marker]:hidden">
         <BookOpen
           aria-hidden
-          strokeWidth={1.5}
+          strokeWidth={1.75}
           className="size-4 shrink-0 text-brand-foreground"
         />
         <span className="flex-1">{t("title")}</span>
         <ChevronDown
           aria-hidden
-          strokeWidth={1.5}
+          strokeWidth={1.75}
           className="size-4 shrink-0 text-neutral-fg3 transition-transform group-open:rotate-180 motion-reduce:transition-none"
         />
       </summary>

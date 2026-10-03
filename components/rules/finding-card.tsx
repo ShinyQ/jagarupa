@@ -2,6 +2,7 @@
 
 import { BookOpen, ChevronRight } from "lucide-react";
 
+import { type BadgeColor, badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { DisplayFinding, RuleSeverity } from "@/lib/types/rules";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,37 @@ export const SEVERITY_TEXT: Record<RuleSeverity, string> = {
   MINOR: "text-neutral-fg2",
   INFO: "text-status-info-fg",
 };
+
+/** Plain-language severity pill tint: crimson must change, amber confirm. */
+export const SEVERITY_BADGE: Record<RuleSeverity, BadgeColor> = {
+  BLOCKER: "danger",
+  MAJOR: "warning",
+  MINOR: "neutral",
+  INFO: "informative",
+};
+
+/** Severity as a tinted pill (text always present, never color alone). */
+export function SeverityPill({
+  severity,
+  label,
+  className,
+}: {
+  severity: RuleSeverity;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <span
+      className={badgeVariants({
+        appearance: "tint",
+        color: SEVERITY_BADGE[severity],
+        className,
+      })}
+    >
+      {label}
+    </span>
+  );
+}
 
 /** Recorded (run) or pending (pre-check) confirmation shown on a MAJOR card. */
 export type CardConfirmation = {
@@ -49,7 +81,7 @@ function Evidence({
       {evidence?.quote ? (
         <span>
           <span className="sr-only">{t("finding.quote")}: </span>
-          <mark className="rounded-[2px] bg-status-warning-border/40 px-0.5 text-neutral-fg1">
+          <mark className="rounded-sm bg-status-warning-border/40 px-1 text-neutral-fg1">
             {evidence.quote}
           </mark>
         </span>
@@ -116,18 +148,14 @@ export function FindingCard({
   return (
     <article
       className={cn(
-        "flex flex-col gap-2 rounded-sm border px-3 py-2.5",
+        "flex flex-col gap-3 rounded-lg border p-4",
         SEVERITY_SURFACE[severity],
         className,
       )}
     >
       <header className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span
-          className={cn("text-caption font-semibold", SEVERITY_TEXT[severity])}
-        >
-          {t(`severity.${severity}`)}
-        </span>
-        <span className="rounded-sm border border-neutral-stroke2 bg-card px-1.5 font-mono text-caption text-neutral-fg2">
+        <SeverityPill severity={severity} label={t(`severity.${severity}`)} />
+        <span className="rounded-full border border-neutral-stroke2 bg-card px-2 py-0.5 font-mono text-caption text-neutral-fg2">
           {t("finding.ruleChip", { ruleId: first.ruleId })}
         </span>
         {findings.length > 1 ? (
@@ -162,8 +190,8 @@ export function FindingCard({
         <div className="flex flex-wrap items-center gap-1 text-caption text-neutral-fg2">
           <BookOpen
             aria-hidden
-            strokeWidth={1.5}
-            className="size-3.5 text-brand-foreground"
+            strokeWidth={1.75}
+            className="size-4 text-brand-foreground"
           />
           <span>{t("finding.playbook")}</span>
           {citations.map((citation, index) => (
@@ -177,15 +205,15 @@ export function FindingCard({
       ) : null}
 
       <details className="group text-caption text-neutral-fg2">
-        <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1 rounded-sm focus-ring hover:text-neutral-fg1 [&::-webkit-details-marker]:hidden">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-md focus-ring hover:text-neutral-fg1 [&::-webkit-details-marker]:hidden">
           <ChevronRight
             aria-hidden
-            strokeWidth={1.5}
-            className="size-3.5 transition-transform group-open:rotate-90"
+            strokeWidth={1.75}
+            className="size-4 transition-transform duration-150 ease-jr group-open:rotate-90 motion-reduce:transition-none"
           />
           {t("finding.source")}
         </summary>
-        <div className="mt-1 flex flex-col gap-0.5 pl-4.5">
+        <div className="flex flex-col gap-0.5 pl-5">
           {sources.map((source) => (
             <span key={source}>{source}</span>
           ))}

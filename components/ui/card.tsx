@@ -8,9 +8,10 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /*
-  Fluent 2 card: 8px radius, neutral bg1 surface (white / #292929), flat
-  (no elevation) with a stroke2 hairline in both themes so the edge reads on the tinted
-  page canvas.
+  JagaRupa card: white work surface (warm dark surface in dark mode) on the
+  canvas, 16px radius, 1px warm line, pure flat. Sections pad 16px on mobile
+  and 20px from md up via the `--card-p` custom property, so a caller's
+  `p-*` override on a section still wins cleanly.
 */
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, interactive = false, ...props }, ref) => (
@@ -18,7 +19,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
       ref={ref}
       data-interactive={interactive || undefined}
       className={cn(
-        "relative rounded-lg border border-neutral-stroke2 bg-card text-card-foreground transition-[border-color,background-color] duration-150 ease-fluent motion-reduce:transition-none",
+        "relative rounded-lg border border-neutral-stroke2 bg-card text-card-foreground transition-[border-color,background-color] duration-150 ease-jr [--card-p:1rem] motion-reduce:transition-none md:[--card-p:1.25rem]",
         interactive &&
           "cursor-pointer focus-ring hover:border-border-strong active:bg-neutral-bg2",
         className,
@@ -44,7 +45,7 @@ const CardHeader = React.forwardRef<HTMLDivElement, CardHeaderProps>(
         <div
           ref={ref}
           className={cn(
-            "flex items-start justify-between gap-3 p-5",
+            "flex items-start justify-between gap-3 p-[var(--card-p,1.25rem)]",
             className,
           )}
           {...props}
@@ -57,7 +58,10 @@ const CardHeader = React.forwardRef<HTMLDivElement, CardHeaderProps>(
     return (
       <div
         ref={ref}
-        className={cn("flex flex-col gap-1 p-5", className)}
+        className={cn(
+          "flex flex-col gap-1 p-[var(--card-p,1.25rem)]",
+          className,
+        )}
         {...props}
       >
         {children}
@@ -112,7 +116,11 @@ const CardContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-5 pt-0", className)} {...props} />
+  <div
+    ref={ref}
+    className={cn("p-[var(--card-p,1.25rem)] pt-0", className)}
+    {...props}
+  />
 ));
 CardContent.displayName = "CardContent";
 
@@ -122,7 +130,10 @@ const CardFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex items-center gap-2 p-5 pt-0", className)}
+    className={cn(
+      "flex items-center gap-2 p-[var(--card-p,1.25rem)] pt-0",
+      className,
+    )}
     {...props}
   />
 ));

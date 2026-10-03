@@ -21,7 +21,7 @@ const ScrollContainer = React.forwardRef<HTMLDivElement, ScrollContainerProps>(
     <div
       ref={ref}
       className={cn(
-        "scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent",
+        "scrollbar-thin",
         orientation === "vertical" && "overflow-y-auto",
         orientation === "horizontal" && "overflow-x-auto",
         orientation === "both" && "overflow-auto",

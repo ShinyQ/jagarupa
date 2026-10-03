@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 
 import { Download, FolderPlus, Upload } from "lucide-react";
 
+import { opsField, opsLabel } from "@/components/ops/dense";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -34,9 +35,8 @@ import { EvalThumb } from "./eval-thumb";
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
-const fieldClass =
-  "min-h-11 w-full rounded-sm border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong disabled:bg-neutral-bg3";
-const labelClass = "text-body font-semibold text-neutral-fg1";
+const fieldClass = opsField;
+const labelClass = opsLabel;
 
 type Feedback = { error: ActionErrorPayload | null; message: string | null };
 
@@ -74,7 +74,7 @@ function CreateSetForm() {
   return (
     <Card>
       <form
-        className="flex flex-col gap-3 p-4"
+        className="flex flex-col gap-3 p-4 md:p-5"
         onSubmit={(e) => {
           e.preventDefault();
           run(() => createCalibrationSet(setId), () => {
@@ -83,7 +83,7 @@ function CreateSetForm() {
           });
         }}
       >
-        <h2 className="text-subtitle font-semibold text-neutral-fg1">{t("create.title")}</h2>
+        <h2 className="text-subtitle text-neutral-fg1">{t("create.title")}</h2>
         <div className="flex flex-col gap-1">
           <label htmlFor={`${ids}-id`} className={labelClass}>
             {t("create.setId")}
@@ -99,7 +99,7 @@ function CreateSetForm() {
           <p className="text-caption text-neutral-fg3">{t("create.setIdHint")}</p>
         </div>
         <FeedbackBar feedback={feedback} />
-        <Button type="submit" variant="primary" className="min-h-11 self-start" disabled={pending || !setId}>
+        <Button type="submit" variant="primary" className="self-start" disabled={pending || !setId}>
           <FolderPlus aria-hidden />
           {pending ? t("create.creating") : t("create.submit")}
         </Button>
@@ -152,11 +152,11 @@ function UploadForm({ setId }: { setId: string }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
-      <h3 className="text-body font-semibold text-neutral-fg1">{t("title")}</h3>
+      <h3 className="text-caption font-semibold text-neutral-fg3">{t("title")}</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1 sm:col-span-2">
           <label htmlFor={`${ids}-file`} className={labelClass}>{t("file")}</label>
-          <input id={`${ids}-file`} name="file" type="file" accept="image/jpeg" required className={`${fieldClass} py-2`} />
+          <input id={`${ids}-file`} name="file" type="file" accept="image/jpeg" required className={`${fieldClass} py-2.5 text-[14px]`} />
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor={`${ids}-class`} className={labelClass}>{t("class")}</label>
@@ -181,8 +181,8 @@ function UploadForm({ setId }: { setId: string }) {
           <label htmlFor={`${ids}-date`} className={labelClass}>{t("consentDate")}</label>
           <input id={`${ids}-date`} name="consentDate" type="date" required className={fieldClass} />
         </div>
-        <label className="flex min-h-11 items-center gap-2 text-body text-neutral-fg1">
-          <input type="checkbox" checked={people} onChange={(e) => setPeople(e.target.checked)} className="size-4 accent-[hsl(var(--primary))]" />
+        <label className="flex min-h-11 items-center gap-2 text-[14px] leading-5 text-neutral-fg1">
+          <input type="checkbox" checked={people} onChange={(e) => setPeople(e.target.checked)} className="size-4 rounded-sm accent-[hsl(var(--primary))]" />
           {t("peoplePresent")}
         </label>
         {people ? (
@@ -193,7 +193,7 @@ function UploadForm({ setId }: { setId: string }) {
         ) : null}
       </div>
       <FeedbackBar feedback={feedback} />
-      <Button type="submit" variant="outline" className="min-h-11 self-start" disabled={busy}>
+      <Button type="submit" variant="outline" className="self-start" disabled={busy}>
         <Upload aria-hidden />
         {busy ? t("uploading") : t("submit")}
       </Button>
@@ -216,7 +216,7 @@ function HarvestForm({ setId }: { setId: string }) {
         run(() => harvestCalibrationImages(setId, { evalRunId, maxGenerated, maxPairs }));
       }}
     >
-      <h3 className="text-body font-semibold text-neutral-fg1">{t("title")}</h3>
+      <h3 className="text-caption font-semibold text-neutral-fg3">{t("title")}</h3>
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1">
           <label htmlFor={`${ids}-run`} className={labelClass}>{t("evalRun")}</label>
@@ -232,7 +232,7 @@ function HarvestForm({ setId }: { setId: string }) {
         </div>
       </div>
       <FeedbackBar feedback={feedback} />
-      <Button type="submit" variant="outline" className="min-h-11 self-start" disabled={pending || !evalRunId}>
+      <Button type="submit" variant="outline" className="self-start" disabled={pending || !evalRunId}>
         {pending ? t("submitting") : t("submit")}
       </Button>
     </form>
@@ -248,18 +248,18 @@ function ImageLabeler({ setId, image }: { setId: string; image: CalibrationImage
   });
   const { feedback, pending, run } = useAction();
   return (
-    <li className="flex flex-col gap-2 rounded-md border border-neutral-stroke2 p-3 sm:flex-row">
+    <li className="flex flex-col gap-3 rounded-lg bg-neutral-bg2 p-3 sm:flex-row">
       <EvalThumb
         src={image.url}
         alt={t("calibration.label.imageAlt", { id: image.imageId })}
         fallbackLabel={t("calibration.label.imageAlt", { id: image.imageId })}
-        className="aspect-square w-full sm:size-32"
+        className="aspect-square w-full bg-neutral-bg3 sm:size-40"
         fit="contain"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-caption text-neutral-fg2">{image.imageId}</span>
-          <Badge appearance="tint" color={image.labelStatus === "disputed" ? "warning" : "neutral"}>
+          <Badge appearance="tint" color={image.labelStatus === "disputed" ? "warning" : "neutral"} dot>
             {t(`calibration.label.status.${image.labelStatus}`)}
           </Badge>
         </div>
@@ -273,10 +273,10 @@ function ImageLabeler({ setId, image }: { setId: string; image: CalibrationImage
                 aria-pressed={failed}
                 onClick={() => setGates((g) => ({ ...g, [gateId]: failed ? "pass" : "fail" }))}
                 className={cn(
-                  "min-h-11 rounded-md border px-3 text-body outline-hidden focus-ring",
+                  "min-h-11 rounded-md px-3 text-[14px] leading-5 outline-hidden focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none",
                   failed
-                    ? "border-status-danger-border bg-status-danger-bg text-status-danger-fg"
-                    : "border-neutral-stroke1 bg-card text-neutral-fg1 hover:bg-subtle-hover",
+                    ? "bg-status-danger-bg font-semibold text-status-danger-fg"
+                    : "bg-card text-neutral-fg1 hover:bg-subtle-hover",
                 )}
               >
                 {t(`labels.gate.${gateId}`)}: {failed ? t("labels.gateFail") : t("labels.gatePass")}
@@ -287,9 +287,8 @@ function ImageLabeler({ setId, image }: { setId: string; image: CalibrationImage
         <FeedbackBar feedback={feedback} />
         <Button
           type="button"
-          variant="primary"
-          size="sm"
-          className="min-h-11 self-start"
+          variant="dark"
+          className="self-start"
           disabled={pending}
           onClick={() =>
             run(() =>
@@ -322,19 +321,22 @@ function SetCard({ set }: { set: CalibrationSet }) {
 
   return (
     <Card>
-      <div className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-4 p-4 md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-mono text-subtitle text-neutral-fg1">{set.setId}</h2>
-            <Badge appearance="outline" color="neutral">{t("version", { version: set.version })}</Badge>
-            <Badge appearance="tint" color={set.state === "ready" || set.state === "exported" ? "success" : "brand"}>
+            <Badge appearance="tint" color="neutral">{t("version", { version: set.version })}</Badge>
+            <Badge
+              appearance="tint"
+              color={set.state === "ready" || set.state === "exported" ? "success" : "informative"}
+              dot
+            >
               {t(`state.${set.state}`)}
             </Badge>
           </div>
           <Button
             type="button"
             variant="outline"
-            className="min-h-11"
             disabled={pending}
             onClick={() => run(() => exportCalibrationSet(set.setId), (d) => (d.manifestPath ? t("exported", { path: d.manifestPath }) : null))}
           >
@@ -342,11 +344,11 @@ function SetCard({ set }: { set: CalibrationSet }) {
             {pending ? t("exporting") : t("export")}
           </Button>
         </div>
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-neutral-stroke2 bg-neutral-stroke2 sm:grid-cols-4">
           {counts.map(([label, value]) => (
-            <div key={label} className="rounded-md border border-neutral-stroke2 p-2">
-              <dt className="text-caption text-neutral-fg3">{label}</dt>
-              <dd className="metric text-subtitle text-neutral-fg1">{value}</dd>
+            <div key={label} className="flex min-w-0 flex-col gap-0.5 bg-card px-3 py-2">
+              <dt className="truncate text-caption text-neutral-fg3">{label}</dt>
+              <dd className="font-display text-title3 metric text-neutral-fg1">{value}</dd>
             </div>
           ))}
         </dl>
@@ -362,15 +364,15 @@ function SetCard({ set }: { set: CalibrationSet }) {
         ) : null}
         <div className="border-t border-neutral-stroke2 pt-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-body font-semibold text-neutral-fg1">{t("label.title")}</h3>
+            <h3 className="text-subtitle text-neutral-fg1">{t("label.title")}</h3>
             {set.images ? (
-              <span className="text-caption text-neutral-fg3">{t("label.pending", { count: pendingImages.length })}</span>
+              <span className="metric text-caption text-neutral-fg3">{t("label.pending", { count: pendingImages.length })}</span>
             ) : null}
           </div>
           {!set.images ? (
-            <p className="mt-1 text-body text-neutral-fg3">{t("label.imagesUnavailable")}</p>
+            <p className="mt-1 text-[14px] leading-5 text-neutral-fg3">{t("label.imagesUnavailable")}</p>
           ) : pendingImages.length === 0 ? (
-            <p className="mt-1 text-body text-neutral-fg3">{t("label.none")}</p>
+            <p className="mt-1 text-[14px] leading-5 text-neutral-fg3">{t("label.none")}</p>
           ) : (
             <ul className="mt-2 flex flex-col gap-2">
               {pendingImages.slice(0, 20).map((image) => (
@@ -388,7 +390,7 @@ function SetCard({ set }: { set: CalibrationSet }) {
 export function CalibrationBuilder({ sets }: { sets: CalibrationSet[] }) {
   const t = useTranslations("eval.calibration");
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
       <div className="flex flex-col gap-4 lg:col-span-2">
         {sets.length === 0 ? (
           <EmptyState

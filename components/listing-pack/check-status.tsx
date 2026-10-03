@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 import { usePackText } from "./use-pack-text";
 
 const SEVERITY_TAG: Record<CheckSeverity, string> = {
-  BLOCKER: "bg-status-danger-strong text-white",
-  MAJOR: "bg-status-warning-strong text-white",
-  MINOR: "bg-primary text-primary-foreground",
+  BLOCKER: "bg-crimson text-white",
+  MAJOR: "bg-warning text-warning-foreground",
+  MINOR: "bg-info text-info-foreground",
   INFO: "bg-neutral-fg3 text-neutral-bg1",
 };
 
@@ -27,7 +27,7 @@ export function AdviceLabel() {
   const { t } = usePackText();
   return (
     <div className="flex items-start gap-2 rounded-md border border-status-warning-border bg-status-warning-bg p-2 text-caption text-neutral-fg1">
-      <Info aria-hidden strokeWidth={1.5} className="mt-0.5 size-4 shrink-0 text-status-warning-fg" />
+      <Info aria-hidden strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-status-warning-fg" />
       <p>
         <span className="font-semibold">{t("channels.advice.label")}</span>
         {". "}
@@ -71,7 +71,7 @@ export function CheckStatus({ checks, packVerified }: { checks: PackCheck[]; pac
               <li key={check.ruleId} className="flex items-start gap-2 text-body">
                 <span
                   className={cn(
-                    "mt-0.5 shrink-0 rounded-[2px] px-1 text-caption font-semibold",
+                    "mt-0.5 shrink-0 rounded-full px-2 text-caption font-semibold",
                     SEVERITY_TAG[check.severity],
                   )}
                 >
@@ -87,18 +87,18 @@ export function CheckStatus({ checks, packVerified }: { checks: PackCheck[]; pac
         </ul>
       ) : null}
       {checks.length > 0 ? (
-        <details className="group rounded-md border border-neutral-stroke2">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-md px-2 text-caption font-semibold text-neutral-fg2 outline-hidden focus-ring hover:bg-subtle-hover [&::-webkit-details-marker]:hidden">
+        <details className="group rounded-md bg-neutral-bg3">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-md px-3 text-caption font-semibold text-neutral-fg2 outline-hidden focus-ring hover:bg-neutral-bg4 [&::-webkit-details-marker]:hidden">
             <ChevronRight
               aria-hidden
-              strokeWidth={1.5}
-              className="size-4 transition-transform duration-100 group-open:rotate-90"
+              strokeWidth={1.75}
+              className="size-4 transition-transform duration-150 ease-jr group-open:rotate-90 motion-reduce:transition-none"
             />
             {t("listingPack.checks.details")}
           </summary>
-          <ul className="flex flex-col divide-y divide-neutral-stroke2 border-t border-neutral-stroke2">
+          <ul className="flex flex-col divide-y divide-neutral-stroke2 border-t border-neutral-stroke2 bg-card">
             {checks.map((check) => (
-              <li key={check.ruleId} className="flex flex-wrap items-baseline gap-x-2 px-2 py-1.5 text-caption">
+              <li key={check.ruleId} className="flex flex-wrap items-baseline gap-x-2 px-3 py-2 text-caption">
                 <span className="font-mono text-neutral-fg1">{check.ruleId}</span>
                 <span className="text-neutral-fg2">{checkStatus(check)}</span>
                 <span className="text-neutral-fg3">{t(`listingPack.checks.severity.${check.severity}`)}</span>

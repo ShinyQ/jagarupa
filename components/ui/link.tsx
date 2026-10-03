@@ -6,11 +6,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /*
-  Fluent 2 link. Brand text, underline on hover. Use `asChild` to style a
+  JagaRupa link. Clay text with a 4px underline offset, underlined on hover
+  (always underlined when `inline`). Use `asChild` to style a
   framework link, e.g. <Link asChild><NextLink href="/x">View all</NextLink></Link>.
 */
 const linkVariants = cva(
-  "inline-flex items-center gap-1 rounded-sm underline-offset-2 transition-colors duration-100 ease-fluent focus-ring hover:underline aria-disabled:pointer-events-none aria-disabled:text-neutral-fg3/70 aria-disabled:no-underline [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.5]",
+  "inline-flex items-center gap-1 rounded-xs font-medium underline-offset-4 transition-colors duration-150 ease-jr focus-ring hover:underline aria-disabled:pointer-events-none aria-disabled:text-neutral-fg3/70 aria-disabled:no-underline [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.75]",
   {
     variants: {
       appearance: {

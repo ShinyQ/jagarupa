@@ -2,13 +2,12 @@
 
 import { useId, useState, useTransition } from "react";
 
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { ImageUp } from "lucide-react";
+import { useTranslations } from "next-intl";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -17,15 +16,27 @@ import type { ActionErrorPayload } from "@/lib/actions/action-result";
 import {
   isLibraryCategory,
   type LibraryAssetSummary,
+  type QualityBand,
   type SkuCluster,
 } from "@/lib/actions/library/library.types";
 import { updateSkuCluster } from "@/lib/actions/library/skus.actions";
+import { cn } from "@/lib/utils";
 
 import { ActionErrorBar } from "./action-error-bar";
 import { AssetThumb } from "./asset-thumb";
+import { PhotoPill, PhotoPills, type PhotoPillTone } from "./photo-pill";
 import { ProductMergeDialog } from "./product-merge-dialog";
 import { ProductSplitDialog } from "./product-split-dialog";
-import { QualityBadge } from "./quality-badge";
+
+const BAND_TONE: Record<QualityBand, PhotoPillTone> = {
+  good: "ok",
+  fair: "review",
+  poor: "blocked",
+};
+
+function isBand(value: unknown): value is QualityBand {
+  return value === "good" || value === "fair" || value === "poor";
+}
 
 /** Product (SKU cluster) operations: rename, set cover, merge, split (FR-034, US3). */
 export function ProductDetail({
@@ -71,13 +82,91 @@ export function ProductDetail({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
+      <section
+        aria-labelledby="product-members"
+        className="flex flex-col gap-3"
+      >
+        <h2 id="product-members" className="text-title3 text-neutral-fg1">
+          {t("members")}
+        </h2>
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:gap-x-4 lg:grid-cols-4">
+          {members.map((member) => {
+            const category = isLibraryCategory(member.category)
+              ? member.category
+              : "other";
+            const categoryLabel = tl(`category.${category}`);
+            const label = member.productName?.trim() || categoryLabel;
+            const isCover = product.coverAssetId === member.id;
+            const band = isBand(member.qualityBand) ? member.qualityBand : null;
+            return (
+              <li key={member.id} className="flex flex-col gap-2">
+                <Link
+                  href={`/app/library/${member.id}`}
+                  aria-label={tl("open", { name: label })}
+                  className="group flex flex-col gap-2 rounded-lg outline-hidden focus-ring"
+                >
+                  <div
+                    className={cn(
+                      "relative overflow-hidden rounded-lg bg-neutral-bg3 transition-opacity duration-150 ease-jr group-hover:opacity-90 motion-reduce:transition-none",
+                      isCover && "outline-3 -outline-offset-3 outline-clay-500",
+                    )}
+                  >
+                    <AssetThumb
+                      src={member.thumb}
+                      alt={tl("cardAlt", {
+                        category: categoryLabel,
+                        name: label,
+                      })}
+                      hiddenLabel={tl("hiddenThumb")}
+                      missingLabel={tl("noThumb")}
+                    />
+                    {band || isCover ? (
+                      <PhotoPills>
+                        {isCover ? <PhotoPill>{t("cover")}</PhotoPill> : null}
+                        {band ? (
+                          <PhotoPill
+                            tone={BAND_TONE[band]}
+                            aria-label={tl("band.label", {
+                              band: tl(`band.${band}`),
+                            })}
+                          >
+                            {tl(`band.${band}`)}
+                          </PhotoPill>
+                        ) : null}
+                      </PhotoPills>
+                    ) : null}
+                  </div>
+                  {member.variant ? (
+                    <span className="truncate px-0.5 text-caption text-neutral-fg2">
+                      {member.variant}
+                    </span>
+                  ) : null}
+                </Link>
+                {canEdit && !isCover ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="h-11 w-full"
+                    disabled={pending}
+                    onClick={() => save({ coverAssetId: member.id })}
+                  >
+                    <ImageUp aria-hidden />
+                    {t("setCover")}
+                  </Button>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
       {canEdit ? (
-        <Card className="flex flex-col gap-3 p-4">
+        <Card className="flex flex-col gap-4 p-4 md:p-5">
           <form onSubmit={rename} className="flex flex-col gap-1">
             <label
               htmlFor={`${ids}-name`}
-              className="text-body font-semibold text-neutral-fg1"
+              className="text-subtitle text-neutral-fg1"
             >
               {t("renameLabel")}
             </label>
@@ -87,15 +176,15 @@ export function ProductDetail({
                 value={name}
                 maxLength={80}
                 required
-                className="min-h-11 flex-1"
+                className="flex-1"
                 onChange={(e) => setName(e.target.value)}
               />
               <Button
                 type="submit"
                 variant="primary"
-                size="lg"
-                className="min-h-11"
-                disabled={pending || !name.trim() || name.trim() === product.name}
+                disabled={
+                  pending || !name.trim() || name.trim() === product.name
+                }
               >
                 {pending ? td("saving") : t("rename")}
               </Button>
@@ -105,77 +194,12 @@ export function ProductDetail({
             <ProductMergeDialog product={product} others={others} />
             <ProductSplitDialog skuId={product.id} members={members} />
           </div>
-          {saved ? <MessageBar intent="success">{t("saved")}</MessageBar> : null}
+          {saved ? (
+            <MessageBar intent="success">{t("saved")}</MessageBar>
+          ) : null}
           {error ? <ActionErrorBar error={error} /> : null}
         </Card>
       ) : null}
-
-      <section aria-labelledby="product-members" className="flex flex-col gap-2">
-        <h2
-          id="product-members"
-          className="text-subtitle font-semibold text-neutral-fg1"
-        >
-          {t("members")}
-        </h2>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {members.map((member) => {
-            const category = isLibraryCategory(member.category)
-              ? member.category
-              : "other";
-            const categoryLabel = tl(`category.${category}`);
-            const label = member.productName?.trim() || categoryLabel;
-            const isCover = product.coverAssetId === member.id;
-            return (
-              <li
-                key={member.id}
-                className="flex flex-col overflow-hidden rounded-lg border border-neutral-stroke2 bg-card"
-              >
-                <Link
-                  href={`/app/library/${member.id}`}
-                  aria-label={tl("open", { name: label })}
-                  className="flex flex-col outline-hidden focus-ring hover:bg-subtle-hover"
-                >
-                  <AssetThumb
-                    src={member.thumb}
-                    alt={tl("cardAlt", { category: categoryLabel, name: label })}
-                    hiddenLabel={tl("hiddenThumb")}
-                    missingLabel={tl("noThumb")}
-                  />
-                  <span className="flex flex-wrap items-center gap-1 p-2">
-                    {member.variant ? (
-                      <span className="truncate text-caption text-neutral-fg2">
-                        {member.variant}
-                      </span>
-                    ) : null}
-                    {member.qualityBand ? (
-                      <QualityBadge band={member.qualityBand} />
-                    ) : null}
-                    {isCover ? (
-                      <Badge appearance="tint" color="brand" size="sm">
-                        {t("cover")}
-                      </Badge>
-                    ) : null}
-                  </span>
-                </Link>
-                {canEdit && !isCover ? (
-                  <div className="px-2 pb-2">
-                    <Button
-                      type="button"
-                      variant="subtle"
-                      className="min-h-11 w-full"
-                      disabled={pending}
-                      onClick={() => save({ coverAssetId: member.id })}
-                    >
-                      <ImageUp aria-hidden />
-                      {t("setCover")}
-                    </Button>
-                  </div>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
     </div>
   );
 }

@@ -12,34 +12,41 @@ import {
 import { cn } from "@/lib/utils";
 
 /*
-  Fluent 2 MessageBar: inline status banner with an intent icon, optional
-  bold title, body text, an actions slot and a dismiss button.
+  JagaRupa MessageBar: inline status banner on the status tint with a 1px
+  status line and 12px radius. The intent icon sits in a 28px tinted circle,
+  followed by an optional bold title in the status ink, body text, an actions
+  slot and a dismiss button. Intents: success teal, warning amber, error
+  crimson, info blue.
 */
 
 export type MessageBarIntent = "info" | "success" | "warning" | "error";
 
 const intentStyles: Record<
   MessageBarIntent,
-  { surface: string; icon: string; Icon: LucideIcon }
+  { surface: string; icon: string; title: string; Icon: LucideIcon }
 > = {
   info: {
     surface: "border-status-info-border bg-status-info-bg",
-    icon: "text-brand-foreground",
+    icon: "text-status-info-fg",
+    title: "text-status-info-fg",
     Icon: Info,
   },
   success: {
     surface: "border-status-success-border bg-status-success-bg",
     icon: "text-status-success-fg",
+    title: "text-status-success-fg",
     Icon: CheckCircle2,
   },
   warning: {
     surface: "border-status-warning-border bg-status-warning-bg",
     icon: "text-status-warning-fg",
+    title: "text-status-warning-fg",
     Icon: AlertTriangle,
   },
   error: {
     surface: "border-status-danger-border bg-status-danger-bg",
     icon: "text-status-danger-fg",
+    title: "text-status-danger-fg",
     Icon: XCircle,
   },
 };
@@ -90,7 +97,7 @@ const MessageBar = React.forwardRef<HTMLDivElement, MessageBarProps>(
         }
         data-intent={intent}
         className={cn(
-          "flex w-full gap-2 rounded-sm border px-3 py-2 text-body text-neutral-fg1",
+          "flex w-full gap-3 rounded-md border px-3 py-2.5 text-body text-neutral-fg1",
           multiline ? "items-start" : "flex-wrap items-center sm:flex-nowrap",
           style.surface,
           className,
@@ -101,8 +108,7 @@ const MessageBar = React.forwardRef<HTMLDivElement, MessageBarProps>(
           <span
             aria-hidden
             className={cn(
-              "flex shrink-0 [&_svg]:size-4 [&_svg]:stroke-[1.5]",
-              multiline && "pt-0.5",
+              "flex size-7 shrink-0 items-center justify-center rounded-full bg-current/15 [&_svg]:size-4 [&_svg]:stroke-[1.75]",
               style.icon,
             )}
           >
@@ -112,11 +118,17 @@ const MessageBar = React.forwardRef<HTMLDivElement, MessageBarProps>(
         <div
           className={cn(
             "min-w-0 flex-1",
-            multiline ? "flex flex-col gap-0.5" : "py-0.5",
+            multiline ? "flex flex-col gap-0.5 pt-[3px]" : "py-0.5",
           )}
         >
           {title ? (
-            <span className={cn("font-semibold", !multiline && "mr-1.5")}>
+            <span
+              className={cn(
+                "font-semibold",
+                style.title,
+                !multiline && "mr-1.5",
+              )}
+            >
               {title}
             </span>
           ) : null}
@@ -143,9 +155,9 @@ const MessageBar = React.forwardRef<HTMLDivElement, MessageBarProps>(
             type="button"
             onClick={onDismiss}
             aria-label={dismissLabel}
-            className="-my-1 -mr-1.5 inline-flex size-6 shrink-0 items-center justify-center self-start rounded-sm text-neutral-fg2 focus-ring transition-colors duration-100 hover:bg-subtle-hover hover:text-neutral-fg1 sm:self-center"
+            className="-my-0.5 -mr-1 inline-flex size-8 shrink-0 items-center justify-center self-start rounded-sm text-neutral-fg2 focus-ring transition-colors duration-150 ease-jr hover:bg-neutral-fg1/8 hover:text-neutral-fg1 sm:self-center"
           >
-            <X className="size-4" strokeWidth={1.5} />
+            <X className="size-4" strokeWidth={1.75} />
           </button>
         ) : null}
       </div>

@@ -33,12 +33,12 @@ export function RateIntro({
   const groupId = useId();
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-title2 font-semibold text-neutral-fg1">{t("title")}</h1>
+      <h1 className="text-title2 text-neutral-fg1">{t("title")}</h1>
       <p className="text-body text-neutral-fg1">{t("body", { total })}</p>
       <p className="text-body text-neutral-fg2">{t("time")}</p>
-      <section className="rounded-lg border border-neutral-stroke2 bg-card p-4">
+      <section className="rounded-lg bg-neutral-bg3 p-4">
         <h2 className="flex items-center gap-2 text-body font-semibold text-neutral-fg1">
-          <ShieldCheck aria-hidden className="size-5 text-brand-foreground" strokeWidth={1.5} />
+          <ShieldCheck aria-hidden className="size-5 text-tone-teal-fg" strokeWidth={1.75} />
           {t("consentTitle")}
         </h2>
         <p className="mt-1 text-body text-neutral-fg2">{t("consent")}</p>
@@ -51,7 +51,7 @@ export function RateIntro({
           {SEGMENTS.map((s) => (
             <label
               key={s.value}
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 has-[:checked]:border-brand-foreground has-[:checked]:bg-subtle-selected has-[:focus-visible]:outline-2"
+              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-input bg-card px-3 text-body text-neutral-fg1 transition-colors duration-150 ease-jr hover:bg-subtle-hover has-[:checked]:border-primary has-[:checked]:bg-tone-brand-bg has-[:checked]:font-semibold has-[:checked]:text-tone-brand-fg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[hsl(var(--focus-stroke-inner))]"
             >
               <input
                 type="radio"
@@ -64,7 +64,7 @@ export function RateIntro({
               {t(s.key)}
             </label>
           ))}
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg2 has-[:checked]:border-brand-foreground has-[:checked]:bg-subtle-selected">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-input bg-card px-3 text-body text-neutral-fg2 transition-colors duration-150 ease-jr hover:bg-subtle-hover has-[:checked]:border-primary has-[:checked]:bg-tone-brand-bg has-[:checked]:font-semibold has-[:checked]:text-tone-brand-fg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[hsl(var(--focus-stroke-inner))]">
             <input
               type="radio"
               name="segment"
@@ -77,7 +77,7 @@ export function RateIntro({
           </label>
         </fieldset>
       ) : null}
-      <Button type="button" variant="primary" size="lg" className="min-h-12 w-full" onClick={onStart}>
+      <Button type="button" variant="primary" size="lg" className="w-full" onClick={onStart}>
         {resuming ? t("resume") : t("start")}
       </Button>
     </div>

@@ -1,9 +1,9 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 
-import { CircleAlert, RotateCcw, X } from "lucide-react";
+import { CircleAlert, CircleCheck, RotateCcw, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,10 +30,10 @@ export default function UploadFileList({
   const t = useTranslations("library.upload");
   return (
     <section aria-labelledby="upload-files" className="flex flex-col gap-2">
-      <h2 id="upload-files" className="text-body font-semibold text-neutral-fg1">
+      <h2 id="upload-files" className="text-subtitle text-neutral-fg1">
         {t("selected", { count: items.length })}
       </h2>
-      <ul className="divide-y divide-neutral-stroke2 overflow-hidden rounded-lg border border-neutral-stroke2 bg-card">
+      <ul className="flex flex-col gap-2">
         {items.map((item) => (
           <FileRow
             key={item.clientId}
@@ -76,18 +76,27 @@ function FileRow({
     item.phase === "uploading" ||
     item.phase === "queued" ||
     item.phase === "uploaded";
+  const failed = item.phase === "rejected" || item.phase === "upload_failed";
+  const done = item.phase === "uploaded" || item.phase === "processed";
 
   return (
-    <li className="flex items-start gap-3 px-3 py-2.5">
+    <li
+      className={cn(
+        "flex items-start gap-3 rounded-lg border bg-card p-2.5 sm:p-3",
+        failed ? "border-status-danger-border" : "border-neutral-stroke2",
+      )}
+    >
       <AssetThumb
         src={item.previewUrl}
         alt=""
         hiddenLabel=""
-        className="w-12 shrink-0 rounded-sm"
+        className="w-14 shrink-0 rounded-md [&_span]:sr-only"
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex min-w-0 items-center gap-2">
-          <p className="truncate text-body text-neutral-fg1">{item.fileName}</p>
+          <p className="truncate text-body font-semibold text-neutral-fg1">
+            {item.fileName}
+          </p>
           {item.slot === "logo" ? (
             <Badge appearance="tint" color="brand" size="sm">
               {t("logoTag")}
@@ -96,29 +105,36 @@ function FileRow({
         </div>
         <p
           className={cn(
-            "flex items-center gap-1 text-caption",
-            item.phase === "rejected" || item.phase === "upload_failed"
-              ? "text-status-danger-fg"
-              : "text-neutral-fg3",
+            "flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-caption",
+            failed
+              ? "font-semibold text-status-danger-fg"
+              : done
+                ? "font-semibold text-status-success-fg"
+                : "text-neutral-fg2",
           )}
         >
-          {item.phase === "rejected" || item.phase === "upload_failed" ? (
-            <CircleAlert aria-hidden strokeWidth={1.5} className="size-3.5" />
+          {failed ? (
+            <CircleAlert aria-hidden strokeWidth={1.75} className="size-4" />
+          ) : done ? (
+            <CircleCheck aria-hidden strokeWidth={1.75} className="size-4" />
           ) : null}
           {t(`phase.${item.phase}`)}
-          {errorText ? <span>{errorText}</span> : null}
+          {errorText ? (
+            <span className="font-normal text-neutral-fg2">{errorText}</span>
+          ) : null}
         </p>
         {showBar ? (
           <ProgressBar
             value={Math.round(item.progress * 100)}
             size="sm"
+            variant={item.phase === "uploaded" ? "success" : "default"}
             aria-label={t("uploadProgress", { name: item.fileName })}
           />
         ) : null}
         {item.phase === "exists" && item.existingAssetId ? (
           <Link
             href={`/app/library/${item.existingAssetId}`}
-            className="inline-flex min-h-11 items-center self-start rounded-sm text-body text-brand-foreground outline-hidden focus-ring hover:underline"
+            className="inline-flex min-h-11 items-center self-start rounded-md text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
           >
             {t("openExisting")}
           </Link>
@@ -128,8 +144,8 @@ function FileRow({
         <Button
           type="button"
           variant="subtle"
-          size="icon-lg"
-          className="size-11 shrink-0"
+          size="icon"
+          className="shrink-0"
           aria-label={t("remove", { name: item.fileName })}
           onClick={onRemove}
         >
@@ -140,7 +156,7 @@ function FileRow({
         <Button
           type="button"
           variant="outline"
-          className="min-h-11 shrink-0"
+          className="shrink-0"
           onClick={onRetry}
         >
           <RotateCcw aria-hidden />

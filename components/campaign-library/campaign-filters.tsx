@@ -2,26 +2,28 @@
 
 import { useId, useState } from "react";
 
-import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   activeCampaignFilterCount,
   type CampaignFilterOptions,
-  type CampaignFilters as Filters,
   campaignsHref,
+  type CampaignFilters as Filters,
 } from "@/lib/campaign-library/filters";
 import { cn } from "@/lib/utils";
 
 const FIELD =
-  "min-h-11 w-full rounded-sm border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong";
+  "h-11 w-full rounded-md border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong";
 
-const FilterDrawer = dynamic(() => import("./campaign-filter-drawer"), { ssr: false });
+const FilterDrawer = dynamic(() => import("./campaign-filter-drawer"), {
+  ssr: false,
+});
 
 export function clearedFilters(filters: Filters): Filters {
   return { ...filters, channel: "", occasion: "", sku: "", from: "", to: "" };
@@ -51,7 +53,10 @@ export function FilterFields({
     items: CampaignFilterOptions["channels"],
   ) => (
     <div className="flex min-w-0 flex-col gap-1">
-      <label htmlFor={`${ids}-${key}`} className="text-body font-semibold text-neutral-fg1">
+      <label
+        htmlFor={`${ids}-${key}`}
+        className="text-body font-semibold text-neutral-fg1"
+      >
         {label}
       </label>
       <select
@@ -71,7 +76,10 @@ export function FilterFields({
   );
   const date = (key: "from" | "to", label: string) => (
     <div className="flex min-w-0 flex-col gap-1">
-      <label htmlFor={`${ids}-${key}`} className="text-body font-semibold text-neutral-fg1">
+      <label
+        htmlFor={`${ids}-${key}`}
+        className="text-body font-semibold text-neutral-fg1"
+      >
         {label}
       </label>
       <input
@@ -81,7 +89,9 @@ export function FilterFields({
         value={draft[key]}
         min={key === "to" ? draft.from || undefined : undefined}
         aria-invalid={key === "to" && datesInvalid(draft) ? true : undefined}
-        aria-describedby={key === "to" && datesInvalid(draft) ? `${ids}-date-error` : undefined}
+        aria-describedby={
+          key === "to" && datesInvalid(draft) ? `${ids}-date-error` : undefined
+        }
         onChange={(e) => onChange({ ...draft, [key]: e.target.value })}
       />
     </div>
@@ -105,7 +115,10 @@ export function FilterFields({
         {date("to", t("to"))}
       </div>
       {datesInvalid(draft) ? (
-        <p id={`${ids}-date-error`} className="text-caption text-status-danger-fg">
+        <p
+          id={`${ids}-date-error`}
+          className="text-caption text-status-danger-fg"
+        >
           {t("dateError")}
         </p>
       ) : null}
@@ -144,25 +157,34 @@ export function CampaignFilters({
           className="flex min-w-0 flex-1 gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            const q = String(new FormData(e.currentTarget).get("q") ?? "").trim().slice(0, 100);
+            const q = String(new FormData(e.currentTarget).get("q") ?? "")
+              .trim()
+              .slice(0, 100);
             apply({ ...filters, q });
           }}
         >
           <label htmlFor={`${ids}-q`} className="sr-only">
             {t("searchLabel")}
           </label>
-          <input
-            id={`${ids}-q`}
-            name="q"
-            type="search"
-            defaultValue={filters.q}
-            maxLength={100}
-            placeholder={t("searchPlaceholder")}
-            className="min-h-11 min-w-0 flex-1 rounded-sm border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden placeholder:text-neutral-fg3 focus-ring hover:border-border-strong"
-          />
+          <div className="relative min-w-0 flex-1">
+            <Search
+              aria-hidden
+              strokeWidth={1.75}
+              className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-neutral-fg3"
+            />
+            <input
+              id={`${ids}-q`}
+              name="q"
+              type="search"
+              defaultValue={filters.q}
+              maxLength={100}
+              placeholder={t("searchPlaceholder")}
+              className="h-11 w-full min-w-0 rounded-md border border-neutral-stroke1 bg-card pr-3 pl-10 text-body text-neutral-fg1 outline-hidden focus-ring placeholder:text-neutral-fg3 hover:border-border-strong"
+            />
+          </div>
           <button
             type="submit"
-            className={cn(buttonVariants({ variant: "outline", size: "lg" }), "min-h-11")}
+            className={buttonVariants({ variant: "outline" })}
           >
             {t("searchSubmit")}
           </button>
@@ -170,7 +192,7 @@ export function CampaignFilters({
         <Button
           type="button"
           variant="outline"
-          className="min-h-11 md:hidden"
+          className="shrink-0 md:hidden"
           onClick={() => setOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={open}
@@ -178,7 +200,7 @@ export function CampaignFilters({
           <SlidersHorizontal aria-hidden />
           {t("open")}
           {active > 0 ? (
-            <span className="rounded-sm bg-brand-subtle px-1.5 text-caption text-brand-subtle-foreground tabular-nums">
+            <span className="inline-flex h-6 items-center rounded-full bg-brand-subtle px-2 text-caption font-semibold text-brand-subtle-foreground tabular-nums">
               {t("active", { count: active })}
             </span>
           ) : null}
@@ -187,23 +209,32 @@ export function CampaignFilters({
 
       <form
         aria-label={t("title")}
-        className="hidden flex-col gap-2 rounded-lg border border-neutral-stroke2 bg-card p-3 md:flex"
+        className="hidden flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4 md:flex"
         onSubmit={(e) => {
           e.preventDefault();
           apply(draft);
         }}
       >
-        <FilterFields draft={draft} onChange={setDraft} options={options} layout="row" />
+        <FilterFields
+          draft={draft}
+          onChange={setDraft}
+          options={options}
+          layout="row"
+        />
         <div className="flex items-center justify-end gap-2">
           {active > 0 ? (
             <Link
               href={campaignsHref(clearedFilters(filters))}
-              className={cn(buttonVariants({ variant: "subtle" }), "min-h-11")}
+              className={buttonVariants({ variant: "subtle" })}
             >
               {t("clear")}
             </Link>
           ) : null}
-          <Button type="submit" variant="primary" className="min-h-11" disabled={datesInvalid(draft)}>
+          <Button
+            type="submit"
+            variant="secondary"
+            disabled={datesInvalid(draft)}
+          >
             {t("apply")}
           </Button>
         </div>

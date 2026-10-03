@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { AssetThumb } from "@/components/library/asset-thumb";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,8 @@ import { cn } from "@/lib/utils";
 import { channelName } from "./campaign-meta";
 
 function itemHref(item: SimilarItem): string {
-  if (item.kind === "approved_campaign" && item.campaignId) return campaignHref(item.campaignId);
+  if (item.kind === "approved_campaign" && item.campaignId)
+    return campaignHref(item.campaignId);
   return `/app/library/${encodeURIComponent(item.assetId)}`;
 }
 
@@ -50,7 +51,9 @@ export function SimilarStrip({
   const t = useTranslations("campaignLibrary");
   const te = useTranslations("errors");
   const [scope, setScope] = useState<SimilarScope>("approved");
-  const [results, setResults] = useState<Partial<Record<SimilarScope, SimilarPage>>>({});
+  const [results, setResults] = useState<
+    Partial<Record<SimilarScope, SimilarPage>>
+  >({});
   const [error, setError] = useState<ActionErrorPayload | null>(null);
   const [pending, startTransition] = useTransition();
   const result = results[scope] ?? null;
@@ -60,7 +63,11 @@ export function SimilarStrip({
     setError(null);
     if (results[next]) return;
     startTransition(async () => {
-      const response = await findSimilarCampaignAssets({ assetId, scope: next, topK: 12 });
+      const response = await findSimilarCampaignAssets({
+        assetId,
+        scope: next,
+        topK: 12,
+      });
       if (!response.ok) {
         setError(response.error);
         return;
@@ -121,7 +128,9 @@ export function SimilarStrip({
         </p>
       ) : null}
       {error ? (
-        <MessageBar intent={error.code === "SEARCH_UNAVAILABLE" ? "warning" : "error"}>
+        <MessageBar
+          intent={error.code === "SEARCH_UNAVAILABLE" ? "warning" : "error"}
+        >
           {localizeError(te, error)}
         </MessageBar>
       ) : null}
@@ -132,20 +141,27 @@ export function SimilarStrip({
         <p className="text-body text-neutral-fg2">{t("similar.empty")}</p>
       ) : null}
       {result && result.items.length > 0 ? (
-        <ul className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2 scrollbar-thin">
+        <ul className="-mx-1 flex snap-x scrollbar-thin gap-3 overflow-x-auto px-1 pb-2">
           {result.items.map((item) => {
             const reasons = item.reasons.filter((r) =>
               (SIMILAR_REASONS as readonly string[]).includes(r),
             );
             const alt = item.altText.trim() || t("similar.itemAlt");
             return (
-              <li key={item.assetId} className="w-36 shrink-0 snap-start sm:w-40">
+              <li
+                key={item.assetId}
+                className="w-36 shrink-0 snap-start sm:w-40"
+              >
                 <Link
                   href={itemHref(item)}
                   aria-label={`${item.kind === "approved_campaign" ? t("similar.openCampaign") : t("similar.openAsset")}: ${alt}`}
                   className="flex h-full flex-col overflow-hidden rounded-lg border border-neutral-stroke2 bg-card outline-hidden focus-ring transition-colors duration-100 hover:border-border-strong active:bg-neutral-bg2"
                 >
-                  <AssetThumb src={item.url} alt={alt} hiddenLabel={t("card.noCover")} />
+                  <AssetThumb
+                    src={item.url}
+                    alt={alt}
+                    hiddenLabel={t("card.noCover")}
+                  />
                   <div className="flex flex-col gap-1 p-2">
                     <span className="truncate text-caption font-semibold text-neutral-fg1">
                       {item.channelId
@@ -153,7 +169,10 @@ export function SimilarStrip({
                         : t(`similar.kind.${item.kind}`)}
                     </span>
                     {reasons.length > 0 ? (
-                      <ul aria-label={t("similar.reasonsLabel")} className="flex flex-wrap gap-1">
+                      <ul
+                        aria-label={t("similar.reasonsLabel")}
+                        className="flex flex-wrap gap-1"
+                      >
                         {reasons.map((reason) => (
                           <li key={reason}>
                             <Tag variant="brand">{t(`reasons.${reason}`)}</Tag>

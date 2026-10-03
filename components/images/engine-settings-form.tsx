@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from "react";
 
 import { useTranslations } from "next-intl";
 
+import { badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -12,6 +13,7 @@ import { updateEngineSettings } from "@/lib/actions/images/settings.actions";
 import type { TenantSettings } from "@/lib/actions/tenancy/tenancy.types";
 import { localizeError } from "@/lib/i18n/error-message";
 import type { ImageEngine, ImageEngineList } from "@/lib/types/images";
+import { cn } from "@/lib/utils";
 
 import { EngineBadges } from "./engine-badges";
 import { FallbackToggle } from "./fallback-toggle";
@@ -45,7 +47,7 @@ export function EngineSettingsForm({
   const t = useTranslations("images.settings");
   const tc = useTranslations("common");
   const te = useTranslations("errors");
-  const { engineLabel } = useEngineText();
+  const { engineLabel, creditsText } = useEngineText();
   const ids = useId();
   const byId = new Map(catalog.items.map((engine) => [engine.id, engine]));
 
@@ -53,7 +55,10 @@ export function EngineSettingsForm({
     settings.imageEnginesAllowed.filter((id) => byId.has(id)),
   );
   const [defaultEngine, setDefaultEngine] = useState<string>(() =>
-    isUsable(byId.get(settings.imageEngineDefault), settings.imageEnginesAllowed)
+    isUsable(
+      byId.get(settings.imageEngineDefault),
+      settings.imageEnginesAllowed,
+    )
       ? settings.imageEngineDefault
       : catalog.effectiveDefault,
   );
@@ -101,111 +106,154 @@ export function EngineSettingsForm({
     });
   }
 
+  const optionClass = (selected: boolean) =>
+    cn(
+      "flex cursor-pointer gap-3 rounded-lg border bg-card p-3 text-body text-neutral-fg1 transition-colors duration-150 ease-jr motion-reduce:transition-none",
+      selected
+        ? "border-primary outline-2 -outline-offset-3 outline-primary"
+        : "border-neutral-stroke2 hover:bg-subtle-hover",
+      disabled && "cursor-default",
+    );
+
+  const costPill = (engine: ImageEngine) =>
+    engine.estimate ? (
+      <span
+        className={badgeVariants({
+          appearance: "tint",
+          color: "neutral",
+          size: "lg",
+        })}
+      >
+        {t("costPill", { credits: creditsText(engine.estimate.credits) })}
+      </span>
+    ) : null;
+
   return (
-    <Card className="p-4 sm:p-5">
+    <form onSubmit={submit} className="flex flex-col gap-4">
       {catalog.settingsNotice ? (
-        <MessageBar intent="warning" layout="multiline" className="mb-4">
+        <MessageBar intent="warning" layout="multiline">
           {t(`notice.${catalog.settingsNotice}`)}
         </MessageBar>
       ) : null}
-      {demo ? (
-        <MessageBar intent="info" className="mb-4">
-          {t("demoNotice")}
-        </MessageBar>
-      ) : null}
-      {locked ? (
-        <MessageBar intent="info" className="mb-4">
-          {t("ownerOnly")}
-        </MessageBar>
-      ) : null}
-      <form onSubmit={submit} className="flex flex-col gap-5">
+      {demo ? <MessageBar intent="info">{t("demoNotice")}</MessageBar> : null}
+      {locked ? <MessageBar intent="info">{t("ownerOnly")}</MessageBar> : null}
+
+      <Card className="p-4 md:p-5">
         <fieldset className="flex flex-col gap-1">
-          <legend className="text-body font-semibold text-neutral-fg1">
+          <legend className="text-subtitle text-neutral-fg1">
             {t("defaultLabel")}
           </legend>
           <p className="text-caption text-neutral-fg3">{t("defaultHint")}</p>
-          <div className="mt-1 flex flex-col">
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {defaultChoices.map((engine) => {
               const id = `${ids}-default-${engine.id}`;
+              const selected = defaultEngine === engine.id;
               return (
                 <label
                   key={engine.id}
                   htmlFor={id}
-                  className="flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-1 text-body text-neutral-fg1 hover:bg-subtle-hover"
+                  className={optionClass(selected)}
                 >
                   <input
                     id={id}
                     type="radio"
                     name={`${ids}-default`}
                     value={engine.id}
-                    className="size-5 accent-primary focus-ring"
-                    checked={defaultEngine === engine.id}
+                    className="mt-0.5 size-5 shrink-0 accent-primary focus-ring"
+                    checked={selected}
                     disabled={disabled}
                     onChange={() => {
                       setSaved(false);
                       setDefaultEngine(engine.id);
                     }}
                   />
-                  <span>{engineLabel(engine.id, engine.labelKey)}</span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-2">
+                    <span className="font-semibold">
+                      {engineLabel(engine.id, engine.labelKey)}
+                    </span>
+                    <span className="flex flex-wrap gap-1.5">
+                      <EngineBadges speed={engine.speedBadge} badges={[]} />
+                      {costPill(engine)}
+                    </span>
+                  </span>
                 </label>
               );
             })}
           </div>
         </fieldset>
+      </Card>
 
+      <Card className="p-4 md:p-5">
         <fieldset className="flex flex-col gap-1">
-          <legend className="text-body font-semibold text-neutral-fg1">
+          <legend className="text-subtitle text-neutral-fg1">
             {t("allowedLabel")}
           </legend>
           <p className="text-caption text-neutral-fg3">{t("allowedHint")}</p>
-          <ul className="mt-1 flex flex-col divide-y divide-neutral-stroke2">
+          <ul className="mt-3 grid gap-2 lg:grid-cols-2">
             {catalog.items.map((engine) => {
               const id = `${ids}-allowed-${engine.id}`;
               const notesId = `${id}-notes`;
               const isDefault = engine.id === defaultEngine && defaultValid;
+              const checked = allowed.includes(engine.id);
               return (
-                <li key={engine.id} className="flex flex-col gap-2 py-2">
+                <li key={engine.id} className="flex">
                   <label
                     htmlFor={id}
-                    className="flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-1 text-body text-neutral-fg1 hover:bg-subtle-hover"
+                    className={cn(optionClass(checked), "w-full")}
                   >
                     <input
                       id={id}
                       type="checkbox"
-                      className="size-5 accent-primary focus-ring"
-                      checked={allowed.includes(engine.id)}
+                      className="mt-0.5 size-5 shrink-0 accent-primary focus-ring"
+                      checked={checked}
                       disabled={disabled}
                       aria-describedby={notesId}
-                      onChange={(e) => toggleAllowed(engine.id, e.target.checked)}
+                      onChange={(e) =>
+                        toggleAllowed(engine.id, e.target.checked)
+                      }
                     />
-                    <span className="flex-1 font-semibold">
-                      {engineLabel(engine.id, engine.labelKey)}
-                    </span>
-                    {isDefault ? (
-                      <span className="rounded-sm border border-primary px-1.5 text-caption text-brand-foreground">
-                        {t("isDefault")}
+                    <span className="flex min-w-0 flex-1 flex-col gap-2">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="flex-1 font-semibold">
+                          {engineLabel(engine.id, engine.labelKey)}
+                        </span>
+                        {isDefault ? (
+                          <span
+                            className={badgeVariants({
+                              appearance: "tint",
+                              color: "brand",
+                            })}
+                          >
+                            {t("isDefault")}
+                          </span>
+                        ) : null}
                       </span>
-                    ) : null}
+                      <span id={notesId} className="flex flex-col gap-2">
+                        <span className="flex flex-wrap gap-1.5">
+                          <EngineBadges
+                            speed={engine.speedBadge}
+                            badges={engine.capabilityBadges}
+                          />
+                          {costPill(engine)}
+                        </span>
+                        <span className="text-caption text-neutral-fg3">
+                          {t(`availability.${engine.availability}`)}
+                          {engine.parityStatus === "unmeasured"
+                            ? `. ${t("parity.unmeasured")}`
+                            : null}
+                        </span>
+                      </span>
+                    </span>
                   </label>
-                  <div id={notesId} className="flex flex-col gap-1.5 pl-9">
-                    <EngineBadges
-                      speed={engine.speedBadge}
-                      badges={engine.capabilityBadges}
-                    />
-                    <p className="text-caption text-neutral-fg2">
-                      {t(`availability.${engine.availability}`)}
-                      {engine.parityStatus === "unmeasured"
-                        ? `. ${t("parity.unmeasured")}`
-                        : null}
-                    </p>
-                  </div>
                 </li>
               );
             })}
           </ul>
         </fieldset>
+      </Card>
 
-        {catalog.autoFallbackPlatform ? (
+      {catalog.autoFallbackPlatform ? (
+        <Card className="p-4 md:p-5">
           <FallbackToggle
             checked={autoFallback}
             disabled={disabled}
@@ -214,27 +262,29 @@ export function EngineSettingsForm({
               setAutoFallback(checked);
             }}
           />
-        ) : null}
+        </Card>
+      ) : null}
 
-        {error ? (
-          <MessageBar intent="error" layout="multiline">
-            {localizeError(te, error)}
-          </MessageBar>
-        ) : null}
-        {saved ? <MessageBar intent="success">{t("saved")}</MessageBar> : null}
+      {error ? (
+        <MessageBar intent="error" layout="multiline">
+          {localizeError(te, error)}
+        </MessageBar>
+      ) : null}
+      {saved ? <MessageBar intent="success">{t("saved")}</MessageBar> : null}
 
-        {!locked ? (
+      {!locked ? (
+        <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 -mx-4 flex justify-end border-t border-neutral-stroke2 bg-card px-4 pt-4 pb-3 md:bottom-0 md:mx-0 md:rounded-lg md:border md:p-3">
           <Button
             type="submit"
             variant="primary"
             size="lg"
             disabled={pending || allowed.length === 0 || !defaultValid}
-            className="min-h-11 w-full sm:w-auto sm:self-start"
+            className="w-full md:w-auto"
           >
             {pending ? tc("saving") : tc("save")}
           </Button>
-        ) : null}
-      </form>
-    </Card>
+        </div>
+      ) : null}
+    </form>
   );
 }

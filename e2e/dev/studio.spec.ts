@@ -38,9 +38,20 @@ test("demo seller creates a promo, picks a candidate and sees the result", async
   await expect(page.getByRole("heading", { level: 1, name: id.studio.title })).toBeVisible();
   await expect(page.getByText(id.studio.noPromptNote)).toBeVisible();
 
-  // Product: the first ready product is preselected. Goal and channel.
+  // 017 wizard. Step 1 Product: the first ready product is preselected.
+  const next = page.getByRole("button", { name: id.studio.steps.next, exact: true });
+  await next.click();
+  // Step 2 Promo: goal and one channel (the preselected default channels are cleared first).
   await page.getByRole("radiogroup", { name: id.studio.goal.label }).getByText(id.studio.goals.promo, { exact: true }).click();
+  const picked = page
+    .getByRole("group", { name: id.studio.channels.label })
+    .locator("label")
+    .filter({ has: page.locator("input:checked") });
+  while ((await picked.count()) > 0) await picked.first().click();
   await page.getByText(GENERATIVE_CHANNEL, { exact: true }).click();
+  await next.click();
+  // Step 3 Style: claims sit under "More options".
+  await page.getByRole("button", { name: new RegExp(`^${id.studio.steps.moreOptions}`) }).click();
 
   const start = page.getByRole("button", { name: id.studio.start, exact: true });
 
@@ -148,7 +159,7 @@ test("listing pack shows previews with the safe zone and the approve-on-export n
   test.skip(!runId, "The studio run test did not start a run.");
 
   await page.goto(`/app/studio/runs/${runId}`);
-  const entry = page.getByRole("link", { name: id.listingPack.entry });
+  const entry = page.getByRole("link", { name: id.result.downloadPack, exact: true });
   await expect(entry).toBeVisible({ timeout: 60_000 });
   await entry.click();
 

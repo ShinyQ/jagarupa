@@ -27,7 +27,7 @@ export function FindingsList({
   const { findingNote } = useCampaignText();
   return (
     <section className={cn("flex flex-col gap-2", className)} aria-label={t("title")}>
-      <h3 className="text-body font-semibold text-neutral-fg1">{t("title")}</h3>
+      <h3 className="text-subtitle font-semibold text-neutral-fg1">{t("title")}</h3>
       {findings.length === 0 ? (
         <p className="text-caption text-neutral-fg3">{t("none")}</p>
       ) : (
@@ -35,12 +35,12 @@ export function FindingsList({
           {findings.map((finding, index) => (
             <li
               key={`${finding.ruleId}-${index}`}
-              className="flex items-start gap-2 rounded-sm border border-neutral-stroke2 bg-card px-2.5 py-2"
+              className="flex items-start gap-3 rounded-md bg-neutral-bg3 px-3 py-2.5"
             >
               <span
                 aria-hidden
                 className={cn(
-                  "mt-0.5 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-[2px] px-1 font-mono text-caption font-semibold",
+                  "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-caption font-semibold",
                   SEVERITY_TAG[finding.severity],
                 )}
               >

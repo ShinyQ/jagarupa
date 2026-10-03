@@ -2,13 +2,15 @@
 
 import { useState, useTransition } from "react";
 
-import { useTranslations } from "next-intl";
-
 import { FileJson, FileText } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
-import type { ActionErrorPayload, ActionResult } from "@/lib/actions/action-result";
+import type {
+  ActionErrorPayload,
+  ActionResult,
+} from "@/lib/actions/action-result";
 import { exportAudit } from "@/lib/actions/audit/audit.actions";
 import { localizeError } from "@/lib/i18n/error-message";
 import type { AuditExport, AuditExportFormat } from "@/lib/types/audit";
@@ -66,7 +68,9 @@ export function ExportButtons({
         const base = `jagarupa-audit-${approvalId}`;
         if (format === "json") {
           downloadBlob(
-            new Blob([JSON.stringify(result.data, null, 2)], { type: "application/json" }),
+            new Blob([JSON.stringify(result.data, null, 2)], {
+              type: "application/json",
+            }),
             `${base}.json`,
           );
         } else {
@@ -86,8 +90,7 @@ export function ExportButtons({
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <Button
           type="button"
-          variant="outline"
-          className="min-h-11"
+          variant="secondary"
           disabled={busy !== null}
           onClick={() => run("json")}
           data-testid="audit-export-json"
@@ -97,8 +100,7 @@ export function ExportButtons({
         </Button>
         <Button
           type="button"
-          variant="outline"
-          className="min-h-11"
+          variant="secondary"
           disabled={busy !== null}
           onClick={() => run("pdf")}
           data-testid="audit-export-pdf"
@@ -108,7 +110,9 @@ export function ExportButtons({
         </Button>
       </div>
       <p className="text-caption text-neutral-fg3">{t("disclaimer")}</p>
-      {error ? <MessageBar intent="error">{localizeError(te, error)}</MessageBar> : null}
+      {error ? (
+        <MessageBar intent="error">{localizeError(te, error)}</MessageBar>
+      ) : null}
       {failed ? <MessageBar intent="error">{t("failed")}</MessageBar> : null}
     </div>
   );

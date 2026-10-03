@@ -51,7 +51,7 @@ function CheckRow({
         <span
           aria-hidden
           className={cn(
-            "flex size-5 shrink-0 items-center justify-center rounded-[2px] border",
+            "flex size-5 shrink-0 items-center justify-center rounded-sm border",
             checked ? "border-primary bg-primary text-primary-foreground" : "border-neutral-fg3 bg-card",
           )}
         >

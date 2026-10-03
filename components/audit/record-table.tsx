@@ -1,17 +1,26 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import Link from "next/link";
+
+import { useTranslations } from "next-intl";
 
 import { DataTableShell } from "@/components/data/data-table-shell";
 import { PaginationBar } from "@/components/data/pagination-bar";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { badgeVariants } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { AUDIT_HREF } from "@/lib/nav/seller-menu";
 import { AUDIT_PAGE_SIZE, type AuditRecordSummary } from "@/lib/types/audit";
 
 import { useAuditText } from "./use-audit-text";
 
-/** Wide-screen audit record grid (Fluent DataGrid with page controls, FR-042). */
+/** Wide-screen audit record table with page controls (FR-042). */
 export default function RecordTable({
   items,
   page,
@@ -27,7 +36,8 @@ export default function RecordTable({
 }) {
   const t = useTranslations("audit");
   const text = useAuditText();
-  const approvers = (r: AuditRecordSummary) => (r.approvers ?? []).map((a) => a.name).join(", ");
+  const approvers = (r: AuditRecordSummary) =>
+    (r.approvers ?? []).map((a) => a.name).join(", ");
 
   return (
     <DataTableShell
@@ -38,8 +48,10 @@ export default function RecordTable({
           totalItems={total}
           onPageChange={onPageChange}
           labels={{
-            range: (from, to, count) => t("pagination.range", { from, to, total: count }),
-            page: (current, pages) => t("pagination.page", { page: current, pages }),
+            range: (from, to, count) =>
+              t("pagination.range", { from, to, total: count }),
+            page: (current, pages) =>
+              t("pagination.page", { page: current, pages }),
             previous: t("pagination.previous"),
             next: t("pagination.next"),
           }}
@@ -56,7 +68,9 @@ export default function RecordTable({
               <TableHead>{t("columns.channel")}</TableHead>
               <TableHead>{t("columns.sealedAt")}</TableHead>
               <TableHead>{t("columns.approvers")}</TableHead>
-              <TableHead className="text-right">{t("columns.majorCleared")}</TableHead>
+              <TableHead className="text-right">
+                {t("columns.majorCleared")}
+              </TableHead>
               <TableHead className="text-right">{t("columns.seq")}</TableHead>
             </TableRow>
           </TableHeader>
@@ -66,19 +80,43 @@ export default function RecordTable({
                 <TableCell className="max-w-64">
                   <Link
                     href={`${recordHrefBase}/${encodeURIComponent(r.recordId)}`}
-                    className="inline-flex min-h-11 max-w-full items-center rounded-sm font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
+                    className="inline-flex min-h-11 max-w-full items-center rounded-md font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
                   >
-                    <span className="truncate">{text.title(r.titleKey, r.titleParams)}</span>
+                    <span className="truncate">
+                      {text.title(r.titleKey, r.titleParams)}
+                    </span>
                   </Link>
                   {r.brandName ? (
-                    <span className="block truncate text-caption text-neutral-fg3">{r.brandName}</span>
+                    <span className="block truncate text-caption text-neutral-fg3">
+                      {r.brandName}
+                    </span>
                   ) : null}
+                  <span className="block truncate font-mono text-caption text-neutral-fg3">
+                    {r.recordId}
+                  </span>
                 </TableCell>
-                <TableCell className="text-neutral-fg2">{text.channelLabel(r.channelId)}</TableCell>
-                <TableCell className="whitespace-nowrap tabular-nums">{text.dateTime(r.sealedAt)}</TableCell>
-                <TableCell className="max-w-48 truncate text-neutral-fg2">{approvers(r)}</TableCell>
-                <TableCell className="text-right tabular-nums">{r.majorCleared ?? 0}</TableCell>
-                <TableCell className="text-right font-mono tabular-nums">{r.seq}</TableCell>
+                <TableCell>
+                  <span
+                    className={badgeVariants({
+                      appearance: "tint",
+                      color: "neutral",
+                    })}
+                  >
+                    {text.channelLabel(r.channelId)}
+                  </span>
+                </TableCell>
+                <TableCell className="whitespace-nowrap tabular-nums">
+                  {text.dateTime(r.sealedAt)}
+                </TableCell>
+                <TableCell className="max-w-48 truncate text-neutral-fg2">
+                  {approvers(r)}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {r.majorCleared ?? 0}
+                </TableCell>
+                <TableCell className="text-right font-mono tabular-nums">
+                  {r.seq}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

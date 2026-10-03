@@ -1,8 +1,14 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 
-import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -14,11 +20,14 @@ import {
   Languages,
   type LucideIcon,
   Moon,
+  Scale,
   Search,
   Settings,
   Sun,
+  UserRound,
   X,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { applyTheme } from "@/components/layout/theme-toggle";
 import {
@@ -31,10 +40,13 @@ import {
 import { setLocaleAction } from "@/lib/actions/preferences/preferences.actions";
 import { isLocale } from "@/lib/i18n/locale";
 import {
+  ACCOUNT_HREF,
   AUDIT_HREF,
   CAMPAIGNS_HREF,
   ENGINE_SETTINGS_HREF,
+  RULES_HREF,
   SELLER_MENU,
+  SHOP_SETTINGS_HREF,
 } from "@/lib/nav/seller-menu";
 import { cn } from "@/lib/utils";
 
@@ -60,6 +72,7 @@ export default function CommandPalette({
   const t = useTranslations("common.palette");
   const tNav = useTranslations("common.nav");
   const tAudit = useTranslations("audit");
+  const tAccount = useTranslations("seller.account");
   const tTheme = useTranslations("common.theme");
   const tLang = useTranslations("common.language");
   const rawLocale = useLocale();
@@ -101,11 +114,18 @@ export default function CommandPalette({
         run: go(CAMPAIGNS_HREF),
       },
       {
+        id: "nav-account",
+        group: "pages",
+        label: tNav("account"),
+        icon: UserRound,
+        run: go(ACCOUNT_HREF),
+      },
+      {
         id: "nav-settings",
         group: "pages",
         label: t("settings"),
         icon: Settings,
-        run: go("/app/settings"),
+        run: go(SHOP_SETTINGS_HREF),
       },
       {
         id: "nav-engines",
@@ -120,6 +140,13 @@ export default function CommandPalette({
         label: tAudit("nav"),
         icon: History,
         run: go(AUDIT_HREF),
+      },
+      {
+        id: "nav-rules",
+        group: "pages",
+        label: tAccount("rulesLink"),
+        icon: Scale,
+        run: go(RULES_HREF),
       },
       {
         id: "action-language",
@@ -145,7 +172,18 @@ export default function CommandPalette({
         },
       },
     ];
-  }, [isDark, onOpenChange, rawLocale, router, t, tAudit, tLang, tNav, tTheme]);
+  }, [
+    isDark,
+    onOpenChange,
+    rawLocale,
+    router,
+    t,
+    tAccount,
+    tAudit,
+    tLang,
+    tNav,
+    tTheme,
+  ]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase();
@@ -193,7 +231,7 @@ export default function CommandPalette({
       <DialogPortal>
         <DialogOverlay />
         <DialogPrimitive.Content
-          className="fixed top-[12vh] left-1/2 z-50 flex max-h-[70dvh] w-[calc(100%-2rem)] max-w-[560px] -translate-x-1/2 flex-col overflow-hidden rounded-lg border border-border-strong bg-popover text-popover-foreground outline-hidden"
+          className="fixed top-[12vh] left-1/2 z-50 flex max-h-[70dvh] w-[calc(100%-2rem)] max-w-[560px] -translate-x-1/2 flex-col overflow-hidden rounded-2xl border border-border-strong bg-popover text-popover-foreground outline-hidden"
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             document.getElementById(`${ids}-input`)?.focus();
@@ -206,7 +244,7 @@ export default function CommandPalette({
           <div className="flex items-center gap-2 border-b border-neutral-stroke2 px-3">
             <Search
               aria-hidden
-              strokeWidth={1.5}
+              strokeWidth={1.75}
               className="size-5 shrink-0 text-neutral-fg3"
             />
             <input
@@ -232,9 +270,9 @@ export default function CommandPalette({
             />
             <DialogPrimitive.Close
               aria-label={t("close")}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-sm text-neutral-fg2 outline-hidden focus-ring hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-neutral-fg2 outline-hidden focus-ring hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed"
             >
-              <X aria-hidden strokeWidth={1.5} className="size-5" />
+              <X aria-hidden strokeWidth={1.75} className="size-5" />
             </DialogPrimitive.Close>
           </div>
 
@@ -248,7 +286,7 @@ export default function CommandPalette({
               id={listId}
               role="listbox"
               aria-label={t("resultsLabel")}
-              className="scrollbar-thin overflow-y-auto p-1"
+              className="scrollbar-thin overflow-y-auto p-2"
             >
               {groups.map((group) => {
                 const items = filtered
@@ -278,15 +316,15 @@ export default function CommandPalette({
                             onMouseMove={() => setActive(index)}
                             onClick={() => entry.run()}
                             className={cn(
-                              "flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 text-body transition-colors duration-100 ease-fluent motion-reduce:transition-none",
+                              "flex h-11 cursor-pointer items-center gap-3 rounded-md px-3 text-body transition-colors duration-150 ease-jr motion-reduce:transition-none",
                               selected
-                                ? "bg-nav-active-bg font-semibold text-nav-active-fg outline-2 -outline-offset-2 outline-nav-active-bar"
+                                ? "bg-brand-subtle font-semibold text-brand-subtle-foreground"
                                 : "text-neutral-fg1",
                             )}
                           >
                             <Icon
                               aria-hidden
-                              strokeWidth={1.5}
+                              strokeWidth={1.75}
                               className="size-5 shrink-0"
                             />
                             <span className="min-w-0 flex-1 truncate">
@@ -295,8 +333,8 @@ export default function CommandPalette({
                             {selected ? (
                               <CornerDownLeft
                                 aria-hidden
-                                strokeWidth={1.5}
-                                className="size-4 shrink-0 text-neutral-fg3"
+                                strokeWidth={1.75}
+                                className="size-4 shrink-0"
                               />
                             ) : null}
                           </li>

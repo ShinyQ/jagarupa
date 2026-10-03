@@ -64,7 +64,9 @@ export function EnginePicker({
       null,
   );
   const [allowFallback, setAllowFallback] = useState(catalog.autoFallback);
-  const [planEstimates, setPlanEstimates] = useState<PlanEstimates | null>(null);
+  const [planEstimates, setPlanEstimates] = useState<PlanEstimates | null>(
+    null,
+  );
 
   const external = estimates !== undefined;
   const planKey = !external && plan ? JSON.stringify(plan) : null;
@@ -76,9 +78,14 @@ export function EnginePicker({
     if (planKey === null) return;
     let cancelled = false;
     const timer = setTimeout(async () => {
-      const result = await estimateRenderPlan(JSON.parse(planKey) as RenderPlanInput);
+      const result = await estimateRenderPlan(
+        JSON.parse(planKey) as RenderPlanInput,
+      );
       if (cancelled) return;
-      setPlanEstimates({ key: planKey, items: result.ok ? result.data.items : null });
+      setPlanEstimates({
+        key: planKey,
+        items: result.ok ? result.data.items : null,
+      });
     }, ESTIMATE_DEBOUNCE_MS);
     return () => {
       cancelled = true;
@@ -88,7 +95,9 @@ export function EnginePicker({
 
   function estimateFor(id: string): CostEstimate | null {
     if (external) {
-      return loading ? null : (estimates?.find((item) => item.engineId === id) ?? null);
+      return loading
+        ? null
+        : (estimates?.find((item) => item.engineId === id) ?? null);
     }
     if (planKey === null) {
       return catalog.items.find((engine) => engine.id === id)?.estimate ?? null;
@@ -112,13 +121,15 @@ export function EnginePicker({
     canStart,
   ]);
   useEffect(() => {
-    const [imageEngine, fallback, estimate, start] = JSON.parse(selectionKey) as [
-      string | null,
-      boolean,
-      CostEstimate | null,
-      boolean,
-    ];
-    onChangeRef.current?.({ imageEngine, allowFallback: fallback, estimate, canStart: start });
+    const [imageEngine, fallback, estimate, start] = JSON.parse(
+      selectionKey,
+    ) as [string | null, boolean, CostEstimate | null, boolean];
+    onChangeRef.current?.({
+      imageEngine,
+      allowFallback: fallback,
+      estimate,
+      canStart: start,
+    });
   }, [selectionKey]);
 
   if (selectable.length === 0) {
@@ -131,7 +142,10 @@ export function EnginePicker({
 
   return (
     <div className={cn("flex flex-col gap-4", className)}>
-      <fieldset className="flex flex-col gap-2" aria-describedby={`${ids}-hint`}>
+      <fieldset
+        className="flex flex-col gap-2"
+        aria-describedby={`${ids}-hint`}
+      >
         <legend className="text-body font-semibold text-neutral-fg1">
           {t("picker.label")}
         </legend>

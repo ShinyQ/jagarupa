@@ -1,7 +1,7 @@
-import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { ArrowLeft } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { EngineProbeLauncher } from "@/components/images/engine-probe-launcher";
 import { EngineSettingsForm } from "@/components/images/engine-settings-form";
@@ -32,9 +32,9 @@ export default async function EngineSettingsPage() {
       <div className="pt-3">
         <Link
           href={SHOP_SETTINGS_HREF}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
+          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover motion-reduce:transition-none"
         >
-          <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
+          <ArrowLeft aria-hidden strokeWidth={1.75} className="size-[18px]" />
           {tSettings("title")}
         </Link>
       </div>
@@ -44,7 +44,7 @@ export default async function EngineSettingsPage() {
         className="pt-1 md:pt-1"
       />
       {ctx.ok && catalog.ok ? (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-8">
           <EngineSettingsForm
             catalog={catalog.data}
             settings={ctx.data.tenant.settings}
@@ -52,7 +52,7 @@ export default async function EngineSettingsPage() {
             demo={ctx.data.demo}
           />
           <section aria-labelledby="engine-probe-heading">
-            <Card className="p-4 sm:p-5">
+            <Card className="p-4 md:p-5">
               <h2
                 id="engine-probe-heading"
                 className="text-subtitle font-semibold text-neutral-fg1"

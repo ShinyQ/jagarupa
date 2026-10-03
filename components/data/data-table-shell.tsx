@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /*
-  Fluent 2 DataGrid container: a card with an optional title row, a command
-  bar row (toolbar left, actions + search right), the grid itself and a
-  footer (usually PaginationBar).
+  JagaRupa data table container: a white card (16px radius, 1px warm line)
+  with an optional title row, a command bar row (toolbar left, actions +
+  search right), the table itself and a footer (usually PaginationBar).
 */
 
 export type DataTableShellProps = {
@@ -93,8 +93,8 @@ export function DataTableToolbar({
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 border-b border-neutral-stroke2 px-4 pt-3 pb-2",
-        !hasCommands && "pb-3",
+        "flex flex-col gap-3 border-b border-neutral-stroke2 px-4 pt-4 pb-3 md:px-5",
+        !hasCommands && "pb-4",
         className,
       )}
     >
@@ -107,13 +107,13 @@ export function DataTableToolbar({
               </h3>
             ) : null}
             {description ? (
-              <p className="truncate text-caption text-neutral-fg3">
+              <p className="mt-0.5 truncate text-caption text-neutral-fg3">
                 {description}
               </p>
             ) : null}
           </div>
           {headerActions || (inlineCommands && (actions || search)) ? (
-            <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
               {headerActions}
               {inlineCommands ? actions : null}
               {inlineCommands && search ? (
@@ -126,14 +126,14 @@ export function DataTableToolbar({
       {hasCommands ? (
         <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           {children ? (
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
               {children}
             </div>
           ) : (
             <div className="hidden flex-1 sm:block" />
           )}
           {actions || search ? (
-            <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:justify-end">
+            <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
               {actions}
               {search ? (
                 <div className="w-full sm:w-56 [&>*]:w-full">{search}</div>
@@ -166,7 +166,7 @@ export type DataTableSkeletonProps = {
   className?: string;
 };
 
-/** Shimmer placeholder rows sized like the Table primitive (44px rows), for loading states. */
+/** Pulsing placeholder rows sized like the Table primitive (40px header, 48px rows), for loading states. */
 export function DataTableSkeleton({
   rows = 6,
   columns = 4,
@@ -176,23 +176,23 @@ export function DataTableSkeleton({
     <div
       role="status"
       aria-label="Loading"
-      className={cn("divide-y divide-hairline", className)}
+      className={cn("divide-y divide-neutral-stroke2", className)}
     >
-      <div className="flex h-11 items-center gap-6 bg-neutral-bg3 px-3 dark:bg-neutral-bg6">
+      <div className="flex h-10 items-center gap-6 bg-neutral-bg3 px-3">
         {Array.from({ length: columns }, (_, c) => (
           <div
             key={c}
-            className="h-3 flex-1 skeleton-shimmer rounded-sm"
+            className="h-3 flex-1 shimmer rounded-full bg-neutral-bg5"
             style={{ maxWidth: c === 0 ? 160 : 96 }}
           />
         ))}
       </div>
       {Array.from({ length: rows }, (_, r) => (
-        <div key={r} className="flex h-11 items-center gap-6 px-3">
+        <div key={r} className="flex h-12 items-center gap-6 px-3">
           {Array.from({ length: columns }, (_, c) => (
             <div
               key={c}
-              className="h-3 flex-1 skeleton-shimmer rounded-sm"
+              className="h-3 flex-1 shimmer rounded-full bg-neutral-bg4"
               style={{
                 maxWidth:
                   c === 0

@@ -1,8 +1,10 @@
 import { getTranslations } from "next-intl/server";
 
+import { Lock, Share2, ShieldCheck } from "lucide-react";
+
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { BrandMark } from "@/components/seller/brand-mark";
+import { BrandLockup } from "@/components/seller/brand-mark";
 import { MessageBar } from "@/components/ui/message-bar";
 import { isEntraConfigured } from "@/lib/auth/entra";
 import { isPasswordLoginEnabled } from "@/lib/auth/password";
@@ -41,7 +43,6 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string | string[] }>;
 }) {
   const t = await getTranslations("auth");
-  const tc = await getTranslations("common");
   const { error } = await searchParams;
   const errorKey =
     typeof error === "string"
@@ -52,86 +53,121 @@ export default async function LoginPage({
   const demoEnabled = isDemoLoginEnabled();
   const entraEnabled = isEntraConfigured();
   const passwordEnabled = isPasswordLoginEnabled();
-  const divider = (
-    <div className="flex items-center gap-3 text-caption text-neutral-fg3">
-      <span aria-hidden className="h-px flex-1 bg-neutral-stroke2" />
-      {t("login.or")}
-      <span aria-hidden className="h-px flex-1 bg-neutral-stroke2" />
-    </div>
-  );
+  const proofs = [
+    { icon: Lock, label: t("login.panel.proofPixels") },
+    { icon: ShieldCheck, label: t("login.panel.proofRules") },
+    { icon: Share2, label: t("login.panel.proofShare") },
+  ];
 
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas text-neutral-fg1">
-      <div className="flex items-center justify-end gap-2 px-3 py-2">
-        <LanguageToggle />
-        <ThemeToggle appearance="subtle" />
-      </div>
-      <main className="flex flex-1 items-start justify-center px-4 pt-4 pb-10 sm:items-center sm:pt-0">
-        <div className="w-full max-w-[420px] rounded-lg border border-neutral-stroke2 bg-card p-6 motion-safe:animate-login-enter sm:p-8">
-          <div className="flex items-center gap-2">
-            <BrandMark />
-            <span className="text-subtitle font-semibold">
-              {tc("appName")}
-            </span>
-          </div>
-          <h1 className="mt-6 text-title2 font-semibold">
-            {t("login.title")}
-          </h1>
-          <p className="mt-1 text-body text-neutral-fg2">
-            {t("login.subtitle")}
+    <div className="flex min-h-dvh flex-col bg-card text-neutral-fg1 md:flex-row">
+      {/* Clay promise panel: compact block on mobile, 55% column from md. */}
+      <section
+        aria-labelledby="login-promise"
+        className="flex flex-col gap-6 bg-login-panel-bg px-5 pt-5 pb-7 text-login-panel-fg sm:px-8 md:w-[55%] md:shrink-0 md:justify-between md:gap-12 md:px-12 md:py-10 lg:px-16 lg:py-14"
+      >
+        <BrandLockup
+          className="text-login-panel-fg"
+          markClassName="rounded-[9px] outline-1 outline-login-panel-stroke"
+        />
+        <div className="flex max-w-xl flex-col gap-4 md:gap-5">
+          <h2
+            id="login-promise"
+            className="text-title1 break-words md:text-large-title"
+          >
+            {t("login.panel.headline")}
+          </h2>
+          <p className="hidden text-subtitle font-semibold md:block">
+            {t("login.panel.body")}
           </p>
-
-          {errorKey ? (
-            <MessageBar intent="error" className="mt-4">
-              {t(`loginErrors.${errorKey}`)}
-            </MessageBar>
-          ) : null}
-
-          <div className="mt-6 flex flex-col gap-3">
-            {entraEnabled ? (
-              <MicrosoftSignInLink label={t("login.microsoft")} />
-            ) : (
-              <MessageBar intent="info">
-                {t("login.microsoftUnavailable")}
-              </MessageBar>
-            )}
-
-            {passwordEnabled ? (
-              <>
-                {divider}
-                <PasswordSignInForm
-                  labels={{
-                    title: t("login.passwordTitle"),
-                    email: t("login.email"),
-                    password: t("login.password"),
-                    submit: t("login.passwordSubmit"),
-                    pending: t("login.signingIn"),
-                    hint: t("login.passwordHint"),
-                  }}
-                />
-              </>
-            ) : null}
-
-            {demoEnabled ? (
-              <>
-                {divider}
-                <DemoSignInButton
-                  label={t("login.demo")}
-                  pendingLabel={t("login.signingIn")}
-                  variant={passwordEnabled ? "outline" : "primary"}
-                />
-                <p className="text-caption text-neutral-fg2">
-                  {t("login.demoHint")}
-                </p>
-              </>
-            ) : null}
-          </div>
-
-          <p className="mt-6 border-t border-neutral-stroke2 pt-4 text-caption text-neutral-fg3">
-            {t("login.processingNotice")}
-          </p>
+          <ul
+            aria-label={t("login.panel.proofLabel")}
+            className="mt-2 hidden flex-wrap gap-2 md:flex"
+          >
+            {proofs.map(({ icon: Icon, label }) => (
+              <li
+                key={label}
+                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-clay-700 px-4 text-subtitle font-semibold"
+              >
+                <Icon aria-hidden className="size-[18px] stroke-[1.75]" />
+                {label}
+              </li>
+            ))}
+          </ul>
         </div>
-      </main>
+      </section>
+
+      <div className="flex min-w-0 flex-1 flex-col bg-card">
+        <div className="flex items-center justify-end gap-2 px-3 py-2">
+          <LanguageToggle />
+          <ThemeToggle appearance="subtle" />
+        </div>
+        <main className="flex flex-1 justify-center px-5 pt-2 pb-10 sm:px-8 md:items-center md:pt-0">
+          <div className="w-full max-w-sm motion-safe:animate-login-enter">
+            <h1 className="text-title2 text-neutral-fg1">
+              {t("login.heading")}
+            </h1>
+            <p className="mt-1 text-body text-neutral-fg2">
+              {t("login.subtitle")}
+            </p>
+
+            {errorKey ? (
+              <MessageBar intent="error" className="mt-5">
+                {t(`loginErrors.${errorKey}`)}
+              </MessageBar>
+            ) : null}
+
+            <div className="mt-6 flex flex-col gap-4">
+              {passwordEnabled ? (
+                <>
+                  <PasswordSignInForm
+                    labels={{
+                      title: t("login.passwordTitle"),
+                      email: t("login.email"),
+                      password: t("login.password"),
+                      submit: t("login.passwordSubmit"),
+                      pending: t("login.signingIn"),
+                      hint: t("login.passwordHint"),
+                    }}
+                  />
+                  <div className="flex items-center gap-3 text-caption text-neutral-fg3">
+                    <span aria-hidden className="h-px flex-1 bg-neutral-stroke2" />
+                    {t("login.or")}
+                    <span aria-hidden className="h-px flex-1 bg-neutral-stroke2" />
+                  </div>
+                </>
+              ) : null}
+
+              {entraEnabled ? (
+                <MicrosoftSignInLink label={t("login.microsoft")} />
+              ) : (
+                <MessageBar intent="info">
+                  {t("login.microsoftUnavailable")}
+                </MessageBar>
+              )}
+
+              {demoEnabled ? (
+                <div className="flex flex-col gap-1">
+                  <DemoSignInButton
+                    label={t("login.demo")}
+                    pendingLabel={t("login.signingIn")}
+                    variant={
+                      passwordEnabled || entraEnabled ? "subtle" : "primary"
+                    }
+                  />
+                  <p className="text-center text-caption text-neutral-fg2">
+                    {t("login.demoHint")}
+                  </p>
+                </div>
+              ) : null}
+            </div>
+
+            <p className="mt-8 border-t border-neutral-stroke2 pt-4 text-caption text-neutral-fg3">
+              {t("login.processingNotice")}
+            </p>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

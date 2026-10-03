@@ -5,7 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
-import { Lock, Plus, Unlock, Upload, Wand2 } from "lucide-react";
+import { ImagePlus, Lock, Plus, Unlock, Upload } from "lucide-react";
 
 import {
   AlertDialog,
@@ -17,6 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { denseTable, opsField, opsLabel } from "@/components/ops/dense";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -47,8 +48,7 @@ import { useAppLocale } from "./use-app-locale";
 const ARMS: readonly StudyArm[] = ["jagarupa", "raw", "canva"];
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
-const fieldClass =
-  "min-h-11 w-full rounded-sm border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong disabled:bg-neutral-bg3";
+const fieldClass = opsField;
 
 /** Draft a new study from a completed full-suite eval run (FR-051). */
 export function StudyCreateForm({ sources }: { sources: EvalRunRow[] }) {
@@ -78,10 +78,10 @@ export function StudyCreateForm({ sources }: { sources: EvalRunRow[] }) {
 
   return (
     <Card>
-      <form onSubmit={submit} className="flex flex-col gap-3 p-4">
-        <h2 className="text-subtitle font-semibold text-neutral-fg1">{t("title")}</h2>
+      <form onSubmit={submit} className="flex flex-col gap-3 p-4 md:p-5">
+        <h2 className="text-subtitle text-neutral-fg1">{t("title")}</h2>
         <div className="flex flex-col gap-1">
-          <label htmlFor={`${ids}-title`} className="text-body font-semibold text-neutral-fg1">
+          <label htmlFor={`${ids}-title`} className={opsLabel}>
             {t("name")}
           </label>
           <input
@@ -95,11 +95,11 @@ export function StudyCreateForm({ sources }: { sources: EvalRunRow[] }) {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor={`${ids}-source`} className="text-body font-semibold text-neutral-fg1">
+          <label htmlFor={`${ids}-source`} className={opsLabel}>
             {t("source")}
           </label>
           {sources.length === 0 ? (
-            <p className="text-body text-neutral-fg3">{t("sourceNone")}</p>
+            <p className="text-[14px] leading-5 text-neutral-fg3">{t("sourceNone")}</p>
           ) : (
             <select
               id={`${ids}-source`}
@@ -119,7 +119,7 @@ export function StudyCreateForm({ sources }: { sources: EvalRunRow[] }) {
         <Button
           type="submit"
           variant="primary"
-          className="min-h-11 self-start"
+          className="self-start"
           disabled={pending || !title.trim() || !source}
         >
           <Plus aria-hidden />
@@ -164,9 +164,9 @@ function CanvaUpload({ studyId, briefId, onDone }: { studyId: string; briefId: s
   return (
     <label
       htmlFor={inputId}
-      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-sm border border-neutral-stroke1 bg-card px-2 text-caption font-semibold text-neutral-fg1 outline-hidden focus-within:outline-2 hover:bg-subtle-hover"
+      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md bg-neutral-bg3 px-3 text-caption font-semibold text-neutral-fg1 transition-colors duration-150 ease-jr has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[hsl(var(--focus-stroke-inner))] hover:bg-neutral-bg4 motion-reduce:transition-none pointer-fine:min-h-8"
     >
-      <Upload aria-hidden className="size-3.5" strokeWidth={1.5} />
+      <Upload aria-hidden className="size-4" strokeWidth={1.75} />
       {busy ? t("uploading") : t("uploadCanva", { brief: briefId })}
       <input
         id={inputId}
@@ -209,10 +209,10 @@ export function StudyEditor({ study }: { study: StudyDoc }) {
 
   return (
     <Card>
-      <div className="flex flex-col gap-3 p-4">
+      <div className="flex flex-col gap-3 p-4 md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-subtitle font-semibold text-neutral-fg1">{t("editor.stimuli")}</h2>
+            <h2 className="text-subtitle text-neutral-fg1">{t("editor.stimuli")}</h2>
             <p className="text-caption text-neutral-fg3">{t("editor.stimuliHint")}</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -221,17 +221,15 @@ export function StudyEditor({ study }: { study: StudyDoc }) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="min-h-11"
                   disabled={pending}
                   onClick={() => run(() => generateRawBaseline(study.studyId))}
                 >
-                  <Wand2 aria-hidden />
+                  <ImagePlus aria-hidden />
                   {pending ? t("editor.generating") : t("editor.generateRaw")}
                 </Button>
                 <Button
                   type="button"
                   variant="primary"
-                  className="min-h-11"
                   disabled={pending}
                   onClick={() => run(() => openStudy(study.studyId))}
                 >
@@ -244,7 +242,6 @@ export function StudyEditor({ study }: { study: StudyDoc }) {
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11"
                 disabled={pending}
                 onClick={() => setConfirmClose(true)}
               >
@@ -261,8 +258,8 @@ export function StudyEditor({ study }: { study: StudyDoc }) {
         ) : null}
         {error ? <MessageBar intent="error">{localizeError(te, error)}</MessageBar> : null}
 
-        <div className="scrollbar-thin overflow-x-auto">
-          <Table>
+        <div className="-mx-4 scrollbar-thin overflow-x-auto border-t border-neutral-stroke2 md:-mx-5">
+          <Table className="text-[14px] leading-5">
             <TableHeader>
               <TableRow>
                 <TableHead>{t("editor.colBrief")}</TableHead>
@@ -274,21 +271,21 @@ export function StudyEditor({ study }: { study: StudyDoc }) {
             <TableBody>
               {study.briefs.map((brief) => (
                 <TableRow key={brief.briefId}>
-                  <TableCell className="font-mono">{brief.briefId}</TableCell>
+                  <TableCell className="align-top font-mono text-[13px]">{brief.briefId}</TableCell>
                   {ARMS.map((arm) => {
                     const stimulus = brief.stimuli.find((s) => s.armId === arm);
                     return (
-                      <TableCell key={arm}>
+                      <TableCell key={arm} className="align-top">
                         <div className="flex flex-col items-start gap-1.5 py-1">
                           {stimulus ? (
                             <EvalThumb
                               src={stimulus.url}
                               alt={t("editor.stimulusAlt", { arm: t(`arm.${arm}`), brief: brief.briefId })}
                               fallbackLabel={t("editor.stimulusAlt", { arm: t(`arm.${arm}`), brief: brief.briefId })}
-                              className="size-20"
+                              className="size-24 md:size-28"
                             />
                           ) : (
-                            <Badge appearance="outline" color="warning">
+                            <Badge appearance="tint" color="warning">
                               {t("editor.missing")}
                             </Badge>
                           )}
@@ -349,44 +346,44 @@ export function StudyResultsPanel({ study }: { study: StudyDoc }) {
 
   return (
     <Card>
-      <div className="flex flex-col gap-3 p-4">
+      <div className="flex flex-col gap-3 p-4 md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-subtitle font-semibold text-neutral-fg1">{t("results.title")}</h2>
+          <h2 className="text-subtitle text-neutral-fg1">{t("results.title")}</h2>
           {r ? (
-            <Badge appearance="tint" color={r.sufficient ? "success" : "warning"}>
+            <Badge appearance="tint" color={r.sufficient ? "success" : "warning"} dot>
               {r.sufficient ? t("list.sufficient") : t("list.insufficient")}
             </Badge>
           ) : null}
         </div>
         {!r ? (
-          <p className="text-body text-neutral-fg3">{t("results.none")}</p>
+          <p className="text-[14px] leading-5 text-neutral-fg3">{t("results.none")}</p>
         ) : (
           <>
-            <p className="text-body text-neutral-fg2">{t("results.raters", { count: r.raters })}</p>
+            <p className="metric text-[14px] leading-5 text-neutral-fg2">{t("results.raters", { count: r.raters })}</p>
             {!r.sufficient ? (
               <MessageBar intent="warning">{t("results.insufficient", { min: study.minRaters })}</MessageBar>
             ) : null}
-            <div className="scrollbar-thin overflow-x-auto">
-              <Table>
+            <div className="-mx-4 scrollbar-thin overflow-x-auto border-y border-neutral-stroke2 md:-mx-5">
+              <Table className={denseTable}>
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("results.colPair")}</TableHead>
-                    <TableHead>{t("results.colWins")}</TableHead>
-                    <TableHead>{t("results.colLosses")}</TableHead>
-                    <TableHead>{t("results.colTies")}</TableHead>
-                    <TableHead>{t("results.colWinRate")}</TableHead>
-                    <TableHead>{t("results.colCi")}</TableHead>
+                    <TableHead className="text-right">{t("results.colWins")}</TableHead>
+                    <TableHead className="text-right">{t("results.colLosses")}</TableHead>
+                    <TableHead className="text-right">{t("results.colTies")}</TableHead>
+                    <TableHead className="text-right">{t("results.colWinRate")}</TableHead>
+                    <TableHead className="text-right">{t("results.colCi")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {r.abTests.map((row) => (
                     <TableRow key={row.pair}>
                       <TableCell>{t(`results.pair.${row.pair}`)}</TableCell>
-                      <TableCell className="metric">{row.wins}</TableCell>
-                      <TableCell className="metric">{row.losses}</TableCell>
-                      <TableCell className="metric">{row.ties}</TableCell>
-                      <TableCell className="metric">{share(row.winRate)}</TableCell>
-                      <TableCell className="metric whitespace-nowrap">
+                      <TableCell className="text-right">{row.wins}</TableCell>
+                      <TableCell className="text-right">{row.losses}</TableCell>
+                      <TableCell className="text-right">{row.ties}</TableCell>
+                      <TableCell className="text-right font-semibold">{share(row.winRate)}</TableCell>
+                      <TableCell className="text-right whitespace-nowrap text-neutral-fg2">
                         {t("results.ciValue", { low: share(row.ciLow), high: share(row.ciHigh) })}
                       </TableCell>
                     </TableRow>
@@ -396,8 +393,8 @@ export function StudyResultsPanel({ study }: { study: StudyDoc }) {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <h3 className="text-body font-semibold text-neutral-fg1">{t("results.ranking")}</h3>
-                <ol className="mt-1 flex flex-col gap-0.5 text-body text-neutral-fg2">
+                <h3 className="text-caption font-semibold text-neutral-fg3">{t("results.ranking")}</h3>
+                <ol className="mt-1 flex flex-col gap-0.5 text-[14px] leading-5 text-neutral-fg1">
                   {[...r.bradleyTerry]
                     .sort((a, b) => a.rank - b.rank)
                     .map((row) => (
@@ -409,8 +406,8 @@ export function StudyResultsPanel({ study }: { study: StudyDoc }) {
                 </ol>
               </div>
               <div>
-                <h3 className="text-body font-semibold text-neutral-fg1">{t("results.looksAi")}</h3>
-                <ul className="mt-1 flex flex-col gap-0.5 text-body text-neutral-fg2">
+                <h3 className="text-caption font-semibold text-neutral-fg3">{t("results.looksAi")}</h3>
+                <ul className="mt-1 flex flex-col gap-0.5 metric text-[14px] leading-5 text-neutral-fg1">
                   {r.detectability.map((row) => (
                     <li key={row.armId}>
                       {t("results.looksAiValue", {

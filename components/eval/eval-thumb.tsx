@@ -24,7 +24,7 @@ export function EvalThumb({
   return (
     <div
       className={cn(
-        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-neutral-stroke2 bg-neutral-bg3",
+        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-neutral-bg3",
         className,
       )}
     >
@@ -40,7 +40,7 @@ export function EvalThumb({
         />
       ) : (
         <span role="img" aria-label={fallbackLabel} className="text-neutral-fg3">
-          <ImageIcon aria-hidden strokeWidth={1.5} className="size-5" />
+          <ImageIcon aria-hidden strokeWidth={1.75} className="size-5" />
         </span>
       )}
     </div>

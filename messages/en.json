@@ -27,12 +27,22 @@
     "nav": {
       "label": "Main navigation",
       "home": "Home",
-      "runs": "Runs",
+      "runs": "History",
       "account": "Account",
       "library": "Library",
       "brand": "Brand",
       "studio": "Create promo",
-      "campaigns": "Campaigns"
+      "campaigns": "Campaigns",
+      "create": "Create",
+      "accountMenu": "Account menu",
+      "openAccount": "Open account menu",
+      "shop": "Shop",
+      "settings": "Settings"
+    },
+    "shell": {
+      "opsTag": "OPS",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
     },
     "notFound": {
       "code": "Error 404",
@@ -82,7 +92,16 @@
       "email": "Email",
       "password": "Password",
       "passwordSubmit": "Sign in",
-      "passwordHint": "For accounts prepared by the JagaRupa team only. There is no sign-up here."
+      "passwordHint": "For accounts prepared by the JagaRupa team only. There is no sign-up here.",
+      "heading": "Sign in",
+      "panel": {
+        "headline": "Your product photos, ready to sell.",
+        "body": "JagaRupa turns your real product photos into Shopee and WhatsApp packs, checked against BPOM, halal and marketplace rules before you share them.",
+        "proofLabel": "What you get",
+        "proofPixels": "Real product, pixel-locked",
+        "proofRules": "Rules checked",
+        "proofShare": "Share to WhatsApp"
+      }
     },
     "loginErrors": {
       "generic": "Sign-in failed. Please try again.",
@@ -112,11 +131,32 @@
     "home": {
       "title": "Home",
       "greeting": "Hi, {name}",
-      "recentRuns": "Recent runs",
+      "recentRuns": "Recent results",
       "viewAll": "View all",
       "emptyRunsTitle": "No runs yet",
       "emptyRunsBody": "Start a self-test above to see how JagaRupa works.",
-      "runsError": "Runs could not be loaded."
+      "runsError": "Runs could not be loaded.",
+      "creditsLabel": "Credits",
+      "heldLabel": "Held by running work",
+      "continueTitle": "Continue",
+      "continueAction": "Open",
+      "checklistTitle": "Get started",
+      "checklistBody": "Three steps to your first promo.",
+      "checklistStep": "Step {n} of {total}",
+      "checklist": {
+        "photos": {
+          "title": "Upload product photos",
+          "body": "Use the photos you already have."
+        },
+        "brand": {
+          "title": "Set up your brand kit",
+          "body": "Colors, logo and tone in a few taps."
+        },
+        "promo": {
+          "title": "Make your first promo",
+          "body": "Pick a product and the occasion."
+        }
+      }
     },
     "account": {
       "title": "Account",
@@ -141,7 +181,16 @@
       "auditLink": "Audit history",
       "auditHint": "Proof of checks and approval for every asset",
       "healthLink": "Brand health",
-      "healthHint": "Compliance, cost and eval results for your shop"
+      "healthHint": "Compliance, cost and eval results for your shop",
+      "role": "Role",
+      "roles": {
+        "owner": "Owner"
+      },
+      "groups": {
+        "shop": "Shop",
+        "trust": "Checks and proof",
+        "ops": "Operations"
+      }
     },
     "shell": {
       "loadErrorTitle": "Your shop could not be loaded",
@@ -149,11 +198,11 @@
     }
   },
   "runs": {
-    "title": "Runs",
-    "description": "Every run started in your shop.",
-    "emptyTitle": "No runs yet",
-    "emptyBody": "Runs you start will show up here.",
-    "loadError": "Runs could not be loaded.",
+    "title": "History",
+    "description": "Everything you have made or run in your shop.",
+    "emptyTitle": "Nothing here yet",
+    "emptyBody": "Promos and other work you start will show up here.",
+    "loadError": "History could not be loaded.",
     "startedAt": "Created {time}",
     "open": "Open {kind} details",
     "state": {
@@ -190,7 +239,7 @@
     },
     "detail": {
       "title": "Run details",
-      "back": "All runs",
+      "back": "History",
       "runId": "Run ID",
       "eventCount": "{count, plural, one {# event} other {# events}}",
       "lastSeq": "Last sequence #{seq}",
@@ -206,7 +255,26 @@
       "creditsSummary": "Credits: {reserved} reserved, {actual} used, {refunded} refunded",
       "progressFallback": "Working on it",
       "notFound": "This run was not found in your shop.",
-      "loadError": "Run details could not be loaded."
+      "loadError": "Run details could not be loaded.",
+      "openStudio": "Open in Studio",
+      "verdict": {
+        "succeeded": {
+          "title": "All done",
+          "body": "Every step finished."
+        },
+        "blocked": {
+          "title": "Stopped by a safety check",
+          "body": "Nothing was published. The steps below show why."
+        },
+        "failed": {
+          "title": "This run did not finish",
+          "body": "The steps below show what happened."
+        },
+        "cancelled": {
+          "title": "Cancelled",
+          "body": "This run was stopped before it finished."
+        }
+      }
     },
     "events": {
       "accepted": "Run accepted, estimated {credits, plural, one {# credit} other {# credits}}",
@@ -217,6 +285,10 @@
       "failed": "Run failed",
       "cancelled": "Run cancelled",
       "brandSectionReady": "{section} section ready"
+    },
+    "filter": {
+      "label": "Filter by status",
+      "all": "All"
     }
   },
   "library": {
@@ -341,7 +413,13 @@
       "title": "Your library is empty",
       "body": "Upload 3 to 20 photos from your phone gallery: products from several angles, packaging, your logo and your store. Everyday photos are fine, JagaRupa sorts them for you.",
       "example": "Example: 5 photos of a chili sauce bottle from the front and side, 1 logo, 1 photo of your store front.",
-      "action": "Add photos"
+      "action": "Add photos",
+      "tipsTitle": "Tips for good photos",
+      "tips": {
+        "angles": "Shoot each product from the front, side and back.",
+        "light": "Use daylight near a window. No flash needed.",
+        "brand": "Add your logo and a photo of your shop front."
+      }
     },
     "filter": {
       "open": "Filter",
@@ -578,7 +656,8 @@
       "saved": "Product saved.",
       "notFound": "This product was not found in your library.",
       "loadError": "The product could not be loaded.",
-      "open": "Open product {name}"
+      "open": "Open product {name}",
+      "seeAll": "See all products"
     },
     "tip": {
       "RT-BLUR": {
@@ -1309,6 +1388,11 @@
       "viewing": "You are viewing version {version}.",
       "backToActive": "Back to the active version",
       "loadError": "History could not be loaded."
+    },
+    "tabs": {
+      "label": "Brand sections",
+      "kit": "Kit",
+      "health": "Health"
     }
   },
   "brandkit": {
@@ -1467,7 +1551,8 @@
       "saved": "Engine settings saved.",
       "loadError": "Image engines could not be loaded.",
       "tryTitle": "Try an engine",
-      "tryHint": "Pick an engine, then create one sample image to see the result and the cost."
+      "tryHint": "Pick an engine, then create one sample image to see the result and the cost.",
+      "costPill": "Up to {credits}"
     },
     "picker": {
       "label": "Image engine",
@@ -1703,8 +1788,8 @@
         "engine_capability": "Saving quota: {n, plural, one {# option} other {# options}} because of the image engine limits."
       }
     },
-    "start": "Start",
-    "starting": "Starting...",
+    "start": "Create promo",
+    "starting": "Creating...",
     "startHint": "Credits for the maximum estimate are reserved; the rest comes back when it finishes.",
     "fixErrors": "Some fields are not quite right. Check the marked parts.",
     "noPermission": "You cannot start a promo yet.",
@@ -1778,6 +1863,40 @@
       "openCampaign": "View campaign",
       "unavailable": "Image unavailable",
       "empty": "No style reference pinned yet."
+    },
+    "steps": {
+      "product": "Product",
+      "promo": "Promo",
+      "style": "Style",
+      "stepOf": "Step {current} of {total}",
+      "next": "Next",
+      "back": "Back",
+      "moreOptions": "More options",
+      "moreOptionsHint": "Product story, claims, logo, style references, caption language and image engine.",
+      "changedCount": "{count} set",
+      "newPhoto": "New photo",
+      "newPhotoHint": "Upload a product photo",
+      "usePlan": "Use the promo planner",
+      "usePlanHint": "Planning promos for several dates?",
+      "titles": {
+        "product": "Pick your product",
+        "promo": "Set up the promo",
+        "style": "Choose the look"
+      },
+      "errors": {
+        "product": "Pick a product first.",
+        "channels": "Pick at least one place to post."
+      },
+      "summary": {
+        "title": "Your promo",
+        "product": "Product",
+        "occasion": "Goal and occasion",
+        "channels": "Channels",
+        "style": "Style",
+        "credits": "Estimated cost",
+        "empty": "Not set yet",
+        "edit": "Edit {section}"
+      }
     }
   },
   "timeline": {
@@ -2098,7 +2217,19 @@
     "degraded": "Some steps used the backup model.",
     "findingsSummary": "{blocker} must change, {major} important, {minor} minor",
     "failedTitle": "Promo failed",
-    "cancelledTitle": "Promo cancelled"
+    "cancelledTitle": "Promo cancelled",
+    "downloadPack": "Download listing pack",
+    "actionsTitle": "Next steps",
+    "detailsTitle": "Run details",
+    "verdict": {
+      "label": "Guardian verdict",
+      "passedTitle": "Ready to share",
+      "reviewTitle": "Check before you share",
+      "partialTitle": "Partly ready",
+      "blockedTitle": "Stopped by the rules",
+      "blockedBody": "Guardian stopped this promo because it breaks a rule. Change the brief and try again.",
+      "checks": "Passed {passed} of {total} checks"
+    }
   },
   "replays": {
     "title": "Replays",
@@ -3355,7 +3486,9 @@
     "description": "Plan promos for selling moments up to 3 months ahead, in one go.",
     "entry": {
       "title": "Promo Planner",
-      "body": "Prepare payday, 11.11, Lebaran and other moments at once."
+      "body": "Prepare payday, 11.11, Lebaran and other moments at once.",
+      "eyebrow": "Upcoming moments",
+      "cta": "Prepare promo"
     },
     "nav": {
       "settings": "Settings",
@@ -3401,7 +3534,9 @@
       "clear": "Clear selection",
       "createPlan": "Create plan",
       "provinceHint": "Set your province so regional moments show up too.",
-      "beyondHorizon": "Plans reach at most {max} months from this month. Moments after {month} are visible but cannot be picked yet."
+      "beyondHorizon": "Plans reach at most {max} months from this month. Moments after {month} are visible but cannot be picked yet.",
+      "nextMoment": "Next moment",
+      "daysLeft": "{count, plural, one {day to go} other {days to go}}"
     },
     "kind": {
       "payday": "Payday",
@@ -3434,7 +3569,8 @@
       "emptyBody": "Pick moments on the calendar, then tap Create plan.",
       "items": "{count, plural, one {# item} other {# items}}",
       "progress": "{done} of {total} done",
-      "loadError": "Your plans could not load."
+      "loadError": "Your plans could not load.",
+      "attention": "{count, plural, one {# needs attention} other {# need attention}}"
     },
     "planState": {
       "draft": "Draft",
@@ -4788,7 +4924,8 @@
       "runIdPlaceholder": "r-01HZX...",
       "open": "Open trace",
       "invalid": "Invalid run ID. It is r- followed by 10 to 40 letters or digits."
-    }
+    },
+    "colTimeline": "Timeline"
   },
   "rate": {
     "metaTitle": "Image rating",
@@ -4867,7 +5004,8 @@
       "title": "Summary",
       "vsPrevious": "vs previous period",
       "nHint": "n {n}",
-      "target": "Target {target}."
+      "target": "Target {target}.",
+      "brandScore": "Brand score"
     },
     "filters": {
       "period": "Period",

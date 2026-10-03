@@ -27,12 +27,22 @@
     "nav": {
       "label": "Navigasi utama",
       "home": "Beranda",
-      "runs": "Proses",
+      "runs": "Riwayat",
       "account": "Akun",
       "library": "Pustaka",
       "brand": "Merek",
       "studio": "Buat Promo",
-      "campaigns": "Kampanye"
+      "campaigns": "Kampanye",
+      "create": "Buat",
+      "accountMenu": "Menu akun",
+      "openAccount": "Buka menu akun",
+      "shop": "Toko",
+      "settings": "Pengaturan"
+    },
+    "shell": {
+      "opsTag": "OPS",
+      "openMenu": "Buka menu",
+      "closeMenu": "Tutup menu"
     },
     "notFound": {
       "code": "Error 404",
@@ -82,7 +92,16 @@
       "email": "Email",
       "password": "Kata sandi",
       "passwordSubmit": "Masuk",
-      "passwordHint": "Khusus akun yang sudah disiapkan tim JagaRupa. Di sini nggak ada pendaftaran."
+      "passwordHint": "Khusus akun yang sudah disiapkan tim JagaRupa. Di sini nggak ada pendaftaran.",
+      "heading": "Masuk",
+      "panel": {
+        "headline": "Foto produkmu, siap jualan.",
+        "body": "JagaRupa ubah foto asli produkmu jadi paket konten buat Shopee dan WhatsApp, dicek dulu sama aturan BPOM, halal, dan marketplace sebelum kamu bagikan.",
+        "proofLabel": "Yang kamu dapat",
+        "proofPixels": "Produk asli, piksel dikunci",
+        "proofRules": "Aturan sudah dicek",
+        "proofShare": "Langsung ke WhatsApp"
+      }
     },
     "loginErrors": {
       "generic": "Gagal masuk. Coba lagi ya.",
@@ -112,11 +131,32 @@
     "home": {
       "title": "Beranda",
       "greeting": "Halo, {name}",
-      "recentRuns": "Proses terbaru",
+      "recentRuns": "Hasil terbaru",
       "viewAll": "Lihat semua",
       "emptyRunsTitle": "Belum ada proses",
       "emptyRunsBody": "Jalankan proses uji di atas buat lihat cara kerja JagaRupa.",
-      "runsError": "Daftar proses belum bisa dimuat."
+      "runsError": "Daftar proses belum bisa dimuat.",
+      "creditsLabel": "Kredit",
+      "heldLabel": "Ditahan proses berjalan",
+      "continueTitle": "Lanjutkan",
+      "continueAction": "Buka",
+      "checklistTitle": "Mulai dari sini",
+      "checklistBody": "Tiga langkah menuju promo pertamamu.",
+      "checklistStep": "Langkah {n} dari {total}",
+      "checklist": {
+        "photos": {
+          "title": "Unggah foto produk",
+          "body": "Pakai foto yang sudah kamu punya."
+        },
+        "brand": {
+          "title": "Atur brand kit",
+          "body": "Warna, logo dan gaya bahasa, cukup beberapa ketukan."
+        },
+        "promo": {
+          "title": "Buat promo pertama",
+          "body": "Pilih produk dan momennya."
+        }
+      }
     },
     "account": {
       "title": "Akun",
@@ -141,7 +181,16 @@
       "auditLink": "Riwayat audit",
       "auditHint": "Bukti cek dan persetujuan setiap materi",
       "healthLink": "Kesehatan Brand",
-      "healthHint": "Kepatuhan, biaya, dan hasil eval toko kamu"
+      "healthHint": "Kepatuhan, biaya, dan hasil eval toko kamu",
+      "role": "Peran",
+      "roles": {
+        "owner": "Pemilik"
+      },
+      "groups": {
+        "shop": "Toko",
+        "trust": "Cek dan bukti",
+        "ops": "Operasional"
+      }
     },
     "shell": {
       "loadErrorTitle": "Toko kamu belum bisa dimuat",
@@ -149,11 +198,11 @@
     }
   },
   "runs": {
-    "title": "Proses",
-    "description": "Semua proses yang pernah dijalankan di toko kamu.",
-    "emptyTitle": "Belum ada proses",
-    "emptyBody": "Proses yang kamu jalankan bakal muncul di sini.",
-    "loadError": "Daftar proses belum bisa dimuat.",
+    "title": "Riwayat",
+    "description": "Semua yang pernah kamu buat dan jalankan di toko kamu.",
+    "emptyTitle": "Belum ada riwayat",
+    "emptyBody": "Promo dan proses lain yang kamu mulai bakal muncul di sini.",
+    "loadError": "Riwayat belum bisa dimuat.",
     "startedAt": "Dibuat {time}",
     "open": "Buka detail proses {kind}",
     "state": {
@@ -190,7 +239,7 @@
     },
     "detail": {
       "title": "Detail proses",
-      "back": "Semua proses",
+      "back": "Riwayat",
       "runId": "ID proses",
       "eventCount": "{count, plural, other {# kejadian}}",
       "lastSeq": "Urutan terakhir #{seq}",
@@ -206,7 +255,26 @@
       "creditsSummary": "Kredit: {reserved} dipesan, {actual} terpakai, {refunded} dikembalikan",
       "progressFallback": "Lagi diproses",
       "notFound": "Proses ini nggak ketemu di toko kamu.",
-      "loadError": "Detail proses belum bisa dimuat."
+      "loadError": "Detail proses belum bisa dimuat.",
+      "openStudio": "Buka di Studio",
+      "verdict": {
+        "succeeded": {
+          "title": "Beres, semua selesai",
+          "body": "Semua langkah sudah selesai."
+        },
+        "blocked": {
+          "title": "Dihentikan pemeriksaan keamanan",
+          "body": "Nggak ada yang terbit. Alasannya ada di langkah di bawah."
+        },
+        "failed": {
+          "title": "Proses ini belum berhasil",
+          "body": "Cek langkah di bawah buat tahu apa yang terjadi."
+        },
+        "cancelled": {
+          "title": "Dibatalkan",
+          "body": "Proses ini dihentikan sebelum selesai."
+        }
+      }
     },
     "events": {
       "accepted": "Proses diterima, perkiraan {credits, plural, other {# kredit}}",
@@ -217,6 +285,10 @@
       "failed": "Proses gagal",
       "cancelled": "Proses dibatalkan",
       "brandSectionReady": "Bagian {section} siap"
+    },
+    "filter": {
+      "label": "Saring menurut status",
+      "all": "Semua"
     }
   },
   "library": {
@@ -341,7 +413,13 @@
       "title": "Pustaka kamu masih kosong",
       "body": "Unggah 3 sampai 20 foto dari galeri HP kamu: foto produk dari beberapa sisi, kemasan, logo, dan tampak toko. Foto apa adanya juga boleh, nanti JagaRupa yang merapikan.",
       "example": "Contoh: 5 foto botol sambal dari depan dan samping, 1 foto logo, 1 foto etalase toko.",
-      "action": "Tambah foto"
+      "action": "Tambah foto",
+      "tipsTitle": "Tips foto yang bagus",
+      "tips": {
+        "angles": "Foto tiap produk dari depan, samping, dan belakang.",
+        "light": "Pakai cahaya siang dekat jendela, nggak perlu flash.",
+        "brand": "Tambahkan logo dan foto depan tokomu."
+      }
     },
     "filter": {
       "open": "Filter",
@@ -578,7 +656,8 @@
       "saved": "Produk tersimpan.",
       "notFound": "Produk ini nggak ketemu di pustaka kamu.",
       "loadError": "Produk belum bisa dimuat.",
-      "open": "Buka produk {name}"
+      "open": "Buka produk {name}",
+      "seeAll": "Lihat semua produk"
     },
     "tip": {
       "RT-BLUR": {
@@ -1309,6 +1388,11 @@
       "viewing": "Kamu sedang melihat versi {version}.",
       "backToActive": "Kembali ke versi aktif",
       "loadError": "Riwayat belum bisa dimuat."
+    },
+    "tabs": {
+      "label": "Bagian merek",
+      "kit": "Kit",
+      "health": "Kesehatan"
     }
   },
   "brandkit": {
@@ -1467,7 +1551,8 @@
       "saved": "Pengaturan mesin tersimpan.",
       "loadError": "Daftar mesin gambar belum bisa dimuat.",
       "tryTitle": "Coba mesin",
-      "tryHint": "Pilih mesin, lalu bikin satu gambar contoh buat lihat hasil dan biayanya."
+      "tryHint": "Pilih mesin, lalu bikin satu gambar contoh buat lihat hasil dan biayanya.",
+      "costPill": "Maks. {credits}"
     },
     "picker": {
       "label": "Mesin gambar",
@@ -1703,8 +1788,8 @@
         "engine_capability": "Hemat kuota: {n, plural, other {# pilihan}} karena batas mesin gambar."
       }
     },
-    "start": "Mulai",
-    "starting": "Memulai...",
+    "start": "Buat promo",
+    "starting": "Lagi dibuat...",
     "startHint": "Kredit dipesan sesuai perkiraan maksimal, sisanya dikembalikan setelah selesai.",
     "fixErrors": "Ada isian yang belum pas. Cek bagian yang ditandai ya.",
     "noPermission": "Kamu belum bisa memulai promo.",
@@ -1778,6 +1863,40 @@
       "openCampaign": "Lihat kampanye",
       "unavailable": "Gambar nggak tersedia",
       "empty": "Belum ada referensi gaya yang dipilih."
+    },
+    "steps": {
+      "product": "Produk",
+      "promo": "Promo",
+      "style": "Gaya",
+      "stepOf": "Langkah {current} dari {total}",
+      "next": "Lanjut",
+      "back": "Kembali",
+      "moreOptions": "Opsi lain",
+      "moreOptionsHint": "Cerita produk, klaim, logo, referensi gaya, bahasa caption, dan mesin gambar.",
+      "changedCount": "{count} diatur",
+      "newPhoto": "Foto baru",
+      "newPhotoHint": "Upload foto produk",
+      "usePlan": "Pakai Rencana Promo",
+      "usePlanHint": "Mau atur promo buat beberapa tanggal sekaligus?",
+      "titles": {
+        "product": "Pilih produknya",
+        "promo": "Atur promonya",
+        "style": "Pilih gayanya"
+      },
+      "errors": {
+        "product": "Pilih produknya dulu ya.",
+        "channels": "Pilih minimal satu tempat pasang ya."
+      },
+      "summary": {
+        "title": "Promo kamu",
+        "product": "Produk",
+        "occasion": "Tujuan dan momen",
+        "channels": "Tempat pasang",
+        "style": "Gaya",
+        "credits": "Perkiraan biaya",
+        "empty": "Belum diisi",
+        "edit": "Ubah {section}"
+      }
     }
   },
   "timeline": {
@@ -2098,7 +2217,19 @@
     "degraded": "Sebagian langkah pakai model cadangan.",
     "findingsSummary": "{blocker} wajib diubah, {major} penting, {minor} kecil",
     "failedTitle": "Promo gagal",
-    "cancelledTitle": "Promo dibatalkan"
+    "cancelledTitle": "Promo dibatalkan",
+    "downloadPack": "Unduh paket listing",
+    "actionsTitle": "Langkah berikutnya",
+    "detailsTitle": "Detail proses",
+    "verdict": {
+      "label": "Hasil cek Guardian",
+      "passedTitle": "Siap dibagikan",
+      "reviewTitle": "Cek dulu sebelum dibagikan",
+      "partialTitle": "Sebagian siap",
+      "blockedTitle": "Dihentikan karena aturan",
+      "blockedBody": "Guardian menghentikan promo ini karena ada aturan yang dilanggar. Ubah brief-nya lalu coba lagi ya.",
+      "checks": "Lolos {passed} dari {total} cek"
+    }
   },
   "replays": {
     "title": "Putar ulang",
@@ -3355,7 +3486,9 @@
     "description": "Atur promo buat momen jualan sampai 3 bulan ke depan, sekali jalan.",
     "entry": {
       "title": "Rencana Promo",
-      "body": "Siapkan promo gajian, 11.11, Lebaran dan momen lain sekaligus."
+      "body": "Siapkan promo gajian, 11.11, Lebaran dan momen lain sekaligus.",
+      "eyebrow": "Momen terdekat",
+      "cta": "Siapkan promo"
     },
     "nav": {
       "settings": "Pengaturan",
@@ -3401,7 +3534,9 @@
       "clear": "Hapus pilihan",
       "createPlan": "Buat rencana",
       "provinceHint": "Atur provinsi kamu biar momen daerah ikut muncul.",
-      "beyondHorizon": "Rencana cuma bisa sampai {max} bulan mulai bulan ini. Momen setelah {month} bisa dilihat, tapi belum bisa dipilih."
+      "beyondHorizon": "Rencana cuma bisa sampai {max} bulan mulai bulan ini. Momen setelah {month} bisa dilihat, tapi belum bisa dipilih.",
+      "nextMoment": "Momen terdekat",
+      "daysLeft": "{count, plural, other {hari lagi}}"
     },
     "kind": {
       "payday": "Gajian",
@@ -3434,7 +3569,8 @@
       "emptyBody": "Pilih momen di kalender, lalu tap Buat rencana.",
       "items": "{count, plural, other {# item}}",
       "progress": "{done} dari {total} selesai",
-      "loadError": "Daftar rencana belum bisa dimuat."
+      "loadError": "Daftar rencana belum bisa dimuat.",
+      "attention": "{count, plural, other {# perlu perhatian}}"
     },
     "planState": {
       "draft": "Draf",
@@ -4788,7 +4924,8 @@
       "runIdPlaceholder": "r-01HZX...",
       "open": "Buka trace",
       "invalid": "ID run tidak valid. Formatnya r- diikuti 10 sampai 40 huruf atau angka."
-    }
+    },
+    "colTimeline": "Linimasa"
   },
   "rate": {
     "metaTitle": "Penilaian gambar",
@@ -4867,7 +5004,8 @@
       "title": "Ringkasan",
       "vsPrevious": "vs periode lalu",
       "nHint": "n {n}",
-      "target": "Target {target}."
+      "target": "Target {target}.",
+      "brandScore": "Skor merek"
     },
     "filters": {
       "period": "Periode",

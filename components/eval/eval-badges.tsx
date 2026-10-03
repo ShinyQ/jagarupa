@@ -7,8 +7,8 @@ import type { EvalGateResult } from "@/lib/types/eval";
 
 const STATE_COLOR: Record<string, BadgeColor> = {
   queued: "neutral",
-  running: "brand",
-  summarizing: "brand",
+  running: "informative",
+  summarizing: "informative",
   cancelling: "warning",
   complete: "success",
   partial: "warning",
@@ -27,17 +27,28 @@ export function EvalStateBadge({ state }: { state: string }) {
   );
 }
 
-export function EvalGateBadge({ gate }: { gate: EvalGateResult | null }) {
+/** `onFill` renders the "no gate" pill as a solid tint for use on a color block. */
+export function EvalGateBadge({
+  gate,
+  onFill = false,
+}: {
+  gate: EvalGateResult | null;
+  onFill?: boolean;
+}) {
   const t = useTranslations("eval.common.gate");
   if (!gate) {
     return (
-      <Badge appearance="outline" color="neutral">
+      <Badge appearance={onFill ? "tint" : "outline"} color="neutral">
         {t("none")}
       </Badge>
     );
   }
   return (
-    <Badge appearance="tint" color={gate === "passed" ? "success" : "danger"}>
+    <Badge
+      appearance="tint"
+      color={gate === "passed" ? "success" : "danger"}
+      dot
+    >
       {t(gate)}
     </Badge>
   );

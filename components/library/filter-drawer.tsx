@@ -2,8 +2,9 @@
 
 import { useId, useState } from "react";
 
-import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -19,15 +20,15 @@ import {
   CONSENT_STATUSES,
   CUTOUT_STATUSES,
   LIBRARY_CATEGORIES,
-  LIST_STATUSES,
   type LibraryCategory,
+  LIST_STATUSES,
 } from "@/lib/actions/library/library.types";
 import { type LibraryFilters, libraryHref } from "@/lib/library/filters";
 
 import type { ProductOption } from "./filter-sheet";
 
 const FIELD =
-  "min-h-11 w-full rounded-sm border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong";
+  "h-11 w-full rounded-md border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong";
 
 /** Filter drawer body, loaded on demand by `FilterSheet`. */
 export default function FilterDrawer({
@@ -50,7 +51,10 @@ export default function FilterDrawer({
       const set = new Set(current.category ?? []);
       if (checked) set.add(category);
       else set.delete(category);
-      return { ...current, category: LIBRARY_CATEGORIES.filter((c) => set.has(c)) };
+      return {
+        ...current,
+        category: LIBRARY_CATEGORIES.filter((c) => set.has(c)),
+      };
     });
   }
 
@@ -74,23 +78,20 @@ export default function FilterDrawer({
   }
 
   const label = (key: string) => (
-    <label
-      htmlFor={`${ids}-${key}`}
-      className="text-body font-semibold text-neutral-fg1"
-    >
+    <label htmlFor={`${ids}-${key}`} className="text-subtitle text-neutral-fg1">
       {t(`filter.${key}`)}
     </label>
   );
 
   return (
     <Drawer open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DrawerContent size="sm" aria-describedby={undefined}>
+      <DrawerContent size="md" aria-describedby={undefined}>
         <DrawerHeader closeLabel={tc("back")}>
           <DrawerTitle>{t("filter.title")}</DrawerTitle>
         </DrawerHeader>
         <DrawerBody className="flex flex-col gap-5">
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-body font-semibold text-neutral-fg1">
+            <legend className="mb-1 text-subtitle text-neutral-fg1">
               {t("filter.category")}
             </legend>
             <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
@@ -203,7 +204,8 @@ export default function FilterDrawer({
               onChange={(e) =>
                 setDraft({
                   ...draft,
-                  consent: (e.target.value || null) as LibraryFilters["consent"],
+                  consent: (e.target.value ||
+                    null) as LibraryFilters["consent"],
                 })
               }
             >
@@ -242,7 +244,9 @@ export default function FilterDrawer({
             className="min-h-11"
             label={t("filter.duplicates")}
             checked={draft.duplicates}
-            onChange={(e) => setDraft({ ...draft, duplicates: e.target.checked })}
+            onChange={(e) =>
+              setDraft({ ...draft, duplicates: e.target.checked })
+            }
           />
         </DrawerBody>
         <DrawerFooter>
@@ -250,16 +254,16 @@ export default function FilterDrawer({
             type="button"
             variant="primary"
             size="lg"
-            className="min-h-11 flex-1"
+            className="flex-1"
             onClick={() => apply(draft)}
           >
             {t("filter.apply")}
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             size="lg"
-            className="min-h-11 flex-1"
+            className="flex-1"
             onClick={clear}
           >
             {t("filter.clear")}

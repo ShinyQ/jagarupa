@@ -19,8 +19,6 @@ import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import type { CampaignRunDetail } from "@/lib/types/campaign";
 import { ENGINE_LABEL_KEYS } from "@/lib/types/images";
 
-import { FindingOverlay } from "./finding-overlay";
-import { FindingsList } from "./findings-list";
 import { CandidateImage } from "./candidate-image";
 import { LoopIndicator } from "./loop-indicator";
 import { ReplayBadge } from "./replay-badge";
@@ -31,6 +29,14 @@ import type { RendererContext } from "./run-timeline/renderers";
 import { useCampaignText } from "./use-campaign-text";
 
 // Heavy parts load on demand to keep the seller first-load JS budget (FR-032).
+// Findings render only once the Guardian has reported; lazy keeps the run
+// page inside the FR-032 first-load budget.
+const FindingOverlay = dynamic(() =>
+  import("./finding-overlay").then((m) => m.FindingOverlay),
+);
+const FindingsList = dynamic(() =>
+  import("./findings-list").then((m) => m.FindingsList),
+);
 const ContactSheet = dynamic(() => import("./contact-sheet").then((m) => m.ContactSheet));
 const ResultView = dynamic(() => import("./result-view").then((m) => m.ResultView));
 const CancelDialog = dynamic(() => import("./cancel-dialog").then((m) => m.CancelDialog));
@@ -41,10 +47,13 @@ const ApprovalPanel = dynamic(() =>
 const NO_EVENTS: RunEvent[] = [];
 
 /**
- * Seller campaign run (T039, T057, T058, T061): one column on phones, two
- * panes from `md` (timeline left; contact sheet, candidate with findings and
- * the result right). Events stream through `use-run-events`; after the terminal
- * event, or when events expired, the stored detail fills the summary.
+ * Seller campaign run (T039, T057, T058, T061; 017 layout). While live: a
+ * status card, then the contact sheet or focused candidate (first on phones)
+ * and the step timeline (two panes from `md`). Once the run ends: the result
+ * leads (verdict block, large images, copy, actions with the approval panel
+ * in the right column), with the run record and timeline below. Events stream
+ * through `use-run-events`; after the terminal event, or when events expired,
+ * the stored detail fills the summary.
  */
 export function CampaignRunView({
   run,
@@ -117,9 +126,68 @@ export function CampaignRunView({
   const waitingEngine =
     model.waiting?.resource && ENGINE_LABEL_KEYS[model.waiting.resource] ? model.waiting.resource : null;
 
-  const rightPane = (
-    <div className="flex flex-col gap-4">
-      {showResult ? (
+  const contactSheet = showSheet ? (
+    <ContactSheet
+      runId={run.runId}
+      candidates={sheet}
+      awaiting={model.awaitingPick}
+      pickRequested={model.pickRequested}
+      expiresAt={model.pickExpiresAt}
+      pickedId={model.pickReceived?.candidateId ?? detail?.pick?.candidateId ?? null}
+      replay={replay}
+      demo={demo}
+      finished={model.terminal}
+    />
+  ) : null;
+
+  const statusCard = (
+    <div className="flex flex-col gap-2 rounded-lg border border-neutral-stroke2 bg-card p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <RunStatusBadge state={model.state} />
+        {replay ? <ReplayBadge /> : null}
+        {model.loop ? <LoopIndicator loop={model.loop.loop} cap={model.loopCap} /> : null}
+        {eventsEnabled && !expired ? <ConnectionStatus status={stream.status} className="ml-auto" /> : null}
+      </div>
+      <p className="truncate font-mono text-caption text-neutral-fg3">{run.runId}</p>
+      {model.waiting ? (
+        <MessageBar intent="warning" icon={<Hourglass />}>
+          {waitingEngine
+            ? t("images.waiting.engine", { engine: engineLabel(waitingEngine), position: model.waiting.position })
+            : t("timeline.queued", { position: model.waiting.position })}
+        </MessageBar>
+      ) : null}
+      {stream.errorCode === "NOT_FOUND" ? (
+        <MessageBar intent="error">{t("timeline.notFound")}</MessageBar>
+      ) : null}
+      {canCancel && !model.terminal && !expired ? <CancelDialog runId={run.runId} /> : null}
+    </div>
+  );
+
+  const timeline = (
+    <div className="flex flex-col gap-2">
+      <h2 id={headingId} className="text-title3 text-neutral-fg1">
+        {t("timeline.title")}
+      </h2>
+      {expired ? (
+        <p className="rounded-lg border border-neutral-stroke2 bg-card p-4 text-body text-neutral-fg2">
+          {t("timeline.expired")}
+        </p>
+      ) : (
+        <CampaignTimeline events={events} ctx={ctx} locale={locale} headingId={headingId} />
+      )}
+      <Link
+        href={`/app/runs/${encodeURIComponent(run.runId)}`}
+        className="inline-flex min-h-11 items-center self-start rounded-md px-1 text-caption font-semibold text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
+      >
+        {t("studio.run.openGeneric")}
+      </Link>
+    </div>
+  );
+
+  if (showResult) {
+    // Result first (017): verdict block, large images, copy, then the run record below.
+    return (
+      <div className="flex flex-col gap-6">
         <ResultView
           runId={run.runId}
           model={model}
@@ -127,29 +195,28 @@ export function CampaignRunView({
           replay={replay}
           canPin={canPin}
           demo={demo}
+          candidates={contactSheet}
+          aside={<ApprovalPanel runId={run.runId} initial={initialApproval} refreshKey={terminalSeq} />}
         />
-      ) : null}
-      {showResult ? (
-        <ApprovalPanel runId={run.runId} initial={initialApproval} refreshKey={terminalSeq} />
-      ) : null}
-      {showSheet ? (
-        <ContactSheet
-          runId={run.runId}
-          candidates={sheet}
-          awaiting={model.awaitingPick}
-          pickRequested={model.pickRequested}
-          expiresAt={model.pickExpiresAt}
-          pickedId={model.pickReceived?.candidateId ?? detail?.pick?.candidateId ?? null}
-          replay={replay}
-          demo={demo}
-          finished={model.terminal}
-        />
-      ) : null}
-      {!showResult && focus && !model.awaitingPick ? (
-        <section className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4" aria-label={t("studio.run.imagePane")}>
-          <h2 className="text-subtitle font-semibold text-neutral-fg1">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+          {timeline}
+          <div className="order-first lg:order-none">{statusCard}</div>
+        </div>
+      </div>
+    );
+  }
+
+  const rightPane = (
+    <div className="flex flex-col gap-4">
+      {contactSheet}
+      {focus && !model.awaitingPick ? (
+        <section
+          className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-3 sm:p-4"
+          aria-label={t("studio.run.imagePane")}
+        >
+          <h2 className="text-title3 text-neutral-fg1">
             {t("contactSheet.candidate", { n: focus.index + 1 })}
-            <span className="ml-2 text-body font-normal text-neutral-fg2">{presetLabel(focus.presetId)}</span>
+            <span className="ml-2 font-sans text-body font-normal text-neutral-fg2">{presetLabel(focus.presetId)}</span>
           </h2>
           <CandidateImage
             layout="pane"
@@ -162,8 +229,8 @@ export function CampaignRunView({
           <FindingsList findings={focus.findings} />
         </section>
       ) : null}
-      {!showResult && !showSheet && !focus ? (
-        <p className="hidden rounded-lg border border-neutral-stroke2 bg-card p-4 text-body text-neutral-fg2 md:block">
+      {!showSheet && !focus ? (
+        <p className="hidden rounded-lg border border-neutral-stroke2 bg-card p-6 text-center text-body text-neutral-fg2 md:block">
           {t("studio.run.imagePaneEmpty")}
         </p>
       ) : null}
@@ -172,46 +239,9 @@ export function CampaignRunView({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2 rounded-lg border border-neutral-stroke2 bg-card p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <RunStatusBadge state={model.state} />
-          {replay ? <ReplayBadge /> : null}
-          {model.loop ? <LoopIndicator loop={model.loop.loop} cap={model.loopCap} /> : null}
-          {eventsEnabled && !expired ? <ConnectionStatus status={stream.status} className="ml-auto" /> : null}
-        </div>
-        <p className="truncate font-mono text-caption text-neutral-fg3">{run.runId}</p>
-        {model.waiting ? (
-          <MessageBar intent="warning" icon={<Hourglass />}>
-            {waitingEngine
-              ? t("images.waiting.engine", { engine: engineLabel(waitingEngine), position: model.waiting.position })
-              : t("timeline.queued", { position: model.waiting.position })}
-          </MessageBar>
-        ) : null}
-        {stream.errorCode === "NOT_FOUND" ? (
-          <MessageBar intent="error">{t("timeline.notFound")}</MessageBar>
-        ) : null}
-        {canCancel && !model.terminal && !expired ? <CancelDialog runId={run.runId} /> : null}
-      </div>
-
+      {statusCard}
       <div className="grid gap-4 md:grid-cols-2 md:items-start">
-        <div className="order-2 flex flex-col gap-2 md:order-1">
-          <h2 id={headingId} className="text-body font-semibold text-neutral-fg1">
-            {t("timeline.title")}
-          </h2>
-          {expired ? (
-            <p className="rounded-lg border border-neutral-stroke2 bg-card p-4 text-body text-neutral-fg2">
-              {t("timeline.expired")}
-            </p>
-          ) : (
-            <CampaignTimeline events={events} ctx={ctx} locale={locale} headingId={headingId} />
-          )}
-          <Link
-            href={`/app/runs/${encodeURIComponent(run.runId)}`}
-            className="inline-flex min-h-11 items-center self-start rounded-sm text-caption text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
-          >
-            {t("studio.run.openGeneric")}
-          </Link>
-        </div>
+        <div className="order-2 md:order-1">{timeline}</div>
         <div className="order-1 md:sticky md:top-4 md:order-2">{rightPane}</div>
       </div>
     </div>

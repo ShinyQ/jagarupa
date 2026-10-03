@@ -27,10 +27,10 @@ export function ExcludedAssets({ assets }: { assets: ExcludedAsset[] }) {
         {assets.map((asset) => (
           <li
             key={asset.composedAssetId}
-            className="flex flex-col gap-1 rounded-md border border-status-danger-border bg-status-danger-bg p-3"
+            className="flex flex-col gap-1 rounded-md bg-status-danger-bg p-3"
           >
             <p className="flex items-center gap-2 text-body font-semibold text-neutral-fg1">
-              <Ban aria-hidden strokeWidth={1.5} className="size-4 shrink-0 text-status-danger-fg" />
+              <Ban aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-status-danger-fg" />
               <span className="min-w-0 flex-1">{channelLabel({ channelId: asset.channelId, labelKey: `channels.label.${asset.channelId}` })}</span>
               <span className="shrink-0 text-caption font-normal text-status-danger-fg">
                 {t("excluded.cannotApprove")}

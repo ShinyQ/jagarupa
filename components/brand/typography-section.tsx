@@ -32,14 +32,19 @@ export function TypographySection({
 
   if (!editor || !fontPairings || fontPairings.length === 0) {
     return current ? (
-      <FontPairingPreview pairing={current} businessName={profile.name} />
+      <FontPairingPreview
+        pairing={current}
+        businessName={profile.name}
+        size="lg"
+        className="rounded-lg bg-neutral-bg3 p-4 md:p-5"
+      />
     ) : null;
   }
 
   return (
     <fieldset>
       <legend className="text-body text-neutral-fg2">{t("choose")}</legend>
-      <div className="mt-2 grid gap-2 md:grid-cols-3">
+      <div className="mt-3 grid gap-3 md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
         {fontPairings.map((pairing, index) => {
           const selected = index === (selectedPairing ?? 0);
           return (
@@ -53,9 +58,9 @@ export function TypographySection({
                 if (!selected) void editor.patch({ fontPairingIndex: index });
               }}
               className={cn(
-                "flex flex-col gap-2 rounded-md border bg-card p-3 text-left outline-hidden focus-ring transition-colors duration-100 disabled:opacity-60",
+                "flex flex-col gap-2 rounded-lg border bg-card p-3 text-left outline-hidden focus-ring transition-colors duration-150 ease-jr disabled:opacity-60 motion-reduce:transition-none",
                 selected
-                  ? "border-2 border-primary bg-brand-subtle"
+                  ? "border-primary bg-brand-subtle"
                   : "border-neutral-stroke2 hover:border-border-strong active:bg-neutral-bg2",
               )}
             >

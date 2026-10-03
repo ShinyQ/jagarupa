@@ -20,7 +20,7 @@ export function SmallNHint({
         className,
       )}
     >
-      <Info aria-hidden strokeWidth={1.5} className="size-3.5 shrink-0" />
+      <Info aria-hidden strokeWidth={1.75} className="size-3.5 shrink-0" />
       {t("smallN", { n })}
     </span>
   );

@@ -107,7 +107,7 @@ function StyleRefPicker({ onPick, disabled }: { onPick: (assetId: string, url: s
                 <img src={campaign.coverUrl} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
               ) : (
                 <span className="flex size-full items-center justify-center text-neutral-fg3">
-                  <ImageIcon aria-hidden strokeWidth={1.5} className="size-6" />
+                  <ImageIcon aria-hidden strokeWidth={1.75} className="size-6" />
                 </span>
               )}
             </span>
@@ -211,7 +211,7 @@ export function SeriesLookEditor({
                       <img src={thumbs[assetId]} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
                     ) : (
                       <span className="flex size-full items-center justify-center text-neutral-fg3">
-                        <ImageIcon aria-hidden strokeWidth={1.5} className="size-4" />
+                        <ImageIcon aria-hidden strokeWidth={1.75} className="size-4" />
                       </span>
                     )}
                   </span>

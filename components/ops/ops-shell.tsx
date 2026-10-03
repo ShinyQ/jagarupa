@@ -1,21 +1,28 @@
 import type { ReactNode } from "react";
 
-import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
-import { LanguageToggle } from "@/components/layout/language-toggle";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { BrandMark } from "@/components/seller/brand-mark";
-import { Button } from "@/components/ui/button";
-import { signOutAction } from "@/lib/actions/auth/auth.actions";
+import { getTranslations } from "next-intl/server";
+
+import { BrandLockup, BrandMark } from "@/components/seller/brand-mark";
 import { OPS_HOME_HREF } from "@/lib/nav/ops-menu";
 
-import { OpsNav } from "./ops-nav";
+import { OpsMobileMenu } from "./ops-mobile-menu";
+import { OpsNav, OpsNavFooter } from "./ops-nav";
+
+function OpsTag({ label }: { label: string }) {
+  return (
+    <span className="shrink-0 rounded-full bg-teal-500 px-2 py-0.5 text-[10px] leading-3 font-bold tracking-wide text-white">
+      {label}
+    </span>
+  );
+}
 
 /**
- * Desktop-first frame of the whole operator area (013 health, 016 eval and
- * traces, 010 audit), rendered once by `app/(ops)/ops/layout.tsx`: app bar
- * with brand, area name and preferences, then the tab row.
+ * Frame of the whole operator area (013 health, 016 eval and traces, 010
+ * audit), rendered once by `app/(ops)/ops/layout.tsx`: the espresso rail with
+ * the `OPS` tag from md up, a white header with a menu sheet below md, and a
+ * dense content area that scrolls with the page.
  */
 export async function OpsShell({
   hasTenant,
@@ -27,51 +34,51 @@ export async function OpsShell({
   const t = await getTranslations("eval.shell");
   const tc = await getTranslations("common");
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas">
+    <div className="flex min-h-dvh bg-canvas">
       <a
         href="#main-content"
-        className="sr-only z-50 rounded-md bg-card px-3 py-2 text-body focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus-ring"
+        className="sr-only z-50 rounded-md bg-card px-3 py-2 text-body focus-ring focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
       >
         {tc("skipToContent")}
       </a>
-      <header className="flex h-14 shrink-0 items-center gap-2 bg-appbar-bg px-2 text-appbar-fg sm:px-4">
-        <Link
-          href={OPS_HOME_HREF}
-          className="flex min-h-11 min-w-0 items-center gap-2 rounded-md px-1 outline-hidden focus-ring-appbar"
-        >
-          <BrandMark className="rounded-md border border-appbar-fg/40" />
-          <span className="text-subtitle font-semibold">{t("title")}</span>
-        </Link>
-        <span aria-hidden className="hidden h-6 w-px bg-appbar-fg/40 sm:block" />
-        <p className="hidden min-w-0 flex-1 truncate text-body sm:block">
-          {t("subtitle")}
-        </p>
-        <span className="flex-1 sm:hidden" />
-        {hasTenant ? (
+      <aside className="sticky top-0 hidden h-dvh w-[232px] shrink-0 flex-col gap-4 bg-nav-bg px-3 pt-4 pb-3 text-nav-fg md:flex">
+        <div className="flex flex-col gap-1 px-1">
           <Link
-            href="/app"
-            className="hidden min-h-11 items-center rounded-md px-2 text-body font-semibold outline-hidden focus-ring-appbar hover:underline md:flex"
+            href={OPS_HOME_HREF}
+            aria-label={t("title")}
+            className="flex min-h-11 items-center gap-2 rounded-md text-nav-active-fg outline-hidden focus-ring"
           >
-            {t("backToApp")}
+            <BrandLockup />
+            <OpsTag label={tc("shell.opsTag")} />
           </Link>
-        ) : null}
-        <LanguageToggle appearance="appbar" />
-        <ThemeToggle />
-        <form action={signOutAction}>
-          <Button
-            type="submit"
-            variant="transparent"
-            size="sm"
-            className="min-h-11 text-appbar-fg hover:text-appbar-fg"
+          <p className="truncate text-caption text-nav-section-fg">
+            {t("subtitle")}
+          </p>
+        </div>
+        <div className="-mx-1 min-h-0 flex-1 scrollbar-thin overflow-y-auto px-1 py-1">
+          <OpsNav tone="rail" />
+        </div>
+        <OpsNavFooter tone="rail" hasTenant={hasTenant} />
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-neutral-stroke2 bg-card pr-3 pl-1 text-foreground md:hidden dark:bg-canvas">
+          <OpsMobileMenu hasTenant={hasTenant} />
+          <Link
+            href={OPS_HOME_HREF}
+            aria-label={t("title")}
+            className="flex min-h-11 min-w-0 items-center gap-2 rounded-md outline-hidden focus-ring"
           >
-            {tc("signOut")}
-          </Button>
-        </form>
-      </header>
-      <OpsNav />
-      <main id="main-content" className="min-w-0 flex-1 pb-10">
-        {children}
-      </main>
+            <BrandMark />
+            <OpsTag label={tc("shell.opsTag")} />
+          </Link>
+          <p className="min-w-0 flex-1 truncate text-subtitle font-semibold">
+            {t("title")}
+          </p>
+        </header>
+        <main id="main-content" className="min-w-0 flex-1 pb-10">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
-import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
+
+import { getTranslations } from "next-intl/server";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { ServiceWorkerRegister } from "@/components/seller/sw-register";
@@ -31,7 +32,10 @@ export default async function SellerLayout({
   if (!ctx.ok) {
     const { code } = ctx.error;
     if (code === "UNAUTHENTICATED") redirect("/login");
-    if (code === "TENANT_FORBIDDEN" && ctx.error.details?.reason === "suspended") {
+    if (
+      code === "TENANT_FORBIDDEN" &&
+      ctx.error.details?.reason === "suspended"
+    ) {
       redirect("/no-access?reason=suspended");
     }
     if (code === "NO_ACCESS" || code === "TENANT_FORBIDDEN") {
@@ -55,7 +59,11 @@ export default async function SellerLayout({
   }
 
   return (
-    <AppShell tenantName={ctx.data.tenant.displayName} demo={ctx.data.demo}>
+    <AppShell
+      tenantName={ctx.data.tenant.displayName}
+      demo={ctx.data.demo}
+      showOps={hasPlatformOps(session)}
+    >
       <ServiceWorkerRegister />
       {children}
     </AppShell>

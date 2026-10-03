@@ -31,9 +31,9 @@ export default async function ListingPackPage({
       <div className="pt-3">
         <Link
           href={studioRunHref(id)}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
+          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
         >
-          <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
+          <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" />
           {t("back")}
         </Link>
       </div>

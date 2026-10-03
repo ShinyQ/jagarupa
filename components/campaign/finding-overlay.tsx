@@ -18,14 +18,14 @@ export type OverlayFinding = {
 export const SEVERITY_OUTLINE: Record<Severity, string> = {
   BLOCKER: "border-status-danger-strong",
   MAJOR: "border-status-warning-strong",
-  MINOR: "border-brand-foreground",
+  MINOR: "border-info",
   INFO: "border-neutral-fg3",
 };
 
 export const SEVERITY_TAG: Record<Severity, string> = {
-  BLOCKER: "bg-status-danger-strong text-white",
-  MAJOR: "bg-status-warning-strong text-white",
-  MINOR: "bg-primary text-primary-foreground",
+  BLOCKER: "bg-crimson text-white",
+  MAJOR: "bg-warning text-warning-foreground",
+  MINOR: "bg-info text-info-foreground",
   INFO: "bg-neutral-fg3 text-neutral-bg1",
 };
 
@@ -67,7 +67,7 @@ export function FindingOverlay({ findings }: { findings: OverlayFinding[] }) {
               n,
               note: findingNote(finding.ruleId, finding.messageKey, finding.params),
             })}
-            className={cn("absolute rounded-[2px] border-2", SEVERITY_OUTLINE[finding.severity])}
+            className={cn("absolute rounded-sm border-2", SEVERITY_OUTLINE[finding.severity])}
             style={{
               left: `${left * 100}%`,
               top: `${top * 100}%`,
@@ -78,7 +78,7 @@ export function FindingOverlay({ findings }: { findings: OverlayFinding[] }) {
             <span
               aria-hidden
               className={cn(
-                "absolute -top-[2px] -left-[2px] flex h-5 min-w-5 items-center justify-center px-1 font-mono text-caption font-semibold",
+                "absolute -top-[2px] -left-[2px] flex h-5 min-w-5 items-center justify-center rounded-sm px-1 font-mono text-caption font-semibold",
                 SEVERITY_TAG[finding.severity],
               )}
             >

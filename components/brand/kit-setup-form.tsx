@@ -7,10 +7,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { MessageBar } from "@/components/ui/message-bar";
+import { Stepper } from "@/components/ui/stepper";
 import type { ActionErrorPayload } from "@/lib/actions/action-result";
 import {
   type BrandKitRunInput,
@@ -30,7 +30,9 @@ import {
   splitToneWords,
   toneWordsValid,
 } from "./quick-questions";
+import { SetupStep } from "./setup-step";
 import { StartKitButton } from "./start-kit-button";
+import { StickyBar } from "./sticky-bar";
 
 /**
  * Setup screen body (US1, FR-001 to FR-006, FR-056): pre-selected inputs,
@@ -125,8 +127,20 @@ export function KitSetupForm({
     setError(result.error);
   }
 
+  const logoDone = noLogo || !!logoAssetId;
+  const activeStep = !logoDone ? 0 : !enoughProducts ? 1 : 2;
+
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4 md:gap-5">
+      <Stepper
+        steps={[
+          { label: t("logoTitle") },
+          { label: t("productsTitle") },
+          { label: t("questionsTitle") },
+        ]}
+        activeStep={activeStep}
+      />
+
       {blocked === "run_active" ? (
         <MessageBar
           intent="info"
@@ -170,11 +184,12 @@ export function KitSetupForm({
         onToggleProduct={toggleProduct}
       />
 
-      <Card className="flex flex-col gap-4 p-4">
-        <div>
-          <h2 className="text-subtitle font-semibold text-neutral-fg1">{t("questionsTitle")}</h2>
-          <p className="mt-1 text-body text-neutral-fg2">{t("questionsHint")}</p>
-        </div>
+      <SetupStep
+        id="kit-questions-title"
+        step={3}
+        title={t("questionsTitle")}
+        hint={t("questionsHint")}
+      >
         <div className="flex flex-col gap-1">
           <label htmlFor="kit-name" className="text-body font-semibold text-neutral-fg1">
             {t("businessName")}
@@ -184,15 +199,14 @@ export function KitSetupForm({
             value={businessName}
             maxLength={KIT_BUSINESS_NAME_MAX_LENGTH}
             onChange={(e) => setBusinessName(e.target.value)}
-            className="h-11"
           />
         </div>
         <QuickQuestions value={answers} onChange={setAnswers} />
-      </Card>
+      </SetupStep>
 
       {suggestions.draftExists ? (
-        <div className="flex flex-col gap-1 rounded-md border border-neutral-stroke2 bg-card p-3">
-          <p className="text-caption text-neutral-fg2">{t("replaceDraftHint")}</p>
+        <div className="flex flex-col gap-1 rounded-lg bg-status-warning-bg p-4">
+          <p className="text-caption text-status-warning-fg">{t("replaceDraftHint")}</p>
           <Checkbox
             label={t("replaceDraft")}
             checked={replaceDraft}
@@ -207,7 +221,9 @@ export function KitSetupForm({
         </MessageBar>
       ) : null}
 
-      <StartKitButton disabled={!canStart} pending={pending} onStart={start} />
+      <StickyBar>
+        <StartKitButton disabled={!canStart} pending={pending} onStart={start} />
+      </StickyBar>
     </div>
   );
 }

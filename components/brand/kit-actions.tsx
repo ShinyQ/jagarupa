@@ -39,34 +39,39 @@ export function KitActions({ hasDraft }: { hasDraft: boolean }) {
     setError(result.error);
   }
 
-  const linkClass = cn(buttonVariants({ variant: "outline", size: "lg" }), "min-h-11");
+  const linkClass = cn(
+    buttonVariants({ variant: "secondary" }),
+    "min-h-11 w-full justify-center sm:w-auto",
+  );
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <Button
           type="button"
           variant="primary"
           size="lg"
-          className="min-h-11"
+          className="w-full sm:w-auto"
           disabled={pending}
           onClick={edit}
         >
           <Pencil aria-hidden />
           {pending ? t("editing") : t("edit")}
         </Button>
-        <Link href="/app/brand/setup" className={linkClass}>
-          <RefreshCw aria-hidden />
-          {t("regenerate")}
-        </Link>
-        <Link href="/app/brand/history" className={linkClass}>
-          <History aria-hidden />
-          {t("history")}
-        </Link>
-        <Link href="/app/brand/regulated" className={linkClass}>
-          <BadgeCheck aria-hidden />
-          {t("regulated")}
-        </Link>
+        <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
+          <Link href="/app/brand/setup" className={linkClass}>
+            <RefreshCw aria-hidden />
+            {t("regenerate")}
+          </Link>
+          <Link href="/app/brand/history" className={linkClass}>
+            <History aria-hidden />
+            {t("history")}
+          </Link>
+          <Link href="/app/brand/regulated" className={linkClass}>
+            <BadgeCheck aria-hidden />
+            {t("regulated")}
+          </Link>
+        </div>
       </div>
       {error ? (
         <MessageBar intent="error" onDismiss={() => setError(null)}>

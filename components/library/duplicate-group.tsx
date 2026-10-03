@@ -2,11 +2,11 @@
 
 import { useState, useTransition } from "react";
 
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Copy } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -61,7 +61,7 @@ export function DuplicateGroup({
       <p className="flex items-start gap-2 text-body text-neutral-fg1">
         <Copy
           aria-hidden
-          strokeWidth={1.5}
+          strokeWidth={1.75}
           className="mt-0.5 size-4 shrink-0 text-neutral-fg2"
         />
         {hidden ? t("isHidden") : t("isPrimary")}
@@ -70,7 +70,7 @@ export function DuplicateGroup({
       {hidden && duplicate.primaryId ? (
         <Link
           href={`/app/library/${duplicate.primaryId}`}
-          className="inline-flex min-h-11 items-center self-start rounded-sm px-1 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
+          className="inline-flex min-h-11 items-center self-start rounded-md px-1 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
         >
           {t("openPrimary")}
         </Link>

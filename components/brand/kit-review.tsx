@@ -26,7 +26,7 @@ import { localizeError } from "@/lib/i18n/error-message";
 import { cn } from "@/lib/utils";
 
 import { ConfirmBar } from "./confirm-bar";
-import { KitCard } from "./kit-card";
+import { KIT_BOARD_SPAN, KitCard } from "./kit-card";
 import { KitProgress, type KitRunOutcome } from "./kit-progress";
 import { sectionReady } from "./kit-sections";
 import type { KitEditor } from "./kit-types";
@@ -185,7 +185,7 @@ export function KitReview({
   const warningCodes = [...new Set((draft?.warnings ?? []).map((w) => w.code))];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 md:gap-5">
       {runId ? (
         <KitProgress runId={runId} onSectionReady={onSectionReady} onTerminal={onTerminal} />
       ) : null}
@@ -234,9 +234,14 @@ export function KitReview({
       {cardData ? (
         <KitCard data={cardData} editor={editor} />
       ) : runId && !runFinished ? (
-        <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-1 gap-3 md:gap-4 lg:grid-cols-12">
           {KIT_SECTIONS.map((section) => (
-            <SectionShell key={section} id={section} title={t(`section.${section}`)}>
+            <SectionShell
+              key={section}
+              id={section}
+              title={t(`section.${section}`)}
+              className={KIT_BOARD_SPAN[section]}
+            >
               <SectionSkeleton label={t("review.pending")} />
             </SectionShell>
           ))}

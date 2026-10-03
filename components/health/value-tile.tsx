@@ -15,7 +15,7 @@ export function ValueTile({ value }: { value: ValueSection }) {
       title={
         <span className="flex items-center gap-2">
           {t("title")}
-          <span className="rounded-sm border border-neutral-stroke1 px-1.5 text-caption font-normal text-neutral-fg2">
+          <span className="inline-flex h-5 items-center rounded-full bg-status-warning-bg px-2 text-xs-sm font-semibold text-status-warning-fg">
             {t("estimate")}
           </span>
         </span>

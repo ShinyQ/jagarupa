@@ -2,10 +2,10 @@
 
 import { useState, useTransition } from "react";
 
-import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
 import { Check, Users, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Badge, type BadgeColor } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -80,7 +80,11 @@ export function ConsentCard({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Users aria-hidden strokeWidth={1.5} className="size-5 text-neutral-fg2" />
+        <Users
+          aria-hidden
+          strokeWidth={1.75}
+          className="size-5 text-neutral-fg2"
+        />
         {people.count > 0 ? (
           <span className="text-body text-neutral-fg1">
             {tb("people", { count: people.count })}
@@ -93,7 +97,7 @@ export function ConsentCard({
       <p className="text-body text-neutral-fg1">
         {people.count > 0 ? t("question") : t("staffQuestion")}
       </p>
-      <p className="rounded-md border border-neutral-stroke2 bg-neutral-bg2 p-3 text-caption text-neutral-fg2">
+      <p className="rounded-md bg-neutral-bg3 p-3 text-caption text-neutral-fg2">
         {t("attest.v1")}
       </p>
       {status === "unknown" ? (

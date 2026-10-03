@@ -19,6 +19,8 @@ export type AccordionProps = {
   className?: string;
 };
 
+/* JagaRupa accordion: white card (16px radius, 1px warm line), 48px
+   triggers with a rotating chevron, fill-change hover. */
 export function Accordion({
   items,
   type = "single",
@@ -54,20 +56,20 @@ export function Accordion({
               type="button"
               onClick={() => toggle(item.value)}
               aria-expanded={isOpen}
-              className="flex min-h-11 w-full items-center gap-2 px-3 py-2.5 text-left text-body font-semibold text-neutral-fg1 focus-ring transition-colors duration-100 ease-fluent hover:bg-subtle-hover"
+              className="flex min-h-12 w-full items-center gap-2.5 px-4 py-3 text-left text-body font-semibold text-neutral-fg1 focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover active:bg-subtle-pressed"
             >
               <ChevronDown
                 aria-hidden
-                strokeWidth={1.5}
+                strokeWidth={1.75}
                 className={cn(
-                  "size-4 shrink-0 -rotate-90 text-neutral-fg2 transition-transform duration-150 ease-fluent",
+                  "size-4 shrink-0 -rotate-90 text-neutral-fg2 transition-transform duration-150 ease-jr motion-reduce:transition-none",
                   isOpen && "rotate-0",
                 )}
               />
               <span className="min-w-0 flex-1">{item.trigger}</span>
             </button>
             {isOpen ? (
-              <div className="animate-fade-in px-3 pb-3 pl-9 text-body text-neutral-fg2">
+              <div className="animate-fade-in px-4 pb-4 pl-[2.625rem] text-body text-neutral-fg2">
                 {item.content}
               </div>
             ) : null}

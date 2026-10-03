@@ -21,13 +21,13 @@ export async function ReminderChips({ reminders }: { reminders: RegulatedReminde
           <Link
             href="/app/brand/regulated"
             className={cn(
-              "inline-flex min-h-11 items-center gap-2 rounded-md border px-3 py-2 text-body outline-hidden focus-ring",
+              "inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-body outline-hidden focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none",
               reminder.status === "expired"
-                ? "border-status-danger-border bg-status-danger-bg text-status-danger-fg"
-                : "border-status-warning-border bg-status-warning-bg text-status-warning-fg",
+                ? "bg-status-danger-bg text-status-danger-fg"
+                : "bg-status-warning-bg text-status-warning-fg",
             )}
           >
-            <CalendarClock aria-hidden strokeWidth={1.5} className="size-4 shrink-0" />
+            <CalendarClock aria-hidden strokeWidth={1.75} className="size-4 shrink-0" />
             <span>
               {t(reminder.status, { date: formatDate(reminder.expiresAt, locale) })}
             </span>

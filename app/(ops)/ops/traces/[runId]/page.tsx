@@ -1,11 +1,9 @@
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
-
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 import { TraceTimeline } from "@/components/eval/trace-timeline";
 import { PageContainer } from "@/components/layout/page-container";
-import { PageHeader } from "@/components/layout/page-header";
+import { OpsPageHeader } from "@/components/ops/ops-page-header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -32,29 +30,20 @@ export default async function RunTracePage({
 
   return (
     <PageContainer size="full">
-      <div className="pt-3">
-        <Link
-          href={OPS_EVAL_HREF}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
-        >
-          <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
-          {t("back")}
-        </Link>
-      </div>
-      <PageHeader
-        className="pt-1 md:pt-1"
+      <OpsPageHeader
+        back={{ href: OPS_EVAL_HREF, label: t("back") }}
         title={t("title")}
         description={t("description")}
         meta={
           trace.ok ? (
-            <span className="font-mono text-caption text-neutral-fg2">
+            <span className="rounded-sm bg-neutral-bg3 px-2 py-0.5 font-mono text-caption text-neutral-fg2">
               {t("meta", { runId: trace.data.runId, traceId: trace.data.traceId })}
             </span>
           ) : undefined
         }
         actions={
           trace.ok && trace.data.portalUrl ? (
-            <Button asChild variant="outline" className="min-h-11">
+            <Button asChild variant="outline">
               <a href={trace.data.portalUrl} target="_blank" rel="noreferrer">
                 <ExternalLink aria-hidden />
                 {t("portal")}
@@ -76,8 +65,8 @@ export default async function RunTracePage({
               {t("truncated")}
             </MessageBar>
           ) : null}
-          <Card>
-            <div className="border-b border-neutral-stroke2 px-4 py-2 text-caption text-neutral-fg3">
+          <Card className="overflow-hidden">
+            <div className="border-b border-neutral-stroke2 px-4 py-2.5 metric text-caption font-semibold text-neutral-fg2 md:px-5">
               {t("spans", { count: trace.data.spans.length })}
             </div>
             <TraceTimeline spans={trace.data.spans} />

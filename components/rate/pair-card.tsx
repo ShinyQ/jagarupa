@@ -19,7 +19,7 @@ function Stimulus({ url, label }: { url: string; label: string }) {
     <figure className="flex flex-col gap-1">
       <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-md border border-neutral-stroke2 bg-neutral-bg3">
         {broken ? (
-          <ImageIcon aria-hidden className="size-6 text-neutral-fg3" strokeWidth={1.5} />
+          <ImageIcon aria-hidden className="size-6 text-neutral-fg3" strokeWidth={1.75} />
         ) : (
           <img
             src={url}
@@ -64,7 +64,7 @@ export function PairCard({
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-subtitle font-semibold text-neutral-fg1">{t("question")}</h1>
+      <h1 className="text-title3 text-neutral-fg1">{t("question")}</h1>
       <div className="grid grid-cols-2 gap-2 sm:gap-4">
         {sides.map(({ side, stimulus, label }) => (
           <div key={side} className="flex min-w-0 flex-col gap-2">

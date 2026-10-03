@@ -2,10 +2,13 @@
 
 import { useTranslations } from "next-intl";
 
-import type { RunEvent } from "@/lib/actions/runs/runs.types";
+import { Check, Minus, TriangleAlert, X } from "lucide-react";
+
+import { type RunEvent, TERMINAL_EVENT_TYPES } from "@/lib/actions/runs/runs.types";
 import { formatTime } from "@/lib/i18n/format";
 import type { AppLocale } from "@/lib/i18n/locale";
-import type { AgentStepData } from "@/lib/types/campaign";
+import type { AgentStepData, GuardianFindingData, GuardianVerdictData } from "@/lib/types/campaign";
+import { cn } from "@/lib/utils";
 
 import { Fallback, type RendererContext, TIMELINE_RENDERERS } from "./renderers";
 
@@ -37,7 +40,71 @@ export function timelineRows(events: RunEvent[]): Row[] {
   return rows;
 }
 
-/** Campaign timeline built from the renderer registry (T057). */
+type Marker = "done" | "current" | "warn" | "danger" | "muted";
+
+/** Step marker of a row: teal check when done, clay dot for the live step, muted when skipped or waiting. */
+function markerOf(event: RunEvent, last: boolean, live: boolean): Marker {
+  const current = last && live;
+  switch (event.type) {
+    case "agent.step": {
+      const status = (event.data as unknown as AgentStepData).status;
+      if (status === "completed") return "done";
+      if (status === "failed") return "danger";
+      if (status === "retrying") return "warn";
+      if (status === "skipped") return "muted";
+      return live ? "current" : "muted";
+    }
+    case "guardrail.blocked":
+      return event.data.stage === "G3" ? "warn" : "danger";
+    case "run.failed":
+      return "danger";
+    case "run.cancelled":
+      return "muted";
+    case "guardian.verdict": {
+      const verdict = (event.data as unknown as GuardianVerdictData).verdict;
+      return verdict === "pass" ? "done" : verdict === "fail" ? "danger" : "warn";
+    }
+    case "guardian.finding": {
+      const severity = (event.data as unknown as GuardianFindingData).severity;
+      return severity === "BLOCKER" ? "danger" : severity === "MAJOR" ? "warn" : "muted";
+    }
+    case "status.waiting_quota":
+      return current ? "current" : "muted";
+    default:
+      return current ? "current" : "done";
+  }
+}
+
+const MARKER_CLASS: Record<Marker, string> = {
+  done: "bg-teal-500 text-white",
+  current: "border-2 border-primary bg-card",
+  warn: "bg-warning text-warning-foreground",
+  danger: "bg-crimson text-white",
+  muted: "border-2 border-neutral-stroke1 bg-card text-neutral-fg3",
+};
+
+function StepMarker({ marker }: { marker: Marker }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "relative z-[1] mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full [&_svg]:size-3 [&_svg]:stroke-[2.5]",
+        MARKER_CLASS[marker],
+      )}
+    >
+      {marker === "done" ? <Check /> : null}
+      {marker === "current" ? <span className="size-2 rounded-full bg-primary" /> : null}
+      {marker === "warn" ? <TriangleAlert /> : null}
+      {marker === "danger" ? <X /> : null}
+      {marker === "muted" ? <Minus /> : null}
+    </span>
+  );
+}
+
+/**
+ * Campaign timeline built from the renderer registry (T057), drawn as vertical
+ * steps: teal check when done, clay dot for the live step, muted when skipped.
+ */
 export function CampaignTimeline({
   events,
   ctx,
@@ -58,19 +125,32 @@ export function CampaignTimeline({
       </p>
     );
   }
+  const live = !events.some((event) => TERMINAL_EVENT_TYPES.includes(event.type));
   return (
     <ol
       aria-labelledby={headingId}
-      className="divide-y divide-neutral-stroke2 overflow-hidden rounded-lg border border-neutral-stroke2 bg-card"
+      className="flex flex-col rounded-lg border border-neutral-stroke2 bg-card px-4 py-4"
     >
-      {rows.map(({ key, event }) => {
+      {rows.map(({ key, event }, index) => {
         const Render = TIMELINE_RENDERERS[event.type] ?? Fallback;
+        const marker = markerOf(event, index === rows.length - 1, live);
         return (
           <li
             key={key}
-            className="flex items-start gap-3 px-4 py-2.5 animate-in fade-in-0 duration-200 motion-reduce:animate-none"
+            aria-current={marker === "current" ? "step" : undefined}
+            className="group relative flex items-start gap-3 pb-4 last:pb-0 animate-in fade-in-0 duration-200 motion-reduce:animate-none"
           >
-            <div className="min-w-0 flex-1 text-body text-neutral-fg1">
+            <span
+              aria-hidden
+              className="absolute top-6 bottom-0 left-[9px] w-0.5 rounded-full bg-neutral-stroke2 group-last:hidden"
+            />
+            <StepMarker marker={marker} />
+            <div
+              className={cn(
+                "min-w-0 flex-1 text-body",
+                marker === "current" ? "font-semibold text-neutral-fg1" : "text-neutral-fg1",
+              )}
+            >
               <Render event={event} ctx={ctx} />
             </div>
             <time

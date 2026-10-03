@@ -10,6 +10,7 @@ import {
   DataTableShell,
 } from "@/components/data/data-table-shell";
 import { PaginationBar } from "@/components/data/pagination-bar";
+import { denseLink, denseTable } from "@/components/ops/dense";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -25,6 +26,7 @@ import { listEvalRuns } from "@/lib/actions/ops-eval/list-runs";
 import { formatDateTime } from "@/lib/i18n/format";
 import { opsEvalRunHref } from "@/lib/nav/ops-menu";
 import type { EvalRunPage, EvalRunRow } from "@/lib/types/eval";
+import { cn } from "@/lib/utils";
 
 import { EvalGateBadge, EvalStateBadge } from "./eval-badges";
 import { useAppLocale } from "./use-app-locale";
@@ -97,7 +99,7 @@ export function RunsTable({ initial }: { initial: EvalRunPage }) {
         <EmptyState title={t("runs.empty")} description={t("description")} size="sm" />
       ) : (
         <DataTableScrollRegion>
-          <Table>
+          <Table className={denseTable}>
             <TableHeader>
               <TableRow>
                 <TableHead>{t("runs.colRun")}</TableHead>
@@ -116,7 +118,7 @@ export function RunsTable({ initial }: { initial: EvalRunPage }) {
                   <TableCell>
                     <Link
                       href={opsEvalRunHref(row.evalRunId)}
-                      className="font-mono text-body text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
+                      className={cn(denseLink, "font-mono text-[13px] font-medium")}
                     >
                       {row.evalRunId}
                     </Link>
@@ -129,9 +131,9 @@ export function RunsTable({ initial }: { initial: EvalRunPage }) {
                   <TableCell>
                     <EvalGateBadge gate={row.gate} />
                   </TableCell>
-                  <TableCell className="font-mono">{row.datasetVersion}</TableCell>
-                  <TableCell className="whitespace-nowrap">{when(row.startedAt)}</TableCell>
-                  <TableCell className="whitespace-nowrap">{when(row.completedAt)}</TableCell>
+                  <TableCell className="font-mono text-[13px]">{row.datasetVersion}</TableCell>
+                  <TableCell className="whitespace-nowrap text-neutral-fg2">{when(row.startedAt)}</TableCell>
+                  <TableCell className="whitespace-nowrap text-neutral-fg2">{when(row.completedAt)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

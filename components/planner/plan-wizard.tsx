@@ -43,7 +43,7 @@ function ProductMultiPicker({
 }) {
   const { t, root } = usePlannerText();
   return (
-    <div role="group" aria-label={t("wizard.steps.products")} className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+    <div role="group" aria-label={t("wizard.steps.products")} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {products.map((product) => {
         const checked = value.includes(product.skuClusterId);
         const thumb = thumbs[product.skuClusterId];
@@ -51,9 +51,8 @@ function ProductMultiPicker({
           <label
             key={product.skuClusterId}
             className={cn(
-              "relative flex cursor-pointer flex-col overflow-hidden rounded-md border bg-card transition-colors duration-150 ease-fluent motion-reduce:transition-none",
+              "group relative flex cursor-pointer flex-col gap-2 rounded-lg",
               FOCUS_RING_WITHIN,
-              checked ? "border-2 border-primary" : "border-neutral-stroke2 hover:border-border-strong",
             )}
           >
             <input
@@ -66,7 +65,12 @@ function ProductMultiPicker({
                 )
               }
             />
-            <span className="relative block aspect-square w-full bg-neutral-bg3">
+            <span
+              className={cn(
+                "relative block aspect-square w-full overflow-hidden rounded-lg bg-neutral-bg3 transition-[outline-color] duration-150 ease-jr motion-reduce:transition-none",
+                checked ? "outline-3 outline-primary" : "outline-3 outline-transparent group-hover:outline-neutral-stroke1",
+              )}
+            >
               {thumb ? (
                 // Short-lived read link; next/image would cache it.
                 <img
@@ -79,25 +83,25 @@ function ProductMultiPicker({
                 />
               ) : (
                 <span className="flex size-full items-center justify-center text-neutral-fg3">
-                  <ImageIcon aria-hidden strokeWidth={1.5} className="size-6" />
+                  <ImageIcon aria-hidden strokeWidth={1.75} className="size-6" />
                 </span>
               )}
               {checked ? (
-                <span className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-sm bg-primary text-primary-foreground">
+                <span className="absolute top-2 right-2 flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
                   <Check aria-hidden strokeWidth={2.5} className="size-4" />
                 </span>
               ) : null}
             </span>
-            <span className="flex min-h-11 flex-col gap-0.5 px-2 py-1.5">
+            <span className="flex min-h-11 flex-col gap-0.5 px-0.5">
               <span className="line-clamp-2 text-body font-semibold text-neutral-fg1">{product.name}</span>
               {product.cutoutReady ? (
                 <span className="inline-flex items-center gap-1 text-caption text-status-success-fg">
-                  <CheckCircle2 aria-hidden strokeWidth={1.5} className="size-3.5" />
+                  <CheckCircle2 aria-hidden strokeWidth={1.75} className="size-3.5" />
                   {root("studio.product.ready")}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 text-caption text-status-warning-fg">
-                  <TriangleAlert aria-hidden strokeWidth={1.5} className="size-3.5" />
+                  <TriangleAlert aria-hidden strokeWidth={1.75} className="size-3.5" />
                   {root(`studio.product.notReady.${product.notReadyReason ?? "cutout_missing"}`)}
                 </span>
               )}
@@ -124,14 +128,14 @@ function MomentPicker({
   const plannable = occurrences.filter((o) => isPlannable(o, today));
   if (plannable.length === 0) return <p className="text-body text-neutral-fg2">{t("wizard.noMoments")}</p>;
   return (
-    <ul className="overflow-hidden rounded-md border border-neutral-stroke2">
+    <ul className="overflow-hidden rounded-lg border border-neutral-stroke2">
       {plannable.map((occurrence) => {
         const checked = value.includes(occurrence.occurrenceId);
         return (
           <li key={occurrence.occurrenceId} className="border-b border-neutral-stroke2 last:border-b-0">
             <label
               className={cn(
-                "flex min-h-14 cursor-pointer items-center gap-3 px-3 py-2 hover:bg-subtle-hover",
+                "flex min-h-16 cursor-pointer items-center gap-3 px-4 py-2.5 transition-colors duration-150 ease-jr hover:bg-subtle-hover motion-reduce:transition-none",
                 FOCUS_RING_WITHIN,
                 checked && "bg-brand-subtle",
               )}
@@ -151,11 +155,11 @@ function MomentPicker({
               <span
                 aria-hidden
                 className={cn(
-                  "flex size-5 shrink-0 items-center justify-center rounded-[2px] border",
-                  checked ? "border-primary bg-primary text-primary-foreground" : "border-neutral-fg3 bg-card",
+                  "flex size-6 shrink-0 items-center justify-center rounded-sm border-2",
+                  checked ? "border-primary bg-primary text-primary-foreground" : "border-neutral-stroke1 bg-card",
                 )}
               >
-                {checked ? <Check strokeWidth={2.5} className="size-3.5" /> : null}
+                {checked ? <Check strokeWidth={2.5} className="size-4" /> : null}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-body font-semibold text-neutral-fg1">{momentName(occurrence)}</span>
@@ -290,7 +294,7 @@ export function PlanWizard({
         description={t("wizard.noProductsBody")}
         className="rounded-lg border border-neutral-stroke2 bg-card"
         action={
-          <Link href="/app/library" className={buttonVariants({ className: "min-h-11" })}>
+          <Link href="/app/library" className={buttonVariants({ size: "lg" })}>
             {t("wizard.toLibrary")}
           </Link>
         }
@@ -310,7 +314,7 @@ export function PlanWizard({
           ) : null}
           <Link
             href={PLANNER_HREF}
-            className="inline-flex min-h-11 items-center self-start rounded-sm text-body text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
+            className="inline-flex min-h-11 items-center self-start rounded-sm text-body font-semibold text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
           >
             {t("wizard.backToCalendar")}
           </Link>
@@ -349,6 +353,7 @@ export function PlanWizard({
         <PlanReview
           initialPlan={plan}
           products={productNames}
+          thumbs={thumbs}
           channels={channels}
           presets={presets}
           canEdit={canEdit}
@@ -366,26 +371,28 @@ export function PlanWizard({
             <p className="text-body font-semibold text-neutral-fg1">{t("wizard.itemsCount", { count: itemCount })}</p>
             <p className="text-caption text-neutral-fg3">{t("wizard.creditsLater")}</p>
           </div>
-          {index > 0 ? (
+          <div className="flex gap-2">
+            {index > 0 ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="lg"
+                onClick={() => setStep(WIZARD_STEPS[index - 1])}
+                disabled={pending}
+              >
+                {t("wizard.back")}
+              </Button>
+            ) : null}
             <Button
               type="button"
-              variant="outline"
-              className="min-h-11"
-              onClick={() => setStep(WIZARD_STEPS[index - 1])}
-              disabled={pending}
+              size="lg"
+              className="flex-1 sm:min-w-40 sm:flex-none"
+              onClick={next}
+              disabled={!valid[step] || pending}
             >
-              {t("wizard.back")}
+              {pending ? t("wizard.creating") : step === "look" ? t("wizard.createDraft") : t("wizard.next")}
             </Button>
-          ) : null}
-          <Button
-            type="button"
-            size="lg"
-            className="min-h-11 w-full sm:w-auto sm:min-w-40"
-            onClick={next}
-            disabled={!valid[step] || pending}
-          >
-            {pending ? t("wizard.creating") : step === "look" ? t("wizard.createDraft") : t("wizard.next")}
-          </Button>
+          </div>
         </ActionBar>
       ) : null}
     </div>

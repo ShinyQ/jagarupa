@@ -23,7 +23,7 @@ export async function generateMetadata() {
   return { title: t("title") };
 }
 
-/** Rencana Promo (014 US1, T034): moment calendar and the seller's plans. */
+/** Rencana Promo (014 US1, T034; 017 look): moments timeline or month calendar, then the seller's plans. */
 export default async function PlannerPage({
   searchParams,
 }: {
@@ -56,11 +56,11 @@ export default async function PlannerPage({
         description={t("description")}
         actions={
           <div className="flex flex-wrap gap-2">
-            <Link href={PLANNER_MOMENTS_HREF} className={buttonVariants({ variant: "outline", className: "min-h-11" })}>
+            <Link href={PLANNER_MOMENTS_HREF} className={buttonVariants({ variant: "outline" })}>
               <CalendarPlus aria-hidden />
               {t("nav.moments")}
             </Link>
-            <Link href={PLANNER_SETTINGS_HREF} className={buttonVariants({ variant: "outline", className: "min-h-11" })}>
+            <Link href={PLANNER_SETTINGS_HREF} className={buttonVariants({ variant: "outline" })}>
               <Settings aria-hidden />
               {t("nav.settings")}
             </Link>
@@ -83,8 +83,8 @@ export default async function PlannerPage({
         <ErrorState title={t("calendar.loadError")} className="rounded-lg border border-neutral-stroke2 bg-card" />
       )}
 
-      <section aria-labelledby="my-plans" className="mt-8 flex flex-col gap-2">
-        <h2 id="my-plans" className="text-subtitle font-semibold text-neutral-fg1">
+      <section aria-labelledby="my-plans" className="mt-10 flex flex-col gap-3">
+        <h2 id="my-plans" className="text-title3 text-neutral-fg1">
           {t("plans.heading")}
         </h2>
         {!plans.ok ? (

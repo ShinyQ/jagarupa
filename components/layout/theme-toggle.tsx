@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-import { useTranslations } from "next-intl";
-
 import { Moon, Sun } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { AppBarButton } from "@/components/layout/app-bar-button";
 
@@ -31,12 +30,12 @@ export function applyTheme(theme: "light" | "dark") {
 }
 
 const subtleClass =
-  "inline-flex size-11 shrink-0 items-center justify-center rounded-md text-neutral-fg2 outline-hidden focus-ring transition-colors duration-150 ease-fluent motion-reduce:transition-none hover:bg-subtle-hover hover:text-neutral-fg1 [&_svg]:size-5";
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-md text-neutral-fg2 outline-hidden focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none hover:bg-subtle-hover hover:text-neutral-fg1 [&_svg]:size-5";
 
-/** `appbar` (default) is white on brand for the header; `subtle` sits on neutral surfaces. */
+/** `subtle` (default) sits on light surfaces, `rail` on the espresso rail. */
 export function ThemeToggle({
-  appearance = "appbar",
-}: { appearance?: "appbar" | "subtle" } = {}) {
+  appearance = "subtle",
+}: { appearance?: "subtle" | "rail" } = {}) {
   const t = useTranslations("common.theme");
   const [isDark, setIsDark] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -56,30 +55,34 @@ export function ThemeToggle({
 
   const label = isDark ? t("toLight") : t("toDark");
   const icon =
-    mounted && isDark ? <Sun strokeWidth={1.5} /> : <Moon strokeWidth={1.5} />;
+    mounted && isDark ? (
+      <Sun aria-hidden strokeWidth={1.75} />
+    ) : (
+      <Moon aria-hidden strokeWidth={1.75} />
+    );
 
-  if (appearance === "subtle") {
+  if (appearance === "rail") {
     return (
-      <button
-        type="button"
+      <AppBarButton
+        tone="rail"
         onClick={toggle}
         aria-label={label}
         title={label}
-        className={subtleClass}
       >
         {icon}
-      </button>
+      </AppBarButton>
     );
   }
 
   return (
-    <AppBarButton
+    <button
+      type="button"
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="size-11"
+      className={subtleClass}
     >
       {icon}
-    </AppBarButton>
+    </button>
   );
 }

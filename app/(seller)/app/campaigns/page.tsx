@@ -27,7 +27,11 @@ export async function generateMetadata() {
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 /** "Kampanye": approved campaigns with filters, search and cursor paging (011 US3, FR-034 to FR-036). */
-export default async function CampaignsPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function CampaignsPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   const filters = parseCampaignFilters(await searchParams);
   const query = toCampaignListQuery(filters);
   const t = await getTranslations("campaignLibrary");
@@ -40,20 +44,31 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Se
   ]);
   if (!ctx.ok) return null;
   const canCreate = ctx.data.permissions.includes("runs.start");
-  const filtered = activeCampaignFilterCount(filters) > 0 || filters.q.length > 0;
+  const filtered =
+    activeCampaignFilterCount(filters) > 0 || filters.q.length > 0;
   const labels = labelsFromOptions(options);
 
   return (
-    <PageContainer size="lg" className="pb-24 md:pb-6">
-      <PageHeader title={t("title")} description={t("description")} />
+    <PageContainer size="xl">
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        divider={false}
+      />
       <LibraryTabs active="campaigns" />
 
-      <CampaignFilters key={JSON.stringify(filters)} filters={filters} options={options} />
+      <CampaignFilters
+        key={JSON.stringify(filters)}
+        filters={filters}
+        options={options}
+      />
 
-      <div className="mt-5 flex flex-col gap-3">
+      <div className="mt-6 flex flex-col gap-3">
         {!page.ok ? (
           <MessageBar
-            intent={page.error.code === "SEARCH_UNAVAILABLE" ? "warning" : "error"}
+            intent={
+              page.error.code === "SEARCH_UNAVAILABLE" ? "warning" : "error"
+            }
             layout="multiline"
           >
             {page.error.code === "SEARCH_UNAVAILABLE"
@@ -70,7 +85,10 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Se
           )
         ) : (
           <>
-            <p role="status" className="text-caption text-neutral-fg3 tabular-nums">
+            <p
+              role="status"
+              className="text-caption text-neutral-fg3 tabular-nums"
+            >
               {page.data.total >= CAMPAIGN_TOTAL_CAP
                 ? t("grid.countCapped", { count: CAMPAIGN_TOTAL_CAP })
                 : filtered

@@ -6,6 +6,10 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+/*
+  JagaRupa sort control for table headers: a compact text button with a sand
+  hover fill; the direction arrow turns clay when a sort is active.
+*/
 export type SortDirection = "asc" | "desc" | null;
 
 export type SortControlProps = {
@@ -39,7 +43,7 @@ export function SortControl({
       type="button"
       onClick={cycle}
       className={cn(
-        "-mx-1.5 inline-flex h-8 items-center gap-1 rounded-sm px-1.5 text-body font-semibold text-neutral-fg2 focus-ring transition-colors duration-100 hover:bg-subtle-hover hover:text-neutral-fg1",
+        "-mx-2 inline-flex h-9 items-center gap-1.5 rounded-sm px-2 text-body font-semibold text-neutral-fg2 focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed",
         direction && "text-neutral-fg1",
         className,
       )}
@@ -47,8 +51,11 @@ export function SortControl({
       {label}
       <Icon
         aria-hidden
-        strokeWidth={1.5}
-        className={cn("size-3.5", !direction && "text-neutral-fg3")}
+        strokeWidth={1.75}
+        className={cn(
+          "size-4",
+          direction ? "text-brand-foreground" : "text-neutral-fg3",
+        )}
       />
     </button>
   );

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { Loader2, Wifi } from "lucide-react";
+import { Wifi, WifiOff } from "lucide-react";
 
 import type { RunStreamStatus } from "@/lib/hooks/use-run-events";
 import { cn } from "@/lib/utils";
@@ -35,15 +35,17 @@ export function ConnectionStatus({
       role="status"
       aria-live="polite"
       className={cn(
-        "inline-flex items-center gap-1 text-caption",
+        "inline-flex items-center gap-1.5 text-caption font-semibold",
         reconnecting ? "text-status-warning-fg" : "text-neutral-fg3",
         className,
       )}
     >
       {reconnecting ? (
-        <Loader2 aria-hidden strokeWidth={1.5} className="size-3.5 animate-spin motion-reduce:animate-none" />
+        <WifiOff aria-hidden strokeWidth={1.75} className="size-3.5" />
+      ) : status === "live" ? (
+        <span aria-hidden className="size-2 rounded-full bg-teal-500" />
       ) : (
-        <Wifi aria-hidden strokeWidth={1.5} className="size-3.5" />
+        <Wifi aria-hidden strokeWidth={1.75} className="size-3.5" />
       )}
       {label}
     </span>

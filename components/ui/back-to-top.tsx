@@ -29,12 +29,12 @@ export function BackToTop({ threshold = 400, className }: BackToTopProps) {
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       className={cn(
-        "fixed right-6 bottom-6 z-40 flex size-10 items-center justify-center rounded-full border border-border-strong bg-card text-neutral-fg1 focus-ring transition-colors duration-100 ease-fluent hover:bg-subtle-hover active:bg-subtle-pressed",
+        "fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex size-11 items-center justify-center rounded-full border border-border-strong bg-card text-neutral-fg1 focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover active:bg-subtle-pressed md:right-6 md:bottom-6",
         className,
       )}
       aria-label="Back to top"
     >
-      <ArrowUp className="size-5" strokeWidth={1.5} />
+      <ArrowUp className="size-5" strokeWidth={1.75} />
     </button>
   );
 }

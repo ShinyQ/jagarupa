@@ -40,7 +40,7 @@ export function ComposerAssetReadyEvent({ event, runId }: { event: RunEvent; run
 
   return (
     <div className="flex items-start gap-2">
-      <Icon aria-hidden strokeWidth={1.5} className={`mt-0.5 size-4 shrink-0 ${className}`} />
+      <Icon aria-hidden strokeWidth={1.75} className={`mt-0.5 size-4 shrink-0 ${className}`} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <p>{t(`composer.assetReady.${status}`, { channel })}</p>
         {meta.length > 0 ? (
@@ -54,7 +54,7 @@ export function ComposerAssetReadyEvent({ event, runId }: { event: RunEvent; run
             height={data.height}
             alt={t("composer.thumbAlt", { channel })}
             sizes="96px"
-            className="w-24"
+            className="w-28"
           />
         ) : null}
       </div>

@@ -2,16 +2,6 @@
 
 import type { ReactNode } from "react";
 
-import {
-  CheckCircle2,
-  Circle,
-  CircleDot,
-  MinusCircle,
-  RotateCcw,
-  ShieldAlert,
-  XCircle,
-} from "lucide-react";
-
 import { EngineSwitchedEvent } from "@/components/images/timeline/engine-switched";
 import { ImagePartialEvent } from "@/components/images/timeline/image-partial";
 import { useEngineText } from "@/components/images/use-engine-text";
@@ -23,7 +13,6 @@ import type {
 } from "@/lib/actions/runs/runs.types";
 import { formatRupiah } from "@/lib/i18n/format";
 import type {
-  AgentStatus,
   AgentStepData,
   CampaignTerminalData,
   CandidateReadyData,
@@ -63,21 +52,8 @@ export type RendererContext = {
 
 type Renderer = (props: { event: RunEvent; ctx: RendererContext }) => ReactNode;
 
-const STATUS_ICON: Record<AgentStatus, { Icon: typeof Circle; className: string }> = {
-  started: { Icon: CircleDot, className: "text-brand-foreground" },
-  completed: { Icon: CheckCircle2, className: "text-status-success-fg" },
-  skipped: { Icon: MinusCircle, className: "text-neutral-fg3" },
-  retrying: { Icon: RotateCcw, className: "text-status-warning-fg" },
-  failed: { Icon: XCircle, className: "text-status-danger-fg" },
-};
-
-function Line({ icon, children, className }: { icon?: ReactNode; children: ReactNode; className?: string }) {
-  return (
-    <div className={cn("flex items-start gap-2", className)}>
-      {icon ? <span className="mt-0.5 shrink-0 [&_svg]:size-4">{icon}</span> : null}
-      <div className="min-w-0 flex-1">{children}</div>
-    </div>
-  );
+function Line({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("min-w-0", className)}>{children}</div>;
 }
 
 function Meta({ children }: { children: ReactNode }) {
@@ -87,7 +63,6 @@ function Meta({ children }: { children: ReactNode }) {
 const AgentStep: Renderer = ({ event }) => {
   const { t, messageFor } = useCampaignText();
   const data = event.data as unknown as AgentStepData;
-  const { Icon, className } = STATUS_ICON[data.status] ?? STATUS_ICON.started;
   const fallback = `timeline.agent.${data.agent}.${data.status}`;
   const text = messageFor(data.messageKey, data.params, t.has(fallback) ? fallback : "timeline.stepFallback");
   const meta: string[] = [];
@@ -99,7 +74,7 @@ const AgentStep: Renderer = ({ event }) => {
   const phaseKey = data.agent === "guardian" && data.phase ? `guardian.phases.${data.phase}` : null;
   if (phaseKey && t.has(phaseKey)) meta.unshift(t(phaseKey));
   return (
-    <Line icon={<Icon aria-hidden strokeWidth={1.5} className={className} />}>
+    <Line>
       <p>{text}</p>
       {reason ? <Meta>{reason}</Meta> : null}
       {meta.length > 0 ? <Meta>{meta.join(" \u00b7 ")}</Meta> : null}
@@ -145,15 +120,15 @@ const Blocked: Renderer = ({ event }) => {
   const data = event.data as unknown as GuardrailBlockedData;
   if (data.stage === "G3") {
     return (
-      <Line icon={<ShieldAlert aria-hidden strokeWidth={1.5} className="text-status-warning-fg" />}>
+      <Line>
         <p>{t("timeline.g3Notice")}</p>
       </Line>
     );
   }
   const extra = errorText(data.reasonCode);
   return (
-    <Line icon={<ShieldAlert aria-hidden strokeWidth={1.5} className="text-status-danger-fg" />}>
-      <p>{t("timeline.blocked")}</p>
+    <Line>
+      <p className="font-semibold text-status-danger-fg">{t("timeline.blocked")}</p>
       {extra ? <Meta>{extra}</Meta> : null}
     </Line>
   );
@@ -175,7 +150,7 @@ const CandidateReady: Renderer = ({ event, ctx }) => {
       runId={ctx.runId}
       candidateId={data.candidateId}
       alt={t("contactSheet.imageAlt", { n, preset })}
-      className="w-24"
+      className="w-28"
       layout="timeline"
     />
   );
@@ -188,7 +163,7 @@ const CandidateReady: Renderer = ({ event, ctx }) => {
       {ctx.onSelectCandidate ? (
         <button
           type="button"
-          className="w-24 rounded-md outline-hidden focus-ring"
+          className="w-28 rounded-lg outline-hidden focus-ring"
           aria-label={t("contactSheet.open", { n })}
           onClick={() => ctx.onSelectCandidate?.(data.candidateId)}
         >
@@ -227,7 +202,7 @@ const FindingEvent: Renderer = ({ event }) => {
     <div className="flex items-start gap-2">
       <span
         className={cn(
-          "mt-0.5 shrink-0 rounded-[2px] px-1 text-caption font-semibold",
+          "mt-0.5 shrink-0 rounded-full px-2 text-caption font-semibold",
           SEVERITY_TAG[data.severity],
         )}
       >

@@ -1,9 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
+import { LogOut, PauseCircle, UserX } from "lucide-react";
+
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { BrandMark } from "@/components/seller/brand-mark";
+import { StatePage, StatePanel } from "@/components/public/state-page";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/lib/actions/auth/auth.actions";
 import { readSession } from "@/lib/actions/auth/auth.repository";
@@ -29,43 +31,42 @@ export default async function NoAccessPage({
   if (!suspended && hasPlatformOps(session)) redirect(OPS_HOME_HREF);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas text-neutral-fg1">
-      <div className="flex items-center justify-end gap-2 px-3 py-2">
-        <LanguageToggle />
-        <ThemeToggle appearance="subtle" />
-      </div>
-      <main className="flex flex-1 items-start justify-center px-4 pt-4 pb-10 sm:items-center sm:pt-0">
-        <div className="w-full max-w-[420px] rounded-lg border border-neutral-stroke2 bg-card p-6 sm:p-8">
-          <div className="flex items-center gap-2">
-            <BrandMark />
-            <span className="text-subtitle font-semibold">
-              {tc("appName")}
-            </span>
-          </div>
-          <h1 className="mt-6 text-title2 font-semibold">
-            {suspended ? t("suspendedTitle") : t("title")}
-          </h1>
-          <p className="mt-2 text-body text-neutral-fg1">
-            {suspended ? t("suspendedBody") : t("body")}
-          </p>
-          <p className="mt-2 text-body text-neutral-fg2">{t("guidance")}</p>
-          {session?.email ? (
-            <p className="mt-4 text-caption text-neutral-fg3">
-              {t("signedInAs", { email: session.email })}
-            </p>
-          ) : null}
-          <form action={signOutAction} className="mt-6">
+    <StatePage
+      topEnd={
+        <>
+          <LanguageToggle />
+          <ThemeToggle appearance="subtle" />
+        </>
+      }
+    >
+      <StatePanel
+        icon={suspended ? PauseCircle : UserX}
+        tone="brand"
+        title={suspended ? t("suspendedTitle") : t("title")}
+        actions={
+          <form action={signOutAction} className="w-full sm:w-auto">
             <Button
               type="submit"
               variant="primary"
               size="lg"
-              className="min-h-11 w-full"
+              className="w-full sm:w-auto"
             >
+              <LogOut aria-hidden />
               {session ? t("tryOther") : tc("signOut")}
             </Button>
           </form>
-        </div>
-      </main>
-    </div>
+        }
+      >
+        <p className="text-neutral-fg1">
+          {suspended ? t("suspendedBody") : t("body")}
+        </p>
+        <p>{t("guidance")}</p>
+        {session?.email ? (
+          <p className="mt-2 inline-flex max-w-full items-center justify-center self-center rounded-full bg-neutral-bg3 px-3 py-1 text-caption break-all text-neutral-fg2">
+            {t("signedInAs", { email: session.email })}
+          </p>
+        ) : null}
+      </StatePanel>
+    </StatePage>
   );
 }

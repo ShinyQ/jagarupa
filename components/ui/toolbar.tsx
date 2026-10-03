@@ -7,9 +7,10 @@ import { Slot } from "@radix-ui/react-slot";
 import { cn } from "@/lib/utils";
 
 /*
-  Fluent 2 Toolbar (command bar). Subtle 32px buttons with a brand icon and
-  a label, dividers between groups, and an optional spacer to push trailing
-  commands to the right.
+  JagaRupa toolbar (command bar). Transparent 44px commands (36px for `sm`)
+  with an 18px icon and a label, a sand hover fill, a clay tint when pressed,
+  dividers between groups, and an optional spacer to push trailing commands to
+  the right. Pure flat, no shadows.
 
     <Toolbar aria-label="Users commands" iconOnlyBelow="sm">
       <ToolbarButton icon={<Plus />}>New user</ToolbarButton>
@@ -30,9 +31,9 @@ const hideLabel: Record<ToolbarBreakpoint, string> = {
 };
 
 const iconOnlyPadding: Record<ToolbarBreakpoint, string> = {
-  sm: "max-sm:w-8 max-sm:px-0",
-  md: "max-md:w-8 max-md:px-0",
-  lg: "max-lg:w-8 max-lg:px-0",
+  sm: "max-sm:aspect-square max-sm:px-0",
+  md: "max-md:aspect-square max-md:px-0",
+  lg: "max-lg:aspect-square max-lg:px-0",
 };
 
 type ToolbarContextValue = { iconOnlyBelow?: ToolbarBreakpoint };
@@ -41,7 +42,7 @@ const ToolbarContext = React.createContext<ToolbarContextValue>({});
 export interface ToolbarProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Hide ToolbarButton labels (keep them for screen readers) below this breakpoint. */
   iconOnlyBelow?: ToolbarBreakpoint;
-  /** `sm` renders 24px buttons. Defaults to 32px. */
+  /** `sm` renders 36px buttons. Defaults to 44px. */
   size?: "sm" | "default";
 }
 
@@ -53,7 +54,7 @@ const Toolbar = React.forwardRef<HTMLDivElement, ToolbarProps>(
         role="toolbar"
         data-size={size}
         className={cn(
-          "group/toolbar flex min-w-0 flex-wrap items-center gap-1",
+          "group/toolbar flex min-w-0 flex-wrap items-center gap-2",
           className,
         )}
         {...props}
@@ -64,9 +65,9 @@ const Toolbar = React.forwardRef<HTMLDivElement, ToolbarProps>(
 Toolbar.displayName = "Toolbar";
 
 export interface ToolbarButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Leading icon element, e.g. `<Plus />`. Rendered 16px, brand colored. */
+  /** Leading icon element, e.g. `<Plus />`. Rendered 18px at 1.75 stroke. */
   icon?: React.ReactNode;
-  /** `primary` renders a brand-filled command (e.g. the main "New" action). */
+  /** `primary` renders a clay-filled command (e.g. the main "New" action). */
   appearance?: "subtle" | "primary";
   /** Overrides the Toolbar `iconOnlyBelow` for this button. */
   iconOnlyBelow?: ToolbarBreakpoint | false;
@@ -112,10 +113,10 @@ const ToolbarButton = React.forwardRef<HTMLButtonElement, ToolbarButtonProps>(
         type={asChild ? undefined : (type ?? "button")}
         aria-pressed={pressed}
         className={cn(
-          "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-sm px-2 text-body whitespace-nowrap focus-ring transition-colors duration-100 ease-fluent select-none group-data-[size=sm]/toolbar:h-6 group-data-[size=sm]/toolbar:text-caption disabled:pointer-events-none aria-disabled:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.5]",
+          "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md px-3 text-body font-semibold whitespace-nowrap focus-ring transition-colors duration-150 ease-jr select-none group-data-[size=sm]/toolbar:h-9 group-data-[size=sm]/toolbar:text-caption disabled:pointer-events-none aria-disabled:pointer-events-none [&_svg]:size-[18px] [&_svg]:shrink-0 [&_svg]:stroke-[1.75]",
           appearance === "primary"
-            ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed disabled:bg-neutral-bg3 disabled:text-neutral-fg3/70"
-            : "text-neutral-fg1 hover:bg-subtle-hover active:bg-subtle-pressed disabled:text-neutral-fg3/70 aria-pressed:bg-subtle-selected [&_svg]:text-brand-foreground disabled:[&_svg]:text-neutral-fg3/70",
+            ? "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed disabled:bg-neutral-bg3 disabled:text-neutral-fg3/70"
+            : "text-neutral-fg1 hover:bg-subtle-hover active:bg-subtle-pressed disabled:text-neutral-fg3/70 aria-pressed:bg-brand-subtle aria-pressed:text-brand-subtle-foreground",
           breakpoint && children && icon && iconOnlyPadding[breakpoint],
           className,
         )}
@@ -136,7 +137,7 @@ const ToolbarDivider = React.forwardRef<
     ref={ref}
     role="separator"
     aria-orientation="vertical"
-    className={cn("mx-1 h-5 w-px shrink-0 bg-neutral-stroke2", className)}
+    className={cn("mx-1 h-6 w-px shrink-0 bg-neutral-stroke2", className)}
     {...props}
   />
 ));
@@ -149,7 +150,7 @@ const ToolbarGroup = React.forwardRef<
   <div
     ref={ref}
     role="group"
-    className={cn("flex items-center gap-1", className)}
+    className={cn("flex items-center gap-2", className)}
     {...props}
   />
 ));

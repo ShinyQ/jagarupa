@@ -131,6 +131,7 @@ function PlanName({
 export function PlanView({
   initialPlan,
   products,
+  thumbs,
   customNames,
   presets,
   canStart,
@@ -143,6 +144,7 @@ export function PlanView({
 }: {
   initialPlan: Plan;
   products: Record<string, string>;
+  thumbs?: Record<string, string | null>;
   customNames?: Record<string, string>;
   presets: PresetOption[];
   canStart: boolean;
@@ -268,14 +270,14 @@ export function PlanView({
         </MessageBar>
       ) : null}
 
+      {hasReady ? <ReviewNav planId={plan.planId} items={plan.items} products={products} /> : null}
       <PlanNotices notices={plan.notices ?? []} timeZone={timeZone} />
       {totals ? <PlanProgress totals={totals} timeZone={timeZone} /> : null}
-      {hasReady ? <ReviewNav planId={plan.planId} items={plan.items} products={products} /> : null}
 
-      <div className="grid gap-5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-start">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <section aria-labelledby="plan-items" className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="plan-items" className="text-subtitle font-semibold text-neutral-fg1">
+            <h2 id="plan-items" className="text-title3 text-neutral-fg1">
               {t("detail.itemsHeading")}
             </h2>
             {editable ? (
@@ -290,6 +292,7 @@ export function PlanView({
             planId={plan.planId}
             planState={plan.state}
             products={products}
+            thumbs={thumbs}
             customNames={customNames}
             busyItemId={busyItem}
             today={today}
@@ -309,7 +312,7 @@ export function PlanView({
             onFixEngine={editable ? () => setLookEditor("engine") : undefined}
           />
         </section>
-        <div className="flex flex-col gap-4 md:sticky md:top-4">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-4">
           {active ? (
             <LiveItemPanel planId={plan.planId} items={plan.items} products={products} customNames={customNames} />
           ) : null}

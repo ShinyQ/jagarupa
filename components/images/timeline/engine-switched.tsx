@@ -19,7 +19,9 @@ export function EngineSwitchedEvent({ data }: { data: EngineSwitchedData }) {
         {t("images.fallback.switched", {
           from: engineLabel(data.from),
           to: engineLabel(data.to),
-          reason: t.has(reasonKey) ? t(reasonKey) : t("images.fallback.reason.unavailable"),
+          reason: t.has(reasonKey)
+            ? t(reasonKey)
+            : t("images.fallback.reason.unavailable"),
         })}
       </span>
       <span className="text-caption text-neutral-fg3">

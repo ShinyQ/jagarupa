@@ -28,8 +28,8 @@ import { useAppLocale } from "./use-app-locale";
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-t border-neutral-stroke2 pt-3">
-      <h3 className="text-body font-semibold text-neutral-fg1">{title}</h3>
-      <div className="mt-1 flex flex-col gap-1 text-body text-neutral-fg2">{children}</div>
+      <h3 className="text-caption font-semibold text-neutral-fg3">{title}</h3>
+      <div className="mt-1 flex flex-col gap-1 text-[14px] leading-5 text-neutral-fg1">{children}</div>
     </section>
   );
 }
@@ -72,7 +72,7 @@ export function BriefResultSheet({
                           className="aspect-square w-full"
                           fit="contain"
                         />
-                        <figcaption className="font-mono text-caption text-neutral-fg3">
+                        <figcaption className="font-mono text-[12px] leading-4 text-neutral-fg3">
                           {thumb.channelId}
                         </figcaption>
                       </figure>
@@ -179,7 +179,7 @@ export function BriefResultSheet({
 
               {r.runId ? (
                 <div className="border-t border-neutral-stroke2 pt-3">
-                  <Button asChild variant="outline" className="min-h-11">
+                  <Button asChild variant="outline">
                     <Link href={opsTraceHref(r.runId)}>
                       <Activity aria-hidden />
                       {t("sheet.openTrace")}

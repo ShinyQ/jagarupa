@@ -27,8 +27,7 @@ export function UploadGuideButton({ card }: { card: PackCard }) {
     <>
       <Button
         type="button"
-        variant="outline"
-        className="min-h-11 md:min-h-8"
+        variant="subtle"
         aria-haspopup="dialog"
         onClick={() => {
           setMounted(true);

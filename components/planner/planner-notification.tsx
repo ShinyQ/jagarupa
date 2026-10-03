@@ -68,7 +68,7 @@ export function PlannerNotificationItem({
         className,
       )}
     >
-      <BellRing aria-hidden strokeWidth={1.5} className="mt-0.5 size-5 shrink-0 text-brand-foreground" />
+      <BellRing aria-hidden strokeWidth={1.75} className="mt-0.5 size-5 shrink-0 text-brand-foreground" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-body font-semibold text-neutral-fg1">{root(`notifications.planner.${kind}.title`, values)}</span>
         <span className="text-caption text-neutral-fg2">
@@ -83,7 +83,7 @@ export function PlannerNotificationItem({
           {root(`notifications.planner.${kind}.action`)}
         </span>
       </span>
-      <ChevronRight aria-hidden strokeWidth={1.5} className="mt-0.5 size-4 shrink-0 text-neutral-fg3" />
+      <ChevronRight aria-hidden strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-neutral-fg3" />
       <span className="sr-only">{t("title")}</span>
     </Link>
   );

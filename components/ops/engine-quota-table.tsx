@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { denseTable } from "@/components/ops/dense";
 import { useHealthLabels } from "@/lib/hooks/use-health-labels";
 import { formatCount, formatPercent, formatSeconds } from "@/lib/health/format";
 import type { EngineQuotaRow } from "@/lib/types/health";
@@ -23,7 +24,7 @@ export function EngineQuotaTable({ items }: { items: EngineQuotaRow[] }) {
   const t = useTranslations("ops.engines");
   if (items.length === 0) {
     return (
-      <p className="rounded-lg border border-neutral-stroke2 bg-card p-4 text-body text-neutral-fg3">
+      <p className="rounded-lg border border-neutral-stroke2 bg-card p-4 text-[14px] leading-5 text-neutral-fg3">
         {t("empty")}
       </p>
     );
@@ -31,7 +32,7 @@ export function EngineQuotaTable({ items }: { items: EngineQuotaRow[] }) {
   return (
     <DataTableShell>
       <DataTableScrollRegion>
-        <Table aria-label={t("tableLabel")}>
+        <Table aria-label={t("tableLabel")} className={denseTable}>
           <TableHeader>
             <TableRow>
               <TableHead>{t("engine")}</TableHead>
@@ -52,7 +53,7 @@ export function EngineQuotaTable({ items }: { items: EngineQuotaRow[] }) {
                 <TableRow key={row.engineId}>
                   <TableCell>
                     <span className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-mono">{row.engineId}</span>
+                      <span className="font-mono text-[13px]">{row.engineId}</span>
                       {row.preview ? (
                         <Badge variant="warning" size="sm">
                           {t("preview")}
@@ -60,14 +61,14 @@ export function EngineQuotaTable({ items }: { items: EngineQuotaRow[] }) {
                       ) : null}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-right metric">
                     {formatCount(row.requests, locale)}
                   </TableCell>
                   <TableCell
                     className={
                       near
-                        ? "text-right font-semibold text-status-danger-fg tabular-nums"
-                        : "text-right tabular-nums"
+                        ? "text-right font-semibold text-status-danger-fg metric"
+                        : "text-right metric"
                     }
                   >
                     {row.limitRpm === null
@@ -77,13 +78,13 @@ export function EngineQuotaTable({ items }: { items: EngineQuotaRow[] }) {
                           limit: formatCount(row.limitRpm, locale),
                         })}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-right metric">
                     {formatPercent(row.throttledShare, locale, 1)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-right metric">
                     {formatCount(row.fallbacks, locale)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-right metric">
                     {formatSeconds(row.queueP95Ms, locale)}
                   </TableCell>
                 </TableRow>

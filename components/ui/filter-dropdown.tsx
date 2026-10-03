@@ -6,6 +6,11 @@ import { Check, Filter } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+/*
+  JagaRupa filter dropdown: a 44px sand trigger that turns espresso while any
+  option is selected (with a clay count pill), and a flat popover list with
+  44px rows and clay checkboxes.
+*/
 export type FilterOption = {
   value: string;
   label: string;
@@ -48,38 +53,39 @@ export function FilterDropdown({
         type="button"
         onClick={() => setOpen(!open)}
         className={cn(
-          "inline-flex h-8 items-center gap-1.5 rounded-sm border border-neutral-stroke1 bg-card px-3 text-body font-semibold text-neutral-fg1 focus-ring transition-colors duration-100 ease-fluent hover:bg-subtle-hover active:bg-subtle-pressed",
-          value.length > 0 &&
-            "border-brand-300 bg-brand-subtle dark:border-brand-700",
+          "inline-flex h-11 items-center gap-2 rounded-md px-4 text-body font-semibold focus-ring transition-colors duration-150 ease-jr",
+          value.length > 0
+            ? "bg-foreground text-background hover:bg-foreground/90 active:bg-foreground/80"
+            : "bg-neutral-bg3 text-neutral-fg1 hover:bg-neutral-bg4 active:bg-neutral-bg5",
         )}
       >
-        <Filter className="size-4 text-neutral-fg2" strokeWidth={1.5} />
+        <Filter className="size-[18px]" strokeWidth={1.75} />
         {label}
         {value.length > 0 ? (
-          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs font-semibold text-primary-foreground">
+          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-caption leading-none font-semibold text-primary-foreground tabular-nums">
             {value.length}
           </span>
         ) : null}
       </button>
       {open ? (
-        <div className="absolute left-0 z-50 mt-1 min-w-48 overflow-hidden rounded-md border border-border-strong bg-popover p-1 text-popover-foreground duration-150 animate-in fade-in-0">
+        <div className="absolute left-0 z-50 mt-1 min-w-56 overflow-hidden rounded-md border border-border-strong bg-popover p-1 text-popover-foreground duration-150 ease-jr animate-in fade-in-0">
           {options.map((opt) => (
             <button
               key={opt.value}
               type="button"
               onClick={() => toggle(opt.value)}
-              className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-body text-neutral-fg1 transition-colors duration-100 hover:bg-subtle-hover"
+              className="flex min-h-11 w-full items-center gap-3 rounded-sm px-3 text-body text-neutral-fg1 focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover active:bg-subtle-pressed"
             >
               <div
                 className={cn(
-                  "flex size-4 shrink-0 items-center justify-center rounded-[2px] border",
+                  "flex size-5 shrink-0 items-center justify-center rounded-sm border",
                   value.includes(opt.value)
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-neutral-fg3",
+                    : "border-input bg-card",
                 )}
               >
                 {value.includes(opt.value) ? (
-                  <Check className="size-3" strokeWidth={2} />
+                  <Check className="size-3.5" strokeWidth={2.5} />
                 ) : null}
               </div>
               {opt.label}
@@ -91,7 +97,7 @@ export function FilterDropdown({
               <button
                 type="button"
                 onClick={() => onChange([])}
-                className="flex w-full items-center rounded-sm px-2 py-1.5 text-body text-neutral-fg2 transition-colors duration-100 hover:bg-subtle-hover hover:text-neutral-fg1"
+                className="flex min-h-11 w-full items-center rounded-sm px-3 text-body font-semibold text-brand-foreground focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover active:bg-subtle-pressed"
               >
                 Clear all
               </button>

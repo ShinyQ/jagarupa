@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState, useTransition } from "react";
 
-import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
+
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -20,7 +21,12 @@ const ConfirmDialog = dynamic(() => import("./confirm-dialog"), { ssr: false });
 
 type Comparison =
   | { kind: "loading" }
-  | { kind: "better"; oldAsset: LibraryAssetView; newScore: number; oldScore: number }
+  | {
+      kind: "better";
+      oldAsset: LibraryAssetView;
+      newScore: number;
+      oldScore: number;
+    }
   | { kind: "notBetter"; newScore: number; oldScore: number }
   | { kind: "none" };
 

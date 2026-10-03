@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Palette } from "lucide-react";
 
+import { BrandTabs } from "@/components/brand/brand-tabs";
 import { BrandbookDownload } from "@/components/brand/brandbook-download";
 import { KitActions } from "@/components/brand/kit-actions";
 import { KitCard } from "@/components/brand/kit-card";
@@ -45,7 +46,10 @@ export default async function BrandPage({
     return (
       <PageContainer size="lg" className="pb-24 md:pb-6">
         <PageHeader title={t("title")} description={t("description")} />
-        <MessageBar intent="error">{t("page.loadError")}</MessageBar>
+        <BrandTabs />
+        <MessageBar className="mt-4" intent="error">
+          {t("page.loadError")}
+        </MessageBar>
       </PageContainer>
     );
   }
@@ -67,14 +71,15 @@ export default async function BrandPage({
         description={t("description")}
         meta={
           brand.activeVersion ? (
-            <p className="text-caption text-neutral-fg2 tabular-nums">
+            <p className="inline-flex h-7 items-center rounded-full bg-status-success-bg px-3 text-caption font-semibold text-status-success-fg tabular-nums">
               {t("page.activeVersion", { version: brand.activeVersion })}
             </p>
           ) : undefined
         }
       />
+      <BrandTabs />
 
-      <div className="flex flex-col gap-3">
+      <div className="mt-4 flex flex-col gap-3 empty:hidden">
         {confirmed ? (
           <MessageBar intent="success">
             {t("review.confirmed", { version: confirmed })}
@@ -115,7 +120,7 @@ export default async function BrandPage({
         <ReminderChips reminders={brand.regulatedReminders ?? []} />
       </div>
 
-      <div className="mt-4 flex flex-col gap-4">
+      <div className="mt-4 flex flex-col gap-4 md:gap-5">
         {!brand.activeVersion ? (
           brand.activeKitRunId || brand.draft ? null : (
             <EmptyState
@@ -127,7 +132,7 @@ export default async function BrandPage({
                   {t("page.emptyAction")}
                 </Link>
               }
-              className="rounded-lg border border-neutral-stroke2 bg-card"
+              className="rounded-lg border border-neutral-stroke2 bg-card py-12"
             />
           )
         ) : !version?.ok ? (
@@ -149,7 +154,6 @@ export default async function BrandPage({
             ) : (
               <KitActions hasDraft={!!brand.draft} />
             )}
-            <BrandbookDownload version={version.data.version} />
             <KitCard
               data={{
                 profile: version.data.kit.profile,
@@ -158,6 +162,7 @@ export default async function BrandPage({
                 links: version.data.links ?? {},
               }}
             />
+            <BrandbookDownload version={version.data.version} />
             {!viewingOld ? (
               <p className="text-caption text-neutral-fg3 tabular-nums">
                 {t("page.runsLeft", { count: brand.kitRunsRemaining24h })}

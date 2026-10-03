@@ -2,8 +2,10 @@
 
 import { useTranslations } from "next-intl";
 
+import { AlertTriangle, RotateCcw } from "lucide-react";
+
+import { StatePanel } from "@/components/public/state-page";
 import { Button } from "@/components/ui/button";
-import { ErrorState } from "@/components/ui/error-state";
 
 export default function SellerError({
   error,
@@ -14,18 +16,30 @@ export default function SellerError({
 }) {
   const t = useTranslations("common");
   return (
-    <ErrorState
+    <StatePanel
+      role="alert"
+      icon={AlertTriangle}
+      tone="danger"
       title={t("error.title")}
-      description={
-        error.digest
-          ? `${t("error.body")} ${t("error.reference", { id: error.digest })}`
-          : t("error.body")
-      }
-      retry={
-        <Button variant="primary" size="lg" onClick={reset}>
+      className="px-4 py-16"
+      actions={
+        <Button
+          variant="primary"
+          size="lg"
+          className="w-full sm:w-auto"
+          onClick={reset}
+        >
+          <RotateCcw aria-hidden />
           {t("retry")}
         </Button>
       }
-    />
+    >
+      <p>{t("error.body")}</p>
+      {error.digest ? (
+        <p className="font-mono text-caption break-all text-neutral-fg3">
+          {t("error.reference", { id: error.digest })}
+        </p>
+      ) : null}
+    </StatePanel>
   );
 }

@@ -10,6 +10,11 @@ import {
 } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
+/*
+  JagaRupa multi-select: the shared input surface (min 44px) holding sand pill
+  chips for each pick, and a flat popover list with 44px rows and clay
+  checkboxes.
+*/
 export type MultiSelectOption = {
   value: string;
   label: string;
@@ -74,7 +79,7 @@ export function MultiSelect({
               }
         }
         className={cn(
-          "flex min-h-8 w-full flex-wrap items-center gap-1 px-1.5 py-1",
+          "flex min-h-11 w-full flex-wrap items-center gap-1.5 px-2 py-1.5",
           inputSurfaceClassName,
           inputFocusClassName,
           open && "border-primary",
@@ -84,12 +89,12 @@ export function MultiSelect({
         )}
       >
         {selected.length === 0 ? (
-          <span className="px-1 text-neutral-fg3">{placeholder}</span>
+          <span className="px-1.5 text-neutral-fg3">{placeholder}</span>
         ) : (
           selected.map((s) => (
             <span
               key={s.value}
-              className="inline-flex h-5 items-center gap-0.5 rounded-sm border border-neutral-stroke2 bg-neutral-bg3 pl-1.5 text-caption text-neutral-fg1"
+              className="inline-flex h-7 items-center gap-1 rounded-full bg-neutral-bg3 pr-1 pl-3 text-caption font-semibold text-neutral-fg1"
             >
               {s.label}
               <button
@@ -99,40 +104,40 @@ export function MultiSelect({
                   toggle(s.value);
                 }}
                 aria-label={`Remove ${s.label}`}
-                className="inline-flex size-4 items-center justify-center rounded-sm text-neutral-fg3 hover:bg-subtle-pressed hover:text-neutral-fg1"
+                className="inline-flex size-5 items-center justify-center rounded-full text-neutral-fg2 focus-ring transition-colors duration-150 ease-jr hover:bg-neutral-bg5 hover:text-neutral-fg1"
               >
-                <X className="size-3" />
+                <X className="size-3.5" strokeWidth={1.75} />
               </button>
             </span>
           ))
         )}
         <ChevronDown
-          strokeWidth={1.5}
-          className="mr-1 ml-auto size-4 shrink-0 text-neutral-fg3"
+          strokeWidth={1.75}
+          className="mr-1 ml-auto size-[18px] shrink-0 text-neutral-fg3"
         />
       </div>
       {open ? (
-        <div className="absolute z-50 mt-1 max-h-60 w-full scrollbar-thin overflow-auto rounded-md border border-border-strong bg-popover p-1 text-popover-foreground duration-150 animate-in fade-in-0">
+        <div className="absolute z-50 mt-1 max-h-72 w-full scrollbar-thin overflow-auto rounded-md border border-border-strong bg-popover p-1 text-popover-foreground duration-150 ease-jr animate-in fade-in-0">
           {options.map((opt) => (
             <button
               key={opt.value}
               type="button"
               onClick={() => toggle(opt.value)}
               className={cn(
-                "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-body text-neutral-fg1 transition-colors duration-100 hover:bg-subtle-hover",
+                "flex min-h-11 w-full items-center gap-3 rounded-sm px-3 text-body text-neutral-fg1 focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover active:bg-subtle-pressed",
                 value.includes(opt.value) && "font-semibold",
               )}
             >
               <div
                 className={cn(
-                  "flex size-4 shrink-0 items-center justify-center rounded-[2px] border",
+                  "flex size-5 shrink-0 items-center justify-center rounded-sm border",
                   value.includes(opt.value)
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-neutral-fg3",
+                    : "border-input bg-card",
                 )}
               >
                 {value.includes(opt.value) ? (
-                  <Check className="size-3" strokeWidth={2} />
+                  <Check className="size-3.5" strokeWidth={2.5} />
                 ) : null}
               </div>
               {opt.label}

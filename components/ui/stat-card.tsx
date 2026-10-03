@@ -11,43 +11,66 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 /**
- * StatCard: Fluent 2 KPI tile shared by the dashboard, analytics, models and
- * users overviews. A 3px tone accent along the top edge, a caption label with
- * an optional tinted icon badge, a Title1 tabular metric, then an arrow +
- * colored delta, hint, optional sparkline and footer. Flat: no gradients,
- * glows or hover movement.
+ * StatCard: JagaRupa KPI tile shared by the seller home, ops dashboards and
+ * health overviews. Two looks:
+ * - `default`: white card with a caption label, an optional tinted icon
+ *   badge, a Bricolage Title1 tabular value, then an arrow + colored delta,
+ *   hint, optional sparkline and footer.
+ * - `block`: the whole tile is a solid color block picked by `tone` (clay,
+ *   teal, espresso...) with white text, for hero numbers such as credits or
+ *   the brand score.
+ * Pure flat: no gradients, glows or hover movement.
  */
 
-export type StatTone = "brand" | "green" | "teal" | "orange" | "purple" | "red";
+export type StatTone =
+  | "brand"
+  | "clay"
+  | "green"
+  | "teal"
+  | "espresso"
+  | "orange"
+  | "purple"
+  | "red";
 export type StatTrend = "up" | "down" | "neutral";
+export type StatCardVariant = "default" | "block";
 
 /** Tinted badge: tone fg on tone bg is an AA pair in both themes. */
 const badgeTone: Record<StatTone, string> = {
   brand: "bg-tone-brand-bg text-tone-brand-fg",
+  clay: "bg-tone-brand-bg text-tone-brand-fg",
   green: "bg-tone-green-bg text-tone-green-fg",
   teal: "bg-tone-teal-bg text-tone-teal-fg",
+  espresso: "bg-neutral-bg3 text-neutral-fg1",
   orange: "bg-tone-orange-bg text-tone-orange-fg",
   purple: "bg-tone-purple-bg text-tone-purple-fg",
   red: "bg-tone-red-bg text-tone-red-fg",
 };
 
-const accentTone: Record<StatTone, string> = {
-  brand: "bg-tone-brand-accent",
-  green: "bg-tone-green-accent",
-  teal: "bg-tone-teal-accent",
-  orange: "bg-tone-orange-accent",
-  purple: "bg-tone-purple-accent",
-  red: "bg-tone-red-accent",
-};
-
 /** Text color used by the sparkline (`currentColor`) for each tone. */
 const sparkTone: Record<StatTone, string> = {
   brand: "text-tone-brand-accent",
+  clay: "text-tone-brand-accent",
   green: "text-tone-green-accent",
   teal: "text-tone-teal-accent",
+  espresso: "text-neutral-fg2",
   orange: "text-tone-orange-accent",
   purple: "text-tone-purple-accent",
   red: "text-tone-red-accent",
+};
+
+/**
+ * Solid fills for the `block` look. Every fill carries white text at AA or
+ * better and keeps the same fill in dark mode (color blocks do not invert).
+ */
+const blockTone: Record<StatTone, string> = {
+  brand: "bg-clay-500",
+  clay: "bg-clay-500",
+  green: "bg-teal-500",
+  teal: "bg-teal-500",
+  espresso: "bg-espresso dark:bg-espresso-600",
+  orange: "bg-clay-700",
+  purple: "bg-espresso-500",
+  red: "bg-crimson",
 };
 
 const deltaTone = {
@@ -60,8 +83,10 @@ export type StatCardProps = {
   label: ReactNode;
   value: ReactNode;
   icon?: LucideIcon;
-  /** Accent, icon badge and sparkline color. Defaults to brand. */
+  /** Icon badge and sparkline color, or the fill of a `block` tile. Defaults to brand. */
   tone?: StatTone;
+  /** `block` turns the whole tile into a solid `tone` color block with white text. */
+  variant?: StatCardVariant;
   /** Signed change, e.g. "+20.1%" / "-0.4%". Auto-colors + shows a trend arrow. */
   delta?: string;
   /** Muted caption after the delta (e.g. "from last month"). */
@@ -77,9 +102,9 @@ export type StatCardProps = {
   footer?: ReactNode;
   /** Renders shimmer placeholders instead of the value and delta. */
   loading?: boolean;
-  /** Render the value in the mono font instead of tabular sans. */
+  /** Render the value in the mono font instead of tabular display. */
   mono?: boolean;
-  /** Kept for compatibility. Fluent KPI tiles do not move on hover; `true` only strengthens the border on hover. */
+  /** Kept for compatibility. Tiles never move on hover; `true` only strengthens the border on hover (default look). */
   lift?: boolean;
   /** Extra classes for the value element. */
   valueClassName?: string;
@@ -98,6 +123,7 @@ export function StatCard({
   value,
   icon: Icon,
   tone = "brand",
+  variant = "default",
   delta,
   hint,
   className,
@@ -110,6 +136,7 @@ export function StatCard({
   lift = true,
   valueClassName,
 }: StatCardProps) {
+  const block = variant === "block";
   const direction = trend ?? inferTrend(delta);
   const sentiment =
     direction === "neutral" || !direction
@@ -123,42 +150,52 @@ export function StatCard({
       : direction === "up"
         ? ArrowUpRight
         : ArrowRight;
+  const shimmer = block
+    ? "shimmer rounded-md bg-white/20"
+    : "shimmer rounded-md bg-neutral-bg4";
 
   return (
     <Card
       data-tone={tone}
+      data-variant={variant}
       className={cn(
         "overflow-hidden",
-        lift && "hover:border-border-strong",
+        block
+          ? cn("border-transparent text-white", blockTone[tone])
+          : lift && "hover:border-border-strong",
         className,
       )}
     >
-      <span
-        aria-hidden
-        className={cn("absolute inset-x-0 top-0 h-[3px]", accentTone[tone])}
-      />
-      <div className="p-4 pt-[19px]">
+      <div className="p-4 md:p-5">
         <div className="flex items-center gap-2.5">
           {Icon ? (
             <div
               aria-hidden
               className={cn(
                 "flex size-9 shrink-0 items-center justify-center rounded-md",
-                badgeTone[tone],
+                block ? "bg-white/15 text-white" : badgeTone[tone],
               )}
             >
               <Icon className="size-[18px]" strokeWidth={1.75} />
             </div>
           ) : null}
-          <p className="min-w-0 truncate text-body text-neutral-fg2">{label}</p>
+          <p
+            className={cn(
+              "min-w-0 truncate text-caption",
+              block ? "text-white/85" : "text-neutral-fg3",
+            )}
+          >
+            {label}
+          </p>
         </div>
         <div className="mt-3 flex items-end justify-between gap-3">
           {loading ? (
-            <div className="my-1 h-7 w-24 skeleton-shimmer rounded-sm" />
+            <div className={cn("my-1 h-8 w-24", shimmer)} />
           ) : (
             <p
               className={cn(
-                "min-w-0 truncate metric text-title1 text-neutral-fg1",
+                "min-w-0 truncate font-display metric text-title1",
+                block ? "text-white" : "text-neutral-fg1",
                 mono && "font-mono",
                 valueClassName,
               )}
@@ -167,20 +204,25 @@ export function StatCard({
             </p>
           )}
           {sparkline && !loading ? (
-            <div className={cn("mb-1 h-8 w-24 shrink-0", sparkTone[tone])}>
+            <div
+              className={cn(
+                "mb-1 h-8 w-24 shrink-0",
+                block ? "text-white" : sparkTone[tone],
+              )}
+            >
               {sparkline}
             </div>
           ) : null}
         </div>
         {loading && (delta || hint) ? (
-          <div className="mt-2 h-4 w-32 skeleton-shimmer rounded-sm" />
+          <div className={cn("mt-2 h-4 w-32", shimmer)} />
         ) : delta || hint ? (
           <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-caption">
             {delta ? (
               <span
                 className={cn(
                   "inline-flex items-center gap-0.5 metric font-semibold",
-                  deltaTone[sentiment],
+                  block ? "text-white" : deltaTone[sentiment],
                 )}
               >
                 <TrendIcon aria-hidden className="size-3.5" strokeWidth={2} />
@@ -188,7 +230,14 @@ export function StatCard({
               </span>
             ) : null}
             {hint ? (
-              <span className="min-w-0 truncate text-neutral-fg3">{hint}</span>
+              <span
+                className={cn(
+                  "min-w-0 truncate",
+                  block ? "text-white/85" : "text-neutral-fg3",
+                )}
+              >
+                {hint}
+              </span>
             ) : null}
           </div>
         ) : null}

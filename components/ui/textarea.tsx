@@ -7,6 +7,10 @@ import {
 } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
+/*
+  JagaRupa textarea: the shared input surface (12px radius, 1px input border,
+  clay focus) at a comfortable multi-line height.
+*/
 export type TextAreaProps = React.TextareaHTMLAttributes<HTMLTextAreaElement>;
 
 const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
@@ -14,7 +18,7 @@ const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
     <textarea
       ref={ref}
       className={cn(
-        "flex min-h-[80px] w-full px-2.5 py-1.5",
+        "flex min-h-24 w-full px-3 py-2.5",
         inputSurfaceClassName,
         inputFocusClassName,
         inputDisabledClassName,

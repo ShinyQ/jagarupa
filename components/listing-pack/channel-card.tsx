@@ -99,7 +99,7 @@ export function ChannelCard({
       className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="min-w-0 flex-1 text-body font-semibold text-neutral-fg1">{label}</h3>
+        <h3 className="min-w-0 flex-1 text-subtitle font-semibold text-neutral-fg1">{label}</h3>
         <Badge appearance="tint" color={STATUS_COLOR[card.status]}>
           {t(`status.${card.status}`)}
         </Badge>
@@ -128,7 +128,7 @@ export function ChannelCard({
 
       <FileFacts card={card} />
       {manualOnly ? (
-        <p className="rounded-md border border-neutral-stroke2 p-2 text-caption text-neutral-fg2">
+        <p className="rounded-md bg-neutral-bg3 p-3 text-caption text-neutral-fg2">
           {t("card.manualOnly")}
         </p>
       ) : null}
@@ -145,8 +145,7 @@ export function ChannelCard({
         {card.composedAssetId ? (
           <Button
             type="button"
-            variant="outline"
-            className="min-h-11 md:min-h-8"
+            variant="secondary"
             disabled={!card.exportable || download.kind === "working"}
             onClick={() => void downloadFile()}
           >

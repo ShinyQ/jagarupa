@@ -22,7 +22,11 @@ export function ImageGeneratedEvent({ data }: { data: ImageGeneratedData }) {
       <div className="flex flex-wrap items-center gap-1.5">
         {needsReview ? (
           <Badge appearance="tint" color="warning" size="lg" className="gap-1">
-            <TriangleAlert aria-hidden strokeWidth={1.5} className="size-3.5" />
+            <TriangleAlert
+              aria-hidden
+              strokeWidth={1.75}
+              className="size-3.5"
+            />
             {t("images.safety.needs_review")}
           </Badge>
         ) : null}
@@ -33,7 +37,9 @@ export function ImageGeneratedEvent({ data }: { data: ImageGeneratedData }) {
         ) : null}
       </div>
       {needsReview ? (
-        <p className="text-caption text-neutral-fg2">{t("images.safety.needs_reviewHint")}</p>
+        <p className="text-caption text-neutral-fg2">
+          {t("images.safety.needs_reviewHint")}
+        </p>
       ) : null}
       <GenerationThumb
         generationId={data.generationId}

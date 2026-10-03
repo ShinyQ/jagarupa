@@ -43,7 +43,7 @@ export function PresetsSection({
   if (!editing) {
     return (
       <div className="flex flex-col gap-3">
-        <ul className="grid grid-cols-2 gap-2 md:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
           {presets.map((preset) => (
             <PresetCard
               key={preset.presetId}
@@ -58,8 +58,7 @@ export function PresetsSection({
           <Button
             type="button"
             variant="outline"
-            size="lg"
-            className="min-h-11 self-start"
+            className="self-start"
             disabled={editor.pending}
             onClick={() => {
               setSelected(initialSelected);
@@ -96,10 +95,10 @@ export function PresetsSection({
   return (
     <div className="flex flex-col gap-3">
       <p className="text-body text-neutral-fg2">{t("hint")}</p>
-      <p className="text-caption text-neutral-fg2 tabular-nums" aria-live="polite">
+      <p className="text-caption font-semibold text-neutral-fg2 tabular-nums" aria-live="polite">
         {t("count", { count: selected.length })}
       </p>
-      <ul className="grid grid-cols-2 gap-2 md:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 lg:grid-cols-4">
         {STYLE_PRESET_IDS.map((id) => (
           <PresetCard
             key={id}

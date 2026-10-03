@@ -2,6 +2,8 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+/* JagaRupa list group: white card (16px radius, 1px warm line) with 1px
+   dividers. Hover is a fill change; active is the clay-50 tint with clay ink. */
 const ListGroup = React.forwardRef<
   HTMLUListElement,
   React.HTMLAttributes<HTMLUListElement>
@@ -24,9 +26,9 @@ const ListGroupItem = React.forwardRef<
   <li
     ref={ref}
     className={cn(
-      "relative min-h-11 px-4 py-3 text-body transition-colors duration-100 ease-fluent",
+      "relative min-h-12 px-4 py-3 text-body transition-colors duration-150 ease-jr",
       active
-        ? "bg-subtle-selected font-semibold text-neutral-fg1 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-primary"
+        ? "bg-brand-subtle font-semibold text-brand-subtle-foreground"
         : "bg-card text-neutral-fg1 hover:bg-subtle-hover",
       className,
     )}

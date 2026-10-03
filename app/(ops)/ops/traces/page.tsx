@@ -1,8 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
+import { Route } from "lucide-react";
+
 import { PageContainer } from "@/components/layout/page-container";
-import { PageHeader } from "@/components/layout/page-header";
+import { OpsPageHeader } from "@/components/ops/ops-page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,13 +30,13 @@ export default async function TraceLookupPage({
 
   return (
     <PageContainer size="lg">
-      <PageHeader title={t("title")} description={t("description")} />
+      <OpsPageHeader title={t("title")} description={t("description")} icon={<Route />} />
       <form
         action={OPS_TRACES_HREF}
         method="get"
-        className="flex flex-col gap-2 rounded-lg border border-neutral-stroke2 bg-card p-4 sm:flex-row sm:items-end"
+        className="flex flex-col gap-2 rounded-lg border border-neutral-stroke2 bg-card p-4 sm:flex-row sm:items-end md:px-5"
       >
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 sm:max-w-md">
           <Label htmlFor="ops-trace-run">{t("runIdLabel")}</Label>
           <Input
             id="ops-trace-run"
@@ -46,7 +48,7 @@ export default async function TraceLookupPage({
             className="font-mono"
           />
         </div>
-        <Button type="submit" className="min-h-11">
+        <Button type="submit" variant="primary">
           {t("open")}
         </Button>
       </form>

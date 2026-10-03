@@ -1,18 +1,21 @@
-import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { ArrowLeft } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
-import { type RetakeSource, UploadPanel } from "@/components/library/upload-panel";
+import {
+  type RetakeSource,
+  UploadPanel,
+} from "@/components/library/upload-panel";
 import { MessageBar } from "@/components/ui/message-bar";
 import { getLibraryAsset } from "@/lib/actions/library/assets.actions";
-import { getLibraryLimits } from "@/lib/actions/library/limits.actions";
 import {
   isLibraryCategory,
   LIBRARY_ASSET_ID_PATTERN,
 } from "@/lib/actions/library/library.types";
+import { getLibraryLimits } from "@/lib/actions/library/limits.actions";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 
 export async function generateMetadata() {
@@ -64,12 +67,12 @@ export default async function LibraryUploadPage({
 
   return (
     <PageContainer size="md">
-      <div className="pt-3">
+      <div>
         <Link
           href={retake ? `/app/library/${retake.id}` : "/app/library"}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
+          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
         >
-          <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
+          <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" />
           {retake ? t("detail.title") : t("upload.back")}
         </Link>
       </div>

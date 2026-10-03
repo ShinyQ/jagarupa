@@ -96,7 +96,7 @@ export function ExportBar({ pack }: { pack: ListingPack }) {
     >
       {locked ? (
         <p id={reasonId} className="flex items-start gap-2 text-body text-neutral-fg1">
-          <Lock aria-hidden strokeWidth={1.5} className="mt-0.5 size-4 shrink-0 text-neutral-fg3" />
+          <Lock aria-hidden strokeWidth={1.75} className="mt-0.5 size-5 shrink-0 text-neutral-fg2" />
           <span>
             <span className="font-semibold">{t("export.locked", { reason: t(`lock.${lock}`) })}</span>
             <span className="block text-caption text-neutral-fg2">{t("lockedNotice")}</span>
@@ -107,7 +107,7 @@ export function ExportBar({ pack }: { pack: ListingPack }) {
           <p className="text-caption text-neutral-fg2">{t("export.fileCount", { count: cards.length })}</p>
           {pack.approval !== "approved" ? (
             <p data-testid="approve-on-export-note" className="flex items-start gap-2 text-caption text-neutral-fg1">
-              <Info aria-hidden strokeWidth={1.5} className="mt-0.5 size-4 shrink-0 text-brand-foreground" />
+              <Info aria-hidden strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-brand-foreground" />
               {t("export.approvesNote")}
             </p>
           ) : null}
@@ -124,8 +124,9 @@ export function ExportBar({ pack }: { pack: ListingPack }) {
         <div className="flex flex-col gap-2">
           <Button
             type="button"
-            variant="outline"
-            className="min-h-11 w-full"
+            variant="secondary"
+            size="lg"
+            className="w-full"
             disabled={locked || zip.kind === "working"}
             aria-describedby={locked ? reasonId : undefined}
             onClick={() => void downloadZip()}

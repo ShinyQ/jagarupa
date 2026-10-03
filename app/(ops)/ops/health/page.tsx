@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { Gauge } from "lucide-react";
+import { HeartPulse } from "lucide-react";
 
 import { EvalTile } from "@/components/health/eval-tile";
 import { ExportMenu } from "@/components/health/export-menu";
@@ -13,9 +13,9 @@ import {
   SectionSkeleton,
 } from "@/components/health/section-frame";
 import { PageContainer } from "@/components/layout/page-container";
-import { PageHeader } from "@/components/layout/page-header";
 import { BudgetCard } from "@/components/ops/budget-card";
 import { EngineQuotaTable } from "@/components/ops/engine-quota-table";
+import { OpsPageHeader } from "@/components/ops/ops-page-header";
 import { OpsSummary } from "@/components/ops/ops-summary";
 import { TenantTable } from "@/components/ops/tenant-table";
 import { WorkbookLink } from "@/components/ops/workbook-link";
@@ -94,12 +94,12 @@ export default async function OpsHealthPage({
 
   return (
     <PageContainer size="full">
-      <PageHeader
+      <OpsPageHeader
         title={t("ops.title")}
         description={t("ops.intro")}
-        icon={<Gauge />}
-        commandBar={
-          <div className="flex w-full flex-wrap items-start justify-end gap-2">
+        icon={<HeartPulse />}
+        actions={
+          <>
             <Suspense fallback={null}>
               <Workbook overviewP={overviewP} url={workbookUrl} />
             </Suspense>
@@ -109,10 +109,10 @@ export default async function OpsHealthPage({
               filters={filters}
               headerLines={headerLines}
             />
-          </div>
+          </>
         }
       />
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5">
         <Suspense fallback={<SectionSkeleton height={76} />}>
           <OpsFilters view={view} overviewP={overviewP} plans={plans} />
         </Suspense>
@@ -194,7 +194,7 @@ async function Overview({
   }
   const o = result.data;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       {refresh && o.cached ? (
         <MessageBar intent="info">{t("health.refreshTooSoon")}</MessageBar>
       ) : null}
@@ -206,7 +206,7 @@ async function Overview({
       >
         <OpsSummary metrics={o.platform} tenantsIncluded={o.tenantsIncluded} />
       </SectionFrame>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <SectionFrame
           id="ops-budget"
           title={t("ops.budget.sectionTitle")}

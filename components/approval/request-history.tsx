@@ -50,7 +50,7 @@ export function RequestHistory({
       {entries.length === 0 ? (
         <p className="text-caption text-neutral-fg3">{t("approval.history.empty")}</p>
       ) : (
-        <ol className="flex flex-col divide-y divide-neutral-stroke2 rounded-md border border-neutral-stroke2">
+        <ol className="flex flex-col divide-y divide-neutral-stroke2 rounded-md bg-neutral-bg3">
           {entries.map((entry, index) => (
             <li key={`${entry.at}-${index}`} className="flex flex-col gap-1 p-3">
               <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">

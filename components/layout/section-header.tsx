@@ -9,7 +9,7 @@ export type SectionHeaderProps = {
   description?: ReactNode;
   /** Trailing slot, typically a "View all" link or a small button. */
   actions?: ReactNode;
-  /** Renders a Fluent brand "View all" style link in the trailing slot. */
+  /** Renders a brand "View all" style link in the trailing slot. */
   linkHref?: string;
   /** Label for `linkHref`. Defaults to "View all". */
   linkLabel?: ReactNode;
@@ -24,6 +24,10 @@ export type SectionHeaderProps = {
   className?: string;
 };
 
+/**
+ * JagaRupa section heading: Bricolage Title3 (or Subtitle for `sm`), muted
+ * description, trailing actions or a clay "View all" link.
+ */
 export function SectionHeader({
   title,
   description,
@@ -66,7 +70,7 @@ export function SectionHeader({
             {title}
           </Heading>
           {description ? (
-            <p className="mt-0.5 text-body text-neutral-fg2">{description}</p>
+            <p className="mt-0.5 text-body text-neutral-fg3">{description}</p>
           ) : null}
         </div>
       </div>
@@ -76,7 +80,7 @@ export function SectionHeader({
           {linkHref ? (
             <Link
               href={linkHref}
-              className="rounded-sm text-body text-brand-foreground outline-hidden focus-ring hover:underline"
+              className="-my-2.5 inline-flex min-h-11 items-center rounded-sm text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline md:my-0 md:min-h-0"
             >
               {linkLabel}
             </Link>

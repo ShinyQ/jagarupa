@@ -43,7 +43,12 @@ export default function CampaignFilterDrawer({
           <DrawerTitle>{t("title")}</DrawerTitle>
         </DrawerHeader>
         <DrawerBody>
-          <FilterFields draft={draft} onChange={setDraft} options={options} layout="stack" />
+          <FilterFields
+            draft={draft}
+            onChange={setDraft}
+            options={options}
+            layout="stack"
+          />
         </DrawerBody>
         <DrawerFooter>
           <Button

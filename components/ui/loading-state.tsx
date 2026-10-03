@@ -24,7 +24,7 @@ export function LoadingState({
       tone="brand"
       size={size}
       visual={
-        <span className="size-8 animate-spin rounded-full border-[3px] border-primary/20 border-t-primary" />
+        <span className="size-6 animate-spin rounded-full border-[2.5px] border-current/20 border-t-current motion-reduce:animate-none" />
       }
       description={
         <>

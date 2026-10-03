@@ -11,16 +11,17 @@ import type { BrandProfile, KitLinks } from "@/lib/actions/brand/brand.types";
 import { brandFont } from "@/lib/brand/fonts";
 import { cn } from "@/lib/utils";
 
-import { Checkerboard } from "@/components/library/asset-thumb";
-
 import { paletteExtremes } from "./palette-utils";
 
+/** Brand board tiles: the logo on white and on clay first, then the kit's own dark and light. */
 const VARIANTS = [
-  { key: "logo.primary", label: "primary", surface: "checker" },
+  { key: "logo.primary", label: "primary", surface: "white" },
+  { key: "logo.monoWhite", label: "monoWhite", surface: "clay" },
   { key: "logo.onDark", label: "onDark", surface: "dark" },
-  { key: "logo.monoWhite", label: "monoWhite", surface: "dark" },
   { key: "logo.monoBlack", label: "monoBlack", surface: "light" },
 ] as const;
+
+const TILE = "relative flex aspect-square items-center justify-center overflow-hidden rounded-lg p-4";
 
 /**
  * Logo and its four variants, or the text wordmark (FR-010 to FR-012). A logo
@@ -45,21 +46,31 @@ export function LogoSection({
   if (logo?.source === "wordmark") {
     const font = brandFont(headline?.family ?? "", headline?.weight);
     return (
-      <div className="flex flex-col gap-2">
-        <div
-          className="flex min-h-24 items-center justify-center rounded-md border border-neutral-stroke2 px-4 py-6"
-          style={{ backgroundColor: light.hex }}
-        >
-          <p
-            className={cn("text-center text-title2 break-words", font.className)}
-            style={{ ...font.style, color: dark.hex }}
+      <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-2 gap-2">
+          <div className="flex min-h-28 items-center justify-center rounded-lg border border-neutral-stroke2 bg-white px-4 py-6">
+            <p
+              className={cn("text-center text-title2 break-words", font.className)}
+              style={{ ...font.style, color: dark.hex }}
+            >
+              {profile.name}
+            </p>
+          </div>
+          <div
+            aria-hidden
+            className="flex min-h-28 items-center justify-center rounded-lg bg-clay-500 px-4 py-6"
           >
-            {profile.name}
-          </p>
+            <p
+              className={cn("text-center text-title2 break-words text-white", font.className)}
+              style={font.style}
+            >
+              {profile.name}
+            </p>
+          </div>
         </div>
-        <p className="flex items-center gap-2 text-caption text-neutral-fg2">
+        <p className="flex flex-wrap items-center gap-2 text-caption text-neutral-fg2">
           <Badge appearance="tint" color="neutral" size="sm">
-            <Type aria-hidden strokeWidth={1.5} className="size-3" />
+            <Type aria-hidden strokeWidth={1.75} className="size-3" />
             {t("wordmark")}
           </Badge>
           {t("wordmarkHint")}
@@ -72,15 +83,20 @@ export function LogoSection({
 
   return (
     <div className="flex flex-col gap-3">
-      <ul aria-label={t("variants")} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <ul
+        aria-label={t("variants")}
+        className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2"
+      >
         {VARIANTS.map((variant) => {
           const link = links[variant.key];
           return (
-            <li key={variant.key} className="flex flex-col gap-1">
+            <li key={variant.key} className="flex flex-col gap-1.5">
               <div
                 className={cn(
-                  "relative flex aspect-square items-center justify-center overflow-hidden rounded-md border border-neutral-stroke2 p-3",
-                  variant.surface === "checker" && "bg-neutral-bg3",
+                  TILE,
+                  variant.surface === "white" && "border border-neutral-stroke2 bg-white",
+                  variant.surface === "clay" && "bg-clay-500",
+                  variant.surface === "light" && "border border-neutral-stroke2",
                 )}
                 style={
                   variant.surface === "dark"
@@ -90,7 +106,6 @@ export function LogoSection({
                       : undefined
                 }
               >
-                {variant.surface === "checker" ? <Checkerboard /> : null}
                 {link ? (
                   <img
                     src={link.url}
@@ -110,7 +125,7 @@ export function LogoSection({
         })}
       </ul>
       {logo?.quality?.status === "needs_retake" ? (
-        <div className="rounded-md border border-status-warning-border bg-status-warning-bg p-3">
+        <div className="rounded-lg bg-status-warning-bg p-4">
           <p className="text-body font-semibold text-status-warning-fg">{t("needsRetake")}</p>
           {tips.length > 0 ? (
             <ul className="mt-1 list-disc pl-5 text-body text-neutral-fg1">
@@ -124,7 +139,7 @@ export function LogoSection({
               {logo.assetId ? (
                 <Link
                   href={`/app/library/upload?retakeOf=${logo.assetId}`}
-                  className={cn(buttonVariants({ variant: "outline", size: "lg" }), "min-h-11")}
+                  className={cn(buttonVariants({ variant: "outline" }), "min-h-11")}
                 >
                   <Camera aria-hidden />
                   {t("retake")}
@@ -132,7 +147,7 @@ export function LogoSection({
               ) : null}
               <Link
                 href="/app/brand/setup?noLogo=1"
-                className={cn(buttonVariants({ variant: "subtle", size: "lg" }), "min-h-11")}
+                className={cn(buttonVariants({ variant: "subtle" }), "min-h-11")}
               >
                 <Type aria-hidden />
                 {t("useWordmark")}

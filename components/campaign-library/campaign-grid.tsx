@@ -20,18 +20,27 @@ import {
 
 import { CampaignCard } from "./campaign-card";
 
-// The wide-screen DataGrid is a separate chunk so phones do not load it.
-const CampaignTable = dynamic(() => import("./campaign-table"));
+// Lazy: the page-size menu pulls in Radix menu + popper, which would push the
+// route over the FR-032 first-load budget. Pagination shows below the grid.
+const PaginationBar = dynamic(() =>
+  import("@/components/data/pagination-bar").then((m) => m.PaginationBar),
+);
 
-function merge(current: CampaignCardData[], next: CampaignCardData[]): CampaignCardData[] {
+const GRID =
+  "grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:gap-x-4 lg:grid-cols-4";
+
+function merge(
+  current: CampaignCardData[],
+  next: CampaignCardData[],
+): CampaignCardData[] {
   const seen = new Set(current.map((item) => item.campaignId));
   return [...current, ...next.filter((item) => !seen.has(item.campaignId))];
 }
 
 /**
- * Approved campaigns (FR-035): cards with "Muat lagi" on phones, a Fluent
- * DataGrid with page controls from `md` up. Both views page through the same
- * cursor-loaded list, so paging never duplicates or skips campaigns.
+ * Approved campaigns (FR-035): photo-led cards with "Muat lagi" on phones and
+ * page controls from `md` up. Both views page through the same cursor-loaded
+ * list, so paging never duplicates or skips campaigns.
  */
 export function CampaignGrid({
   initialPage,
@@ -75,17 +84,22 @@ export function CampaignGrid({
     fetchMore(() => setPage(target));
   }
 
-  const pageItems = items.slice((page - 1) * CAMPAIGN_PAGE_SIZE, page * CAMPAIGN_PAGE_SIZE);
+  const pageItems = items.slice(
+    (page - 1) * CAMPAIGN_PAGE_SIZE,
+    page * CAMPAIGN_PAGE_SIZE,
+  );
   const errorBar = error ? (
-    <MessageBar intent={error.code === "SEARCH_UNAVAILABLE" ? "warning" : "error"}>
+    <MessageBar
+      intent={error.code === "SEARCH_UNAVAILABLE" ? "warning" : "error"}
+    >
       {localizeError(te, error)}
     </MessageBar>
   ) : null;
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-3 md:hidden">
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="flex flex-col gap-4 md:hidden">
+        <ul className={GRID}>
           {items.map((campaign) => (
             <li key={campaign.campaignId} className="flex">
               <CampaignCard campaign={campaign} labels={labels} />
@@ -98,7 +112,7 @@ export function CampaignGrid({
             type="button"
             variant="outline"
             size="lg"
-            className="min-h-11 w-full"
+            className="w-full"
             disabled={pending}
             onClick={() => fetchMore()}
           >
@@ -107,16 +121,32 @@ export function CampaignGrid({
         ) : null}
       </div>
 
-      <div className="hidden md:block">
-        <CampaignTable
-          items={pageItems}
-          page={page}
-          total={total}
-          pending={pending}
-          labels={labels}
-          onPageChange={goToPage}
-        />
-        {errorBar ? <div className="mt-3">{errorBar}</div> : null}
+      <div className="hidden flex-col gap-4 md:flex">
+        <ul className={GRID} aria-busy={pending || undefined}>
+          {pageItems.map((campaign) => (
+            <li key={campaign.campaignId} className="flex">
+              <CampaignCard campaign={campaign} labels={labels} />
+            </li>
+          ))}
+        </ul>
+        {errorBar}
+        <div className="overflow-hidden rounded-lg border border-neutral-stroke2 bg-card">
+          <PaginationBar
+            className="border-t-0"
+            page={page}
+            pageSize={CAMPAIGN_PAGE_SIZE}
+            totalItems={total}
+            onPageChange={goToPage}
+            labels={{
+              range: (from, to, count) =>
+                t("grid.pagination.range", { from, to, total: count }),
+              page: (current, pages) =>
+                t("grid.pagination.page", { page: current, pages }),
+              previous: t("grid.pagination.previous"),
+              next: t("grid.pagination.next"),
+            }}
+          />
+        </div>
       </div>
     </div>
   );

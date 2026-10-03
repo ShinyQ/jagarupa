@@ -1,7 +1,7 @@
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { GalleryVerticalEnd } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -18,7 +18,10 @@ export function CampaignsEmptyState({ canCreate }: { canCreate: boolean }) {
       className="rounded-lg border border-neutral-stroke2 bg-card"
       action={
         canCreate ? (
-          <Link href={STUDIO_HREF} className={buttonVariants({ className: "min-h-11" })}>
+          <Link
+            href={STUDIO_HREF}
+            className={buttonVariants({ variant: "primary", size: "lg" })}
+          >
             {t("action")}
           </Link>
         ) : undefined

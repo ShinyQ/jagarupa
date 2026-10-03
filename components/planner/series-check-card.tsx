@@ -70,7 +70,7 @@ export function SeriesCheckCard({
   return (
     <section aria-labelledby="series-check" className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4">
       <div className="flex flex-wrap items-start gap-2">
-        <Layers aria-hidden strokeWidth={1.5} className="mt-0.5 size-5 shrink-0 text-brand-foreground" />
+        <Layers aria-hidden strokeWidth={1.75} className="mt-0.5 size-5 shrink-0 text-brand-foreground" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h2 id="series-check" className="text-subtitle font-semibold text-neutral-fg1">
             {t("series.title")}

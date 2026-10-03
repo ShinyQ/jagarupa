@@ -23,17 +23,17 @@ export const SEVERITY_ICON: Record<GuardianSeverity, typeof Info> = {
 export const SEVERITY_STYLE: Record<GuardianSeverity, { border: string; tag: string; text: string }> = {
   BLOCKER: {
     border: "border-status-danger-strong",
-    tag: "bg-status-danger-strong text-white",
+    tag: "bg-crimson text-white",
     text: "text-status-danger-fg",
   },
   MAJOR: {
     border: "border-status-danger-strong",
-    tag: "bg-status-danger-strong text-white",
+    tag: "bg-crimson text-white",
     text: "text-status-danger-fg",
   },
   MINOR: {
     border: "border-status-warning-strong",
-    tag: "bg-status-warning-strong text-white",
+    tag: "bg-warning text-warning-foreground",
     text: "text-status-warning-fg",
   },
   INFO: {
@@ -113,7 +113,7 @@ function PlaybookRow({ finding }: { finding: GuardianFinding }) {
   if (citations.length === 0) return null;
   return (
     <div className="flex flex-wrap items-center gap-1 pl-2.5 text-caption text-neutral-fg2">
-      <BookOpen aria-hidden strokeWidth={1.5} className="size-3.5 text-brand-foreground" />
+      <BookOpen aria-hidden strokeWidth={1.75} className="size-3.5 text-brand-foreground" />
       <span>{t("guide")}</span>
       {citations.map((citation, index) => (
         <PlaybookCitationChip key={`${citation.refId}-${index}`} n={index + 1} citation={citation} />
@@ -148,7 +148,7 @@ export function FindingNote({
       <span
         aria-hidden
         className={cn(
-          "mt-0.5 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-[2px] px-1 font-mono text-caption font-semibold",
+          "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-caption font-semibold",
           style.tag,
         )}
       >
@@ -158,7 +158,7 @@ export function FindingNote({
         <span className="text-body text-neutral-fg1">{note(finding)}</span>
         <span className="flex flex-wrap items-center gap-x-2 text-caption">
           <span className={cn("inline-flex items-center gap-1 font-semibold", style.text)}>
-            <Icon aria-hidden strokeWidth={1.5} className="size-3.5" />
+            <Icon aria-hidden strokeWidth={1.75} className="size-3.5" />
             {severity(finding.severity)}
           </span>
           {!hasRegion ? <span className="text-neutral-fg3">{t("guardian.report.noRegion")}</span> : null}
@@ -168,8 +168,8 @@ export function FindingNote({
   );
 
   const frame = cn(
-    "flex w-full items-start gap-2 rounded-sm border bg-card px-2.5 py-2",
-    blocker ? "border-status-danger-strong" : "border-neutral-stroke2",
+    "flex w-full items-start gap-3 rounded-md border px-3 py-2.5",
+    blocker ? "border-status-danger-strong bg-card" : "border-transparent bg-neutral-bg3",
     active && "border-primary bg-brand-subtle",
   );
 
@@ -184,7 +184,7 @@ export function FindingNote({
         onClick={() => onSelect(n)}
         className={cn(
           frame,
-          "min-h-11 cursor-pointer outline-hidden focus-ring hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-150 ease-fluent motion-reduce:transition-none",
+          "min-h-11 cursor-pointer outline-hidden focus-ring hover:bg-neutral-bg4 active:bg-neutral-bg5 transition-colors duration-150 ease-jr motion-reduce:transition-none",
         )}
       >
         {body}

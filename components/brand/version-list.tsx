@@ -63,20 +63,39 @@ export function VersionList({ versions }: { versions: KitVersionSummary[] }) {
           {localizeError(te, error)}
         </MessageBar>
       ) : null}
-      <ul className="divide-y divide-neutral-stroke2 overflow-hidden rounded-lg border border-neutral-stroke2 bg-card">
+      <ul className="flex flex-col gap-3">
         {sorted.map((item) => (
-          <li key={item.version} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center">
+          <li
+            key={item.version}
+            className={cn(
+              "flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center md:p-5",
+              item.active ? "border-teal-500" : "border-neutral-stroke2",
+            )}
+          >
+            <ul
+              aria-label={t("paletteLabel", { version: item.version })}
+              className="flex h-10 w-full shrink-0 overflow-hidden rounded-md sm:h-14 sm:w-32"
+            >
+              {(item.paletteHex ?? []).slice(0, 8).map((hex, i) => (
+                <li
+                  key={`${hex}-${i}`}
+                  title={hex}
+                  className="h-full flex-1"
+                  style={{ backgroundColor: hex }}
+                />
+              ))}
+            </ul>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-body font-semibold text-neutral-fg1 tabular-nums">
+                <span className="font-display text-title3 text-neutral-fg1 tabular-nums">
                   {t("version", { version: item.version })}
                 </span>
                 {item.active ? (
-                  <Badge appearance="filled" color="brand" size="sm">
+                  <Badge appearance="tint" color="success" size="sm">
                     {t("active")}
                   </Badge>
                 ) : null}
-                <Badge appearance="outline" color="neutral" size="sm">
+                <Badge appearance="tint" color="neutral" size="sm">
                   {t(`origin.${item.origin?.kind ?? "generated"}`, {
                     version: item.origin?.rollbackOf ?? 0,
                   })}
@@ -88,24 +107,15 @@ export function VersionList({ versions }: { versions: KitVersionSummary[] }) {
                   date: formatDateTime(item.confirmedAt, locale),
                 })}
               </p>
-              <ul
-                aria-label={t("paletteLabel", { version: item.version })}
-                className="flex gap-1"
-              >
-                {(item.paletteHex ?? []).slice(0, 8).map((hex, i) => (
-                  <li
-                    key={`${hex}-${i}`}
-                    title={hex}
-                    className="size-5 rounded-full border border-neutral-stroke1"
-                    style={{ backgroundColor: hex }}
-                  />
-                ))}
-              </ul>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
               <Link
                 href={item.active ? "/app/brand" : `/app/brand?version=${item.version}`}
-                className={cn(buttonVariants({ variant: "outline" }), "min-h-11")}
+                className={cn(
+                  buttonVariants({ variant: "outline" }),
+                  "min-h-11",
+                  item.active && "col-span-2",
+                )}
               >
                 {t("view")}
               </Link>

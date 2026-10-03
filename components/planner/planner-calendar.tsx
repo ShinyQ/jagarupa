@@ -27,7 +27,7 @@ import { type CalendarView, type Occurrence, PLANNER_LIMITS } from "@/lib/types/
 import { cn } from "@/lib/utils";
 
 import { ActionBar } from "./action-bar";
-import { MomentAgenda } from "./moment-agenda";
+import { MomentCard, MomentTimeline, nextMomentOf } from "./moment-timeline";
 import { MonthGrid } from "./month-grid";
 import { PeriodToggle, type PeriodView } from "./period-toggle";
 import { usePlannerText } from "./use-planner-text";
@@ -95,6 +95,8 @@ export function PlannerCalendar({
     (byMonth.get(key) ?? byMonth.get(monthList[0]))?.push(occurrence);
   }
 
+  const upcoming = nextMomentOf(calendar.occurrences, today);
+
   const dates = [...selected].map(occurrenceIdDate).filter((d): d is string => !!d);
   const period = periodFor(dates, currentMonth);
   const newHref =
@@ -120,7 +122,10 @@ export function PlannerCalendar({
           >
             <ChevronLeft aria-hidden />
           </Link>
-          <p className="min-w-36 text-center text-subtitle font-semibold text-neutral-fg1" aria-live="polite">
+          <p
+            className={cn("min-w-36 text-center text-neutral-fg1", months === 1 ? "text-title3" : "text-subtitle font-semibold")}
+            aria-live="polite"
+          >
             {months === 1
               ? formatMonth(calendar.fromMonth, locale)
               : `${formatMonth(monthList[0], locale)} ${t("common.until")} ${formatMonth(monthList[2], locale)}`}
@@ -162,54 +167,85 @@ export function PlannerCalendar({
         </MessageBar>
       ) : null}
 
-      {monthList.map((month) => {
-        const list = byMonth.get(month) ?? [];
-        return (
-          <section key={month} aria-label={formatMonth(month, locale)} className="flex flex-col gap-2">
-            {months > 1 ? (
-              <h2 className="text-subtitle font-semibold text-neutral-fg1">{formatMonth(month, locale)}</h2>
-            ) : null}
-            {list.length === 0 ? (
-              <EmptyState
-                size="sm"
-                icon={CalendarX2}
-                title={t("calendar.empty")}
-                description={t("calendar.emptyBody")}
-                className="rounded-lg border border-neutral-stroke2 bg-card"
-                action={
-                  <Link href={PLANNER_MOMENTS_HREF} className={buttonVariants({ variant: "outline", className: "min-h-11" })}>
-                    {t("calendar.addCustom")}
-                  </Link>
-                }
-              />
-            ) : (
-              <>
-                <div className="md:hidden">
-                  <MomentAgenda
-                    occurrences={list}
-                    locale={locale}
-                    selected={selected}
-                    plannable={plannable}
-                    onOpen={setSheet}
-                    onToggle={toggle}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-5">
+          {monthList.map((month) => {
+            const list = byMonth.get(month) ?? [];
+            return (
+              <section key={month} aria-label={formatMonth(month, locale)} className="flex flex-col gap-3">
+                {months > 1 ? (
+                  <h2 className="text-title3 text-neutral-fg1">{formatMonth(month, locale)}</h2>
+                ) : null}
+                {list.length === 0 ? (
+                  <EmptyState
+                    size="sm"
+                    icon={CalendarX2}
+                    title={t("calendar.empty")}
+                    description={t("calendar.emptyBody")}
+                    className="rounded-lg border border-neutral-stroke2 bg-card"
+                    action={
+                      <Link href={PLANNER_MOMENTS_HREF} className={buttonVariants({ variant: "outline" })}>
+                        {t("calendar.addCustom")}
+                      </Link>
+                    }
                   />
-                </div>
-                <div className="hidden md:block">
-                  <MonthGrid
-                    month={month}
-                    occurrences={list}
-                    today={today}
-                    locale={locale}
-                    selected={selected}
-                    plannable={plannable}
-                    onOpen={setSheet}
-                  />
-                </div>
-              </>
-            )}
-          </section>
-        );
-      })}
+                ) : (
+                  <>
+                    <div className="md:hidden">
+                      <MomentTimeline
+                        occurrences={list}
+                        today={today}
+                        locale={locale}
+                        nextId={upcoming?.occurrenceId ?? null}
+                        selected={selected}
+                        plannable={plannable}
+                        onOpen={setSheet}
+                        onToggle={toggle}
+                        label={formatMonth(month, locale)}
+                      />
+                    </div>
+                    <div className="hidden md:block">
+                      <MonthGrid
+                        month={month}
+                        occurrences={list}
+                        today={today}
+                        locale={locale}
+                        selected={selected}
+                        plannable={plannable}
+                        onOpen={setSheet}
+                      />
+                    </div>
+                  </>
+                )}
+              </section>
+            );
+          })}
+          <ul className="hidden flex-wrap items-center gap-x-5 gap-y-2 text-caption text-neutral-fg2 md:flex">
+            <li className="inline-flex items-center gap-2">
+              <span aria-hidden className="size-2 rounded-full bg-primary" />
+              {t("calendar.covered")}
+            </li>
+            <li className="inline-flex items-center gap-2">
+              <span aria-hidden className="size-3 rounded-sm bg-status-success-bg ring-1 ring-status-success-border" />
+              {t("nav.moments")}
+            </li>
+          </ul>
+        </div>
+        {upcoming ? (
+          <aside aria-label={t("calendar.nextMoment")} className="hidden md:order-first md:block lg:sticky lg:top-4 lg:order-last">
+            <MomentCard
+              occurrence={upcoming}
+              today={today}
+              locale={locale}
+              featured
+              selected={selected.has(upcoming.occurrenceId)}
+              plannable={plannable(upcoming)}
+              onOpen={(o) => setSheet([o])}
+              onToggle={toggle}
+            />
+          </aside>
+        ) : null}
+      </div>
 
       {selected.size > 0 ? (
         <ActionBar>
@@ -225,25 +261,27 @@ export function PlannerCalendar({
               <p className="text-caption text-neutral-fg3">{t("calendar.selectedHint")}</p>
             )}
           </div>
-          <button
-            type="button"
-            onClick={() => setSelected(new Set())}
-            className={buttonVariants({ variant: "outline", className: "min-h-11" })}
-          >
-            {t("calendar.clear")}
-          </button>
-          {newHref ? (
-            <Link href={newHref} className={buttonVariants({ size: "lg", className: "min-h-11 sm:min-w-40" })}>
-              {t("calendar.createPlan")}
-            </Link>
-          ) : (
-            <span
-              aria-disabled
-              className={buttonVariants({ size: "lg", className: "min-h-11 opacity-60 sm:min-w-40" })}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setSelected(new Set())}
+              className={buttonVariants({ variant: "secondary", size: "lg" })}
             >
-              {t("calendar.createPlan")}
-            </span>
-          )}
+              {t("calendar.clear")}
+            </button>
+            {newHref ? (
+              <Link href={newHref} className={buttonVariants({ size: "lg", className: "flex-1 sm:min-w-40 sm:flex-none" })}>
+                {t("calendar.createPlan")}
+              </Link>
+            ) : (
+              <span
+                aria-disabled
+                className={buttonVariants({ size: "lg", className: "flex-1 opacity-60 sm:min-w-40 sm:flex-none" })}
+              >
+                {t("calendar.createPlan")}
+              </span>
+            )}
+          </div>
         </ActionBar>
       ) : null}
 

@@ -35,13 +35,14 @@ export function Toaster() {
         const Icon = intentIcon[props.variant ?? "default"] ?? Info;
         return (
           <Toast key={id} {...props}>
-            <div className="flex min-w-0 items-start gap-2.5">
-              <Icon
+            <div className="flex min-w-0 items-start gap-3">
+              <span
                 data-toast-icon=""
                 aria-hidden
-                strokeWidth={1.5}
-                className="mt-0.5 size-4 shrink-0"
-              />
+                className="flex size-7 shrink-0 items-center justify-center rounded-full bg-current/15"
+              >
+                <Icon strokeWidth={1.75} className="size-4" />
+              </span>
               <div className="grid min-w-0 gap-0.5">
                 {title ? <ToastTitle>{title}</ToastTitle> : null}
                 {description ? (

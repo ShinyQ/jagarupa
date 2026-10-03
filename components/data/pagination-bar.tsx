@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
+/* JagaRupa pagination footer: range caption left, page size menu and 36px
+   previous / next buttons (12px radius) right, tabular numerals. */
 const PAGE_SIZE_OPTIONS = [10, 15, 25, 50] as const;
 
 export type PaginationBarProps = {
@@ -52,11 +54,11 @@ export function PaginationBar({
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 border-t border-neutral-stroke2 px-4 py-2 sm:flex-row sm:items-center sm:justify-between",
+        "flex flex-col gap-2 border-t border-neutral-stroke2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between md:px-5",
         className,
       )}
     >
-      <p className="text-caption text-neutral-fg3 tabular-nums">
+      <p className="metric text-caption text-neutral-fg3">
         {labels ? (
           labels.range(from, to, totalItems)
         ) : (
@@ -65,7 +67,8 @@ export function PaginationBar({
             <span className="font-semibold text-neutral-fg1">
               {from}&ndash;{to}
             </span>{" "}
-            of <span className="font-semibold text-neutral-fg1">{totalItems}</span>{" "}
+            of{" "}
+            <span className="font-semibold text-neutral-fg1">{totalItems}</span>{" "}
             results
           </>
         )}
@@ -77,7 +80,7 @@ export function PaginationBar({
               <Button
                 variant="subtle"
                 size="sm"
-                className="gap-1 font-normal tabular-nums"
+                className="h-9 gap-1 rounded-md px-3 metric font-normal"
               >
                 {pageSize} / page
                 <ChevronDown className="size-3.5 text-neutral-fg3" />
@@ -88,7 +91,7 @@ export function PaginationBar({
                 <DropdownMenuItem
                   key={n}
                   onClick={() => onPageSizeChange(n)}
-                  className="justify-between tabular-nums"
+                  className="justify-between metric"
                 >
                   {n} per page
                   {n === pageSize ? (
@@ -103,18 +106,21 @@ export function PaginationBar({
           <Button
             variant="subtle"
             size="icon"
+            className="size-9 rounded-md"
             aria-label={labels?.previous ?? "Previous page"}
             disabled={safePage <= 1}
             onClick={() => onPageChange(safePage - 1)}
           >
             <ChevronLeft className="size-4" />
           </Button>
-          <span className="min-w-16 text-center text-caption text-neutral-fg3 tabular-nums">
+          <span className="min-w-16 text-center metric text-caption text-neutral-fg3">
             {labels ? (
               labels.page(safePage, totalPages)
             ) : (
               <>
-                <span className="font-semibold text-neutral-fg1">{safePage}</span>{" "}
+                <span className="font-semibold text-neutral-fg1">
+                  {safePage}
+                </span>{" "}
                 of {totalPages}
               </>
             )}
@@ -122,6 +128,7 @@ export function PaginationBar({
           <Button
             variant="subtle"
             size="icon"
+            className="size-9 rounded-md"
             aria-label={labels?.next ?? "Next page"}
             disabled={safePage >= totalPages}
             onClick={() => onPageChange(safePage + 1)}

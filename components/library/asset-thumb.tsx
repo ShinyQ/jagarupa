@@ -38,7 +38,7 @@ export function AssetThumb({
           className,
         )}
       >
-        <Icon aria-hidden strokeWidth={1.5} className="size-6" />
+        <Icon aria-hidden strokeWidth={1.75} className="size-6" />
         <span className="px-2 text-center text-caption">{label}</span>
       </div>
     );

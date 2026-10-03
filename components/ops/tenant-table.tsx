@@ -12,6 +12,7 @@ import {
 } from "@/components/data/data-table-shell";
 import { PaginationBar } from "@/components/data/pagination-bar";
 import { usePaginationLabels } from "@/components/health/use-pagination-labels";
+import { denseLink, denseTable, opsField } from "@/components/ops/dense";
 import {
   Table,
   TableBody,
@@ -22,6 +23,7 @@ import {
 } from "@/components/ui/table";
 import { useHealthLabels } from "@/lib/hooks/use-health-labels";
 import { formatDateTime } from "@/lib/i18n/format";
+import { cn } from "@/lib/utils";
 import {
   formatCount,
   formatIdr,
@@ -78,12 +80,15 @@ export function TenantTable({
     <DataTableShell
       toolbar={
         <div className="flex items-center gap-2">
-          <label htmlFor={`${ids}-sort`} className="text-caption text-neutral-fg2">
+          <label
+            htmlFor={`${ids}-sort`}
+            className="shrink-0 text-caption font-semibold text-neutral-fg2"
+          >
             {t("sortLabel")}
           </label>
           <select
             id={`${ids}-sort`}
-            className="min-h-11 rounded-sm border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong"
+            className={cn(opsField, "w-auto min-w-48 text-[14px]")}
             value={sort}
             disabled={pending}
             onChange={(e) => go({ sort: e.target.value as OpsTenantSort })}
@@ -107,10 +112,16 @@ export function TenantTable({
       }
     >
       {data.items.length === 0 ? (
-        <p className="p-4 text-body text-neutral-fg3">{t("empty")}</p>
+        <p className="p-4 text-[14px] leading-5 text-neutral-fg3">
+          {t("empty")}
+        </p>
       ) : (
         <DataTableScrollRegion>
-          <Table aria-label={t("tableLabel")} aria-busy={pending || undefined}>
+          <Table
+            aria-label={t("tableLabel")}
+            aria-busy={pending || undefined}
+            className={denseTable}
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>{t("tenant")}</TableHead>
@@ -128,28 +139,32 @@ export function TenantTable({
             <TableBody>
               {data.items.map((row) => (
                 <TableRow key={row.tenantId}>
-                  <TableCell className="min-w-44">
-                    <span className="block font-semibold text-neutral-fg1">
-                      {row.name}
-                    </span>
-                    <span className="block font-mono text-caption text-neutral-fg3">
-                      {row.tenantId}
-                    </span>
-                    <Link
-                      href={opsAuditHref(row.tenantId)}
-                      aria-label={tAudit("openFor", { name: row.name })}
-                      className="inline-flex min-h-11 items-center rounded-sm text-caption text-brand-foreground outline-hidden focus-ring hover:underline"
-                    >
-                      {tAudit("open")}
-                    </Link>
+                  <TableCell className="min-w-52">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <span className="block truncate font-semibold text-neutral-fg1">
+                          {row.name}
+                        </span>
+                        <span className="block font-mono text-caption text-neutral-fg3">
+                          {row.tenantId}
+                        </span>
+                      </div>
+                      <Link
+                        href={opsAuditHref(row.tenantId)}
+                        aria-label={tAudit("openFor", { name: row.name })}
+                        className={cn(denseLink, "shrink-0 px-1 text-caption")}
+                      >
+                        {tAudit("open")}
+                      </Link>
+                    </div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {keyLabel(`tenancy.plan.${row.plan}`)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-right">
                     {formatCount(row.runs, locale)}
                   </TableCell>
-                  <TableCell className="text-right whitespace-nowrap tabular-nums">
+                  <TableCell className="text-right whitespace-nowrap">
                     {t("creditsValue", {
                       used: formatCount(row.creditsUsedMtd, locale),
                       pool: formatCount(row.creditsUsedMtd + row.creditsAvailable, locale),
@@ -158,31 +173,37 @@ export function TenantTable({
                       {formatPercent(row.quotaUsedPct, locale)}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right whitespace-nowrap tabular-nums">
+                  <TableCell className="text-right whitespace-nowrap">
                     {formatUsd(row.mtdUsd, locale)}
                     <span className="block text-caption text-neutral-fg3">
                       {formatIdr(row.mtdIdr)}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right whitespace-nowrap tabular-nums">
+                  <TableCell className="text-right whitespace-nowrap">
                     {formatUsd(row.budgetUsd, locale)}
                   </TableCell>
-                  <TableCell className="text-right whitespace-nowrap tabular-nums">
+                  <TableCell className="text-right whitespace-nowrap">
                     {formatUsd(row.costPerRunUsd, locale)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-right">
                     {formatPercent(row.finalCompliance, locale)}
                   </TableCell>
                   <TableCell
                     className={
                       row.safetyEvents > 0
-                        ? "text-right font-semibold text-status-danger-fg tabular-nums"
-                        : "text-right tabular-nums"
+                        ? "text-right font-semibold text-status-danger-fg"
+                        : "text-right"
                     }
                   >
-                    {formatCount(row.safetyEvents, locale)}
+                    {row.safetyEvents > 0 ? (
+                      <span className="inline-flex h-6 items-center rounded-full bg-status-danger-bg px-2.5">
+                        {formatCount(row.safetyEvents, locale)}
+                      </span>
+                    ) : (
+                      formatCount(row.safetyEvents, locale)
+                    )}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap tabular-nums">
+                  <TableCell className="whitespace-nowrap">
                     {row.lastActivityAt
                       ? formatDateTime(row.lastActivityAt, locale)
                       : "-"}

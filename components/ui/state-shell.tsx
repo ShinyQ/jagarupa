@@ -3,9 +3,10 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Shared Fluent layout for empty, error, loading and disabled states: a
- * centered 48px icon, a Subtitle title, a Body description and an action
- * slot. Keeps every page state visually identical.
+ * Shared JagaRupa layout for empty, error, loading and disabled states: a
+ * centered 56px rounded tile tinted by tone holding the icon, a Title3
+ * heading, a muted Body description and an action slot. No illustrations.
+ * Keeps every page state visually identical.
  */
 
 export type StateTone =
@@ -13,11 +14,11 @@ export type StateTone =
 export type StateSize = "sm" | "default" | "lg";
 
 const iconTone: Record<StateTone, string> = {
-  brand: "text-brand-foreground",
-  neutral: "text-neutral-fg3",
-  destructive: "text-status-danger-fg",
-  warning: "text-status-warning-fg",
-  success: "text-status-success-fg",
+  brand: "bg-brand-subtle text-brand-subtle-foreground",
+  neutral: "bg-neutral-bg3 text-neutral-fg2",
+  destructive: "bg-status-danger-bg text-status-danger-fg",
+  warning: "bg-status-warning-bg text-status-warning-fg",
+  success: "bg-status-success-bg text-status-success-fg",
 };
 
 export type StateIconProps = {
@@ -41,7 +42,7 @@ export function StateIcon({
       aria-hidden
       className={cn(
         "flex shrink-0 items-center justify-center",
-        size === "sm" ? "size-8" : "size-12",
+        size === "sm" ? "size-10 rounded-md" : "size-14 rounded-2xl",
         iconTone[tone],
         className,
       )}
@@ -49,8 +50,8 @@ export function StateIcon({
       {children ??
         (Icon ? (
           <Icon
-            strokeWidth={1.25}
-            className={size === "sm" ? "size-8" : "size-12"}
+            strokeWidth={1.75}
+            className={size === "sm" ? "size-5" : "size-6"}
           />
         ) : null)}
     </div>
@@ -107,9 +108,7 @@ export function StateShell({
         <p
           className={cn(
             "text-neutral-fg1",
-            size === "sm"
-              ? "mt-2 text-body font-semibold"
-              : "mt-4 text-subtitle",
+            size === "sm" ? "mt-3 text-subtitle" : "mt-4 text-title3",
           )}
         >
           {title}
@@ -118,7 +117,7 @@ export function StateShell({
       {description ? (
         <p
           className={cn(
-            "mt-1 max-w-md text-balance text-neutral-fg3",
+            "mt-1.5 max-w-md text-balance text-neutral-fg3",
             size === "sm" ? "text-caption" : "text-body",
           )}
         >
@@ -127,7 +126,7 @@ export function StateShell({
       ) : null}
       {children}
       {action ? (
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
           {action}
         </div>
       ) : null}

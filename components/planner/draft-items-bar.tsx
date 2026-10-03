@@ -101,7 +101,7 @@ export function DraftItemsBar({
               <p className="text-caption text-status-warning-fg">{t("review.blocked")}</p>
             ) : (
               <p className="flex items-center gap-1 text-caption text-neutral-fg1">
-                <CheckCircle2 aria-hidden className="size-4 text-status-success-fg" strokeWidth={1.5} />
+                <CheckCircle2 aria-hidden className="size-4 text-status-success-fg" strokeWidth={1.75} />
                 {t("review.ready")}
               </p>
             )}

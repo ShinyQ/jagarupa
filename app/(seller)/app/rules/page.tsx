@@ -11,6 +11,7 @@ import {
   PlaybookAskProvider,
 } from "@/components/rules/playbook-ask-provider";
 import { RulesList } from "@/components/rules/rules-list";
+import { badgeVariants } from "@/components/ui/badge";
 import { ErrorState } from "@/components/ui/error-state";
 import { MessageBar } from "@/components/ui/message-bar";
 import { getActiveRules } from "@/lib/actions/rules/getActiveRules";
@@ -38,9 +39,9 @@ export default async function RulesPage() {
     <div className="pt-3">
       <Link
         href={RULES_BACK_HREF}
-        className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
+        className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover motion-reduce:transition-none"
       >
-        <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
+        <ArrowLeft aria-hidden strokeWidth={1.75} className="size-[18px]" />
         {tAccount("title")}
       </Link>
     </div>
@@ -91,25 +92,41 @@ export default async function RulesPage() {
           actions={<AskRulesButton variant="outline" />}
         />
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2 rounded-lg border border-neutral-stroke2 bg-card p-4">
+          <div className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4 md:p-5">
             <AdviceLabel withHint />
-            <p className="text-caption text-neutral-fg2">
-              {t("views.readOnly")}
-            </p>
-            <p className="flex flex-wrap gap-x-3 text-caption text-neutral-fg3">
-              {evaluationDate ? (
-                <span>
-                  {t("views.evaluationDate", { date: evaluationDate })}
-                </span>
-              ) : null}
-              <span>
+            <p className="text-body text-neutral-fg2">{t("views.readOnly")}</p>
+            <p className="flex flex-wrap gap-2">
+              <span
+                className={badgeVariants({
+                  appearance: "tint",
+                  color: "neutral",
+                  size: "lg",
+                })}
+              >
                 {t("views.ruleCount", { count: resolved.ruleCount.total })}
               </span>
               {resolved.ruleCount.unverified > 0 ? (
-                <span>
+                <span
+                  className={badgeVariants({
+                    appearance: "tint",
+                    color: "warning",
+                    size: "lg",
+                  })}
+                >
                   {t("views.unverifiedCount", {
                     count: resolved.ruleCount.unverified,
                   })}
+                </span>
+              ) : null}
+              {evaluationDate ? (
+                <span
+                  className={badgeVariants({
+                    appearance: "outline",
+                    color: "neutral",
+                    size: "lg",
+                  })}
+                >
+                  {t("views.evaluationDate", { date: evaluationDate })}
                 </span>
               ) : null}
             </p>
@@ -135,38 +152,55 @@ export default async function RulesPage() {
 
           <section
             aria-labelledby="packs-title"
-            className="flex flex-col gap-2 rounded-lg border border-neutral-stroke2 bg-card p-4"
+            className="flex flex-col gap-2"
           >
             <h2
               id="packs-title"
-              className="text-subtitle font-semibold text-neutral-fg1"
+              className="px-1 text-caption font-semibold text-neutral-fg3"
             >
               {t("views.packsTitle")}
             </h2>
-            <ul className="flex flex-col divide-y divide-neutral-stroke2">
+            <ul className="flex flex-col divide-y divide-neutral-stroke2 rounded-lg border border-neutral-stroke2 bg-card">
               {resolved.packs.map((pack) => (
                 <li
                   key={pack.packId}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-caption"
+                  className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5"
                 >
-                  <span className="font-mono text-neutral-fg1">
+                  <span className="min-w-0 flex-1 font-mono text-caption break-all text-neutral-fg1">
                     {pack.packId}
                   </span>
-                  {pack.version ? (
-                    <span className="text-neutral-fg2">
-                      {t("views.packVersion", { version: pack.version })}
-                    </span>
-                  ) : null}
-                  {!pack.resolved ? (
-                    <span className="text-neutral-fg3">
-                      {t("views.unresolved")}
-                    </span>
-                  ) : null}
-                  {pack.lagging ? (
-                    <span className="text-status-warning-fg">
-                      {t("views.lagging")}
-                    </span>
-                  ) : null}
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    {pack.version ? (
+                      <span
+                        className={badgeVariants({
+                          appearance: "tint",
+                          color: "neutral",
+                        })}
+                      >
+                        {t("views.packVersion", { version: pack.version })}
+                      </span>
+                    ) : null}
+                    {!pack.resolved ? (
+                      <span
+                        className={badgeVariants({
+                          appearance: "outline",
+                          color: "neutral",
+                        })}
+                      >
+                        {t("views.unresolved")}
+                      </span>
+                    ) : null}
+                    {pack.lagging ? (
+                      <span
+                        className={badgeVariants({
+                          appearance: "tint",
+                          color: "warning",
+                        })}
+                      >
+                        {t("views.lagging")}
+                      </span>
+                    ) : null}
+                  </span>
                 </li>
               ))}
             </ul>

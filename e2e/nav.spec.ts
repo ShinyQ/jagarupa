@@ -20,7 +20,9 @@ for (const route of ROUTES) {
     page.on("console", (msg) => {
       if (msg.type() === "error") problems.push(`console.error: ${msg.text()}`);
     });
-    page.on("pageerror", (error) => problems.push(`pageerror: ${error.message}`));
+    page.on("pageerror", (error) =>
+      problems.push(`pageerror: ${error.message}`),
+    );
 
     const response = await page.goto(route, { waitUntil: "networkidle" });
 
@@ -42,8 +44,48 @@ test("bottom navigation on a phone viewport", async ({ page }) => {
   await expect(page).toHaveURL(/\/app\/library$/);
   await nav.getByRole("link", { name: /merek|brand/i }).click();
   await expect(page).toHaveURL(/\/app\/brand$/);
-  await nav.getByRole("link", { name: /proses|runs/i }).click();
+  await nav.getByRole("link", { name: /riwayat|history/i }).click();
   await expect(page).toHaveURL(/\/app\/runs$/);
+  await nav.getByRole("link", { name: /^(buat|create)$/i }).click();
+  await expect(page).toHaveURL(/\/app\/studio(\?.*)?$/);
+  await expect(
+    nav.getByRole("link", { name: /^(buat|create)$/i }),
+  ).toHaveAttribute("aria-current", "page");
+});
+
+test("account menu opens from the header avatar on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/app");
+  await page
+    .getByRole("button", { name: /buka menu akun|open account menu/i })
+    .click();
+  const menu = page.getByRole("menu");
+  await expect(
+    menu.getByRole("menuitem", { name: /pengaturan toko|shop settings/i }),
+  ).toBeVisible();
+  await menu.getByRole("menuitem", { name: /^(akun|account)$/i }).click();
+  await expect(page).toHaveURL(/\/app\/account$/);
+});
+
+test("desktop rail reaches Create promo and the account menu", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/app");
+  const nav = page.getByRole("navigation", {
+    name: /navigasi utama|main navigation/i,
+  });
+  await nav.getByRole("link", { name: /buat promo|create promo/i }).click();
+  await expect(page).toHaveURL(/\/app\/studio(\?.*)?$/);
+  await page
+    .getByRole("button", { name: /buka menu akun|open account menu/i })
+    .click();
+  await page
+    .getByRole("menuitem", { name: /aturan yang dicek|rules we check/i })
+    .click();
+  await expect(page).toHaveURL(/\/app\/rules$/);
 });
 
 test("short self-test run reaches a terminal state", async ({ page }) => {

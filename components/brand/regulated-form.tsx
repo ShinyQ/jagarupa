@@ -31,6 +31,7 @@ import {
   type ProductOption,
   type RegDraft,
 } from "./regulated-types";
+import { StickyBar } from "./sticky-bar";
 
 const AttestationDialog = dynamic(() => import("./attestation-dialog"), { ssr: false });
 
@@ -131,7 +132,7 @@ export function RegulatedForm({
       </p>
 
       <section aria-labelledby="reg-certs" className="flex flex-col gap-3">
-        <h2 id="reg-certs" className="text-subtitle font-semibold text-neutral-fg1">
+        <h2 id="reg-certs" className="text-title3 text-neutral-fg1">
           {t("certificates")}
         </h2>
         {certs.length === 0 ? (
@@ -153,9 +154,8 @@ export function RegulatedForm({
         ))}
         <Button
           type="button"
-          variant="outline"
-          size="lg"
-          className="min-h-11 self-start"
+          variant="secondary"
+          className="self-start"
           disabled={certs.length >= 20}
           onClick={() =>
             setCerts((current) => [
@@ -178,7 +178,7 @@ export function RegulatedForm({
       </section>
 
       <section aria-labelledby="reg-registrations" className="flex flex-col gap-3">
-        <h2 id="reg-registrations" className="text-subtitle font-semibold text-neutral-fg1">
+        <h2 id="reg-registrations" className="text-title3 text-neutral-fg1">
           {t("registrations")}
         </h2>
         {regs.length === 0 ? (
@@ -202,9 +202,8 @@ export function RegulatedForm({
         )}
         <Button
           type="button"
-          variant="outline"
-          size="lg"
-          className="min-h-11 self-start"
+          variant="secondary"
+          className="self-start"
           disabled={regs.length >= 100 || products.length === 0}
           onClick={() =>
             setRegs((current) => [
@@ -219,8 +218,8 @@ export function RegulatedForm({
       </section>
 
       {(profile.products ?? []).length > 0 ? (
-        <Card className="p-4">
-          <h2 className="text-subtitle font-semibold text-neutral-fg1">{t("productStatus")}</h2>
+        <Card className="p-4 md:p-5">
+          <h2 className="text-title3 text-neutral-fg1">{t("productStatus")}</h2>
           <ul className="mt-2 divide-y divide-neutral-stroke2">
             {profile.products.map((product) => (
               <li key={product.skuClusterId} className="flex flex-wrap items-center gap-2 py-2">
@@ -281,18 +280,18 @@ export function RegulatedForm({
         </MessageBar>
       ) : null}
 
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 -mx-4 border-t border-neutral-stroke2 bg-card px-4 py-3 md:bottom-0 md:mx-0 md:rounded-lg md:border">
+      <StickyBar className="flex md:justify-end">
         <Button
           type="button"
           variant="primary"
           size="lg"
-          className="min-h-12 w-full sm:w-auto"
+          className="w-full sm:w-auto"
           disabled={pending}
           onClick={() => setAttesting(true)}
         >
           {pending ? t("saving") : t("save")}
         </Button>
-      </div>
+      </StickyBar>
 
       {attesting ? (
         <AttestationDialog

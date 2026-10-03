@@ -36,7 +36,7 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
         href={PLANNER_HREF}
         className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
       >
-        <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
+        <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" />
         {t("detail.back")}
       </Link>
     </div>
@@ -68,6 +68,7 @@ export default async function PlanPage({ params }: { params: Promise<{ planId: s
       <PlanDetail
         plan={plan.data}
         products={catalog.productNames}
+        thumbs={catalog.thumbs}
         customNames={catalog.customNames}
         channels={catalog.channels}
         presets={catalog.presets}

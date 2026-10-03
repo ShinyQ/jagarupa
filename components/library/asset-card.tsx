@@ -1,9 +1,8 @@
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { Copy, Scissors, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 
-import { Badge } from "@/components/ui/badge";
 import {
   isLibraryCategory,
   type LibraryAssetSummary,
@@ -12,15 +11,25 @@ import {
 import { cn } from "@/lib/utils";
 
 import { AssetThumb } from "./asset-thumb";
-import { QualityBadge } from "./quality-badge";
+import { PhotoPill, PhotoPills, type PhotoPillTone } from "./photo-pill";
 
 const QUIET_STATUSES = new Set(["ready", "duplicate"]);
+
+const BAND_TONE: Record<QualityBand, PhotoPillTone> = {
+  good: "ok",
+  fair: "review",
+  poor: "blocked",
+};
 
 function isBand(value: unknown): value is QualityBand {
   return value === "good" || value === "fair" || value === "poor";
 }
 
-/** One library tile: thumbnail and status badges, links to the detail (FR-031). */
+/**
+ * One library tile (FR-031): the square photo leads, with status and quality
+ * as solid pills on the photo and a quiet caption under it. Links to the
+ * detail.
+ */
 export function AssetCard({
   asset,
   className,
@@ -41,88 +50,111 @@ export function AssetCard({
     asset.consent === "unknown" || asset.consent === "declined";
   const tipKey =
     showTip && asset.topTipId ? `tip.${asset.topTipId}.title` : null;
+  const showStatus = !QUIET_STATUSES.has(asset.status);
+  const band = isBand(asset.qualityBand) ? asset.qualityBand : null;
+  const cutoutFlag =
+    asset.cutoutStatus === "needs_review" || asset.cutoutStatus === "failed";
 
   return (
     <Link
       href={`/app/library/${asset.id}`}
       aria-label={t("open", { name })}
       className={cn(
-        "group flex flex-col overflow-hidden rounded-lg border border-neutral-stroke2 bg-card outline-hidden focus-ring transition-colors duration-150 ease-fluent hover:border-border-strong active:bg-neutral-bg2 motion-reduce:transition-none",
+        "group flex flex-col gap-2 rounded-lg outline-hidden focus-ring",
         className,
       )}
     >
-      <AssetThumb
-        src={asset.thumb}
-        alt={t("cardAlt", { category: categoryLabel, name })}
-        hidden={quarantined}
-        hiddenLabel={t("hiddenThumb")}
-                    missingLabel={t("noThumb")}
-        checkerboard={category === "logo"}
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-2">
-        <p className="truncate text-body font-semibold text-neutral-fg1">
+      <div className="relative overflow-hidden rounded-lg bg-neutral-bg3 transition-opacity duration-150 ease-jr group-hover:opacity-90 group-active:opacity-80 motion-reduce:transition-none">
+        <AssetThumb
+          src={asset.thumb}
+          alt={t("cardAlt", { category: categoryLabel, name })}
+          hidden={quarantined}
+          hiddenLabel={t("hiddenThumb")}
+          missingLabel={t("noThumb")}
+          checkerboard={category === "logo"}
+        />
+        {showStatus || band ? (
+          <PhotoPills>
+            {showStatus ? (
+              <PhotoPill
+                tone={
+                  asset.status === "failed" || quarantined
+                    ? "blocked"
+                    : asset.status === "needs_review"
+                      ? "review"
+                      : "info"
+                }
+              >
+                {t.has(`status.${asset.status}`)
+                  ? t(`status.${asset.status}`)
+                  : asset.status}
+              </PhotoPill>
+            ) : null}
+            {band ? (
+              <PhotoPill
+                tone={BAND_TONE[band]}
+                aria-label={t("band.label", { band: t(`band.${band}`) })}
+              >
+                {t(`band.${band}`)}
+              </PhotoPill>
+            ) : null}
+          </PhotoPills>
+        ) : null}
+      </div>
+      <div className="flex min-w-0 flex-col gap-0.5 px-0.5">
+        <p className="truncate text-body font-semibold text-neutral-fg1 group-hover:underline">
           {name}
         </p>
         <p className="truncate text-caption text-neutral-fg3">
-          {asset.variant ? `${categoryLabel} · ${asset.variant}` : categoryLabel}
+          {asset.variant
+            ? `${categoryLabel} · ${asset.variant}`
+            : categoryLabel}
         </p>
-        <div className="flex flex-wrap gap-1">
-          {!QUIET_STATUSES.has(asset.status) ? (
-            <Badge
-              appearance="tint"
-              color={
-                asset.status === "failed" || quarantined
-                  ? "danger"
-                  : asset.status === "needs_review"
-                    ? "warning"
-                    : "informative"
-              }
-              size="sm"
-            >
-              {t.has(`status.${asset.status}`)
-                ? t(`status.${asset.status}`)
-                : asset.status}
-            </Badge>
-          ) : null}
-          {isBand(asset.qualityBand) ? (
-            <QualityBadge band={asset.qualityBand} />
-          ) : null}
-          {asset.duplicateCount > 0 ? (
-            <Badge appearance="tint" color="neutral" size="sm">
-              <Copy aria-hidden strokeWidth={1.5} className="size-3" />
-              {t("badge.duplicates", { count: asset.duplicateCount })}
-            </Badge>
-          ) : null}
-          {peopleCount > 0 || needsConsent ? (
-            <Badge
-              appearance="tint"
-              color={needsConsent ? "warning" : "neutral"}
-              size="sm"
-            >
-              <Users aria-hidden strokeWidth={1.5} className="size-3" />
-              {peopleCount > 0
-                ? t("badge.people", { count: peopleCount })
-                : null}
-              {needsConsent ? (
-                <span>{t(`consent.status.${asset.consent}`)}</span>
-              ) : null}
-            </Badge>
-          ) : null}
-          {asset.cutoutStatus === "ready" ? (
-            <Badge appearance="tint" color="brand" size="sm">
-              <Scissors aria-hidden strokeWidth={1.5} className="size-3" />
-              {t("badge.cutout")}
-            </Badge>
-          ) : asset.cutoutStatus === "needs_review" ||
-            asset.cutoutStatus === "failed" ? (
-            <Badge appearance="tint" color="warning" size="sm">
-              <Scissors aria-hidden strokeWidth={1.5} className="size-3" />
-              {t(`cutout.status.${asset.cutoutStatus}`)}
-            </Badge>
-          ) : null}
-        </div>
+        {asset.duplicateCount > 0 ||
+        peopleCount > 0 ||
+        needsConsent ||
+        asset.cutoutStatus === "ready" ||
+        cutoutFlag ? (
+          <ul className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-caption text-neutral-fg2 [&_svg]:size-3.5 [&_svg]:shrink-0">
+            {asset.duplicateCount > 0 ? (
+              <li className="inline-flex items-center gap-1">
+                <Copy aria-hidden strokeWidth={1.75} />
+                {t("badge.duplicates", { count: asset.duplicateCount })}
+              </li>
+            ) : null}
+            {peopleCount > 0 || needsConsent ? (
+              <li
+                className={cn(
+                  "inline-flex items-center gap-1",
+                  needsConsent && "font-semibold text-status-warning-fg",
+                )}
+              >
+                <Users aria-hidden strokeWidth={1.75} />
+                {peopleCount > 0
+                  ? t("badge.people", { count: peopleCount })
+                  : null}
+                {needsConsent ? (
+                  <span>{t(`consent.status.${asset.consent}`)}</span>
+                ) : null}
+              </li>
+            ) : null}
+            {asset.cutoutStatus === "ready" ? (
+              <li className="inline-flex items-center gap-1">
+                <Scissors aria-hidden strokeWidth={1.75} />
+                {t("badge.cutout")}
+              </li>
+            ) : cutoutFlag ? (
+              <li className="inline-flex items-center gap-1 font-semibold text-status-warning-fg">
+                <Scissors aria-hidden strokeWidth={1.75} />
+                {t(`cutout.status.${asset.cutoutStatus}`)}
+              </li>
+            ) : null}
+          </ul>
+        ) : null}
         {tipKey && t.has(tipKey) ? (
-          <p className="text-caption text-neutral-fg2">{t(tipKey)}</p>
+          <p className="mt-1 rounded-md bg-status-warning-bg px-2 py-1 text-caption text-status-warning-fg">
+            {t(tipKey)}
+          </p>
         ) : null}
       </div>
     </Link>

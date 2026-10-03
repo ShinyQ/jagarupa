@@ -115,13 +115,10 @@ export function RunRulesSection({
   return (
     <section
       aria-labelledby="run-rules-title"
-      className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4"
+      className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4 md:p-5"
     >
       <div className="flex flex-col gap-1">
-        <h2
-          id="run-rules-title"
-          className="text-subtitle font-semibold text-neutral-fg1"
-        >
+        <h2 id="run-rules-title" className="text-title3 text-neutral-fg1">
           {t("run.title")}
         </h2>
         <p className="text-caption text-neutral-fg3">{t("run.description")}</p>
@@ -154,17 +151,17 @@ export function RunRulesSection({
 
       {data.confirmations.length > 0 ? (
         <div className="flex flex-col gap-2">
-          <h3 className="text-body font-semibold text-neutral-fg1">
+          <h3 className="text-subtitle text-neutral-fg1">
             {t("run.confirmationsTitle")}
           </h3>
           <ul className="flex flex-col gap-2">
             {data.confirmations.map((c) => (
               <li
                 key={c.confirmationId}
-                className="flex flex-col gap-1 rounded-sm border border-neutral-stroke2 px-3 py-2"
+                className="flex flex-col gap-1 rounded-md border border-neutral-stroke2 px-3 py-2.5"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-sm border border-neutral-stroke2 px-1.5 font-mono text-caption text-neutral-fg2">
+                  <span className="rounded-full border border-neutral-stroke2 px-2 py-0.5 font-mono text-caption text-neutral-fg2">
                     {t("finding.ruleChip", { ruleId: c.ruleId })}
                   </span>
                   <Badge appearance="tint" color="success" size="sm">
@@ -196,11 +193,11 @@ export function RunRulesSection({
 
       {all.length > 0 ? (
         <details className="group">
-          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-sm text-body font-semibold text-neutral-fg1 focus-ring [&::-webkit-details-marker]:hidden">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-md text-body font-semibold text-neutral-fg1 focus-ring [&::-webkit-details-marker]:hidden">
             <ChevronRight
               aria-hidden
-              strokeWidth={1.5}
-              className="size-4 transition-transform group-open:rotate-90"
+              strokeWidth={1.75}
+              className="size-4 transition-transform duration-150 ease-jr group-open:rotate-90 motion-reduce:transition-none"
             />
             {t("run.findingsTitle")}
             <span className="font-normal text-neutral-fg3">

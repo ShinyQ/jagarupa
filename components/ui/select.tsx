@@ -11,6 +11,11 @@ import {
 } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
+/*
+  JagaRupa select: the shared 44px input surface as the trigger (clay border
+  while open) and a flat popover (surface + 1px strong line, no shadow) with
+  44px rows, a clay check on the chosen item and a sand hover fill.
+*/
 const Select = SelectPrimitive.Root;
 
 const SelectGroup = SelectPrimitive.Group;
@@ -24,10 +29,10 @@ const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "group flex h-8 w-full items-center justify-between gap-2 px-2.5 py-1 text-left",
+      "group flex h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left",
       inputSurfaceClassName,
       inputDisabledClassName,
-      "focus-ring focus-visible:border-primary aria-invalid:border-status-danger-strong data-[placeholder]:text-neutral-fg3 data-[state=open]:border-primary [&>span]:line-clamp-1",
+      "focus-ring focus-visible:border-primary aria-invalid:border-destructive data-[placeholder]:text-neutral-fg3 data-[state=open]:border-primary [&>span]:line-clamp-1",
       className,
     )}
     {...props}
@@ -35,8 +40,8 @@ const SelectTrigger = React.forwardRef<
     {children}
     <SelectPrimitive.Icon asChild>
       <ChevronDown
-        strokeWidth={1.5}
-        className="size-4 shrink-0 text-neutral-fg3 transition-transform duration-150 ease-fluent group-data-[state=open]:rotate-180"
+        strokeWidth={1.75}
+        className="size-[18px] shrink-0 text-neutral-fg3 transition-transform duration-150 ease-jr group-data-[state=open]:rotate-180"
       />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
@@ -55,7 +60,7 @@ const SelectScrollUpButton = React.forwardRef<
     )}
     {...props}
   >
-    <ChevronUp className="size-4" />
+    <ChevronUp className="size-4" strokeWidth={1.75} />
   </SelectPrimitive.ScrollUpButton>
 ));
 SelectScrollUpButton.displayName = SelectPrimitive.ScrollUpButton.displayName;
@@ -72,7 +77,7 @@ const SelectScrollDownButton = React.forwardRef<
     )}
     {...props}
   >
-    <ChevronDown className="size-4" />
+    <ChevronDown className="size-4" strokeWidth={1.75} />
   </SelectPrimitive.ScrollDownButton>
 ));
 SelectScrollDownButton.displayName =
@@ -86,7 +91,7 @@ const SelectContent = React.forwardRef<
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        "relative z-50 max-h-96 min-w-32 overflow-hidden rounded-md border border-border-strong bg-popover text-popover-foreground duration-150 ease-fluent-decelerate data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 dark:border-neutral-stroke2",
+        "relative z-50 max-h-96 min-w-32 overflow-hidden rounded-md border border-border-strong bg-popover text-popover-foreground duration-150 ease-jr data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 dark:border-neutral-stroke2",
         position === "popper" &&
           "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
         className,
@@ -117,7 +122,7 @@ const SelectLabel = React.forwardRef<
   <SelectPrimitive.Label
     ref={ref}
     className={cn(
-      "px-2 pt-2 pb-1 text-caption font-semibold text-neutral-fg3",
+      "px-3 pt-2 pb-1 text-caption font-semibold text-neutral-fg3",
       className,
     )}
     {...props}
@@ -132,14 +137,14 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex min-h-8 w-full cursor-default items-center rounded-sm py-1.5 pr-2 pl-8 text-body text-neutral-fg1 outline-hidden transition-colors duration-100 select-none focus:bg-subtle-hover data-disabled:pointer-events-none data-disabled:text-neutral-fg3/70 data-[state=checked]:font-semibold",
+      "relative flex min-h-11 w-full cursor-default items-center rounded-sm py-2 pr-3 pl-9 text-body text-neutral-fg1 outline-hidden transition-colors duration-150 ease-jr select-none focus:bg-subtle-hover active:bg-subtle-pressed data-disabled:pointer-events-none data-disabled:text-neutral-fg3/70 data-[state=checked]:font-semibold",
       className,
     )}
     {...props}
   >
-    <span className="absolute left-2 flex size-3.5 items-center justify-center">
+    <span className="absolute left-3 flex size-4 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <Check className="size-4 text-brand-foreground" strokeWidth={1.5} />
+        <Check className="size-4 text-brand-foreground" strokeWidth={2} />
       </SelectPrimitive.ItemIndicator>
     </span>
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

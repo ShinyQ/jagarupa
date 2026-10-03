@@ -38,12 +38,17 @@ export function PresetCard({
   return (
     <li
       className={cn(
-        "flex flex-col overflow-hidden rounded-md border bg-card",
-        selected ? "border-neutral-stroke1" : "border-dashed border-neutral-stroke2 opacity-80",
-        isDefault && "border-2 border-primary",
+        "flex min-w-0 flex-col gap-2",
+        !selected && "opacity-70",
       )}
     >
-      <div className="relative aspect-[4/3] bg-neutral-bg3">
+      <div
+        className={cn(
+          "relative aspect-[4/5] overflow-hidden rounded-lg bg-neutral-bg3",
+          isDefault && "outline-3 outline-offset-0 outline-primary",
+          !selected && "border border-dashed border-neutral-stroke1",
+        )}
+      >
         {preview ? (
           <img
             src={preview.url}
@@ -59,18 +64,23 @@ export function PresetCard({
             aria-label={t("noPreview")}
             className="flex size-full items-center justify-center text-neutral-fg3"
           >
-            <ImageIcon aria-hidden strokeWidth={1.5} className="size-6" />
+            <ImageIcon aria-hidden strokeWidth={1.75} className="size-6" />
           </div>
         )}
+        {isDefault ? (
+          <Badge
+            appearance="filled"
+            color="brand"
+            size="sm"
+            className="absolute top-2 left-2"
+          >
+            {t("default")}
+          </Badge>
+        ) : null}
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-2">
+      <div className="flex flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-1">
           <span className="text-body font-semibold text-neutral-fg1">{name}</span>
-          {isDefault ? (
-            <Badge appearance="filled" color="brand" size="sm">
-              {t("default")}
-            </Badge>
-          ) : null}
           {presetId === "hp_jujur" ? (
             <Badge appearance="tint" color="neutral" size="sm">
               {t("natural")}
@@ -79,7 +89,7 @@ export function PresetCard({
         </div>
         <p className="text-caption text-neutral-fg2">{tb(`preset.${presetId}.description`)}</p>
         {editable ? (
-          <div className="mt-auto flex flex-col gap-1 pt-2">
+          <div className="mt-auto flex flex-col pt-1">
             <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-body text-neutral-fg1">
               <input
                 type="checkbox"

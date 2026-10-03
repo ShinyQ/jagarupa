@@ -4,13 +4,14 @@ import { useState } from "react";
 
 import dynamic from "next/dynamic";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 
+import { badgeVariants } from "@/components/ui/badge";
 import { type PackView, RULE_TOPICS, type RuleView } from "@/lib/types/rules";
 import { cn } from "@/lib/utils";
 
 import { AdviceLabel } from "./advice-label";
-import { SEVERITY_TEXT } from "./finding-card";
+import { SeverityPill } from "./finding-card";
 import { useRulesText } from "./use-rules-text";
 
 const RuleDetail = dynamic(() =>
@@ -42,13 +43,26 @@ function byTopic(packs: PackView[]): TopicGroup[] {
 
 /**
  * Seller "Aturan yang dicek" list (008 US7, T056): plain titles grouped by
- * topic with severity, pack version and the advice label; read only.
+ * topic in collapsible sections, with a severity pill, pack version and the
+ * advice label; read only.
  */
 export function RulesList({ packs }: { packs: PackView[] }) {
   const { t, pick } = useRulesText();
   const [selected, setSelected] = useState<RuleView | null>(null);
   const [open, setOpen] = useState(false);
   const groups = byTopic(packs);
+  const [collapsed, setCollapsed] = useState<Set<string>>(
+    () => new Set(groups.slice(1).map((group) => group.topic)),
+  );
+
+  function toggle(topic: string) {
+    setCollapsed((current) => {
+      const next = new Set(current);
+      if (next.has(topic)) next.delete(topic);
+      else next.add(topic);
+      return next;
+    });
+  }
 
   if (groups.length === 0) {
     return (
@@ -59,72 +73,103 @@ export function RulesList({ packs }: { packs: PackView[] }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      {groups.map((group) => (
-        <section
-          key={group.topic}
-          aria-labelledby={`topic-${group.topic}`}
-          className="flex flex-col rounded-lg border border-neutral-stroke2 bg-card"
-        >
-          <h2
-            id={`topic-${group.topic}`}
-            className="flex items-baseline gap-2 border-b border-neutral-stroke2 px-4 py-3 text-subtitle font-semibold text-neutral-fg1"
+    <div className="flex flex-col gap-3">
+      {groups.map((group) => {
+        const expanded = !collapsed.has(group.topic);
+        const panelId = `topic-${group.topic}-rules`;
+        return (
+          <section
+            key={group.topic}
+            aria-labelledby={`topic-${group.topic}`}
+            className="flex flex-col overflow-hidden rounded-lg border border-neutral-stroke2 bg-card"
           >
-            {t(`views.topics.${group.topic}`)}
-            <span className="text-caption font-normal text-neutral-fg3">
-              {t("views.ruleCount", { count: group.rules.length })}
-            </span>
-          </h2>
-          <ul className="flex flex-col divide-y divide-neutral-stroke2">
-            {group.rules.map((rule) => (
-              <li key={rule.ruleId}>
-                <button
-                  type="button"
-                  aria-label={t("views.openRule", { ruleId: rule.ruleId })}
-                  className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left outline-hidden focus-ring transition-colors duration-100 hover:bg-subtle-hover active:bg-subtle-pressed"
-                  onClick={() => {
-                    setSelected(rule);
-                    setOpen(true);
-                  }}
+            <h2 id={`topic-${group.topic}`}>
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-controls={panelId}
+                onClick={() => toggle(group.topic)}
+                className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover focus-visible:[outline-offset:-2px]! active:bg-subtle-pressed motion-reduce:transition-none"
+              >
+                <span className="min-w-0 flex-1 text-subtitle text-neutral-fg1">
+                  {t(`views.topics.${group.topic}`)}
+                </span>
+                <span
+                  className={badgeVariants({
+                    appearance: "tint",
+                    color: "neutral",
+                  })}
                 >
-                  <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="text-body text-neutral-fg1">
-                      {pick(rule.title)}
-                    </span>
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption">
-                      <span
-                        className={cn(
-                          "font-semibold",
-                          SEVERITY_TEXT[rule.severity],
-                        )}
-                      >
-                        {t(`severity.${rule.severity}`)}
+                  {t("views.ruleCount", { count: group.rules.length })}
+                </span>
+                <ChevronDown
+                  aria-hidden
+                  strokeWidth={1.75}
+                  className={cn(
+                    "size-5 shrink-0 text-neutral-fg3 transition-transform duration-150 ease-jr motion-reduce:transition-none",
+                    expanded && "rotate-180",
+                  )}
+                />
+              </button>
+            </h2>
+            <ul
+              id={panelId}
+              hidden={!expanded}
+              className="flex flex-col divide-y divide-neutral-stroke2 border-t border-neutral-stroke2"
+            >
+              {group.rules.map((rule) => (
+                <li key={rule.ruleId}>
+                  <button
+                    type="button"
+                    aria-label={t("views.openRule", { ruleId: rule.ruleId })}
+                    className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover focus-visible:[outline-offset:-2px]! active:bg-subtle-pressed motion-reduce:transition-none"
+                    onClick={() => {
+                      setSelected(rule);
+                      setOpen(true);
+                    }}
+                  >
+                    <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <span className="text-body text-neutral-fg1">
+                        {pick(rule.title)}
                       </span>
-                      <span className="font-mono text-neutral-fg3">
-                        {rule.ruleId}
-                      </span>
-                      <span className="text-neutral-fg3">
-                        {t("views.packVersion", { version: rule.packVersion })}
-                      </span>
-                      {rule.status !== "active" ? (
-                        <span className="text-neutral-fg2">
-                          {t(`views.status.${rule.status}`)}
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption">
+                        <SeverityPill
+                          severity={rule.severity}
+                          label={t(`severity.${rule.severity}`)}
+                        />
+                        {rule.status !== "active" ? (
+                          <span
+                            className={badgeVariants({
+                              appearance: "outline",
+                              color: "neutral",
+                            })}
+                          >
+                            {t(`views.status.${rule.status}`)}
+                          </span>
+                        ) : null}
+                        <span className="font-mono text-neutral-fg3">
+                          {rule.ruleId}
                         </span>
-                      ) : null}
+                        <span className="text-neutral-fg3">
+                          {t("views.packVersion", {
+                            version: rule.packVersion,
+                          })}
+                        </span>
+                      </span>
+                      {!rule.verified ? <AdviceLabel /> : null}
                     </span>
-                    {!rule.verified ? <AdviceLabel /> : null}
-                  </span>
-                  <ChevronRight
-                    aria-hidden
-                    strokeWidth={1.5}
-                    className="size-4 shrink-0 text-neutral-fg3"
-                  />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+                    <ChevronRight
+                      aria-hidden
+                      strokeWidth={1.75}
+                      className="size-4 shrink-0 text-neutral-fg3"
+                    />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
       {selected ? (
         <RuleDetail rule={selected} open={open} onOpenChange={setOpen} />
       ) : null}

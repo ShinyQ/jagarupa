@@ -135,14 +135,14 @@ export function CandidateImage({
     <div
       ref={ref}
       className={cn(
-        "relative w-full overflow-hidden rounded-md border border-neutral-stroke2 bg-neutral-bg3",
+        "relative w-full overflow-hidden rounded-lg bg-neutral-bg3",
         className,
       )}
       style={{ aspectRatio: ratio }}
     >
       {current === null ? (
         <>
-          <span aria-hidden className="absolute inset-0 bg-neutral-bg4" />
+          <span aria-hidden className="absolute inset-0 skeleton-shimmer" />
           <span className="sr-only" role="status">
             {t("loadingImage")}
           </span>
@@ -165,7 +165,7 @@ export function CandidateImage({
           aria-label={t("imageUnavailable")}
           className="flex size-full flex-col items-center justify-center gap-1 p-2 text-neutral-fg3"
         >
-          <ImageIcon aria-hidden strokeWidth={1.5} className="size-6" />
+          <ImageIcon aria-hidden strokeWidth={1.75} className="size-6" />
           <span className="text-center text-caption">{t("imageUnavailable")}</span>
         </div>
       )}

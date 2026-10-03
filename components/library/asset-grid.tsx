@@ -21,7 +21,7 @@ import { localizeError } from "@/lib/i18n/error-message";
 import { AssetCard } from "./asset-card";
 
 const GRID =
-  "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
+  "grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:gap-x-4 lg:grid-cols-4 xl:grid-cols-5";
 
 /**
  * Paged grid of thumbnails (FR-031, US6-5). With `grouped`, tiles are shown
@@ -60,7 +60,10 @@ export function AssetGrid({
       }
       setItems((current) => {
         const seen = new Set(current.map((item) => item.id));
-        return [...current, ...result.data.items.filter((i) => !seen.has(i.id))];
+        return [
+          ...current,
+          ...result.data.items.filter((i) => !seen.has(i.id)),
+        ];
       });
       setCursor(result.data.nextCursor ?? null);
     });
@@ -84,7 +87,7 @@ export function AssetGrid({
   }, [grouped, groups, items]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       {sections ? (
         sections.map((section) => (
           <section
@@ -93,17 +96,21 @@ export function AssetGrid({
           >
             <h2
               id={`library-group-${section.key}`}
-              className="mb-2 flex items-baseline gap-2 text-subtitle font-semibold text-neutral-fg1"
+              className="mb-3 flex items-baseline gap-2 text-title3 text-neutral-fg1"
             >
               {t(`category.${section.key}`)}
-              <span className="text-caption font-normal text-neutral-fg3 tabular-nums">
+              <span className="font-sans text-caption font-medium tracking-normal text-neutral-fg3 tabular-nums">
                 {t("count", { count: section.count })}
               </span>
             </h2>
             <ul className={GRID}>
               {section.items.map((asset) => (
                 <li key={asset.id} className="flex">
-                  <AssetCard asset={asset} className="w-full" showTip={showTips} />
+                  <AssetCard
+                    asset={asset}
+                    className="w-full"
+                    showTip={showTips}
+                  />
                 </li>
               ))}
             </ul>
@@ -126,7 +133,7 @@ export function AssetGrid({
           type="button"
           variant="outline"
           size="lg"
-          className="min-h-11 self-center"
+          className="w-full sm:w-auto sm:self-center"
           disabled={pending}
           onClick={loadMore}
         >

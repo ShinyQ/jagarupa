@@ -2,8 +2,9 @@
 
 import { useId, useState, useTransition } from "react";
 
-import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +22,7 @@ import { mergeSkuClusters } from "@/lib/actions/library/skus.actions";
 import { ActionErrorBar } from "./action-error-bar";
 
 const FIELD =
-  "min-h-11 w-full rounded-sm border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong";
+  "h-11 w-full rounded-md border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong";
 
 /** Merge dialog body, loaded on demand by `ProductMergeDialog`. */
 export default function ProductMergeBody({

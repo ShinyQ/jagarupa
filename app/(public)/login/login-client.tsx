@@ -30,7 +30,7 @@ function MicrosoftLogo() {
 /** Full navigation to the Entra ID start route (it redirects to Microsoft). */
 export function MicrosoftSignInLink({ label }: { label: string }) {
   return (
-    <Button asChild variant="outline" size="lg" className="min-h-11 w-full">
+    <Button asChild variant="outline" size="lg" className="w-full">
       <a href="/api/v1/auth/entra/start">
         <MicrosoftLogo />
         {label}
@@ -38,6 +38,8 @@ export function MicrosoftSignInLink({ label }: { label: string }) {
     </Button>
   );
 }
+
+type SubmitVariant = "primary" | "outline" | "subtle";
 
 function SubmitButton({
   label,
@@ -48,7 +50,7 @@ function SubmitButton({
   label: string;
   pendingLabel: string;
   icon: React.ReactNode;
-  variant: "primary" | "outline";
+  variant: SubmitVariant;
 }) {
   const { pending } = useFormStatus();
   return (
@@ -57,7 +59,7 @@ function SubmitButton({
       variant={variant}
       size="lg"
       disabled={pending}
-      className="min-h-11 w-full"
+      className="w-full"
     >
       {pending ? (
         <LoaderCircle aria-hidden className="motion-safe:animate-spin" />
@@ -91,10 +93,10 @@ export function PasswordSignInForm({
     <form
       method="post"
       action="/api/v1/auth/password"
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-4"
       aria-label={labels.title}
     >
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor="login-email">{labels.email}</Label>
         <Input
           id="login-email"
@@ -107,7 +109,7 @@ export function PasswordSignInForm({
           className="h-11"
         />
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor="login-password">{labels.password}</Label>
         <PasswordInput
           id="login-password"
@@ -137,8 +139,8 @@ export function DemoSignInButton({
 }: {
   label: string;
   pendingLabel: string;
-  /** Outline when the email form already carries the primary action. */
-  variant?: "primary" | "outline";
+  /** Subtle when another sign-in option already carries the primary action. */
+  variant?: SubmitVariant;
 }) {
   return (
     <form method="post" action="/api/v1/auth/demo">

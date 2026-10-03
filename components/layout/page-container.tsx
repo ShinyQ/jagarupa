@@ -13,13 +13,16 @@ const widths = {
 export type PageContainerProps = {
   children: ReactNode;
   className?: string;
-  /** Max content width. Defaults to `full` (admin center pages span the canvas). */
+  /** Max content width. Defaults to `full` (pages span the canvas). */
   size?: keyof typeof widths;
   /** Play the 200ms page enter fade. Defaults to true (reduced-motion safe). */
   animate?: boolean;
 };
 
-/** Fluent page frame: 16/24/32px responsive gutters on the neutral canvas. */
+/**
+ * JagaRupa page frame on the warm canvas: 16px gutters and top padding on
+ * mobile, 32px from md up, 24px bottom padding.
+ */
 export function PageContainer({
   children,
   className,
@@ -29,7 +32,7 @@ export function PageContainer({
   return (
     <div
       className={cn(
-        "w-full px-4 pb-6 sm:px-6 lg:px-8",
+        "w-full px-4 pt-4 pb-6 md:px-8 md:pt-8",
         size !== "full" && "mx-auto",
         widths[size],
         // `backwards` fill drops the transform once the animation ends, so the

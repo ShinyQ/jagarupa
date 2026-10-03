@@ -1,7 +1,7 @@
-import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { ArrowLeft } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { RecordDetail } from "@/components/audit/record-detail";
 import { PageContainer } from "@/components/layout/page-container";
@@ -30,9 +30,9 @@ export default async function AuditRecordPage({
       <div className="pt-3">
         <Link
           href={AUDIT_HREF}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
+          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover motion-reduce:transition-none"
         >
-          <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
+          <ArrowLeft aria-hidden strokeWidth={1.75} className="size-[18px]" />
           {t("back")}
         </Link>
       </div>
@@ -41,7 +41,9 @@ export default async function AuditRecordPage({
         <RecordDetail record={record.data} />
       ) : (
         <ErrorState
-          title={record.error.code === "NOT_FOUND" ? t("notFound") : t("loadError")}
+          title={
+            record.error.code === "NOT_FOUND" ? t("notFound") : t("loadError")
+          }
           className="rounded-lg border border-neutral-stroke2 bg-card"
         />
       )}

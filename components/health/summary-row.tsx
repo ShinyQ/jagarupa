@@ -21,6 +21,7 @@ import {
   LOWER_IS_BETTER,
 } from "@/lib/health/format";
 import type { HealthMetricId, MetricValue } from "@/lib/types/health";
+import { cn } from "@/lib/utils";
 
 import { SmallNHint } from "./small-n-hint";
 
@@ -66,24 +67,42 @@ export function metricTone(metric: MetricValue): StatTone {
   return "brand";
 }
 
-/** One StatCard per headline metric with n, delta and the small-n hint (FR-013). */
+/**
+ * One StatCard per headline metric with n, delta and the small-n hint
+ * (FR-013). With `heroMetric` (seller dashboard) that metric leads the row
+ * as a teal color block (the brand score) and the row packs two tiles per
+ * line on phones.
+ */
 export function SummaryRow({
   metrics,
   order = HEADLINE_METRICS,
+  heroMetric,
 }: {
   metrics: MetricValue[];
   order?: readonly HealthMetricId[];
+  heroMetric?: HealthMetricId;
 }) {
   const { locale } = useHealthLabels();
   const t = useTranslations("health");
   const byId = new Map(metrics.map((m) => [m.metricId, m]));
-  const shown = order
+  const ids = heroMetric
+    ? [heroMetric, ...order.filter((id) => id !== heroMetric)]
+    : order;
+  const shown = ids
     .map((id) => byId.get(id))
     .filter((m): m is MetricValue => Boolean(m));
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div
+      className={cn(
+        "grid gap-3",
+        heroMetric
+          ? "grid-cols-2 lg:grid-cols-4"
+          : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+      )}
+    >
       {shown.map((metric) => {
+        const hero = metric.metricId === heroMetric;
         const counted = metric.unit === "count" || metric.unit === "credits";
         const delta = metric.smallN
           ? undefined
@@ -91,15 +110,25 @@ export function SummaryRow({
         return (
           <StatCard
             key={metric.metricId}
-            label={t(`metrics.${metric.metricId}`)}
-            icon={ICONS[metric.metricId]}
-            tone={metricTone(metric)}
+            label={
+              hero ? t("summary.brandScore") : t(`metrics.${metric.metricId}`)
+            }
+            icon={!heroMetric || hero ? ICONS[metric.metricId] : undefined}
+            variant={hero ? "block" : "default"}
+            tone={hero ? "teal" : metricTone(metric)}
+            className={cn(hero && "col-span-2 lg:col-span-1")}
+            valueClassName={
+              heroMetric && !hero ? "text-title2 md:text-title1" : undefined
+            }
             value={formatMetricValue(metric.value, metric.unit, locale)}
             delta={delta}
             invertDelta={LOWER_IS_BETTER.has(metric.metricId)}
             hint={
               metric.smallN ? (
-                <SmallNHint n={metric.n} />
+                <SmallNHint
+                  n={metric.n}
+                  className={hero ? "text-white/85" : undefined}
+                />
               ) : counted ? (
                 t("summary.vsPrevious")
               ) : (
@@ -108,7 +137,12 @@ export function SummaryRow({
             }
             footer={
               metric.target !== null ? (
-                <p className="text-caption text-neutral-fg3">
+                <p
+                  className={cn(
+                    "text-caption",
+                    hero ? "text-white/85" : "text-neutral-fg3",
+                  )}
+                >
                   {t("summary.target", {
                     target: formatMetricValue(metric.target, metric.unit, locale),
                   })}

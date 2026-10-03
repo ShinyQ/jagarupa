@@ -80,10 +80,10 @@ function Compare({ runId, entry }: { runId: string; entry: FidelityEntry }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-md border border-neutral-stroke2 bg-neutral-bg3">
+      <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-lg bg-neutral-bg3">
         {state.status === "loading" ? (
           <div className="flex size-full flex-col items-center justify-center gap-1 text-neutral-fg3" role="status">
-            <ImageIcon aria-hidden strokeWidth={1.5} className="size-6" />
+            <ImageIcon aria-hidden strokeWidth={1.75} className="size-6" />
             <span className="text-caption">{t("loading")}</span>
           </div>
         ) : (
@@ -113,10 +113,10 @@ function Compare({ runId, entry }: { runId: string; entry: FidelityEntry }) {
               className="absolute inset-y-0 w-px bg-white"
               style={{ left: `${position}%` }}
             />
-            <span aria-hidden className="absolute top-2 left-2 rounded-sm bg-neutral-bg1 px-1.5 py-0.5 text-caption text-neutral-fg1">
+            <span aria-hidden className="absolute top-2 left-2 rounded-full bg-neutral-bg1 px-2 py-0.5 text-caption font-semibold text-neutral-fg1">
               {t("before")}
             </span>
-            <span aria-hidden className="absolute top-2 right-2 rounded-sm bg-neutral-bg1 px-1.5 py-0.5 text-caption text-neutral-fg1">
+            <span aria-hidden className="absolute top-2 right-2 rounded-full bg-neutral-bg1 px-2 py-0.5 text-caption font-semibold text-neutral-fg1">
               {t("after")}
             </span>
           </>
@@ -162,8 +162,8 @@ export function FidelitySlider({ runId, entries }: { runId: string; entries: Fid
         {t("title")}
         <ChevronDown
           aria-hidden
-          strokeWidth={1.5}
-          className={cn("transition-transform duration-150 ease-fluent motion-reduce:transition-none", open && "rotate-180")}
+          strokeWidth={1.75}
+          className={cn("transition-transform duration-150 ease-jr motion-reduce:transition-none", open && "rotate-180")}
         />
       </Button>
       {open ? (

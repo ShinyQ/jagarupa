@@ -101,12 +101,12 @@ export default function ColorSwapSheet({
         </DrawerHeader>
         <DrawerBody className="flex flex-col gap-5">
           <div
-            className="flex items-center gap-3 rounded-md border border-neutral-stroke2 p-3"
+            className="flex items-center gap-3 rounded-lg bg-neutral-bg3 p-3"
             aria-live="polite"
           >
             <span
               aria-hidden
-              className="size-12 shrink-0 rounded-sm border border-neutral-stroke1"
+              className="size-14 shrink-0 rounded-md border border-neutral-stroke1"
               style={{ backgroundColor: valid ? hex : "transparent" }}
             />
             <div className="flex min-w-0 flex-col gap-1">
@@ -121,7 +121,7 @@ export default function ColorSwapSheet({
                 <div key={surface.hex} className="flex flex-wrap items-center gap-2">
                   <span
                     aria-hidden
-                    className="inline-flex h-8 min-w-12 items-center justify-center rounded-sm border border-neutral-stroke2 px-2 text-body font-semibold"
+                    className="inline-flex h-9 min-w-12 items-center justify-center rounded-full border border-neutral-stroke2 px-3 font-display text-body font-bold"
                     style={{ backgroundColor: surface.hex, color: hex }}
                   >
                     {t("pairSample")}
@@ -158,10 +158,10 @@ export default function ColorSwapSheet({
                       aria-label={t("candidate", { hex: candidate.hex })}
                       onClick={() => setChoice({ kind: "candidate", index: candidate.index })}
                       className={cn(
-                        "relative flex aspect-square min-h-11 items-center justify-center rounded-sm border outline-hidden focus-ring",
+                        "relative flex aspect-square min-h-11 items-center justify-center rounded-md border border-neutral-stroke1 focus-ring",
                         selected
-                          ? "border-2 border-primary"
-                          : "border-neutral-stroke1 hover:border-border-strong",
+                          ? "outline-3 outline-offset-2 outline-primary"
+                          : "outline-hidden hover:border-border-strong",
                       )}
                       style={{ backgroundColor: candidate.hex }}
                     >

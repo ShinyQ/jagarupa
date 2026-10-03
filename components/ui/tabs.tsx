@@ -4,6 +4,12 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+/*
+  JagaRupa tabs. `pill` (default) is the segmented control: a sand well with
+  a 4px inset where the selected segment becomes a flat white surface with
+  semibold espresso text. `underline` is the line look: transparent tabs with
+  a 3px clay bar under the selected label.
+*/
 export type TabItem = {
   value: string;
   label: React.ReactNode;
@@ -16,12 +22,15 @@ export type TabsProps = {
   onValueChange: (value: string) => void;
   className?: string;
   /**
-   * `underline` (default) is the Fluent TabList: transparent tabs with a 3px
-   * brand indicator under the selected tab. `pill` is the Fluent subtle
-   * filled variant: the selected tab gets a neutral selected fill.
+   * `pill` (default) is the segmented control (sand well, white selected
+   * segment). `underline` is the line look with a 3px clay bar under the
+   * selected tab.
    */
   variant?: "underline" | "pill";
-  /** Visual density. `default` is 40px, `sm` is 32px. */
+  /**
+   * Visual density. Segmented: `default` 36px segments (44px with the well),
+   * `sm` 32px. Underline: `default` 44px, `sm` 36px.
+   */
   size?: "sm" | "default";
 };
 
@@ -30,7 +39,7 @@ export function Tabs({
   value,
   onValueChange,
   className,
-  variant = "underline",
+  variant = "pill",
   size = "default",
 }: TabsProps) {
   const isPill = variant === "pill";
@@ -40,7 +49,9 @@ export function Tabs({
       data-variant={variant}
       className={cn(
         "scrollbar-none flex max-w-full items-center overflow-x-auto",
-        isPill ? "inline-flex w-fit gap-1" : "gap-0.5",
+        isPill
+          ? "inline-flex w-fit gap-1 rounded-md bg-neutral-bg3 p-1"
+          : "gap-1",
         className,
       )}
     >
@@ -57,15 +68,18 @@ export function Tabs({
             disabled={item.disabled}
             onClick={() => onValueChange(item.value)}
             className={cn(
-              "group/tab relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-sm text-body whitespace-nowrap focus-ring transition-[color,background-color] duration-100 ease-fluent [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.5]",
-              size === "sm" ? "h-8 px-2" : "h-10 px-3",
+              "group/tab relative inline-flex shrink-0 items-center justify-center gap-2 text-body whitespace-nowrap focus-ring transition-[color,background-color] duration-150 ease-jr [&_svg]:size-[18px] [&_svg]:shrink-0 [&_svg]:stroke-[1.75]",
+              isPill
+                ? cn("rounded-[10px]", size === "sm" ? "h-8 px-3" : "h-9 px-4")
+                : cn("rounded-sm", size === "sm" ? "h-9 px-3" : "h-11 px-4"),
               active
-                ? "font-semibold text-neutral-fg1 [&_svg]:text-brand-foreground"
+                ? "font-semibold text-neutral-fg1"
                 : "text-neutral-fg2 hover:text-neutral-fg1",
               isPill &&
                 (active
-                  ? "bg-subtle-selected"
-                  : "hover:bg-subtle-hover active:bg-subtle-pressed"),
+                  ? "bg-card"
+                  : "hover:bg-neutral-bg4 active:bg-neutral-bg5"),
+              !isPill && active && "[&_svg]:text-brand-foreground",
               item.disabled && "pointer-events-none text-neutral-fg3/70",
             )}
           >
@@ -84,11 +98,11 @@ export function Tabs({
               <span
                 aria-hidden
                 className={cn(
-                  "pointer-events-none absolute bottom-0 h-[3px] rounded-full transition-[background-color,opacity] duration-150 ease-fluent",
-                  size === "sm" ? "inset-x-2" : "inset-x-3",
+                  "pointer-events-none absolute bottom-0 h-[3px] rounded-full transition-[background-color,opacity] duration-150 ease-jr",
+                  size === "sm" ? "inset-x-3" : "inset-x-4",
                   active
                     ? "bg-primary opacity-100"
-                    : "bg-neutral-stroke1 opacity-0 group-hover/tab:opacity-100",
+                    : "bg-neutral-bg6 opacity-0 group-hover/tab:opacity-100",
                 )}
               />
             ) : null}

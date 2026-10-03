@@ -1,13 +1,11 @@
+import { Languages, LogOut, Moon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
-
-import { ChevronRight, LogOut } from "lucide-react";
 
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { Button } from "@/components/ui/button";
+import { ShopAvatar } from "@/components/seller/shop-avatar";
 import { Card } from "@/components/ui/card";
 import { signOutAction } from "@/lib/actions/auth/auth.actions";
 import { readSession } from "@/lib/actions/auth/auth.repository";
@@ -16,12 +14,22 @@ import { hasPlatformOps } from "@/lib/auth/ops";
 import { OPS_ACCOUNT_ICON, OPS_EVAL_HREF } from "@/lib/nav/ops-menu";
 import { SETTINGS_MENU } from "@/lib/nav/settings-menu";
 
+import {
+  ControlRow,
+  LinkRow,
+  RowIcon,
+  SettingsGroup,
+  settingsRowClass,
+} from "./settings-group";
+
 export async function generateMetadata() {
   const t = await getTranslations("seller.account");
   return { title: t("title") };
 }
 
-/** Profile, device preferences, settings link and sign-out (T069). */
+const TRUST_ITEMS = new Set(["rules", "audit"]);
+
+/** Profile, settings groups, device preferences and sign-out (T069, spec 017). */
 export default async function AccountPage() {
   const t = await getTranslations("seller.account");
   const tc = await getTranslations("common");
@@ -30,29 +38,45 @@ export default async function AccountPage() {
   const [ctx, session] = await Promise.all([getTenantContext(), readSession()]);
   if (!ctx.ok || !session) return null;
 
-  const rows: Array<[string, string]> = [
-    [t("name"), ctx.data.displayName],
-    [t("email"), ctx.data.email ?? session.email],
-    [t("signInMethod"), t(`provider.${session.provider}`)],
+  const name = ctx.data.displayName;
+  const email = ctx.data.email ?? session.email;
+  const role = ctx.data.roles[0];
+  const facts: Array<[string, string]> = [
     [t("shop"), ctx.data.tenant.displayName],
+    ...(role ? [[t("role"), t(`roles.${role}`)] as [string, string]] : []),
     [t("plan"), tPlan(ctx.data.tenant.plan)],
+    [t("signInMethod"), t(`provider.${session.provider}`)],
   ];
+  const shopItems = SETTINGS_MENU.filter((item) => !TRUST_ITEMS.has(item.id));
+  const trustItems = SETTINGS_MENU.filter((item) => TRUST_ITEMS.has(item.id));
 
   return (
-    <PageContainer size="sm">
-      <PageHeader title={t("title")} />
-      <div className="flex flex-col gap-4">
-        <Card className="p-4 sm:p-5">
-          <h2 className="text-subtitle font-semibold text-neutral-fg1">
-            {t("profile")}
-          </h2>
-          <dl className="mt-3 flex flex-col divide-y divide-neutral-stroke2">
-            {rows.map(([label, value]) => (
-              <div key={label} className="flex flex-wrap gap-x-4 py-2">
-                <dt className="w-32 shrink-0 text-body text-neutral-fg3">
-                  {label}
-                </dt>
-                <dd className="min-w-0 flex-1 break-words text-body text-neutral-fg1">
+    <PageContainer size="sm" className="pb-24 md:pb-6">
+      <PageHeader title={t("title")} divider={false} />
+      <div className="flex flex-col gap-6">
+        <Card className="p-4 md:p-5">
+          <h2 className="sr-only">{t("profile")}</h2>
+          <div className="flex items-center gap-4">
+            <ShopAvatar
+              name={name}
+              className="size-16 font-display text-title3"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-title3 break-words text-neutral-fg1">
+                <span className="sr-only">{t("name")}: </span>
+                {name}
+              </p>
+              <p className="truncate text-body text-neutral-fg3">
+                <span className="sr-only">{t("email")}: </span>
+                {email}
+              </p>
+            </div>
+          </div>
+          <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-neutral-stroke2 pt-4">
+            {facts.map(([label, value]) => (
+              <div key={label} className="min-w-0">
+                <dt className="text-caption text-neutral-fg3">{label}</dt>
+                <dd className="text-body font-semibold break-words text-neutral-fg1">
                   {value}
                 </dd>
               </div>
@@ -60,91 +84,70 @@ export default async function AccountPage() {
           </dl>
         </Card>
 
-        <Card className="p-4 sm:p-5">
-          <h2 className="text-subtitle font-semibold text-neutral-fg1">
-            {t("preferences")}
-          </h2>
-          <div className="mt-3 flex min-h-11 items-center justify-between gap-3">
-            <span className="text-body text-neutral-fg1">
-              {tc("language.label")}
-            </span>
-            <LanguageToggle />
-          </div>
-          <div className="mt-2 flex min-h-11 items-center justify-between gap-3">
-            <span className="text-body text-neutral-fg1">
-              {tc("theme.label")}
-            </span>
-            <ThemeToggle appearance="subtle" />
-          </div>
-        </Card>
-
-        {SETTINGS_MENU.map((item) => (
-          <Card key={item.id} interactive className="p-0">
-            <Link
-              href={item.href}
-              className="flex min-h-14 items-center gap-3 rounded-lg px-4 py-3 outline-hidden focus-ring"
-            >
-              <item.icon
-                aria-hidden
-                strokeWidth={1.5}
-                className="size-5 shrink-0 text-brand-foreground"
+        {shopItems.length > 0 ? (
+          <SettingsGroup id="account-shop" title={t("groups.shop")}>
+            {shopItems.map((item) => (
+              <LinkRow
+                key={item.id}
+                href={item.href}
+                icon={item.icon}
+                label={t(item.labelKey)}
+                hint={t(item.hintKey)}
               />
-              <span className="min-w-0 flex-1">
-                <span className="block text-body font-semibold text-neutral-fg1">
-                  {t(item.labelKey)}
-                </span>
-                <span className="block text-caption text-neutral-fg3">
-                  {t(item.hintKey)}
-                </span>
-              </span>
-              <ChevronRight
-                aria-hidden
-                strokeWidth={1.5}
-                className="size-4 shrink-0 text-neutral-fg3"
-              />
-            </Link>
-          </Card>
-        ))}
-
-        {hasPlatformOps(session) ? (
-          <Card interactive className="p-0">
-            <Link
-              href={OPS_EVAL_HREF}
-              className="flex min-h-14 items-center gap-3 rounded-lg px-4 py-3 outline-hidden focus-ring"
-            >
-              <OPS_ACCOUNT_ICON
-                aria-hidden
-                strokeWidth={1.5}
-                className="size-5 shrink-0 text-brand-foreground"
-              />
-              <span className="min-w-0 flex-1">
-                <span className="block text-body font-semibold text-neutral-fg1">
-                  {tEval("accountLink")}
-                </span>
-                <span className="block text-caption text-neutral-fg3">
-                  {tEval("accountHint")}
-                </span>
-              </span>
-              <ChevronRight
-                aria-hidden
-                strokeWidth={1.5}
-                className="size-4 shrink-0 text-neutral-fg3"
-              />
-            </Link>
-          </Card>
+            ))}
+          </SettingsGroup>
         ) : null}
 
-        <form action={signOutAction}>
-          <Button
-            type="submit"
-            variant="outline"
-            size="lg"
-            className="min-h-11 w-full"
-          >
-            <LogOut aria-hidden />
-            {tc("signOut")}
-          </Button>
-        </form>
+        {trustItems.length > 0 ? (
+          <SettingsGroup id="account-trust" title={t("groups.trust")}>
+            {trustItems.map((item) => (
+              <LinkRow
+                key={item.id}
+                href={item.href}
+                icon={item.icon}
+                label={t(item.labelKey)}
+                hint={t(item.hintKey)}
+              />
+            ))}
+          </SettingsGroup>
+        ) : null}
+
+        <SettingsGroup id="account-preferences" title={t("preferences")}>
+          <ControlRow
+            icon={Languages}
+            label={tc("language.label")}
+            control={<LanguageToggle />}
+          />
+          <ControlRow
+            icon={Moon}
+            label={tc("theme.label")}
+            control={<ThemeToggle appearance="subtle" />}
+          />
+        </SettingsGroup>
+
+        {hasPlatformOps(session) ? (
+          <SettingsGroup id="account-ops" title={t("groups.ops")}>
+            <LinkRow
+              href={OPS_EVAL_HREF}
+              icon={OPS_ACCOUNT_ICON}
+              label={tEval("accountLink")}
+              hint={tEval("accountHint")}
+            />
+          </SettingsGroup>
+        ) : null}
+
+        <SettingsGroup id="account-session">
+          <li>
+            <form action={signOutAction}>
+              <button type="submit" className={settingsRowClass}>
+                <RowIcon icon={LogOut} tone="danger" />
+                <span className="min-w-0 flex-1 text-body font-semibold text-status-danger-fg">
+                  {tc("signOut")}
+                </span>
+              </button>
+            </form>
+          </li>
+        </SettingsGroup>
       </div>
     </PageContainer>
   );

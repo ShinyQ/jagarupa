@@ -39,11 +39,11 @@ import { EvalStateBadge } from "./eval-badges";
 const DONE_STATES = new Set(["done", "complete", "completed", "succeeded", "failed", "skipped", "cancelled", "refused", "error"]);
 
 const BRIEF_COLOR: Record<string, BadgeColor> = {
-  running: "brand",
+  running: "informative",
   done: "success",
   complete: "success",
   succeeded: "success",
-  refused: "informative",
+  refused: "danger",
   failed: "danger",
   error: "danger",
   skipped: "warning",
@@ -119,9 +119,9 @@ export function RunProgress({ run }: { run: EvalRunDoc }) {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Card className="lg:col-span-2">
-        <div className="p-4">
+        <div className="p-4 md:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-subtitle font-semibold text-neutral-fg1">{t("progress.title")}</h2>
+            <h2 className="text-subtitle text-neutral-fg1">{t("progress.title")}</h2>
             <div className="flex items-center gap-2">
               <EvalStateBadge state={liveState} />
               {active ? (
@@ -131,12 +131,13 @@ export function RunProgress({ run }: { run: EvalRunDoc }) {
               ) : null}
             </div>
           </div>
-          <p className="mt-2 text-body text-neutral-fg2">
+          <p className="mt-2 metric text-[14px] leading-5 text-neutral-fg2">
             {t("progress.briefs", { done, total: briefs.length })}
           </p>
           <ProgressBar
             className="mt-2"
             size="lg"
+            variant="success"
             value={done}
             max={Math.max(1, briefs.length)}
             aria-label={t("progress.title")}
@@ -149,9 +150,13 @@ export function RunProgress({ run }: { run: EvalRunDoc }) {
           <ul className="mt-3 flex flex-wrap gap-1.5">
             {briefs.map((b) => (
               <li key={key(b)}>
-                <Badge appearance="tint" color={BRIEF_COLOR[b.state] ?? "neutral"} className="font-mono">
+                <Badge
+                  appearance="tint"
+                  color={BRIEF_COLOR[b.state] ?? "neutral"}
+                  className="font-mono font-medium"
+                >
                   {b.briefId}
-                  <span className="text-neutral-fg3">{b.engineId}</span>
+                  <span className="opacity-75">{b.engineId}</span>
                 </Badge>
               </li>
             ))}
@@ -170,7 +175,7 @@ export function RunProgress({ run }: { run: EvalRunDoc }) {
             <Button
               type="button"
               variant="outline"
-              className="mt-4 min-h-11"
+              className="mt-4"
               disabled={pending || liveState === "cancelling"}
               onClick={() => setConfirmOpen(true)}
             >

@@ -7,11 +7,14 @@ import { useHealthLabels } from "@/lib/hooks/use-health-labels";
 import { formatCount, formatPercent } from "@/lib/health/format";
 import type { SlopBands as SlopBandsData } from "@/lib/types/health";
 
-/** Chart token slots (same order as the rows); read from the theme, never hardcoded colors. */
+/**
+ * Theme tokens in row order, never hardcoded colors: good is teal, the
+ * middle band amber, below 60 crimson (never clay for "bad").
+ */
 const BAND_COLORS = [
-  "hsl(var(--chart-1))",
   "hsl(var(--chart-2))",
-  "hsl(var(--chart-3))",
+  "hsl(var(--chart-4))",
+  "hsl(var(--status-danger-strong))",
 ];
 
 /** Share of final verdicts per slop band: below 60, 60 to 74, 75 and above (FR-015). */
@@ -49,12 +52,12 @@ export function SlopBands({ bands }: { bands: SlopBandsData }) {
             <span className="flex items-center gap-2 text-body text-neutral-fg2">
               <span
                 aria-hidden
-                className="size-2.5 shrink-0 rounded-[2px]"
+                className="size-3 shrink-0 rounded-full"
                 style={{ backgroundColor: BAND_COLORS[i] }}
               />
               {row.name}
             </span>
-            <span className="text-body font-semibold text-neutral-fg1 tabular-nums">
+            <span className="font-display text-subtitle font-bold text-neutral-fg1 tabular-nums">
               {formatCount(row.value, locale)}
               <span className="ml-2 text-caption font-normal text-neutral-fg3">
                 {formatPercent(row.value / total, locale)}

@@ -1,7 +1,7 @@
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { Palette } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { buttonVariants } from "@/components/ui/button";
 import { studioStyleRefHref } from "@/lib/nav/seller-menu";
@@ -26,7 +26,7 @@ export function ReuseStyleButton({
     <Link
       href={studioStyleRefHref(baseAssetId)}
       title={t("hint")}
-      className={cn(buttonVariants({ variant: "outline" }), "min-h-11", className)}
+      className={cn(buttonVariants({ variant: "primary" }), className)}
     >
       <Palette aria-hidden />
       {t("action")}

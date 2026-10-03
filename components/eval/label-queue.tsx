@@ -6,8 +6,8 @@ import { useTranslations } from "next-intl";
 
 import { Check, SkipForward, X } from "lucide-react";
 
+import { Kbd } from "@/components/ops/kbd";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MessageBar } from "@/components/ui/message-bar";
 import type { ActionErrorPayload } from "@/lib/actions/action-result";
@@ -98,89 +98,138 @@ export function LabelQueue({ items }: { items: EvalResultItem[] }) {
   const r = item.result;
   const thumb = item.thumbnails.find((th) => th.channelId) ?? item.thumbnails[0];
 
+  const engine = r.engineServed ?? r.engineRequested;
+
   return (
-    <Card>
-      <div className="flex flex-col gap-4 p-4 md:flex-row">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
+      <div className="flex min-w-0 flex-col gap-2">
         <EvalThumb
           src={thumb?.url}
-          alt={t("imageAlt", { brief: r.briefId, engine: r.engineServed ?? r.engineRequested })}
+          alt={t("imageAlt", { brief: r.briefId, engine })}
           fallbackLabel={t("imageAlt", { brief: r.briefId, engine: r.engineRequested })}
-          className="aspect-square w-full md:w-[min(60vh,560px)]"
+          className="aspect-square w-full bg-neutral-bg3 lg:aspect-auto lg:h-[min(72vh,760px)]"
           fit="contain"
         />
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <p className="font-mono text-subtitle text-neutral-fg1">
-              {r.briefId} <span className="text-body text-neutral-fg3">{r.engineServed ?? r.engineRequested}</span>
-            </p>
-            <p className="metric text-caption text-neutral-fg3" aria-live="polite">
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-4 rounded-lg border border-neutral-stroke2 bg-card p-4 md:p-5 lg:sticky lg:top-4 lg:self-start">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="min-w-0 truncate font-mono text-subtitle text-neutral-fg1">{r.briefId}</p>
+            <p className="shrink-0 font-display text-title3 metric text-neutral-fg1" aria-live="polite">
               {t("progress", { index: index + 1, total: items.length })}
             </p>
           </div>
-          <p className="text-body text-neutral-fg1">{t("question")}</p>
+          <p className="truncate font-mono text-caption text-neutral-fg3">{engine}</p>
+          <div
+            aria-hidden
+            className="h-1 w-full overflow-hidden rounded-full bg-neutral-bg3"
+          >
+            <div
+              className="h-full rounded-full bg-teal-500 transition-[width] duration-200 ease-jr motion-reduce:transition-none"
+              style={{ width: `${(index / Math.max(1, items.length)) * 100}%` }}
+            />
+          </div>
+        </div>
 
-          <fieldset className="flex flex-col gap-2">
-            <legend className="text-body font-semibold text-neutral-fg1">{t("hardGates")}</legend>
-            {HARD_GATE_IDS.map((gateId, i) => {
-              const failed = gates[gateId] === "fail";
-              return (
-                <button
-                  key={gateId}
-                  type="button"
-                  aria-pressed={failed}
-                  onClick={() => toggleGate(gateId)}
+        <p className="text-subtitle text-neutral-fg1">{t("question")}</p>
+
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            disabled={pending}
+            onClick={() => submit(true)}
+          >
+            <Check aria-hidden />
+            {pending ? t("saving") : t("pass")}
+            <Kbd onFill>1</Kbd>
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            size="lg"
+            disabled={pending}
+            onClick={() => submit(false)}
+          >
+            <X aria-hidden />
+            {t("fail")}
+            <Kbd onFill>2</Kbd>
+          </Button>
+        </div>
+
+        <fieldset className="flex flex-col gap-1.5">
+          <legend className="mb-1.5 text-caption font-semibold text-neutral-fg3">{t("hardGates")}</legend>
+          {HARD_GATE_IDS.map((gateId, i) => {
+            const failed = gates[gateId] === "fail";
+            return (
+              <button
+                key={gateId}
+                type="button"
+                aria-pressed={failed}
+                onClick={() => toggleGate(gateId)}
+                className={cn(
+                  "flex min-h-11 items-center justify-between gap-3 rounded-md px-3 text-left text-[14px] leading-5 outline-hidden focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none",
+                  failed
+                    ? "bg-status-danger-bg text-status-danger-fg"
+                    : "bg-neutral-bg3 text-neutral-fg1 hover:bg-neutral-bg4",
+                )}
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <Kbd>{i + 3}</Kbd>
+                  <span className="min-w-0">{t(`gate.${gateId}`)}</span>
+                </span>
+                <span
                   className={cn(
-                    "flex min-h-11 items-center justify-between gap-3 rounded-md border px-3 text-left text-body outline-hidden focus-ring transition-colors duration-100 ease-fluent motion-reduce:transition-none",
+                    "inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-caption font-semibold",
                     failed
-                      ? "border-status-danger-border bg-status-danger-bg text-status-danger-fg"
-                      : "border-neutral-stroke1 bg-card text-neutral-fg1 hover:bg-subtle-hover",
+                      ? "bg-crimson text-white"
+                      : "bg-status-success-bg text-status-success-fg",
                   )}
                 >
-                  <span>
-                    <span className="mr-2 font-mono text-caption text-neutral-fg3">{i + 3}</span>
-                    {t(`gate.${gateId}`)}
-                  </span>
-                  <span className="font-semibold">{failed ? t("gateFail") : t("gatePass")}</span>
-                </button>
-              );
-            })}
-          </fieldset>
+                  {failed ? t("gateFail") : t("gatePass")}
+                </span>
+              </button>
+            );
+          })}
+        </fieldset>
 
-          {error ? (
-            <MessageBar intent="error">{localizeError(te, error)}</MessageBar>
-          ) : null}
+        {error ? (
+          <MessageBar intent="error">{localizeError(te, error)}</MessageBar>
+        ) : null}
 
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              type="button"
-              variant="primary"
-              size="lg"
-              className="min-h-12"
-              disabled={pending}
-              onClick={() => submit(true)}
-            >
-              <Check aria-hidden />
-              {pending ? t("saving") : t("pass")}
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              size="lg"
-              className="min-h-12"
-              disabled={pending}
-              onClick={() => submit(false)}
-            >
-              <X aria-hidden />
-              {t("fail")}
-            </Button>
-          </div>
-          <Button type="button" variant="subtle" className="min-h-11" disabled={pending} onClick={next}>
-            <SkipForward aria-hidden />
+        <Button type="button" variant="subtle" disabled={pending} onClick={next}>
+          <SkipForward aria-hidden />
+          {t("skip")}
+          <Kbd>S</Kbd>
+        </Button>
+
+        <p className="sr-only">{t("keyboardHint")}</p>
+        <ul
+          aria-hidden
+          className="flex flex-wrap gap-x-3 gap-y-1.5 border-t border-neutral-stroke2 pt-3 text-caption text-neutral-fg3"
+        >
+          <li className="inline-flex items-center gap-1.5">
+            <Kbd>1</Kbd>
+            {t("pass")}
+          </li>
+          <li className="inline-flex items-center gap-1.5">
+            <Kbd>2</Kbd>
+            {t("fail")}
+          </li>
+          <li className="inline-flex items-center gap-1.5">
+            <Kbd>3</Kbd>
+            <Kbd>4</Kbd>
+            <Kbd>5</Kbd>
+            {t("hardGates")}
+          </li>
+          <li className="inline-flex items-center gap-1.5">
+            <Kbd>S</Kbd>
             {t("skip")}
-          </Button>
-          <p className="text-caption text-neutral-fg3">{t("keyboardHint")}</p>
-        </div>
+          </li>
+        </ul>
       </div>
-    </Card>
+    </div>
   );
 }

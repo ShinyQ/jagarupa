@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-import { useTranslations } from "next-intl";
-
 import { ImageIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { getGenerationLink } from "@/lib/actions/images/generations.actions";
@@ -78,7 +77,7 @@ export function GenerationThumb({
   return (
     <div
       className={cn(
-        "relative w-full max-w-60 overflow-hidden rounded-md border border-neutral-stroke2 bg-neutral-bg3",
+        "relative w-full max-w-60 overflow-hidden rounded-lg bg-neutral-bg3",
         className,
       )}
       style={{ aspectRatio }}
@@ -107,8 +106,10 @@ export function GenerationThumb({
           aria-label={t("imageUnavailable")}
           className="flex size-full flex-col items-center justify-center gap-1 p-2 text-neutral-fg3"
         >
-          <ImageIcon aria-hidden strokeWidth={1.5} className="size-6" />
-          <span className="text-center text-caption">{t("imageUnavailable")}</span>
+          <ImageIcon aria-hidden strokeWidth={1.75} className="size-6" />
+          <span className="text-center text-caption">
+            {t("imageUnavailable")}
+          </span>
         </div>
       )}
     </div>

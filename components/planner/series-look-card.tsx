@@ -47,7 +47,7 @@ export function SeriesLookCard({
       className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4"
     >
       <div className="flex items-start gap-2">
-        <Palette aria-hidden strokeWidth={1.5} className="mt-0.5 size-5 shrink-0 text-brand-foreground" />
+        <Palette aria-hidden strokeWidth={1.75} className="mt-0.5 size-5 shrink-0 text-brand-foreground" />
         <div className="flex min-w-0 flex-col gap-0.5">
           <h2 id="series-look" className="text-subtitle font-semibold text-neutral-fg1">
             {t("look.title")}

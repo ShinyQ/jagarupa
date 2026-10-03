@@ -11,11 +11,15 @@ export function FontPairingPreview({
   pairing,
   businessName,
   className,
+  size = "default",
 }: {
   pairing: FontPairing;
   businessName: string;
   className?: string;
+  /** `lg` is the brand board specimen: a larger headline and body. */
+  size?: "default" | "lg";
 }) {
+  const lg = size === "lg";
   const t = useTranslations("brand.typography");
   const headline = brandFont(pairing.headline.family, pairing.headline.weight);
   const body = brandFont(pairing.body.family, pairing.body.weight);
@@ -24,15 +28,23 @@ export function FontPairingPreview({
     t("font", { family: role.family, weight: role.weight });
 
   return (
-    <span className={cn("flex flex-col gap-2 text-left", className)}>
+    <span className={cn("flex flex-col text-left", lg ? "gap-3" : "gap-2", className)}>
       <span
-        className={cn("block text-title3 break-words text-neutral-fg1", headline.className)}
+        className={cn(
+          "block break-words text-neutral-fg1",
+          lg ? "text-title1" : "text-title3",
+          headline.className,
+        )}
         style={headline.style}
       >
         {businessName}
       </span>
       <span
-        className={cn("block text-body text-neutral-fg1", body.className)}
+        className={cn(
+          "block text-neutral-fg1",
+          lg ? "text-subtitle font-normal" : "text-body",
+          body.className,
+        )}
         style={body.style}
       >
         {t("bodySample")}
@@ -43,7 +55,12 @@ export function FontPairingPreview({
       >
         {t("legalSample")}
       </span>
-      <span className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-caption text-neutral-fg2">
+      <span
+        className={cn(
+          "mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-caption text-neutral-fg2",
+          lg && "border-t border-neutral-stroke2 pt-3",
+        )}
+      >
         <span>{t("headline")}</span>
         <span className="font-mono">{label(pairing.headline)}</span>
         <span>{t("body")}</span>

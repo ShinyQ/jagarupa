@@ -1,50 +1,57 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { Coins } from "lucide-react";
 
-import { Card } from "@/components/ui/card";
-import { MessageBar } from "@/components/ui/message-bar";
 import type { ActionResult } from "@/lib/actions/action-result";
 import type { CreditSummary } from "@/lib/actions/credits/credits.types";
+import { cn } from "@/lib/utils";
 
-/** Credit count of the active tenant (credits, not Rupiah; FR-043). */
+/**
+ * Credit count of the active tenant (credits, not Rupiah; FR-043) as compact
+ * stats for the home header block: available, plus the credits held by
+ * running work when there are any. White text, made for a clay fill.
+ */
 export async function CreditBalance({
   result,
+  className,
 }: {
   result: ActionResult<CreditSummary>;
+  className?: string;
 }) {
   const t = await getTranslations("tenancy.credits");
-  const tc = await getTranslations("common");
+  const th = await getTranslations("seller.home");
+  const locale = await getLocale();
+  const number = new Intl.NumberFormat(locale);
+
+  if (!result.ok) {
+    return (
+      <p role="alert" className={cn("text-body font-semibold text-white", className)}>
+        {t("loadError")}
+      </p>
+    );
+  }
 
   return (
-    <Card className="p-4 sm:p-5">
-      <div className="flex items-center gap-2">
-        <Coins
-          aria-hidden
-          strokeWidth={1.5}
-          className="size-5 text-brand-foreground"
-        />
-        <h2 className="text-body font-semibold text-neutral-fg1">
-          {t("title")}
-        </h2>
+    <dl className={cn("flex flex-wrap gap-3", className)}>
+      <div className="flex min-w-32 flex-col gap-1 rounded-lg bg-white/15 px-4 py-3">
+        <dt className="inline-flex items-center gap-1.5 text-caption font-semibold text-white/90">
+          <Coins aria-hidden strokeWidth={1.75} className="size-4" />
+          {th("creditsLabel")}
+        </dt>
+        <dd className="font-display text-title1 font-extrabold text-white metric">
+          {number.format(result.data.available)}
+          <span className="sr-only"> {t("available")}</span>
+        </dd>
       </div>
-      {result.ok ? (
-        <>
-          <p className="mt-2 text-caption text-neutral-fg3">{t("available")}</p>
-          <p className="metric text-title1 font-semibold text-neutral-fg1 tabular-nums">
-            {tc("credits", { count: result.data.available })}
-          </p>
-          {result.data.reserved > 0 ? (
-            <p className="mt-1 text-caption text-neutral-fg2">
-              {t("reserved", { count: result.data.reserved })}
-            </p>
-          ) : null}
-        </>
-      ) : (
-        <MessageBar className="mt-3" intent="error">
-          {t("loadError")}
-        </MessageBar>
-      )}
-    </Card>
+      {result.data.reserved > 0 ? (
+        <div className="flex min-w-32 flex-col gap-1 rounded-lg bg-white/15 px-4 py-3">
+          <dt className="text-caption font-semibold text-white/90">{th("heldLabel")}</dt>
+          <dd className="font-display text-title1 font-extrabold text-white metric">
+            {number.format(result.data.reserved)}
+            <span className="sr-only"> {t("reserved", { count: result.data.reserved })}</span>
+          </dd>
+        </div>
+      ) : null}
+    </dl>
   );
 }

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 
 import { useTranslations } from "next-intl";
 
+import { denseTable } from "@/components/ops/dense";
 import { Badge, type BadgeColor } from "@/components/ui/badge";
 import {
   Table,
@@ -19,21 +20,26 @@ import { cn } from "@/lib/utils";
 import { num } from "./eval-format";
 import { useAppLocale } from "./use-app-locale";
 
+/** Categorical service tones; status colors stay reserved for ok and failed. */
 const ROLE_COLOR: Record<TraceRole, BadgeColor> = {
-  "jr-web": "brand",
+  "jr-web": "neutral",
   "jr-api": "informative",
-  "jr-mcp": "warning",
-  foundry: "success",
-  other: "neutral",
+  "jr-mcp": "orange",
+  foundry: "purple",
+  other: "subtle",
 };
 
 const ROLE_BAR: Record<TraceRole, string> = {
-  "jr-web": "bg-tone-brand-accent",
-  "jr-api": "bg-tone-teal-accent",
-  "jr-mcp": "bg-tone-orange-accent",
-  foundry: "bg-tone-purple-accent",
+  "jr-web": "bg-chart-3",
+  "jr-api": "bg-chart-5",
+  "jr-mcp": "bg-chart-4",
+  foundry: "bg-chart-6",
   other: "bg-neutral-fg3",
 };
+
+/** Indent per tree level and the x of the first guide inside the cell (px-3). */
+const INDENT = 16;
+const GUIDE_X = 12 + 4;
 
 /** Registry attributes shown per span (FR-046), in display order. */
 const ATTRS: Array<{ key: string; label: "step" | "loop" | "stage" | "verdict" | "engine" | "ruleIds" | "cost" | "latency" | "outcome" | "goldenBrief" }> = [
@@ -92,46 +98,79 @@ export function TraceTimeline({ spans }: { spans: TraceSpan[] }) {
 
   return (
     <div className="scrollbar-thin overflow-x-auto">
-      <Table>
+      <Table className={denseTable}>
         <TableHeader>
           <TableRow>
-            <TableHead>{t("colSpan")}</TableHead>
+            <TableHead className="min-w-64">{t("colSpan")}</TableHead>
             <TableHead>{t("colService")}</TableHead>
-            <TableHead>{t("colOffset")}</TableHead>
-            <TableHead>{t("colDuration")}</TableHead>
-            <TableHead className="min-w-48" />
+            <TableHead className="text-right">{t("colOffset")}</TableHead>
+            <TableHead className="text-right">{t("colDuration")}</TableHead>
+            <TableHead className="min-w-48">
+              <span className="sr-only">{t("colTimeline")}</span>
+            </TableHead>
             <TableHead>{t("colDetail")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map(({ span, depth, offset, left, width }) => (
             <TableRow key={span.spanId}>
-              <TableCell>
-                <div className="flex items-center gap-1.5" style={{ paddingLeft: `${depth * 12}px` }}>
+              <TableCell className="relative">
+                {Array.from({ length: depth }, (_, level) => (
+                  <span
+                    key={level}
+                    aria-hidden
+                    className="absolute top-0 -bottom-px w-px bg-neutral-stroke1"
+                    style={{ left: GUIDE_X + level * INDENT }}
+                  />
+                ))}
+                {depth > 0 ? (
                   <span
                     aria-hidden
-                    className={cn("size-2 shrink-0 rounded-full", span.success ? "bg-status-success-fg" : "bg-status-danger-fg")}
+                    className="absolute top-1/2 h-px w-2.5 bg-neutral-stroke1"
+                    style={{ left: GUIDE_X + (depth - 1) * INDENT }}
                   />
-                  <span className="font-mono text-caption text-neutral-fg1">{span.name}</span>
+                ) : null}
+                <div
+                  className="relative flex min-w-0 items-center gap-2"
+                  style={{ paddingLeft: depth * INDENT }}
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "size-2 shrink-0 rounded-full",
+                      span.success ? "bg-teal-500" : "bg-crimson",
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "min-w-0 truncate font-mono text-[13px] leading-5",
+                      span.success ? "text-neutral-fg1" : "font-semibold text-status-danger-fg",
+                    )}
+                  >
+                    {span.name}
+                  </span>
                   <span className="sr-only">{span.success ? t("ok") : t("failed")}</span>
                 </div>
               </TableCell>
               <TableCell>
-                <Badge appearance="tint" color={ROLE_COLOR[span.role] ?? "neutral"}>
+                <Badge appearance="tint" color={ROLE_COLOR[span.role] ?? "neutral"} size="sm">
                   {t(`role.${span.role}`)}
                 </Badge>
               </TableCell>
-              <TableCell className="metric whitespace-nowrap text-caption">
+              <TableCell className="text-right font-mono text-[13px] whitespace-nowrap text-neutral-fg3">
                 {t("offset", { value: num(offset, locale, 0) ?? "0" })}
               </TableCell>
-              <TableCell className="metric whitespace-nowrap text-caption">
+              <TableCell className="text-right font-mono text-[13px] font-semibold whitespace-nowrap text-neutral-fg1">
                 {t("duration", { value: num(span.durationMs, locale, 0) ?? "0" })}
               </TableCell>
               <TableCell>
                 <div className="relative h-2 w-full rounded-full bg-neutral-bg3">
                   <span
                     aria-hidden
-                    className={cn("absolute inset-y-0 rounded-full", span.success ? ROLE_BAR[span.role] : "bg-status-danger-fg")}
+                    className={cn(
+                      "absolute inset-y-0 rounded-full",
+                      span.success ? ROLE_BAR[span.role] : "bg-crimson",
+                    )}
                     style={{ left: `${left}%`, width: `${Math.min(width, 100 - left)}%` }}
                   />
                 </div>
@@ -139,9 +178,12 @@ export function TraceTimeline({ spans }: { spans: TraceSpan[] }) {
               <TableCell>
                 <div className="flex flex-wrap gap-1">
                   {ATTRS.filter((a) => span.attributes[a.key] !== undefined && span.attributes[a.key] !== "").map((a) => (
-                    <Badge key={a.key} appearance="outline" color="neutral" className="font-mono">
+                    <span
+                      key={a.key}
+                      className="inline-flex h-5 items-center rounded-sm bg-neutral-bg3 px-1.5 font-mono text-[11px] leading-4 whitespace-nowrap text-neutral-fg2"
+                    >
                       {t(`attr.${a.label}`, { value: format(a.key, span.attributes[a.key]) })}
-                    </Badge>
+                    </span>
                   ))}
                 </div>
               </TableCell>

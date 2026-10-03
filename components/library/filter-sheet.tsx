@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 
-import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 
 import { SlidersHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { activeFilterCount, type LibraryFilters } from "@/lib/library/filters";
@@ -34,7 +34,7 @@ export function FilterSheet({
       <Button
         type="button"
         variant="outline"
-        className="min-h-11"
+        className="shrink-0"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -42,7 +42,7 @@ export function FilterSheet({
         <SlidersHorizontal aria-hidden />
         {t("filter.open")}
         {active > 0 ? (
-          <span className="rounded-sm bg-brand-subtle px-1.5 text-caption text-brand-subtle-foreground tabular-nums">
+          <span className="inline-flex h-6 items-center rounded-full bg-brand-subtle px-2 text-caption font-semibold text-brand-subtle-foreground tabular-nums">
             {t("filter.active", { count: active })}
           </span>
         ) : null}

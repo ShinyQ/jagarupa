@@ -4,10 +4,11 @@
  * Chart wrappers over Recharts. Thin, theme-aware components that pull colors
  * from the CSS chart tokens (`--chart-1..8`, `--chart-grid`, `--chart-axis`) so
  * they recolor automatically in dark mode, and accept a `valueFormat` so callers
- * inject number/currency formatting. Fluent 2 data-viz styling: palette starting
- * with brand, light horizontal gridlines, 12px axis text, no axis lines, solid
- * low-opacity area fills (no gradients), 2px top-rounded bars, a Fluent callout
- * tooltip and a square-swatch legend. Animation is disabled under
+ * inject number/currency formatting. JagaRupa data-viz styling: palette starting
+ * with clay then teal, light horizontal gridlines, 12px axis text, no axis
+ * lines, solid 15% area fills (no gradients), 6px top-rounded bars, a flat
+ * overlay tooltip (popover surface, 1px strong line, 12px radius) and a
+ * rounded-swatch legend. Animation is disabled under
  * `prefers-reduced-motion`. Each chart renders an `sr-only` data-table fallback
  * for screen readers (WCAG non-text content).
  */
@@ -21,9 +22,9 @@ import {
   Line,
   Pie,
   PieChart,
-  ReferenceLine,
   AreaChart as RAreaChart,
   BarChart as RBarChart,
+  ReferenceLine,
   ResponsiveContainer,
   LineChart as RLineChart,
   Tooltip,
@@ -44,8 +45,11 @@ export const CHART_COLORS = [
   "hsl(var(--chart-8))",
 ];
 
-/** Solid area fill opacity (Fluent data-viz: no gradients). */
-export const CHART_AREA_OPACITY = 0.16;
+/** Solid area fill opacity (flat data-viz: no gradients). */
+export const CHART_AREA_OPACITY = 0.15;
+
+/** Bar corner radius in px (top corners, or the outer end when horizontal). */
+export const CHART_BAR_RADIUS = 6;
 
 export const CHART_GRID = "hsl(var(--chart-grid))";
 export const CHART_AXIS = "hsl(var(--chart-axis))";
@@ -110,7 +114,7 @@ export function ChartTooltipContent({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="min-w-36 rounded-sm border border-border-strong bg-popover px-3 py-2 text-caption text-popover-foreground">
+    <div className="min-w-36 rounded-md border border-border-strong bg-popover px-3 py-2.5 text-caption text-popover-foreground">
       {!hideLabel && label !== undefined && label !== "" ? (
         <p className="mb-1.5 max-w-56 truncate font-semibold text-neutral-fg1">
           {label}
@@ -125,14 +129,14 @@ export function ChartTooltipContent({
             <span className="flex min-w-0 items-center gap-1.5 text-neutral-fg2">
               <span
                 aria-hidden
-                className="size-2.5 shrink-0 rounded-[2px]"
+                className="size-2.5 shrink-0 rounded-[3px]"
                 style={{
                   backgroundColor: entry.payload?.fill ?? entry.color,
                 }}
               />
               <span className="max-w-40 truncate">{entry.name}</span>
             </span>
-            <span className="font-semibold text-neutral-fg1 tabular-nums">
+            <span className="metric font-semibold text-neutral-fg1">
               {valueFormat(Number(entry.value ?? 0))}
             </span>
           </li>
@@ -258,7 +262,7 @@ function Legend({ series }: { series: Series[] }) {
       {series.map((s, i) => (
         <li key={s.key} className="flex items-center gap-1.5">
           <span
-            className="size-2.5 shrink-0 rounded-[2px]"
+            className="size-2.5 shrink-0 rounded-[3px]"
             style={{ backgroundColor: colorAt(i, s) }}
           />
           {s.name}
@@ -344,7 +348,7 @@ export function ChartArea({
               stroke={colorAt(i, s)}
               strokeWidth={2}
               fill={colorAt(i, s)}
-              fillOpacity={stacked ? 0.24 : CHART_AREA_OPACITY}
+              fillOpacity={CHART_AREA_OPACITY}
               activeDot={{ r: 4, strokeWidth: 2, stroke: "hsl(var(--card))" }}
               isAnimationActive={!reduced}
               animationDuration={ANIMATION_MS}
@@ -486,7 +490,7 @@ export function ChartBar({
 }) {
   const reduced = usePrefersReducedMotion();
   const horizontal = layout === "horizontal";
-  const radius = 2;
+  const radius = CHART_BAR_RADIUS;
   return (
     <>
       <Frame
@@ -622,7 +626,7 @@ export function ChartDonut({
         hasCenter ? (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
             {centerValue !== undefined ? (
-              <span className="max-w-[45%] truncate text-title3 text-neutral-fg1 tabular-nums">
+              <span className="max-w-[45%] truncate font-display metric text-title3 text-neutral-fg1">
                 {centerValue}
               </span>
             ) : null}
@@ -711,7 +715,7 @@ export function ChartSparkline({
             stroke={color}
             strokeWidth={1.5}
             fill={color}
-            fillOpacity={0.12}
+            fillOpacity={CHART_AREA_OPACITY}
             dot={false}
             activeDot={false}
             isAnimationActive={!reduced}

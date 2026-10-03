@@ -1,7 +1,7 @@
-import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { ArrowLeft } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { ChainVerifyCard } from "@/components/audit/chain-status-badge";
 import { RecordList } from "@/components/audit/record-list";
@@ -19,7 +19,10 @@ export async function generateMetadata() {
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TOKEN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,59}$/;
 
-function pick(value: string | string[] | undefined, pattern: RegExp): string | undefined {
+function pick(
+  value: string | string[] | undefined,
+  pattern: RegExp,
+): string | undefined {
   return typeof value === "string" && pattern.test(value) ? value : undefined;
 }
 
@@ -33,7 +36,8 @@ export default async function AuditPage({
   const t = await getTranslations("audit");
   const tAccount = await getTranslations("seller.account");
   const tAll = await getTranslations();
-  const rawPage = typeof params.page === "string" ? Number.parseInt(params.page, 10) : 1;
+  const rawPage =
+    typeof params.page === "string" ? Number.parseInt(params.page, 10) : 1;
   const filters: AuditRecordFilters = {
     from: pick(params.from, DATE),
     to: pick(params.to, DATE),
@@ -54,13 +58,17 @@ export default async function AuditPage({
       <div className="pt-3">
         <Link
           href="/app/account"
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
+          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover motion-reduce:transition-none"
         >
-          <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
+          <ArrowLeft aria-hidden strokeWidth={1.75} className="size-[18px]" />
           {tAccount("title")}
         </Link>
       </div>
-      <PageHeader title={t("title")} description={t("subtitle")} className="pt-1 md:pt-1" />
+      <PageHeader
+        title={t("title")}
+        description={t("subtitle")}
+        className="pt-1 md:pt-1"
+      />
       <div className="flex flex-col gap-4">
         <ChainVerifyCard />
         {records.ok ? (
@@ -72,7 +80,10 @@ export default async function AuditPage({
             channels={channels}
           />
         ) : (
-          <ErrorState title={t("loadError")} className="rounded-lg border border-neutral-stroke2 bg-card" />
+          <ErrorState
+            title={t("loadError")}
+            className="rounded-lg border border-neutral-stroke2 bg-card"
+          />
         )}
       </div>
     </PageContainer>

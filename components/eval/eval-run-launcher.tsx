@@ -18,6 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { opsField, opsLabel } from "@/components/ops/dense";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -38,8 +39,7 @@ import { useAppLocale } from "./use-app-locale";
 /** Engine slice size per non-default engine (FR-004). */
 const SLICE_BRIEFS = 5;
 
-const fieldClass =
-  "min-h-11 w-full rounded-sm border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong disabled:bg-neutral-bg3";
+const fieldClass = opsField;
 
 /** Starts a full or must-refuse eval run after showing caps and an estimate (FR-008). */
 export function EvalRunLauncher({ overview }: { overview: EvalOverview }) {
@@ -92,14 +92,12 @@ export function EvalRunLauncher({ overview }: { overview: EvalOverview }) {
 
   return (
     <Card>
-      <div className="p-4">
-        <h2 className="text-subtitle font-semibold text-neutral-fg1">
-          {t("launcher.title")}
-        </h2>
-        <p className="mt-1 text-body text-neutral-fg2">{t("launcher.description")}</p>
+      <div className="p-4 md:p-5">
+        <h2 className="text-subtitle text-neutral-fg1">{t("launcher.title")}</h2>
+        <p className="mt-1 text-[14px] leading-5 text-neutral-fg3">{t("launcher.description")}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
-            <label htmlFor={`${ids}-suite`} className="text-body font-semibold text-neutral-fg1">
+            <label htmlFor={`${ids}-suite`} className={opsLabel}>
               {t("launcher.suite")}
             </label>
             <select
@@ -117,7 +115,7 @@ export function EvalRunLauncher({ overview }: { overview: EvalOverview }) {
             </p>
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor={`${ids}-dataset`} className="text-body font-semibold text-neutral-fg1">
+            <label htmlFor={`${ids}-dataset`} className={opsLabel}>
               {t("launcher.dataset")}
             </label>
             <select
@@ -138,9 +136,9 @@ export function EvalRunLauncher({ overview }: { overview: EvalOverview }) {
           </div>
         </div>
 
-        <div className="mt-4 rounded-md border border-neutral-stroke2 bg-neutral-bg2 p-3">
-          <p className="text-body font-semibold text-neutral-fg1">{t("launcher.estimateTitle")}</p>
-          <ul className="mt-1 flex flex-col gap-0.5 text-body text-neutral-fg2">
+        <div className="mt-4 rounded-md bg-neutral-bg3 p-3">
+          <p className={opsLabel}>{t("launcher.estimateTitle")}</p>
+          <ul className="mt-1 flex flex-col gap-0.5 metric text-[14px] leading-5 text-neutral-fg2">
             <li>{t("launcher.estimateBriefs", { count: estimate.briefs })}</li>
             <li>
               {t("launcher.estimateImageCalls", {
@@ -154,7 +152,7 @@ export function EvalRunLauncher({ overview }: { overview: EvalOverview }) {
         {active ? (
           <MessageBar intent="info" className="mt-3">
             {t("launcher.activeBlocked")}{" "}
-            <Link href={opsEvalRunHref(active)} className="font-semibold text-brand-foreground underline-offset-2 hover:underline focus-ring">
+            <Link href={opsEvalRunHref(active)} className="font-semibold text-brand-foreground underline-offset-2 outline-hidden hover:underline focus-ring">
               {t("launcher.open")}
             </Link>
           </MessageBar>
@@ -179,7 +177,7 @@ export function EvalRunLauncher({ overview }: { overview: EvalOverview }) {
           type="button"
           variant="primary"
           size="lg"
-          className="mt-4 min-h-11 w-full sm:w-auto"
+          className="mt-4 w-full sm:w-auto"
           disabled={disabled}
           onClick={() => setConfirmOpen(true)}
         >

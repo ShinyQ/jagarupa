@@ -6,6 +6,10 @@ import { Check, Copy } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
+/*
+  JagaRupa copy button: transparent 36px control (44px hit area) with a sand
+  hover fill; the icon swaps to a teal check for two seconds after copying.
+*/
 export type CopyToClipboardProps = {
   text: string;
   children?: React.ReactNode;
@@ -30,7 +34,7 @@ export function CopyToClipboard({
       type="button"
       onClick={handleCopy}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-sm p-1.5 text-neutral-fg2 focus-ring transition-colors duration-100 hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed",
+        "relative inline-flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-sm px-2 text-neutral-fg2 focus-ring transition-colors duration-150 ease-jr before:absolute before:-inset-1 before:content-[''] hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed",
         className,
       )}
       aria-label="Copy to clipboard"
@@ -38,11 +42,11 @@ export function CopyToClipboard({
       {children}
       {copied ? (
         <Check
-          className="size-4 animate-fade-in text-status-success-fg"
-          strokeWidth={1.5}
+          className="size-[18px] animate-fade-in text-status-success-fg"
+          strokeWidth={1.75}
         />
       ) : (
-        <Copy className="size-4" strokeWidth={1.5} />
+        <Copy className="size-[18px]" strokeWidth={1.75} />
       )}
     </button>
   );

@@ -86,11 +86,9 @@ export function FindingGroups({
           aria-label={t(`groups.${severity}`)}
         >
           <div className="flex flex-col gap-0.5">
-            <h3
-              className={cn("text-body font-semibold", SEVERITY_TEXT[severity])}
-            >
+            <h3 className={cn("text-subtitle", SEVERITY_TEXT[severity])}>
               {t(`groups.${severity}`)}
-              <span className="ml-2 font-normal text-neutral-fg3">
+              <span className="ml-2 text-caption font-medium text-neutral-fg3">
                 {t("groups.count", {
                   count: rules.reduce((n, r) => n + r.findings.length, 0),
                 })}

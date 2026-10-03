@@ -5,12 +5,13 @@ import { type ReactNode, useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { useFormatter } from "next-intl";
 
+import { badgeVariants } from "@/components/ui/badge";
 import { listPackVersions } from "@/lib/actions/rules/listPackVersions";
 import type { PackVersionList, RuleView } from "@/lib/types/rules";
 import { cn } from "@/lib/utils";
 
 import { AdviceLabel } from "./advice-label";
-import { SEVERITY_TEXT } from "./finding-card";
+import { SeverityPill } from "./finding-card";
 import { AskRulesButton } from "./playbook-ask-provider";
 import { ResponsiveSheet } from "./responsive-sheet";
 import { useRulesText } from "./use-rules-text";
@@ -90,14 +91,20 @@ export function RuleDetail({
       closeLabel={t("views.detail.close")}
       headerExtra={
         <div className="flex flex-wrap items-center gap-2 text-caption">
-          <span className={cn("font-semibold", SEVERITY_TEXT[rule.severity])}>
-            {t(`severity.${rule.severity}`)}
-          </span>
-          <span className="rounded-sm border border-neutral-stroke2 px-1.5 font-mono text-neutral-fg2">
-            {t("finding.ruleChip", { ruleId: rule.ruleId })}
-          </span>
-          <span className="text-neutral-fg2">
+          <SeverityPill
+            severity={rule.severity}
+            label={t(`severity.${rule.severity}`)}
+          />
+          <span
+            className={badgeVariants({
+              appearance: "outline",
+              color: "neutral",
+            })}
+          >
             {t(`views.status.${rule.status}`)}
+          </span>
+          <span className="rounded-full border border-neutral-stroke2 px-2 py-0.5 font-mono text-neutral-fg2">
+            {t("finding.ruleChip", { ruleId: rule.ruleId })}
           </span>
           {!rule.verified ? <AdviceLabel /> : null}
         </div>
@@ -109,8 +116,8 @@ export function RuleDetail({
       }
     >
       <div className="flex flex-col gap-4 pb-2">
-        <section className="flex flex-col gap-1">
-          <h3 className="text-body font-semibold text-neutral-fg1">
+        <section className="flex flex-col gap-1 rounded-lg bg-neutral-bg3 p-4">
+          <h3 className="text-subtitle text-neutral-fg1">
             {t("views.detail.fixHint")}
           </h3>
           <p className="text-body text-neutral-fg1">{pick(rule.fixHint)}</p>
@@ -148,7 +155,7 @@ export function RuleDetail({
 
         {rule.sources.length > 0 ? (
           <section className="flex flex-col gap-2">
-            <h3 className="text-body font-semibold text-neutral-fg1">
+            <h3 className="text-subtitle text-neutral-fg1">
               {t("views.detail.sources")}
             </h3>
             <ul className="flex flex-col gap-2">
@@ -162,12 +169,12 @@ export function RuleDetail({
                       href={source.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-start gap-1 rounded-sm text-body text-brand-foreground underline-offset-2 focus-ring hover:underline"
+                      className="inline-flex items-start gap-1 rounded-md text-body text-brand-foreground underline-offset-2 focus-ring hover:underline"
                     >
                       {source.citation}
                       <ExternalLink
                         aria-hidden
-                        strokeWidth={1.5}
+                        strokeWidth={1.75}
                         className="mt-1 size-3.5 shrink-0"
                       />
                     </a>
@@ -186,7 +193,7 @@ export function RuleDetail({
         ) : null}
 
         <section className="flex flex-col gap-2">
-          <h3 className="text-body font-semibold text-neutral-fg1">
+          <h3 className="text-subtitle text-neutral-fg1">
             {t("views.detail.history")}
           </h3>
           {versions === undefined ? (
@@ -207,9 +214,9 @@ export function RuleDetail({
                 <li
                   key={v.version}
                   className={cn(
-                    "flex flex-col gap-0.5 rounded-sm border px-3 py-2",
+                    "flex flex-col gap-1 rounded-md border px-3 py-2.5",
                     v.version === rule.packVersion
-                      ? "border-primary"
+                      ? "border-primary bg-brand-subtle"
                       : "border-neutral-stroke2",
                   )}
                 >
@@ -218,7 +225,13 @@ export function RuleDetail({
                       {t("views.detail.version", { version: v.version })}
                     </span>
                     {v.version === rule.packVersion ? (
-                      <span className="text-caption text-brand-foreground">
+                      <span
+                        className={badgeVariants({
+                          appearance: "filled",
+                          color: "brand",
+                          size: "sm",
+                        })}
+                      >
                         {t("views.detail.current")}
                       </span>
                     ) : null}

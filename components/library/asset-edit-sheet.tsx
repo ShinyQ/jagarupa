@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 
-import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 
 import { Pencil } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -41,9 +41,7 @@ export function AssetEditSheet({
       ) : null}
       <Button
         type="button"
-        variant="outline"
-        size="lg"
-        className="min-h-11"
+        variant="secondary"
         onClick={() => {
           setSaved(false);
           setOpen(true);

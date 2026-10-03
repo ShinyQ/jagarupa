@@ -1,12 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
-import { ScrollText } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
 
 import { ChainVerifyCard } from "@/components/audit/chain-status-badge";
 import { RecordList } from "@/components/audit/record-list";
 import { PageContainer } from "@/components/layout/page-container";
-import { PageHeader } from "@/components/layout/page-header";
+import { OpsPageHeader } from "@/components/ops/ops-page-header";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -88,13 +88,13 @@ export default async function OpsAuditPage({
     .map(([id, label]) => ({ id, label }));
 
   return (
-    <PageContainer size="lg">
-      <PageHeader title={t("title")} description={t("description")} icon={<ScrollText />} />
+    <PageContainer size="xl">
+      <OpsPageHeader title={t("title")} description={t("description")} icon={<ClipboardCheck />} />
       <div className="flex flex-col gap-4">
         <MessageBar intent="info">{tOps("readOnly")}</MessageBar>
-        <section className="rounded-lg border border-neutral-stroke2 bg-card p-4">
+        <section className="rounded-lg border border-neutral-stroke2 bg-card p-4 md:px-5">
           <form method="get" action={OPS_AUDIT_HREF} className="flex flex-col gap-2 sm:flex-row sm:items-end">
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex min-w-0 flex-1 flex-col gap-1 sm:max-w-md">
               <Label htmlFor="ops-audit-tenant">{t("tenantLabel")}</Label>
               <Input
                 id="ops-audit-tenant"
@@ -115,7 +115,7 @@ export default async function OpsAuditPage({
                 ))}
               </datalist>
             </div>
-            <Button type="submit" className="min-h-11">
+            <Button type="submit" variant="primary">
               {t("show")}
             </Button>
           </form>
@@ -136,11 +136,11 @@ export default async function OpsAuditPage({
           <ErrorState title={t("tenantNotFound")} className="rounded-lg border border-neutral-stroke2 bg-card" />
         ) : (
           <>
-            <h2 className="text-subtitle font-semibold text-neutral-fg1">
+            <h2 className="mt-1 text-title3 text-neutral-fg1">
               {tOps("currentTenant", { tenant: current?.label ?? tenantId })}
             </h2>
             <ChainVerifyCard verifyAction={verifyOpsAuditChain.bind(null, tenantId)} />
-            <h2 className="text-subtitle font-semibold text-neutral-fg1">{tOps("records")}</h2>
+            <h2 className="mt-1 text-subtitle text-neutral-fg1">{tOps("records")}</h2>
             {records?.ok ? (
               <RecordList
                 items={records.data.items}

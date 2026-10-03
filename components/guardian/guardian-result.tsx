@@ -35,12 +35,15 @@ export function GuardianResult({
   candidateId,
   imageAlt,
   refreshKey,
+  onReport,
 }: {
   runId: string;
   candidateId: string;
   imageAlt: string;
   /** Changes when the run reaches a new state, to fetch the report again. */
   refreshKey: string;
+  /** Receives the loaded report, so the result verdict can count checks without another request. */
+  onReport?: (report: GuardianReport | null) => void;
 }) {
   const t = useTranslations("guardian.report");
   const te = useTranslations("errors");
@@ -69,6 +72,9 @@ export function GuardianResult({
   const report = shownState?.status === "ready" ? shownState.report : null;
   const shown = useMemo(() => (report ? pickShownVerdict(report, candidateId) : null), [report, candidateId]);
   const items = useMemo(() => (report ? buildDisplayFindings(report, shown) : []), [report, shown]);
+  useEffect(() => {
+    onReport?.(report);
+  }, [report, onReport]);
   const withRegion = items.filter((item) => item.region !== null);
   const hasBlocker = items.some((item) => item.finding.severity === "BLOCKER" && item.group === "check");
 
@@ -106,14 +112,14 @@ export function GuardianResult({
       ) : null}
 
       <section aria-label={t("title")} className="flex flex-col gap-3" data-testid="guardian-report">
-        <h3 className="text-subtitle font-semibold text-neutral-fg1">{t("title")}</h3>
+        <h3 className="text-title3 text-neutral-fg1">{t("title")}</h3>
         {shownState === null ? (
           <div className="flex flex-col gap-2">
             <span className="sr-only" role="status">
               {t("loading")}
             </span>
-            <div aria-hidden className="h-10 rounded-sm bg-neutral-bg4" />
-            <div aria-hidden className="h-10 rounded-sm bg-neutral-bg4" />
+            <div aria-hidden className="h-12 skeleton-shimmer rounded-md" />
+            <div aria-hidden className="h-12 skeleton-shimmer rounded-md" />
           </div>
         ) : shownState.status === "unavailable" ? (
           <MessageBar intent="info">{t("unavailable")}</MessageBar>

@@ -8,9 +8,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
 /*
-  Fluent 2 DataGrid look (Azure portal): 44px rows, a neutral-tinted
-  semibold header row, subtle hover and selected fills, hairline row
-  separators, tabular numerals.
+  JagaRupa table: a sand header row with semibold caption labels (sentence
+  case, no tracking), 48px body rows split by 1px warm lines, a fill change
+  on hover, a tinted selected fill and tabular numerals throughout.
 */
 
 export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
@@ -29,7 +29,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
       <table
         ref={ref}
         className={cn(
-          "w-full caption-bottom border-separate border-spacing-0 text-body text-neutral-fg1 tabular-nums",
+          "w-full caption-bottom border-separate border-spacing-0 metric text-body text-neutral-fg1",
           className,
         )}
         {...props}
@@ -46,7 +46,7 @@ const TableHeader = React.forwardRef<
   <thead
     ref={ref}
     className={cn(
-      "sticky top-0 z-10 bg-neutral-bg3 dark:bg-neutral-bg6 [&_th]:border-b [&_th]:border-neutral-stroke2 [&_th]:bg-neutral-bg3 dark:[&_th]:bg-neutral-bg6 [&_tr]:hover:bg-transparent",
+      "sticky top-0 z-10 bg-neutral-bg3 [&_th]:border-b [&_th]:border-neutral-stroke2 [&_th]:bg-neutral-bg3 [&_tr]:hover:bg-transparent",
       className,
     )}
     {...props}
@@ -93,7 +93,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
       aria-selected={selected}
       data-state={selected ? "selected" : undefined}
       className={cn(
-        "group/row transition-colors duration-100 ease-fluent hover:bg-subtle-hover data-[state=selected]:bg-subtle-selected data-[state=selected]:hover:bg-subtle-pressed motion-reduce:transition-none [&>td]:border-b [&>td]:border-hairline",
+        "group/row transition-colors duration-150 ease-jr hover:bg-subtle-hover data-[state=selected]:bg-brand-subtle data-[state=selected]:hover:bg-brand-subtle motion-reduce:transition-none [&>td]:border-b [&>td]:border-neutral-stroke2",
         className,
       )}
       {...props}
@@ -135,7 +135,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
         ref={ref}
         aria-sort={isSortable ? (sort ?? "none") : undefined}
         className={cn(
-          "group/th h-11 px-3 text-left align-middle text-body font-semibold whitespace-nowrap text-neutral-fg2 has-[[role=checkbox]]:pr-0",
+          "group/th h-10 px-3 text-left align-middle text-caption font-semibold whitespace-nowrap text-neutral-fg3 has-[[role=checkbox]]:pr-0",
           className,
         )}
         {...props}
@@ -144,7 +144,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
           <button
             type="button"
             onClick={onSort}
-            className="-mx-1.5 inline-flex h-8 items-center gap-1 rounded-sm px-1.5 font-semibold text-inherit focus-ring transition-colors duration-100 hover:bg-neutral-bg5 hover:text-neutral-fg1 active:bg-neutral-bg6 dark:hover:bg-neutral-stroke2 dark:active:bg-neutral-stroke1"
+            className="-mx-1.5 inline-flex h-8 items-center gap-1 rounded-sm px-1.5 font-semibold text-inherit focus-ring transition-colors duration-150 ease-jr hover:bg-neutral-bg5 hover:text-neutral-fg1 active:bg-neutral-bg6 dark:hover:bg-neutral-bg6 dark:active:bg-neutral-stroke2"
           >
             {children}
             <SortIcon
@@ -174,7 +174,7 @@ const TableCell = React.forwardRef<
   <td
     ref={ref}
     className={cn(
-      "h-11 px-3 py-2 align-middle has-[[role=checkbox]]:pr-0",
+      "h-12 px-3 py-2 align-middle has-[[role=checkbox]]:pr-0",
       className,
     )}
     {...props}
@@ -209,7 +209,7 @@ export interface TableSelectionCellProps extends Omit<
   disabled?: boolean;
 }
 
-/** Fluent DataGrid selection column cell (checkbox). Clicks do not bubble to the row. */
+/** Selection column cell (checkbox). Clicks do not bubble to the row. */
 const TableSelectionCell = React.forwardRef<
   HTMLTableCellElement,
   TableSelectionCellProps
@@ -237,8 +237,8 @@ const TableSelectionCell = React.forwardRef<
           onClick?.(e);
         }}
         className={cn(
-          "h-11 w-11 px-3 align-middle",
-          header && "text-left",
+          "w-11 px-3 align-middle",
+          header ? "h-10 text-left" : "h-12",
           className,
         )}
         {...props}

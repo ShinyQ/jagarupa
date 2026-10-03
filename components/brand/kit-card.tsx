@@ -28,13 +28,25 @@ import { SectionSkeleton } from "./section-skeleton";
 import { ToneSection } from "./tone-section";
 import { TypographySection } from "./typography-section";
 
+/** Brand board layout: tiles pair up on wide screens, lists run full width. */
+export const KIT_BOARD_SPAN: Record<KitSection, string> = {
+  logo: "lg:col-span-5",
+  palette: "lg:col-span-7",
+  typography: "lg:col-span-7",
+  tone: "lg:col-span-5",
+  photography: "lg:col-span-12",
+  presets: "lg:col-span-12",
+  do_dont: "lg:col-span-12",
+  rubric: "lg:col-span-12",
+};
+
 function isKeepable(section: KitSection): section is KeepableSection {
   return (KEEPABLE_SECTIONS as readonly string[]).includes(section);
 }
 
 /**
- * Mobile-first kit card (FR-031): Logo, Warna, Huruf, Gaya bicara, Gaya foto,
- * Preset, Boleh dan jangan and Aturan. Read mode without `editor`; draft edit
+ * Mobile-first kit card as a brand board (FR-031, spec 017): Logo, Warna,
+ * Huruf, Gaya bicara, Gaya foto, Preset, Boleh dan jangan and Aturan. Read mode without `editor`; draft edit
  * mode with it. Pending sections render a skeleton while the run fills them.
  */
 export function KitCard({ data, editor }: { data: KitCardData; editor?: KitEditor }) {
@@ -62,7 +74,7 @@ export function KitCard({ data, editor }: { data: KitCardData; editor?: KitEdito
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="grid grid-cols-1 gap-3 md:gap-4 lg:grid-cols-12">
       {KIT_SECTIONS.map((section) => {
         const state = data.sections?.[section];
         const title = t(`section.${section}`);
@@ -73,11 +85,12 @@ export function KitCard({ data, editor }: { data: KitCardData; editor?: KitEdito
             key={section}
             id={section}
             title={title}
+            className={KIT_BOARD_SPAN[section]}
             markers={
               <>
                 {state?.status === "warning" ? (
                   <Badge appearance="tint" color="warning" size="default">
-                    <TriangleAlert aria-hidden strokeWidth={1.5} className="size-3" />
+                    <TriangleAlert aria-hidden strokeWidth={1.75} className="size-3" />
                     {t("review.warningsTitle")}
                   </Badge>
                 ) : null}
@@ -103,7 +116,7 @@ export function KitCard({ data, editor }: { data: KitCardData; editor?: KitEdito
                     {blockers.map((blocker) => (
                       <li
                         key={`${blocker.code}-${blocker.term}`}
-                        className="rounded-md border border-status-danger-border bg-status-danger-bg px-3 py-2 text-body text-status-danger-fg"
+                        className="rounded-md bg-status-danger-bg px-3 py-2 text-body text-status-danger-fg"
                       >
                         {t("blocker.term", { term: blocker.term })}
                       </li>

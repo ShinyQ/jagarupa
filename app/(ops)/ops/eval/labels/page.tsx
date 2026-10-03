@@ -1,9 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
+import { Tags } from "lucide-react";
+
 import { LabelQueue } from "@/components/eval/label-queue";
 import { PageContainer } from "@/components/layout/page-container";
-import { PageHeader } from "@/components/layout/page-header";
+import { opsChip } from "@/components/ops/dense";
+import { OpsPageHeader } from "@/components/ops/ops-page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MessageBar } from "@/components/ui/message-bar";
 import { getEvalResults } from "@/lib/actions/ops-eval/get-results";
@@ -48,22 +51,26 @@ export default async function EvalLabelsPage({
       : [];
 
   return (
-    <PageContainer size="lg">
-      <PageHeader title={t("labels.title")} description={t("labels.description")} />
+    <PageContainer size="xl">
+      <OpsPageHeader
+        title={t("labels.title")}
+        description={t("labels.description")}
+        icon={<Tags />}
+      />
       {candidates.length > 0 ? (
-        <nav aria-label={t("labels.runPicker")} className="mb-4 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-body text-neutral-fg2">{t("labels.runPicker")}</span>
+        <nav
+          aria-label={t("labels.runPicker")}
+          className="-mx-4 mb-4 flex scrollbar-none items-center gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0"
+        >
+          <span className="mr-1 shrink-0 text-caption font-semibold text-neutral-fg3">
+            {t("labels.runPicker")}
+          </span>
           {candidates.map((r) => (
             <Link
               key={r.evalRunId}
               href={opsLabelsHref(r.evalRunId)}
               aria-current={r.evalRunId === runId ? "page" : undefined}
-              className={cn(
-                "inline-flex min-h-8 items-center rounded-sm border px-2 font-mono text-caption outline-hidden focus-ring",
-                r.evalRunId === runId
-                  ? "border-brand-foreground bg-subtle-selected text-neutral-fg1"
-                  : "border-neutral-stroke1 bg-card text-neutral-fg2 hover:bg-subtle-hover",
-              )}
+              className={cn(opsChip(r.evalRunId === runId), "shrink-0 font-mono font-medium")}
             >
               {r.evalRunId}
             </Link>

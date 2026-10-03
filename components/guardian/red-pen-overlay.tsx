@@ -119,17 +119,17 @@ export function RedPenOverlay({
                   })}
                   onClick={() => onSelect(item.n)}
                   className={cn(
-                    "pointer-events-auto absolute inset-0 cursor-pointer rounded-[2px] outline-hidden focus-ring",
+                    "pointer-events-auto absolute inset-0 cursor-pointer rounded-sm outline-hidden focus-ring",
                     on ? "border-2" : "border",
                     style.border,
                   )}
                 >
-                  <span aria-hidden className="absolute inset-0 rounded-[1px] border border-white/70" />
+                  <span aria-hidden className="absolute inset-0 rounded-sm border border-white/70" />
                   <span
                     aria-hidden
                     className={cn(
-                      "absolute -top-px -left-px flex h-5 min-w-5 items-center justify-center gap-0.5 px-1 font-mono text-caption font-semibold",
-                      on ? "bg-primary text-primary-foreground" : style.tag,
+                      "absolute -top-px -left-px flex h-5 min-w-5 items-center justify-center gap-0.5 rounded-sm px-1 font-mono text-caption font-semibold",
+                      on ? "bg-espresso text-white" : style.tag,
                     )}
                   >
                     <Icon strokeWidth={2} className="size-3" />

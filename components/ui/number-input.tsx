@@ -11,6 +11,10 @@ import {
 } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
+/*
+  JagaRupa number input: the shared 44px input surface with 44px wide
+  decrement and increment cells separated by 1px lines.
+*/
 export type NumberInputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "type" | "onChange"
@@ -19,7 +23,7 @@ export type NumberInputProps = Omit<
 };
 
 const stepButton =
-  "flex h-full w-8 shrink-0 items-center justify-center text-neutral-fg3 transition-colors duration-100 hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed disabled:pointer-events-none disabled:opacity-40";
+  "flex h-full w-11 shrink-0 items-center justify-center text-neutral-fg2 transition-colors duration-150 ease-jr hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed disabled:pointer-events-none disabled:opacity-40";
 
 const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
   ({ className, min, max, step = 1, value, onChange, ...props }, ref) => {
@@ -36,7 +40,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     return (
       <div
         className={cn(
-          "flex h-8 items-stretch overflow-hidden",
+          "flex h-11 items-stretch overflow-hidden",
           inputSurfaceClassName,
           inputFocusWithinClassName,
           props.disabled && "cursor-not-allowed bg-neutral-bg3",
@@ -53,7 +57,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             (min !== undefined && Number(value) <= Number(min))
           }
         >
-          <Minus className="size-3.5" strokeWidth={1.5} />
+          <Minus className="size-4" strokeWidth={1.75} />
         </button>
         <input
           ref={ref}
@@ -86,7 +90,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             (max !== undefined && Number(value) >= Number(max))
           }
         >
-          <Plus className="size-3.5" strokeWidth={1.5} />
+          <Plus className="size-4" strokeWidth={1.75} />
         </button>
       </div>
     );

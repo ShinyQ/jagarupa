@@ -49,7 +49,7 @@ export function UploadGuideSheet({
               <li key={index} className="flex items-start gap-3">
                 <span
                   aria-hidden
-                  className="flex size-6 shrink-0 items-center justify-center rounded-full border border-primary text-caption font-semibold text-brand-foreground tabular-nums"
+                  className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-caption font-semibold text-brand-subtle-foreground tabular-nums"
                 >
                   {index + 1}
                 </span>
@@ -58,7 +58,7 @@ export function UploadGuideSheet({
             ))}
           </ol>
           {card.fileName || card.maxCount ? (
-            <ul className="flex flex-col gap-1 rounded-md border border-neutral-stroke2 p-3 text-caption text-neutral-fg2">
+            <ul className="flex flex-col gap-1 rounded-md bg-neutral-bg3 p-3 text-caption text-neutral-fg2">
               {card.fileName ? <li className="font-mono">{t("guide.file", { fileName: card.fileName })}</li> : null}
               {card.maxCount ? <li>{t("facts.maxCount", { count: card.maxCount })}</li> : null}
             </ul>
@@ -67,7 +67,7 @@ export function UploadGuideSheet({
         </DrawerBody>
         <DrawerFooter>
           <DrawerClose asChild>
-            <Button type="button" variant="outline" className="min-h-11 md:min-h-8">
+            <Button type="button" variant="secondary">
               {t("guide.close")}
             </Button>
           </DrawerClose>

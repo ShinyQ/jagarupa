@@ -5,7 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
-import { Play } from "lucide-react";
+import { FlaskConical, Play } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,7 +18,7 @@ const DURATIONS = [30, 60, 300, 600] as const;
 const INTERVAL_SECONDS = 5;
 const NOTE_MAX = 200;
 
-/** Starts a self-test run and opens its timeline (US3). */
+/** Starts a self-test run and opens its timeline (US3). A quiet secondary card on the home. */
 export function SelfTestLauncher({ canStart }: { canStart: boolean }) {
   const t = useTranslations("runs.launcher");
   const te = useTranslations("errors");
@@ -53,16 +53,21 @@ export function SelfTestLauncher({ canStart }: { canStart: boolean }) {
   }
 
   const fieldClass =
-    "min-h-11 w-full rounded-sm border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong disabled:bg-neutral-bg3";
+    "min-h-11 w-full rounded-md border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong disabled:bg-neutral-bg3";
 
   return (
-    <Card className="p-4 sm:p-5">
-      <h2 className="text-subtitle font-semibold text-neutral-fg1">
-        {t("title")}
-      </h2>
-      <p className="mt-1 text-body text-neutral-fg2">{t("description")}</p>
-      <form onSubmit={submit} className="mt-4 flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
+    <Card className="h-full p-4 sm:p-5">
+      <div className="flex items-start gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-neutral-bg3 text-neutral-fg2">
+          <FlaskConical aria-hidden strokeWidth={1.75} className="size-5" />
+        </span>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h2 className="text-subtitle font-semibold text-neutral-fg1">{t("title")}</h2>
+          <p className="text-caption text-neutral-fg2">{t("description")}</p>
+        </div>
+      </div>
+      <form onSubmit={submit} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-1">
           <label
             htmlFor={`${ids}-duration`}
             className="text-body font-semibold text-neutral-fg1"
@@ -83,7 +88,7 @@ export function SelfTestLauncher({ canStart }: { canStart: boolean }) {
             ))}
           </select>
         </div>
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
           <label
             htmlFor={`${ids}-note`}
             className="text-body font-semibold text-neutral-fg1"
@@ -102,19 +107,18 @@ export function SelfTestLauncher({ canStart }: { canStart: boolean }) {
           />
         </div>
         {error ? (
-          <MessageBar intent="error" layout="multiline" role="alert">
+          <MessageBar className="sm:col-span-2" intent="error" layout="multiline" role="alert">
             {localizeError(te, error)}
           </MessageBar>
         ) : null}
         {!canStart ? (
-          <MessageBar intent="info">{t("noPermission")}</MessageBar>
+          <MessageBar className="sm:col-span-2" intent="info">{t("noPermission")}</MessageBar>
         ) : null}
         <Button
           type="submit"
-          variant="primary"
-          size="lg"
+          variant="secondary"
           disabled={!canStart || pending}
-          className="min-h-11 w-full sm:w-auto sm:self-start"
+          className="w-full sm:col-span-2 sm:w-auto sm:justify-self-start"
         >
           <Play aria-hidden />
           {pending ? t("starting") : t("start")}
