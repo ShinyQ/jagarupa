@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import type { SkuCluster } from "@/lib/actions/library/library.types";
-import { STUDIO_HREF } from "@/lib/nav/seller-menu";
+import { studioProductHref } from "@/lib/nav/seller-menu";
 import { cn } from "@/lib/utils";
 
 import { AssetThumb } from "./asset-thumb";
@@ -36,7 +36,7 @@ export function ProductTile({
         />
         {showPromo ? (
           <Link
-            href={STUDIO_HREF}
+            href={studioProductHref(product.id)}
             aria-label={t("product.makePromoFor", { name: product.name })}
             className="absolute bottom-2 left-2 z-10 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-neutral-stroke2 bg-card px-3.5 text-caption font-semibold text-neutral-fg1 outline-hidden focus-ring transition-colors duration-150 ease-jr hover:border-transparent hover:bg-clay-500 hover:text-white active:bg-clay-600 motion-reduce:transition-none"
           >

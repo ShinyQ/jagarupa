@@ -173,3 +173,37 @@ async def test_library_ingest_and_other_kinds(campaign_env):
     assert f"library/{asset.id}/thumb.webp" in items[ingest]["heroThumbUrl"]
     assert items[ingest]["title"] is None and items[ingest]["verdictStatus"] is None
     assert all(items[probe][k] is None for k in SUMMARY)
+
+
+async def test_title_falls_back_to_brand_snapshot_when_cluster_is_gone(campaign_env):
+    # After a library reset the SKU cluster is deleted; the run keeps its product name from the
+    # brand snapshot frozen on the run. A snapshot of another run is never used.
+    ctx = campaign_env.ctx(TENANT_A)
+    brief = {**campaign_env.brief(TENANT_A), "productSkuClusterId": "sku-gone"}
+    run_id = await bare_run(campaign_env, TENANT_A, "campaign", brief)
+    other_id = await bare_run(campaign_env, TENANT_A, "campaign", brief)
+    for rid, name in ((run_id, "Nastar Lebaran"), (other_id, "Other Product")):
+        snap_id = new_id("brand_snapshot")
+        await campaign_env.repo.put_doc(
+            ctx,
+            {
+                "id": snap_id,
+                "type": "campaign_brand_snapshot",
+                "runId": rid,
+                "product": {"name": name},
+                "createdAt": iso(),
+            },
+        )
+        run = await campaign_env.env.runs.get(ctx, rid)
+        stale = snap_id if rid == run_id else None
+        run.campaign = {**(run.campaign or {}), "brandSnapshotId": stale or snap_id}
+        await campaign_env.env.runs.update(ctx, run)
+    # Point the second run at the first run's snapshot: the run check must reject it.
+    first = await campaign_env.env.runs.get(ctx, run_id)
+    second = await campaign_env.env.runs.get(ctx, other_id)
+    second.campaign = {**second.campaign, "brandSnapshotId": first.campaign["brandSnapshotId"]}
+    await campaign_env.env.runs.update(ctx, second)
+
+    items = await list_items(campaign_env)
+    assert items[run_id]["title"] == "Nastar Lebaran"
+    assert items[other_id]["title"] is None

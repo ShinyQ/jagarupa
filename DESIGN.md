@@ -31,6 +31,10 @@ colors:
   dark-canvas: "#171311"
   dark-surface: "#211B18"
   dark-ink: "#F3EBE4"
+  dark-ink-soft: "#D9CEC5"
+  dark-muted: "#A89A90"
+  dark-raised: "#2B2420"
+  clay-light-hover: "#EC9373"
   chart-amber: "#B7791F"
   chart-blue: "#4F7CA8"
   chart-olive: "#7A8B3A"
@@ -73,6 +77,11 @@ typography:
     fontSize: "0.75rem"
     fontWeight: 500
     lineHeight: "1rem"
+  badge-count:
+    fontFamily: "Onest, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.625rem"
+    fontWeight: 700
+    lineHeight: "1"
   mono:
     fontFamily: "JetBrains Mono, ui-monospace, Cascadia Code, Consolas, monospace"
     fontSize: "0.8125rem"

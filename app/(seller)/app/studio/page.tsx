@@ -22,6 +22,7 @@ import { getLibraryAsset } from "@/lib/actions/library/assets.actions";
 import { getPlannerCalendar } from "@/lib/actions/planner/get-calendar";
 import { listSkuClusters } from "@/lib/actions/library/skus.actions";
 import { RUN_ID_PATTERN } from "@/lib/actions/runs/runs.types";
+import { LIBRARY_SKU_ID_PATTERN } from "@/lib/actions/library/library.types";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { PLANNER_HREF, STUDIO_REPLAYS_HREF } from "@/lib/nav/seller-menu";
 import { revisionChipLabelKey } from "@/lib/approval/revision-chips";
@@ -128,6 +129,9 @@ export default async function StudioPage({
   const styleRef = rawStyleRef && ASSET_ID_PATTERN.test(rawStyleRef) ? rawStyleRef : null;
   const rawRevision = typeof params.revisionOf === "string" ? params.revisionOf : null;
   const revisionOf = rawRevision && APPROVAL_ID_PATTERN.test(rawRevision) ? rawRevision : null;
+  // Library "Make promo" (017): preselect that product on a fresh brief.
+  const rawSku = typeof params.sku === "string" ? params.sku : null;
+  const initialProductSku = rawSku && LIBRARY_SKU_ID_PATTERN.test(rawSku) ? rawSku : null;
   const t = await getTranslations("studio");
   const tPlanner = await getTranslations("planner.entry");
   const tAll = await getTranslations();
@@ -300,6 +304,7 @@ export default async function StudioPage({
         revisionOf={revision ? revisionOf : null}
         canStart={canStart}
         styleRefs={styleRefs}
+        initialProductSku={initialProductSku}
       />
     </PageContainer>
   );

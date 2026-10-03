@@ -14,7 +14,7 @@ import { listLibraryAssets } from "@/lib/actions/library/assets.actions";
 import { LIBRARY_SKU_ID_PATTERN } from "@/lib/actions/library/library.types";
 import { listSkuClusters } from "@/lib/actions/library/skus.actions";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
-import { STUDIO_HREF } from "@/lib/nav/seller-menu";
+import { studioProductHref } from "@/lib/nav/seller-menu";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata() {
@@ -78,7 +78,7 @@ export default async function LibraryProductPage({
         title={product.name}
         actions={
           <Link
-            href={STUDIO_HREF}
+            href={studioProductHref(skuId)}
             className={cn(
               buttonVariants({ variant: "primary", size: "lg" }),
               "w-full sm:w-auto",

@@ -76,6 +76,12 @@ export type BriefFormProps = {
    * the list ranks the occasion chips.
    */
   upcomingOccasions?: string[];
+  /**
+   * 017: product picked elsewhere (Library "Make promo", `?sku=`). Applied to a
+   * fresh brief only when the Studio offers that product; the wizard then opens
+   * on step 2.
+   */
+  initialProductSku?: string | null;
 };
 
 export type FieldErrors = Partial<Record<FieldErrorKey, string>>;
@@ -95,6 +101,7 @@ export function useBriefForm(
     styleRefs = null,
     revisionOf = null,
     upcomingOccasions = [],
+    initialProductSku = null,
   }: BriefFormProps,
   onFieldError?: (field: string, path: string | null) => void,
 ) {
@@ -108,8 +115,15 @@ export function useBriefForm(
       !!next &&
       options.fields.visible.includes("occasion") &&
       options.occasions.some((o) => o.id === next);
+    const pickedSku =
+      !initialBrief &&
+      !!initialProductSku &&
+      options.products.some((p) => p.skuClusterId === initialProductSku)
+        ? initialProductSku
+        : null;
     return {
       ...initial,
+      ...(pickedSku ? { productSkuClusterId: pickedSku } : {}),
       ...(suggest ? { occasion: next as BriefFormState["occasion"] } : {}),
       channels: defaultChannels(initial.channels, options.channels),
     };
@@ -401,9 +415,19 @@ export function useBriefForm(
   }
 
   /** Step a prefilled brief opens on (restore, revision or style reference). */
+  const productPicked =
+    !!initialProductSku && state.productSkuClusterId === initialProductSku;
   const prefilled =
+    initialBrief !== null ||
+    (styleRefs?.initialPins.length ?? 0) > 0 ||
+    productPicked;
+  const restoredOrPinned =
     initialBrief !== null || (styleRefs?.initialPins.length ?? 0) > 0;
-  const initialStep = defaultBriefStep(prefilled, state, errorCodes);
+  // A product picked elsewhere still needs the promo choices: open on step 2.
+  const initialStep =
+    productPicked && !restoredOrPinned
+      ? (Math.min(2, defaultBriefStep(true, state, errorCodes)) as BriefStep)
+      : defaultBriefStep(prefilled, state, errorCodes);
 
   return {
     options,

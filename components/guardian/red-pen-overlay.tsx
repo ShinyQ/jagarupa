@@ -32,7 +32,7 @@ function contentBox(img: HTMLImageElement): Box | null {
   };
 }
 
-/** Tracks the rendered image box of the sibling `<img>` across resizes and orientation changes. */
+/** Tracks the rendered box of the sibling image element across resizes and orientation changes. */
 function useImageBox() {
   const ref = useRef<HTMLDivElement | null>(null);
   const [box, setBox] = useState<Box | null>(null);

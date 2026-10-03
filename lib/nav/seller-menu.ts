@@ -17,6 +17,11 @@ export function studioRunHref(runId: string): string {
   return `${STUDIO_HREF}/runs/${encodeURIComponent(runId)}`;
 }
 
+/** Studio brief with a product preselected (Library "Make promo", 017). */
+export function studioProductHref(skuClusterId: string): string {
+  return `${STUDIO_HREF}?sku=${encodeURIComponent(skuClusterId)}`;
+}
+
 /** Studio brief form prefilled from a finished run (FR-007). */
 export function studioRestoreHref(runId: string): string {
   return `${STUDIO_HREF}?fromRunId=${encodeURIComponent(runId)}`;

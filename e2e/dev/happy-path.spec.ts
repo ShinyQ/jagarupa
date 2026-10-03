@@ -34,9 +34,11 @@ test("demo seller signs in and a self-test run succeeds", async ({ page }) => {
   await expect(page).toHaveURL(/\/app\/?$/);
 
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+  // Home hub (017): the shop name is the eyebrow of the clay block, the h1 greets the user.
+  await expect(page.getByRole("region", { name: /^hi,/i })).toContainText(
     DEMO_TENANT_NAME,
   );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Hi, /);
 
   await page
     .getByLabel(en.runs.launcher.duration)

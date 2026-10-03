@@ -1,12 +1,13 @@
 /*
- * JagaRupa service worker (research R14). Caches only the offline page and the
- * app icons. Navigations are network-first with the offline page as fallback;
+ * JagaRupa service worker (research R14). Caches only the offline page, its demo
+ * photo and the app icons. Navigations are network-first with the offline page as fallback;
  * api data and other requests are never cached.
  */
-const CACHE = "jr-shell-v1";
+const CACHE = "jr-shell-v2";
 const OFFLINE_URL = "/offline";
 const PRECACHE = [
   OFFLINE_URL,
+  "/login/demo-1.webp",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/maskable-512.png",

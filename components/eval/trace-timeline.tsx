@@ -180,7 +180,7 @@ export function TraceTimeline({ spans }: { spans: TraceSpan[] }) {
                   {ATTRS.filter((a) => span.attributes[a.key] !== undefined && span.attributes[a.key] !== "").map((a) => (
                     <span
                       key={a.key}
-                      className="inline-flex h-5 items-center rounded-sm bg-neutral-bg3 px-1.5 font-mono text-[11px] leading-4 whitespace-nowrap text-neutral-fg2"
+                      className="inline-flex h-5 items-center rounded-sm bg-neutral-bg3 px-1.5 font-mono text-caption whitespace-nowrap text-neutral-fg2"
                     >
                       {t(`attr.${a.label}`, { value: format(a.key, span.attributes[a.key]) })}
                     </span>

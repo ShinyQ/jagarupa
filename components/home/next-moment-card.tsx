@@ -7,7 +7,7 @@ import { ArrowRight, CalendarDays } from "lucide-react";
 import { PlannerEntryCard } from "@/components/planner/planner-entry-card";
 import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import { getPlannerCalendar } from "@/lib/actions/planner/get-calendar";
-import { PLANNER_HREF, STUDIO_HREF } from "@/lib/nav/seller-menu";
+import { PLANNER_HREF, STUDIO_HREF, studioProductHref } from "@/lib/nav/seller-menu";
 import { daysBetween, monthOf, occurrenceName } from "@/lib/planner/format";
 import { plannerToday } from "@/lib/planner/page-data";
 import type { Occurrence } from "@/lib/types/planner";
@@ -92,7 +92,7 @@ export async function NextMomentCard({ className }: { className?: string }) {
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Link
-          href={STUDIO_HREF}
+          href={product ? studioProductHref(product.id) : STUDIO_HREF}
           className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-md bg-white px-5 text-subtitle font-semibold text-teal-700 outline-hidden transition-colors duration-150 ease-jr hover:bg-white/90 active:bg-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none sm:flex-none"
         >
           {t("make")}

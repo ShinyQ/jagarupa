@@ -117,6 +117,8 @@ class RunSummaries:
             outcome = None
         thumb = await self._candidate_thumb(ctx, run, source, block, result)
         title = await title_task if title_task is not None else None
+        if title is None:
+            title = await self._snapshot_product_name(ctx, source, block)
         return {
             "heroThumbUrl": thumb,
             "title": title,
@@ -124,6 +126,21 @@ class RunSummaries:
             "channels": _channels(brief.get("channels")),
             "verdictStatus": verdict_status(run, outcome),
         }
+
+    async def _snapshot_product_name(
+        self, ctx: TenantContext, run_id: str, block: dict[str, Any]
+    ) -> str | None:
+        """Product name frozen in the run's brand snapshot: keeps the title when the SKU cluster
+        was later removed or merged (for example after a library reset)."""
+        snapshot_id = _str_or_none(block.get("brandSnapshotId"))
+        if not snapshot_id:
+            return None
+        # get_doc reads inside the caller's tenant partition; the run check guards stale ids.
+        snap = await self.campaign_deps.repo.get_doc(ctx, snapshot_id, "campaign_brand_snapshot")
+        if not snap or snap.get("runId") not in (None, run_id):
+            return None
+        product = snap.get("product") if isinstance(snap.get("product"), dict) else {}
+        return _str_or_none(product.get("name"))
 
     def _product_name(
         self, ctx: TenantContext, sku: str, names: dict[str, asyncio.Task[str | None]]

@@ -59,7 +59,7 @@ const css = `
   :root { color-scheme: light dark; }
   .ge-body {
     margin: 0; min-height: 100dvh; display: flex; flex-direction: column; box-sizing: border-box;
-    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    font-family: Onest, ui-sans-serif, system-ui, sans-serif;
     font-size: 15px; line-height: 22px; background: #ffffff; color: #1f1a17;
   }
   .ge-panel {
@@ -67,10 +67,10 @@ const css = `
     padding: 20px 20px 24px; background: #c8502d; color: #ffffff;
   }
   .ge-lockup { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
-  .ge-lockup svg { width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px; outline: 1px solid rgba(255, 255, 255, 0.24); }
+  .ge-lockup svg { width: 32px; height: 32px; flex-shrink: 0; border-radius: 12px; outline: 1px solid rgba(255, 255, 255, 0.24); }
   .ge-row { display: flex; align-items: center; gap: 20px; }
   .ge-msg { flex: 1; min-width: 0; margin: 0; font-size: 24px; line-height: 28px; font-weight: 800; letter-spacing: -0.015em; overflow-wrap: anywhere; }
-  .ge-tile { position: relative; flex-shrink: 0; width: 96px; aspect-ratio: 4 / 5; border-radius: 8px; overflow: hidden; background: #9a3a1a; }
+  .ge-tile { position: relative; flex-shrink: 0; width: 96px; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: #9a3a1a; }
   .ge-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .ge-tag {
     position: absolute; top: 6px; left: 6px; padding: 2px 8px; border-radius: 999px;
@@ -103,7 +103,7 @@ const css = `
   }
   @media (prefers-color-scheme: dark) {
     .ge-body { background: #211b18; color: #f3ebe4; }
-    .ge-desc { color: #d9cec6; }
+    .ge-desc { color: #d9cec5; }
     .ge-ref { color: #a89a90; }
     .ge-btn:focus-visible { outline-color: #e57a55; }
     .ge-primary { background: #e57a55; color: #1f1a17; }

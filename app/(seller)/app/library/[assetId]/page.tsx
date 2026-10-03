@@ -39,7 +39,7 @@ import { listSkuClusters } from "@/lib/actions/library/skus.actions";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { formatDateTime } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
-import { STUDIO_HREF } from "@/lib/nav/seller-menu";
+import { STUDIO_HREF, studioProductHref } from "@/lib/nav/seller-menu";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata() {
@@ -251,7 +251,7 @@ export default async function LibraryAssetPage({
 
             {canPromo ? (
               <Link
-                href={STUDIO_HREF}
+                href={asset.skuClusterId ? studioProductHref(asset.skuClusterId) : STUDIO_HREF}
                 className={cn(
                   buttonVariants({ variant: "primary", size: "lg" }),
                   "w-full",
