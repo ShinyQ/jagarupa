@@ -66,6 +66,7 @@
 | U2 | Glassmorphism panels, gradient blobs, sparkle icons for "AI" | Community anti-slop guides (prg.sh, theadpharm) **UNVERIFIED** as research, widely observed |
 | U3 | Identical rounded card grids (three features, three pricing tiers) | Anthropic blog lists "predictable layouts and component patterns", "cookie-cutter design" |
 | U4 | Placeholder stock or AI illustrations instead of real product imagery | Our reasoning: in a tool that promises "not slop", AI-looking chrome undermines trust |
+| U5 | Warm cream ground with a high-contrast serif display and a terracotta accent; near-black with one neon accent; broadsheet hairlines with tracked mono labels | Impeccable design calibration (2026): the looks AI-generated UIs converge on when the brief leaves the aesthetic free. JagaRupa (spec 017) keeps terracotta but uses white work surfaces, clay and teal as whole color blocks and a grotesk display, never cream plus serif |
 
 ## 2. Prevention techniques mapped to the pipeline
 

@@ -39,3 +39,6 @@ services/api/*.egg-info/
 .pytest_cache/
 .ruff_cache/
 __pycache__/
+
+# Brainstorming companion artifacts
+.superpowers/
