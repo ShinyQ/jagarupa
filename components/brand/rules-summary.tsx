@@ -6,6 +6,7 @@ import { ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import type { Rubric, RulesPackRef } from "@/lib/actions/brand/brand.types";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const DEFAULT_PASS = 75;
 const DEFAULT_LOOPS = 2;
@@ -43,7 +44,7 @@ export function RulesSummary({
                 <li key={gate.id} className="flex items-start gap-2 text-body text-neutral-fg2">
                   <ShieldCheck
                     aria-hidden
-                    strokeWidth={1.75}
+                    strokeWidth={ICON_STROKE}
                     className="mt-0.5 size-4 shrink-0 text-status-success-fg"
                   />
                   <span>{t.has(key) ? t(key) : t("gateFallback", { id: gate.id })}</span>

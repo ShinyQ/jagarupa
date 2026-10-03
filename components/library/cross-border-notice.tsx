@@ -2,6 +2,7 @@ import { Globe } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * Short cross-border processing notice on upload screens (FR-044), with the
@@ -19,7 +20,7 @@ export function CrossBorderNotice({ className }: { className?: string }) {
       <p className="flex items-start gap-2">
         <Globe
           aria-hidden
-          strokeWidth={1.75}
+          strokeWidth={ICON_STROKE}
           className="mt-0.5 size-4 shrink-0 text-status-info-fg"
         />
         <span>

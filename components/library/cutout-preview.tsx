@@ -9,6 +9,7 @@ import type {
 import { cn } from "@/lib/utils";
 
 import { Checkerboard } from "./asset-thumb";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const STATUS_COLOR: Record<CutoutStatus, BadgeColor> = {
   none: "neutral",
@@ -42,7 +43,7 @@ export function CutoutPreview({
     <div className={cn("flex flex-col gap-3", className)}>
       <div className="flex flex-wrap items-center gap-2">
         <Badge appearance="tint" color={STATUS_COLOR[status]}>
-          <Scissors aria-hidden strokeWidth={1.75} className="size-3.5" />
+          <Scissors aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
           {t(`status.${status}`)}
         </Badge>
         {ratio !== null ? (

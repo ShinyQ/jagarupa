@@ -12,6 +12,7 @@ import { brandFont } from "@/lib/brand/fonts";
 import { cn } from "@/lib/utils";
 
 import { paletteExtremes } from "./palette-utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Brand board tiles: the logo on white and on clay first, then the kit's own dark and light. */
 const VARIANTS = [
@@ -70,7 +71,7 @@ export function LogoSection({
         </div>
         <p className="flex flex-wrap items-center gap-2 text-caption text-neutral-fg2">
           <Badge appearance="tint" color="neutral" size="sm">
-            <Type aria-hidden strokeWidth={1.75} className="size-3" />
+            <Type aria-hidden strokeWidth={ICON_STROKE} className="size-3" />
             {t("wordmark")}
           </Badge>
           {t("wordmarkHint")}

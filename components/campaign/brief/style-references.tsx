@@ -17,6 +17,7 @@ import {
   type StyleMemoryPreview,
   type StyleRefSource,
 } from "@/lib/types/campaign-library";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const PREVIEW_DEBOUNCE_MS = 400;
 
@@ -62,7 +63,7 @@ function RefThumb({
             aria-label={t("unavailable")}
             className="flex size-full items-center justify-center text-neutral-fg3"
           >
-            <ImageIcon aria-hidden strokeWidth={1.5} className="size-5" />
+            <ImageIcon aria-hidden strokeWidth={ICON_STROKE} className="size-5" />
           </span>
         )}
         {onRemove ? (
@@ -73,7 +74,7 @@ function RefThumb({
             className="absolute top-0 right-0 inline-flex size-11 items-center justify-center text-neutral-fg1 outline-hidden focus-ring"
           >
             <span className="inline-flex size-7 items-center justify-center rounded-sm border border-border-strong bg-card hover:bg-subtle-hover active:bg-subtle-pressed">
-              <X aria-hidden strokeWidth={1.5} className="size-4" />
+              <X aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
             </span>
           </button>
         ) : null}
@@ -235,7 +236,7 @@ export function StyleReferences({
           href={CAMPAIGNS_HREF}
           className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-sm text-body text-brand-foreground outline-hidden focus-ring hover:underline"
         >
-          <GalleryVerticalEnd aria-hidden strokeWidth={1.5} className="size-4" />
+          <GalleryVerticalEnd aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
           {t("browse")}
         </Link>
       ) : null}

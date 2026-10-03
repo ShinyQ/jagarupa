@@ -8,6 +8,7 @@ import { ImageIcon } from "lucide-react";
 
 import { getAssetLink } from "@/lib/actions/listing-pack/listing-pack.actions";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Refresh a read link this long before it expires (links live 15 minutes). */
 const EXPIRY_MARGIN_MS = 60_000;
@@ -113,7 +114,7 @@ export function PackPreview({
           aria-label={t("previewUnavailable")}
           className="flex size-full flex-col items-center justify-center gap-1 p-2 text-neutral-fg3"
         >
-          <ImageIcon aria-hidden strokeWidth={1.75} className="size-6" />
+          <ImageIcon aria-hidden strokeWidth={ICON_STROKE} className="size-6" />
           <span className="text-center text-caption">{t("previewUnavailable")}</span>
         </div>
       )}

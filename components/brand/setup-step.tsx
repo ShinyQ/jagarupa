@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 /** One numbered step card of the kit setup (Studio stepper grammar, spec 017). */
 export function SetupStep({
@@ -37,7 +38,7 @@ export function SetupStep({
               : "bg-neutral-bg3 text-neutral-fg2",
           )}
         >
-          {done ? <Check strokeWidth={2.25} className="size-4" /> : step}
+          {done ? <Check strokeWidth={ICON_STROKE_BOLD} className="size-4" /> : step}
         </span>
         <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <div className="min-w-0">

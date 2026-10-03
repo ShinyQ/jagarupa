@@ -29,6 +29,7 @@ import { PLANNER_LIMITS } from "@/lib/types/planner";
 import type { Occurrence } from "@/lib/types/planner";
 
 import { usePlannerText } from "./use-planner-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Bottom sheet on phones, side sheet from `md` (research R16). */
 export const SHEET_CLASSES =
@@ -75,7 +76,7 @@ function OccurrenceDetail({
         <dd className="text-neutral-fg1">
           {occurrence.dateStatus === "unset" || !occurrence.date ? (
             <span className="inline-flex items-center gap-1 text-status-warning-fg">
-              <CircleDashed aria-hidden className="size-4" strokeWidth={1.75} />
+              <CircleDashed aria-hidden className="size-4" strokeWidth={ICON_STROKE} />
               {t("calendar.unset")}
             </span>
           ) : (
@@ -121,7 +122,7 @@ function OccurrenceDetail({
       {hint ? <p className="text-body text-neutral-fg2">{hint}</p> : null}
       {occurrence.dateStatus === "unverified" && occurrence.sourceNote ? (
         <p className="flex items-start gap-1.5 text-caption text-neutral-fg3">
-          <Info aria-hidden strokeWidth={1.75} className="mt-0.5 size-3.5 shrink-0" />
+          <Info aria-hidden strokeWidth={ICON_STROKE} className="mt-0.5 size-3.5 shrink-0" />
           {t("sheet.unverifiedNote")}
         </p>
       ) : null}

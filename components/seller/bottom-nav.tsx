@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 
 import { isSellerNavActive, SELLER_MENU } from "@/lib/nav/seller-menu";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 /**
  * Mobile bottom navigation (FR-028, spec 017), hidden from md up: five slots
@@ -40,7 +41,7 @@ export function BottomNav() {
                       active && "bg-primary-pressed",
                     )}
                   >
-                    <Icon aria-hidden strokeWidth={2.25} className="size-6" />
+                    <Icon aria-hidden strokeWidth={ICON_STROKE_BOLD} className="size-6" />
                   </span>
                   <span
                     className={cn(
@@ -76,7 +77,7 @@ export function BottomNav() {
                 >
                   <Icon
                     aria-hidden
-                    strokeWidth={1.75}
+                    strokeWidth={ICON_STROKE}
                     className="size-[22px]"
                   />
                 </span>

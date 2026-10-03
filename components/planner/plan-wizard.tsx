@@ -26,6 +26,7 @@ import { ActionBar } from "./action-bar";
 import { type LookChoice, SeriesLookCard } from "./series-look-card";
 import { usePlannerText } from "./use-planner-text";
 import { WIZARD_STEPS, type WizardStep, WizardSteps } from "./wizard-steps";
+import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 // The review step loads on demand to keep the seller first-load JS budget (FR-032).
 const PlanReview = dynamic(() => import("./plan-review").then((m) => m.PlanReview));
@@ -83,12 +84,12 @@ function ProductMultiPicker({
                 />
               ) : (
                 <span className="flex size-full items-center justify-center text-neutral-fg3">
-                  <ImageIcon aria-hidden strokeWidth={1.75} className="size-6" />
+                  <ImageIcon aria-hidden strokeWidth={ICON_STROKE} className="size-6" />
                 </span>
               )}
               {checked ? (
                 <span className="absolute top-2 right-2 flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                  <Check aria-hidden strokeWidth={2.5} className="size-4" />
+                  <Check aria-hidden strokeWidth={ICON_STROKE_BOLD} className="size-4" />
                 </span>
               ) : null}
             </span>
@@ -96,12 +97,12 @@ function ProductMultiPicker({
               <span className="line-clamp-2 text-body font-semibold text-neutral-fg1">{product.name}</span>
               {product.cutoutReady ? (
                 <span className="inline-flex items-center gap-1 text-caption text-status-success-fg">
-                  <CheckCircle2 aria-hidden strokeWidth={1.75} className="size-3.5" />
+                  <CheckCircle2 aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
                   {root("studio.product.ready")}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 text-caption text-status-warning-fg">
-                  <TriangleAlert aria-hidden strokeWidth={1.75} className="size-3.5" />
+                  <TriangleAlert aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
                   {root(`studio.product.notReady.${product.notReadyReason ?? "cutout_missing"}`)}
                 </span>
               )}
@@ -159,7 +160,7 @@ function MomentPicker({
                   checked ? "border-primary bg-primary text-primary-foreground" : "border-neutral-stroke1 bg-card",
                 )}
               >
-                {checked ? <Check strokeWidth={2.5} className="size-4" /> : null}
+                {checked ? <Check strokeWidth={ICON_STROKE_BOLD} className="size-4" /> : null}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-body font-semibold text-neutral-fg1">{momentName(occurrence)}</span>

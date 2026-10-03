@@ -31,6 +31,7 @@ import {
   toSearchParams,
 } from "@/lib/library/filters";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("library");
@@ -140,7 +141,7 @@ export default async function LibraryPage({
             <div className="relative min-w-0 flex-1">
               <Search
                 aria-hidden
-                strokeWidth={1.75}
+                strokeWidth={ICON_STROKE}
                 className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-neutral-fg3"
               />
               <input

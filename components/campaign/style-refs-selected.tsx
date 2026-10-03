@@ -16,6 +16,7 @@ import {
   type StyleRefsSelectedData,
 } from "@/lib/types/campaign";
 import { CAMPAIGN_ID_PATTERN } from "@/lib/types/campaign-library";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const SOURCE_TAG: Record<StyleRefSelectedSource, "brand" | "teal" | "neutral"> = {
   pinned: "brand",
@@ -59,7 +60,7 @@ function StyleRefThumb({ assetId, alt }: { assetId: string; alt: string }) {
           aria-label={t("unavailable")}
           className="flex size-full items-center justify-center text-neutral-fg3"
         >
-          <ImageOff aria-hidden strokeWidth={1.5} className="size-5" />
+          <ImageOff aria-hidden strokeWidth={ICON_STROKE} className="size-5" />
         </span>
       ) : null}
     </div>

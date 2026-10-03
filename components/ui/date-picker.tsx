@@ -4,6 +4,7 @@ import { Calendar } from "lucide-react";
 
 import { inputClassName } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa date picker: the shared 44px input surface with a trailing
@@ -25,7 +26,7 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
       />
       <Calendar
         aria-hidden
-        strokeWidth={1.75}
+        strokeWidth={ICON_STROKE}
         className="pointer-events-none absolute top-1/2 right-3 size-[18px] -translate-y-1/2 text-neutral-fg3"
       />
     </div>

@@ -6,6 +6,7 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronRight, Circle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa menu: solid popover surface, 1px strong line, 12px radius, pure
@@ -41,7 +42,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
     {...props}
   >
     {children}
-    <ChevronRight className="ml-auto size-4" strokeWidth={1.75} />
+    <ChevronRight className="ml-auto size-4" strokeWidth={ICON_STROKE} />
   </DropdownMenuPrimitive.SubTrigger>
 ));
 DropdownMenuSubTrigger.displayName =
@@ -116,7 +117,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   >
     <span className="absolute left-2.5 flex size-4 items-center justify-center">
       <DropdownMenuPrimitive.ItemIndicator>
-        <Check className="size-4 text-brand-foreground" strokeWidth={2} />
+        <Check className="size-4 text-brand-foreground" strokeWidth={ICON_STROKE_BOLD} />
       </DropdownMenuPrimitive.ItemIndicator>
     </span>
     {children}

@@ -11,6 +11,7 @@ import { AdviceLabel } from "./advice-label";
 import { AskRulesButton } from "./playbook-ask-provider";
 import { PlaybookCitationChip } from "./playbook-citation-chip";
 import { useRulesText } from "./use-rules-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export const SEVERITY_SURFACE: Record<RuleSeverity, string> = {
   BLOCKER: "border-status-danger-border bg-status-danger-bg",
@@ -190,7 +191,7 @@ export function FindingCard({
         <div className="flex flex-wrap items-center gap-1 text-caption text-neutral-fg2">
           <BookOpen
             aria-hidden
-            strokeWidth={1.75}
+            strokeWidth={ICON_STROKE}
             className="size-4 text-brand-foreground"
           />
           <span>{t("finding.playbook")}</span>
@@ -208,7 +209,7 @@ export function FindingCard({
         <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-md focus-ring hover:text-neutral-fg1 [&::-webkit-details-marker]:hidden">
           <ChevronRight
             aria-hidden
-            strokeWidth={1.75}
+            strokeWidth={ICON_STROKE}
             className="size-4 transition-transform duration-150 ease-jr group-open:rotate-90 motion-reduce:transition-none"
           />
           {t("finding.source")}

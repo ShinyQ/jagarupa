@@ -16,6 +16,7 @@ import type { EvalTile as EvalTileData } from "@/lib/types/health";
 import { cn } from "@/lib/utils";
 
 import { BreakdownList } from "./info-card";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Below this lower bound the A/B win rate is not yet significant. */
 const SIGNIFICANCE_FLOOR = 0.5;
@@ -163,7 +164,7 @@ export function EvalTile({
             className="inline-flex min-h-11 items-center gap-1 rounded-sm text-body text-brand-foreground outline-hidden focus-ring hover:underline"
           >
             {t("report")}
-            <ExternalLink aria-hidden strokeWidth={1.75} className="size-4" />
+            <ExternalLink aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
           </a>
         ) : null}
       </div>
@@ -255,7 +256,7 @@ function MetMarker({ met }: { met: boolean | null }) {
         met ? "text-status-success-fg" : "text-status-danger-fg",
       )}
     >
-      <Icon aria-hidden strokeWidth={1.75} className="size-3.5" />
+      <Icon aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
       {met ? t("targetMet") : t("targetNotMet")}
     </span>
   );

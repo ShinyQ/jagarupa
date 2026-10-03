@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const TIPS = ["angles", "light", "brand"] as const;
 
@@ -23,7 +24,7 @@ export function LibraryEmptyState({ canUpload }: { canUpload: boolean }) {
         aria-hidden
         className="flex size-16 items-center justify-center rounded-lg bg-clay-500 text-white [&_svg]:size-8"
       >
-        <ImagePlus strokeWidth={1.75} />
+        <ImagePlus strokeWidth={ICON_STROKE} />
       </span>
       <div className="flex max-w-xl flex-col gap-2">
         <h2 id="library-empty-title" className="text-title2 text-neutral-fg1">

@@ -28,6 +28,7 @@ import { SETTINGS_MENU } from "@/lib/nav/settings-menu";
 
 import { type AccountMenuProps, AccountMenuTrigger } from "./account-menu";
 import { ShopAvatar } from "./shop-avatar";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export type AccountMenuPanelProps = AccountMenuProps & {
   defaultOpen?: boolean;
@@ -109,7 +110,7 @@ export function AccountMenuPanel({
               href={ACCOUNT_HREF}
               aria-current={pathname === ACCOUNT_HREF ? "page" : undefined}
             >
-              <UserRound aria-hidden strokeWidth={1.75} />
+              <UserRound aria-hidden strokeWidth={ICON_STROKE} />
               {t("nav.account")}
             </Link>
           </DropdownMenuItem>
@@ -119,7 +120,7 @@ export function AccountMenuPanel({
                 href={item.href}
                 aria-current={pathname === item.href ? "page" : undefined}
               >
-                <item.icon aria-hidden strokeWidth={1.75} />
+                <item.icon aria-hidden strokeWidth={ICON_STROKE} />
                 {tAccount(item.labelKey)}
               </Link>
             </DropdownMenuItem>
@@ -127,7 +128,7 @@ export function AccountMenuPanel({
           {showOps ? (
             <DropdownMenuItem asChild className={itemClass}>
               <Link href={OPS_EVAL_HREF}>
-                <OPS_ACCOUNT_ICON aria-hidden strokeWidth={1.75} />
+                <OPS_ACCOUNT_ICON aria-hidden strokeWidth={ICON_STROKE} />
                 {tEval("accountLink")}
               </Link>
             </DropdownMenuItem>
@@ -156,9 +157,9 @@ export function AccountMenuPanel({
             onSelect={() => applyTheme(isDark ? "light" : "dark")}
           >
             {isDark ? (
-              <Sun aria-hidden strokeWidth={1.75} />
+              <Sun aria-hidden strokeWidth={ICON_STROKE} />
             ) : (
-              <Moon aria-hidden strokeWidth={1.75} />
+              <Moon aria-hidden strokeWidth={ICON_STROKE} />
             )}
             {isDark ? t("theme.toLight") : t("theme.toDark")}
           </DropdownMenuItem>
@@ -170,7 +171,7 @@ export function AccountMenuPanel({
               signOutRef.current?.requestSubmit();
             }}
           >
-            <LogOut aria-hidden strokeWidth={1.75} />
+            <LogOut aria-hidden strokeWidth={ICON_STROKE} />
             {t("signOut")}
           </DropdownMenuItem>
         </DropdownMenuContent>

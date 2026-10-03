@@ -20,6 +20,7 @@ import { localizeError } from "@/lib/i18n/error-message";
 import { LOCALES } from "@/lib/i18n/locale";
 import { ENGINE_SETTINGS_HREF } from "@/lib/nav/seller-menu";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * Tenant settings (US6). Demo sessions see the form with a view-only notice;
@@ -70,7 +71,7 @@ export function SettingsForm({
           aria-hidden
           className="flex size-9 shrink-0 items-center justify-center rounded-md bg-neutral-bg3 text-neutral-fg1"
         >
-          <ImageIcon strokeWidth={1.75} className="size-[18px]" />
+          <ImageIcon strokeWidth={ICON_STROKE} className="size-[18px]" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-body font-semibold text-neutral-fg1">
@@ -82,7 +83,7 @@ export function SettingsForm({
         </span>
         <ChevronRight
           aria-hidden
-          strokeWidth={1.75}
+          strokeWidth={ICON_STROKE}
           className="size-4 shrink-0 text-neutral-fg3"
         />
       </Link>

@@ -8,6 +8,7 @@ import { Activity, Palette } from "lucide-react";
 
 import { HEALTH_HREF } from "@/lib/nav/health-menu";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const BRAND_HREF = "/app/brand";
 
@@ -49,7 +50,7 @@ export function BrandTabs({ className }: { className?: string }) {
               >
                 <Icon
                   aria-hidden
-                  strokeWidth={1.75}
+                  strokeWidth={ICON_STROKE}
                   className={cn("size-[18px] shrink-0", active && "text-brand-foreground")}
                 />
                 {t(tab.id)}

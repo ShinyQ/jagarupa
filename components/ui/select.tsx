@@ -10,6 +10,7 @@ import {
   inputSurfaceClassName,
 } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa select: the shared 44px input surface as the trigger (clay border
@@ -40,7 +41,7 @@ const SelectTrigger = React.forwardRef<
     {children}
     <SelectPrimitive.Icon asChild>
       <ChevronDown
-        strokeWidth={1.75}
+        strokeWidth={ICON_STROKE}
         className="size-[18px] shrink-0 text-neutral-fg3 transition-transform duration-150 ease-jr group-data-[state=open]:rotate-180"
       />
     </SelectPrimitive.Icon>
@@ -60,7 +61,7 @@ const SelectScrollUpButton = React.forwardRef<
     )}
     {...props}
   >
-    <ChevronUp className="size-4" strokeWidth={1.75} />
+    <ChevronUp className="size-4" strokeWidth={ICON_STROKE} />
   </SelectPrimitive.ScrollUpButton>
 ));
 SelectScrollUpButton.displayName = SelectPrimitive.ScrollUpButton.displayName;
@@ -77,7 +78,7 @@ const SelectScrollDownButton = React.forwardRef<
     )}
     {...props}
   >
-    <ChevronDown className="size-4" strokeWidth={1.75} />
+    <ChevronDown className="size-4" strokeWidth={ICON_STROKE} />
   </SelectPrimitive.ScrollDownButton>
 ));
 SelectScrollDownButton.displayName =
@@ -144,7 +145,7 @@ const SelectItem = React.forwardRef<
   >
     <span className="absolute left-3 flex size-4 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <Check className="size-4 text-brand-foreground" strokeWidth={2} />
+        <Check className="size-4 text-brand-foreground" strokeWidth={ICON_STROKE_BOLD} />
       </SelectPrimitive.ItemIndicator>
     </span>
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

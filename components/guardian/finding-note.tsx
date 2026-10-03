@@ -9,6 +9,7 @@ import type { GuardianFinding, GuardianSeverity } from "@/lib/types/guardian";
 import { cn } from "@/lib/utils";
 
 import type { DisplayFinding } from "./guardian-model";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 type Translator = ReturnType<typeof useTranslations>;
 
@@ -113,7 +114,7 @@ function PlaybookRow({ finding }: { finding: GuardianFinding }) {
   if (citations.length === 0) return null;
   return (
     <div className="flex flex-wrap items-center gap-1 pl-2.5 text-caption text-neutral-fg2">
-      <BookOpen aria-hidden strokeWidth={1.75} className="size-3.5 text-brand-foreground" />
+      <BookOpen aria-hidden strokeWidth={ICON_STROKE} className="size-3.5 text-brand-foreground" />
       <span>{t("guide")}</span>
       {citations.map((citation, index) => (
         <PlaybookCitationChip key={`${citation.refId}-${index}`} n={index + 1} citation={citation} />
@@ -158,7 +159,7 @@ export function FindingNote({
         <span className="text-body text-neutral-fg1">{note(finding)}</span>
         <span className="flex flex-wrap items-center gap-x-2 text-caption">
           <span className={cn("inline-flex items-center gap-1 font-semibold", style.text)}>
-            <Icon aria-hidden strokeWidth={1.75} className="size-3.5" />
+            <Icon aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
             {severity(finding.severity)}
           </span>
           {!hasRegion ? <span className="text-neutral-fg3">{t("guardian.report.noRegion")}</span> : null}

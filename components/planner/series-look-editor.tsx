@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 
 import { SHEET_CLASSES } from "./occurrence-sheet";
 import { usePlannerText } from "./use-planner-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const PICK_LIMIT = 12;
 
@@ -107,7 +108,7 @@ function StyleRefPicker({ onPick, disabled }: { onPick: (assetId: string, url: s
                 <img src={campaign.coverUrl} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
               ) : (
                 <span className="flex size-full items-center justify-center text-neutral-fg3">
-                  <ImageIcon aria-hidden strokeWidth={1.75} className="size-6" />
+                  <ImageIcon aria-hidden strokeWidth={ICON_STROKE} className="size-6" />
                 </span>
               )}
             </span>
@@ -211,7 +212,7 @@ export function SeriesLookEditor({
                       <img src={thumbs[assetId]} alt="" referrerPolicy="no-referrer" className="size-full object-cover" />
                     ) : (
                       <span className="flex size-full items-center justify-center text-neutral-fg3">
-                        <ImageIcon aria-hidden strokeWidth={1.75} className="size-4" />
+                        <ImageIcon aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
                       </span>
                     )}
                   </span>

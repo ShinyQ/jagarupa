@@ -27,6 +27,7 @@ import { SectionShell } from "./section-shell";
 import { SectionSkeleton } from "./section-skeleton";
 import { ToneSection } from "./tone-section";
 import { TypographySection } from "./typography-section";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Brand board layout: tiles pair up on wide screens, lists run full width. */
 export const KIT_BOARD_SPAN: Record<KitSection, string> = {
@@ -90,7 +91,7 @@ export function KitCard({ data, editor }: { data: KitCardData; editor?: KitEdito
               <>
                 {state?.status === "warning" ? (
                   <Badge appearance="tint" color="warning" size="default">
-                    <TriangleAlert aria-hidden strokeWidth={1.75} className="size-3" />
+                    <TriangleAlert aria-hidden strokeWidth={ICON_STROKE} className="size-3" />
                     {t("review.warningsTitle")}
                   </Badge>
                 ) : null}

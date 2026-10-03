@@ -30,6 +30,7 @@ import { ContrastBadge } from "./contrast-badge";
 import { CustomColorField } from "./custom-color-field";
 import type { KitEditor } from "./kit-types";
 import { paletteExtremes } from "./palette-utils";
+import { ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 type Choice = { kind: "candidate"; index: number } | { kind: "custom" };
 
@@ -167,7 +168,7 @@ export default function ColorSwapSheet({
                     >
                       {selected ? (
                         <span className="inline-flex size-6 items-center justify-center rounded-full border border-neutral-stroke1 bg-card">
-                          <Check aria-hidden strokeWidth={2} className="size-4 text-brand-foreground" />
+                          <Check aria-hidden strokeWidth={ICON_STROKE_BOLD} className="size-4 text-brand-foreground" />
                         </span>
                       ) : null}
                     </button>

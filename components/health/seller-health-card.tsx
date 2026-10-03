@@ -18,6 +18,7 @@ import type {
   SellerHealthCard as CardData,
 } from "@/lib/types/health";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 
 const PERIODS: readonly SellerCardPeriod[] = ["month", "30d"];
@@ -108,7 +109,7 @@ export function SellerHealthCard({
         className="mt-auto inline-flex min-h-11 items-center gap-1 self-start rounded-md text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
       >
         {t("viewDetail")}
-        <ChevronRight aria-hidden strokeWidth={1.75} className="size-4" />
+        <ChevronRight aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
       </Link>
     </section>
   );

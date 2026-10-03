@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 import { SEVERITY_ICON, SEVERITY_STYLE, useGuardianText } from "./finding-note";
 import type { DisplayFinding } from "./guardian-model";
+import { ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 type Box = { left: number; top: number; width: number; height: number };
 
@@ -132,7 +133,7 @@ export function RedPenOverlay({
                       on ? "bg-espresso text-white" : style.tag,
                     )}
                   >
-                    <Icon strokeWidth={2} className="size-3" />
+                    <Icon strokeWidth={ICON_STROKE_BOLD} className="size-3" />
                     {item.n}
                   </span>
                 </button>

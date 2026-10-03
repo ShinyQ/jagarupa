@@ -37,6 +37,7 @@ import { listSkuClusters } from "@/lib/actions/library/skus.actions";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { formatDateTime } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("library.detail");
@@ -89,7 +90,7 @@ export default async function LibraryAssetPage({
         href="/app/library"
         className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
       >
-        <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" />
+        <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
         {t("detail.back")}
       </Link>
     </div>

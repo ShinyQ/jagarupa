@@ -6,6 +6,7 @@ import { Eye, EyeOff } from "lucide-react";
 
 import { inputClassName } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa password input: the shared 44px input surface with a reveal toggle
@@ -35,9 +36,9 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           aria-label={visible ? "Hide password" : "Show password"}
         >
           {visible ? (
-            <EyeOff className="size-[18px]" strokeWidth={1.75} />
+            <EyeOff className="size-[18px]" strokeWidth={ICON_STROKE} />
           ) : (
-            <Eye className="size-[18px]" strokeWidth={1.75} />
+            <Eye className="size-[18px]" strokeWidth={ICON_STROKE} />
           )}
         </button>
       </div>

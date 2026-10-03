@@ -17,6 +17,7 @@ import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import { studioRunHref } from "@/lib/nav/seller-menu";
 import { CAMPAIGN_RUN_KINDS } from "@/lib/types/campaign";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("runs.detail");
@@ -50,7 +51,7 @@ export default async function RunDetailPage({
       href="/app/runs"
       className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
     >
-      <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" />
+      <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
       {t("back")}
     </Link>
   );
@@ -88,7 +89,7 @@ export default async function RunDetailPage({
             aria-label={t(`verdict.${data.state as VerdictState}.title`)}
             className={cn("flex items-start gap-3 rounded-lg p-4 md:p-5", verdict.className)}
           >
-            <VerdictIcon aria-hidden strokeWidth={1.75} className="mt-0.5 size-7 shrink-0" />
+            <VerdictIcon aria-hidden strokeWidth={ICON_STROKE} className="mt-0.5 size-7 shrink-0" />
             <div className="flex min-w-0 flex-col gap-1">
               <p className="text-title3">{t(`verdict.${data.state as VerdictState}.title`)}</p>
               <p className="text-body opacity-90">{t(`verdict.${data.state as VerdictState}.body`)}</p>

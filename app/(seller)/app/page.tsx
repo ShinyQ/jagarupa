@@ -22,6 +22,7 @@ import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { formatDateTime } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import { BRAND_HREF, LIBRARY_HREF, STUDIO_HREF } from "@/lib/nav/seller-menu";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("seller.home");
@@ -101,9 +102,9 @@ export default async function SellerHomePage() {
               </span>
               <span className="hidden items-center gap-1 text-body font-semibold text-brand-foreground sm:inline-flex">
                 {t("continueAction")}
-                <ArrowRight aria-hidden strokeWidth={1.75} className="size-4" />
+                <ArrowRight aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
               </span>
-              <ChevronRight aria-hidden strokeWidth={1.75} className="size-5 shrink-0 text-neutral-fg3 sm:hidden" />
+              <ChevronRight aria-hidden strokeWidth={ICON_STROKE} className="size-5 shrink-0 text-neutral-fg3 sm:hidden" />
             </Link>
           </section>
         ) : null}
@@ -119,7 +120,7 @@ export default async function SellerHomePage() {
                 className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
               >
                 {t("viewAll")}
-                <ChevronRight aria-hidden strokeWidth={1.75} className="size-4" />
+                <ChevronRight aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
               </Link>
             )}
           </div>
@@ -136,7 +137,7 @@ export default async function SellerHomePage() {
                       className="group flex h-full items-center gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4 outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover active:bg-subtle-pressed motion-reduce:transition-none md:flex-col md:items-start"
                     >
                       <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-neutral-bg3 text-neutral-fg1">
-                        <Icon aria-hidden strokeWidth={1.75} className="size-6" />
+                        <Icon aria-hidden strokeWidth={ICON_STROKE} className="size-6" />
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="text-caption font-semibold text-neutral-fg3 metric">
@@ -149,7 +150,7 @@ export default async function SellerHomePage() {
                       </span>
                       <ChevronRight
                         aria-hidden
-                        strokeWidth={1.75}
+                        strokeWidth={ICON_STROKE}
                         className="size-5 shrink-0 text-neutral-fg3 md:hidden"
                       />
                     </Link>

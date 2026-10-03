@@ -20,6 +20,7 @@ import { PresetPicker } from "../preset-picker";
 import { refusalField } from "../refusal-field";
 import { TextListField } from "../text-list-field";
 import type { BriefForm } from "./use-brief-form";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 // "More options" sections still mount right away (the engine choice and style
 // references feed the brief), but their code loads in separate chunks so the
@@ -127,7 +128,7 @@ export function StepStyle({
               <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-neutral-bg3 text-neutral-fg1">
                 <SlidersHorizontal
                   aria-hidden
-                  strokeWidth={1.75}
+                  strokeWidth={ICON_STROKE}
                   className="size-5"
                 />
               </span>
@@ -146,7 +147,7 @@ export function StepStyle({
               ) : null}
               <ChevronDown
                 aria-hidden
-                strokeWidth={1.75}
+                strokeWidth={ICON_STROKE}
                 className={cn(
                   "size-5 shrink-0 text-neutral-fg2 transition-transform duration-150 ease-jr motion-reduce:transition-none",
                   moreOpen && "rotate-180",

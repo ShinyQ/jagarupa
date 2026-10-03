@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 
 import type { KitEditor } from "./kit-types";
 import { useBilingual } from "./use-bilingual";
+import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 const DoDontEdit = dynamic(() => import("./do-dont-edit"), { ssr: false });
 
@@ -80,7 +81,7 @@ function Column({
           tone === "do" ? "bg-teal-500" : "bg-crimson",
         )}
       >
-        <Icon aria-hidden strokeWidth={2} className="size-5 shrink-0" />
+        <Icon aria-hidden strokeWidth={ICON_STROKE_BOLD} className="size-5 shrink-0" />
         {title}
       </h3>
       <ul className="flex flex-col divide-y divide-neutral-stroke2">
@@ -88,7 +89,7 @@ function Column({
           <li key={i} className="flex gap-3 px-4 py-3 text-body text-neutral-fg1">
             <Icon
               aria-hidden
-              strokeWidth={1.75}
+              strokeWidth={ICON_STROKE}
               className={cn(
                 "mt-0.5 size-4 shrink-0",
                 tone === "do" ? "text-status-success-fg" : "text-status-danger-fg",

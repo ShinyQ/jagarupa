@@ -17,6 +17,7 @@ import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { STUDIO_HREF } from "@/lib/nav/seller-menu";
 import { CAMPAIGN_RUN_KINDS } from "@/lib/types/campaign";
 import { PLAN_ID_PATTERN } from "@/lib/types/planner";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("studio.run");
@@ -49,7 +50,7 @@ export default async function StudioRunPage({
       href={STUDIO_HREF}
       className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
     >
-      <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" />
+      <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
       {t("back")}
     </Link>
   );

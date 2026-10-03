@@ -37,6 +37,7 @@ import { ReplayBadge } from "./replay-badge";
 import type { CampaignModel } from "./run-model";
 import { StyleRefsSelected } from "./style-refs-selected";
 import { useCampaignText } from "./use-campaign-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 type VerdictTone = "pass" | "review" | "refused" | "neutral";
 
@@ -224,7 +225,7 @@ export function ResultView({
       >
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-caption font-semibold uppercase tracking-wide opacity-90">
-            <VerdictIcon aria-hidden strokeWidth={1.75} className="size-4" />
+            <VerdictIcon aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
             {t("verdict.label")}
           </span>
           {replay ? <ReplayBadge className="ml-auto" /> : null}

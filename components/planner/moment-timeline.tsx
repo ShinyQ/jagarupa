@@ -8,6 +8,7 @@ import type { Occurrence } from "@/lib/types/planner";
 import { cn } from "@/lib/utils";
 
 import { usePlannerText } from "./use-planner-text";
+import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 /** Moments sorted by date; moments without a date go last. */
 export function sortByDate(occurrences: Occurrence[]): Occurrence[] {
@@ -72,7 +73,7 @@ function SelectToggle({
               : "border-neutral-stroke1 bg-card",
         )}
       >
-        {selected ? <Check strokeWidth={2.5} className="size-4" /> : null}
+        {selected ? <Check strokeWidth={ICON_STROKE_BOLD} className="size-4" /> : null}
       </span>
     </label>
   );
@@ -197,7 +198,7 @@ export function MomentCard({
             </span>
           </span>
         ) : (
-          <CircleDashed aria-hidden strokeWidth={1.75} className="size-8 text-status-warning-fg" />
+          <CircleDashed aria-hidden strokeWidth={ICON_STROKE} className="size-8 text-status-warning-fg" />
         )}
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className={cn("line-clamp-2 text-subtitle font-semibold", past ? "text-neutral-fg3" : "text-neutral-fg1")}>

@@ -5,6 +5,7 @@ import * as React from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa sort control for table headers: a compact text button with a sand
@@ -51,7 +52,7 @@ export function SortControl({
       {label}
       <Icon
         aria-hidden
-        strokeWidth={1.75}
+        strokeWidth={ICON_STROKE}
         className={cn(
           "size-4",
           direction ? "text-brand-foreground" : "text-neutral-fg3",

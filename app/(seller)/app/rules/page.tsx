@@ -18,6 +18,7 @@ import { getActiveRules } from "@/lib/actions/rules/getActiveRules";
 import { getPackVersion } from "@/lib/actions/rules/getPackVersion";
 import { RULES_BACK_HREF } from "@/lib/nav/seller-menu";
 import type { PackView } from "@/lib/types/rules";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("rules.views");
@@ -41,7 +42,7 @@ export default async function RulesPage() {
         href={RULES_BACK_HREF}
         className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover motion-reduce:transition-none"
       >
-        <ArrowLeft aria-hidden strokeWidth={1.75} className="size-[18px]" />
+        <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-[18px]" />
         {tAccount("title")}
       </Link>
     </div>

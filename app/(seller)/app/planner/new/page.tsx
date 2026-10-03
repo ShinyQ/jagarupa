@@ -15,6 +15,7 @@ import { PLANNER_HREF } from "@/lib/nav/seller-menu";
 import { addMonths, monthOf, monthsBetween, occurrenceIdDate } from "@/lib/planner/format";
 import { parseOccurrenceIds, plannerCatalog, plannerToday } from "@/lib/planner/page-data";
 import { MONTH_PATTERN, PLANNER_LIMITS } from "@/lib/types/planner";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Demo plans are capped by the api (DEMO_PLAN_LIMIT, research R15). */
 const DEMO_MAX_ITEMS = 3;
@@ -64,7 +65,7 @@ export default async function NewPlanPage({
           href={PLANNER_HREF}
           className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
         >
-          <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" />
+          <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
           {t("title")}
         </Link>
       </div>

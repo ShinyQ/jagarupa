@@ -17,6 +17,7 @@ import {
   SELLER_MENU,
 } from "@/lib/nav/seller-menu";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 /**
  * Seller espresso rail (spec 017), shown from md up: brand and bell, the clay
@@ -66,7 +67,7 @@ export function AppSidebar({
               createActive && "bg-primary-pressed",
             )}
           >
-            <create.icon aria-hidden strokeWidth={2.25} className="size-5" />
+            <create.icon aria-hidden strokeWidth={ICON_STROKE_BOLD} className="size-5" />
             {t(create.labelKey)}
           </Link>
         ) : null}
@@ -94,7 +95,7 @@ export function AppSidebar({
                   ) : null}
                   <Icon
                     aria-hidden
-                    strokeWidth={1.75}
+                    strokeWidth={ICON_STROKE}
                     className={cn(
                       "size-5 shrink-0",
                       active ? "text-nav-active-fg" : "text-nav-icon",

@@ -6,6 +6,7 @@ import { SlidersHorizontal, X } from "lucide-react";
 
 import { inputClassName } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa advanced filter panel: a white card with a 1px line, a 44px
@@ -57,7 +58,7 @@ export function AdvancedFilterPanel({
         <span className="flex items-center gap-2">
           <SlidersHorizontal
             className="size-[18px] text-neutral-fg2"
-            strokeWidth={1.75}
+            strokeWidth={ICON_STROKE}
           />
           Advanced Filters
           {activeCount > 0 ? (
@@ -110,7 +111,7 @@ export function AdvancedFilterPanel({
                 onClick={onReset}
                 className="inline-flex h-9 items-center gap-1.5 rounded-sm px-3 text-caption font-semibold text-brand-foreground focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover active:bg-subtle-pressed"
               >
-                <X className="size-4" strokeWidth={1.75} /> Clear all filters
+                <X className="size-4" strokeWidth={ICON_STROKE} /> Clear all filters
               </button>
             </div>
           ) : null}

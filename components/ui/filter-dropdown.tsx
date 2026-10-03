@@ -5,6 +5,7 @@ import * as React from "react";
 import { Check, Filter } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa filter dropdown: a 44px sand trigger that turns espresso while any
@@ -59,7 +60,7 @@ export function FilterDropdown({
             : "bg-neutral-bg3 text-neutral-fg1 hover:bg-neutral-bg4 active:bg-neutral-bg5",
         )}
       >
-        <Filter className="size-[18px]" strokeWidth={1.75} />
+        <Filter className="size-[18px]" strokeWidth={ICON_STROKE} />
         {label}
         {value.length > 0 ? (
           <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-caption leading-none font-semibold text-primary-foreground tabular-nums">
@@ -85,7 +86,7 @@ export function FilterDropdown({
                 )}
               >
                 {value.includes(opt.value) ? (
-                  <Check className="size-3.5" strokeWidth={2.5} />
+                  <Check className="size-3.5" strokeWidth={ICON_STROKE_BOLD} />
                 ) : null}
               </div>
               {opt.label}

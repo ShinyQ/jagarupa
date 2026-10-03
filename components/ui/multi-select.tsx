@@ -9,6 +9,7 @@ import {
   inputSurfaceClassName,
 } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa multi-select: the shared input surface (min 44px) holding sand pill
@@ -106,13 +107,13 @@ export function MultiSelect({
                 aria-label={`Remove ${s.label}`}
                 className="inline-flex size-5 items-center justify-center rounded-full text-neutral-fg2 focus-ring transition-colors duration-150 ease-jr hover:bg-neutral-bg5 hover:text-neutral-fg1"
               >
-                <X className="size-3.5" strokeWidth={1.75} />
+                <X className="size-3.5" strokeWidth={ICON_STROKE} />
               </button>
             </span>
           ))
         )}
         <ChevronDown
-          strokeWidth={1.75}
+          strokeWidth={ICON_STROKE}
           className="mr-1 ml-auto size-[18px] shrink-0 text-neutral-fg3"
         />
       </div>
@@ -137,7 +138,7 @@ export function MultiSelect({
                 )}
               >
                 {value.includes(opt.value) ? (
-                  <Check className="size-3.5" strokeWidth={2.5} />
+                  <Check className="size-3.5" strokeWidth={ICON_STROKE_BOLD} />
                 ) : null}
               </div>
               {opt.label}

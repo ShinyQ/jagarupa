@@ -8,6 +8,7 @@ import { ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import type { RaterSegment } from "@/lib/types/eval";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const SEGMENTS: ReadonlyArray<{ value: RaterSegment; key: "segmentUmkmSeller" | "segmentInstagramUser" | "segmentOther" }> = [
   { value: "umkm_seller", key: "segmentUmkmSeller" },
@@ -38,7 +39,7 @@ export function RateIntro({
       <p className="text-body text-neutral-fg2">{t("time")}</p>
       <section className="rounded-lg bg-neutral-bg3 p-4">
         <h2 className="flex items-center gap-2 text-body font-semibold text-neutral-fg1">
-          <ShieldCheck aria-hidden className="size-5 text-tone-teal-fg" strokeWidth={1.75} />
+          <ShieldCheck aria-hidden className="size-5 text-tone-teal-fg" strokeWidth={ICON_STROKE} />
           {t("consentTitle")}
         </h2>
         <p className="mt-1 text-body text-neutral-fg2">{t("consent")}</p>

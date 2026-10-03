@@ -6,6 +6,7 @@ import { Check, TriangleAlert } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { formatRatio, passesAA } from "@/lib/brand/contrast";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * WCAG contrast result for a text and background pair (FR-032). `compact`
@@ -34,7 +35,7 @@ export function ContrastBadge({
         size="sm"
         title={`${t("ratio", { ratio: formatRatio(ratio) })}, ${verdict}`}
       >
-        <Icon aria-hidden strokeWidth={1.75} />
+        <Icon aria-hidden strokeWidth={ICON_STROKE} />
         <span className="tabular-nums">{`${formatRatio(ratio)}:1`}</span>
         <span className="sr-only">{verdict}</span>
       </Badge>
@@ -43,7 +44,7 @@ export function ContrastBadge({
   return (
     <span className="inline-flex flex-col gap-1">
       <Badge appearance="tint" color={pass ? "success" : "warning"} size="default">
-        <Icon aria-hidden strokeWidth={1.75} className="size-3" />
+        <Icon aria-hidden strokeWidth={ICON_STROKE} className="size-3" />
         <span className="tabular-nums">{t("ratio", { ratio: formatRatio(ratio) })}</span>
         <span>{verdict}</span>
       </Badge>

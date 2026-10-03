@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 
 import { CHIP_IDS, type ChipId } from "@/lib/types/campaign";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 /** Fixed, localized reason chip catalog (FR-050), toggled per candidate. */
 export function ReasonChips({
@@ -38,7 +39,7 @@ export function ReasonChips({
                 : "border-transparent bg-neutral-bg3 text-neutral-fg1 hover:bg-neutral-bg4 active:bg-neutral-bg5",
             )}
           >
-            {on ? <Check aria-hidden strokeWidth={2} className="size-4" /> : null}
+            {on ? <Check aria-hidden strokeWidth={ICON_STROKE_BOLD} className="size-4" /> : null}
             {t(chip)}
           </button>
         );

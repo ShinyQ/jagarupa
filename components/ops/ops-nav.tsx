@@ -11,6 +11,7 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { signOutAction } from "@/lib/actions/auth/auth.actions";
 import { isOpsNavActive, OPS_MENU } from "@/lib/nav/ops-menu";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 type Tone = "rail" | "sheet";
 
@@ -64,7 +65,7 @@ export function OpsNav({
                 ) : null}
                 <Icon
                   aria-hidden
-                  strokeWidth={1.75}
+                  strokeWidth={ICON_STROKE}
                   className={cn(
                     "size-5 shrink-0",
                     tone === "rail" &&
@@ -110,13 +111,13 @@ export function OpsNavFooter({
     >
       {hasTenant ? (
         <Link href="/app" className={linkClass}>
-          <ArrowLeft aria-hidden strokeWidth={1.75} className={iconClass} />
+          <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className={iconClass} />
           <span className="min-w-0 flex-1 truncate">{t("backToApp")}</span>
         </Link>
       ) : null}
       <form action={signOutAction}>
         <button type="submit" className={linkClass}>
-          <LogOut aria-hidden strokeWidth={1.75} className={iconClass} />
+          <LogOut aria-hidden strokeWidth={ICON_STROKE} className={iconClass} />
           <span className="min-w-0 flex-1 truncate text-left">
             {tc("signOut")}
           </span>

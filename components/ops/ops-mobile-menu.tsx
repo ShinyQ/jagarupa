@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/drawer";
 
 import { OpsNav, OpsNavFooter } from "./ops-nav";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Below md the operator rail becomes a menu sheet opened from the header. */
 export function OpsMobileMenu({ hasTenant }: { hasTenant: boolean }) {
@@ -29,7 +30,7 @@ export function OpsMobileMenu({ hasTenant }: { hasTenant: boolean }) {
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        <Menu aria-hidden strokeWidth={1.75} />
+        <Menu aria-hidden strokeWidth={ICON_STROKE} />
       </AppBarButton>
       <DrawerContent side="left" size="sm" className="gap-3 p-3">
         <div className="flex items-center gap-2 pl-3">
@@ -43,7 +44,7 @@ export function OpsMobileMenu({ hasTenant }: { hasTenant: boolean }) {
           </div>
           <DrawerClose asChild>
             <AppBarButton aria-label={t("closeMenu")}>
-              <X aria-hidden strokeWidth={1.75} />
+              <X aria-hidden strokeWidth={ICON_STROKE} />
             </AppBarButton>
           </DrawerClose>
         </div>

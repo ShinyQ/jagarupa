@@ -1,6 +1,7 @@
 import { EyeOff, ImageIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * Thumbnail through a short-lived read link (FR-038). Quarantined or missing
@@ -38,7 +39,7 @@ export function AssetThumb({
           className,
         )}
       >
-        <Icon aria-hidden strokeWidth={1.75} className="size-6" />
+        <Icon aria-hidden strokeWidth={ICON_STROKE} className="size-6" />
         <span className="px-2 text-center text-caption">{label}</span>
       </div>
     );

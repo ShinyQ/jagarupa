@@ -10,6 +10,7 @@ import {
   inputSurfaceClassName,
 } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa number input: the shared 44px input surface with 44px wide
@@ -57,7 +58,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             (min !== undefined && Number(value) <= Number(min))
           }
         >
-          <Minus className="size-4" strokeWidth={1.75} />
+          <Minus className="size-4" strokeWidth={ICON_STROKE} />
         </button>
         <input
           ref={ref}
@@ -90,7 +91,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             (max !== undefined && Number(value) >= Number(max))
           }
         >
-          <Plus className="size-4" strokeWidth={1.75} />
+          <Plus className="size-4" strokeWidth={ICON_STROKE} />
         </button>
       </div>
     );

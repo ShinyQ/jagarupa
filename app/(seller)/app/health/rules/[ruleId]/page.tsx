@@ -31,6 +31,7 @@ import {
   type HealthFilterOptions,
   type OccurrencePage,
 } from "@/lib/types/health";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("health.occurrences");
@@ -74,7 +75,7 @@ export default async function RuleOccurrencesPage({
           href={back}
           className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover"
         >
-          <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" />
+          <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
           {t("back")}
         </Link>
       </div>

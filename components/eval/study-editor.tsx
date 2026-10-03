@@ -44,6 +44,7 @@ import type { EvalRunRow, StudyArm, StudyDoc } from "@/lib/types/eval";
 import { num, pct } from "./eval-format";
 import { EvalThumb } from "./eval-thumb";
 import { useAppLocale } from "./use-app-locale";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const ARMS: readonly StudyArm[] = ["jagarupa", "raw", "canva"];
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
@@ -166,7 +167,7 @@ function CanvaUpload({ studyId, briefId, onDone }: { studyId: string; briefId: s
       htmlFor={inputId}
       className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md bg-neutral-bg3 px-3 text-caption font-semibold text-neutral-fg1 transition-colors duration-150 ease-jr has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[hsl(var(--focus-stroke-inner))] hover:bg-neutral-bg4 motion-reduce:transition-none pointer-fine:min-h-8"
     >
-      <Upload aria-hidden className="size-4" strokeWidth={1.75} />
+      <Upload aria-hidden className="size-4" strokeWidth={ICON_STROKE} />
       {busy ? t("uploading") : t("uploadCanva", { brief: briefId })}
       <input
         id={inputId}

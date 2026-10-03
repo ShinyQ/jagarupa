@@ -12,6 +12,7 @@ import { MessageBar } from "@/components/ui/message-bar";
 import type { ActionErrorPayload } from "@/lib/actions/action-result";
 import { getBrandbookLink } from "@/lib/actions/brand/versions.actions";
 import { localizeError } from "@/lib/i18n/error-message";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Brand book per version in Bahasa or English, through a short-lived link (FR-046, FR-047). */
 export function BrandbookDownload({ version }: { version: number }) {
@@ -39,7 +40,7 @@ export function BrandbookDownload({ version }: { version: number }) {
           aria-hidden
           className="flex size-11 shrink-0 items-center justify-center rounded-md bg-brand-subtle text-brand-subtle-foreground"
         >
-          <BookOpen strokeWidth={1.75} className="size-5" />
+          <BookOpen strokeWidth={ICON_STROKE} className="size-5" />
         </span>
         <div className="min-w-0">
           <h2 className="text-title3 text-neutral-fg1">{t("brandbook")}</h2>

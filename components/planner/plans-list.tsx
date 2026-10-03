@@ -11,6 +11,7 @@ import type { Plan } from "@/lib/types/planner";
 
 import { PlanStateChip } from "./state-chip";
 import { usePlannerText } from "./use-planner-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Existing plans as cards with their state, a progress bar and plain-language pills (US3). */
 export function PlansList({ plans }: { plans: Plan[] }) {
@@ -35,7 +36,7 @@ export function PlansList({ plans }: { plans: Plan[] }) {
             >
               <span className="flex items-center justify-between gap-2">
                 <PlanStateChip state={plan.state} />
-                <ChevronRight aria-hidden strokeWidth={1.75} className="size-5 shrink-0 text-neutral-fg3" />
+                <ChevronRight aria-hidden strokeWidth={ICON_STROKE} className="size-5 shrink-0 text-neutral-fg3" />
               </span>
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="line-clamp-2 text-title3 text-neutral-fg1">{plan.name}</span>

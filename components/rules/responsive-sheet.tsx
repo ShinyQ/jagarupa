@@ -6,6 +6,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * Bottom sheet on phones (the PWA), centered dialog from `md` up. Pure flat:
@@ -67,7 +68,7 @@ export function ResponsiveSheet({
               aria-label={closeLabel}
               className="-mr-1 inline-flex size-11 shrink-0 items-center justify-center rounded-md text-neutral-fg2 focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed motion-reduce:transition-none"
             >
-              <X className="size-5" strokeWidth={1.75} />
+              <X className="size-5" strokeWidth={ICON_STROKE} />
             </DialogPrimitive.Close>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2 md:px-6">

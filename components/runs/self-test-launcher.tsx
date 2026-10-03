@@ -13,6 +13,7 @@ import { MessageBar } from "@/components/ui/message-bar";
 import type { ActionErrorPayload } from "@/lib/actions/action-result";
 import { startSelfTestRun } from "@/lib/actions/runs/runs.actions";
 import { localizeError } from "@/lib/i18n/error-message";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const DURATIONS = [30, 60, 300, 600] as const;
 const INTERVAL_SECONDS = 5;
@@ -59,7 +60,7 @@ export function SelfTestLauncher({ canStart }: { canStart: boolean }) {
     <Card className="h-full p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-neutral-bg3 text-neutral-fg2">
-          <FlaskConical aria-hidden strokeWidth={1.75} className="size-5" />
+          <FlaskConical aria-hidden strokeWidth={ICON_STROKE} className="size-5" />
         </span>
         <div className="flex min-w-0 flex-col gap-0.5">
           <h2 className="text-subtitle font-semibold text-neutral-fg1">{t("title")}</h2>

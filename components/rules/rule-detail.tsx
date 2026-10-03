@@ -15,6 +15,7 @@ import { SeverityPill } from "./finding-card";
 import { AskRulesButton } from "./playbook-ask-provider";
 import { ResponsiveSheet } from "./responsive-sheet";
 import { useRulesText } from "./use-rules-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -174,7 +175,7 @@ export function RuleDetail({
                       {source.citation}
                       <ExternalLink
                         aria-hidden
-                        strokeWidth={1.75}
+                        strokeWidth={ICON_STROKE}
                         className="mt-1 size-3.5 shrink-0"
                       />
                     </a>

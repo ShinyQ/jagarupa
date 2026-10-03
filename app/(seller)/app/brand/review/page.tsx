@@ -10,6 +10,7 @@ import { MessageBar } from "@/components/ui/message-bar";
 import { getBrand } from "@/lib/actions/brand/brand.actions";
 import { getKitDraft } from "@/lib/actions/brand/draft.actions";
 import { RUN_ID_PATTERN } from "@/lib/actions/runs/runs.types";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("brand.review");
@@ -45,7 +46,7 @@ export default async function BrandReviewPage({
           href="/app/brand"
           className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover"
         >
-          <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" />
+          <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
           {t("back")}
         </Link>
       </div>

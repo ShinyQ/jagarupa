@@ -6,6 +6,7 @@ import { Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { AppBarButton } from "@/components/layout/app-bar-button";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * Persist the theme in a cookie so the server renders the correct `.dark`
@@ -56,9 +57,9 @@ export function ThemeToggle({
   const label = isDark ? t("toLight") : t("toDark");
   const icon =
     mounted && isDark ? (
-      <Sun aria-hidden strokeWidth={1.75} />
+      <Sun aria-hidden strokeWidth={ICON_STROKE} />
     ) : (
-      <Moon aria-hidden strokeWidth={1.75} />
+      <Moon aria-hidden strokeWidth={ICON_STROKE} />
     );
 
   if (appearance === "rail") {

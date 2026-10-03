@@ -13,6 +13,7 @@ import type { KitSuggestions } from "@/lib/actions/brand/brand.types";
 import { cn } from "@/lib/utils";
 
 import { SetupStep } from "./setup-step";
+import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 function Tile({
   selected,
@@ -45,7 +46,7 @@ function Tile({
       {children}
       {selected ? (
         <span className="absolute top-2 right-2 inline-flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
-          <Check aria-hidden strokeWidth={2} className="size-4" />
+          <Check aria-hidden strokeWidth={ICON_STROKE_BOLD} className="size-4" />
           <span className="sr-only">{t("selected")}</span>
         </span>
       ) : null}
@@ -107,7 +108,7 @@ export function InputPicker({
           <li>
             <Tile selected={noLogo} label={t("noLogo")} onClick={onNoLogo}>
               <span className="flex aspect-square flex-col items-center justify-center gap-1.5 p-2 text-center text-caption font-semibold text-neutral-fg1">
-                <Type aria-hidden strokeWidth={1.75} className="size-6 text-neutral-fg2" />
+                <Type aria-hidden strokeWidth={ICON_STROKE} className="size-6 text-neutral-fg2" />
                 {t("noLogo")}
               </span>
             </Tile>

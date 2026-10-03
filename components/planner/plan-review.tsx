@@ -28,6 +28,7 @@ import { EstimateSummary } from "./estimate-summary";
 import { PlanItems } from "./plan-items";
 import { StaleNotice } from "./stale-notice";
 import { usePlannerText } from "./use-planner-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 // Heavy parts load on demand to keep the seller first-load JS budget (FR-032).
 const ItemBriefSheet = dynamic(() => import("./item-brief-sheet").then((m) => m.ItemBriefSheet));
@@ -268,7 +269,7 @@ export function PlanReview({
             <p className="text-body text-status-warning-fg">{t("review.blocked")}</p>
           ) : (
             <p className="flex items-center gap-1.5 text-body text-neutral-fg1">
-              <CheckCircle2 aria-hidden strokeWidth={1.75} className="size-4 text-status-success-fg" />
+              <CheckCircle2 aria-hidden strokeWidth={ICON_STROKE} className="size-4 text-status-success-fg" />
               {t("review.ready")}
             </p>
           )}

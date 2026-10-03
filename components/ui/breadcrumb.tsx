@@ -3,6 +3,7 @@ import * as React from "react";
 import { ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa breadcrumb: muted links that darken and underline on hover, lucide
@@ -32,7 +33,7 @@ export function Breadcrumb({ items, className }: BreadcrumbProps) {
           {i > 0 && (
             <ChevronRight
               aria-hidden
-              strokeWidth={1.75}
+              strokeWidth={ICON_STROKE}
               className="size-4 shrink-0 text-neutral-fg3"
             />
           )}

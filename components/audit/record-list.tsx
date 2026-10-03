@@ -20,6 +20,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { useAuditText } from "./use-audit-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 // The desktop grid (Table, PaginationBar with its menu) loads on demand to keep
 // the seller first-load JS budget (FR-032).
@@ -214,7 +215,7 @@ export function RecordList({
                   </span>
                   <ChevronRight
                     aria-hidden
-                    strokeWidth={1.75}
+                    strokeWidth={ICON_STROKE}
                     className="size-4 shrink-0 text-neutral-fg3"
                   />
                 </Link>
@@ -234,7 +235,7 @@ export function RecordList({
               >
                 <ChevronLeft
                   aria-hidden
-                  strokeWidth={1.75}
+                  strokeWidth={ICON_STROKE}
                   className="size-4"
                 />
                 {t("pagination.previous")}
@@ -253,7 +254,7 @@ export function RecordList({
                 {t("pagination.next")}
                 <ChevronRight
                   aria-hidden
-                  strokeWidth={1.75}
+                  strokeWidth={ICON_STROKE}
                   className="size-4"
                 />
               </Link>

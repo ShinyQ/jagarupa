@@ -21,6 +21,7 @@ import {
 import { captionText } from "./caption-panel";
 import { useExportApproval } from "./export-approval";
 import { ShareToWhatsApp } from "./share-to-whatsapp";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Why exports are locked for the whole pack (FR-049). */
 export function packLockReason(pack: ListingPack): LockReason | null {
@@ -96,7 +97,7 @@ export function ExportBar({ pack }: { pack: ListingPack }) {
     >
       {locked ? (
         <p id={reasonId} className="flex items-start gap-2 text-body text-neutral-fg1">
-          <Lock aria-hidden strokeWidth={1.75} className="mt-0.5 size-5 shrink-0 text-neutral-fg2" />
+          <Lock aria-hidden strokeWidth={ICON_STROKE} className="mt-0.5 size-5 shrink-0 text-neutral-fg2" />
           <span>
             <span className="font-semibold">{t("export.locked", { reason: t(`lock.${lock}`) })}</span>
             <span className="block text-caption text-neutral-fg2">{t("lockedNotice")}</span>
@@ -107,7 +108,7 @@ export function ExportBar({ pack }: { pack: ListingPack }) {
           <p className="text-caption text-neutral-fg2">{t("export.fileCount", { count: cards.length })}</p>
           {pack.approval !== "approved" ? (
             <p data-testid="approve-on-export-note" className="flex items-start gap-2 text-caption text-neutral-fg1">
-              <Info aria-hidden strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-brand-foreground" />
+              <Info aria-hidden strokeWidth={ICON_STROKE} className="mt-0.5 size-4 shrink-0 text-brand-foreground" />
               {t("export.approvesNote")}
             </p>
           ) : null}

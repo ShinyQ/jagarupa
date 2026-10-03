@@ -23,13 +23,17 @@ import {
 import type { ImageEngineList } from "@/lib/types/images";
 import { cn } from "@/lib/utils";
 
-import { BriefSummary } from "./brief-summary";
 import { StepProduct } from "./step-product";
 import { StepPromo } from "./step-promo";
 import { StepStyle } from "./step-style";
 import { type BriefFormProps, useBriefForm } from "./use-brief-form";
 
 // Shown only after a refusal; lazy so the Studio first load stays in budget.
+// Desktop-only summary column; lazy so the Studio first load stays inside the
+// FR-032 budget on phones.
+const BriefSummary = dynamic(() =>
+  import("./brief-summary").then((m) => m.BriefSummary),
+);
 const RefusalBanner = dynamic(() =>
   import("../refusal-banner").then((m) => m.RefusalBanner),
 );
@@ -125,6 +129,11 @@ export function BriefWizard({ catalog, thumbs, ...props }: BriefWizardProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const pendingFocus = useRef<string | null>(null);
   const [focusNonce, setFocusNonce] = useState(0);
+  // Steps a failed Next or Start (client check or server field error) routed
+  // the seller to; shown in crimson on the stepper until they pass that step.
+  const [flagged, setFlagged] = useState<ReadonlySet<BriefStep>>(
+    () => new Set(),
+  );
 
   const form = useBriefForm(props, (field, path) => routeToField(field, path));
   const [initialStep] = useState<BriefStep>(form.initialStep);
@@ -168,7 +177,18 @@ export function BriefWizard({ catalog, thumbs, ...props }: BriefWizardProps) {
   function routeToField(field: string, path: string | null) {
     const top = /^([A-Za-z]+)/.exec(field)?.[1] ?? field;
     if (MORE_OPTIONS_FIELDS.has(top)) setMoreOpen(true);
-    goTo(stepOfField(field), path ?? field);
+    const owner = stepOfField(field);
+    setFlagged((prev) => (prev.has(owner) ? prev : new Set(prev).add(owner)));
+    goTo(owner, path ?? field);
+  }
+
+  function clearFlag(passed: BriefStep) {
+    setFlagged((prev) => {
+      if (!prev.has(passed)) return prev;
+      const next = new Set(prev);
+      next.delete(passed);
+      return next;
+    });
   }
 
   /** Opens step `next`, or the first earlier step that still has an issue (rule 4). */
@@ -189,11 +209,18 @@ export function BriefWizard({ catalog, thumbs, ...props }: BriefWizardProps) {
       routeToField(field, null);
       return;
     }
+    clearFlag(step);
     if (step < BRIEF_STEP_COUNT) jumpTo((step + 1) as BriefStep);
   }
 
   function onBack() {
     if (step > 1) goTo((step - 1) as BriefStep);
+  }
+
+  /** Start re-checks every step, so old flags clear and fresh ones are set by the checks. */
+  function onStart() {
+    setFlagged(new Set());
+    form.onStart();
   }
 
   const startDisabled =
@@ -208,7 +235,7 @@ export function BriefWizard({ catalog, thumbs, ...props }: BriefWizardProps) {
         onSubmit={(e) => {
           e.preventDefault();
           if (step < BRIEF_STEP_COUNT) onNext();
-          else if (form.startEnabled) form.onStart();
+          else if (form.startEnabled) onStart();
         }}
       >
         <div className="flex w-full max-w-2xl min-w-0 flex-col gap-4">
@@ -216,6 +243,8 @@ export function BriefWizard({ catalog, thumbs, ...props }: BriefWizardProps) {
             <Stepper
               steps={BRIEF_STEPS.map((id) => ({ label: t(`steps.${id}`) }))}
               activeStep={step - 1}
+              errorSteps={[...flagged].map((s) => s - 1)}
+              errorLabel={t("steps.needsAttention")}
             />
             <div className="flex flex-col gap-1">
               <p className="text-caption text-neutral-fg3">
@@ -309,7 +338,7 @@ export function BriefWizard({ catalog, thumbs, ...props }: BriefWizardProps) {
                   size="lg"
                   className="flex-1 md:ml-auto md:min-w-48 md:flex-none"
                   disabled={startDisabled}
-                  onClick={form.onStart}
+                  onClick={onStart}
                 >
                   {form.starting ? (
                     <Loader2

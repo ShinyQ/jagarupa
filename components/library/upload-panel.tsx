@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 
 import { AssetThumb } from "./asset-thumb";
 import { CrossBorderNotice } from "./cross-border-notice";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 // Loaded when first needed (after selection, commit or finish) to keep the
 // seller first-load budget.
@@ -45,6 +46,8 @@ export type RetakeSource = {
 
 type PanelProps = {
   retake: RetakeSource | null;
+  /** Sanitized Studio URL to go back to once the upload is done (017 T032). */
+  returnTo?: string | null;
   demo: boolean;
   canUpload: boolean;
 };
@@ -67,6 +70,7 @@ export function UploadPanel(props: PanelProps) {
 
 function UploadRound({
   retake,
+  returnTo = null,
   demo,
   canUpload,
   onRestart,
@@ -159,7 +163,7 @@ function UploadRound({
               aria-hidden
               className="flex size-16 items-center justify-center rounded-lg bg-clay-500 text-white [&_svg]:size-8"
             >
-              <Upload strokeWidth={1.75} />
+              <Upload strokeWidth={ICON_STROKE} />
             </span>
             <div className="flex flex-col gap-1">
               <p className="hidden text-title3 text-neutral-fg1 md:block">
@@ -221,7 +225,7 @@ function UploadRound({
                 aria-hidden
                 className="flex size-11 shrink-0 items-center justify-center rounded-md bg-card text-neutral-fg2 [&_svg]:size-5"
               >
-                <Stamp strokeWidth={1.75} />
+                <Stamp strokeWidth={ICON_STROKE} />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-subtitle text-neutral-fg1">
@@ -356,9 +360,20 @@ function UploadRound({
 
       {upload.stage === "done" ? (
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          {returnTo ? (
+            <Link
+              href={returnTo}
+              className={buttonVariants({ variant: "primary", size: "lg" })}
+            >
+              {t("backToStudio")}
+            </Link>
+          ) : null}
           <Link
             href="/app/library"
-            className={buttonVariants({ variant: "primary", size: "lg" })}
+            className={buttonVariants({
+              variant: returnTo ? "outline" : "primary",
+              size: "lg",
+            })}
           >
             {t("viewLibrary")}
           </Link>

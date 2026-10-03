@@ -5,6 +5,7 @@ import * as React from "react";
 import { Check, Minus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa checkbox: 20px box with a 6px radius, 1px input border, clay fill
@@ -61,12 +62,12 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
           />
           <Check
             aria-hidden
-            strokeWidth={2.5}
+            strokeWidth={ICON_STROKE_BOLD}
             className="pointer-events-none absolute inset-0 m-auto hidden size-3.5 text-primary-foreground peer-checked:block peer-indeterminate:hidden"
           />
           <Minus
             aria-hidden
-            strokeWidth={3}
+            strokeWidth={ICON_STROKE_BOLD}
             className="pointer-events-none absolute inset-0 m-auto hidden size-3 text-primary-foreground peer-indeterminate:block"
           />
         </span>

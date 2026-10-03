@@ -49,6 +49,7 @@ import {
   SHOP_SETTINGS_HREF,
 } from "@/lib/nav/seller-menu";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 type Entry = {
   id: string;
@@ -244,7 +245,7 @@ export default function CommandPalette({
           <div className="flex items-center gap-2 border-b border-neutral-stroke2 px-3">
             <Search
               aria-hidden
-              strokeWidth={1.75}
+              strokeWidth={ICON_STROKE}
               className="size-5 shrink-0 text-neutral-fg3"
             />
             <input
@@ -272,7 +273,7 @@ export default function CommandPalette({
               aria-label={t("close")}
               className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-neutral-fg2 outline-hidden focus-ring hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed"
             >
-              <X aria-hidden strokeWidth={1.75} className="size-5" />
+              <X aria-hidden strokeWidth={ICON_STROKE} className="size-5" />
             </DialogPrimitive.Close>
           </div>
 
@@ -324,7 +325,7 @@ export default function CommandPalette({
                           >
                             <Icon
                               aria-hidden
-                              strokeWidth={1.75}
+                              strokeWidth={ICON_STROKE}
                               className="size-5 shrink-0"
                             />
                             <span className="min-w-0 flex-1 truncate">
@@ -333,7 +334,7 @@ export default function CommandPalette({
                             {selected ? (
                               <CornerDownLeft
                                 aria-hidden
-                                strokeWidth={1.75}
+                                strokeWidth={ICON_STROKE}
                                 className="size-4 shrink-0"
                               />
                             ) : null}

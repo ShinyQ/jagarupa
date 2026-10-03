@@ -21,6 +21,7 @@ import type {
 import { TERMINAL_EVENT_TYPES } from "@/lib/actions/runs/runs.types";
 import { useRunEvents } from "@/lib/hooks/use-run-events";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export type KitRunOutcome = {
   state: TerminalData["state"];
@@ -170,7 +171,7 @@ export function KitProgress({
             >
               <Icon
                 aria-hidden
-                strokeWidth={1.75}
+                strokeWidth={ICON_STROKE}
                 className={cn(
                   "size-[18px] shrink-0",
                   done && "text-status-success-fg",

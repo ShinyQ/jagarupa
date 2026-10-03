@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { denseTarget } from "./dense";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * Compact page header of the ops register (design.md 3.2): an optional back
@@ -45,7 +46,7 @@ export function OpsPageHeader({
             "-ml-1 inline-flex w-fit items-center gap-1 rounded-md px-1 text-[14px] leading-5 font-semibold text-brand-foreground outline-hidden focus-ring hover:underline",
           )}
         >
-          <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" />
+          <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
           {back.label}
         </Link>
       ) : null}

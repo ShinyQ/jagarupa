@@ -29,6 +29,7 @@ import {
 } from "./campaign-meta";
 import { ReuseStyleButton } from "./reuse-style-button";
 import { SimilarStrip } from "./similar-strip";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 function byChannel(
   assets: CampaignAsset[],
@@ -92,7 +93,7 @@ export function CampaignDetail({
         href={CAMPAIGNS_HREF}
         className="-ml-2 inline-flex min-h-11 items-center gap-1.5 self-start rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
       >
-        <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" />
+        <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
         {t("detail.back")}
       </Link>
 

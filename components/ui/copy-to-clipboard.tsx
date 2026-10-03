@@ -5,6 +5,7 @@ import * as React from "react";
 import { Check, Copy } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa copy button: transparent 36px control (44px hit area) with a sand
@@ -43,10 +44,10 @@ export function CopyToClipboard({
       {copied ? (
         <Check
           className="size-[18px] animate-fade-in text-status-success-fg"
-          strokeWidth={1.75}
+          strokeWidth={ICON_STROKE}
         />
       ) : (
-        <Copy className="size-[18px]" strokeWidth={1.75} />
+        <Copy className="size-[18px]" strokeWidth={ICON_STROKE} />
       )}
     </button>
   );

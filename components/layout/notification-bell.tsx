@@ -27,6 +27,7 @@ import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import { PLANNER_HREF, studioRunHref } from "@/lib/nav/seller-menu";
 import type { AppNotification } from "@/lib/types/approval";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const POLL_MS = 5_000;
 
@@ -179,7 +180,7 @@ export function NotificationBell({
         onClick={() => setOpen((v) => !v)}
         data-testid="notification-bell"
       >
-        <Bell aria-hidden strokeWidth={1.75} />
+        <Bell aria-hidden strokeWidth={ICON_STROKE} />
         {unread > 0 ? (
           <span
             aria-hidden

@@ -6,6 +6,7 @@ import { Wifi, WifiOff } from "lucide-react";
 
 import type { RunStreamStatus } from "@/lib/hooks/use-run-events";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * Stream state from `use-run-events` (FR-061): "Menyambung ulang" while the
@@ -41,11 +42,11 @@ export function ConnectionStatus({
       )}
     >
       {reconnecting ? (
-        <WifiOff aria-hidden strokeWidth={1.75} className="size-3.5" />
+        <WifiOff aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
       ) : status === "live" ? (
         <span aria-hidden className="size-2 rounded-full bg-teal-500" />
       ) : (
-        <Wifi aria-hidden strokeWidth={1.75} className="size-3.5" />
+        <Wifi aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
       )}
       {label}
     </span>

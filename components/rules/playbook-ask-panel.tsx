@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { AdviceLabel } from "./advice-label";
 import { PlaybookCitationChip } from "./playbook-citation-chip";
 import { ResponsiveSheet } from "./responsive-sheet";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const CITE_SPLIT = /\{\{cite:(\d{1,3})\}\}/;
 /** Shown as their own badge or notice, not in the generic notice list. */
@@ -82,7 +83,7 @@ function AnswerBubble({
         <span className="flex items-center gap-1 text-caption font-semibold text-neutral-fg2">
           <BookOpen
             aria-hidden
-            strokeWidth={1.75}
+            strokeWidth={ICON_STROKE}
             className="size-4 text-brand-foreground"
           />
           {t("guide")}
@@ -107,7 +108,7 @@ function AnswerBubble({
           className="flex items-center gap-1.5 text-caption text-neutral-fg3"
           role="status"
         >
-          <Search aria-hidden strokeWidth={1.75} className="size-3.5" />
+          <Search aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
           {t("tool.searching")}
         </p>
       ) : null}
@@ -245,7 +246,7 @@ export function PlaybookAskPanel({
                 className="inline-flex size-6 items-center justify-center rounded-full focus-ring hover:bg-subtle-hover"
                 onClick={() => setContextRule(null)}
               >
-                <X aria-hidden strokeWidth={1.75} className="size-3.5" />
+                <X aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
               </button>
             </span>
           ) : null}

@@ -14,6 +14,7 @@ import type { BrandProfile } from "@/lib/actions/brand/brand.types";
 
 import type { KitEditor } from "./kit-types";
 import { useBilingual } from "./use-bilingual";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const ToneEditSheet = dynamic(() => import("./tone-edit-sheet"), { ssr: false });
 
@@ -81,7 +82,7 @@ export function ToneSection({
             >
               <Quote
                 aria-hidden
-                strokeWidth={1.75}
+                strokeWidth={ICON_STROKE}
                 className="mt-0.5 size-4 shrink-0 text-brand-foreground"
               />
               <span className="min-w-0">{pick(s)}</span>

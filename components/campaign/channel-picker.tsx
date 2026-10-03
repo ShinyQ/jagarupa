@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 import { FOCUS_RING_WITHIN } from "./form-bits";
 import { useCampaignText } from "./use-campaign-text";
+import { ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 /**
  * Channel catalog with ratio and generation mode (FR-002, FR-037). `chips`
@@ -72,7 +73,7 @@ export function ChannelPicker({
                   disabled={disabled || blocked}
                   onChange={() => toggle(channel.id)}
                 />
-                {checked ? <Check aria-hidden strokeWidth={2.5} className="-ml-1 size-4 shrink-0" /> : null}
+                {checked ? <Check aria-hidden strokeWidth={ICON_STROKE_BOLD} className="-ml-1 size-4 shrink-0" /> : null}
                 <span>{labelFor(channel.labelKey, channel.id)}</span>
                 <span className="font-mono text-caption font-normal text-neutral-fg3 tabular-nums">
                   {channel.ratio}
@@ -106,7 +107,7 @@ export function ChannelPicker({
                   checked ? "border-primary bg-primary text-primary-foreground" : "border-neutral-fg3 bg-card",
                 )}
               >
-                {checked ? <Check strokeWidth={2.5} className="size-3" /> : null}
+                {checked ? <Check strokeWidth={ICON_STROKE_BOLD} className="size-3" /> : null}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-body font-semibold text-neutral-fg1">

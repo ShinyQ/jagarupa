@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa table: a sand header row with semibold caption labels (sentence
@@ -149,7 +150,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
             {children}
             <SortIcon
               aria-hidden
-              strokeWidth={1.5}
+              strokeWidth={ICON_STROKE}
               className={cn(
                 "size-3.5 shrink-0 transition-opacity duration-100",
                 sort

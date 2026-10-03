@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { AdviceLabel } from "./advice-label";
 import { SeverityPill } from "./finding-card";
 import { useRulesText } from "./use-rules-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const RuleDetail = dynamic(() =>
   import("./rule-detail").then((m) => m.RuleDetail),
@@ -104,7 +105,7 @@ export function RulesList({ packs }: { packs: PackView[] }) {
                 </span>
                 <ChevronDown
                   aria-hidden
-                  strokeWidth={1.75}
+                  strokeWidth={ICON_STROKE}
                   className={cn(
                     "size-5 shrink-0 text-neutral-fg3 transition-transform duration-150 ease-jr motion-reduce:transition-none",
                     expanded && "rotate-180",
@@ -160,7 +161,7 @@ export function RulesList({ packs }: { packs: PackView[] }) {
                     </span>
                     <ChevronRight
                       aria-hidden
-                      strokeWidth={1.75}
+                      strokeWidth={ICON_STROKE}
                       className="size-4 shrink-0 text-neutral-fg3"
                     />
                   </button>

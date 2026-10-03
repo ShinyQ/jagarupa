@@ -5,6 +5,7 @@ import * as React from "react";
 import { Upload } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa drop zone: white surface with a 16px radius and a dashed 1px input
@@ -66,7 +67,7 @@ export function FileUpload({
       {children ?? (
         <>
           <span className="mb-3 flex size-12 items-center justify-center rounded-md bg-neutral-bg3 text-neutral-fg1 group-hover:bg-neutral-bg4">
-            <Upload className="size-5" strokeWidth={1.75} />
+            <Upload className="size-5" strokeWidth={ICON_STROKE} />
           </span>
           <p className="text-body font-semibold text-neutral-fg1">
             Click or drag to upload

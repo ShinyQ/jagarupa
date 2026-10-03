@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { MessageBar } from "@/components/ui/message-bar";
 import { getBrand } from "@/lib/actions/brand/brand.actions";
 import { getKitSuggestions } from "@/lib/actions/brand/suggestions.actions";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("brand.setup");
@@ -35,7 +36,7 @@ export default async function BrandSetupPage({
           href="/app/brand"
           className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover"
         >
-          <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" />
+          <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
           {t("back")}
         </Link>
       </div>

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 import { useCampaignText } from "../use-campaign-text";
 import type { BriefForm } from "./use-brief-form";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 type Row = {
   key: string;
@@ -138,7 +139,7 @@ export function BriefSummary({
                   ) : (
                     <ImageIcon
                       aria-hidden
-                      strokeWidth={1.75}
+                      strokeWidth={ICON_STROKE}
                       className="size-5"
                     />
                   )}
@@ -164,7 +165,7 @@ export function BriefSummary({
               </span>
               <ChevronRight
                 aria-hidden
-                strokeWidth={1.75}
+                strokeWidth={ICON_STROKE}
                 className="size-4 shrink-0 text-neutral-fg3"
               />
             </button>

@@ -19,6 +19,7 @@ import type { DisplayFinding, MajorConfirmation } from "@/lib/types/rules";
 
 import { findingKey } from "./finding-key";
 import { useBriefFieldLabel } from "./refusal-banner";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 // Findings and the sheet load on first use only (seller first-load JS budget, FR-032).
 const FindingGroups = dynamic(() =>
@@ -104,7 +105,7 @@ export function PrecheckPanel({
           >
             <ShieldCheck
               aria-hidden
-              strokeWidth={1.5}
+              strokeWidth={ICON_STROKE}
               className="size-5 text-brand-foreground"
             />
             {t("precheck.title")}

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 
 import type { AccountMenuPanelProps } from "./account-menu-panel";
 import { ShopAvatar } from "./shop-avatar";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export type AccountMenuProps = {
   tenantName: string;
@@ -74,7 +75,7 @@ export const AccountMenuTrigger = forwardRef<HTMLButtonElement, TriggerProps>(
         <span className="sr-only">{t("nav.openAccount")}</span>
         <ChevronsUpDown
           aria-hidden
-          strokeWidth={1.75}
+          strokeWidth={ICON_STROKE}
           className="size-4 shrink-0 text-nav-icon"
         />
       </button>

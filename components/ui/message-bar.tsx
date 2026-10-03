@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa MessageBar: inline status banner on the status tint with a 1px
@@ -157,7 +158,7 @@ const MessageBar = React.forwardRef<HTMLDivElement, MessageBarProps>(
             aria-label={dismissLabel}
             className="-my-0.5 -mr-1 inline-flex size-8 shrink-0 items-center justify-center self-start rounded-sm text-neutral-fg2 focus-ring transition-colors duration-150 ease-jr hover:bg-neutral-fg1/8 hover:text-neutral-fg1 sm:self-center"
           >
-            <X className="size-4" strokeWidth={1.75} />
+            <X className="size-4" strokeWidth={ICON_STROKE} />
           </button>
         ) : null}
       </div>

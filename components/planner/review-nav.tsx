@@ -10,6 +10,7 @@ import { studioRunHref } from "@/lib/nav/seller-menu";
 import { plannerPlanHref } from "@/lib/planner/routes";
 import type { PlanItem } from "@/lib/types/planner";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** "Siap dicek" items with a run, in dispatch order (kept local: this mounts on the Studio run page). */
 function reviewQueue(items: readonly PlanItem[]): PlanItem[] {
@@ -62,7 +63,7 @@ export function ReviewNav({
         )}
       >
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <ClipboardCheck aria-hidden strokeWidth={1.75} className="mt-0.5 size-6 shrink-0" />
+          <ClipboardCheck aria-hidden strokeWidth={ICON_STROKE} className="mt-0.5 size-6 shrink-0" />
           <div className="flex min-w-0 flex-col gap-0.5">
             <p className="text-title3">
               {queue.length === 0 ? t("reviewNav.none") : t("reviewNav.count", { count: queue.length })}
@@ -94,7 +95,7 @@ export function ReviewNav({
       className={cn("flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4", className)}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <ClipboardCheck aria-hidden strokeWidth={1.75} className="size-5 text-brand-foreground" />
+        <ClipboardCheck aria-hidden strokeWidth={ICON_STROKE} className="size-5 text-brand-foreground" />
         <p className="min-w-0 flex-1 text-subtitle font-semibold text-neutral-fg1">
           {queue.length === 0
             ? t("reviewNav.none")

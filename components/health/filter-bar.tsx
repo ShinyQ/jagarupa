@@ -28,6 +28,7 @@ import {
   HEALTH_PERIOD_PRESETS,
 } from "@/lib/types/health";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const FIELD =
   "min-h-11 w-full rounded-md border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong disabled:opacity-60";
@@ -123,7 +124,7 @@ export function FilterBar({
           aria-hidden
           className="flex size-11 shrink-0 items-center justify-center rounded-full bg-neutral-bg3 text-neutral-fg2"
         >
-          <SlidersHorizontal strokeWidth={1.75} className="size-[18px]" />
+          <SlidersHorizontal strokeWidth={ICON_STROKE} className="size-[18px]" />
         </span>
         <ChipSelect
           id={`${ids}-period`}
@@ -314,7 +315,7 @@ function ChipSelect({
       </select>
       <ChevronDown
         aria-hidden
-        strokeWidth={1.75}
+        strokeWidth={ICON_STROKE}
         className={cn(
           "pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2",
           active ? "text-brand-subtle-foreground" : "text-neutral-fg3",

@@ -27,6 +27,7 @@ import { ReasonChips } from "./reason-chips";
 import { ReplayBadge } from "./replay-badge";
 import type { CandidateModel } from "./run-model";
 import { useCampaignText } from "./use-campaign-text";
+import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 function useSecondsLeft(expiresAt: string | null, active: boolean): number | null {
   const [now, setNow] = useState(() => Date.now());
@@ -151,7 +152,7 @@ export function ContactSheet({
       ) : null}
       {awaiting && secondsLeft !== null ? (
         <p className="inline-flex items-center gap-1 text-caption text-neutral-fg2" role="timer" aria-live="off">
-          <Clock aria-hidden strokeWidth={1.75} className="size-3.5" />
+          <Clock aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
           {secondsLeft > 0 ? t("expires", { time: mmss(secondsLeft) }) : t("expired")}
         </p>
       ) : null}
@@ -186,7 +187,7 @@ export function ContactSheet({
                   <span className="truncate text-caption text-neutral-fg3">{presetLabel(c.presetId)}</span>
                   {isPicked ? (
                     <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-subtle px-2 py-0.5 text-caption font-semibold text-brand-subtle-foreground">
-                      <Check aria-hidden strokeWidth={2} className="size-3.5" />
+                      <Check aria-hidden strokeWidth={ICON_STROKE_BOLD} className="size-3.5" />
                       {t("picked")}
                     </span>
                   ) : count > 0 ? (

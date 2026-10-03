@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { ErrorState } from "@/components/ui/error-state";
 import { listAuditRecords } from "@/lib/actions/audit/audit.actions";
 import type { AuditRecordFilters } from "@/lib/types/audit";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("audit");
@@ -60,7 +61,7 @@ export default async function AuditPage({
           href="/app/account"
           className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover motion-reduce:transition-none"
         >
-          <ArrowLeft aria-hidden strokeWidth={1.75} className="size-[18px]" />
+          <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-[18px]" />
           {tAccount("title")}
         </Link>
       </div>

@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 
 import { type RunKindKey, runKindKey } from "./run-kind-label";
 import { RunStatusBadge } from "./run-status-badge";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const KIND_ICON: Record<RunKindKey, LucideIcon> = {
   self_test: FlaskConical,
@@ -44,7 +45,7 @@ export function RunKindTile({ kind, className }: { kind: string; className?: str
         className,
       )}
     >
-      <Icon strokeWidth={1.75} className="size-6" />
+      <Icon strokeWidth={ICON_STROKE} className="size-6" />
     </span>
   );
 }
@@ -94,7 +95,7 @@ export function RunList({ runs, layout = "rows" }: { runs: Run[]; layout?: "rows
               </div>
               <span className={cn("flex shrink-0 items-center gap-2", grid && "sm:hidden")}>
                 <RunStatusBadge state={run.state} />
-                <ChevronRight aria-hidden strokeWidth={1.75} className="size-4 text-neutral-fg3" />
+                <ChevronRight aria-hidden strokeWidth={ICON_STROKE} className="size-4 text-neutral-fg3" />
               </span>
             </Link>
           </li>

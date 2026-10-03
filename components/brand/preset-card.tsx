@@ -7,6 +7,7 @@ import { ImageIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { ReadLink, StylePresetId } from "@/lib/actions/brand/brand.types";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * Style preset with its code-rendered preview on the seller's own photo
@@ -64,7 +65,7 @@ export function PresetCard({
             aria-label={t("noPreview")}
             className="flex size-full items-center justify-center text-neutral-fg3"
           >
-            <ImageIcon aria-hidden strokeWidth={1.75} className="size-6" />
+            <ImageIcon aria-hidden strokeWidth={ICON_STROKE} className="size-6" />
           </div>
         )}
         {isDefault ? (

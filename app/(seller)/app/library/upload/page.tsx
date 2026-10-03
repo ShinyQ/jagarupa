@@ -17,6 +17,8 @@ import {
 } from "@/lib/actions/library/library.types";
 import { getLibraryLimits } from "@/lib/actions/library/limits.actions";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
+import { safeReturnTo } from "@/lib/nav/return-to";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("library.upload");
@@ -38,6 +40,8 @@ export default async function LibraryUploadPage({
     : params.retakeOf;
   const retakeId =
     rawRetake && LIBRARY_ASSET_ID_PATTERN.test(rawRetake) ? rawRetake : null;
+  // Opened from the Studio brief: come back there when done (017 T032).
+  const returnTo = retakeId ? null : safeReturnTo(params.returnTo);
 
   const t = await getTranslations("library");
   const [ctx, limits, old] = await Promise.all([
@@ -69,11 +73,19 @@ export default async function LibraryUploadPage({
     <PageContainer size="md">
       <div>
         <Link
-          href={retake ? `/app/library/${retake.id}` : "/app/library"}
+          href={
+            retake
+              ? `/app/library/${retake.id}`
+              : (returnTo ?? "/app/library")
+          }
           className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
         >
-          <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" />
-          {retake ? t("detail.title") : t("upload.back")}
+          <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
+          {retake
+            ? t("detail.title")
+            : returnTo
+              ? t("upload.backToStudio")
+              : t("upload.back")}
         </Link>
       </div>
       <PageHeader
@@ -103,6 +115,7 @@ export default async function LibraryUploadPage({
         {retakeId && !retake ? null : (
           <UploadPanel
             retake={retake}
+            returnTo={returnTo}
             demo={ctx.data.demo}
             canUpload={canUpload}
           />

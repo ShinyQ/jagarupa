@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Grouped settings list: a caption heading over one white card of rows. */
 export function SettingsGroup({
@@ -51,7 +52,7 @@ export function RowIcon({
           : "bg-neutral-bg3 text-neutral-fg1",
       )}
     >
-      <Icon strokeWidth={1.75} className="size-[18px]" />
+      <Icon strokeWidth={ICON_STROKE} className="size-[18px]" />
     </span>
   );
 }
@@ -91,7 +92,7 @@ export function LinkRow({
         <RowText label={label} hint={hint} />
         <ChevronRight
           aria-hidden
-          strokeWidth={1.75}
+          strokeWidth={ICON_STROKE}
           className="size-4 shrink-0 text-neutral-fg3"
         />
       </Link>

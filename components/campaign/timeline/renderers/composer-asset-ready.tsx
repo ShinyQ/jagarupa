@@ -6,6 +6,7 @@ import { PackPreview } from "@/components/listing-pack/pack-preview";
 import { usePackText } from "@/components/listing-pack/use-pack-text";
 import type { RunEvent } from "@/lib/actions/runs/runs.types";
 import type { ComposerAssetReadyData } from "@/lib/types/listing-pack";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const ICON = {
   composed: { Icon: CheckCircle2, className: "text-status-success-fg" },
@@ -40,7 +41,7 @@ export function ComposerAssetReadyEvent({ event, runId }: { event: RunEvent; run
 
   return (
     <div className="flex items-start gap-2">
-      <Icon aria-hidden strokeWidth={1.75} className={`mt-0.5 size-4 shrink-0 ${className}`} />
+      <Icon aria-hidden strokeWidth={ICON_STROKE} className={`mt-0.5 size-4 shrink-0 ${className}`} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <p>{t(`composer.assetReady.${status}`, { channel })}</p>
         {meta.length > 0 ? (

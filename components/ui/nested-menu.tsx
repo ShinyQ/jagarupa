@@ -5,6 +5,7 @@ import * as React from "react";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export type MenuItem = {
   id: string;
@@ -43,7 +44,7 @@ function MenuItemComponent({
         {Icon ? (
           <Icon
             className="size-4 shrink-0 text-neutral-fg2"
-            strokeWidth={1.75}
+            strokeWidth={ICON_STROKE}
           />
         ) : null}
         {item.href && !hasChildren ? (

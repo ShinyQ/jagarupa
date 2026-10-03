@@ -20,6 +20,7 @@ import type { ConfirmChoice } from "./confirm-major-sheet";
 import { FindingCard } from "./finding-card";
 import { FindingGroups, groupFindings, type RuleGroup } from "./finding-groups";
 import { useRulesText } from "./use-rules-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const ConfirmMajorSheet = dynamic(() =>
   import("./confirm-major-sheet").then((m) => m.ConfirmMajorSheet),
@@ -196,7 +197,7 @@ export function RunRulesSection({
           <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-md text-body font-semibold text-neutral-fg1 focus-ring [&::-webkit-details-marker]:hidden">
             <ChevronRight
               aria-hidden
-              strokeWidth={1.75}
+              strokeWidth={ICON_STROKE}
               className="size-4 transition-transform duration-150 ease-jr group-open:rotate-90 motion-reduce:transition-none"
             />
             {t("run.findingsTitle")}

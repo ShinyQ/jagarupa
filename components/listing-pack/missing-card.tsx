@@ -5,6 +5,7 @@ import { Camera } from "lucide-react";
 import type { PackCard } from "@/lib/types/listing-pack";
 
 import { usePackText } from "./use-pack-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Channel without a file: the reason and a retake tip (FR-047). */
 export function MissingCard({ card }: { card: PackCard }) {
@@ -25,7 +26,7 @@ export function MissingCard({ card }: { card: PackCard }) {
         <p className="text-caption text-neutral-fg2">{missingReason(card.missingReason)}</p>
       </div>
       <div className="flex items-start gap-2 rounded-md bg-brand-subtle p-3">
-        <Camera aria-hidden strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-brand-foreground" />
+        <Camera aria-hidden strokeWidth={ICON_STROKE} className="mt-0.5 size-4 shrink-0 text-brand-foreground" />
         <div className="min-w-0">
           <p className="text-caption font-semibold text-neutral-fg2">{t("listingPack.missing.tipTitle")}</p>
           <p className="text-body text-neutral-fg1">{retakeTip(card)}</p>

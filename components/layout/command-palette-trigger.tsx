@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 
 import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 // Loaded on first open only, keeping Radix Dialog out of first-load JS (FR-032).
 const CommandPalette = dynamic(() => import("./command-palette"), {
@@ -54,7 +55,7 @@ export function CommandPaletteTrigger() {
       >
         <Search
           aria-hidden
-          strokeWidth={1.75}
+          strokeWidth={ICON_STROKE}
           className="size-5 text-nav-icon"
         />
         <span className="min-w-0 flex-1 truncate text-left">

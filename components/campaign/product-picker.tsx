@@ -4,16 +4,18 @@ import { useId } from "react";
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 
 import { CheckCircle2, ImageIcon, ImagePlus, TriangleAlert } from "lucide-react";
 
 import type { ProductOption } from "@/lib/types/campaign";
+import { libraryUploadHref } from "@/lib/nav/return-to";
 import { cn } from "@/lib/utils";
 
 import { FOCUS_RING_WITHIN } from "./form-bits";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const LIBRARY_PRODUCTS_HREF = "/app/library/products";
-const LIBRARY_UPLOAD_HREF = "/app/library/upload";
 
 /**
  * Exactly one product per run (FR-002); readiness comes from the options (FR-008).
@@ -37,6 +39,12 @@ export function ProductPicker({
   /** Adds an "Add photo" tile linking to the library upload. */
   showUploadTile?: boolean;
 }) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  // Upload returns to this brief on its first step (017 T032).
+  const back = new URLSearchParams(searchParams.toString());
+  back.set("step", "1");
+  const uploadHref = libraryUploadHref(`${pathname}?${back.toString()}`);
   const t = useTranslations("studio.product");
   const tSteps = useTranslations("studio.steps");
   const name = useId();
@@ -88,7 +96,7 @@ export function ProductPicker({
                   />
                 ) : (
                   <span className="flex size-full items-center justify-center text-neutral-fg3">
-                    <ImageIcon aria-hidden strokeWidth={1.75} className="size-6" />
+                    <ImageIcon aria-hidden strokeWidth={ICON_STROKE} className="size-6" />
                   </span>
                 )}
               </span>
@@ -98,12 +106,12 @@ export function ProductPicker({
                 </span>
                 {product.cutoutReady ? (
                   <span className="inline-flex items-center gap-1 text-caption text-status-success-fg">
-                    <CheckCircle2 aria-hidden strokeWidth={1.75} className="size-3.5" />
+                    <CheckCircle2 aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
                     {t("ready")}
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-caption text-status-warning-fg">
-                    <TriangleAlert aria-hidden strokeWidth={1.75} className="size-3.5" />
+                    <TriangleAlert aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
                     {t(`notReady.${product.notReadyReason ?? "cutout_missing"}`)}
                   </span>
                 )}
@@ -113,10 +121,10 @@ export function ProductPicker({
         })}
         {showUploadTile ? (
           <Link
-            href={LIBRARY_UPLOAD_HREF}
+            href={uploadHref}
             className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border-strong bg-neutral-bg2 p-3 text-center text-neutral-fg2 outline-hidden transition-colors duration-150 ease-jr focus-ring hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed motion-reduce:transition-none"
           >
-            <ImagePlus aria-hidden strokeWidth={1.75} className="size-7" />
+            <ImagePlus aria-hidden strokeWidth={ICON_STROKE} className="size-7" />
             <span className="text-body font-semibold">{tSteps("newPhoto")}</span>
             <span className="text-caption text-neutral-fg3">{tSteps("newPhotoHint")}</span>
           </Link>

@@ -6,6 +6,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa dialog: a centered 20px-radius card with a 1px strong line over a
@@ -57,7 +58,7 @@ const DialogContent = React.forwardRef<
       />
       {children}
       <DialogPrimitive.Close className="absolute top-4 right-4 inline-flex size-10 items-center justify-center rounded-md text-neutral-fg2 focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed disabled:pointer-events-none sm:top-5 sm:right-5 sm:size-8 sm:rounded-sm">
-        <X className="size-5" strokeWidth={1.75} />
+        <X className="size-5" strokeWidth={ICON_STROKE} />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>

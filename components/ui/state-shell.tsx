@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * Shared JagaRupa layout for empty, error, loading and disabled states: a
@@ -50,7 +51,7 @@ export function StateIcon({
       {children ??
         (Icon ? (
           <Icon
-            strokeWidth={1.75}
+            strokeWidth={ICON_STROKE}
             className={size === "sm" ? "size-5" : "size-6"}
           />
         ) : null)}

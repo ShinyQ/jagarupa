@@ -12,6 +12,7 @@ import { RangeSlider } from "@/components/ui/range-slider";
 import { getEvidenceLink } from "@/lib/actions/guardian/get-evidence-link";
 import type { FidelityEntry, FidelityOutcome } from "@/lib/types/guardian";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 type Links = { before: string; after: string };
 type LoadState =
@@ -83,7 +84,7 @@ function Compare({ runId, entry }: { runId: string; entry: FidelityEntry }) {
       <div className="relative mx-auto aspect-square w-full max-w-sm overflow-hidden rounded-lg bg-neutral-bg3">
         {state.status === "loading" ? (
           <div className="flex size-full flex-col items-center justify-center gap-1 text-neutral-fg3" role="status">
-            <ImageIcon aria-hidden strokeWidth={1.75} className="size-6" />
+            <ImageIcon aria-hidden strokeWidth={ICON_STROKE} className="size-6" />
             <span className="text-caption">{t("loading")}</span>
           </div>
         ) : (
@@ -162,7 +163,7 @@ export function FidelitySlider({ runId, entries }: { runId: string; entries: Fid
         {t("title")}
         <ChevronDown
           aria-hidden
-          strokeWidth={1.75}
+          strokeWidth={ICON_STROKE}
           className={cn("transition-transform duration-150 ease-jr motion-reduce:transition-none", open && "rotate-180")}
         />
       </Button>

@@ -3,6 +3,7 @@ import * as React from "react";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa applied-filter chips: 36px sand pills (44px hit area on the remove
@@ -43,7 +44,7 @@ export function FilterChips({
             className="relative ml-0.5 inline-flex size-7 items-center justify-center rounded-full text-neutral-fg2 focus-ring transition-colors duration-150 ease-jr before:absolute before:-inset-2 before:content-[''] hover:bg-neutral-bg5 hover:text-neutral-fg1"
             aria-label={`Remove ${chip.label} filter`}
           >
-            <X className="size-4" strokeWidth={1.75} />
+            <X className="size-4" strokeWidth={ICON_STROKE} />
           </button>
         </span>
       ))}

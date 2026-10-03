@@ -3,6 +3,7 @@ import * as React from "react";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa inline validation: caption text with a lucide icon, crimson for
@@ -29,9 +30,9 @@ export function ValidationMessage({
       )}
     >
       {type === "error" ? (
-        <AlertCircle className="size-4 shrink-0" strokeWidth={1.75} />
+        <AlertCircle className="size-4 shrink-0" strokeWidth={ICON_STROKE} />
       ) : (
-        <CheckCircle2 className="size-4 shrink-0" strokeWidth={1.75} />
+        <CheckCircle2 className="size-4 shrink-0" strokeWidth={ICON_STROKE} />
       )}
       {message}
     </p>

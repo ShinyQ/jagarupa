@@ -5,6 +5,7 @@ import * as React from "react";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export type AccordionItem = {
   value: string;
@@ -60,7 +61,7 @@ export function Accordion({
             >
               <ChevronDown
                 aria-hidden
-                strokeWidth={1.75}
+                strokeWidth={ICON_STROKE}
                 className={cn(
                   "size-4 shrink-0 -rotate-90 text-neutral-fg2 transition-transform duration-150 ease-jr motion-reduce:transition-none",
                   isOpen && "rotate-0",

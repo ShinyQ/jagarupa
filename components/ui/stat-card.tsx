@@ -9,6 +9,7 @@ import {
 
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 /**
  * StatCard: JagaRupa KPI tile shared by the seller home, ops dashboards and
@@ -176,7 +177,7 @@ export function StatCard({
                 block ? "bg-white/15 text-white" : badgeTone[tone],
               )}
             >
-              <Icon className="size-[18px]" strokeWidth={1.75} />
+              <Icon className="size-[18px]" strokeWidth={ICON_STROKE} />
             </div>
           ) : null}
           <p
@@ -225,7 +226,7 @@ export function StatCard({
                   block ? "text-white" : deltaTone[sentiment],
                 )}
               >
-                <TrendIcon aria-hidden className="size-3.5" strokeWidth={2} />
+                <TrendIcon aria-hidden className="size-3.5" strokeWidth={ICON_STROKE_BOLD} />
                 {delta}
               </span>
             ) : null}

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Popover } from "@/components/ui/popover";
 import type { PlaybookCitation } from "@/lib/types/rules";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * One "Panduan JagaRupa" citation (FR-073): a numbered chip that opens the
@@ -39,7 +40,7 @@ export function PlaybookCitationChip({
         <p className="flex items-center gap-1.5 font-semibold text-neutral-fg1">
           <BookOpen
             aria-hidden
-            strokeWidth={1.75}
+            strokeWidth={ICON_STROKE}
             className="size-4 shrink-0 text-brand-foreground"
           />
           {t("guide")}

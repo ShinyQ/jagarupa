@@ -5,6 +5,7 @@ import * as React from "react";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa split button: clay primary action plus a chevron that opens a flat
@@ -54,7 +55,7 @@ export function SplitButton({
         className="inline-flex h-11 min-w-11 items-center justify-center rounded-r-md border-l border-primary-foreground/30 bg-primary px-2 text-primary-foreground focus-ring transition-colors duration-150 ease-jr hover:bg-primary-hover active:bg-primary-pressed disabled:pointer-events-none disabled:bg-neutral-bg3 disabled:text-neutral-fg3/70"
         aria-label="More options"
       >
-        <ChevronDown className="size-[18px]" strokeWidth={1.75} />
+        <ChevronDown className="size-[18px]" strokeWidth={ICON_STROKE} />
       </button>
       {open ? (
         <div className="absolute top-full right-0 z-50 mt-1 min-w-40 overflow-hidden rounded-md border border-border-strong bg-popover p-1 text-popover-foreground duration-150 ease-jr animate-in fade-in-0">

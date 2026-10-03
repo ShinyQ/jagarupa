@@ -4,6 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa tag: 24px pill, caption semibold, flat tint fill with no border.
@@ -57,7 +58,7 @@ const Tag = React.forwardRef<HTMLSpanElement, TagProps>(
           className="ml-0.5 inline-flex size-5 items-center justify-center rounded-full opacity-70 focus-ring transition-[opacity,background-color] duration-150 ease-jr hover:bg-neutral-fg1/10 hover:opacity-100"
           aria-label="Remove"
         >
-          <X className="size-3.5" strokeWidth={1.75} />
+          <X className="size-3.5" strokeWidth={ICON_STROKE} />
         </button>
       ) : null}
     </span>

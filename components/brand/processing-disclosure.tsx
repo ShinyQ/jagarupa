@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Check, Globe } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * Cross-border processing disclosure shown before the first kit run (FR-056):
@@ -27,7 +28,7 @@ export function ProcessingDisclosure({
     >
       <Globe
         aria-hidden
-        strokeWidth={1.75}
+        strokeWidth={ICON_STROKE}
         className="mt-0.5 size-5 shrink-0 text-status-info-fg"
       />
       <div className="flex min-w-0 flex-col gap-2">

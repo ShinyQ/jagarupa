@@ -12,6 +12,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { getEngineCatalog } from "@/lib/actions/images/catalog.actions";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { SHOP_SETTINGS_HREF } from "@/lib/nav/seller-menu";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("images.settings");
@@ -34,7 +35,7 @@ export default async function EngineSettingsPage() {
           href={SHOP_SETTINGS_HREF}
           className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover motion-reduce:transition-none"
         >
-          <ArrowLeft aria-hidden strokeWidth={1.75} className="size-[18px]" />
+          <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-[18px]" />
           {tSettings("title")}
         </Link>
       </div>

@@ -12,6 +12,7 @@ import { listLibraryAssets } from "@/lib/actions/library/assets.actions";
 import { LIBRARY_SKU_ID_PATTERN } from "@/lib/actions/library/library.types";
 import { listSkuClusters } from "@/lib/actions/library/skus.actions";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("library.product");
@@ -42,7 +43,7 @@ export default async function LibraryProductPage({
         href="/app/library?view=product"
         className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
       >
-        <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" />
+        <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
         {t("back")}
       </Link>
     </div>

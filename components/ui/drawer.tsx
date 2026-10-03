@@ -7,6 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
   JagaRupa drawer (Radix Dialog). From `sm` up it slides in from the right
@@ -145,7 +146,7 @@ function DrawerHeader({
           aria-label={closeLabel}
           className="-mt-1.5 -mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-neutral-fg2 focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed sm:-mt-0.5 sm:size-8 sm:rounded-sm"
         >
-          <X className="size-5" strokeWidth={1.75} />
+          <X className="size-5" strokeWidth={ICON_STROKE} />
         </DialogPrimitive.Close>
       ) : null}
     </div>

@@ -17,6 +17,7 @@ import type {
 import { cn } from "@/lib/utils";
 
 import type { DisplayFinding } from "./guardian-model";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const GATE_COLOR: Record<GateResultValue, BadgeColor> = {
   pass: "success",
@@ -99,7 +100,7 @@ export function FindingDetail({
         {open ? t("hide") : t("toggle")}
         <ChevronDown
           aria-hidden
-          strokeWidth={1.75}
+          strokeWidth={ICON_STROKE}
           className={cn("transition-transform duration-150 ease-jr motion-reduce:transition-none", open && "rotate-180")}
         />
       </Button>

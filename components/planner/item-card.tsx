@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { PrecheckList } from "./precheck-list";
 import { ItemStateChip } from "./state-chip";
 import { usePlannerText } from "./use-planner-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export type ItemActions = {
   onEdit?: (item: PlanItem) => void;
@@ -115,7 +116,7 @@ export function ItemCard({
           />
         ) : (
           <span className="flex size-full items-center justify-center text-neutral-fg3">
-            <ImageIcon aria-hidden strokeWidth={1.75} className="size-8" />
+            <ImageIcon aria-hidden strokeWidth={ICON_STROKE} className="size-8" />
           </span>
         )}
         <span className="absolute top-3 left-3">
@@ -197,7 +198,7 @@ export function ItemCard({
                 href={`${LIBRARY_PRODUCTS_HREF}/${encodeURIComponent(item.productSkuClusterId)}`}
                 className="mt-1 inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
               >
-                <ImageIcon aria-hidden className="size-4" strokeWidth={1.75} />
+                <ImageIcon aria-hidden className="size-4" strokeWidth={ICON_STROKE} />
                 {t("item.fixProduct")}
               </Link>
             ) : null}

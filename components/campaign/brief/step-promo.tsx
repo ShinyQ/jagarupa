@@ -20,6 +20,7 @@ import { ChannelPicker } from "../channel-picker";
 import { ChoiceChips, FieldShell, FormSection } from "../form-bits";
 import { useCampaignText } from "../use-campaign-text";
 import type { BriefForm } from "./use-brief-form";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const digits = (value: string) => value.replace(/[^\d]/g, "");
 
@@ -243,7 +244,7 @@ export function StepPromo({ form }: { form: BriefForm }) {
       </FormSection>
 
       <p className="flex flex-wrap items-center gap-x-2 text-caption text-neutral-fg3">
-        <CalendarRange aria-hidden strokeWidth={1.75} className="size-4" />
+        <CalendarRange aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
         {t("steps.usePlanHint")}
         <Link
           href={PLANNER_HREF}

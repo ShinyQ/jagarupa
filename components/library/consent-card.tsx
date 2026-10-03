@@ -21,6 +21,7 @@ import { formatDateTime } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 
 import { ActionErrorBar } from "./action-error-bar";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const STATUS_COLOR: Record<ConsentStatus, BadgeColor> = {
   not_applicable: "neutral",
@@ -82,7 +83,7 @@ export function ConsentCard({
       <div className="flex flex-wrap items-center gap-2">
         <Users
           aria-hidden
-          strokeWidth={1.75}
+          strokeWidth={ICON_STROKE}
           className="size-5 text-neutral-fg2"
         />
         {people.count > 0 ? (

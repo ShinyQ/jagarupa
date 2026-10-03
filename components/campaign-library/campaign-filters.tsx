@@ -17,6 +17,7 @@ import {
   type CampaignFilters as Filters,
 } from "@/lib/campaign-library/filters";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const FIELD =
   "h-11 w-full rounded-md border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong";
@@ -169,7 +170,7 @@ export function CampaignFilters({
           <div className="relative min-w-0 flex-1">
             <Search
               aria-hidden
-              strokeWidth={1.75}
+              strokeWidth={ICON_STROKE}
               className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-neutral-fg3"
             />
             <input

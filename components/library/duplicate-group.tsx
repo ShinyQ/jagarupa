@@ -19,6 +19,7 @@ import type {
 } from "@/lib/actions/library/library.types";
 
 import { ActionErrorBar } from "./action-error-bar";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Duplicate group of one asset with make-primary and "Bukan duplikat" (FR-035, US3-5). */
 export function DuplicateGroup({
@@ -61,7 +62,7 @@ export function DuplicateGroup({
       <p className="flex items-start gap-2 text-body text-neutral-fg1">
         <Copy
           aria-hidden
-          strokeWidth={1.75}
+          strokeWidth={ICON_STROKE}
           className="mt-0.5 size-4 shrink-0 text-neutral-fg2"
         />
         {hidden ? t("isHidden") : t("isPrimary")}

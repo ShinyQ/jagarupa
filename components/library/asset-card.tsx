@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 
 import { AssetThumb } from "./asset-thumb";
 import { PhotoPill, PhotoPills, type PhotoPillTone } from "./photo-pill";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const QUIET_STATUSES = new Set(["ready", "duplicate"]);
 
@@ -118,7 +119,7 @@ export function AssetCard({
           <ul className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-caption text-neutral-fg2 [&_svg]:size-3.5 [&_svg]:shrink-0">
             {asset.duplicateCount > 0 ? (
               <li className="inline-flex items-center gap-1">
-                <Copy aria-hidden strokeWidth={1.75} />
+                <Copy aria-hidden strokeWidth={ICON_STROKE} />
                 {t("badge.duplicates", { count: asset.duplicateCount })}
               </li>
             ) : null}
@@ -129,7 +130,7 @@ export function AssetCard({
                   needsConsent && "font-semibold text-status-warning-fg",
                 )}
               >
-                <Users aria-hidden strokeWidth={1.75} />
+                <Users aria-hidden strokeWidth={ICON_STROKE} />
                 {peopleCount > 0
                   ? t("badge.people", { count: peopleCount })
                   : null}
@@ -140,12 +141,12 @@ export function AssetCard({
             ) : null}
             {asset.cutoutStatus === "ready" ? (
               <li className="inline-flex items-center gap-1">
-                <Scissors aria-hidden strokeWidth={1.75} />
+                <Scissors aria-hidden strokeWidth={ICON_STROKE} />
                 {t("badge.cutout")}
               </li>
             ) : cutoutFlag ? (
               <li className="inline-flex items-center gap-1 font-semibold text-status-warning-fg">
-                <Scissors aria-hidden strokeWidth={1.75} />
+                <Scissors aria-hidden strokeWidth={ICON_STROKE} />
                 {t(`cutout.status.${asset.cutoutStatus}`)}
               </li>
             ) : null}

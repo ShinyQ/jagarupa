@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { CostEstimate } from "./cost-estimate";
 import { EngineBadges } from "./engine-badges";
 import { useEngineText } from "./use-engine-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * One engine as a radio card: label, speed and capability badges and the
@@ -104,7 +105,7 @@ export function EngineOption({
             onClick={() => setInfoOpen((open) => !open)}
             className="-ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-caption font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
           >
-            <Info aria-hidden strokeWidth={1.75} className="size-4" />
+            <Info aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
             {t("images.tooltip.open", { engine: label })}
           </button>
           {infoOpen ? (

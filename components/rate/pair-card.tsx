@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import type { LooksAiAnswer, StudyChoice, StudySession } from "@/lib/types/eval";
 
 import { LooksAiQuestion } from "./looks-ai-question";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 type Pair = NonNullable<StudySession["pair"]>;
 
@@ -19,7 +20,7 @@ function Stimulus({ url, label }: { url: string; label: string }) {
     <figure className="flex flex-col gap-1">
       <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-md border border-neutral-stroke2 bg-neutral-bg3">
         {broken ? (
-          <ImageIcon aria-hidden className="size-6 text-neutral-fg3" strokeWidth={1.75} />
+          <ImageIcon aria-hidden className="size-6 text-neutral-fg3" strokeWidth={ICON_STROKE} />
         ) : (
           <img
             src={url}

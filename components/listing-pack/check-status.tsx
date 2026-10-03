@@ -6,6 +6,7 @@ import type { CheckSeverity, PackCheck } from "@/lib/types/listing-pack";
 import { cn } from "@/lib/utils";
 
 import { usePackText } from "./use-pack-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const SEVERITY_TAG: Record<CheckSeverity, string> = {
   BLOCKER: "bg-crimson text-white",
@@ -27,7 +28,7 @@ export function AdviceLabel() {
   const { t } = usePackText();
   return (
     <div className="flex items-start gap-2 rounded-md border border-status-warning-border bg-status-warning-bg p-2 text-caption text-neutral-fg1">
-      <Info aria-hidden strokeWidth={1.75} className="mt-0.5 size-4 shrink-0 text-status-warning-fg" />
+      <Info aria-hidden strokeWidth={ICON_STROKE} className="mt-0.5 size-4 shrink-0 text-status-warning-fg" />
       <p>
         <span className="font-semibold">{t("channels.advice.label")}</span>
         {". "}
@@ -91,7 +92,7 @@ export function CheckStatus({ checks, packVerified }: { checks: PackCheck[]; pac
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-md px-3 text-caption font-semibold text-neutral-fg2 outline-hidden focus-ring hover:bg-neutral-bg4 [&::-webkit-details-marker]:hidden">
             <ChevronRight
               aria-hidden
-              strokeWidth={1.75}
+              strokeWidth={ICON_STROKE}
               className="size-4 transition-transform duration-150 ease-jr group-open:rotate-90 motion-reduce:transition-none"
             />
             {t("listingPack.checks.details")}

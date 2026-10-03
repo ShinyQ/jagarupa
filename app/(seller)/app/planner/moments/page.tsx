@@ -11,6 +11,7 @@ import { listCustomMoments } from "@/lib/actions/planner/list-custom-moments";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { PLANNER_HREF } from "@/lib/nav/seller-menu";
 import { plannerToday } from "@/lib/planner/page-data";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("planner.custom");
@@ -29,7 +30,7 @@ export default async function CustomMomentsPage() {
           href={PLANNER_HREF}
           className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
         >
-          <ArrowLeft aria-hidden strokeWidth={1.75} className="size-4" />
+          <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
           {t("title")}
         </Link>
       </div>

@@ -8,6 +8,7 @@ import type { Occurrence } from "@/lib/types/planner";
 import { cn } from "@/lib/utils";
 
 import { usePlannerText } from "./use-planner-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * One moment on the month calendar. Selected moments use the clay fill;
@@ -63,7 +64,7 @@ export function MomentChip({
         <span aria-hidden className={cn("size-2 shrink-0 rounded-full", selected ? "bg-primary-foreground" : "bg-primary")} />
       ) : null}
       {occurrence.dateStatus !== "set" ? (
-        <CircleDashed aria-hidden strokeWidth={1.75} className="size-3.5 shrink-0" />
+        <CircleDashed aria-hidden strokeWidth={ICON_STROKE} className="size-3.5 shrink-0" />
       ) : null}
       <span className="truncate">{name}</span>
     </button>

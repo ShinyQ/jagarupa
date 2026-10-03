@@ -5,6 +5,7 @@ import * as React from "react";
 import { ArrowUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export type BackToTopProps = {
   threshold?: number;
@@ -34,7 +35,7 @@ export function BackToTop({ threshold = 400, className }: BackToTopProps) {
       )}
       aria-label="Back to top"
     >
-      <ArrowUp className="size-5" strokeWidth={1.75} />
+      <ArrowUp className="size-5" strokeWidth={ICON_STROKE} />
     </button>
   );
 }

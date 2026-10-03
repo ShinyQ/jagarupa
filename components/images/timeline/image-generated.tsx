@@ -8,6 +8,7 @@ import type { ImageGeneratedData } from "@/lib/types/images";
 
 import { GenerationThumb } from "../generation-thumb";
 import { useEngineText } from "../use-engine-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** `image.generated`: stored image with its engine, cost and "perlu ditinjau" flag (FR-045). */
 export function ImageGeneratedEvent({ data }: { data: ImageGeneratedData }) {
@@ -24,7 +25,7 @@ export function ImageGeneratedEvent({ data }: { data: ImageGeneratedData }) {
           <Badge appearance="tint" color="warning" size="lg" className="gap-1">
             <TriangleAlert
               aria-hidden
-              strokeWidth={1.75}
+              strokeWidth={ICON_STROKE}
               className="size-3.5"
             />
             {t("images.safety.needs_review")}

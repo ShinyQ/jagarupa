@@ -17,6 +17,7 @@ import {
   ToastViewport,
 } from "@/components/ui/toast";
 import { useToast } from "@/lib/hooks/use-toast";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const intentIcon: Record<string, LucideIcon> = {
   default: Info,
@@ -41,7 +42,7 @@ export function Toaster() {
                 aria-hidden
                 className="flex size-7 shrink-0 items-center justify-center rounded-full bg-current/15"
               >
-                <Icon strokeWidth={1.75} className="size-4" />
+                <Icon strokeWidth={ICON_STROKE} className="size-4" />
               </span>
               <div className="grid min-w-0 gap-0.5">
                 {title ? <ToastTitle>{title}</ToastTitle> : null}

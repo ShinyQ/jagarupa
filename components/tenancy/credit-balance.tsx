@@ -5,6 +5,7 @@ import { Coins } from "lucide-react";
 import type { ActionResult } from "@/lib/actions/action-result";
 import type { CreditSummary } from "@/lib/actions/credits/credits.types";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * Credit count of the active tenant (credits, not Rupiah; FR-043) as compact
@@ -35,7 +36,7 @@ export async function CreditBalance({
     <dl className={cn("flex flex-wrap gap-3", className)}>
       <div className="flex min-w-32 flex-col gap-1 rounded-lg bg-white/15 px-4 py-3">
         <dt className="inline-flex items-center gap-1.5 text-caption font-semibold text-white/90">
-          <Coins aria-hidden strokeWidth={1.75} className="size-4" />
+          <Coins aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
           {th("creditsLabel")}
         </dt>
         <dd className="font-display text-title1 font-extrabold text-white metric">

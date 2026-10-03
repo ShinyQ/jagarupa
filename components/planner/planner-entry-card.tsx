@@ -5,6 +5,7 @@ import { ArrowRight, CalendarRange } from "lucide-react";
 
 import { PLANNER_HREF } from "@/lib/nav/seller-menu";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * Entry to "Rencana Promo" from the seller home (the bottom nav stays at 5):
@@ -20,7 +21,7 @@ export function PlannerEntryCard({ className }: { className?: string }) {
     >
       <div className="flex items-start gap-3">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-white/15">
-          <CalendarRange aria-hidden strokeWidth={1.75} className="size-6" />
+          <CalendarRange aria-hidden strokeWidth={ICON_STROKE} className="size-6" />
         </span>
         <div className="flex min-w-0 flex-col gap-1">
           <p className="text-caption font-semibold uppercase tracking-wide text-white/85">{t("eyebrow")}</p>
@@ -35,7 +36,7 @@ export function PlannerEntryCard({ className }: { className?: string }) {
         className="inline-flex h-12 items-center justify-center gap-2 self-stretch rounded-md bg-white px-5 text-subtitle font-semibold text-teal-700 outline-hidden transition-colors duration-150 ease-jr hover:bg-white/90 active:bg-white/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none sm:self-start"
       >
         {t("cta")}
-        <ArrowRight aria-hidden strokeWidth={1.75} className="size-5" />
+        <ArrowRight aria-hidden strokeWidth={ICON_STROKE} className="size-5" />
       </Link>
     </section>
   );
