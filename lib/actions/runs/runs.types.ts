@@ -37,6 +37,16 @@ export type Run = {
   lastSeq: number;
   outcome?: { reason?: string; code?: string } | null;
   credits?: { estimated?: number; reserved?: number; actual?: number };
+  /** Signed read link (at most 15 minutes) of the run's hero image; null when none. */
+  heroThumbUrl?: string | null;
+  /** Product display name (campaign runs). */
+  title?: string | null;
+  /** Occasion id of the campaign brief. */
+  occasion?: string | null;
+  /** Channel ids of the campaign brief. */
+  channels?: string[] | null;
+  /** Final campaign outcome as a seller verdict. */
+  verdictStatus?: "passed" | "review" | "blocked" | null;
 };
 
 export type RunList = { items: Run[] };

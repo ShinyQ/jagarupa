@@ -5954,15 +5954,30 @@ export interface components {
         };
         /** RunView */
         RunView: {
+            /**
+             * Channels
+             * @description Channel ids of the brief
+             */
+            channels?: string[] | null;
             /** Createdat */
             createdAt: string;
             credits?: components["schemas"]["RunCredits"] | null;
             /** Endedat */
             endedAt?: string | null;
+            /**
+             * Herothumburl
+             * @description Short-lived signed read link (at most 15 minutes) of the run's hero image: the chosen campaign candidate, or the first processed asset thumbnail of a library ingest run
+             */
+            heroThumbUrl?: string | null;
             /** Kind */
             kind: string;
             /** Lastseq */
             lastSeq: number;
+            /**
+             * Occasion
+             * @description Occasion id of the campaign brief
+             */
+            occasion?: string | null;
             outcome?: components["schemas"]["RunOutcome"] | null;
             /** Requestedby */
             requestedBy: string;
@@ -5975,6 +5990,16 @@ export interface components {
              * @enum {string}
              */
             state: "queued" | "running" | "succeeded" | "failed" | "blocked" | "cancelled";
+            /**
+             * Title
+             * @description Product display name (campaign runs)
+             */
+            title?: string | null;
+            /**
+             * Verdictstatus
+             * @description Final campaign outcome as a seller verdict
+             */
+            verdictStatus?: ("passed" | "review" | "blocked") | null;
         };
         /** SafeZoneView */
         SafeZoneView: {
