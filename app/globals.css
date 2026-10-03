@@ -425,35 +425,35 @@
 
     /* Fluent neutrals. */
     --neutral-bg1: 0 0% 100%; /* #FFFFFF */
-    --neutral-bg2: 30 33% 95%; /* #F7F3EF */
-    --neutral-bg3: 30 35% 93%; /* #F4EEE8 */
-    --neutral-bg4: 30 33% 91%; /* #EFE7DF */
-    --neutral-bg5: 28 30% 88%; /* #E9DFD6 */
-    --neutral-bg6: 29 28% 84%; /* #E2D6CB */
-    --neutral-stroke1: 25 13% 57%; /* #A08F83 */
-    --neutral-stroke2: 30 36% 90%; /* #EFE6DD */
-    --neutral-fg1: 22 15% 11%; /* #1F1A17 */
-    --neutral-fg2: 18 12% 21%; /* #3D3430 */
-    --neutral-fg3: 24 10% 39%; /* #6E625A */
+    --neutral-bg2: 30 33.3% 95.3%; /* #F7F3EF */
+    --neutral-bg3: 30 35.3% 93.3%; /* #F4EEE8 */
+    --neutral-bg4: 30 33.3% 90.6%; /* #EFE7DF */
+    --neutral-bg5: 28.4 30.2% 87.6%; /* #E9DFD6 */
+    --neutral-bg6: 28.7 28.4% 84.1%; /* #E2D6CB */
+    --neutral-stroke1: 24.8 13.2% 57.1%; /* #A08F83 */
+    --neutral-stroke2: 30 36% 90.2%; /* #EFE6DD */
+    --neutral-fg1: 22.5 14.8% 10.6%; /* #1F1A17 */
+    --neutral-fg2: 18.5 11.9% 21.4%; /* #3D3430 */
+    --neutral-fg3: 24 10% 39.2%; /* #6E625A */
 
-    --subtle-hover: 30 35% 93%; /* #F4EEE8 */
-    --subtle-pressed: 28 30% 88%; /* #E9DFD6 */
-    --subtle-selected: 30 33% 91%; /* #EFE7DF */
+    --subtle-hover: 30 35.3% 93.3%; /* #F4EEE8 */
+    --subtle-pressed: 28.4 30.2% 87.6%; /* #E9DFD6 */
+    --subtle-selected: 30 33.3% 90.6%; /* #EFE7DF */
 
-    --primary: 14 63% 48%; /* #C8502D */
+    --primary: 13.5 63.3% 48%; /* #C8502D */
     --primary-foreground: 0 0% 100%; /* #FFFFFF */
-    --primary-hover: 15 71% 42%; /* #B5451F */
-    --primary-pressed: 15 71% 35%; /* #9A3A1A */
-    --destructive: 355 67% 42%; /* #B4232F */
+    --primary-hover: 15.2 70.8% 41.6%; /* #B5451F */
+    --primary-pressed: 15 71.1% 35.3%; /* #9A3A1A */
+    --destructive: 355 67.4% 42.2%; /* #B4232F */
     --destructive-foreground: 0 0% 100%; /* #FFFFFF */
     /* Fluent strokeFocus2 (inner, dark) and strokeFocus1 (outer, light). */
-    --focus-stroke-inner: 14 63% 48%; /* #C8502D */
+    --focus-stroke-inner: 13.5 63.3% 48%; /* #C8502D */
     --focus-stroke-outer: 0 0% 100%; /* #FFFFFF */
     --radius: 1rem;
 
-    --brand-foreground: 15 71% 42%; /* #B5451F */
-    --brand-subtle: 19 70% 95%; /* #FBEEE8 */
-    --brand-subtle-foreground: 15 71% 35%; /* #9A3A1A */
+    --brand-foreground: 15.2 70.8% 41.6%; /* #B5451F */
+    --brand-subtle: 18.9 70.4% 94.7%; /* #FBEEE8 */
+    --brand-subtle-foreground: 15 71.1% 35.3%; /* #9A3A1A */
 
     /* App shell (full colors, not HSL triplets). The app bar uses brand-600
        because white on #037EC5 is 4.38:1, just under AA for 16px text. */
@@ -495,37 +495,37 @@
     --nav-badge-bg: #c8502d;
     --nav-badge-fg: #ffffff;
 
-    --success: 179 80% 27%; /* #0E7C7B */
+    --success: 179.5 79.7% 27.1%; /* #0E7C7B */
     --success-foreground: 0 0% 100%; /* #FFFFFF */
-    --warning: 30 88% 32%; /* #9A520A */
+    --warning: 30 87.8% 32.2%; /* #9A520A */
     --warning-foreground: 0 0% 100%; /* #FFFFFF */
-    --info: 209 42% 43%; /* #3F6E9A */
+    --info: 209 41.9% 42.5%; /* #3F6E9A */
     --info-foreground: 0 0% 100%; /* #FFFFFF */
 
-    --status-success-bg: 172 43% 93%; /* #E6F5F3 */
-    --status-success-fg: 178 78% 17%; /* #0A4F4D */
-    --status-success-border: 176 41% 73%; /* #9ED6D2 */
-    --status-warning-bg: 32 87% 94%; /* #FDF1E3 */
-    --status-warning-fg: 30 85% 29%; /* #8A4A0B */
-    --status-warning-border: 33 78% 76%; /* #F2C894 */
-    --status-warning-strong: 29 90% 40%; /* #C2620A */
-    --status-warning-accent: 39 77% 60%; /* #E8B04B */
-    --status-danger-bg: 353 74% 95%; /* #FCEBED */
-    --status-danger-fg: 355 70% 36%; /* #9C1C27 */
-    --status-danger-border: 354 67% 82%; /* #F0B3B9 */
-    --status-danger-strong: 355 67% 42%; /* #B4232F */
-    --status-info-bg: 210 50% 95%; /* #EAF1F8 */
-    --status-info-fg: 209 47% 35%; /* #2F5A82 */
-    --status-info-border: 209 45% 80%; /* #B5CDE3 */
+    --status-success-bg: 172 42.9% 93.1%; /* #E6F5F3 */
+    --status-success-fg: 178.3 77.5% 17.5%; /* #0A4F4D */
+    --status-success-border: 175.7 40.6% 72.9%; /* #9ED6D2 */
+    --status-warning-bg: 32.3 86.7% 94.1%; /* #FDF1E3 */
+    --status-warning-fg: 29.8 85.2% 29.2%; /* #8A4A0B */
+    --status-warning-border: 33.2 78.3% 76.5%; /* #F2C894 */
+    --status-warning-strong: 28.7 90.2% 40%; /* #C2620A */
+    --status-warning-accent: 38.6 77.3% 60.2%; /* #E8B04B */
+    --status-danger-bg: 352.9 73.9% 95.5%; /* #FCEBED */
+    --status-danger-fg: 354.8 69.6% 36.1%; /* #9C1C27 */
+    --status-danger-border: 354.1 67% 82.2%; /* #F0B3B9 */
+    --status-danger-strong: 355 67.4% 42.2%; /* #B4232F */
+    --status-info-bg: 210 50% 94.5%; /* #EAF1F8 */
+    --status-info-fg: 208.9 46.9% 34.7%; /* #2F5A82 */
+    --status-info-border: 208.7 45.1% 80%; /* #B5CDE3 */
 
-    --chart-1: 14 63% 48%; /* #C8502D */
-    --chart-2: 179 80% 27%; /* #0E7C7B */
-    --chart-3: 24 12% 31%; /* #5A4E46 */
-    --chart-4: 37 71% 42%; /* #B7791F */
-    --chart-5: 210 36% 48%; /* #4F7CA8 */
-    --chart-6: 73 41% 39%; /* #7A8B3A */
-    --chart-7: 23 22% 45%; /* #8C6D5A */
-    --chart-8: 178 48% 47%; /* #3FB3B0 */
+    --chart-1: 13.5 63.3% 48%; /* #C8502D */
+    --chart-2: 179.5 79.7% 27.1%; /* #0E7C7B */
+    --chart-3: 24 12.5% 31.4%; /* #5A4E46 */
+    --chart-4: 35.5 71% 42%; /* #B7791F */
+    --chart-5: 209.7 36% 48.4%; /* #4F7CA8 */
+    --chart-6: 72.6 41.1% 38.6%; /* #7A8B3A */
+    --chart-7: 22.8 21.7% 45.1%; /* #8C6D5A */
+    --chart-8: 215 14.4% 49%; /* #6B7A8F slate */
 
     /* KPI / accent tones. */
     --tone-brand-bg: #fbeee8;
@@ -558,43 +558,43 @@
     --fluent-shadow-28: none;
     --fluent-shadow-64: none;
 
-    --border-strong: 28 25% 78%; /* #D4C5B8 */
+    --border-strong: 27.9 24.6% 77.6%; /* #D4C5B8 */
     --scrim: rgba(31, 26, 23, 0.6);
 
-    --skeleton-base: 30 33% 91%; /* #EFE7DF */
-    --skeleton-highlight: 30 33% 95%; /* #F7F3EF */
+    --skeleton-base: 30 33.3% 90.6%; /* #EFE7DF */
+    --skeleton-highlight: 30 33.3% 95.3%; /* #F7F3EF */
   }
 
   .dark {
-    --neutral-bg1: 20 16% 11%; /* #211B18 */
-    --neutral-bg2: 20 15% 8%; /* #171311 */
-    --neutral-bg3: 22 15% 15%; /* #2B2420 */
-    --neutral-bg4: 24 16% 6%; /* #120F0D */
-    --neutral-bg5: 20 13% 5%; /* #0D0B0A */
-    --neutral-bg6: 23 15% 17%; /* #332B26 */
-    --neutral-stroke1: 25 11% 43%; /* #7A6C62 */
-    --neutral-stroke2: 23 13% 20%; /* #3A322D */
-    --neutral-fg1: 28 38% 92%; /* #F3EBE4 */
-    --neutral-fg2: 27 21% 81%; /* #D9CEC5 */
-    --neutral-fg3: 25 12% 61%; /* #A89A90 */
+    --neutral-bg1: 20 15.8% 11.2%; /* #211B18 */
+    --neutral-bg2: 20 15% 7.8%; /* #171311 */
+    --neutral-bg3: 21.8 14.7% 14.7%; /* #2B2420 */
+    --neutral-bg4: 24 16.1% 6.1%; /* #120F0D */
+    --neutral-bg5: 20 13% 4.5%; /* #0D0B0A */
+    --neutral-bg6: 23.1 14.6% 17.5%; /* #332B26 */
+    --neutral-stroke1: 25 10.9% 43.1%; /* #7A6C62 */
+    --neutral-stroke2: 23.1 12.6% 20.2%; /* #3A322D */
+    --neutral-fg1: 28 38.5% 92.4%; /* #F3EBE4 */
+    --neutral-fg2: 27 20.8% 81.2%; /* #D9CEC5 */
+    --neutral-fg3: 25 12.1% 61.2%; /* #A89A90 */
 
-    --subtle-hover: 22 15% 15%; /* #2B2420 */
-    --subtle-pressed: 23 15% 17%; /* #332B26 */
-    --subtle-selected: 22 14% 16%; /* #2E2723 */
+    --subtle-hover: 21.8 14.7% 14.7%; /* #2B2420 */
+    --subtle-pressed: 23.1 14.6% 17.5%; /* #332B26 */
+    --subtle-selected: 21.8 13.6% 15.9%; /* #2E2723 */
 
     /* Brand lightened for dark surfaces; dark text keeps fills at AA. */
-    --primary: 15 73% 62%; /* #E57A55 */
-    --primary-foreground: 22 15% 11%; /* #1F1A17 */
-    --primary-hover: 16 76% 69%; /* #EC9373 */
-    --primary-pressed: 16 67% 55%; /* #D9693F */
-    --destructive: 355 80% 71%; /* #F07A84 */
-    --destructive-foreground: 22 15% 11%; /* #1F1A17 */
-    --focus-stroke-inner: 15 73% 62%; /* #E57A55 */
+    --primary: 15.4 73.5% 61.6%; /* #E57A55 */
+    --primary-foreground: 22.5 14.8% 10.6%; /* #1F1A17 */
+    --primary-hover: 15.9 76.1% 68.8%; /* #EC9373 */
+    --primary-pressed: 16.4 67% 54.9%; /* #D9693F */
+    --destructive: 354.9 79.7% 71%; /* #F07A84 */
+    --destructive-foreground: 22.5 14.8% 10.6%; /* #1F1A17 */
+    --focus-stroke-inner: 15.4 73.5% 61.6%; /* #E57A55 */
     --focus-stroke-outer: 0 0% 0%; /* #000000 */
 
-    --brand-foreground: 16 76% 69%; /* #EC9373 */
-    --brand-subtle: 16 40% 16%; /* #3A2219 */
-    --brand-subtle-foreground: 17 83% 80%; /* #F6B8A0 */
+    --brand-foreground: 15.9 76.1% 68.8%; /* #EC9373 */
+    --brand-subtle: 16.4 39.8% 16.3%; /* #3A2219 */
+    --brand-subtle-foreground: 16.7 82.7% 79.6%; /* #F6B8A0 */
 
     --canvas: #171311;
     --canvas-hover: #211b18;
@@ -633,37 +633,37 @@
     --nav-badge-bg: #e57a55;
     --nav-badge-fg: #1f1a17;
 
-    --success: 178 48% 47%; /* #3FB3B0 */
-    --success-foreground: 20 13% 5%; /* #0D0B0A */
-    --warning: 35 83% 65%; /* #F0B25A */
-    --warning-foreground: 22 15% 11%; /* #1F1A17 */
-    --info: 210 42% 65%; /* #7FA6CC */
-    --info-foreground: 20 13% 5%; /* #0D0B0A */
+    --success: 178.4 47.9% 47.5%; /* #3FB3B0 */
+    --success-foreground: 20 13% 4.5%; /* #0D0B0A */
+    --warning: 35.2 83.3% 64.7%; /* #F0B25A */
+    --warning-foreground: 22.5 14.8% 10.6%; /* #1F1A17 */
+    --info: 209.6 43% 64.9%; /* #7FA6CC */
+    --info-foreground: 20 13% 4.5%; /* #0D0B0A */
 
-    --status-success-bg: 175 48% 11%; /* #0E2826 */
-    --status-success-fg: 178 48% 57%; /* #5CC6C2 */
-    --status-success-border: 179 80% 27%; /* #0E7C7B */
-    --status-warning-bg: 32 62% 12%; /* #33210C */
-    --status-warning-fg: 35 83% 65%; /* #F0B25A */
-    --status-warning-border: 30 85% 29%; /* #8A4A0B */
-    --status-warning-strong: 35 79% 54%; /* #E89A2E */
-    --status-warning-accent: 39 77% 60%; /* #E8B04B */
-    --status-danger-bg: 354 53% 15%; /* #3A1216 */
-    --status-danger-fg: 355 80% 71%; /* #F07A84 */
-    --status-danger-border: 355 70% 36%; /* #9C1C27 */
-    --status-danger-strong: 355 70% 60%; /* #E0525E */
-    --status-info-bg: 209 40% 13%; /* #14222F */
-    --status-info-fg: 209 47% 70%; /* #8DB3D6 */
-    --status-info-border: 209 47% 35%; /* #2F5A82 */
+    --status-success-bg: 175.4 48.1% 10.6%; /* #0E2826 */
+    --status-success-fg: 177.7 48.2% 56.9%; /* #5CC6C2 */
+    --status-success-border: 179.5 79.7% 27.1%; /* #0E7C7B */
+    --status-warning-bg: 32.3 61.9% 12.4%; /* #33210C */
+    --status-warning-fg: 35.2 83.3% 64.7%; /* #F0B25A */
+    --status-warning-border: 29.8 85.2% 29.2%; /* #8A4A0B */
+    --status-warning-strong: 34.8 80.2% 54.5%; /* #E89A2E */
+    --status-warning-accent: 38.6 77.3% 60.2%; /* #E8B04B */
+    --status-danger-bg: 354 52.6% 14.9%; /* #3A1216 */
+    --status-danger-fg: 354.9 79.7% 71%; /* #F07A84 */
+    --status-danger-border: 354.8 69.6% 36.1%; /* #9C1C27 */
+    --status-danger-strong: 354.9 69.6% 60%; /* #E0525E */
+    --status-info-bg: 208.9 40.3% 13.1%; /* #14222F */
+    --status-info-fg: 208.8 47.1% 69.6%; /* #8DB3D6 */
+    --status-info-border: 208.9 46.9% 34.7%; /* #2F5A82 */
 
-    --chart-1: 15 73% 62%; /* #E57A55 */
-    --chart-2: 178 48% 47%; /* #3FB3B0 */
-    --chart-3: 27 16% 70%; /* #BFB2A7 */
-    --chart-4: 39 77% 60%; /* #E8B04B */
-    --chart-5: 210 43% 65%; /* #7FA6CC */
-    --chart-6: 72 36% 54%; /* #A3B45E */
-    --chart-7: 23 33% 65%; /* #C4A08A */
-    --chart-8: 178 51% 63%; /* #6FD0CC */
+    --chart-1: 15.4 73.5% 61.6%; /* #E57A55 */
+    --chart-2: 178.4 47.9% 47.5%; /* #3FB3B0 */
+    --chart-3: 27.5 15.8% 70.2%; /* #BFB2A7 */
+    --chart-4: 38.6 77.3% 60.2%; /* #E8B04B */
+    --chart-5: 209.6 43% 64.9%; /* #7FA6CC */
+    --chart-6: 71.9 36.4% 53.7%; /* #A3B45E */
+    --chart-7: 22.8 33% 65.5%; /* #C4A08A */
+    --chart-8: 177.5 50.8% 62.5%; /* #6FD0CC */
 
     /* KPI / accent tones. */
     --tone-brand-bg: #3a2219;
@@ -692,11 +692,11 @@
     --fluent-shadow-28: none;
     --fluent-shadow-64: none;
 
-    --border-strong: 23 14% 25%; /* #4A3F38 */
+    --border-strong: 23.3 13.8% 25.5%; /* #4A3F38 */
     --scrim: rgba(0, 0, 0, 0.65);
 
-    --skeleton-base: 22 15% 15%; /* #2B2420 */
-    --skeleton-highlight: 23 15% 17%; /* #332B26 */
+    --skeleton-base: 21.8 14.7% 14.7%; /* #2B2420 */
+    --skeleton-highlight: 23.1 14.6% 17.5%; /* #332B26 */
   }
 
   /* Aliases resolve per theme wherever `.dark` sits. */

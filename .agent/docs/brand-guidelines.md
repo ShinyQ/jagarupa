@@ -127,12 +127,12 @@ Never put raw hex values in components. The only fixed hex values live in `globa
 
 ### Data viz
 
-| 1 clay    | 2 teal    | 3 espresso-500 | 4 amber   | 5 dusty blue | 6 olive   | 7 umber   | 8 light teal |
+| 1 clay    | 2 teal    | 3 espresso-500 | 4 amber   | 5 dusty blue | 6 olive   | 7 umber   | 8 slate      |
 | --------- | --------- | -------------- | --------- | ------------ | --------- | --------- | ------------ |
-| `#C8502D` | `#0E7C7B` | `#5A4E46`      | `#B7791F` | `#4F7CA8`    | `#7A8B3A` | `#8C6D5A` | `#3FB3B0`    |
+| `#C8502D` | `#0E7C7B` | `#5A4E46`      | `#B7791F` | `#4F7CA8`    | `#7A8B3A` | `#8C6D5A` | `#6B7A8F`    |
 
 Dark mode uses lightened variants (`#E57A55`, `#3FB3B0`, `#BFB2A7`, `#E8B04B`, `#7FA6CC`,
-`#A3B45E`, `#C4A08A`, `#6FD0CC`). `--chart-grid` (line) and `--chart-axis` (muted) color
+`#A3B45E`, `#C4A08A`, `#6FD0CC`). Every light series reaches 3:1 on white. `--chart-grid` (line) and `--chart-axis` (muted) color
 gridlines and ticks.
 
 Semantics: **good = teal, bad = crimson, never clay for "bad"** (clay is the brand and the
