@@ -33,6 +33,7 @@ from app.guardian.applicability import (
 )
 from app.guardian.checks.base import CheckContext, CheckOutcome, LayoutBox, OcrWord, clamp_box
 from app.guardian.checks.code import CODE_CHECKS, detect_people, fingerprint, people_crops
+from app.guardian.checks.code.ocr_marks import outside_marks, reconcile_disclaimers
 from app.guardian.checks.text.rules_bridge import RulesOutcome, pack_vision_rules, run_rules
 from app.guardian.checks.text.slop_text import TEXT_CHECKS
 from app.guardian.repository import verdict_id
@@ -599,7 +600,15 @@ class GuardianEngine:
         with guardian_span("ocr", ctx, run_id=subject.run_id, jagarupa__stage=subject.stage):
             words, vectors, ext_usage = await self._external(image, subject, crop, cutout)
         usage.extend(ext_usage)
-        cx = self._context(subject, image, cutout, words, vectors, history)
+        check_words = words
+        if subject.stage == "final" and words is not None and subject.composed is not None:
+            composed = subject.composed
+            words = reconcile_disclaimers(words, [d.text for d in composed.requiredDisclaimers])
+            marks = [tuple(i.box) for i in composed.layout if i.role in ("logo", "halal_mark")]
+            if composed.logoBox:
+                marks.append(tuple(composed.logoBox))
+            check_words = outside_marks(words, marks)  # type: ignore[arg-type]
+        cx = self._context(subject, image, cutout, check_words, vectors, history)
         # People presence first (conditions), then only the checks that apply.
         async with deps.code_slots:
             with guardian_span("code", ctx, run_id=subject.run_id, jagarupa__stage=subject.stage):

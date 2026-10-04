@@ -40,6 +40,39 @@ def to_gray(rgb: np.ndarray) -> np.ndarray:
     return cv2.cvtColor(as_rgb(rgb), cv2.COLOR_RGB2GRAY)
 
 
+def product_rect(
+    box: Box, width: int, height: int, aspect: float, tol_px: float = 1.5
+) -> tuple[float, float, float, float]:
+    """Full product rectangle `(x0, y0, x1, y1)` in pixels (may extend past the frame) of a
+    normalized product box that was clipped at the frame edge: the composite pastes the tight
+    cutout at its own aspect, so a side that touches the edge and falls short of that aspect is
+    restored. Boxes that are not short (or not at an edge) come back unchanged."""
+    x0, y0 = box[0] * width, box[1] * height
+    x1, y1 = (box[0] + box[2]) * width, (box[1] + box[3]) * height
+    bw, bh = x1 - x0, y1 - y0
+    if aspect <= 0 or bw <= 0 or bh <= 0:
+        return x0, y0, x1, y1
+    at_left, at_right = x0 <= 0.5, x1 >= width - 0.5
+    at_top, at_bottom = y0 <= 0.5, y1 >= height - 0.5
+    if bh * aspect - bw > tol_px and (at_left or at_right):
+        full = bh * aspect
+        if at_left and not at_right:
+            x0 = x1 - full
+        elif at_right and not at_left:
+            x1 = x0 + full
+        else:
+            x0, x1 = (x0 + x1 - full) / 2, (x0 + x1 + full) / 2
+    elif bw / aspect - bh > tol_px and (at_top or at_bottom):
+        full = bw / aspect
+        if at_top and not at_bottom:
+            y0 = y1 - full
+        elif at_bottom and not at_top:
+            y1 = y0 + full
+        else:
+            y0, y1 = (y0 + y1 - full) / 2, (y0 + y1 + full) / 2
+    return x0, y0, x1, y1
+
+
 def box_px(box: Box, width: int, height: int) -> tuple[int, int, int, int]:
     """Normalized `[x, y, w, h]` to integer pixel `(x0, y0, x1, y1)` with at least one pixel."""
     x, y, w, h = box

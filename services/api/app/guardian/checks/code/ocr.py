@@ -26,6 +26,7 @@ from app.guardian.checks.code._img import box_center, point_in_box, union_box
 
 _PUNCT_SPACING = re.compile(r"\s*([.,:;!?%/()\-+*])\s*")
 _SPACES = re.compile(r"\s+")
+_LABEL_SEPARATORS = re.compile(r"[;,/|\u2022]")
 
 
 def normalize_text(text: str) -> str:
@@ -34,9 +35,14 @@ def normalize_text(text: str) -> str:
     return _SPACES.sub(" ", value).strip()
 
 
-def _readable(cx: CheckContext) -> list[OcrWord]:
+def label_tokens(text: str) -> str:
+    """Label text as tokens: lowercase, with `;`, `,`, `/` and newlines as spaces."""
+    return _SPACES.sub(" ", _LABEL_SEPARATORS.sub(" ", text.lower())).strip()
+
+
+def _readable(cx: CheckContext, min_length: int | None = None) -> list[OcrWord]:
     min_conf = float(cx.ocr_params.get("minConfidence", 0.5))
-    min_len = int(cx.ocr_params.get("minLength", 2))
+    min_len = int(cx.ocr_params.get("minLength", 2)) if min_length is None else min_length
     return [
         w for w in (cx.ocr or []) if w.confidence >= min_conf and len(w.text.strip()) >= min_len
     ]
@@ -46,11 +52,14 @@ def _in_product(cx: CheckContext, box: Box) -> bool:
     return point_in_box(box_center(box), cx.product_box)
 
 
-def label_words(cx: CheckContext) -> list[OcrWord]:
-    """Readable words whose box center lies inside the product box (the product label)."""
+def label_words(cx: CheckContext, min_length: int | None = None) -> list[OcrWord]:
+    """Readable words whose box center lies inside the product box (the product label).
+
+    `min_length` overrides the stray-text minimum; fidelity passes 1 so short label tokens such
+    as the "5" in "Level 5" still count."""
     if cx.product_box is None:
         return []
-    return [w for w in _readable(cx) if _in_product(cx, w.box)]
+    return [w for w in _readable(cx, min_length) if _in_product(cx, w.box)]
 
 
 def group_lines(words: list[OcrWord]) -> list[list[OcrWord]]:
@@ -114,8 +123,10 @@ def _final(cx: CheckContext, params: Params) -> CheckOutcome:
         if best < stray_ratio:
             stray_lines.append(line)
 
-    ocr_text = normalize_text(" ".join(" ".join(w.text for w in line) for line in lines))
-    ocr_tokens = set(ocr_text.split())
+    # Normalize per line: joining first glues a line-final "." onto the next line's first word.
+    line_texts = [normalize_text(" ".join(w.text for w in line)) for line in lines]
+    ocr_text = " ".join(line_texts)
+    ocr_tokens = {tok for text in line_texts for tok in text.split()}
     extra: list[dict] = []
     missing = 0
     for disclaimer in cx.required_disclaimers:
