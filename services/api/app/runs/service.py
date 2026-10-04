@@ -40,6 +40,8 @@ from app.tenancy.audit import AuditWriter
 from app.tenancy.context import TenantContext
 
 logger = logging.getLogger(__name__)
+# Backoff for ending a failed run while the store or token endpoint is down (about 4 minutes).
+FINALIZE_RETRY_DELAYS_S = (2.0, 5.0, 15.0, 30.0, 60.0, 120.0)
 
 TerminalCallback = Callable[[TenantContext, Run], Awaitable[None]]
 _SUCCESS_OUTCOMES = frozenset({"passed", "needs_review", "partial"})
@@ -353,21 +355,40 @@ class RunService:
             raise
         except Exception:
             logger.exception("Run %s failed", run.id)
+            await self._finalize_failed(active, run, reserved)
+        finally:
+            self.queue.release(active.ticket)
+            self.registry.remove(run.id)
+            self.events.forget(run.id)
+
+    async def _finalize_failed(self, active: ActiveRun, run: Run, reserved: int) -> None:
+        """End a run whose execution raised. The same outage that failed the run (Cosmos or token
+        endpoint unreachable) often fails the refund and terminal write too; one attempt left the
+        run `running` and its slot held until a restart. Retry with backoff; refund and terminal
+        write are idempotent (the ledger checks closed entries, `active.pending` replays only the
+        terminal write)."""
+        for attempt, delay in enumerate((0.0, *FINALIZE_RETRY_DELAYS_S), start=1):
+            if delay:
+                await self.sleep(delay)
             try:
                 if active.pending is not None:
                     # Credits were already settled: retry the intended terminal write only.
                     await self._finish(active, run, *active.pending)
                 else:
-                    settlement = await self.ledger.refund(ctx, run.id, reserved, "system_failure")
+                    settlement = await self.ledger.refund(
+                        active.ctx, run.id, reserved, "system_failure"
+                    )
                     await self._finish(
                         active, run, "failed", "system_failure", "INTERNAL_ERROR", settlement
                     )
+                return
+            except asyncio.CancelledError:
+                raise
             except Exception:
-                logger.exception("Could not finalize failed run %s", run.id)
-        finally:
-            self.queue.release(active.ticket)
-            self.registry.remove(run.id)
-            self.events.forget(run.id)
+                logger.warning(
+                    "finalize attempt %d failed for run %s", attempt, run.id, exc_info=True
+                )
+        logger.error("Could not finalize failed run %s; restart recovery will end it", run.id)
 
     async def _finish(
         self,
