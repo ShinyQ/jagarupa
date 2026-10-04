@@ -11,13 +11,16 @@ plus the `events` partition of the run and the blob prefix `<tenant>/runs/<runId
   copy, result, brand snapshot, replay, composed assets, listing pack exports, rules snapshot,
   Guardian verdicts, rule confirmations, image generations); run events; a pending approval
   request and its notifications; the run's entries in the brand `output_fingerprints` history;
-  run blobs (candidates, composed files, exports, Guardian evidence, raw generations).
+  run blobs (candidates, composed files, exports, Guardian evidence, raw generations); saved
+  `final_asset` documents of the run that were never approved, with their search documents
+  (they point at the run's composed files, which go with it).
 - kept (never modified): hash-chained `audit_entry` records (internal references only) and every
   `usage_ledger` document (credit entries and text and image usage are money history).
 - skip the whole run when deleting would leave a user-visible dangling reference or touch sealed
-  history: an approved request or sealed records, an `asset_audit_record`, campaign library or
-  approved library documents in `assets`, a pinned candidate blob (replay), another run or a
-  planner or tenant document that points at the run, or a run that is not finished.
+  history: an approved request or sealed records, an `asset_audit_record`, an approved
+  `final_asset`, campaign library or approved library documents in `assets`, a pinned
+  candidate blob (replay), another run or a planner or tenant document that points at the run,
+  or a run that is not finished.
 
 The run document goes last, so an interrupted removal can simply be run again. Idempotent: a
 second run finds nothing left to delete and only reports what is kept.
@@ -82,6 +85,7 @@ class Inventory:
     blobs: dict[str, list[tuple[str, int]]] = field(default_factory=dict)
     kept: list[Doc] = field(default_factory=list)
     skip: list[str] = field(default_factory=list)
+    index_ids: list[str] = field(default_factory=list)
 
     @property
     def empty(self) -> bool:
@@ -133,6 +137,12 @@ def _classify(inv: Inventory, container: str, raw: dict[str, Any]) -> None:
             inv.fingerprints.append((doc, n))
         elif _mentions({k: v for k, v in raw.items() if k != "entries"}, run_id):
             inv.skip.append(f"brands/{doc.type} {doc.id} references the run")
+    elif container == "assets" and doc.type == "final_asset" and doc.run_id == run_id:
+        if raw.get("approvalState") == "approved":
+            inv.skip.append(f"assets/final_asset {doc.id} is approved (sealed)")
+        else:
+            inv.delete_docs.append(doc)
+            inv.index_ids.append(doc.id)
     else:
         # assets (campaign library, approved library assets), tenants (planner), other brand docs.
         inv.skip.append(f"{container}/{doc.type} {doc.id} references the run (user visible)")
@@ -186,6 +196,8 @@ def _report(inv: Inventory) -> None:
         Counter((d.container, d.type) for d in inv.delete_docs).items()
     ):
         print(f"    {container}/{doc_type}: {n}")
+    if inv.index_ids:
+        print(f"    search documents: {len(inv.index_ids)} ({', '.join(inv.index_ids)})")
     for doc, n in inv.fingerprints:
         print(f"    brands/{FINGERPRINTS} {doc.id}: {n} entries of this run (entries pruned)")
     print(f"    events (partition {inv.run_id}): {sum(inv.events.values())}")
@@ -208,7 +220,9 @@ def _report(inv: Inventory) -> None:
             print(f"    {reason}")
 
 
-async def _delete(db: CosmosDb, blobs: Any, tenant_id: str, inv: Inventory) -> int:
+async def _delete(
+    db: CosmosDb, blobs: Any, search: Any, ctx: Any, tenant_id: str, inv: Inventory
+) -> int:
     from azure.core import MatchConditions
     from azure.core.exceptions import (
         ResourceModifiedError,
@@ -216,6 +230,10 @@ async def _delete(db: CosmosDb, blobs: Any, tenant_id: str, inv: Inventory) -> i
     )
 
     removed = 0
+    if inv.index_ids:
+        # Index first: a search hit must never point at a deleted final asset.
+        await search.delete(ctx, inv.index_ids)
+        removed += len(inv.index_ids)
     for name, items in inv.blobs.items():
         client = blobs.get_container_client(name)
         for blob_name, _ in items:
@@ -286,6 +304,18 @@ async def _tenant_is_demo(db: CosmosDb, tenant_id: str) -> bool:
     return False
 
 
+async def _system_ctx(db: CosmosDb, tenant_id: str) -> Any:
+    from app.tenancy.context import TenantContext
+    from app.tenancy.models import Tenant
+
+    async for doc in db["tenants"].query_items(
+        "SELECT * FROM c WHERE c.tenantId = @t AND c.type = 'tenant'",
+        parameters=[{"name": "@t", "value": tenant_id}],
+    ):
+        return TenantContext.system_for(Tenant.model_validate(clean(doc)))
+    raise SystemExit(f"tenant {tenant_id} not found")
+
+
 async def remove(tenant_id: str, run_ids: list[str], confirm: bool) -> int:
     if tenant_id != DEMO_TENANT_ID:
         print(f"refusing: only the demo tenant {DEMO_TENANT_ID} is accepted (got {tenant_id})")
@@ -298,15 +328,18 @@ async def remove(tenant_id: str, run_ids: list[str], confirm: bool) -> int:
     from azure.storage.blob.aio import BlobServiceClient
 
     from app.core.azure_auth import blob_credential, close_credential
+    from app.library.search.client import AzureLibrarySearchIndex
 
     settings = get_settings()
     db = CosmosDb.connect(settings)
     credential = blob_credential(settings)
     blobs = BlobServiceClient(settings.azure_storage_blob_endpoint, credential=credential)
+    search = AzureLibrarySearchIndex(settings)
     try:
         if not await _tenant_is_demo(db, tenant_id):
             print(f"refusing: {tenant_id} is missing or not flagged as a demo tenant")
             return 2
+        ctx = await _system_ctx(db, tenant_id)
         failed = 0
         for run_id in dict.fromkeys(run_ids):
             inv = await _inventory(db, blobs, tenant_id, run_id)
@@ -321,7 +354,7 @@ async def remove(tenant_id: str, run_ids: list[str], confirm: bool) -> int:
             if not confirm:
                 print("  dry run: nothing deleted (pass --confirm to delete)")
                 continue
-            removed = await _delete(db, blobs, tenant_id, inv)
+            removed = await _delete(db, blobs, search, ctx, tenant_id, inv)
             after = await _inventory(db, blobs, tenant_id, run_id)
             left = (
                 (1 if after.run is not None else 0)
@@ -334,6 +367,7 @@ async def remove(tenant_id: str, run_ids: list[str], confirm: bool) -> int:
             failed += 1 if left else 0
         return 1 if failed else 0
     finally:
+        await search.close()
         await blobs.close()
         await close_credential(credential)
         await db.close()
