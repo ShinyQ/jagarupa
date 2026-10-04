@@ -10,112 +10,156 @@
     {
       "file": "keripik-hero.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "product",
+      "productName": "Keripik Pedas"
     },
     {
       "file": "keripik-hero-2.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "product",
+      "productName": "Keripik Pedas"
     },
     {
       "file": "keripik-angle.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "product",
+      "productName": "Keripik Pedas"
     },
     {
       "file": "keripik-scene.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "lifestyle",
+      "productName": "Keripik Pedas"
     },
     {
       "file": "keripik-hand.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "product",
+      "productName": "Keripik Pedas"
     },
     {
       "file": "keripik-blurry.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "product",
+      "productName": "Keripik Pedas"
     },
     {
       "file": "sambal-hero.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "product",
+      "productName": "Sambal Bawang"
     },
     {
       "file": "sambal-hero-2.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "product",
+      "productName": "Sambal Bawang"
     },
     {
       "file": "sambal-angle.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "product",
+      "productName": "Sambal Bawang"
     },
     {
       "file": "sambal-scene.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "lifestyle",
+      "productName": "Sambal Bawang"
     },
     {
       "file": "sambal-ingredients.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "lifestyle",
+      "productName": "Sambal Bawang"
     },
     {
       "file": "nastar-hero.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "product",
+      "productName": "Nastar"
     },
     {
       "file": "nastar-angle.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "product",
+      "productName": "Nastar"
     },
     {
       "file": "nastar-scene.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "lifestyle",
+      "productName": "Nastar"
     },
     {
       "file": "nastar-tray.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "product",
+      "productName": "Nastar"
     },
     {
       "file": "rempeyek-hero.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "product",
+      "productName": "Rempeyek Kacang"
     },
     {
       "file": "rempeyek-angle.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "product",
+      "productName": "Rempeyek Kacang"
     },
     {
       "file": "rempeyek-scene.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "lifestyle",
+      "productName": "Rempeyek Kacang"
     },
     {
       "file": "pack-box.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "packaging",
+      "productName": "Paket Bu Sari"
     },
     {
       "file": "pack-hamper.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "packaging",
+      "productName": "Paket Bu Sari"
     },
     {
       "file": "storefront.jpg",
       "slot": "photo",
-      "consent": null
+      "consent": null,
+      "category": "store_front",
+      "productName": null
     },
     {
       "file": "staff-packing.jpg",
       "slot": "photo",
-      "consent": "granted"
+      "consent": "granted",
+      "category": "staff",
+      "productName": null
     }
   ]
 }

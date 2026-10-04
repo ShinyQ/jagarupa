@@ -1,5 +1,8 @@
-"""Typeset the fictional demo logo for `t-umkm-busari` (FR-055): "Bu Sari" in Baloo 2 on a cream
-circle with a red ring and a small leaf mark, 1024x1024 PNG with a transparent corner area.
+"""Typeset the fictional demo logo for `t-umkm-busari` (FR-055): a badge with a red outer ring, a
+thin inner ring, the red "Bu Sari" wordmark in Baloo 2 and a green leaf mark, 1024x1024 PNG.
+Design rule: only the marks are opaque. The interior and the background are transparent (no
+filled disc, the leaf midrib is cut out), so the alpha-based brand kit variants (mono white, mono
+black, on dark) show the ring, text and leaf instead of a solid disc.
 Adds it to `manifest.json` with slot `logo`. No model call: logos are never generated.
 
 Usage: `uv run python -m scripts.make_demo_logo`
@@ -21,7 +24,7 @@ LOGO_FILE = "logo.png"
 SIZE = 1024
 SCALE = 4  # supersampling for smooth edges
 RED = (0xB3, 0x26, 0x1E, 255)
-CREAM = (0xF2, 0xE3, 0xC6, 255)
+CLEAR = (0, 0, 0, 0)
 GREEN = (0x3C, 0x7A, 0x3B, 255)
 FONT_CANDIDATES = (
     SERVICE_ROOT / "assets" / "fonts" / "baloo-2" / "Baloo2-800.ttf",
@@ -60,8 +63,8 @@ def draw_logo() -> Image.Image:
     d = ImageDraw.Draw(img)
     margin = 24 * SCALE
     ring = 56 * SCALE
-    d.ellipse((margin, margin, s - margin, s - margin), fill=RED)
-    d.ellipse((margin + ring, margin + ring, s - margin - ring, s - margin - ring), fill=CREAM)
+    # Draw writes RGBA values without blending, so CLEAR strokes cut holes into opaque marks.
+    d.ellipse((margin, margin, s - margin, s - margin), outline=RED, width=ring)
     inner = 14 * SCALE
     gap = ring + 22 * SCALE
     d.ellipse(
@@ -78,7 +81,7 @@ def draw_logo() -> Image.Image:
     group_top = (s - (leaf_h + leaf_gap + th)) / 2
     d.text(((s - tw) / 2 - left, group_top + leaf_h + leaf_gap - top), text, font=font, fill=RED)
 
-    # Leaf mark above the wordmark: one leaf, a cream midrib and a short stem on the same axis.
+    # Leaf mark above the wordmark: one leaf, a cut-out midrib and a short stem on the same axis.
     cx, cy = s / 2, group_top + leaf_h / 2
     angle = math.radians(-35)
     length, width = 200 * SCALE, 92 * SCALE
@@ -87,7 +90,7 @@ def draw_logo() -> Image.Image:
     half = length / 2
     d.line(
         (cx - ux * half * 0.8, cy - uy * half * 0.8, cx + ux * half * 0.7, cy + uy * half * 0.7),
-        fill=CREAM,
+        fill=CLEAR,
         width=6 * SCALE,
     )
     d.line(

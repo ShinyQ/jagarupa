@@ -481,16 +481,28 @@ class Generator:
 # Manifest and contact sheet ----------------------------------------------------------------
 
 
+def _manifest_entry(shot: Shot, prior: dict) -> dict:
+    """Seed overrides (`category`, `productName`) survive a rewrite; category defaults to the
+    shot list hint for photos."""
+    entry: dict[str, Any] = {"file": shot.file, "slot": shot.slot, "consent": shot.consent}
+    if shot.slot == "photo":
+        entry["category"] = prior.get("category", shot.category)
+        if "productName" in prior:
+            entry["productName"] = prior["productName"]
+    return entry
+
+
 def write_manifest(shotlist: ShotList, folder: Path = SEED_DIR) -> list[dict]:
     path = folder / "manifest.json"
     doc = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    prior = {e.get("file"): e for e in doc.get("files", [])}
     keep = [
         e
         for e in doc.get("files", [])
         if e.get("slot") == "logo" and (folder / e["file"]).is_file()
     ]
     files = keep + [
-        {"file": s.file, "slot": s.slot, "consent": s.consent}
+        _manifest_entry(s, prior.get(s.file, {}))
         for s in shotlist.shots
         if (folder / s.file).is_file()
     ]

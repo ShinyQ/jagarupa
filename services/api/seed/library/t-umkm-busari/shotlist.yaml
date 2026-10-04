@@ -6,7 +6,8 @@
 # packaging and label stay identical. Prompts follow docs/research/technical/20-anti-ai-slop.md.
 #
 # Shot fields: id, file, slot (photo), kind (hero, angle, scene, near_duplicate, blurry,
-# packaging, storefront, staff), category (library category hint), consent (null, granted,
+# packaging, storefront, staff), category (library category hint, also the manifest default for
+# the seed override), consent (null, granted,
 # declined), size (multiples of 16), quality, prompt (may use {product} placeholders),
 # reference (hero id or list of hero ids, edit calls only), post (local Pillow step).
 
@@ -156,7 +157,7 @@ shots:
   - id: sambal-ingredients
     file: sambal-ingredients.jpg
     kind: scene
-    category: product
+    category: lifestyle
     reference: sambal-hero
     prompt: >-
       {sambal} next to its raw ingredients on a wooden cutting board: red bird's eye chilies, red
