@@ -1,12 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 
-import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { Bell, Check, CheckCheck } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { AppBarButton } from "@/components/layout/app-bar-button";
 import { Button } from "@/components/ui/button";
@@ -20,19 +27,31 @@ import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import { PLANNER_HREF, studioRunHref } from "@/lib/nav/seller-menu";
 import type { AppNotification } from "@/lib/types/approval";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const POLL_MS = 5_000;
 
-function scalarParams(params: AppNotification["params"]): Record<string, string | number> {
+function scalarParams(
+  params: AppNotification["params"],
+): Record<string, string | number> {
   return { ...(params ?? {}) };
 }
 
 /**
- * App bar bell (010 FR-033, FR-034, T060): polls the unread count every 5 s
- * while the page is visible, lists the latest 50 with unread state, marks one
- * or all read and links to the result. Titles, states and links only.
+ * Header and rail bell (010 FR-033, FR-034, T060): polls the unread count
+ * every 5 s while the page and the bell are visible (the shell mounts one in
+ * the mobile header and one in the desktop rail; only the shown one polls),
+ * lists the latest 50 with unread state, marks one or all read and links to
+ * the result. Titles, states and links only.
  */
-export function NotificationBell() {
+export function NotificationBell({
+  tone = "header",
+  placement = "bottom-end",
+}: {
+  tone?: "header" | "rail";
+  /** `bottom-end` drops below the bell; `right-start` opens beside the rail. */
+  placement?: "bottom-end" | "right-start";
+} = {}) {
   const t = useTranslations("notifications");
   const tAll = useTranslations();
   const rawLocale = useLocale();
@@ -47,6 +66,8 @@ export function NotificationBell() {
   const [pending, startTransition] = useTransition();
 
   const refreshSummary = useCallback(async () => {
+    if (rootRef.current && rootRef.current.getClientRects().length === 0)
+      return;
     const result = await getNotificationSummary();
     if (result.ok) setUnread(result.data.unread);
   }, []);
@@ -73,7 +94,8 @@ export function NotificationBell() {
       if (timer) clearInterval(timer);
       timer = undefined;
     };
-    const onVisibility = () => (document.visibilityState === "visible" ? start() : stop());
+    const onVisibility = () =>
+      document.visibilityState === "visible" ? start() : stop();
     onVisibility();
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
@@ -93,7 +115,8 @@ export function NotificationBell() {
   useEffect(() => {
     if (!open) return;
     const onPointer = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+      if (rootRef.current && !rootRef.current.contains(e.target as Node))
+        setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -108,7 +131,13 @@ export function NotificationBell() {
 
   function markRead(ids: string[] | "all") {
     setItems((current) =>
-      current ? current.map((n) => (ids === "all" || ids.includes(n.notificationId) ? { ...n, read: true } : n)) : current,
+      current
+        ? current.map((n) =>
+            ids === "all" || ids.includes(n.notificationId)
+              ? { ...n, read: true }
+              : n,
+          )
+        : current,
     );
     setUnread((count) => (ids === "all" ? 0 : Math.max(0, count - ids.length)));
     startTransition(async () => {
@@ -118,11 +147,15 @@ export function NotificationBell() {
   }
 
   function title(n: AppNotification): string {
-    const key = n.titleKey.startsWith("notifications.") && tAll.has(n.titleKey) ? n.titleKey : "notifications.ready_for_approval";
+    const key =
+      n.titleKey.startsWith("notifications.") && tAll.has(n.titleKey)
+        ? n.titleKey
+        : "notifications.ready_for_approval";
     try {
       const params = scalarParams(n.params);
       const momentKey = n.params?.momentNameKey;
-      if (typeof momentKey === "string" && tAll.has(momentKey)) params.moment = tAll(momentKey);
+      if (typeof momentKey === "string" && tAll.has(momentKey))
+        params.moment = tAll(momentKey);
       return tAll(key, params);
     } catch {
       return t("ready_for_approval");
@@ -130,22 +163,31 @@ export function NotificationBell() {
   }
 
   const product = (n: AppNotification) =>
-    typeof n.params?.product === "string" || typeof n.params?.product === "number" ? n.params.product : null;
+    typeof n.params?.product === "string" ||
+    typeof n.params?.product === "number"
+      ? n.params.product
+      : null;
 
   return (
     <div ref={rootRef} className="relative">
       <AppBarButton
-        aria-label={unread > 0 ? t("openWithUnread", { count: unread }) : t("open")}
+        tone={tone}
+        aria-label={
+          unread > 0 ? t("openWithUnread", { count: unread }) : t("open")
+        }
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((v) => !v)}
         data-testid="notification-bell"
       >
-        <Bell aria-hidden strokeWidth={1.5} />
+        <Bell aria-hidden strokeWidth={ICON_STROKE} />
         {unread > 0 ? (
           <span
             aria-hidden
-            className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-appbar-bg bg-status-danger-strong px-1 text-[10px] leading-none font-semibold text-white tabular-nums"
+            className={cn(
+              "absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full border bg-primary px-1 text-2xs leading-none font-bold text-primary-foreground tabular-nums",
+              tone === "rail" ? "border-nav-bg" : "border-card dark:border-canvas",
+            )}
           >
             {unread > 99 ? t("badgeOverflow") : unread}
           </span>
@@ -156,10 +198,17 @@ export function NotificationBell() {
           id={panelId}
           role="dialog"
           aria-label={t("title")}
-          className="absolute top-full right-0 z-50 mt-1 flex max-h-[min(70dvh,32rem)] w-[min(22rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-lg border border-border-strong bg-popover text-popover-foreground"
+          className={cn(
+            "absolute z-50 flex max-h-[min(70dvh,32rem)] w-[min(22rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-lg border border-border-strong bg-popover text-popover-foreground",
+            placement === "right-start"
+              ? "top-0 left-full ml-3"
+              : "top-full right-0 mt-1",
+          )}
         >
           <div className="flex items-center justify-between gap-2 border-b border-neutral-stroke2 px-3 py-2">
-            <p className="text-body font-semibold text-neutral-fg1">{t("title")}</p>
+            <p className="text-body font-semibold text-neutral-fg1">
+              {t("title")}
+            </p>
             <Button
               type="button"
               variant="subtle"
@@ -185,11 +234,17 @@ export function NotificationBell() {
                   return (
                     <li
                       key={n.notificationId}
-                      className={cn("flex items-start gap-2 px-3 py-2", !n.read && "bg-brand-subtle")}
+                      className={cn(
+                        "flex items-start gap-2 px-3 py-2",
+                        !n.read && "bg-brand-subtle",
+                      )}
                     >
                       <span
                         aria-hidden
-                        className={cn("mt-2 size-2 shrink-0 rounded-full", n.read ? "bg-transparent" : "bg-primary")}
+                        className={cn(
+                          "mt-2 size-2 shrink-0 rounded-full",
+                          n.read ? "bg-transparent" : "bg-primary",
+                        )}
                       />
                       {n.runId || n.planId ? (
                         <Link
@@ -205,7 +260,11 @@ export function NotificationBell() {
                         >
                           <NotificationText
                             title={title(n)}
-                            body={name !== null ? t("readyBody", { product: name }) : null}
+                            body={
+                              name !== null
+                                ? t("readyBody", { product: name })
+                                : null
+                            }
                             time={formatDateTime(n.createdAt, locale)}
                             unread={!n.read}
                           />
@@ -214,7 +273,11 @@ export function NotificationBell() {
                         <div className="flex min-h-11 min-w-0 flex-1 flex-col justify-center">
                           <NotificationText
                             title={title(n)}
-                            body={name !== null ? t("readyBody", { product: name }) : null}
+                            body={
+                              name !== null
+                                ? t("readyBody", { product: name })
+                                : null
+                            }
                             time={formatDateTime(n.createdAt, locale)}
                             unread={!n.read}
                           />
@@ -258,9 +321,22 @@ function NotificationText({
 }) {
   return (
     <>
-      <span className={cn("block truncate text-body text-neutral-fg1", unread && "font-semibold")}>{title}</span>
-      {body ? <span className="block truncate text-caption text-neutral-fg2">{body}</span> : null}
-      <span className="block text-caption text-neutral-fg3 tabular-nums">{time}</span>
+      <span
+        className={cn(
+          "block truncate text-body text-neutral-fg1",
+          unread && "font-semibold",
+        )}
+      >
+        {title}
+      </span>
+      {body ? (
+        <span className="block truncate text-caption text-neutral-fg2">
+          {body}
+        </span>
+      ) : null}
+      <span className="block text-caption text-neutral-fg3 tabular-nums">
+        {time}
+      </span>
     </>
   );
 }

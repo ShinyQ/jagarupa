@@ -2,10 +2,10 @@
 
 import { useState, useTransition } from "react";
 
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -47,7 +47,9 @@ export function SimilarStrip({
   }
 
   if (!available) {
-    return <p className="text-body text-neutral-fg2">{t("similar.unavailable")}</p>;
+    return (
+      <p className="text-body text-neutral-fg2">{t("similar.unavailable")}</p>
+    );
   }
 
   return (
@@ -55,9 +57,8 @@ export function SimilarStrip({
       {!result ? (
         <Button
           type="button"
-          variant="outline"
-          size="lg"
-          className="min-h-11 self-start"
+          variant="secondary"
+          className="w-full sm:w-auto sm:self-start"
           disabled={pending}
           onClick={load}
         >
@@ -66,7 +67,9 @@ export function SimilarStrip({
         </Button>
       ) : null}
       {error ? (
-        <MessageBar intent={error.code === "SEARCH_UNAVAILABLE" ? "warning" : "error"}>
+        <MessageBar
+          intent={error.code === "SEARCH_UNAVAILABLE" ? "warning" : "error"}
+        >
           {localizeError(te, error)}
         </MessageBar>
       ) : null}
@@ -78,7 +81,7 @@ export function SimilarStrip({
       ) : null}
       {result && result.items.length > 0 ? (
         <ul
-          className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2 scrollbar-thin"
+          className="-mx-1 flex snap-x scrollbar-thin gap-3 overflow-x-auto px-1 pb-2"
           aria-label={t("similar.title")}
         >
           {result.items.map((item) => {
@@ -88,27 +91,31 @@ export function SimilarStrip({
             const categoryLabel = t(`category.${category}`);
             const name = item.productName?.trim() || categoryLabel;
             const percent =
-              typeof item.score === "number" && item.score >= 0 && item.score <= 1
+              typeof item.score === "number" &&
+              item.score >= 0 &&
+              item.score <= 1
                 ? Math.round(item.score * 100)
                 : null;
             return (
-              <li key={item.id} className="w-32 shrink-0 snap-start sm:w-36">
+              <li key={item.id} className="w-36 shrink-0 snap-start sm:w-40">
                 <Link
                   href={`/app/library/${item.id}`}
                   aria-label={t("open", { name })}
-                  className="flex flex-col overflow-hidden rounded-lg border border-neutral-stroke2 bg-card outline-hidden focus-ring hover:border-border-strong active:bg-neutral-bg2"
+                  className="group flex flex-col gap-1.5 rounded-lg outline-hidden focus-ring"
                 >
-                  <AssetThumb
-                    src={item.thumb}
-                    alt={t("cardAlt", { category: categoryLabel, name })}
-                    hiddenLabel={t("hiddenThumb")}
-                    missingLabel={t("noThumb")}
-                    checkerboard={category === "logo"}
-                  />
-                  <span className="truncate px-2 pt-1.5 text-caption font-semibold text-neutral-fg1">
+                  <div className="overflow-hidden rounded-lg bg-neutral-bg3 transition-opacity duration-150 ease-jr group-hover:opacity-90 motion-reduce:transition-none">
+                    <AssetThumb
+                      src={item.thumb}
+                      alt={t("cardAlt", { category: categoryLabel, name })}
+                      hiddenLabel={t("hiddenThumb")}
+                      missingLabel={t("noThumb")}
+                      checkerboard={category === "logo"}
+                    />
+                  </div>
+                  <span className="truncate px-0.5 text-body font-semibold text-neutral-fg1 group-hover:underline">
                     {name}
                   </span>
-                  <span className="px-2 pb-2 text-caption text-neutral-fg3 tabular-nums">
+                  <span className="px-0.5 text-caption text-neutral-fg3 tabular-nums">
                     {percent !== null
                       ? t("similar.match", { percent })
                       : categoryLabel}

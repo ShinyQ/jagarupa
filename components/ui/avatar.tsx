@@ -5,8 +5,9 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /*
-  Fluent 2 avatar: circular (or 4px square), initials fallback.
-  color: neutral (default) | brand | colorful (stable tint derived from the name).
+  JagaRupa avatar: circular (or 12px square), initials fallback in semibold.
+  color: brand (default, clay-100 fill with clay-800 initials) | neutral |
+  colorful (stable tint derived from the name).
 */
 const avatarVariants = cva(
   "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-semibold",
@@ -21,20 +22,21 @@ const avatarVariants = cva(
       },
       shape: {
         circular: "rounded-full",
-        square: "rounded-sm",
+        square: "rounded-md",
       },
       color: {
         neutral: "bg-neutral-bg6 text-neutral-fg2",
-        brand: "bg-brand-subtle text-brand-subtle-foreground",
+        brand:
+          "bg-clay-100 text-clay-800 dark:bg-brand-subtle dark:text-brand-subtle-foreground",
         colorful: "",
       },
     },
-    defaultVariants: { size: "md", shape: "circular", color: "neutral" },
+    defaultVariants: { size: "md", shape: "circular", color: "brand" },
   },
 );
 
 const colorfulPalette = [
-  "bg-brand-subtle text-brand-subtle-foreground",
+  "bg-clay-100 text-clay-800 dark:bg-brand-subtle dark:text-brand-subtle-foreground",
   "bg-status-success-bg text-status-success-fg",
   "bg-status-warning-bg text-status-warning-fg",
   "bg-status-danger-bg text-status-danger-fg",

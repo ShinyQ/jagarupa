@@ -5,13 +5,15 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /*
-  Fluent 2 badge.
+  JagaRupa badge: flat pill, caption semibold, separated by fill (tints carry
+  no border).
 
   appearance: filled | tint | outline | ghost
-  color:      brand | success | warning | danger | informative | neutral | subtle
+  color:      brand (clay) | success (teal) | warning (amber) | danger (crimson)
+              | informative (blue) | neutral (sand) | subtle
               | teal | purple | orange (categorical tones, e.g. roles/sources)
-  shape:      rounded (4px, default) | circular | square
-  size:       sm (16px) | default (20px) | lg (24px)
+  shape:      rounded (pill, default) | circular | square
+  size:       sm (20px) | default (24px) | lg (28px)
 
   Legacy `variant` names resolve to an appearance + color pair:
     default, brand -> tint brand      secondary, neutral -> tint neutral
@@ -78,29 +80,22 @@ const colorClasses: Record<BadgeAppearance, Record<BadgeColor, string>> = {
     orange: "border-transparent bg-tone-orange-fg text-neutral-bg1",
   },
   tint: {
-    brand:
-      "border-status-info-border bg-brand-subtle text-brand-subtle-foreground",
-    success:
-      "border-status-success-border bg-status-success-bg text-status-success-fg",
-    warning:
-      "border-status-warning-border bg-status-warning-bg text-status-warning-fg",
-    danger:
-      "border-status-danger-border bg-status-danger-bg text-status-danger-fg",
-    informative:
-      "border-status-info-border bg-status-info-bg text-status-info-fg",
-    neutral: "border-neutral-stroke2 bg-neutral-bg4 text-neutral-fg2",
+    brand: "border-transparent bg-brand-subtle text-brand-subtle-foreground",
+    success: "border-transparent bg-status-success-bg text-status-success-fg",
+    warning: "border-transparent bg-status-warning-bg text-status-warning-fg",
+    danger: "border-transparent bg-status-danger-bg text-status-danger-fg",
+    informative: "border-transparent bg-status-info-bg text-status-info-fg",
+    neutral: "border-transparent bg-neutral-bg3 text-neutral-fg2",
     subtle: "border-neutral-stroke2 bg-neutral-bg1 text-neutral-fg2",
-    teal: "border-tone-teal-accent/40 bg-tone-teal-bg text-tone-teal-fg",
-    purple:
-      "border-tone-purple-accent/40 bg-tone-purple-bg text-tone-purple-fg",
-    orange:
-      "border-tone-orange-accent/40 bg-tone-orange-bg text-tone-orange-fg",
+    teal: "border-transparent bg-tone-teal-bg text-tone-teal-fg",
+    purple: "border-transparent bg-tone-purple-bg text-tone-purple-fg",
+    orange: "border-transparent bg-tone-orange-bg text-tone-orange-fg",
   },
   outline: {
     brand: "border-current bg-transparent text-brand-foreground",
     success: "border-current bg-transparent text-status-success-fg",
     warning: "border-current bg-transparent text-status-warning-fg",
-    danger: "border-current bg-transparent text-tone-red-fg",
+    danger: "border-current bg-transparent text-status-danger-fg",
     informative: "border-current bg-transparent text-status-info-fg",
     neutral: "border-neutral-stroke1 bg-transparent text-neutral-fg2",
     subtle: "border-neutral-stroke2 bg-transparent text-neutral-fg3",
@@ -112,7 +107,7 @@ const colorClasses: Record<BadgeAppearance, Record<BadgeColor, string>> = {
     brand: "border-transparent bg-transparent text-brand-foreground",
     success: "border-transparent bg-transparent text-status-success-fg",
     warning: "border-transparent bg-transparent text-status-warning-fg",
-    danger: "border-transparent bg-transparent text-tone-red-fg",
+    danger: "border-transparent bg-transparent text-status-danger-fg",
     informative: "border-transparent bg-transparent text-status-info-fg",
     neutral: "border-transparent bg-transparent text-neutral-fg2",
     subtle: "border-transparent bg-transparent text-neutral-fg3",
@@ -125,9 +120,9 @@ const colorClasses: Record<BadgeAppearance, Record<BadgeColor, string>> = {
 const dotColors: Record<BadgeColor, string> = {
   brand: "bg-primary",
   success: "bg-success",
-  warning: "bg-status-warning-fg",
+  warning: "bg-status-warning-strong",
   danger: "bg-status-danger-strong",
-  informative: "bg-primary",
+  informative: "bg-status-info-fg",
   neutral: "bg-neutral-fg3",
   subtle: "bg-neutral-fg3",
   teal: "bg-tone-teal-accent",
@@ -136,16 +131,16 @@ const dotColors: Record<BadgeColor, string> = {
 };
 
 const badgeBase = cva(
-  "inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap border font-semibold leading-none transition-colors duration-100 motion-reduce:transition-none focus-ring [&_svg]:size-3 [&_svg]:shrink-0 [&_svg]:stroke-[1.5]",
+  "inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap border font-semibold leading-none transition-colors duration-150 ease-jr motion-reduce:transition-none focus-ring [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:stroke-[1.75]",
   {
     variants: {
       size: {
-        default: "h-5 px-1.5 text-caption",
-        sm: "h-4 px-1 text-2xs",
-        lg: "h-6 px-2 text-caption [&_svg]:size-3.5",
+        default: "h-6 px-3 text-caption",
+        sm: "h-5 px-2 text-caption [&_svg]:size-3",
+        lg: "h-7 px-3 text-caption [&_svg]:size-4",
       },
       shape: {
-        rounded: "rounded-sm",
+        rounded: "rounded-full",
         circular: "rounded-full",
         square: "rounded-none",
       },
@@ -171,7 +166,7 @@ function resolveBadge(opts: BadgeVariantOptions) {
   };
 }
 
-/** Class list for a badge. Accepts legacy `variant` or Fluent `appearance` + `color`. */
+/** Class list for a badge. Accepts legacy `variant` or `appearance` + `color`. */
 function badgeVariants(opts: BadgeVariantOptions = {}) {
   const { appearance, color } = resolveBadge(opts);
   return cn(
@@ -183,7 +178,7 @@ function badgeVariants(opts: BadgeVariantOptions = {}) {
 
 export interface BadgeProps
   extends
-    Omit<React.HTMLAttributes<HTMLDivElement>, "color">,
+    Omit<React.HTMLAttributes<HTMLSpanElement>, "color">,
     Omit<BadgeVariantOptions, "className"> {
   /** Renders a small leading status dot in the badge color. */
   dot?: boolean;
@@ -201,8 +196,9 @@ function Badge({
   ...props
 }: BadgeProps) {
   const resolved = resolveBadge({ variant, appearance, color });
+  // A span, not a div: badges sit inside paragraphs and labels.
   return (
-    <div
+    <span
       className={cn(
         badgeVariants({ variant, appearance, color, size, shape }),
         className,
@@ -221,7 +217,7 @@ function Badge({
         />
       ) : null}
       {children}
-    </div>
+    </span>
   );
 }
 

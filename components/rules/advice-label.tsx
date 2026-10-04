@@ -4,6 +4,7 @@ import { Scale } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * "Saran, bukan kepastian hukum" (FR-034): shown next to every finding, rule
@@ -20,10 +21,10 @@ export function AdviceLabel({
   return (
     <span className={cn("inline-flex flex-col gap-0.5", className)}>
       <span
-        className="inline-flex w-fit items-center gap-1 rounded-sm border border-neutral-stroke2 bg-neutral-bg3 px-1.5 py-0.5 text-caption text-neutral-fg2"
+        className="inline-flex w-fit items-center gap-1 rounded-full bg-neutral-bg3 px-2.5 py-0.5 text-caption font-semibold text-neutral-fg2"
         title={withHint ? undefined : t("adviceHint")}
       >
-        <Scale aria-hidden strokeWidth={1.5} className="size-3.5 shrink-0" />
+        <Scale aria-hidden strokeWidth={ICON_STROKE} className="size-3.5 shrink-0" />
         {t("advice")}
       </span>
       {withHint ? (

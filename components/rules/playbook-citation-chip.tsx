@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Popover } from "@/components/ui/popover";
 import type { PlaybookCitation } from "@/lib/types/rules";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * One "Panduan JagaRupa" citation (FR-073): a numbered chip that opens the
@@ -29,7 +30,7 @@ export function PlaybookCitationChip({
         <button
           type="button"
           aria-label={t("citation.open", { n, section })}
-          className="mx-0.5 inline-flex h-6 min-w-6 items-center justify-center gap-1 rounded-sm border border-status-info-border bg-brand-subtle px-1.5 align-baseline font-mono text-caption text-brand-subtle-foreground focus-ring transition-colors duration-100 hover:border-primary active:bg-subtle-pressed"
+          className="mx-0.5 inline-flex h-6 min-w-6 items-center justify-center gap-1 rounded-full border border-transparent bg-brand-subtle px-2 align-baseline font-mono text-caption font-semibold text-brand-subtle-foreground focus-ring transition-colors duration-150 ease-jr hover:border-primary active:bg-subtle-pressed motion-reduce:transition-none"
         >
           {n}
         </button>
@@ -39,7 +40,7 @@ export function PlaybookCitationChip({
         <p className="flex items-center gap-1.5 font-semibold text-neutral-fg1">
           <BookOpen
             aria-hidden
-            strokeWidth={1.5}
+            strokeWidth={ICON_STROKE}
             className="size-4 shrink-0 text-brand-foreground"
           />
           {t("guide")}
@@ -54,7 +55,7 @@ export function PlaybookCitationChip({
             {citation.ruleIds.map((ruleId) => (
               <span
                 key={ruleId}
-                className="rounded-sm border border-neutral-stroke2 px-1 font-mono text-neutral-fg2"
+                className="rounded-full border border-neutral-stroke2 px-2 font-mono text-neutral-fg2"
               >
                 {ruleId}
               </span>

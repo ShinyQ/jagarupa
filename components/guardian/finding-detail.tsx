@@ -17,6 +17,7 @@ import type {
 import { cn } from "@/lib/utils";
 
 import type { DisplayFinding } from "./guardian-model";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const GATE_COLOR: Record<GateResultValue, BadgeColor> = {
   pass: "success",
@@ -99,12 +100,12 @@ export function FindingDetail({
         {open ? t("hide") : t("toggle")}
         <ChevronDown
           aria-hidden
-          strokeWidth={1.5}
-          className={cn("transition-transform duration-150 ease-fluent motion-reduce:transition-none", open && "rotate-180")}
+          strokeWidth={ICON_STROKE}
+          className={cn("transition-transform duration-150 ease-jr motion-reduce:transition-none", open && "rotate-180")}
         />
       </Button>
       {open ? (
-        <div id={panelId} className="flex flex-col gap-4 rounded-md border border-neutral-stroke2 bg-neutral-bg2 p-3">
+        <div id={panelId} className="flex flex-col gap-4 rounded-md bg-neutral-bg3 p-4">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-body font-semibold text-neutral-fg1">{t("title")}</h3>
             {calibration ? (

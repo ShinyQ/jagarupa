@@ -1,7 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
-
-import { ArrowLeft } from "lucide-react";
 
 import { EngineProbeLauncher } from "@/components/images/engine-probe-launcher";
 import { EngineSettingsForm } from "@/components/images/engine-settings-form";
@@ -9,50 +6,51 @@ import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
+import { NoticeChip } from "@/components/ui/notice-chip";
 import { getEngineCatalog } from "@/lib/actions/images/catalog.actions";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
-import { SHOP_SETTINGS_HREF } from "@/lib/nav/seller-menu";
+
+import { ACCOUNT_SHOP_HREF } from "../../account/account-links";
 
 export async function generateMetadata() {
   const t = await getTranslations("images.settings");
   return { title: t("title") };
 }
 
-/** "Mesin gambar" (005 US1, US5): engine settings plus the engine probe. */
+/** "Mesin gambar" (005 US1, US5): engine settings, then the engine probe. */
 export default async function EngineSettingsPage() {
   const t = await getTranslations("images.settings");
-  const tSettings = await getTranslations("tenancy.settings");
+  const tAccount = await getTranslations("seller.account");
   const [ctx, catalog] = await Promise.all([
     getTenantContext(),
     getEngineCatalog(),
   ]);
+  const ok = ctx.ok && catalog.ok;
+  const demo = ctx.ok && ctx.data.demo;
+  const canEdit = ctx.ok && ctx.data.permissions.includes("settings.update");
 
   return (
-    <PageContainer size="md">
-      <div className="pt-3">
-        <Link
-          href={SHOP_SETTINGS_HREF}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
-        >
-          <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
-          {tSettings("title")}
-        </Link>
-      </div>
+    <PageContainer className="pb-24 md:pb-6">
       <PageHeader
+        back={{ href: ACCOUNT_SHOP_HREF, label: tAccount("title") }}
         title={t("title")}
         description={t("description")}
-        className="pt-1 md:pt-1"
+        meta={
+          ok && (demo || !canEdit) ? (
+            <NoticeChip>{demo ? t("demoNotice") : t("ownerOnly")}</NoticeChip>
+          ) : undefined
+        }
       />
       {ctx.ok && catalog.ok ? (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-8">
           <EngineSettingsForm
             catalog={catalog.data}
             settings={ctx.data.tenant.settings}
-            canEdit={ctx.data.permissions.includes("settings.update")}
+            canEdit={canEdit}
             demo={ctx.data.demo}
           />
-          <section aria-labelledby="engine-probe-heading">
-            <Card className="p-4 sm:p-5">
+          <Card className="p-4 md:p-5">
+            <section aria-labelledby="engine-probe-heading">
               <h2
                 id="engine-probe-heading"
                 className="text-subtitle font-semibold text-neutral-fg1"
@@ -66,8 +64,8 @@ export default async function EngineSettingsPage() {
                 catalog={catalog.data}
                 canStart={ctx.data.permissions.includes("runs.start")}
               />
-            </Card>
-          </section>
+            </section>
+          </Card>
         </div>
       ) : (
         <ErrorState

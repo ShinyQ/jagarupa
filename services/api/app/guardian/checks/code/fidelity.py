@@ -1,9 +1,10 @@
 """Product fidelity against the library cutout (feature 007, research R5): SLP-C09.
 
 The product crop (composite record box plus optional alpha) is compared with the original 003
-cutout rendered at the same size on neutral grey: pHash distance, masked SSIM, mean CIEDE2000 over
-product pixels, embedding cosine (when both embeddings exist) and label OCR ratio. Any available
-metric past its threshold fails; a missing embedding is reported, never failed.
+cutout, trimmed to its alpha bbox exactly as the composite pasted it, rendered at the same size on
+neutral grey: pHash distance, masked SSIM, mean CIEDE2000 over product pixels, embedding cosine
+(when both embeddings exist) and label OCR ratio. Any available metric past its threshold fails; a
+missing embedding is reported, never failed.
 """
 
 from __future__ import annotations
@@ -17,8 +18,15 @@ from skimage.color import deltaE_ciede2000
 from skimage.metrics import structural_similarity
 
 from app.guardian.checks.base import CheckContext, CheckFn, CheckOutcome, Params, outcome
-from app.guardian.checks.code._img import as_rgb, box_px, r4, resize_mask, to_gray, to_lab
-from app.guardian.checks.code.ocr import label_words, normalize_text
+from app.guardian.checks.code._img import (
+    as_rgb,
+    product_rect,
+    r4,
+    resize_mask,
+    to_gray,
+    to_lab,
+)
+from app.guardian.checks.code.ocr import label_tokens, label_words
 
 _MAX_CROP = 384
 _GREY = 128.0
@@ -37,6 +45,7 @@ def _cutout_rgba(cutout: np.ndarray) -> np.ndarray:
 
 
 def _trim_alpha(rgba: np.ndarray) -> np.ndarray:
+    # Same alpha threshold as the 006 `trim_cutout` (ALPHA_TRIM), so both see the same box.
     ys, xs = np.nonzero(rgba[..., 3] > 8)
     if ys.size == 0:
         return rgba
@@ -56,19 +65,37 @@ def _apply_saturation(rgb: np.ndarray, factor: float) -> np.ndarray:
 
 
 def crops(cx: CheckContext) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
-    """Equal-size `(orig, cand, mask)`: original cutout on grey, candidate crop, product mask."""
+    """Equal-size `(orig, cand, mask)`: original cutout on grey, candidate crop, product mask.
+
+    The cutout is trimmed to its alpha bbox, as the 006 composite pastes it, so it maps onto the
+    product box pixel for pixel; a box cut by the frame edge compares only the visible part."""
     if cx.cutout is None or cx.product_box is None:
         return None
     image = as_rgb(cx.image)
     h, w = image.shape[:2]
-    x0, y0, x1, y1 = box_px(cx.product_box, w, h)
+    rgba = _trim_alpha(_cutout_rgba(cx.cutout))
+    rh, rw = rgba.shape[:2]
+    fx0, fy0, fx1, fy1 = product_rect(cx.product_box, w, h, rw / float(rh))
+    x0, y0 = (
+        int(np.clip(np.floor(fx0 + 0.5), 0, w - 1)),
+        int(np.clip(np.floor(fy0 + 0.5), 0, h - 1)),
+    )
+    x1 = int(np.clip(np.floor(fx1 + 0.5), x0 + 1, w))
+    y1 = int(np.clip(np.floor(fy1 + 0.5), y0 + 1, h))
+    # The part of the cutout that lands on the visible crop.
+    sx = rw / max(fx1 - fx0, 1e-6)
+    sy = rh / max(fy1 - fy0, 1e-6)
+    cx0 = int(np.clip(round((x0 - fx0) * sx), 0, rw - 1))
+    cy0 = int(np.clip(round((y0 - fy0) * sy), 0, rh - 1))
+    cx1 = int(np.clip(round((x1 - fx0) * sx), cx0 + 1, rw))
+    cy1 = int(np.clip(round((y1 - fy0) * sy), cy0 + 1, rh))
+    rgba = rgba[cy0:cy1, cx0:cx1]
+
     cand = image[y0:y1, x0:x1]
     ch, cw = cand.shape[:2]
     scale = min(1.0, _MAX_CROP / float(max(ch, cw)))
     size = (max(8, round(cw * scale)), max(8, round(ch * scale)))
     cand = cv2.resize(cand, size, interpolation=cv2.INTER_AREA)
-
-    rgba = _trim_alpha(_cutout_rgba(cx.cutout))
     rgba = cv2.resize(rgba, size, interpolation=cv2.INTER_AREA)
     mask = rgba[..., 3].astype(np.float32) / 255.0
     if cx.product_mask is not None:
@@ -112,7 +139,8 @@ def fidelity(cx: CheckContext, params: Params) -> CheckOutcome:
     ref = orig
     if cx.stage == "final" and cx.grade_recipe and "saturation" in cx.grade_recipe:
         try:
-            ref = _apply_saturation(orig, float(cx.grade_recipe["saturation"]))
+            # Contract: `saturation` is a delta in -1..1 (composer factor minus 1), not a factor.
+            ref = _apply_saturation(orig, 1.0 + float(cx.grade_recipe["saturation"]))
         except (TypeError, ValueError):
             ref = orig
 
@@ -156,10 +184,11 @@ def fidelity(cx: CheckContext, params: Params) -> CheckOutcome:
             failures.append("cosine")
 
     if cx.label_text and cx.ocr is not None:
-        words = label_words(cx)
+        words = label_words(cx, min_length=1)
         if words:
-            seen = normalize_text(" ".join(w.text for w in words))
-            ratio = fuzz.ratio(seen, normalize_text(cx.label_text)) / 100.0
+            # Order-free: OCR reading order across label lines differs from the stored text.
+            seen = label_tokens(" ".join(w.text for w in words))
+            ratio = fuzz.token_sort_ratio(seen, label_tokens(cx.label_text)) / 100.0
             metrics["labelRatio"] = r4(ratio)
             if ratio < float(params.get("labelRatioMin", 0.9)):
                 failures.append("label")

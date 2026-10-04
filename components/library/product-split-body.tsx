@@ -2,8 +2,9 @@
 
 import { useId, useState, useTransition } from "react";
 
-import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -95,10 +96,10 @@ export default function ProductSplitBody({
                   aria-label={t("select", { name: label })}
                   onClick={() => toggle(member.id)}
                   className={cn(
-                    "flex w-full flex-col overflow-hidden rounded-md border-2 bg-card text-left outline-hidden focus-ring",
+                    "flex w-full flex-col overflow-hidden rounded-lg border-[3px] bg-card text-left outline-hidden focus-ring transition-colors duration-150 ease-jr",
                     checked
-                      ? "border-primary"
-                      : "border-neutral-stroke2 hover:border-border-strong",
+                      ? "border-clay-500"
+                      : "border-transparent hover:border-neutral-stroke1",
                   )}
                 >
                   <AssetThumb

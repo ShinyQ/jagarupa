@@ -5,10 +5,12 @@ import { useTranslations } from "next-intl";
 import { BookOpen, CircleAlert, Info, OctagonX, TriangleAlert } from "lucide-react";
 
 import { PlaybookCitationChip } from "@/components/rules/playbook-citation-chip";
+import { hasArgs } from "@/lib/i18n/message-args";
 import type { GuardianFinding, GuardianSeverity } from "@/lib/types/guardian";
 import { cn } from "@/lib/utils";
 
 import type { DisplayFinding } from "./guardian-model";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 type Translator = ReturnType<typeof useTranslations>;
 
@@ -23,17 +25,17 @@ export const SEVERITY_ICON: Record<GuardianSeverity, typeof Info> = {
 export const SEVERITY_STYLE: Record<GuardianSeverity, { border: string; tag: string; text: string }> = {
   BLOCKER: {
     border: "border-status-danger-strong",
-    tag: "bg-status-danger-strong text-white",
+    tag: "bg-crimson text-white",
     text: "text-status-danger-fg",
   },
   MAJOR: {
     border: "border-status-danger-strong",
-    tag: "bg-status-danger-strong text-white",
+    tag: "bg-crimson text-white",
     text: "text-status-danger-fg",
   },
   MINOR: {
     border: "border-status-warning-strong",
-    tag: "bg-status-warning-strong text-white",
+    tag: "bg-warning text-warning-foreground",
     text: "text-status-warning-fg",
   },
   INFO: {
@@ -58,7 +60,8 @@ function isMessage(t: Translator, key: string): boolean {
 /**
  * Seller copy for Guardian findings (FR-054): the finding's message key, then
  * `guardian.rules.<ruleId>.seller`, then the 006 `findings.<ruleId>` note,
- * then a generic note. Model evidence text and fix hints are never shown.
+ * then a generic note. Model evidence text and model fix hints are never shown
+ * (the result shows a generic plain fix line per finding kind instead).
  * Numbers are rounded; the ICU message formats them for the active locale.
  */
 export function useGuardianText() {
@@ -89,7 +92,7 @@ export function useGuardianText() {
     ];
     const values = params(finding);
     for (const key of candidates) {
-      if (!key || !isMessage(t, key)) continue;
+      if (!key || !isMessage(t, key) || !hasArgs(String(t.raw(key)), values)) continue;
       try {
         return t(key, values);
       } catch {
@@ -113,7 +116,7 @@ function PlaybookRow({ finding }: { finding: GuardianFinding }) {
   if (citations.length === 0) return null;
   return (
     <div className="flex flex-wrap items-center gap-1 pl-2.5 text-caption text-neutral-fg2">
-      <BookOpen aria-hidden strokeWidth={1.5} className="size-3.5 text-brand-foreground" />
+      <BookOpen aria-hidden strokeWidth={ICON_STROKE} className="size-3.5 text-brand-foreground" />
       <span>{t("guide")}</span>
       {citations.map((citation, index) => (
         <PlaybookCitationChip key={`${citation.refId}-${index}`} n={index + 1} citation={citation} />
@@ -131,10 +134,13 @@ export function FindingNote({
   item,
   active,
   onSelect,
+  hint,
 }: {
   item: DisplayFinding;
   active: boolean;
   onSelect?: (n: number) => void;
+  /** One plain line on how to fix it (017 result). */
+  hint?: string;
 }) {
   const { t, note, severity } = useGuardianText();
   const { finding, n } = item;
@@ -148,7 +154,7 @@ export function FindingNote({
       <span
         aria-hidden
         className={cn(
-          "mt-0.5 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-[2px] px-1 font-mono text-caption font-semibold",
+          "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-caption font-semibold",
           style.tag,
         )}
       >
@@ -156,9 +162,10 @@ export function FindingNote({
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
         <span className="text-body text-neutral-fg1">{note(finding)}</span>
+        {hint ? <span className="text-caption text-neutral-fg2">{hint}</span> : null}
         <span className="flex flex-wrap items-center gap-x-2 text-caption">
           <span className={cn("inline-flex items-center gap-1 font-semibold", style.text)}>
-            <Icon aria-hidden strokeWidth={1.5} className="size-3.5" />
+            <Icon aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
             {severity(finding.severity)}
           </span>
           {!hasRegion ? <span className="text-neutral-fg3">{t("guardian.report.noRegion")}</span> : null}
@@ -168,8 +175,8 @@ export function FindingNote({
   );
 
   const frame = cn(
-    "flex w-full items-start gap-2 rounded-sm border bg-card px-2.5 py-2",
-    blocker ? "border-status-danger-strong" : "border-neutral-stroke2",
+    "flex w-full items-start gap-3 rounded-md border px-3 py-2.5",
+    blocker ? "border-status-danger-strong bg-card" : "border-transparent bg-neutral-bg3",
     active && "border-primary bg-brand-subtle",
   );
 
@@ -184,7 +191,7 @@ export function FindingNote({
         onClick={() => onSelect(n)}
         className={cn(
           frame,
-          "min-h-11 cursor-pointer outline-hidden focus-ring hover:bg-subtle-hover active:bg-subtle-pressed transition-colors duration-150 ease-fluent motion-reduce:transition-none",
+          "min-h-11 cursor-pointer outline-hidden focus-ring hover:bg-neutral-bg4 active:bg-neutral-bg5 transition-colors duration-150 ease-jr motion-reduce:transition-none",
         )}
       >
         {body}

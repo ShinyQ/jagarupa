@@ -543,6 +543,10 @@ class CompositeRecord(_Contract):
     shadowSource: Literal["model", "code", "none"]
     colorMatch: ColorMatch
     rawGenerationId: str | None = None
+    # `planned`: shot spec box; `detected`: pasted over the product the engine painted itself.
+    placementSource: Literal["planned", "detected"] | None = None
+    detectScore: float | None = None
+    erasedPx: int | None = Field(default=None, ge=0)
 
 
 class Candidate(_Internal):

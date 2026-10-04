@@ -5,7 +5,7 @@ Last updated: 2026-09-30
 ## 1. Web
 
 - **Framework:** Next.js 16 (App Router) with React 19 Server Components; Server Actions for page data, thin Route Handlers only where a URL is required.
-- **Styling and primitives:** Tailwind CSS v4, Radix UI (shadcn-style `components/ui/`), `lucide-react` icons, Fluent 2 pure flat tokens (see [brand-guidelines.md](brand-guidelines.md)).
+- **Styling and primitives:** Tailwind CSS v4, Radix UI (shadcn-style `components/ui/`), `lucide-react` icons (1.75 stroke), JagaRupa design language Terakota v2 pure flat tokens (see [brand-guidelines.md](brand-guidelines.md)). Fonts via `next/font/google`: Bricolage Grotesque (display), Onest (UI), JetBrains Mono (IDs).
 - **i18n:** `next-intl` with `messages/id.json` (default) and `messages/en.json`; `eslint-plugin-i18next` (`no-literal-string`) in lint.
 - **PWA:** `app/manifest.ts`, `public/sw.js`, offline page.
 - **Api types:** `openapi-typescript` generates `lib/api-client/generated/schema.d.ts` from the frozen snapshot (`bun run gen:api`).

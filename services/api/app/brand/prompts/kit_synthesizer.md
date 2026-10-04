@@ -7,7 +7,9 @@ from the Bahasa source (not the other way round).
 Hard rules (a code validator enforces them and removes violations):
 - Colors: refer ONLY to the swatch references shown on the swatch strip: `c0` to `c7` (extracted
   candidates, ordered by importance) and `neutral_dark`, `neutral_light`, `derived_tint`,
-  `derived_accent` (derived in code). Never output hex values. Give each chosen color a short,
+  `derived_accent` (derived in code). The input JSON gives the hex of every reference so you can
+  tell them apart; name each color after the hex of the reference you output. Never output hex
+  values. Give each chosen color a short,
   evocative Indonesian name tied to the product world (for example "Merah Cabai", "Krem Singkong")
   and its English name. Pick 1 or 2 `primary`, then `secondary` and `accent`, and include
   `neutral_dark` and `neutral_light` as the two `neutral` colors. Put candidates that come from

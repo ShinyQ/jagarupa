@@ -16,6 +16,7 @@ from app.campaign.executors.guardian import phase_steps
 from app.campaign.executors.state import CampaignState, Composed, FinalChecked, Recompose
 from app.campaign.models import GuardianVerdict
 from app.campaign.telemetry import campaign_span
+from app.guardian.repository import latest_final_verdict
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +32,24 @@ def final_route(verdict: GuardianVerdict, recompose_count: int) -> str:
         if recompose_count == 0:
             return "composer_recompose"
     return "finish"
+
+
+async def link_final_verdicts(state: CampaignState, asset_ids: list[str]) -> None:
+    """Set each composed asset's `finalVerdictRef` (009 data model) to its latest final verdict,
+    so the save step (011) and approvals read the verdict that judged these exact bytes. A
+    re-compose writes new bytes and a new attempt, so the previous ref is ignored here."""
+    repo = state.deps.repo
+    try:
+        verdicts = await repo.list_run_docs(state.ctx, state.run_id, "guardian_verdict")
+        for asset_id in asset_ids:
+            doc = await repo.get_doc(state.ctx, asset_id, "composed_asset")
+            if doc is None:
+                continue
+            found = latest_final_verdict(verdicts, {**doc, "finalVerdictRef": None})
+            if found is not None and doc.get("finalVerdictRef") != found.get("id"):
+                await repo.put_doc(state.ctx, {**doc, "finalVerdictRef": found["id"]})
+    except Exception:  # noqa: BLE001 - the verdict stands; save falls back to NOT_ELIGIBLE
+        logger.exception("final verdict link failed for run %s", state.run_id)
 
 
 async def run_final_gate(state: CampaignState, wctx: WorkflowContext) -> bool:
@@ -54,6 +73,7 @@ async def run_final_gate(state: CampaignState, wctx: WorkflowContext) -> bool:
         await step(wctx, state, "final_gate", "failed", reason_code="hook_failed")
         return False
     state.final_verdict = verdict
+    await link_final_verdicts(state, composed.asset_ids)
     route = final_route(verdict, state.recompose_count)
     await phase_steps(wctx, state, "final_gate", verdict)
     if state.chosen_id:

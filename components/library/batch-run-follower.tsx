@@ -2,10 +2,7 @@
 
 import { useEffect } from "react";
 
-import {
-  type RunEventsState,
-  useRunEvents,
-} from "@/lib/hooks/use-run-events";
+import { type RunEventsState, useRunEvents } from "@/lib/hooks/use-run-events";
 
 /**
  * Subscribes to the batch ingest run with `useRunEvents` (resumable SSE,

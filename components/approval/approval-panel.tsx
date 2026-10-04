@@ -26,6 +26,7 @@ import { OpenItemList, openItemKey } from "./open-item-list";
 import { RequestHistory } from "./request-history";
 import { type RevisePayload, ReviseSheet } from "./revise-sheet";
 import { ApprovalStateBadge } from "./state-badge";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Errors after which the server view changed: reload it (FR-012, US1). */
 const NO_ACKS: ReadonlySet<string> = new Set();
@@ -178,7 +179,7 @@ export function ApprovalPanel({
       className="flex flex-col gap-4 rounded-lg border border-neutral-stroke2 bg-card p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={headingId} className="text-subtitle font-semibold text-neutral-fg1">
+        <h2 id={headingId} className="text-title3 text-neutral-fg1">
           {t("panel.heading")}
         </h2>
         <ApprovalStateBadge state={approval.state} />
@@ -248,7 +249,7 @@ export function ApprovalPanel({
 
       {approvable && approval.state !== "approved" ? (
         <p data-testid="approve-on-export-note" className="flex items-start gap-2 text-body text-neutral-fg1">
-          <Info aria-hidden strokeWidth={1.5} className="mt-0.5 size-4 shrink-0 text-brand-foreground" />
+          <Info aria-hidden strokeWidth={ICON_STROKE} className="mt-0.5 size-4 shrink-0 text-brand-foreground" />
           <span>
             {t("panel.approvesOnExport")}{" "}
             <Link

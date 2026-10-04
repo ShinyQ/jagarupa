@@ -1,5 +1,12 @@
 <!--
 Sync Impact Report
+- 2.4.0 (MINOR, user decision 2026-10-03, spec 017): the UI design system is now the JagaRupa
+  design language (Terakota v2: clay and teal color blocking on white work surfaces, espresso ink,
+  Bricolage Grotesque + Onest), replacing the inherited Fluent 2 / MII-blue template look. Pure
+  flat and the anti-slop UI bans stay. Modified principles: VII. Anti AI-Slop by Construction,
+  XII. English Default UI (design system sentence). Source of truth for tokens and patterns:
+  `.agent/docs/brand-guidelines.md`, `DESIGN.md`, `PRODUCT.md`; doc 20 section 1.3 gains U5.
+  Templates need no change ✅. Deferred TODOs: none.
 - 2.3.0 (MINOR, user decision 2026-10-02, issue #30): principle XI gains a dev-only exception.
   `JR_AUTH_MODE=keys` is allowed only in environment `dev` while the Owner RBAC grant of issue #30
   is pending: Foundry, Vision, Content Safety, AI Search, Blob Storage and ACR may use account keys;
@@ -146,8 +153,10 @@ Rationale: reliable, explainable, cost-bounded verdicts.
   in post.
 - Copy MUST avoid the banned phrase lists (EN and ID); Bahasa copy is written natively, not
   translated.
-- UI MUST follow the anti-slop UI rules (doc 20): Fluent 2, pure flat (no shadows, blur,
-  gradients, glows), no purple gradients, no sparkle icons, no emoji-as-icons.
+- UI MUST follow the anti-slop UI rules (doc 20) and the JagaRupa design language
+  (`.agent/docs/brand-guidelines.md`): pure flat (no shadows, blur, gradients, glows), color
+  blocking on white work surfaces (never scattered accents on a cream ground), no purple
+  gradients, no sparkle icons, no emoji-as-icons.
 
 ### VIII. Channel Packs Are the Output Contract
 
@@ -206,7 +215,7 @@ Rationale: reliable, explainable, cost-bounded verdicts.
   Bahasa-first, with English as an optional extra language. All UI copy MUST live in i18n message
   files for both languages from the first commit of a feature; no hard-coded strings.
 - The seller app is a mobile-first PWA (3 taps, results under about 1 minute on 4G) that also
-  works on desktop, using the template Fluent 2 pure-flat design system.
+  works on desktop, using the JagaRupa pure-flat design language (spec 017).
 
 ### XIII. Frozen Contracts, Minimal Tests, Real Azure
 
@@ -270,4 +279,4 @@ Rationale: reliable, explainable, cost-bounded verdicts.
   expanded guidance, PATCH for clarifications.
 - Every `/speckit.analyze` treats a constitution conflict as CRITICAL. Reviews verify compliance.
 
-**Version**: 2.3.0 | **Ratified**: 2026-09-30 | **Last Amended**: 2026-10-02
+**Version**: 2.4.0 | **Ratified**: 2026-09-30 | **Last Amended**: 2026-10-03

@@ -45,6 +45,9 @@ def loop_cap(brand: BrandContext) -> int:
 
 
 def box_from_composite(candidate: Candidate, size: tuple[int, int]) -> tuple[float, ...] | None:
+    """Normalized composite box clipped to the frame (composite-back may paste a product that the
+    engine drew at the frame edge partly outside it; the checks restore the cut part from the
+    cutout aspect, see `product_rect`)."""
     comp = candidate.composite
     if comp is None:
         return None
@@ -52,21 +55,40 @@ def box_from_composite(candidate: Candidate, size: tuple[int, int]) -> tuple[flo
     x, y, bw, bh = comp.box
     if w <= 0 or h <= 0 or bw <= 0 or bh <= 0:
         return None
-    return (x / w, y / h, bw / w, bh / h)
+    x0, y0 = max(0, x), max(0, y)
+    x1, y1 = min(w, x + bw), min(h, y + bh)
+    if x1 <= x0 or y1 <= y0:
+        return None
+    return (x0 / w, y0 / h, (x1 - x0) / w, (y1 - y0) / h)
+
+
+def trimmed_cutout(cutout: bytes) -> bytes:
+    """The cutout cropped to its alpha bbox, as the 006 composite pastes it: the composite box is
+    the tight product box, so the mask and the fidelity crop must use the same tight cutout."""
+    from app.campaign.composite import trim_cutout
+
+    try:
+        return trim_cutout(cutout)[0]
+    except Exception:  # noqa: BLE001 - an unreadable cutout is reported by the checks
+        return cutout
 
 
 def mask_from_cutout(
     cutout: bytes, box: tuple[float, ...], size: tuple[int, int]
 ) -> np.ndarray | None:
-    """Product alpha at the evaluated image size (cutout fitted into the composite box)."""
+    """Product alpha at the evaluated image size (tight cutout fitted into the composite box,
+    including the part a frame edge cut off)."""
+    from app.guardian.checks.code._img import product_rect
+
     try:
-        with Image.open(io.BytesIO(cutout)) as img:
+        with Image.open(io.BytesIO(trimmed_cutout(cutout))) as img:
             alpha = img.convert("RGBA").getchannel("A")
             w, h = size
-            bw, bh = max(1, round(box[2] * w)), max(1, round(box[3] * h))
+            x0, y0, x1, y1 = product_rect(box, w, h, alpha.width / max(1, alpha.height))
+            bw, bh = max(1, round(x1 - x0)), max(1, round(y1 - y0))
             alpha = alpha.resize((bw, bh))
             canvas = Image.new("L", (w, h), 0)
-            canvas.paste(alpha, (round(box[0] * w), round(box[1] * h)))
+            canvas.paste(alpha, (round(x0), round(y0)))
             return np.asarray(canvas, dtype=np.float32) / 255.0
     except Exception:  # noqa: BLE001 - fidelity falls back to the box
         return None
@@ -114,7 +136,8 @@ class _Inputs:
             asset = found[0]
             if asset.cutout.file is None:
                 return None, asset
-            return await self.library.blobs.get(ctx, asset.cutout.file), asset
+            data = await self.library.blobs.get(ctx, asset.cutout.file)
+            return await asyncio.to_thread(trimmed_cutout, data), asset
         except Exception:  # noqa: BLE001 - fidelity reported unavailable
             logger.warning("guardian cutout unavailable for %s", asset_id)
             return None, None
@@ -263,7 +286,9 @@ class FinalGateImpl:
                 cutout, found = await self.inputs.cutout(ctx, library_id)
                 label = found.description.ocrText if found and found.description else None
             elif asset_run_id(placement.cutoutRef) is not None:
-                cutout = await self.inputs.evidence.read_asset(ctx, placement.cutoutRef)
+                cutout = await asyncio.to_thread(
+                    trimmed_cutout, await self.inputs.evidence.read_asset(ctx, placement.cutoutRef)
+                )
         brief = await self.inputs.brief(ctx, run_id)
         size = _size(image)
         box = tuple(placement.box) if placement else None

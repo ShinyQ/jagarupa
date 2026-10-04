@@ -1,0 +1,288 @@
+# Demo starter library shot list for t-umkm-busari (FR-055, research R17).
+# Fictional seller "Keripik Bu Sari", a home food business in Bekasi (PIRT, halal). Every person
+# shown is fictional; the single staff photo carries consent preset `granted`.
+# Rendered by `uv run python -m scripts.generate_demo_photos` on gpt-image-2: heroes are
+# generated first, every shot with `reference` is an images.edit call with the hero bytes so the
+# packaging and label stay identical. Prompts follow docs/research/technical/20-anti-ai-slop.md.
+#
+# Shot fields: id, file, slot (photo), kind (hero, angle, scene, near_duplicate, blurry,
+# packaging, storefront, staff), category (library category hint, also the manifest default for
+# the seed override), consent (null, granted,
+# declined), size (multiples of 16), quality, prompt (may use {product} placeholders),
+# reference (hero id or list of hero ids, edit calls only), post (local Pillow step).
+
+engine: gpt-image-2
+defaults:
+  slot: photo
+  consent: null
+  quality: high
+  size: 1024x1024
+
+style: >-
+  Photorealistic candid smartphone photo taken by the owner of a small home food business in
+  Bekasi, Indonesia, for her own online shop. Natural daylight from a window, real textures and
+  materials, slightly imperfect handheld framing, subtle sensor noise and film grain, natural
+  color balance, unposed and ordinary. No glamorization, no heavy retouching, no studio lighting,
+  no CGI or 3D render look, no plastic sheen.
+
+constraints: >-
+  The only readable text in the photo is the product label exactly as described. No other text,
+  letters, numbers, price tags, watermarks, brand logos or signage anywhere. No Western kitchen
+  elements. Products are not duplicated unless the prompt asks for several packs.
+
+reference_note: >-
+  Keep the product from the reference image exactly: same packaging shape, same label layout,
+  same label text, same colors and proportions. Do not redesign or re-letter the label.
+
+products:
+  keripik: >-
+    a stand-up snack pouch of spicy cassava chips with a clear oval window showing red-orange
+    chili-coated chips, the front covered by a deep red label (#B3261E) with "Bu Sari" in large
+    rounded cream letters and "Keripik Pedas Level 5" in smaller cream letters below, and a small
+    green leaf mark next to "Bu Sari"
+  sambal: >-
+    a small 150 g glass jar of sambal bawang (dark red chili oil full of fried shallot and garlic
+    bits) with a red metal twist lid and a cream paper label with "Bu Sari" in red rounded letters
+    and "Sambal Bawang" in smaller dark letters below
+  nastar: >-
+    a round clear plastic toples cookie jar with a red screw lid, filled with golden nastar
+    pineapple tarts with clove tips and a shiny egg-wash glaze, a round cream sticker on the lid
+    with "Bu Sari" in red rounded letters and "Nastar" in smaller dark letters below
+  rempeyek: >-
+    a flat clear plastic pack of rempeyek kacang (thin lacy crispy crackers with whole peanuts),
+    heat sealed at the top, with a rectangular cream sticker label with "Bu Sari" in red rounded
+    letters and "Rempeyek Kacang" in smaller dark letters below
+
+shots:
+  # Keripik Pedas Level 5 ------------------------------------------------------------------
+  - id: keripik-hero
+    file: keripik-hero.jpg
+    kind: hero
+    category: product
+    size: 1024x1536
+    prompt: >-
+      {keripik}, standing upright on a worn light wooden kitchen counter in a modest Indonesian
+      home kitchen, a ceramic wall tile edge and a plastic rice container slightly out of focus
+      behind it, a few chip crumbs on the counter. Straight-on phone shot at chest height, pouch
+      centered and filling about half the frame, soft morning window light from the left.
+  - id: keripik-hero-2
+    file: keripik-hero-2.jpg
+    kind: near_duplicate
+    category: product
+    size: 1024x1536
+    reference: keripik-hero
+    prompt: >-
+      A second burst frame of the same photo of {keripik} on the same wooden kitchen counter, taken
+      a second later: same background, same light, same crumbs, camera shifted a few centimeters to
+      the right and tilted very slightly. Almost identical to the reference photo.
+  - id: keripik-angle
+    file: keripik-angle.jpg
+    kind: angle
+    category: product
+    reference: keripik-hero
+    prompt: >-
+      Close-up of {keripik} lying flat on its back on the same wooden counter, turned sideways so
+      the closed bottom points right and the torn-open zip top points left, the label upright and
+      readable from the camera, a small heap of red-orange chili cassava chips spilling out of the
+      open top to the left onto the wood, visible chili flakes and a few oil spots. Phone shot from
+      about 45 degrees above, window light from the left.
+  - id: keripik-scene
+    file: keripik-scene.jpg
+    kind: scene
+    category: lifestyle
+    reference: keripik-hero
+    prompt: >-
+      {keripik} on a low wooden table at a modest Indonesian home terrace next to a green enamel
+      plate with white rice, fried egg and a scoop of the spicy chips on a piece of banana leaf, a
+      glass of iced tea in a gelas belimbing, a tikar pandan mat partly visible. Casual phone shot
+      from a seated person's eye level, afternoon daylight.
+  - id: keripik-hand
+    file: keripik-hand.jpg
+    kind: angle
+    category: product
+    reference: keripik-hero
+    prompt: >-
+      A woman's hand with short natural nails holding {keripik} up toward the camera in front of a
+      plain painted kitchen wall, only the hand and wrist visible, no face. Natural five-finger hand,
+      handheld phone shot, window light, label facing the camera and readable.
+  - id: keripik-blurry
+    file: keripik-blurry.jpg
+    kind: blurry
+    category: product
+    quality: medium
+    reference: keripik-hero
+    post: {gaussian_blur: 3}
+    prompt: >-
+      A careless quick phone snapshot of {keripik} on the same wooden counter, taken while moving:
+      the whole frame is soft and out of focus with motion blur, slightly tilted, nothing sharp.
+
+  # Sambal Bawang ----------------------------------------------------------------------------
+  - id: sambal-hero
+    file: sambal-hero.jpg
+    kind: hero
+    category: product
+    prompt: >-
+      {sambal}, standing on a worn light wooden kitchen counter in a modest Indonesian home kitchen,
+      a stone cobek with ulekan and two red chilies slightly out of focus behind it, a small oil
+      drip on the jar rim. Phone shot at a slight downward angle, jar centered, soft window light
+      from the left.
+  - id: sambal-hero-2
+    file: sambal-hero-2.jpg
+    kind: near_duplicate
+    category: product
+    reference: sambal-hero
+    prompt: >-
+      Reproduce the reference photo almost exactly, as the very next burst frame from the same
+      phone: identical composition, framing, jar position and size, background, cobek, chilies and
+      light. Only a tiny difference: the camera moved about one centimeter and the exposure is a
+      touch brighter. {sambal}.
+  - id: sambal-angle
+    file: sambal-angle.jpg
+    kind: angle
+    category: product
+    reference: sambal-hero
+    prompt: >-
+      Top-down phone shot of {sambal} with the red lid removed and resting beside it, the open jar
+      showing glossy red chili oil and crispy fried shallot bits, a small spoon with sambal on the
+      wooden counter, label partly visible on the side and readable.
+  - id: sambal-scene
+    file: sambal-scene.jpg
+    kind: scene
+    category: lifestyle
+    reference: sambal-hero
+    prompt: >-
+      {sambal} on a home dining table with a white enamel plate of warm rice, fried tempe and tofu,
+      a dab of sambal on the rice, a piece of banana leaf under the plate, a glass of water. Casual
+      phone shot from a seated diner's point of view, midday daylight from a window.
+  - id: sambal-ingredients
+    file: sambal-ingredients.jpg
+    kind: scene
+    category: lifestyle
+    reference: sambal-hero
+    prompt: >-
+      {sambal} next to its raw ingredients on a wooden cutting board: red bird's eye chilies, red
+      curly chilies, peeled shallots and garlic, a stone cobek with half-crushed chilies. Phone shot
+      from about 45 degrees above in a home kitchen, window light, a few chili seeds on the board.
+
+  # Nastar Lebaran ----------------------------------------------------------------------------
+  - id: nastar-hero
+    file: nastar-hero.jpg
+    kind: hero
+    category: product
+    prompt: >-
+      {nastar}, standing on a worn light wooden kitchen counter in a modest Indonesian home kitchen,
+      a rolling pin and a little flour dusting slightly out of focus behind it. Phone shot at a
+      slight downward angle so the lid sticker and the tarts through the jar wall are both visible,
+      soft window light from the left.
+  - id: nastar-angle
+    file: nastar-angle.jpg
+    kind: angle
+    category: product
+    reference: nastar-hero
+    prompt: >-
+      Close-up of {nastar} with the red lid off and leaning against the jar, two nastar tarts taken
+      out on the counter, one broken in half showing the sticky golden pineapple jam filling and
+      crumbly pastry, a few crumbs. Phone shot close to the counter, window light.
+  - id: nastar-scene
+    file: nastar-scene.jpg
+    kind: scene
+    category: lifestyle
+    reference: nastar-hero
+    prompt: >-
+      {nastar} on a living room coffee table during Lebaran visiting, next to a small glass plate
+      with a few nastar tarts, two cups of sweet tea, a small woven ketupat decoration made of
+      young coconut leaves, a lace table cloth. Casual phone shot from the sofa, warm afternoon
+      daylight, no people.
+  - id: nastar-tray
+    file: nastar-tray.jpg
+    kind: scene
+    category: product
+    reference: nastar-hero
+    prompt: >-
+      Freshly baked homemade nastar tarts in slightly uneven rows on a used, scratched dark metal
+      baking tray straight out of a small home oven: hand-rolled so sizes and shapes vary a little,
+      matte crumbly pastry with uneven egg-wash browning, a few cracked tops, some crumbs and one
+      tart missing from a row. The closed Bu Sari nastar jar from the reference stands at the edge
+      of the frame, a faded kitchen cloth beside the tray. Phone shot from about 60 degrees above,
+      window light.
+
+  # Rempeyek Kacang ---------------------------------------------------------------------------
+  - id: rempeyek-hero
+    file: rempeyek-hero.jpg
+    kind: hero
+    category: product
+    size: 1024x1536
+    prompt: >-
+      {rempeyek}, leaning upright against a white tiled kitchen wall on a worn light wooden counter
+      in a modest Indonesian home kitchen, a few loose peanuts on the counter. Straight-on phone shot
+      at chest height, pack centered, soft window light from the left.
+  - id: rempeyek-angle
+    file: rempeyek-angle.jpg
+    kind: angle
+    category: product
+    reference: rempeyek-hero
+    prompt: >-
+      {rempeyek} lying flat on the wooden counter with two rempeyek pieces taken out on top of a
+      bamboo besek box lid, showing the lacy edges and whole peanuts up close, label readable. Phone
+      shot from about 60 degrees above, window light.
+  - id: rempeyek-scene
+    file: rempeyek-scene.jpg
+    kind: scene
+    category: lifestyle
+    reference: rempeyek-hero
+    prompt: >-
+      {rempeyek} on a simple home table beside a bowl of sayur lodeh and a green enamel plate of
+      rice with a whole rempeyek on top, a piece of banana leaf, a glass of water. Casual phone shot
+      from a seated person's eye level, midday daylight.
+
+  # Packaging ---------------------------------------------------------------------------------
+  - id: pack-box
+    file: pack-box.jpg
+    kind: packaging
+    category: packaging
+    reference: [keripik-hero, rempeyek-hero]
+    prompt: >-
+      An open brown corrugated shipping box on a home living room floor tile, lined with bubble
+      wrap, with two red Bu Sari keripik pouches exactly like the first reference and one Bu Sari
+      rempeyek pack exactly like the second reference inside, a roll of packing tape
+      next to it and a blank white order sticker on the box flap with only faint unreadable grey
+      lines. Top-down phone shot, daylight from a window.
+  - id: pack-hamper
+    file: pack-hamper.jpg
+    kind: packaging
+    category: packaging
+    reference: [nastar-hero, sambal-hero]
+    prompt: >-
+      A Lebaran gift hamper: a woven rattan basket lined with red cloth, holding one Bu Sari nastar
+      jar exactly like the first reference and two Bu Sari sambal bawang jars exactly like the second
+      reference, tied with a cream ribbon and a sprig of green leaves, wrapped partly in clear
+      cellophane, standing on a home dining table. Phone shot at a slight downward angle, window
+      light, no greeting card text.
+
+  # Store front and staff ---------------------------------------------------------------------
+  - id: storefront
+    file: storefront.jpg
+    kind: storefront
+    category: store_front
+    size: 1536x1024
+    prompt: >-
+      The front terrace of a small one-story house in a Bekasi housing complex turned into a tiny
+      home warung: a wooden display rack with snack pouches and jars, a glass jar row on a small
+      table, a folded plastic chair, potted plants, an old bicycle leaning on the fence, a ceramic tile
+      floor. A simple red vinyl banner hangs above the terrace with only the words "Keripik Bu Sari"
+      in large cream letters. Phone shot from the street at eye level, bright overcast daylight, no
+      people, no other signs or text.
+  - id: staff-packing
+    file: staff-packing.jpg
+    kind: staff
+    category: staff
+    consent: granted
+    size: 1024x1536
+    reference: keripik-hero
+    prompt: >-
+      A fictional middle-aged Indonesian woman in a simple maroon hijab and a plain house dress,
+      ordinary everyday look and not a model, sitting at a home kitchen table and packing spicy
+      cassava chips into pouches like the one in the reference, a scale, a pile of empty pouches and
+      a big plastic tub of chips on the table. Natural face with real skin texture and a calm
+      focused expression looking down at her work, natural hands with five fingers each. Candid
+      phone shot from across the table, window light from the side.

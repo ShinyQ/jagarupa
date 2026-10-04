@@ -1,0 +1,1040 @@
+{
+  "options": {
+    "fields": {
+      "visible": [],
+      "required": []
+    },
+    "goals": [
+      {
+        "id": "promo",
+        "labelKey": "studio.goals.promo"
+      },
+      {
+        "id": "occasion",
+        "labelKey": "studio.goals.occasion"
+      }
+    ],
+    "occasions": [
+      {
+        "id": "none",
+        "labelKey": "studio.occasions.none"
+      },
+      {
+        "id": "payday",
+        "labelKey": "studio.occasions.payday"
+      }
+    ],
+    "promoTypes": [
+      {
+        "id": "none",
+        "labelKey": "studio.promoTypes.none"
+      },
+      {
+        "id": "percent_discount",
+        "labelKey": "studio.promoTypes.percent_discount"
+      },
+      {
+        "id": "price_cut",
+        "labelKey": "studio.promoTypes.price_cut"
+      },
+      {
+        "id": "free_shipping",
+        "labelKey": "studio.promoTypes.free_shipping"
+      },
+      {
+        "id": "bundle",
+        "labelKey": "studio.promoTypes.bundle"
+      }
+    ],
+    "channels": [
+      {
+        "id": "shopee_main",
+        "labelKey": "studio.channels.shopee_main",
+        "ratio": "1:1",
+        "generationMode": "cutout_on_white"
+      },
+      {
+        "id": "shopee_gallery",
+        "labelKey": "studio.channels.shopee_gallery",
+        "ratio": "1:1",
+        "generationMode": "generate"
+      },
+      {
+        "id": "wa_status_9x16",
+        "labelKey": "studio.channels.wa_status_9x16",
+        "ratio": "9:16",
+        "generationMode": "generate"
+      }
+    ],
+    "products": [
+      {
+        "skuClusterId": "sku-ready",
+        "name": "Kue Lapis",
+        "coverAssetId": "a-1",
+        "cutoutReady": true,
+        "halalDisplayAllowed": true,
+        "registrations": [
+          "PIRT",
+          "BPOM_MD"
+        ]
+      },
+      {
+        "skuClusterId": "sku-raw",
+        "name": "Keripik",
+        "coverAssetId": "a-2",
+        "cutoutReady": false,
+        "halalDisplayAllowed": false,
+        "registrations": []
+      }
+    ],
+    "presets": [
+      {
+        "presetId": "clean",
+        "labelKey": "brand.preset.clean",
+        "isDefault": true
+      },
+      {
+        "presetId": "warm",
+        "labelKey": "brand.preset.warm",
+        "isDefault": false
+      }
+    ],
+    "chips": [],
+    "nDefault": 2,
+    "loopCap": 2,
+    "languages": [
+      "id",
+      "en"
+    ],
+    "brandReady": true
+  },
+  "cases": [
+    {
+      "name": "no prefill",
+      "brief": null,
+      "initial": {
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promoType": "none",
+        "percent": "",
+        "normalPrice": "",
+        "promoPrice": "",
+        "startDate": "",
+        "endDate": "",
+        "headline": "",
+        "price": "",
+        "channels": [],
+        "facts": [],
+        "claims": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "english": false,
+        "keyMessage": "",
+        "confirmations": {}
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promo": {
+          "type": "none"
+        },
+        "channels": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "languages": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "no prefill with channel and engine",
+      "brief": null,
+      "patch": {
+        "channels": [
+          "shopee_main"
+        ]
+      },
+      "engine": {
+        "imageEngine": "eng-a",
+        "allowFallback": true
+      },
+      "initial": {
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promoType": "none",
+        "percent": "",
+        "normalPrice": "",
+        "promoPrice": "",
+        "startDate": "",
+        "endDate": "",
+        "headline": "",
+        "price": "",
+        "channels": [],
+        "facts": [],
+        "claims": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "english": false,
+        "keyMessage": "",
+        "confirmations": {}
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promo": {
+          "type": "none"
+        },
+        "channels": [
+          "shopee_main"
+        ],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "languages": [
+          "id"
+        ],
+        "imageEngine": "eng-a",
+        "allowFallback": true
+      }
+    },
+    {
+      "name": "fromRunId restore",
+      "brief": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-raw",
+        "goal": "occasion",
+        "occasion": "payday",
+        "promo": {
+          "type": "percent_discount",
+          "percent": 20,
+          "startDate": "2099-02-01",
+          "endDate": "2099-02-10",
+          "headline": "Diskon gajian"
+        },
+        "priceIdr": 25000,
+        "channels": [
+          "shopee_gallery",
+          "gone_channel"
+        ],
+        "facts": [
+          "Renyah"
+        ],
+        "claims": [
+          "Tanpa pengawet"
+        ],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": true,
+        "presetId": "warm",
+        "languages": [
+          "id",
+          "en"
+        ],
+        "keyMessage": "Pas buat ngemil",
+        "styleReferenceAssetIds": [
+          "as-9"
+        ],
+        "styleMemory": false
+      },
+      "fromRunId": "r-abc123",
+      "engine": {
+        "imageEngine": "eng-b",
+        "allowFallback": false
+      },
+      "initial": {
+        "productSkuClusterId": "sku-raw",
+        "goal": "occasion",
+        "occasion": "payday",
+        "promoType": "percent_discount",
+        "percent": "20",
+        "normalPrice": "",
+        "promoPrice": "",
+        "startDate": "2099-02-01",
+        "endDate": "2099-02-10",
+        "headline": "Diskon gajian",
+        "price": "25000",
+        "channels": [
+          "shopee_gallery"
+        ],
+        "facts": [
+          "Renyah"
+        ],
+        "claims": [
+          "Tanpa pengawet"
+        ],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": true,
+        "presetId": "warm",
+        "english": true,
+        "keyMessage": "Pas buat ngemil",
+        "confirmations": {}
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-raw",
+        "goal": "occasion",
+        "occasion": "payday",
+        "promo": {
+          "type": "percent_discount",
+          "percent": 20,
+          "startDate": "2099-02-01",
+          "endDate": "2099-02-10",
+          "headline": "Diskon gajian"
+        },
+        "priceIdr": 25000,
+        "channels": [
+          "shopee_gallery"
+        ],
+        "facts": [
+          "Renyah"
+        ],
+        "claims": [
+          "Tanpa pengawet"
+        ],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": true,
+        "presetId": "warm",
+        "languages": [
+          "id",
+          "en"
+        ],
+        "keyMessage": "Pas buat ngemil",
+        "imageEngine": "eng-b",
+        "allowFallback": false,
+        "fromRunId": "r-abc123"
+      }
+    },
+    {
+      "name": "revisionOf prefill",
+      "brief": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-raw",
+        "goal": "occasion",
+        "occasion": "payday",
+        "promo": {
+          "type": "percent_discount",
+          "percent": 20,
+          "startDate": "2099-02-01",
+          "endDate": "2099-02-10",
+          "headline": "Diskon gajian"
+        },
+        "priceIdr": 25000,
+        "channels": [
+          "shopee_gallery",
+          "gone_channel"
+        ],
+        "facts": [
+          "Renyah"
+        ],
+        "claims": [
+          "Tanpa pengawet"
+        ],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": true,
+        "presetId": "warm",
+        "languages": [
+          "id",
+          "en"
+        ],
+        "keyMessage": "Pas buat ngemil",
+        "styleReferenceAssetIds": [
+          "as-9"
+        ],
+        "styleMemory": false
+      },
+      "revisionOf": "ap-1",
+      "engine": {
+        "imageEngine": "eng-a",
+        "allowFallback": true
+      },
+      "style": {
+        "pins": [
+          {
+            "assetId": "as-9",
+            "campaignId": "",
+            "url": ""
+          }
+        ],
+        "styleMemory": false
+      },
+      "initial": {
+        "productSkuClusterId": "sku-raw",
+        "goal": "occasion",
+        "occasion": "payday",
+        "promoType": "percent_discount",
+        "percent": "20",
+        "normalPrice": "",
+        "promoPrice": "",
+        "startDate": "2099-02-01",
+        "endDate": "2099-02-10",
+        "headline": "Diskon gajian",
+        "price": "25000",
+        "channels": [
+          "shopee_gallery"
+        ],
+        "facts": [
+          "Renyah"
+        ],
+        "claims": [
+          "Tanpa pengawet"
+        ],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": true,
+        "presetId": "warm",
+        "english": true,
+        "keyMessage": "Pas buat ngemil",
+        "confirmations": {}
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-raw",
+        "goal": "occasion",
+        "occasion": "payday",
+        "promo": {
+          "type": "percent_discount",
+          "percent": 20,
+          "startDate": "2099-02-01",
+          "endDate": "2099-02-10",
+          "headline": "Diskon gajian"
+        },
+        "priceIdr": 25000,
+        "channels": [
+          "shopee_gallery"
+        ],
+        "facts": [
+          "Renyah"
+        ],
+        "claims": [
+          "Tanpa pengawet"
+        ],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": true,
+        "presetId": "warm",
+        "languages": [
+          "id",
+          "en"
+        ],
+        "keyMessage": "Pas buat ngemil",
+        "imageEngine": "eng-a",
+        "allowFallback": true,
+        "styleReferenceAssetIds": [
+          "as-9"
+        ],
+        "styleMemory": false,
+        "revisionOf": "ap-1"
+      }
+    },
+    {
+      "name": "styleRef with pins and style memory",
+      "brief": null,
+      "patch": {
+        "channels": [
+          "wa_status_9x16"
+        ]
+      },
+      "style": {
+        "pins": [
+          {
+            "assetId": "as-1",
+            "campaignId": "c-1",
+            "url": "https://x/y.png"
+          },
+          {
+            "assetId": "as-2",
+            "campaignId": "c-2",
+            "url": ""
+          }
+        ],
+        "styleMemory": true
+      },
+      "initial": {
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promoType": "none",
+        "percent": "",
+        "normalPrice": "",
+        "promoPrice": "",
+        "startDate": "",
+        "endDate": "",
+        "headline": "",
+        "price": "",
+        "channels": [],
+        "facts": [],
+        "claims": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "english": false,
+        "keyMessage": "",
+        "confirmations": {}
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promo": {
+          "type": "none"
+        },
+        "channels": [
+          "wa_status_9x16"
+        ],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "languages": [
+          "id"
+        ],
+        "styleReferenceAssetIds": [
+          "as-1",
+          "as-2"
+        ],
+        "styleMemory": true
+      }
+    },
+    {
+      "name": "styleRefs without pins",
+      "brief": null,
+      "style": {
+        "pins": [],
+        "styleMemory": true
+      },
+      "initial": {
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promoType": "none",
+        "percent": "",
+        "normalPrice": "",
+        "promoPrice": "",
+        "startDate": "",
+        "endDate": "",
+        "headline": "",
+        "price": "",
+        "channels": [],
+        "facts": [],
+        "claims": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "english": false,
+        "keyMessage": "",
+        "confirmations": {}
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promo": {
+          "type": "none"
+        },
+        "channels": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "languages": [
+          "id"
+        ],
+        "styleMemory": true
+      }
+    },
+    {
+      "name": "price cut with period",
+      "brief": null,
+      "patch": {
+        "promoType": "price_cut",
+        "normalPrice": "50000",
+        "promoPrice": "39000",
+        "startDate": "2099-01-01",
+        "endDate": "2099-01-31",
+        "headline": "  Hemat  ",
+        "percent": "15",
+        "channels": [
+          "shopee_main"
+        ]
+      },
+      "initial": {
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promoType": "none",
+        "percent": "",
+        "normalPrice": "",
+        "promoPrice": "",
+        "startDate": "",
+        "endDate": "",
+        "headline": "",
+        "price": "",
+        "channels": [],
+        "facts": [],
+        "claims": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "english": false,
+        "keyMessage": "",
+        "confirmations": {}
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promo": {
+          "type": "price_cut",
+          "normalPriceIdr": 50000,
+          "promoPriceIdr": 39000,
+          "startDate": "2099-01-01",
+          "endDate": "2099-01-31",
+          "headline": "Hemat"
+        },
+        "channels": [
+          "shopee_main"
+        ],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "languages": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "bundle and free shipping fields",
+      "brief": null,
+      "patch": {
+        "promoType": "bundle",
+        "promoPrice": "75000",
+        "normalPrice": "90000",
+        "endDate": "2099-03-01"
+      },
+      "initial": {
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promoType": "none",
+        "percent": "",
+        "normalPrice": "",
+        "promoPrice": "",
+        "startDate": "",
+        "endDate": "",
+        "headline": "",
+        "price": "",
+        "channels": [],
+        "facts": [],
+        "claims": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "english": false,
+        "keyMessage": "",
+        "confirmations": {}
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promo": {
+          "type": "bundle",
+          "promoPriceIdr": 75000,
+          "endDate": "2099-03-01"
+        },
+        "channels": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "languages": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "free shipping drops prices",
+      "brief": null,
+      "patch": {
+        "promoType": "free_shipping",
+        "promoPrice": "1",
+        "startDate": "2099-04-01"
+      },
+      "initial": {
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promoType": "none",
+        "percent": "",
+        "normalPrice": "",
+        "promoPrice": "",
+        "startDate": "",
+        "endDate": "",
+        "headline": "",
+        "price": "",
+        "channels": [],
+        "facts": [],
+        "claims": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "english": false,
+        "keyMessage": "",
+        "confirmations": {}
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promo": {
+          "type": "free_shipping",
+          "startDate": "2099-04-01"
+        },
+        "channels": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "languages": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "none promo drops headline",
+      "brief": null,
+      "patch": {
+        "promoType": "none",
+        "headline": "Ignored",
+        "price": "12000"
+      },
+      "initial": {
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promoType": "none",
+        "percent": "",
+        "normalPrice": "",
+        "promoPrice": "",
+        "startDate": "",
+        "endDate": "",
+        "headline": "",
+        "price": "",
+        "channels": [],
+        "facts": [],
+        "claims": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "english": false,
+        "keyMessage": "",
+        "confirmations": {}
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promo": {
+          "type": "none"
+        },
+        "priceIdr": 12000,
+        "channels": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "languages": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "claims with halal and registration",
+      "brief": null,
+      "patch": {
+        "claims": [
+          " Tanpa pengawet ",
+          "",
+          "Halal"
+        ],
+        "facts": [
+          "",
+          " 100% ayam "
+        ],
+        "showHalalMark": true,
+        "showRegistration": "BPOM_MD",
+        "keyMessage": "  Gurih  "
+      },
+      "initial": {
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promoType": "none",
+        "percent": "",
+        "normalPrice": "",
+        "promoPrice": "",
+        "startDate": "",
+        "endDate": "",
+        "headline": "",
+        "price": "",
+        "channels": [],
+        "facts": [],
+        "claims": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "english": false,
+        "keyMessage": "",
+        "confirmations": {}
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promo": {
+          "type": "none"
+        },
+        "channels": [],
+        "facts": [
+          "100% ayam"
+        ],
+        "claims": [
+          "Tanpa pengawet",
+          "Halal"
+        ],
+        "showHalalMark": true,
+        "showRegistration": "BPOM_MD",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "languages": [
+          "id"
+        ],
+        "keyMessage": "Gurih"
+      }
+    },
+    {
+      "name": "halal and registration not on file",
+      "brief": null,
+      "patch": {
+        "productSkuClusterId": "sku-raw",
+        "showHalalMark": true,
+        "showRegistration": "PIRT"
+      },
+      "initial": {
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promoType": "none",
+        "percent": "",
+        "normalPrice": "",
+        "promoPrice": "",
+        "startDate": "",
+        "endDate": "",
+        "headline": "",
+        "price": "",
+        "channels": [],
+        "facts": [],
+        "claims": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "english": false,
+        "keyMessage": "",
+        "confirmations": {}
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-raw",
+        "goal": "promo",
+        "occasion": "none",
+        "promo": {
+          "type": "none"
+        },
+        "channels": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "languages": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "english caption",
+      "brief": null,
+      "patch": {
+        "english": true
+      },
+      "initial": {
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promoType": "none",
+        "percent": "",
+        "normalPrice": "",
+        "promoPrice": "",
+        "startDate": "",
+        "endDate": "",
+        "headline": "",
+        "price": "",
+        "channels": [],
+        "facts": [],
+        "claims": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "english": false,
+        "keyMessage": "",
+        "confirmations": {}
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promo": {
+          "type": "none"
+        },
+        "channels": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "languages": [
+          "id",
+          "en"
+        ]
+      }
+    },
+    {
+      "name": "invalid price text",
+      "brief": null,
+      "patch": {
+        "price": "12.000",
+        "promoType": "percent_discount",
+        "percent": "abc"
+      },
+      "initial": {
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promoType": "none",
+        "percent": "",
+        "normalPrice": "",
+        "promoPrice": "",
+        "startDate": "",
+        "endDate": "",
+        "headline": "",
+        "price": "",
+        "channels": [],
+        "facts": [],
+        "claims": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "english": false,
+        "keyMessage": "",
+        "confirmations": {}
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promo": {
+          "type": "percent_discount"
+        },
+        "channels": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "languages": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "auto preset and no product",
+      "brief": null,
+      "patch": {
+        "presetId": "auto",
+        "productSkuClusterId": null
+      },
+      "initial": {
+        "productSkuClusterId": "sku-ready",
+        "goal": "promo",
+        "occasion": "none",
+        "promoType": "none",
+        "percent": "",
+        "normalPrice": "",
+        "promoPrice": "",
+        "startDate": "",
+        "endDate": "",
+        "headline": "",
+        "price": "",
+        "channels": [],
+        "facts": [],
+        "claims": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "clean",
+        "english": false,
+        "keyMessage": "",
+        "confirmations": {}
+      },
+      "expected": {
+        "schemaVersion": 1,
+        "goal": "promo",
+        "occasion": "none",
+        "promo": {
+          "type": "none"
+        },
+        "channels": [],
+        "showHalalMark": false,
+        "showRegistration": "none",
+        "useStorePhotos": false,
+        "presetId": "auto",
+        "languages": [
+          "id"
+        ]
+      }
+    }
+  ]
+}

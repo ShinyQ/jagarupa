@@ -682,6 +682,82 @@ class BrandService:
                 k: await adopt(v) for k, v in (active.files.get("previews") or {}).items()
             }
 
+    async def replace_draft_logo(
+        self, ctx: TenantContext, asset_id: str, if_match: str | None
+    ) -> KitDraftView:
+        """Swap the draft's logo for another library logo without a kit run: the same code-only
+        cleanup and variants as the `logo_clean` and `render` steps (constitution VI, the logo is
+        never sent to an image model), with the draft's dark neutral for `onDark`."""
+        import io
+
+        from PIL import Image
+
+        from app.brand import logo as logo_mod
+        from app.brand.pipeline.logo_clean import _file
+
+        require_write(ctx)
+        brand, _ = await self._brand(ctx)
+        draft, etag = await self._draft(ctx, brand)
+        _check_etag(etag, if_match)
+        if draft.runId and await self.active_run(ctx, brand) == draft.runId:
+            raise JrError("BRANDKIT_RUN_ACTIVE", details={"runId": draft.runId})
+        library = self.deps.library
+        found = await library.repo.get_asset(ctx, asset_id)
+        asset = found[0] if found else None
+        if asset is None or not is_logo(asset) or asset.files.working is None:
+            raise JrError("BRANDKIT_INPUT_INELIGIBLE", details={"assetIds": [asset_id]})
+        data = await library.blobs.get(ctx, asset.files.working)
+        with Image.open(io.BytesIO(data)) as raw:
+            raw.load()
+            image = raw.convert("RGBA") if raw.mode in ("RGBA", "LA", "P") else raw.convert("RGB")
+        long_edge = self.catalogs.limit("workingLongEdge")
+        image.thumbnail((long_edge, long_edge), Image.Resampling.LANCZOS)
+        result = await logo_mod.clean(
+            image, library.ai.segmenter, self.catalogs.tips["logoQuality"]
+        )
+        if result.rgba is None:
+            raise JrError(
+                "BRANDKIT_EDIT_INVALID", details={"field": "logo", "reason": "no_foreground"}
+            )
+        colors = draft.profile["palette"]["colors"]
+        dark = next((c["hex"] for c in colors if c["role"] == "neutral"), "#1F1F1F")
+        prefix = draft_prefix(brand.id, draft.id)
+        refs = {
+            name: await self.deps.blobs.put(
+                ctx, f"{prefix}/logo_{_file(name)}.png", payload, "image/png"
+            )
+            for name, payload in logo_mod.variants(result.rgba, dark).items()
+        }
+        previous = draft.profile.get("logo") or {}
+        # A leftover wordmark.png is not published: confirm copies only `files.logo` keys.
+        draft.files.logo = refs
+        draft.profile["logo"] = {
+            "source": "upload",
+            "assetId": asset.id,
+            "quality": result.quality,
+            "lettering": previous.get("lettering", "none")
+            if previous.get("source") == "upload"
+            else "none",
+        }
+        changed = (draft.sectionState.get("logo") or SectionState()).changedFromActive
+        draft.sectionState["logo"] = SectionState(
+            provenance="seller",
+            changedFromActive=changed or previous.get("assetId") != asset.id,
+            status="warning" if result.tips else "ready",
+        )
+        try:
+            validator.check_profile(draft.profile)
+        except validator.ValidationFailed as exc:
+            raise JrError(
+                "BRANDKIT_EDIT_INVALID", details={"field": "logo", "reason": exc.codes[0][:120]}
+            ) from exc
+        draft.updatedAt = iso()
+        try:
+            new_etag = await self.deps.repo.replace_draft(ctx, draft, etag)
+        except PreconditionFailed as exc:
+            raise JrError("BRANDKIT_CONFLICT") from exc
+        return await self._draft_view(ctx, draft, new_etag)
+
     def _custom_contrast_warning(self, draft: BrandKitDraft) -> None:
         colors = draft.profile["palette"]["colors"]
         pairs = draft.profile["palette"]["approvedPairs"]

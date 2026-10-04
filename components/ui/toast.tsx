@@ -7,6 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const ToastProvider = ToastPrimitives.Provider;
 
@@ -26,20 +27,24 @@ const ToastViewport = React.forwardRef<
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
 
 /*
-  Fluent 2 Toast: card surface, status icon (rendered by Toaster), title,
-  body, 8px radius, flat with a strong 1px border.
+  JagaRupa toast: 12px radius, pure flat. Status variants use the status
+  tint fill, status line and status ink; the intent icon (rendered by
+  Toaster) sits in a 28px tinted circle. `default` is a neutral surface.
 */
 const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full items-start justify-between gap-3 overflow-hidden rounded-lg border border-border-strong bg-popover p-3 pr-10 text-popover-foreground transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full sm:data-[state=open]:slide-in-from-bottom-full",
+  "group pointer-events-auto relative flex w-full items-start justify-between gap-3 overflow-hidden rounded-md border p-3 pr-11 text-neutral-fg1 transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full sm:data-[state=open]:slide-in-from-bottom-full",
   {
     variants: {
       variant: {
-        default: "[&_[data-toast-icon]]:text-brand-foreground",
+        default:
+          "border-border-strong bg-popover text-popover-foreground [&_[data-toast-icon]]:text-brand-foreground",
         destructive:
-          "destructive group [&_[data-toast-icon]]:text-status-danger-fg",
-        success: "[&_[data-toast-icon]]:text-status-success-fg",
-        warning: "[&_[data-toast-icon]]:text-status-warning-fg",
-        info: "[&_[data-toast-icon]]:text-brand-foreground",
+          "destructive group border-status-danger-border bg-status-danger-bg [&_[data-toast-icon]]:text-status-danger-fg [&_[data-toast-title]]:text-status-danger-fg",
+        success:
+          "border-status-success-border bg-status-success-bg [&_[data-toast-icon]]:text-status-success-fg [&_[data-toast-title]]:text-status-success-fg",
+        warning:
+          "border-status-warning-border bg-status-warning-bg [&_[data-toast-icon]]:text-status-warning-fg [&_[data-toast-title]]:text-status-warning-fg",
+        info: "border-status-info-border bg-status-info-bg [&_[data-toast-icon]]:text-status-info-fg [&_[data-toast-title]]:text-status-info-fg",
       },
     },
     defaultVariants: {
@@ -70,7 +75,7 @@ const ToastAction = React.forwardRef<
   <ToastPrimitives.Action
     ref={ref}
     className={cn(
-      "inline-flex h-6 shrink-0 items-center justify-center self-center rounded-sm border border-transparent px-2 text-body font-semibold text-brand-foreground focus-ring transition-colors duration-100 hover:bg-subtle-hover hover:underline disabled:pointer-events-none disabled:text-neutral-fg3/70",
+      "inline-flex h-8 shrink-0 items-center justify-center self-center rounded-sm border border-transparent px-2.5 text-body font-semibold text-brand-foreground focus-ring transition-colors duration-150 ease-jr hover:bg-current/10 hover:underline disabled:pointer-events-none disabled:text-neutral-fg3/70",
       className,
     )}
     {...props}
@@ -85,13 +90,13 @@ const ToastClose = React.forwardRef<
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
-      "absolute top-2.5 right-2.5 inline-flex size-6 items-center justify-center rounded-sm text-neutral-fg2 focus-ring transition-colors duration-100 hover:bg-subtle-hover hover:text-neutral-fg1",
+      "absolute top-2 right-2 inline-flex size-8 items-center justify-center rounded-sm text-neutral-fg2 focus-ring transition-colors duration-150 ease-jr hover:bg-neutral-fg1/8 hover:text-neutral-fg1",
       className,
     )}
     toast-close=""
     {...props}
   >
-    <X className="size-4" strokeWidth={1.5} />
+    <X className="size-4" strokeWidth={ICON_STROKE} />
   </ToastPrimitives.Close>
 ));
 ToastClose.displayName = ToastPrimitives.Close.displayName;
@@ -103,7 +108,7 @@ const ToastTitle = React.forwardRef<
   <ToastPrimitives.Title
     ref={ref}
     data-toast-title=""
-    className={cn("text-body font-semibold text-neutral-fg1", className)}
+    className={cn("pt-1 text-body font-semibold text-neutral-fg1", className)}
     {...props}
   />
 ));

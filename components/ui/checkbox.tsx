@@ -5,7 +5,13 @@ import * as React from "react";
 import { Check, Minus } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
+/*
+  JagaRupa checkbox: 20px box with a 6px radius, 1px input border, clay fill
+  with a white check when checked (mixed state uses the same clay fill with a
+  white dash). The hit area extends to 44px without changing layout.
+*/
 export type CheckboxProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "type"
@@ -37,12 +43,12 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
       <label
         htmlFor={props.id ?? id}
         className={cn(
-          "inline-flex items-center gap-2 text-body text-neutral-fg1",
+          "inline-flex items-center gap-2.5 text-body text-neutral-fg1",
           props.disabled ? "cursor-not-allowed" : "cursor-pointer",
           className,
         )}
       >
-        <span className="relative inline-flex size-4 shrink-0">
+        <span className="relative inline-flex size-5 shrink-0 before:absolute before:-inset-3 before:content-['']">
           <input
             ref={setRefs}
             id={props.id ?? id}
@@ -52,17 +58,17 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
           />
           <span
             aria-hidden
-            className="absolute inset-0 rounded-[2px] border border-neutral-fg3 bg-card transition-colors duration-100 ease-fluent peer-checked:border-primary peer-checked:bg-primary peer-indeterminate:border-primary peer-indeterminate:bg-card peer-hover:border-neutral-fg2 peer-checked:peer-hover:border-primary-hover peer-checked:peer-hover:bg-primary-hover peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-[hsl(var(--focus-stroke-inner))] peer-disabled:border-neutral-stroke1 peer-disabled:bg-neutral-bg3"
+            className="absolute inset-0 rounded-sm border border-input bg-card transition-colors duration-150 ease-jr peer-checked:border-primary peer-checked:bg-primary peer-indeterminate:border-primary peer-indeterminate:bg-primary peer-hover:border-neutral-fg3 peer-checked:peer-hover:border-primary-hover peer-checked:peer-hover:bg-primary-hover peer-indeterminate:peer-hover:border-primary-hover peer-indeterminate:peer-hover:bg-primary-hover peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[hsl(var(--focus-stroke-inner))] peer-disabled:border-neutral-stroke2 peer-disabled:bg-neutral-bg3"
           />
           <Check
             aria-hidden
-            strokeWidth={2.5}
-            className="pointer-events-none absolute inset-0 m-auto hidden size-3 text-primary-foreground peer-checked:block peer-indeterminate:hidden"
+            strokeWidth={ICON_STROKE_BOLD}
+            className="pointer-events-none absolute inset-0 m-auto hidden size-3.5 text-primary-foreground peer-checked:block peer-indeterminate:hidden"
           />
           <Minus
             aria-hidden
-            strokeWidth={3}
-            className="pointer-events-none absolute inset-0 m-auto hidden size-2.5 text-primary peer-indeterminate:block"
+            strokeWidth={ICON_STROKE_BOLD}
+            className="pointer-events-none absolute inset-0 m-auto hidden size-3 text-primary-foreground peer-indeterminate:block"
           />
         </span>
         {label ? (

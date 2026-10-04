@@ -4,10 +4,11 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-/* Fluent 2 ProgressBar: thin rounded track, brand fill. `gradient` is a
-   DEPRECATED alias of the brand fill. */
+/* JagaRupa ProgressBar: pill track on a neutral well, solid clay fill (teal
+   for success). Default height 8px. `gradient` is a DEPRECATED alias of the
+   brand fill. */
 const progressVariants = cva(
-  "h-full rounded-full transition-[width] duration-300 ease-fluent",
+  "h-full rounded-full transition-[width] duration-300 ease-jr motion-reduce:transition-none",
   {
     variants: {
       variant: {
@@ -32,7 +33,7 @@ export interface ProgressBarProps
   size?: "sm" | "md" | "lg";
 }
 
-const sizeMap = { sm: "h-0.5", md: "h-1", lg: "h-2" } as const;
+const sizeMap = { sm: "h-1", md: "h-2", lg: "h-3" } as const;
 
 const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
   (
@@ -49,7 +50,7 @@ const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
           aria-valuemin={0}
           aria-valuemax={max}
           className={cn(
-            "w-full overflow-hidden rounded-full bg-neutral-bg6",
+            "w-full overflow-hidden rounded-full bg-neutral-bg5",
             sizeMap[size],
           )}
         >
@@ -59,7 +60,7 @@ const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
           />
         </div>
         {showLabel ? (
-          <span className="shrink-0 text-caption text-neutral-fg3 tabular-nums">
+          <span className="shrink-0 metric text-caption text-neutral-fg3">
             {Math.round(pct)}%
           </span>
         ) : null}

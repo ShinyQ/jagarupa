@@ -1,14 +1,13 @@
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 
-import { ArrowLeft } from "lucide-react";
-
+import { hasAuditFilters } from "@/components/audit/audit-filters";
 import { ChainVerifyCard } from "@/components/audit/chain-status-badge";
 import { RecordList } from "@/components/audit/record-list";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
 import { ErrorState } from "@/components/ui/error-state";
 import { listAuditRecords } from "@/lib/actions/audit/audit.actions";
+import { ACCOUNT_HREF } from "@/lib/nav/seller-menu";
 import type { AuditRecordFilters } from "@/lib/types/audit";
 
 export async function generateMetadata() {
@@ -19,7 +18,10 @@ export async function generateMetadata() {
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TOKEN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,59}$/;
 
-function pick(value: string | string[] | undefined, pattern: RegExp): string | undefined {
+function pick(
+  value: string | string[] | undefined,
+  pattern: RegExp,
+): string | undefined {
   return typeof value === "string" && pattern.test(value) ? value : undefined;
 }
 
@@ -33,7 +35,8 @@ export default async function AuditPage({
   const t = await getTranslations("audit");
   const tAccount = await getTranslations("seller.account");
   const tAll = await getTranslations();
-  const rawPage = typeof params.page === "string" ? Number.parseInt(params.page, 10) : 1;
+  const rawPage =
+    typeof params.page === "string" ? Number.parseInt(params.page, 10) : 1;
   const filters: AuditRecordFilters = {
     from: pick(params.from, DATE),
     to: pick(params.to, DATE),
@@ -49,20 +52,18 @@ export default async function AuditPage({
     .filter((entry): entry is [string, string] => typeof entry[1] === "string")
     .map(([id, label]) => ({ id, label }));
 
+  const empty =
+    records.ok && records.data.total === 0 && !hasAuditFilters(filters);
+
   return (
-    <PageContainer size="lg" className="pb-24 md:pb-6">
-      <div className="pt-3">
-        <Link
-          href="/app/account"
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
-        >
-          <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
-          {tAccount("title")}
-        </Link>
-      </div>
-      <PageHeader title={t("title")} description={t("subtitle")} className="pt-1 md:pt-1" />
+    <PageContainer className="pb-24 md:pb-6">
+      <PageHeader
+        back={{ href: ACCOUNT_HREF, label: tAccount("title") }}
+        title={t("title")}
+        description={t("subtitle")}
+      />
       <div className="flex flex-col gap-4">
-        <ChainVerifyCard />
+        {records.ok && !empty ? <ChainVerifyCard /> : null}
         {records.ok ? (
           <RecordList
             items={records.data.items}
@@ -72,7 +73,10 @@ export default async function AuditPage({
             channels={channels}
           />
         ) : (
-          <ErrorState title={t("loadError")} className="rounded-lg border border-neutral-stroke2 bg-card" />
+          <ErrorState
+            title={t("loadError")}
+            className="rounded-lg border border-neutral-stroke2 bg-card"
+          />
         )}
       </div>
     </PageContainer>

@@ -6,8 +6,8 @@ import { Info } from "lucide-react";
 
 import {
   compositesInCode,
-  type CostEstimate as Estimate,
   ENGINE_REGION_NOTE_IDS,
+  type CostEstimate as Estimate,
   type ImageEngine,
 } from "@/lib/types/images";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { CostEstimate } from "./cost-estimate";
 import { EngineBadges } from "./engine-badges";
 import { useEngineText } from "./use-engine-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * One engine as a radio card: label, speed and capability badges and the
@@ -42,14 +43,18 @@ export function EngineOption({
   const [infoOpen, setInfoOpen] = useState(false);
   const label = engineLabel(engine.id, engine.labelKey);
   const notes = [
-    compositesInCode(engine.capabilityBadges) ? t("images.tooltip.compositeInCode") : null,
-    ENGINE_REGION_NOTE_IDS.includes(engine.id) ? t("images.tooltip.maiRegion") : null,
+    compositesInCode(engine.capabilityBadges)
+      ? t("images.tooltip.compositeInCode")
+      : null,
+    ENGINE_REGION_NOTE_IDS.includes(engine.id)
+      ? t("images.tooltip.maiRegion")
+      : null,
   ].filter((note): note is string => note !== null);
 
   return (
     <div
       className={cn(
-        "flex flex-col rounded-lg border bg-card transition-colors duration-100 ease-fluent",
+        "flex flex-col rounded-lg border bg-card transition-colors duration-150 ease-jr",
         checked
           ? "border-primary bg-brand-subtle"
           : "border-neutral-stroke2 hover:bg-subtle-hover",
@@ -75,7 +80,9 @@ export function EngineOption({
           className="mt-0.5 size-5 shrink-0 accent-primary focus-ring"
         />
         <span className="flex min-w-0 flex-1 flex-col gap-2">
-          <span className="text-body font-semibold text-neutral-fg1">{label}</span>
+          <span className="text-body font-semibold text-neutral-fg1">
+            {label}
+          </span>
           <EngineBadges
             id={`${ids}-badges`}
             speed={engine.speedBadge}
@@ -96,9 +103,9 @@ export function EngineOption({
             aria-expanded={infoOpen}
             aria-controls={`${ids}-info`}
             onClick={() => setInfoOpen((open) => !open)}
-            className="-ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-sm px-1 text-caption text-brand-foreground outline-hidden focus-ring hover:underline"
+            className="-ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-caption font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
           >
-            <Info aria-hidden strokeWidth={1.5} className="size-4" />
+            <Info aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
             {t("images.tooltip.open", { engine: label })}
           </button>
           {infoOpen ? (

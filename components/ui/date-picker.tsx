@@ -4,7 +4,12 @@ import { Calendar } from "lucide-react";
 
 import { inputClassName } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
+/*
+  JagaRupa date picker: the shared 44px input surface with a trailing
+  calendar icon over the native date control.
+*/
 export type DatePickerProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "type"
@@ -16,13 +21,13 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
       <input
         ref={ref}
         type="date"
-        className={cn(inputClassName, "pr-9", className)}
+        className={cn(inputClassName, "pr-10", className)}
         {...props}
       />
       <Calendar
         aria-hidden
-        strokeWidth={1.5}
-        className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-neutral-fg3"
+        strokeWidth={ICON_STROKE}
+        className="pointer-events-none absolute top-1/2 right-3 size-[18px] -translate-y-1/2 text-neutral-fg3"
       />
     </div>
   ),

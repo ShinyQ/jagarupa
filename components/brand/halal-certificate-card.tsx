@@ -52,10 +52,10 @@ export function HalalCertificateCard({
   const photo = photos.find((p) => p.id === cert.photoAssetId);
 
   return (
-    <Card className="flex flex-col gap-4 p-4">
+    <Card className="flex flex-col gap-4 p-4 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h3 className="text-body font-semibold text-neutral-fg1">
+          <h3 className="text-subtitle text-neutral-fg1">
             {t("certTitle", { n: index + 1 })}
           </h3>
           {cert.status ? (
@@ -181,7 +181,7 @@ export function HalalCertificateCard({
         <span className="text-body font-semibold text-neutral-fg1">{t("photo")}</span>
         <div className="flex flex-wrap items-center gap-3">
           {photo ? (
-            <div className="w-20 overflow-hidden rounded-sm border border-neutral-stroke2">
+            <div className="w-20 overflow-hidden rounded-lg">
               <AssetThumb src={photo.thumb} alt={t("photoAlt")} hiddenLabel={t("photoAlt")} />
             </div>
           ) : null}
@@ -209,7 +209,7 @@ export function HalalCertificateCard({
           photos.length === 0 ? (
             <p className="text-body text-neutral-fg2">{t("photoEmpty")}</p>
           ) : (
-            <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {photos.map((option) => {
                 const selected = option.id === cert.photoAssetId;
                 return (
@@ -223,8 +223,8 @@ export function HalalCertificateCard({
                         setPickPhoto(false);
                       }}
                       className={cn(
-                        "block w-full overflow-hidden rounded-sm border outline-hidden focus-ring",
-                        selected ? "border-2 border-primary" : "border-neutral-stroke2",
+                        "block w-full overflow-hidden rounded-lg focus-ring",
+                        selected ? "outline-3 outline-offset-2 outline-primary" : "outline-hidden",
                       )}
                     >
                       <AssetThumb src={option.thumb} alt="" hiddenLabel={t("photoAlt")} />

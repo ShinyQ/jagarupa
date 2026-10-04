@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { Link2Off } from "lucide-react";
+
 import { LanguageToggle } from "@/components/layout/language-toggle";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { StatePanel } from "@/components/public/state-page";
 import { RateFlow } from "@/components/rate/rate-flow";
-import { BrandMark } from "@/components/seller/brand-mark";
+import { BrandLockup } from "@/components/seller/brand-mark";
 import { getStudySession } from "@/lib/actions/study/get-session";
 import { STUDY_TOKEN_PATTERN } from "@/lib/types/eval";
 
@@ -30,16 +33,12 @@ export default async function RatePage({
   const { token } = await params;
   const t = await getTranslations("rate");
   const te = await getTranslations("errors");
-  const tc = await getTranslations("common");
   const session = STUDY_TOKEN_PATTERN.test(token) ? await getStudySession(token) : null;
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-neutral-fg1">
-      <header className="flex items-center justify-between gap-2 px-3 py-2">
-        <div className="flex items-center gap-2">
-          <BrandMark />
-          <span className="text-subtitle font-semibold">{tc("appName")}</span>
-        </div>
+      <header className="flex min-h-14 items-center justify-between gap-2 px-4 py-2 sm:px-6">
+        <BrandLockup />
         <div className="flex items-center gap-1">
           <LanguageToggle />
           <ThemeToggle appearance="subtle" />
@@ -47,16 +46,17 @@ export default async function RatePage({
       </header>
       <main className="mx-auto w-full max-w-[560px] flex-1 px-4 pt-2 pb-10">
         {session?.ok ? (
-          <RateFlow token={token} initial={session.data} />
+          <div className="rounded-lg border border-neutral-stroke2 bg-card p-5 sm:p-6">
+            <RateFlow token={token} initial={session.data} />
+          </div>
         ) : (
-          <div className="flex flex-col gap-2 rounded-lg border border-neutral-stroke2 bg-card p-6 text-center">
-            <h1 className="text-title2 font-semibold">{t("invalid.title")}</h1>
-            <p className="text-body text-neutral-fg2">
+          <StatePanel icon={Link2Off} tone="neutral" title={t("invalid.title")} className="py-16">
+            <p>
               {session && !session.ok && session.error.code === "RATE_LIMITED"
                 ? te("RATE_LIMITED")
                 : te("STUDY_LINK_INVALID")}
             </p>
-          </div>
+          </StatePanel>
         )}
       </main>
     </div>

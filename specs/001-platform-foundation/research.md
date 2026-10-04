@@ -51,6 +51,7 @@ Decisions that resolve the plan's technical unknowns. Sources: constitution v2.0
 ## R9. Restart recovery and cancellation
 
 - **Decision**: on api startup, a system query over `runs` finds `queued`/`running` docs, appends `run.failed` `{reason: "system_restart"}`, refunds credits, marks `failed`. Cancel (`POST /runs/{id}/cancel`) sets a cancel flag; queued runs end immediately with full refund; running kinds check the flag between steps and end with `run.cancelled`, settling actual usage so far.
+- **Update 2026-10-04 (finalize through an outage)**: during a dev DNS outage a campaign failed correctly, but the refund read and the terminal write hit the same outage, and the single finalize attempt left the run `running` with its admission slot held (the next run waited in the queue) until a restart. A failed run's finalization now retries with backoff (2, 5, 15, 30, 60 and 120 s, about 4 minutes); refund and terminal write stay idempotent (closed ledger entries, `active.pending` replays only the terminal write). After the last attempt, restart recovery still ends the run.
 
 ## R10. Credits ledger
 

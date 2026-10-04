@@ -4,7 +4,8 @@ import { Avatar, type AvatarProps } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
 /*
-  Fluent 2 persona: avatar + primary name + secondary / tertiary lines.
+  JagaRupa persona: round avatar (clay initials fallback by default) +
+  primary name + muted secondary / tertiary caption lines.
 */
 
 export type PersonaSize = "sm" | "md" | "lg";
@@ -38,7 +39,7 @@ const Persona = React.forwardRef<HTMLDivElement, PersonaProps>(
       tertiaryText,
       src,
       fallback,
-      avatarColor = "colorful",
+      avatarColor = "brand",
       size = "md",
       className,
       ...props
@@ -47,7 +48,7 @@ const Persona = React.forwardRef<HTMLDivElement, PersonaProps>(
   ) => (
     <div
       ref={ref}
-      className={cn("flex min-w-0 items-center gap-2", className)}
+      className={cn("flex min-w-0 items-center gap-2.5", className)}
       {...props}
     >
       <Avatar
@@ -61,7 +62,7 @@ const Persona = React.forwardRef<HTMLDivElement, PersonaProps>(
         <span
           className={cn(
             "truncate text-neutral-fg1",
-            size === "lg" ? "text-subtitle" : "text-body",
+            size === "lg" ? "text-subtitle" : "text-body font-semibold",
           )}
         >
           {name}

@@ -12,4 +12,6 @@ logoQuality:
   maxSkewDegrees: 12
   dominantComponentMin: 0.85
   alphaThreshold: 128
+  # A logo whose own alpha is transparent on at least this share of pixels skips segmentation.
+  sourceAlphaMinTransparent: 0.02
   padPct: 8

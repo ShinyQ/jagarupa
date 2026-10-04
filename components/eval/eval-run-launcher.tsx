@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { Play } from "lucide-react";
+import { Info, Play } from "lucide-react";
 
 import {
   AlertDialog,
@@ -18,6 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { opsField, opsLabel } from "@/components/ops/dense";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -25,6 +26,7 @@ import type { ActionErrorPayload } from "@/lib/actions/action-result";
 import { startEvalRun } from "@/lib/actions/ops-eval/start-run";
 import { localizeError } from "@/lib/i18n/error-message";
 import { formatRupiah } from "@/lib/i18n/format";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import { opsEvalRunHref } from "@/lib/nav/ops-menu";
 import type {
   EvalOverview,
@@ -33,13 +35,13 @@ import type {
 } from "@/lib/types/eval";
 
 import { num } from "./eval-format";
+import { defaultDataset, launchBlock } from "./readiness";
 import { useAppLocale } from "./use-app-locale";
 
 /** Engine slice size per non-default engine (FR-004). */
 const SLICE_BRIEFS = 5;
 
-const fieldClass =
-  "min-h-11 w-full rounded-sm border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong disabled:bg-neutral-bg3";
+const fieldClass = opsField;
 
 /** Starts a full or must-refuse eval run after showing caps and an estimate (FR-008). */
 export function EvalRunLauncher({ overview }: { overview: EvalOverview }) {
@@ -48,8 +50,7 @@ export function EvalRunLauncher({ overview }: { overview: EvalOverview }) {
   const locale = useAppLocale();
   const router = useRouter();
   const ids = useId();
-  const runnable = overview.datasets.filter((d) => d.runnable);
-  const latest = runnable.at(-1) ?? overview.datasets.at(-1);
+  const latest = defaultDataset(overview.datasets);
   const [suite, setSuite] = useState<EvalSuite>("full");
   const [version, setVersion] = useState(latest?.datasetVersion ?? "");
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -88,18 +89,18 @@ export function EvalRunLauncher({ overview }: { overview: EvalOverview }) {
     });
   }
 
-  const disabled = pending || !!active || !dataset?.runnable;
+  const block = launchBlock(overview, dataset);
+  const disabled = pending || block !== null;
+  const reasonId = `${ids}-reason`;
 
   return (
     <Card>
-      <div className="p-4">
-        <h2 className="text-subtitle font-semibold text-neutral-fg1">
-          {t("launcher.title")}
-        </h2>
-        <p className="mt-1 text-body text-neutral-fg2">{t("launcher.description")}</p>
+      <div className="p-4 md:p-5">
+        <h2 className="text-subtitle text-neutral-fg1">{t("launcher.title")}</h2>
+        <p className="mt-1 text-dense text-neutral-fg3">{t("launcher.description")}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
-            <label htmlFor={`${ids}-suite`} className="text-body font-semibold text-neutral-fg1">
+            <label htmlFor={`${ids}-suite`} className={opsLabel}>
               {t("launcher.suite")}
             </label>
             <select
@@ -117,7 +118,7 @@ export function EvalRunLauncher({ overview }: { overview: EvalOverview }) {
             </p>
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor={`${ids}-dataset`} className="text-body font-semibold text-neutral-fg1">
+            <label htmlFor={`${ids}-dataset`} className={opsLabel}>
               {t("launcher.dataset")}
             </label>
             <select
@@ -138,9 +139,9 @@ export function EvalRunLauncher({ overview }: { overview: EvalOverview }) {
           </div>
         </div>
 
-        <div className="mt-4 rounded-md border border-neutral-stroke2 bg-neutral-bg2 p-3">
-          <p className="text-body font-semibold text-neutral-fg1">{t("launcher.estimateTitle")}</p>
-          <ul className="mt-1 flex flex-col gap-0.5 text-body text-neutral-fg2">
+        <div className="mt-4 rounded-md bg-neutral-bg3 p-3">
+          <p className={opsLabel}>{t("launcher.estimateTitle")}</p>
+          <ul className="mt-1 flex flex-col gap-0.5 metric text-dense text-neutral-fg2">
             <li>{t("launcher.estimateBriefs", { count: estimate.briefs })}</li>
             <li>
               {t("launcher.estimateImageCalls", {
@@ -151,14 +152,6 @@ export function EvalRunLauncher({ overview }: { overview: EvalOverview }) {
           <p className="mt-1 text-caption text-neutral-fg3">{t("launcher.estimateNote")}</p>
         </div>
 
-        {active ? (
-          <MessageBar intent="info" className="mt-3">
-            {t("launcher.activeBlocked")}{" "}
-            <Link href={opsEvalRunHref(active)} className="font-semibold text-brand-foreground underline-offset-2 hover:underline focus-ring">
-              {t("launcher.open")}
-            </Link>
-          </MessageBar>
-        ) : null}
         {error ? (
           <MessageBar intent="error" layout="multiline" className="mt-3">
             {localizeError(te, error)}
@@ -175,17 +168,51 @@ export function EvalRunLauncher({ overview }: { overview: EvalOverview }) {
           </MessageBar>
         ) : null}
 
-        <Button
-          type="button"
-          variant="primary"
-          size="lg"
-          className="mt-4 min-h-11 w-full sm:w-auto"
-          disabled={disabled}
-          onClick={() => setConfirmOpen(true)}
-        >
-          <Play aria-hidden />
-          {pending ? t("launcher.starting") : t("launcher.start")}
-        </Button>
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            className="w-full shrink-0 sm:w-auto"
+            disabled={disabled}
+            aria-describedby={block ? reasonId : undefined}
+            onClick={() => setConfirmOpen(true)}
+          >
+            <Play aria-hidden />
+            {pending ? t("launcher.starting") : t("launcher.start")}
+          </Button>
+          {block ? (
+            <p
+              id={reasonId}
+              className="flex min-w-0 items-start gap-1.5 text-dense text-neutral-fg2"
+            >
+              <Info
+                aria-hidden
+                strokeWidth={ICON_STROKE}
+                className="mt-0.5 size-4 shrink-0 text-neutral-fg3"
+              />
+              <span className="min-w-0">
+                {block === "active" ? (
+                  <>
+                    {t("launcher.activeBlocked")}{" "}
+                    <Link
+                      href={opsEvalRunHref(active ?? "")}
+                      className="font-semibold text-brand-foreground underline-offset-2 outline-hidden hover:underline focus-ring"
+                    >
+                      {t("launcher.open")}
+                    </Link>
+                  </>
+                ) : block === "noDataset" ? (
+                  t("launcher.reasonNoDataset")
+                ) : (
+                  t("launcher.reasonNotReady", {
+                    version: dataset?.datasetVersion ?? "",
+                  })
+                )}
+              </span>
+            </p>
+          ) : null}
+        </div>
       </div>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>

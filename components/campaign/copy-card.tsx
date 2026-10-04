@@ -24,7 +24,7 @@ function highlight(text: string, flags: string[]): ReactNode {
     i % 2 === 1 ? (
       <mark
         key={i}
-        className="rounded-[2px] border-b-2 border-status-warning-strong bg-status-warning-bg px-0.5 text-neutral-fg1"
+        className="border-b-2 border-status-warning-strong bg-status-warning-bg px-0.5 text-neutral-fg1"
       >
         {part}
       </mark>
@@ -95,7 +95,7 @@ export function CopyCard({ copy }: { copy: CopyPack }) {
   if (!variant) {
     return (
       <section className="rounded-lg border border-neutral-stroke2 bg-card p-4">
-        <h3 className="text-subtitle font-semibold text-neutral-fg1">{t("title")}</h3>
+        <h3 className="text-title3 text-neutral-fg1">{t("title")}</h3>
         <p className="mt-1 text-body text-neutral-fg2">{t("empty")}</p>
       </section>
     );
@@ -107,7 +107,7 @@ export function CopyCard({ copy }: { copy: CopyPack }) {
   return (
     <section className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4" aria-label={t("title")}>
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="min-w-0 flex-1 text-subtitle font-semibold text-neutral-fg1">{t("title")}</h3>
+        <h3 className="min-w-0 flex-1 text-title3 text-neutral-fg1">{t("title")}</h3>
         {copy.register ? (
           <span className="text-caption text-neutral-fg3">{t(`register.${copy.register}`)}</span>
         ) : null}
@@ -131,7 +131,7 @@ export function CopyCard({ copy }: { copy: CopyPack }) {
         <p className="text-caption text-neutral-fg3">{t("placeholders", { example: placeholders[0] })}</p>
       ) : null}
       {disclaimers.length > 0 ? (
-        <div className="flex flex-col gap-1 rounded-sm border border-neutral-stroke2 bg-neutral-bg2 p-3">
+        <div className="flex flex-col gap-1 rounded-md bg-neutral-bg3 p-3">
           <p className="text-caption font-semibold text-neutral-fg2">{t("disclaimers")}</p>
           <p className="text-caption text-neutral-fg3">{t("disclaimersHint")}</p>
           <ul className="flex flex-col gap-1">
@@ -156,8 +156,7 @@ function CopyAll({ text }: { text: string }) {
   return (
     <Button
       type="button"
-      variant="outline"
-      className="min-h-11"
+      variant="secondary"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);

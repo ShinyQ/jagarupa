@@ -71,6 +71,8 @@ class KitState:
     draft_etag: str = ""
     logo_asset: LibraryAsset | None = None
     logo_image: Image.Image | None = None
+    # The logo as uploaded with its alpha (None when it has none); `logo_image` is flattened RGB.
+    logo_rgba: Image.Image | None = None
     products: list[ProductInput] = field(default_factory=list)
     logo: LogoResult | None = None
     palette: PaletteResult | None = None

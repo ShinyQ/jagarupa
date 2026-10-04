@@ -6,7 +6,13 @@ import { SlidersHorizontal, X } from "lucide-react";
 
 import { inputClassName } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
+/*
+  JagaRupa advanced filter panel: a white card with a 1px line, a 44px
+  disclosure header (sand hover fill, clay count pill) and a grid of 44px
+  inputs when expanded.
+*/
 export type FilterField = {
   key: string;
   label: string;
@@ -39,7 +45,7 @@ export function AdvancedFilterPanel({
   return (
     <div
       className={cn(
-        "rounded-lg border border-border-strong bg-card",
+        "rounded-lg border border-neutral-stroke2 bg-card",
         className,
       )}
     >
@@ -47,21 +53,21 @@ export function AdvancedFilterPanel({
         type="button"
         onClick={() => setExpanded(!expanded)}
         aria-expanded={expanded}
-        className="flex w-full items-center justify-between rounded-lg px-4 py-3 text-body font-semibold text-neutral-fg1 focus-ring transition-colors duration-100 hover:bg-subtle-hover"
+        className="flex min-h-14 w-full items-center justify-between rounded-lg px-4 py-3 text-body font-semibold text-neutral-fg1 focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover active:bg-subtle-pressed"
       >
         <span className="flex items-center gap-2">
           <SlidersHorizontal
-            className="size-4 text-brand-foreground"
-            strokeWidth={1.5}
+            className="size-[18px] text-neutral-fg2"
+            strokeWidth={ICON_STROKE}
           />
           Advanced Filters
           {activeCount > 0 ? (
-            <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs font-semibold text-primary-foreground">
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-caption leading-none font-semibold text-primary-foreground tabular-nums">
               {activeCount}
             </span>
           ) : null}
         </span>
-        <span className="text-caption font-normal text-brand-foreground">
+        <span className="text-caption font-semibold text-brand-foreground">
           {expanded ? "Hide" : "Show"}
         </span>
       </button>
@@ -70,7 +76,7 @@ export function AdvancedFilterPanel({
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {fields.map((field) => (
               <div key={field.key}>
-                <label className="mb-1 block text-body font-semibold text-neutral-fg1">
+                <label className="mb-1.5 block text-body font-semibold text-neutral-fg1">
                   {field.label}
                 </label>
                 {field.type === "select" && field.options ? (
@@ -103,9 +109,9 @@ export function AdvancedFilterPanel({
               <button
                 type="button"
                 onClick={onReset}
-                className="inline-flex h-6 items-center gap-1 rounded-sm px-1.5 text-caption text-brand-foreground focus-ring hover:bg-subtle-hover"
+                className="inline-flex h-9 items-center gap-1.5 rounded-sm px-3 text-caption font-semibold text-brand-foreground focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover active:bg-subtle-pressed"
               >
-                <X className="size-3" /> Clear all filters
+                <X className="size-4" strokeWidth={ICON_STROKE} /> Clear all filters
               </button>
             </div>
           ) : null}

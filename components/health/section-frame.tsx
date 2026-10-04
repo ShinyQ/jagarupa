@@ -53,14 +53,11 @@ export function SectionFrame({
     >
       <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-3 gap-y-1">
         <div className="min-w-0">
-          <h2
-            id={headingId}
-            className="text-subtitle font-semibold text-neutral-fg1"
-          >
+          <h2 id={headingId} className="text-title3 text-neutral-fg1">
             {title}
           </h2>
           {description ? (
-            <p className="text-caption text-neutral-fg3">{description}</p>
+            <p className="mt-0.5 text-caption text-neutral-fg3">{description}</p>
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -79,7 +76,7 @@ export function SectionFrame({
       ) : bare ? (
         children
       ) : (
-        <div className="min-w-0 rounded-lg border border-neutral-stroke2 bg-card p-4">
+        <div className="min-w-0 rounded-lg border border-neutral-stroke2 bg-card p-4 md:p-5">
           {children}
         </div>
       )}
@@ -135,9 +132,9 @@ export function SectionSkeleton({
       className={cn("flex min-w-0 flex-col gap-3", className)}
     >
       {title ? (
-        <p className="text-subtitle font-semibold text-neutral-fg1">{title}</p>
+        <p className="text-title3 text-neutral-fg1">{title}</p>
       ) : (
-        <div className="h-5 w-40 skeleton-shimmer rounded-sm" />
+        <div className="h-6 w-40 skeleton-shimmer rounded-md" />
       )}
       <div
         className="w-full skeleton-shimmer rounded-lg"

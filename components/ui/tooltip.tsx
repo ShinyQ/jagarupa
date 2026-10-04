@@ -6,6 +6,8 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 
 import { cn } from "@/lib/utils";
 
+/* JagaRupa tooltip: espresso ink fill (inverted in dark mode), 6px radius,
+   caption text, pure flat. */
 const TooltipProvider = TooltipPrimitive.Provider;
 
 const Tooltip = TooltipPrimitive.Root;
@@ -21,7 +23,7 @@ const TooltipContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        "z-50 max-w-60 overflow-hidden rounded-sm border border-border-strong bg-neutral-fg1 px-2.5 py-1 text-caption text-neutral-bg1 duration-100 ease-fluent animate-in fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
+        "z-50 max-w-60 overflow-hidden rounded-sm bg-foreground px-2.5 py-1.5 text-caption text-background duration-150 ease-jr animate-in fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
         className,
       )}
       {...props}

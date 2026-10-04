@@ -10,7 +10,10 @@ import {
 
 import { useRouter } from "next/navigation";
 
+import { SlidersHorizontal } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
+import { FilterSelect } from "@/components/ui/filter-dropdown";
 import { useHealthLabels } from "@/lib/hooks/use-health-labels";
 import {
   type HealthHrefInput,
@@ -21,13 +24,15 @@ import {
 } from "@/lib/health/query-params";
 import {
   type FilterOption,
+  HEALTH_DEFAULT_DAYS,
   HEALTH_MAX_DAYS,
   HEALTH_PERIOD_PRESETS,
 } from "@/lib/types/health";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const FIELD =
-  "min-h-11 w-full rounded-sm border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong disabled:opacity-60";
+  "min-h-11 w-full rounded-md border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong disabled:opacity-60";
 
 type Filters = {
   from: string;
@@ -111,117 +116,118 @@ export function FilterBar({
   }
 
   const today = jakartaToday();
+  const brandHint = brands && filters.brandId ? t("health.filters.onlyBrand") : null;
 
   return (
-    <div
-      aria-busy={pending || undefined}
-      className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-3 sm:p-4"
-    >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Field id={`${ids}-period`} label={t("health.filters.period")}>
-          <select
-            id={`${ids}-period`}
-            className={FIELD}
-            value={custom ? "custom" : String(period)}
-            disabled={pending}
-            onChange={(e) => onPeriod(e.target.value)}
-          >
-            {HEALTH_PERIOD_PRESETS.map((days) => (
-              <option key={days} value={days}>
-                {t("health.filters.lastDays", { days })}
-              </option>
-            ))}
-            <option value="custom">{t("health.filters.custom")}</option>
-          </select>
-        </Field>
+    <div aria-busy={pending || undefined} className="flex flex-col gap-2">
+      <div className="scrollbar-none -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+        <span
+          aria-hidden
+          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-neutral-bg3 text-neutral-fg2"
+        >
+          <SlidersHorizontal strokeWidth={ICON_STROKE} className="size-[18px]" />
+        </span>
+        <FilterSelect
+          id={`${ids}-period`}
+          label={t("health.filters.period")}
+          allValue={String(HEALTH_DEFAULT_DAYS)}
+          value={custom ? "custom" : String(period)}
+          disabled={pending}
+          onChange={onPeriod}
+          options={[
+            ...HEALTH_PERIOD_PRESETS.map((days) => ({
+              value: String(days),
+              label: t("health.filters.lastDays", { days }),
+            })),
+            { value: "custom", label: t("health.filters.custom") },
+          ]}
+        />
 
         {brands ? (
-          <Field
+          <FilterSelect
             id={`${ids}-brand`}
             label={t("health.filters.brand")}
-            hint={filters.brandId ? t("health.filters.onlyBrand") : undefined}
-          >
-            <select
-              id={`${ids}-brand`}
-              className={FIELD}
-              value={filters.brandId ?? ""}
-              disabled={pending}
-              onChange={(e) => setFilter("brandId", e.target.value)}
-            >
-              <option value="">{t("health.filters.allBrands")}</option>
-              {brands.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {optionLabel(option, option.id)}
-                  {option.archived ? ` (${t("health.filters.archived")})` : ""}
-                </option>
-              ))}
-            </select>
-          </Field>
+            allValue=""
+            value={filters.brandId ?? ""}
+            disabled={pending}
+            aria-describedby={brandHint ? `${ids}-brand-hint` : undefined}
+            onChange={(value) => setFilter("brandId", value)}
+            options={[
+              { value: "", label: t("health.filters.allBrands") },
+              ...brands.map((option) => ({
+                value: option.id,
+                label: `${optionLabel(option, option.id)}${
+                  option.archived ? ` (${t("health.filters.archived")})` : ""
+                }`,
+              })),
+            ]}
+          />
         ) : null}
 
         {channels ? (
-          <Field id={`${ids}-channel`} label={t("health.filters.channel")}>
-            <select
-              id={`${ids}-channel`}
-              className={FIELD}
-              value={filters.channelId ?? ""}
-              disabled={pending}
-              onChange={(e) => setFilter("channelId", e.target.value)}
-            >
-              <option value="">{t("health.filters.allChannels")}</option>
-              {channels.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {optionLabel(option, option.id)}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <FilterSelect
+            id={`${ids}-channel`}
+            label={t("health.filters.channel")}
+            allValue=""
+            value={filters.channelId ?? ""}
+            disabled={pending}
+            onChange={(value) => setFilter("channelId", value)}
+            options={[
+              { value: "", label: t("health.filters.allChannels") },
+              ...channels.map((option) => ({
+                value: option.id,
+                label: optionLabel(option, option.id),
+              })),
+            ]}
+          />
         ) : null}
 
         {plans ? (
-          <Field id={`${ids}-plan`} label={t("ops.filters.plan")}>
-            <select
-              id={`${ids}-plan`}
-              className={FIELD}
-              value={filters.plan ?? ""}
-              disabled={pending}
-              onChange={(e) => setFilter("plan", e.target.value)}
-            >
-              <option value="">{t("ops.filters.allPlans")}</option>
-              {plans.map((plan) => (
-                <option key={plan.id} value={plan.id}>
-                  {plan.label}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <FilterSelect
+            id={`${ids}-plan`}
+            label={t("ops.filters.plan")}
+            allValue=""
+            value={filters.plan ?? ""}
+            disabled={pending}
+            onChange={(value) => setFilter("plan", value)}
+            options={[
+              { value: "", label: t("ops.filters.allPlans") },
+              ...plans.map((plan) => ({ value: plan.id, label: plan.label })),
+            ]}
+          />
         ) : null}
 
         {engines ? (
-          <Field id={`${ids}-engine`} label={t("health.filters.engine")}>
-            <select
-              id={`${ids}-engine`}
-              className={FIELD}
-              value={filters.engineId ?? ""}
-              disabled={pending}
-              onChange={(e) => setFilter("engineId", e.target.value)}
-            >
-              <option value="">{t("health.filters.allEngines")}</option>
-              {engines.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {optionLabel(option, option.id)}
-                  {option.preview ? ` (${t("health.preview")})` : ""}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <FilterSelect
+            id={`${ids}-engine`}
+            label={t("health.filters.engine")}
+            allValue=""
+            value={filters.engineId ?? ""}
+            disabled={pending}
+            onChange={(value) => setFilter("engineId", value)}
+            options={[
+              { value: "", label: t("health.filters.allEngines") },
+              ...engines.map((option) => ({
+                value: option.id,
+                label: `${optionLabel(option, option.id)}${
+                  option.preview ? ` (${t("health.preview")})` : ""
+                }`,
+              })),
+            ]}
+          />
         ) : null}
       </div>
+
+      {brandHint ? (
+        <p id={`${ids}-brand-hint`} className="text-caption text-neutral-fg3">
+          {brandHint}
+        </p>
+      ) : null}
 
       {custom ? (
         <form
           onSubmit={applyRange}
-          className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]"
+          className="grid grid-cols-1 items-end gap-3 rounded-lg bg-neutral-bg3 p-3 sm:grid-cols-[1fr_1fr_auto] sm:p-4"
         >
           <Field id={`${ids}-from`} label={t("health.filters.from")}>
             <input
@@ -245,12 +251,7 @@ export function FilterBar({
               onChange={(e) => setRange((r) => ({ ...r, to: e.target.value }))}
             />
           </Field>
-          <Button
-            type="submit"
-            variant="primary"
-            className="min-h-11"
-            disabled={pending}
-          >
+          <Button type="submit" variant="primary" disabled={pending}>
             {t("health.filters.apply")}
           </Button>
           {rangeError ? (

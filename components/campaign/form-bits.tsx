@@ -21,22 +21,29 @@ export function FormSection({
   hint,
   children,
   className,
+  headingLevel = 2,
+  ...rest
 }: {
   title: string;
   hint?: string;
   children: ReactNode;
   className?: string;
+  /** `3` inside a page that already has a step heading (017 Studio wizard). */
+  headingLevel?: 2 | 3;
+  "data-brief-field"?: string;
 }) {
   const id = useId();
+  const Heading = headingLevel === 3 ? "h3" : "h2";
   return (
     <section
       aria-labelledby={id}
       className={cn("flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4", className)}
+      {...rest}
     >
       <div className="flex flex-col gap-0.5">
-        <h2 id={id} className="text-subtitle font-semibold text-neutral-fg1">
+        <Heading id={id} className="text-subtitle font-semibold text-neutral-fg1">
           {title}
-        </h2>
+        </Heading>
         {hint ? <p className="text-caption text-neutral-fg3">{hint}</p> : null}
       </div>
       {children}
@@ -87,7 +94,7 @@ export function FieldShell({
 
 export type Choice = { value: string; label: string; disabled?: boolean };
 
-/** Single-choice pills (radio semantics), 44px touch targets. */
+/** Single-choice pills (radio semantics): full radius, 40px tall chips. */
 export function ChoiceChips({
   name,
   label,
@@ -111,8 +118,8 @@ export function ChoiceChips({
           <label
             key={choice.value}
             className={cn(
-              "inline-flex min-h-11 cursor-pointer items-center rounded-sm border px-3 text-body transition-colors duration-150 ease-fluent motion-reduce:transition-none",
-                FOCUS_RING_WITHIN,
+              "inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-body transition-colors duration-150 ease-jr motion-reduce:transition-none",
+              FOCUS_RING_WITHIN,
               checked
                 ? "border-primary bg-brand-subtle font-semibold text-brand-subtle-foreground"
                 : "border-neutral-stroke1 bg-card text-neutral-fg1 hover:bg-subtle-hover active:bg-subtle-pressed",

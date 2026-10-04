@@ -3,28 +3,30 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /*
-  Fluent 2 input surface shared by every text-like control (input, textarea,
+  JagaRupa input surface shared by every text-like control (input, textarea,
   select trigger, search, number, password, date, time, multi-select).
-  32px, 4px radius, flat 1px input border that strengthens on hover and turns
-  brand on focus, plus the outline-based keyboard focus ring. No shadows.
+  44px tall, 12px radius, white surface with a 1px warm grey input border that
+  darkens on hover and turns clay on focus, plus the outline-based keyboard
+  focus ring (2px clay, 2px offset). Invalid fields use the crimson border.
+  Pure flat, no shadows.
 */
 export const inputSurfaceClassName =
-  "rounded-sm border border-input bg-card text-body text-neutral-fg1 transition-[border-color,background-color] duration-100 ease-fluent placeholder:text-neutral-fg3 hover:border-border-strong";
+  "rounded-md border border-input bg-card text-body text-neutral-fg1 transition-[border-color,background-color] duration-150 ease-jr placeholder:text-neutral-fg3 hover:border-neutral-fg3";
 
 /** Focus indicator for the element that receives focus. */
 export const inputFocusClassName =
-  "focus-visible:border-primary focus-ring aria-invalid:border-status-danger-strong";
+  "focus-visible:border-primary focus-ring aria-invalid:border-destructive";
 
 /** Focus indicator for a wrapper that contains the focused element. */
 export const inputFocusWithinClassName =
-  "focus-within:border-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[hsl(var(--focus-stroke-inner))]";
+  "focus-within:border-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[hsl(var(--focus-stroke-inner))] has-[[aria-invalid=true]]:border-destructive";
 
 export const inputDisabledClassName =
   "disabled:cursor-not-allowed disabled:border-neutral-stroke2 disabled:bg-neutral-bg3 disabled:text-neutral-fg3";
 
-/** Complete Fluent input class list (surface + focus + disabled + 32px). */
+/** Complete input class list (surface + focus + disabled + 44px). */
 export const inputClassName = cn(
-  "flex h-8 w-full min-w-0 px-2.5 py-1 file:border-0 file:bg-transparent file:text-body file:font-semibold",
+  "flex h-11 w-full min-w-0 px-3 py-2 file:border-0 file:bg-transparent file:text-body file:font-semibold",
   inputSurfaceClassName,
   inputFocusClassName,
   inputDisabledClassName,

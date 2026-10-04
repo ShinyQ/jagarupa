@@ -7,10 +7,13 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /*
-  Fluent 2 OverlayDrawer (Radix Dialog). Slides in from the right (default)
-  or left over a dimmed backdrop. Compose:
+  JagaRupa drawer (Radix Dialog). From `sm` up it slides in from the right
+  (default) or left as a white panel with a 1px strong line and 20px inner
+  corners over a solid scrim. Below `sm` it becomes a full-width bottom sheet
+  (rounded top, grab handle, safe-area padding). Compose:
 
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerContent size="md">
@@ -39,7 +42,7 @@ const DrawerOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-scrim duration-200 ease-fluent data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+      "fixed inset-0 z-50 bg-scrim duration-200 ease-jr data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
       className,
     )}
     {...props}
@@ -48,13 +51,18 @@ const DrawerOverlay = React.forwardRef<
 DrawerOverlay.displayName = "DrawerOverlay";
 
 const drawerVariants = cva(
-  "fixed inset-y-0 z-50 flex h-full w-full flex-col border-border-strong bg-card text-card-foreground outline-none",
+  [
+    "fixed inset-y-0 z-50 flex h-full w-full flex-col border-border-strong bg-card text-card-foreground outline-none",
+    // Below `sm`: bottom sheet. `max-sm:` keeps callers' own `max-md:` sheet
+    // overrides in charge between `sm` and `md`.
+    "max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:h-auto max-sm:max-h-[92dvh] max-sm:max-w-none max-sm:rounded-t-2xl max-sm:border-x-0 max-sm:border-t max-sm:pb-[env(safe-area-inset-bottom)] max-sm:duration-200 max-sm:ease-jr max-sm:data-[state=closed]:animate-out max-sm:data-[state=closed]:slide-out-to-bottom-full max-sm:data-[state=open]:animate-in max-sm:data-[state=open]:slide-in-from-bottom-full",
+  ],
   {
     variants: {
       side: {
         right:
           "right-0 border-l data-[state=closed]:animate-drawer-out-right data-[state=open]:animate-drawer-in-right",
-        left: "left-0 border-r duration-300 data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left-full data-[state=closed]:ease-fluent-accelerate data-[state=open]:animate-in data-[state=open]:slide-in-from-left-full data-[state=open]:ease-fluent-decelerate",
+        left: "left-0 border-r duration-300 data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left-full data-[state=closed]:ease-fluent-accelerate data-[state=open]:animate-in data-[state=open]:slide-in-from-left-full data-[state=open]:ease-jr",
       },
       size: {
         sm: "sm:max-w-[320px]",
@@ -64,8 +72,12 @@ const drawerVariants = cva(
       },
     },
     compoundVariants: [
-      { side: "right", size: ["sm", "md", "lg"], className: "sm:rounded-l-lg" },
-      { side: "left", size: ["sm", "md", "lg"], className: "sm:rounded-r-lg" },
+      {
+        side: "right",
+        size: ["sm", "md", "lg"],
+        className: "sm:rounded-l-2xl",
+      },
+      { side: "left", size: ["sm", "md", "lg"], className: "sm:rounded-r-2xl" },
     ],
     defaultVariants: { side: "right", size: "md" },
   },
@@ -90,6 +102,11 @@ const DrawerContent = React.forwardRef<
       className={cn(drawerVariants({ side, size }), className)}
       {...props}
     >
+      <span
+        aria-hidden
+        data-slot="sheet-handle"
+        className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-neutral-bg6 sm:hidden"
+      />
       {children}
     </DialogPrimitive.Content>
   </DrawerPortal>
@@ -115,7 +132,7 @@ function DrawerHeader({
   return (
     <div
       className={cn(
-        "flex shrink-0 items-start gap-2 px-6 pt-6 pb-3",
+        "flex shrink-0 items-start gap-2 px-5 pt-4 pb-3 sm:px-6 sm:pt-6",
         className,
       )}
       {...props}
@@ -127,9 +144,9 @@ function DrawerHeader({
       {showClose ? (
         <DialogPrimitive.Close
           aria-label={closeLabel}
-          className="-mt-0.5 -mr-2 inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-neutral-fg2 focus-ring transition-colors duration-100 hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed"
+          className="-mt-1.5 -mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-md text-neutral-fg2 focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed sm:-mt-0.5 sm:size-8 sm:rounded-sm"
         >
-          <X className="size-5" strokeWidth={1.5} />
+          <X className="size-5" strokeWidth={ICON_STROKE} />
         </DialogPrimitive.Close>
       ) : null}
     </div>
@@ -168,7 +185,7 @@ function DrawerBody({
   return (
     <div
       className={cn(
-        "min-h-0 flex-1 scrollbar-thin overflow-y-auto px-6 py-2 text-body",
+        "min-h-0 flex-1 scrollbar-thin overflow-y-auto px-5 py-2 text-body sm:px-6",
         className,
       )}
       {...props}
@@ -184,7 +201,7 @@ function DrawerFooter({
   return (
     <div
       className={cn(
-        "flex shrink-0 flex-wrap items-center gap-2 px-6 pt-4 pb-6",
+        "flex shrink-0 flex-wrap items-center gap-2 border-t border-neutral-stroke2 px-5 pt-4 pb-5 sm:px-6 sm:pb-6",
         className,
       )}
       {...props}

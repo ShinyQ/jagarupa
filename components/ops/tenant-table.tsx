@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useTransition } from "react";
+import { useTransition } from "react";
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -12,6 +12,8 @@ import {
 } from "@/components/data/data-table-shell";
 import { PaginationBar } from "@/components/data/pagination-bar";
 import { usePaginationLabels } from "@/components/health/use-pagination-labels";
+import { denseLink, denseTable } from "@/components/ops/dense";
+import { FilterSelect } from "@/components/ui/filter-dropdown";
 import {
   Table,
   TableBody,
@@ -22,6 +24,7 @@ import {
 } from "@/components/ui/table";
 import { useHealthLabels } from "@/lib/hooks/use-health-labels";
 import { formatDateTime } from "@/lib/i18n/format";
+import { cn } from "@/lib/utils";
 import {
   formatCount,
   formatIdr,
@@ -57,60 +60,40 @@ export function TenantTable({
   const t = useTranslations("ops.tenants");
   const tAudit = useTranslations("ops.audit");
   const router = useRouter();
-  const ids = useId();
   const [pending, startTransition] = useTransition();
   const labels = usePaginationLabels();
 
-  function go(next: { page?: number; sort?: OpsTenantSort }) {
+  function go(page: number) {
     startTransition(() =>
-      router.push(
-        healthViewHref(OPS_HEALTH_HREF, {
-          ...view,
-          sort: next.sort ?? sort,
-          page: next.page ?? 1,
-        }),
-        { scroll: false },
-      ),
+      router.push(healthViewHref(OPS_HEALTH_HREF, { ...view, sort, page }), {
+        scroll: false,
+      }),
     );
   }
 
   return (
     <DataTableShell
-      toolbar={
-        <div className="flex items-center gap-2">
-          <label htmlFor={`${ids}-sort`} className="text-caption text-neutral-fg2">
-            {t("sortLabel")}
-          </label>
-          <select
-            id={`${ids}-sort`}
-            className="min-h-11 rounded-sm border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong"
-            value={sort}
-            disabled={pending}
-            onChange={(e) => go({ sort: e.target.value as OpsTenantSort })}
-          >
-            {OPS_TENANT_SORTS.map((value) => (
-              <option key={value} value={value}>
-                {t(`sort.${value}`)}
-              </option>
-            ))}
-          </select>
-        </div>
-      }
       footer={
         <PaginationBar
           page={data.page}
           pageSize={data.pageSize}
           totalItems={data.total}
-          onPageChange={(page) => go({ page })}
+          onPageChange={go}
           labels={labels}
         />
       }
     >
       {data.items.length === 0 ? (
-        <p className="p-4 text-body text-neutral-fg3">{t("empty")}</p>
+        <p className="p-4 text-dense text-neutral-fg3">
+          {t("empty")}
+        </p>
       ) : (
         <DataTableScrollRegion>
-          <Table aria-label={t("tableLabel")} aria-busy={pending || undefined}>
+          <Table
+            aria-label={t("tableLabel")}
+            aria-busy={pending || undefined}
+            className={denseTable}
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>{t("tenant")}</TableHead>
@@ -128,28 +111,32 @@ export function TenantTable({
             <TableBody>
               {data.items.map((row) => (
                 <TableRow key={row.tenantId}>
-                  <TableCell className="min-w-44">
-                    <span className="block font-semibold text-neutral-fg1">
-                      {row.name}
-                    </span>
-                    <span className="block font-mono text-caption text-neutral-fg3">
-                      {row.tenantId}
-                    </span>
-                    <Link
-                      href={opsAuditHref(row.tenantId)}
-                      aria-label={tAudit("openFor", { name: row.name })}
-                      className="inline-flex min-h-11 items-center rounded-sm text-caption text-brand-foreground outline-hidden focus-ring hover:underline"
-                    >
-                      {tAudit("open")}
-                    </Link>
+                  <TableCell className="min-w-52">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <span className="block truncate font-semibold text-neutral-fg1">
+                          {row.name}
+                        </span>
+                        <span className="block font-mono text-caption text-neutral-fg3">
+                          {row.tenantId}
+                        </span>
+                      </div>
+                      <Link
+                        href={opsAuditHref(row.tenantId)}
+                        aria-label={tAudit("openFor", { name: row.name })}
+                        className={cn(denseLink, "shrink-0 px-1 text-caption")}
+                      >
+                        {tAudit("open")}
+                      </Link>
+                    </div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     {keyLabel(`tenancy.plan.${row.plan}`)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-right">
                     {formatCount(row.runs, locale)}
                   </TableCell>
-                  <TableCell className="text-right whitespace-nowrap tabular-nums">
+                  <TableCell className="text-right whitespace-nowrap">
                     {t("creditsValue", {
                       used: formatCount(row.creditsUsedMtd, locale),
                       pool: formatCount(row.creditsUsedMtd + row.creditsAvailable, locale),
@@ -158,31 +145,37 @@ export function TenantTable({
                       {formatPercent(row.quotaUsedPct, locale)}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right whitespace-nowrap tabular-nums">
+                  <TableCell className="text-right whitespace-nowrap">
                     {formatUsd(row.mtdUsd, locale)}
                     <span className="block text-caption text-neutral-fg3">
                       {formatIdr(row.mtdIdr)}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right whitespace-nowrap tabular-nums">
+                  <TableCell className="text-right whitespace-nowrap">
                     {formatUsd(row.budgetUsd, locale)}
                   </TableCell>
-                  <TableCell className="text-right whitespace-nowrap tabular-nums">
+                  <TableCell className="text-right whitespace-nowrap">
                     {formatUsd(row.costPerRunUsd, locale)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-right">
                     {formatPercent(row.finalCompliance, locale)}
                   </TableCell>
                   <TableCell
                     className={
                       row.safetyEvents > 0
-                        ? "text-right font-semibold text-status-danger-fg tabular-nums"
-                        : "text-right tabular-nums"
+                        ? "text-right font-semibold text-status-danger-fg"
+                        : "text-right"
                     }
                   >
-                    {formatCount(row.safetyEvents, locale)}
+                    {row.safetyEvents > 0 ? (
+                      <span className="inline-flex h-6 items-center rounded-full bg-status-danger-bg px-2.5">
+                        {formatCount(row.safetyEvents, locale)}
+                      </span>
+                    ) : (
+                      formatCount(row.safetyEvents, locale)
+                    )}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap tabular-nums">
+                  <TableCell className="whitespace-nowrap">
                     {row.lastActivityAt
                       ? formatDateTime(row.lastActivityAt, locale)
                       : "-"}
@@ -194,5 +187,41 @@ export function TenantTable({
         </DataTableScrollRegion>
       )}
     </DataTableShell>
+  );
+}
+
+/** Sort pill of the per-shop table; lives in the section header. */
+export function TenantSort({
+  view,
+  sort,
+}: {
+  view: HealthHrefInput;
+  sort: OpsTenantSort;
+}) {
+  const t = useTranslations("ops.tenants");
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  return (
+    <FilterSelect
+      label={t("sortLabel")}
+      value={sort}
+      disabled={pending}
+      onChange={(value) =>
+        startTransition(() =>
+          router.push(
+            healthViewHref(OPS_HEALTH_HREF, {
+              ...view,
+              sort: value as OpsTenantSort,
+              page: 1,
+            }),
+            { scroll: false },
+          ),
+        )
+      }
+      options={OPS_TENANT_SORTS.map((value) => ({
+        value,
+        label: t("sortValue", { sort: t(`sort.${value}`) }),
+      }))}
+    />
   );
 }

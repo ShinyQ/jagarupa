@@ -55,9 +55,9 @@ export function ScheduleCard({ schedule }: { schedule: EvalSchedule }) {
 
   return (
     <Card>
-      <div className="p-4">
+      <div className="p-4 md:p-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-subtitle font-semibold text-neutral-fg1">
+          <h2 className="text-subtitle text-neutral-fg1">
             {t("schedule.title")}
           </h2>
           <Badge appearance="tint" color={current.paused ? "warning" : "success"} dot>
@@ -66,9 +66,11 @@ export function ScheduleCard({ schedule }: { schedule: EvalSchedule }) {
         </div>
         <dl className="mt-3 flex flex-col divide-y divide-neutral-stroke2">
           {rows.map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-3 py-1.5">
-              <dt className="text-body text-neutral-fg2">{label}</dt>
-              <dd className="font-mono text-body text-neutral-fg1">{value}</dd>
+            <div key={label} className="flex min-h-9 items-center justify-between gap-3 py-1.5">
+              <dt className="text-dense text-neutral-fg2">{label}</dt>
+              <dd className="min-w-0 truncate text-right font-mono text-[13px] leading-5 text-neutral-fg1">
+                {value}
+              </dd>
             </div>
           ))}
         </dl>
@@ -80,7 +82,7 @@ export function ScheduleCard({ schedule }: { schedule: EvalSchedule }) {
         <Button
           type="button"
           variant="outline"
-          className="mt-3 min-h-11 w-full"
+          className="mt-3 w-full"
           disabled={pending}
           onClick={toggle}
         >

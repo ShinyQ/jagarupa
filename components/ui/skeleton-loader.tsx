@@ -8,7 +8,7 @@ function SkeletonLine({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("h-3.5 skeleton-shimmer rounded-sm", className)}
+      className={cn("h-3.5 shimmer rounded-full bg-neutral-bg4", className)}
       {...props}
     />
   );
@@ -21,7 +21,7 @@ function SkeletonCircle({
   return (
     <div
       className={cn(
-        "size-10 shrink-0 skeleton-shimmer rounded-full",
+        "size-10 shrink-0 shimmer rounded-full bg-neutral-bg4",
         className,
       )}
       {...props}

@@ -21,6 +21,7 @@ import type {
 import { TERMINAL_EVENT_TYPES } from "@/lib/actions/runs/runs.types";
 import { useRunEvents } from "@/lib/hooks/use-run-events";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export type KitRunOutcome = {
   state: TerminalData["state"];
@@ -138,20 +139,24 @@ export function KitProgress({
       : tRoot("brandkit.progress.prepare");
 
   return (
-    <Card className="p-4">
+    <Card className="p-4 md:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-body font-semibold text-neutral-fg1" role="status" aria-live="polite">
+        <p className="text-subtitle text-neutral-fg1" role="status" aria-live="polite">
           {stepText}
         </p>
-        {streamLabel ? <span className="text-caption text-neutral-fg3">{streamLabel}</span> : null}
+        {streamLabel ? (
+          <span className="inline-flex h-6 items-center rounded-full bg-neutral-bg3 px-2.5 text-caption font-semibold text-neutral-fg2">
+            {streamLabel}
+          </span>
+        ) : null}
       </div>
       <ProgressBar
-        className="mt-2"
+        className="mt-3"
         value={typeof percent === "number" ? percent : Math.max(0, currentIndex) * 14}
         max={100}
         aria-label={stepText}
       />
-      <ol className="mt-3 grid gap-1 sm:grid-cols-2">
+      <ol className="mt-4 grid gap-x-4 gap-y-2 sm:grid-cols-2">
         {KIT_PROGRESS_STEPS.map((step, index) => {
           const done = currentIndex > index;
           const active = currentIndex === index;
@@ -160,16 +165,17 @@ export function KitProgress({
             <li
               key={step}
               className={cn(
-                "flex items-center gap-2 text-caption",
+                "flex min-h-6 items-center gap-2 text-body",
                 done ? "text-neutral-fg1" : active ? "font-semibold text-neutral-fg1" : "text-neutral-fg3",
               )}
             >
               <Icon
                 aria-hidden
-                strokeWidth={1.5}
+                strokeWidth={ICON_STROKE}
                 className={cn(
-                  "size-4 shrink-0",
+                  "size-[18px] shrink-0",
                   done && "text-status-success-fg",
+                  !done && !active && "text-neutral-fg3",
                   active && "animate-spin text-brand-foreground motion-reduce:animate-none",
                 )}
               />

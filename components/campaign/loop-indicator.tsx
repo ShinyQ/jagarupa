@@ -24,8 +24,8 @@ export function LoopIndicator({
           <span
             key={i}
             className={cn(
-              "h-1.5 w-5 rounded-[1px] border",
-              i < current ? "border-primary bg-primary" : "border-neutral-stroke1 bg-neutral-bg3",
+              "h-1.5 w-6 rounded-full",
+              i < current ? "bg-primary" : "bg-neutral-bg4",
             )}
           />
         ))}

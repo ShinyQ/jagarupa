@@ -5,7 +5,12 @@ import * as React from "react";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
+/*
+  JagaRupa split button: clay primary action plus a chevron that opens a flat
+  menu (surface + 1px strong line, no shadow). 44px tall, 12px radius.
+*/
 export type SplitButtonProps = {
   children: React.ReactNode;
   menuItems: { label: string; onClick: () => void; disabled?: boolean }[];
@@ -39,7 +44,7 @@ export function SplitButton({
         type="button"
         disabled={disabled}
         onClick={onClick}
-        className="inline-flex h-8 items-center gap-1.5 rounded-l-sm bg-primary px-3 text-body font-semibold text-primary-foreground focus-ring transition-colors duration-100 ease-fluent hover:bg-primary-hover active:bg-primary-pressed disabled:pointer-events-none disabled:bg-neutral-bg3 disabled:text-neutral-fg3/70 [&_svg]:size-4 [&_svg]:stroke-[1.5]"
+        className="inline-flex h-11 items-center gap-2 rounded-l-md bg-primary px-4 text-body font-semibold text-primary-foreground focus-ring transition-colors duration-150 ease-jr hover:bg-primary-hover active:bg-primary-pressed disabled:pointer-events-none disabled:bg-neutral-bg3 disabled:text-neutral-fg3/70 [&_svg]:size-[18px] [&_svg]:stroke-[1.75]"
       >
         {children}
       </button>
@@ -47,13 +52,13 @@ export function SplitButton({
         type="button"
         disabled={disabled}
         onClick={() => setOpen(!open)}
-        className="inline-flex h-8 items-center rounded-r-sm border-l border-primary-foreground/30 bg-primary px-1.5 text-primary-foreground focus-ring transition-colors duration-100 ease-fluent hover:bg-primary-hover active:bg-primary-pressed disabled:pointer-events-none disabled:bg-neutral-bg3 disabled:text-neutral-fg3/70"
+        className="inline-flex h-11 min-w-11 items-center justify-center rounded-r-md border-l border-primary-foreground/30 bg-primary px-2 text-primary-foreground focus-ring transition-colors duration-150 ease-jr hover:bg-primary-hover active:bg-primary-pressed disabled:pointer-events-none disabled:bg-neutral-bg3 disabled:text-neutral-fg3/70"
         aria-label="More options"
       >
-        <ChevronDown className="size-4" strokeWidth={1.5} />
+        <ChevronDown className="size-[18px]" strokeWidth={ICON_STROKE} />
       </button>
       {open ? (
-        <div className="absolute top-full right-0 z-50 mt-1 min-w-32 overflow-hidden rounded-md border border-border-strong bg-popover p-1 text-popover-foreground duration-150 animate-in fade-in-0">
+        <div className="absolute top-full right-0 z-50 mt-1 min-w-40 overflow-hidden rounded-md border border-border-strong bg-popover p-1 text-popover-foreground duration-150 ease-jr animate-in fade-in-0">
           {menuItems.map((item, i) => (
             <button
               key={i}
@@ -63,7 +68,7 @@ export function SplitButton({
                 item.onClick();
                 setOpen(false);
               }}
-              className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-body text-neutral-fg1 transition-colors duration-100 hover:bg-subtle-hover active:bg-subtle-pressed disabled:pointer-events-none disabled:text-neutral-fg3/70"
+              className="flex min-h-11 w-full items-center gap-2 rounded-sm px-3 text-body text-neutral-fg1 focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover active:bg-subtle-pressed disabled:pointer-events-none disabled:text-neutral-fg3/70"
             >
               {item.label}
             </button>

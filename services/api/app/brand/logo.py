@@ -1,5 +1,7 @@
 """Logo cleanup in code (research R3, constitution VI: the logo is never regenerated nor sent to an
-image model). Reuses the 003 rembg segmenter, checks quality, trims, pads and renders variants."""
+image model). Reuses the 003 rembg segmenter, checks quality, trims, pads and renders variants.
+A logo that already carries real transparency keeps its own alpha (no segmentation), so open
+marks such as a ring badge stay open instead of becoming a filled disc."""
 
 from __future__ import annotations
 
@@ -23,6 +25,7 @@ class LogoResult:
     rgba: Image.Image | None
     quality: dict[str, Any]
     tips: list[str] = field(default_factory=list)
+    segmented: bool = True
 
 
 def _largest_component_share(binary: np.ndarray) -> float:
@@ -50,6 +53,17 @@ def _skew_degrees(binary: np.ndarray) -> float:
     return min(angle, 90 - angle)
 
 
+def source_alpha(image: Image.Image, rules: dict[str, Any]) -> np.ndarray | None:
+    """The image's own alpha when enough of it is transparent to be a deliberate cut-out."""
+    if image.mode not in ("RGBA", "LA", "PA") and "transparency" not in image.info:
+        return None
+    alpha = np.asarray(image.convert("RGBA").getchannel("A"), dtype=np.uint8)
+    threshold = int(rules.get("alphaThreshold", 128))
+    if float((alpha < threshold).mean()) < float(rules.get("sourceAlphaMinTransparent", 0.02)):
+        return None
+    return alpha
+
+
 async def clean(
     image: Image.Image,
     segmenter: Any,
@@ -58,9 +72,13 @@ async def clean(
     screenshot: bool = False,
     clutter: bool = False,
 ) -> LogoResult:
+    own_alpha = source_alpha(image, rules)
     rgb = image.convert("RGB")
-    mask = await segmenter.mask(rgb)
-    alpha = np.asarray(mask.convert("L"), dtype=np.uint8)
+    if own_alpha is not None:
+        alpha = own_alpha
+    else:
+        mask = await segmenter.mask(rgb)
+        alpha = np.asarray(mask.convert("L"), dtype=np.uint8)
     binary = alpha >= int(rules.get("alphaThreshold", 128))
     fg_ratio = float(binary.mean())
     tips: list[str] = []
@@ -71,7 +89,9 @@ async def clean(
             "shortEdgePx": 0,
             "foregroundRatio": 0.0,
         }
-        return LogoResult(rgba=None, quality=quality, tips=quality["tipIds"])
+        return LogoResult(
+            rgba=None, quality=quality, tips=quality["tipIds"], segmented=own_alpha is None
+        )
 
     small = Image.fromarray((binary * 255).astype(np.uint8)).resize(
         (max(1, rgb.width // 4), max(1, rgb.height // 4)), Image.Resampling.NEAREST
@@ -82,8 +102,12 @@ async def clean(
 
     ys, xs = np.nonzero(binary)
     box = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
-    rgba = rgb.copy()
-    rgba.putalpha(Image.fromarray(np.where(binary, alpha, 0).astype(np.uint8)))
+    if own_alpha is not None:
+        # Keep the logo's own anti-aliased edges and colours.
+        rgba = image.convert("RGBA")
+    else:
+        rgba = rgb.copy()
+        rgba.putalpha(Image.fromarray(np.where(binary, alpha, 0).astype(np.uint8)))
     trimmed = rgba.crop(box)
     short_edge = min(trimmed.size)
 
@@ -111,7 +135,7 @@ async def clean(
         "shortEdgePx": int(short_edge),
         "foregroundRatio": round(fg_ratio, 4),
     }
-    return LogoResult(rgba=square, quality=quality, tips=tips)
+    return LogoResult(rgba=square, quality=quality, tips=tips, segmented=own_alpha is None)
 
 
 def _png(img: Image.Image) -> bytes:

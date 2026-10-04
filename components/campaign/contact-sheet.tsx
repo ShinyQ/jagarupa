@@ -27,6 +27,7 @@ import { ReasonChips } from "./reason-chips";
 import { ReplayBadge } from "./replay-badge";
 import type { CandidateModel } from "./run-model";
 import { useCampaignText } from "./use-campaign-text";
+import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 function useSecondsLeft(expiresAt: string | null, active: boolean): number | null {
   const [now, setNow] = useState(() => Date.now());
@@ -133,9 +134,12 @@ export function ContactSheet({
   }
 
   return (
-    <section aria-label={t("sheetLabel")} className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4">
+    <section
+      aria-label={t("sheetLabel")}
+      className="@container flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-3 sm:p-4"
+    >
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="min-w-0 flex-1 text-subtitle font-semibold text-neutral-fg1">{t("title")}</h2>
+        <h2 className="min-w-0 flex-1 text-title3 text-neutral-fg1">{t("title")}</h2>
         {replay ? <ReplayBadge /> : null}
       </div>
       {replay ? (
@@ -148,13 +152,13 @@ export function ContactSheet({
       ) : null}
       {awaiting && secondsLeft !== null ? (
         <p className="inline-flex items-center gap-1 text-caption text-neutral-fg2" role="timer" aria-live="off">
-          <Clock aria-hidden strokeWidth={1.5} className="size-3.5" />
+          <Clock aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
           {secondsLeft > 0 ? t("expires", { time: mmss(secondsLeft) }) : t("expired")}
         </p>
       ) : null}
       {awaiting ? <p className="text-caption text-neutral-fg3">{t("autoPickNote")}</p> : null}
 
-      <ul className="grid grid-cols-2 gap-2">
+      <ul className="grid grid-cols-1 gap-4 @sm:grid-cols-2 @3xl:grid-cols-3">
         {candidates.map((c) => {
           const isPicked = picked === c.candidateId;
           const count = chips[c.candidateId]?.length ?? 0;
@@ -164,22 +168,30 @@ export function ContactSheet({
                 type="button"
                 onClick={() => setOpenId(c.candidateId)}
                 aria-label={t("open", { n: c.index + 1 })}
-                className={cn(
-                  "flex w-full flex-col gap-1 rounded-md border p-1 text-left outline-hidden focus-ring transition-colors duration-150 ease-fluent motion-reduce:transition-none",
-                  isPicked ? "border-2 border-primary" : "border-neutral-stroke2 hover:border-border-strong",
-                )}
+                className="group flex w-full flex-col gap-2 rounded-lg text-left outline-hidden focus-ring"
               >
-                <CandidateImage runId={runId} candidateId={c.candidateId} alt={label(c)} layout="grid" />
-                <span className="flex items-center gap-1 px-1 pb-0.5 text-caption">
+                <CandidateImage
+                  runId={runId}
+                  candidateId={c.candidateId}
+                  alt={label(c)}
+                  layout="grid"
+                  className={cn(
+                    "transition-[outline-color] duration-150 ease-jr motion-reduce:transition-none",
+                    isPicked
+                      ? "outline-[3px] outline-offset-2 outline-primary"
+                      : "outline-[3px] outline-offset-2 outline-transparent group-hover:outline-neutral-stroke1",
+                  )}
+                />
+                <span className="flex min-h-6 items-center gap-1.5 px-0.5 text-body">
                   <span className="font-semibold text-neutral-fg1">{t("candidate", { n: c.index + 1 })}</span>
-                  <span className="truncate text-neutral-fg3">{presetLabel(c.presetId)}</span>
+                  <span className="truncate text-caption text-neutral-fg3">{presetLabel(c.presetId)}</span>
                   {isPicked ? (
-                    <span className="ml-auto inline-flex items-center gap-0.5 font-semibold text-brand-foreground">
-                      <Check aria-hidden strokeWidth={2} className="size-3.5" />
+                    <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-subtle px-2 py-0.5 text-caption font-semibold text-brand-subtle-foreground">
+                      <Check aria-hidden strokeWidth={ICON_STROKE_BOLD} className="size-3.5" />
                       {t("picked")}
                     </span>
                   ) : count > 0 ? (
-                    <span className="ml-auto font-mono text-neutral-fg3">{`+${count}`}</span>
+                    <span className="ml-auto font-mono text-caption text-neutral-fg3">{`+${count}`}</span>
                   ) : null}
                 </span>
               </button>
@@ -189,7 +201,7 @@ export function ContactSheet({
       </ul>
 
       {canSaveChips && chipItems().length > 0 ? (
-        <Button type="button" variant="outline" className="min-h-11 self-start" disabled={saving || savedChips} onClick={saveChips}>
+        <Button type="button" variant="secondary" className="self-start" disabled={saving || savedChips} onClick={saveChips}>
           {savedChips ? t("chipsSaved") : t("chipsSave")}
         </Button>
       ) : null}
@@ -197,10 +209,10 @@ export function ContactSheet({
 
       <Dialog open={open !== null} onOpenChange={(value) => !value && setOpenId(null)}>
         {open ? (
-          <DialogContent className="flex h-[100dvh] max-h-none w-full max-w-none flex-col gap-3 rounded-none p-4 sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-2xl sm:rounded-lg sm:p-6">
+          <DialogContent className="flex h-[100dvh] max-h-none w-full max-w-none flex-col gap-3 rounded-none p-4 sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-2xl sm:rounded-2xl sm:p-6">
             <DialogTitle>
               {t("candidate", { n: open.index + 1 })}
-              <span className="ml-2 text-body font-normal text-neutral-fg2">{presetLabel(open.presetId)}</span>
+              <span className="ml-2 font-sans text-body font-normal text-neutral-fg2">{presetLabel(open.presetId)}</span>
             </DialogTitle>
             <DialogDescription className="sr-only">{label(open)}</DialogDescription>
             <CandidateImage
@@ -228,7 +240,7 @@ export function ContactSheet({
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11 min-w-11"
+                size="icon"
                 disabled={openIndex <= 0}
                 onClick={() => setOpenId(candidates[openIndex - 1]?.candidateId ?? null)}
                 aria-label={t("previous")}
@@ -238,7 +250,7 @@ export function ContactSheet({
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11 min-w-11"
+                size="icon"
                 disabled={openIndex >= candidates.length - 1}
                 onClick={() => setOpenId(candidates[openIndex + 1]?.candidateId ?? null)}
                 aria-label={t("next")}
@@ -249,7 +261,7 @@ export function ContactSheet({
                 <Button
                   type="button"
                   size="lg"
-                  className="ml-auto min-h-11"
+                  className="ml-auto"
                   disabled={picking}
                   onClick={() => pick(open.candidateId)}
                 >

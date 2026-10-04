@@ -5,23 +5,24 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /*
-  Alert uses the Fluent MessageBar look (status tint, 4px radius). Prefer
+  Alert uses the JagaRupa MessageBar look (status tint fill, status line,
+  12px radius, a leading svg drawn as a 28px tinted circle). Prefer
   `MessageBar` for new code; Alert keeps the shadcn composition API.
 */
 const alertVariants = cva(
-  "relative w-full rounded-sm border px-3 py-2.5 text-body text-neutral-fg1 [&>svg]:absolute [&>svg]:top-3 [&>svg]:left-3 [&>svg]:size-4 [&>svg]:stroke-[1.5] [&>svg~*]:pl-6",
+  "relative w-full rounded-md border px-3 py-3 text-body text-neutral-fg1 [&>svg]:absolute [&>svg]:top-2.5 [&>svg]:left-3 [&>svg]:size-7 [&>svg]:rounded-full [&>svg]:bg-current/15 [&>svg]:p-1.5 [&>svg]:stroke-[1.75] [&>svg~*]:pl-10",
   {
     variants: {
       variant: {
         default:
-          "border-neutral-stroke2 bg-neutral-bg3 [&>svg]:text-neutral-fg3",
+          "border-neutral-stroke2 bg-neutral-bg3 [&>svg]:text-neutral-fg2",
         destructive:
-          "border-status-danger-border bg-status-danger-bg [&>svg]:text-status-danger-fg",
+          "border-status-danger-border bg-status-danger-bg [&>svg]:text-status-danger-fg [&_h5]:text-status-danger-fg",
         success:
-          "border-status-success-border bg-status-success-bg [&>svg]:text-status-success-fg",
+          "border-status-success-border bg-status-success-bg [&>svg]:text-status-success-fg [&_h5]:text-status-success-fg",
         warning:
-          "border-status-warning-border bg-status-warning-bg [&>svg]:text-status-warning-fg",
-        info: "border-status-info-border bg-status-info-bg [&>svg]:text-brand-foreground",
+          "border-status-warning-border bg-status-warning-bg [&>svg]:text-status-warning-fg [&_h5]:text-status-warning-fg",
+        info: "border-status-info-border bg-status-info-bg [&>svg]:text-status-info-fg [&_h5]:text-status-info-fg",
       },
     },
     defaultVariants: {

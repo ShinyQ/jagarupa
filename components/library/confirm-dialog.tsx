@@ -40,7 +40,9 @@ export default function ConfirmDialog({
           <AlertDialogDescription>{body}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="min-h-11">{cancelLabel}</AlertDialogCancel>
+          <AlertDialogCancel className="min-h-11">
+            {cancelLabel}
+          </AlertDialogCancel>
           <Button
             type="button"
             variant="destructive"

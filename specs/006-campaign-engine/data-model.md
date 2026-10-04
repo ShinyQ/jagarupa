@@ -37,7 +37,7 @@ State: 001 run states. Campaign sub-state for the UI is derived from events (no 
 | `references` | array | `{assetId, role: product_cutout, style, store, prop, previous_candidate, cutoutId?}` in send order |
 | `path` | enum | `edit_mask`, `edit_refs`, `generate`, `none` (non-generative channels) |
 | `generationId` | string | 005 `g-...` |
-| `composite` | CompositeRecord | `{cutoutId, box: [x,y,w,h], scale, featherPx, coreErodePx, shadowSource: model, code, none, colorMatch: {method: reinhard_edge, ringPx, deltaECap, applied}, rawGenerationId}`; null when no product |
+| `composite` | CompositeRecord | `{cutoutId, box: [x,y,w,h], scale, featherPx, coreErodePx, shadowSource: model, code, none, colorMatch: {method: reinhard_edge, ringPx, deltaECap, applied}, rawGenerationId, placementSource?: planned, detected, detectScore?, erasedPx?}`; `box` is the tight product box of the trimmed cutout and may leave the frame when the engine drew the product at an edge (research R6); null when no product |
 | `workingRef` | string | Blob path of the composited candidate |
 | `safety` | enum | `pass`, `needs_review`, `blocked` (from 005) |
 | `verdicts` | array | GuardianVerdict v1 per stage |

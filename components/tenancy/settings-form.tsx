@@ -2,13 +2,11 @@
 
 import { useId, useState, useTransition } from "react";
 
+import { Languages } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
-
-import { ChevronRight, ImageIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import { MessageBar } from "@/components/ui/message-bar";
 import type { ActionErrorPayload } from "@/lib/actions/action-result";
 import { updateTenantSettings } from "@/lib/actions/tenancy/settings.actions";
@@ -18,12 +16,13 @@ import type {
 } from "@/lib/actions/tenancy/tenancy.types";
 import { localizeError } from "@/lib/i18n/error-message";
 import { LOCALES } from "@/lib/i18n/locale";
-import { ENGINE_SETTINGS_HREF } from "@/lib/nav/seller-menu";
+import { cn } from "@/lib/utils";
 
 /**
- * Tenant settings (US6). Demo sessions see the form with a view-only notice;
- * a save attempt is refused with `DEMO_READ_ONLY` by the web tier. Image
- * engine settings have a single home on /app/settings/engines (005).
+ * Shop language (US6) as an inline section of the Account "Shop" group, with
+ * its own save action. Demo sessions see the form with a view-only caption;
+ * a save is refused with `DEMO_READ_ONLY` by the web tier. Image engines have
+ * their own page (/app/settings/engines, 005).
  */
 export function SettingsForm({
   settings,
@@ -44,6 +43,7 @@ export function SettingsForm({
   const [saved, setSaved] = useState(false);
   const [pending, startTransition] = useTransition();
   const locked = !canEdit && !demo;
+  const dirty = locale !== settings.locale;
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -59,100 +59,93 @@ export function SettingsForm({
     });
   }
 
+  const note = locked ? t("noPermission") : demo ? t("demoNotice") : null;
+
   return (
-    <div className="flex flex-col gap-4">
-      <Card interactive className="p-0">
-        <Link
-          href={ENGINE_SETTINGS_HREF}
-          className="flex min-h-14 items-center gap-3 rounded-lg px-4 py-3 outline-hidden focus-ring"
-        >
-          <ImageIcon
-            aria-hidden
-            strokeWidth={1.5}
-            className="size-5 shrink-0 text-brand-foreground"
-          />
-          <span className="min-w-0 flex-1">
-            <span className="block text-body font-semibold text-neutral-fg1">
-              {t("enginesLink")}
+    <form onSubmit={submit} className="flex flex-col gap-3 px-4 py-3">
+      <fieldset>
+        <legend className="w-full">
+          <span className="flex items-center gap-3">
+            <span
+              aria-hidden
+              className="flex size-9 shrink-0 items-center justify-center rounded-md bg-neutral-bg3 text-neutral-fg1"
+            >
+              <Languages strokeWidth={ICON_STROKE} className="size-[18px]" />
             </span>
-            <span className="block text-caption text-neutral-fg3">
-              {t("enginesHint")}
+            <span className="min-w-0 flex-1">
+              <span className="block text-body font-semibold text-neutral-fg1">
+                {t("locale")}
+              </span>
+              <span className="block text-caption text-neutral-fg3">
+                {t("localeHint")}
+              </span>
             </span>
           </span>
-          <ChevronRight
-            aria-hidden
-            strokeWidth={1.5}
-            className="size-4 shrink-0 text-neutral-fg3"
-          />
-        </Link>
-      </Card>
+        </legend>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:pl-12">
+          {LOCALES.map((option) => {
+            const id = `${ids}-locale-${option}`;
+            const checked = locale === option;
+            return (
+              <label
+                key={option}
+                htmlFor={id}
+                className={cn(
+                  "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border px-3 text-body text-neutral-fg1 transition-colors duration-150 ease-jr motion-reduce:transition-none",
+                  checked
+                    ? "border-primary bg-brand-subtle"
+                    : "border-neutral-stroke2 hover:bg-subtle-hover",
+                  (locked || pending) && "cursor-default",
+                )}
+              >
+                <input
+                  id={id}
+                  type="radio"
+                  name={`${ids}-locale`}
+                  value={option}
+                  className="size-5 shrink-0 accent-primary focus-ring"
+                  checked={checked}
+                  disabled={locked || pending}
+                  onChange={() => {
+                    setSaved(false);
+                    setLocale(option);
+                  }}
+                />
+                <span lang={option} className="min-w-0 font-semibold">
+                  {tLang(option)}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
 
-      <Card className="p-4 sm:p-5">
-        {demo ? (
-          <MessageBar intent="info" className="mb-4">
-            {t("demoNotice")}
-          </MessageBar>
+      {error ? (
+        <MessageBar intent="error" layout="multiline" className="sm:ml-12">
+          {localizeError(te, error)}
+        </MessageBar>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 sm:pl-12">
+        <p
+          role="status"
+          className={cn(
+            "min-w-0 flex-1 text-caption",
+            saved ? "text-status-success-fg" : "text-neutral-fg3",
+          )}
+        >
+          {saved ? t("saved") : note}
+        </p>
+        {!locked ? (
+          <Button
+            type="submit"
+            variant={dirty ? "primary" : "outline"}
+            disabled={pending}
+          >
+            {pending ? tc("saving") : tc("save")}
+          </Button>
         ) : null}
-        {locked ? (
-          <MessageBar intent="info" className="mb-4">
-            {t("noPermission")}
-          </MessageBar>
-        ) : null}
-        <form onSubmit={submit} className="flex flex-col gap-5">
-          <fieldset className="flex flex-col gap-1">
-            <legend className="text-body font-semibold text-neutral-fg1">
-              {t("locale")}
-            </legend>
-            <p className="text-caption text-neutral-fg3">{t("localeHint")}</p>
-            <div className="mt-1 flex flex-col">
-              {LOCALES.map((option) => {
-                const id = `${ids}-locale-${option}`;
-                return (
-                  <label
-                    key={option}
-                    htmlFor={id}
-                    className="flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-1 text-body text-neutral-fg1 hover:bg-subtle-hover"
-                  >
-                    <input
-                      id={id}
-                      type="radio"
-                      name={`${ids}-locale`}
-                      value={option}
-                      className="size-5 accent-primary focus-ring"
-                      checked={locale === option}
-                      disabled={locked || pending}
-                      onChange={() => {
-                        setSaved(false);
-                        setLocale(option);
-                      }}
-                    />
-                    <span lang={option}>{tLang(option)}</span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-
-          {error ? (
-            <MessageBar intent="error" layout="multiline">
-              {localizeError(te, error)}
-            </MessageBar>
-          ) : null}
-          {saved ? <MessageBar intent="success">{t("saved")}</MessageBar> : null}
-
-          {!locked ? (
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              disabled={pending}
-              className="min-h-11 w-full sm:w-auto sm:self-start"
-            >
-              {pending ? tc("saving") : tc("save")}
-            </Button>
-          ) : null}
-        </form>
-      </Card>
-    </div>
+      </div>
+    </form>
   );
 }

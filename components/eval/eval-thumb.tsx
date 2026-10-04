@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ImageIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Short-lived read link image (never cached by next/image); falls back to a neutral tile. */
 export function EvalThumb({
@@ -24,7 +25,7 @@ export function EvalThumb({
   return (
     <div
       className={cn(
-        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-md border border-neutral-stroke2 bg-neutral-bg3",
+        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-neutral-bg3",
         className,
       )}
     >
@@ -40,7 +41,7 @@ export function EvalThumb({
         />
       ) : (
         <span role="img" aria-label={fallbackLabel} className="text-neutral-fg3">
-          <ImageIcon aria-hidden strokeWidth={1.5} className="size-5" />
+          <ImageIcon aria-hidden strokeWidth={ICON_STROKE} className="size-5" />
         </span>
       )}
     </div>

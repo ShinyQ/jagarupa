@@ -52,7 +52,7 @@ test("brand and flat surface tokens still resolve", async ({ page }) => {
   const probe = await page.evaluate(() => {
     const el = document.createElement("div");
     el.className =
-      "bg-appbar-bg border border-neutral-stroke2 rounded-lg text-caption";
+      "bg-card border border-neutral-stroke2 rounded-lg text-caption";
     document.body.appendChild(el);
     const style = getComputedStyle(el);
     const result = {

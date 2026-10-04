@@ -1,11 +1,8 @@
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
-
-import { ArrowLeft } from "lucide-react";
 
 import { RecordDetail } from "@/components/audit/record-detail";
 import { PageContainer } from "@/components/layout/page-container";
-import { PageHeader } from "@/components/layout/page-header";
+import { OpsPageHeader } from "@/components/ops/ops-page-header";
 import { ErrorState } from "@/components/ui/error-state";
 import { MessageBar } from "@/components/ui/message-bar";
 import {
@@ -43,20 +40,11 @@ export default async function OpsAuditRecordPage({
   const record = validTenant ? await getOpsAuditRecord(tenantId, recordId) : null;
 
   return (
-    <PageContainer size="lg">
-      <div className="pt-3">
-        <Link
-          href={opsAuditHref(validTenant ? tenantId : null)}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
-        >
-          <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
-          {t("ops.backToList")}
-        </Link>
-      </div>
-      <PageHeader
+    <PageContainer size="full">
+      <OpsPageHeader
+        back={{ href: opsAuditHref(validTenant ? tenantId : null), label: t("ops.backToList") }}
         title={t("recordTitle")}
         description={validTenant ? tOps("currentTenant", { tenant: tenantId }) : undefined}
-        className="pt-1 md:pt-1"
       />
       <div className="flex flex-col gap-4">
         <MessageBar intent="info">{tOps("readOnly")}</MessageBar>

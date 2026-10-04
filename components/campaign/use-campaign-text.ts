@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { hasArgs } from "@/lib/i18n/message-args";
 import type { EventParams } from "@/lib/types/campaign";
 
 type Translator = ReturnType<typeof useTranslations>;
@@ -16,9 +17,13 @@ function isMessage(t: Translator, key: string): boolean {
   }
 }
 
-function firstKey(t: Translator, keys: Array<string | undefined>): string | null {
+function firstKey(
+  t: Translator,
+  keys: Array<string | undefined>,
+  params?: Record<string, unknown>,
+): string | null {
   for (const key of keys) {
-    if (key && isMessage(t, key)) return key;
+    if (key && isMessage(t, key) && hasArgs(String(t.raw(key)), params)) return key;
   }
   return null;
 }
@@ -64,7 +69,7 @@ export function useCampaignText() {
   function findingNote(ruleId: string, messageKey?: string, params?: EventParams): string {
     // Unknown rule ids and message keys (for example from new rules packs) use the generic note.
     const byRule = FINDING_ID.test(ruleId) ? `findings.${ruleId}` : undefined;
-    const key = firstKey(t, [messageKey, byRule]) ?? "findings.generic";
+    const key = firstKey(t, [messageKey, byRule], params) ?? "findings.generic";
     try {
       return t(key, scalarParams(params));
     } catch {
@@ -73,7 +78,7 @@ export function useCampaignText() {
   }
 
   function messageFor(messageKey: string | undefined, params: EventParams | undefined, fallbackKey: string): string {
-    if (messageKey && isMessage(t, messageKey)) {
+    if (messageKey && isMessage(t, messageKey) && hasArgs(String(t.raw(messageKey)), params)) {
       try {
         return t(messageKey, scalarParams(params));
       } catch {

@@ -1,18 +1,28 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, JetBrains_Mono, Onest } from "next/font/google";
 import { cookies } from "next/headers";
 
 import { APP_CONFIG } from "@/lib/config/constants";
 
 import "./globals.css";
 
-// UI text uses the Fluent system stack (Segoe UI Variable first), so only the
-// mono fallback is loaded.
-const geistMono = Geist_Mono({
+// JagaRupa design language (spec 017): Onest for UI text, Bricolage Grotesque
+// for titles and KPI numbers, JetBrains Mono for IDs and traces.
+const onest = Onest({
   subsets: ["latin"],
-  variable: "--font-geist-mono",
+  variable: "--font-onest",
+  display: "swap",
+});
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
@@ -52,7 +62,7 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body
-        className={`${geistMono.variable} min-h-screen font-sans antialiased`}
+        className={`${onest.variable} ${bricolage.variable} ${jetbrainsMono.variable} min-h-screen font-sans antialiased`}
         suppressHydrationWarning
       >
         {/* No global Toaster or TooltipProvider: the seller surface does not use

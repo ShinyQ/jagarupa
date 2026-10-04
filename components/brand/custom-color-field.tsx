@@ -30,7 +30,7 @@ export function CustomColorField({
           aria-label={t("customPicker")}
           value={valid ? value.toLowerCase() : "#000000"}
           onChange={(e) => onChange(e.target.value.toUpperCase())}
-          className="h-11 w-14 shrink-0 cursor-pointer rounded-sm border border-neutral-stroke1 bg-card p-1 focus-ring"
+          className="h-11 w-14 shrink-0 cursor-pointer rounded-md border border-neutral-stroke1 bg-card p-1 focus-ring"
         />
         <Input
           id={`${id}-hex`}

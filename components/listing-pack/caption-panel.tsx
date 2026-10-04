@@ -31,10 +31,10 @@ function CaptionBlock({ caption }: { caption: PackCaption }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-neutral-stroke2 p-3" lang={caption.lang}>
+    <div className="flex flex-col gap-2 rounded-md bg-neutral-bg3 p-3" lang={caption.lang}>
       <div className="flex items-center gap-2">
         <h3 className="min-w-0 flex-1 text-caption font-semibold text-neutral-fg2">{t(`lang.${caption.lang}`)}</h3>
-        <Button type="button" variant="outline" className="min-h-11 md:min-h-8" onClick={copy}>
+        <Button type="button" variant="outline" size="sm" className="min-h-11 md:min-h-9" onClick={copy}>
           {copied ? <Check aria-hidden className="text-status-success-fg" /> : <Copy aria-hidden />}
           {t("copy")}
         </Button>
@@ -52,7 +52,7 @@ export function CaptionPanel({ captions }: { captions: PackCaption[] }) {
   const t = useTranslations("listingPack.captions");
   return (
     <section aria-labelledby="pack-captions" className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4">
-      <h2 id="pack-captions" className="text-subtitle font-semibold text-neutral-fg1">
+      <h2 id="pack-captions" className="text-title3 text-neutral-fg1">
         {t("title")}
       </h2>
       {captions.length === 0 ? (

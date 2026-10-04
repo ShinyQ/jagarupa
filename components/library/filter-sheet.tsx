@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 
-import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 
 import { SlidersHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 
-import { Button } from "@/components/ui/button";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import { activeFilterCount, type LibraryFilters } from "@/lib/library/filters";
+import { cn } from "@/lib/utils";
 
 export type ProductOption = { id: string; name: string };
 
@@ -31,22 +32,35 @@ export function FilterSheet({
 
   return (
     <>
-      <Button
+      <button
         type="button"
-        variant="outline"
-        className="min-h-11"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-label={
+          active > 0
+            ? `${t("filter.open")}, ${t("filter.active", { count: active })}`
+            : undefined
+        }
+        className={cn(
+          "inline-flex h-11 shrink-0 items-center gap-2 rounded-full border pr-3 pl-4 text-body outline-hidden focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none",
+          active > 0
+            ? "border-transparent bg-brand-subtle font-semibold text-brand-subtle-foreground"
+            : "border-neutral-stroke2 bg-card text-neutral-fg1 hover:bg-subtle-hover active:bg-subtle-pressed",
+        )}
       >
-        <SlidersHorizontal aria-hidden />
+        <SlidersHorizontal
+          aria-hidden
+          strokeWidth={ICON_STROKE}
+          className="size-4 shrink-0"
+        />
         {t("filter.open")}
         {active > 0 ? (
-          <span className="rounded-sm bg-brand-subtle px-1.5 text-caption text-brand-subtle-foreground tabular-nums">
-            {t("filter.active", { count: active })}
+          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-caption leading-none font-semibold text-primary-foreground tabular-nums">
+            {active}
           </span>
         ) : null}
-      </Button>
+      </button>
       {open ? (
         <FilterDrawer
           filters={filters}

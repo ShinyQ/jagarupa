@@ -27,29 +27,42 @@
     "nav": {
       "label": "Main navigation",
       "home": "Home",
-      "runs": "Runs",
+      "runs": "History",
       "account": "Account",
       "library": "Library",
       "brand": "Brand",
       "studio": "Create promo",
-      "campaigns": "Campaigns"
+      "campaigns": "Campaigns",
+      "create": "Create",
+      "accountMenu": "Account menu",
+      "openAccount": "Open account menu",
+      "shop": "Shop",
+      "settings": "Settings"
+    },
+    "shell": {
+      "opsTag": "OPS",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu"
     },
     "notFound": {
       "code": "Error 404",
       "title": "Page not found",
       "body": "The page you are looking for may have moved or never existed.",
-      "home": "Go home"
+      "home": "Go home",
+      "panel": "Wrong turn. Your shop is right where you left it."
     },
     "error": {
       "title": "Something went wrong",
       "body": "We could not load this page. Please try again.",
       "reference": "Reference: {id}",
-      "home": "Go home"
+      "home": "Go home",
+      "panel": "A hiccup on our side. Your saved work is still here."
     },
     "offline": {
       "title": "You are offline",
       "body": "This page could not load. Check your internet connection, then try again.",
-      "retry": "Reload"
+      "retry": "Reload",
+      "panel": "No signal for now. Photos you already saved stay safe."
     },
     "palette": {
       "open": "Open command palette",
@@ -64,8 +77,9 @@
       "switchLanguage": "Switch language to {language}",
       "close": "Close",
       "resultsLabel": "Results",
-      "engines": "Image engines"
-    }
+      "engines": "Image modes"
+    },
+    "exampleTag": "Example"
   },
   "auth": {
     "login": {
@@ -74,7 +88,7 @@
       "microsoft": "Sign in with Microsoft",
       "microsoftUnavailable": "Sign in with Microsoft is not available in this environment.",
       "demo": "Sign in as demo",
-      "demoHint": "Try it with the sample shop of Bu Sari. In demo mode you can look around and run a self-test, but you cannot change settings.",
+      "demoHint": "Look around Bu Sari's sample shop. In demo mode you can explore and run a system check, but settings stay locked.",
       "or": "or",
       "signingIn": "Signing in...",
       "processingNotice": "Your data is processed in Microsoft Azure data centers that may be outside Indonesia. Library photos are stored in Indonesia, analyzed by AI services in the United States (East US 2 and East US), and their descriptions are stored in a search service in Sweden (Sweden Central).",
@@ -82,7 +96,25 @@
       "email": "Email",
       "password": "Password",
       "passwordSubmit": "Sign in",
-      "passwordHint": "For accounts prepared by the JagaRupa team only. There is no sign-up here."
+      "passwordHint": "For accounts prepared by the JagaRupa team only. There is no sign-up here.",
+      "heading": "Sign in",
+      "panel": {
+        "headline": "Your product photos, ready to sell.",
+        "body": "JagaRupa turns your real product photos into Shopee and WhatsApp packs, checked against BPOM, halal and marketplace rules before you share them.",
+        "proofLabel": "What you get",
+        "proofPixels": "Real product, pixel-locked",
+        "proofRules": "Rules checked",
+        "proofShare": "Share to WhatsApp",
+        "examplesLabel": "Example results from the demo shop",
+        "examples": {
+          "shopee": "Shopee main photo",
+          "whatsapp": "WhatsApp Status",
+          "instagram": "Instagram feed",
+          "shopeeAlt": "Example: Bu Sari spicy chips pouch on a kitchen counter",
+          "whatsappAlt": "Example: Bu Sari sambal jar next to rice and tempeh",
+          "instagramAlt": "Example: a jar of Bu Sari nastar on a lace tablecloth with ketupat"
+        }
+      }
     },
     "loginErrors": {
       "generic": "Sign-in failed. Please try again.",
@@ -105,18 +137,90 @@
       "signedInAs": "You are signed in as {email}",
       "tryOther": "Sign out and use another account",
       "suspendedTitle": "Your shop is suspended",
-      "suspendedBody": "Access to this shop has been paused by the JagaRupa team."
+      "suspendedBody": "Access to this shop has been paused by the JagaRupa team.",
+      "panel": "JagaRupa is for registered sellers.",
+      "panelSuspended": "This shop is taking a break."
     }
   },
   "seller": {
     "home": {
       "title": "Home",
       "greeting": "Hi, {name}",
-      "recentRuns": "Recent runs",
+      "recentRuns": "Recent results",
       "viewAll": "View all",
-      "emptyRunsTitle": "No runs yet",
-      "emptyRunsBody": "Start a self-test above to see how JagaRupa works.",
-      "runsError": "Runs could not be loaded."
+      "runsError": "Your recent promos could not load.",
+      "creditsLabel": "Credits",
+      "heldLabel": "Held for promos in progress",
+      "continueTitle": "Continue",
+      "continueAction": "Open",
+      "checklistTitle": "Get started",
+      "checklistStep": "Step {n} of {total}",
+      "checklist": {
+        "photos": {
+          "title": "Upload product photos",
+          "body": "Use the photos you already have."
+        },
+        "brand": {
+          "title": "Set up your brand kit",
+          "body": "Colors, logo and tone in a few taps."
+        },
+        "promo": {
+          "title": "Make your first promo",
+          "body": "Pick a product and the occasion."
+        }
+      },
+      "shopLabel": "Shop",
+      "checklistProgress": "{done} of {total} done",
+      "checklistDone": "Done",
+      "strip": {
+        "promos": "Latest promos",
+        "products": "Your products",
+        "promoAlt": "Promo image",
+        "mixed": "Your promos and products"
+      },
+      "score": {
+        "label": "Brand score",
+        "none": "Not yet",
+        "loading": "Loading brand score...",
+        "outOf": "out of 100"
+      },
+      "moment": {
+        "eyebrow": "Next moment",
+        "daysLeft": "{count, plural, one {day to go} other {days to go}}",
+        "today": "Today",
+        "make": "Make it",
+        "allMoments": "All moments",
+        "productAlt": "Photo of {name}",
+        "loading": "Loading the next moment..."
+      },
+      "recent": {
+        "emptyTitle": "Your promos will show up here",
+        "emptyBody": "Pick a product and a moment, and JagaRupa makes the photos and captions.",
+        "emptyAction": "Make your first promo",
+        "verdict": {
+          "passed": "Ready to share",
+          "review": "Check first",
+          "blocked": "Stopped",
+          "approved": "Approved"
+        }
+      },
+      "summary": {
+        "title": "This month",
+        "viewDetail": "View details",
+        "brandScore": "Brand score",
+        "scoreHint": "{passed} of {total} passed the brand check",
+        "noScore": "Make a promo to get a score",
+        "scoreError": "Could not load the score",
+        "promos": "Promos made",
+        "promosHint": "Finished this month",
+        "creditsUsed": "Credits used",
+        "creditsHint": "Spent this month",
+        "loading": "Loading brand score..."
+      },
+      "systemCheck": {
+        "title": "Check the system",
+        "body": "A quick test to see that everything works."
+      }
     },
     "account": {
       "title": "Account",
@@ -134,14 +238,27 @@
       "preferences": "Preferences on this device",
       "settingsLink": "Shop settings",
       "settingsHint": "Default shop language",
-      "enginesLink": "Image engines",
-      "enginesHint": "Choose and try your shop's image engines",
+      "enginesLink": "Image modes",
+      "enginesHint": "Choose how your shop's images get made",
       "rulesLink": "Rules we check",
       "rulesHint": "The promotion rules checked for your shop",
       "auditLink": "Audit history",
-      "auditHint": "Proof of checks and approval for every asset",
+      "auditHint": "Proof that every image was checked and approved",
       "healthLink": "Brand health",
-      "healthHint": "Compliance, cost and eval results for your shop"
+      "healthHint": "How your promos score, what they cost and what you saved",
+      "role": "Role",
+      "roles": {
+        "owner": "Owner"
+      },
+      "groups": {
+        "shop": "Shop",
+        "trust": "Checks and proof",
+        "ops": "More tools"
+      },
+      "subtitle": "Your profile, shop settings and proof of checks.",
+      "planCredits": "Plan and credits",
+      "held": "Held",
+      "creditsHint": "Each image uses a few credits. You see the cost before you create."
     },
     "shell": {
       "loadErrorTitle": "Your shop could not be loaded",
@@ -149,27 +266,27 @@
     }
   },
   "runs": {
-    "title": "Runs",
-    "description": "Every run started in your shop.",
-    "emptyTitle": "No runs yet",
-    "emptyBody": "Runs you start will show up here.",
-    "loadError": "Runs could not be loaded.",
+    "title": "History",
+    "description": "Every promo you made, plus other shop activity.",
+    "emptyTitle": "Nothing here yet",
+    "emptyBody": "Promos and other things you start show up here.",
+    "loadError": "History could not be loaded.",
     "startedAt": "Created {time}",
     "open": "Open {kind} details",
     "state": {
       "queued": "Queued",
-      "running": "Running",
+      "running": "In progress",
       "succeeded": "Done",
-      "failed": "Failed",
-      "blocked": "Blocked",
+      "failed": "Didn't finish",
+      "blocked": "Stopped",
       "cancelled": "Cancelled"
     },
     "kind": {
-      "self_test": "Self-test",
-      "unknown": "Run",
-      "library_ingest": "Library processing",
+      "self_test": "System check",
+      "unknown": "Activity",
+      "library_ingest": "New photos",
       "brand_kit": "Brand kit",
-      "image_probe": "Image engine test",
+      "image_probe": "Image mode test",
       "campaign": "Promo",
       "campaign_replay": "Promo replay"
     },
@@ -177,8 +294,8 @@
       "tick": "Step {n} of {total}"
     },
     "launcher": {
-      "title": "Start a self-test",
-      "description": "A self-test checks that JagaRupa works end to end. It uses 1 credit.",
+      "title": "Check that everything works",
+      "description": "A quick test run to make sure JagaRupa works for your shop. It uses 1 credit.",
       "duration": "Duration",
       "seconds": "{count} seconds",
       "minutes": "{count} minutes",
@@ -186,37 +303,178 @@
       "notePlaceholder": "For example: test before uploading products",
       "start": "Start self-test",
       "starting": "Starting...",
-      "noPermission": "You cannot start runs yet."
+      "noPermission": "You can't start a test yet."
     },
     "detail": {
-      "title": "Run details",
-      "back": "All runs",
-      "runId": "Run ID",
-      "eventCount": "{count, plural, one {# event} other {# events}}",
-      "lastSeq": "Last sequence #{seq}",
-      "cancel": "Cancel run",
-      "cancelling": "Cancelling...",
+      "title": "Details",
+      "back": "History",
+      "runId": "Reference",
+      "eventCount": "{count, plural, one {# step} other {# steps}}",
+      "lastSeq": "Last update #{seq}",
+      "cancel": "Stop it",
+      "cancelling": "Stopping...",
       "live": "Connected",
       "reconnecting": "Reconnecting...",
       "closed": "Updates finished",
-      "timeline": "Run history",
-      "noEvents": "No events yet. Hang on a moment.",
+      "timeline": "Every step",
+      "noEvents": "Nothing yet. Hang on a moment.",
       "waitingQuota": "Waiting for a turn",
       "waitingPosition": "Position {position} in the queue",
-      "creditsSummary": "Credits: {reserved} reserved, {actual} used, {refunded} refunded",
+      "creditsSummary": "Credits: {reserved} held, {actual} used, {refunded} back",
       "progressFallback": "Working on it",
-      "notFound": "This run was not found in your shop.",
-      "loadError": "Run details could not be loaded."
+      "notFound": "We couldn't find this in your shop.",
+      "loadError": "The details could not load.",
+      "openStudio": "Open in Studio",
+      "verdict": {
+        "succeeded": {
+          "title": "All done",
+          "body": "Every step finished."
+        },
+        "blocked": {
+          "title": "Stopped by a safety check",
+          "body": "Nothing was published. The steps below show why."
+        },
+        "failed": {
+          "title": "This didn't finish",
+          "body": "The steps below show what happened."
+        },
+        "cancelled": {
+          "title": "Cancelled",
+          "body": "This was stopped before it finished."
+        }
+      },
+      "copyId": "Copy reference {id}",
+      "copied": "Reference copied",
+      "summary": "Summary",
+      "showAll": "{count, plural, one {Show # step} other {Show all # steps}}",
+      "facts": {
+        "occasion": "Occasion",
+        "channels": "Channels",
+        "credits": "Credits used",
+        "started": "Started"
+      },
+      "verdictPromo": {
+        "passed": {
+          "title": "Ready to share",
+          "body": "Every check passed."
+        },
+        "review": {
+          "title": "Check before you share",
+          "body": "Some checks need your eye. Open it in Studio to see which."
+        },
+        "blocked": {
+          "title": "Stopped by the rules",
+          "body": "Nothing was published. Open it in Studio to see why."
+        },
+        "approved": {
+          "title": "Approved",
+          "body": "You checked and approved this promo. Its files are in your Campaigns library."
+        }
+      }
     },
     "events": {
-      "accepted": "Run accepted, estimated {credits, plural, one {# credit} other {# credits}}",
-      "started": "Run started",
+      "accepted": "Got it, about {credits, plural, one {# credit} other {# credits}}",
+      "started": "Started",
       "waitingQuota": "Waiting for a turn, position {position} in the queue",
-      "blocked": "Blocked by safety check {stage}",
+      "blocked": "Stopped by the {stage} safety check",
       "succeeded": "Run finished",
-      "failed": "Run failed",
-      "cancelled": "Run cancelled",
+      "failed": "Didn't finish",
+      "cancelled": "Stopped",
       "brandSectionReady": "{section} section ready"
+    },
+    "filter": {
+      "label": "Filter by status",
+      "all": "All"
+    },
+    "done": {
+      "self_test": "System check",
+      "library_ingest": "Photos ready",
+      "brand_kit": "Brand kit made",
+      "image_probe": "Image mode tested"
+    },
+    "systemTag": "Shop activity",
+    "verdict": {
+      "passed": "Passed",
+      "review": "Needs a look",
+      "blocked": "Blocked",
+      "approved": "Approved"
+    },
+    "segment": {
+      "label": "Show",
+      "promos": "Promos",
+      "all": "All activity"
+    },
+    "empty": {
+      "promosTitle": "No promos yet",
+      "promosBody": "Promos you make show up here with their photo and check result.",
+      "promosBodyOther": "Only shop activity so far. Your first promo will show up here with its photo and check result.",
+      "promosCta": "Create promo"
+    },
+    "table": {
+      "name": "Name",
+      "occasion": "Occasion",
+      "channels": "Channels",
+      "result": "Result",
+      "credits": "Credits",
+      "date": "Date",
+      "none": "-",
+      "noOccasion": "No occasion"
+    },
+    "phases": {
+      "heading": "What happened",
+      "total": "Took {duration}",
+      "durationHours": "{h} h {m} min",
+      "durationMinutes": "{m} min {s} s",
+      "durationSeconds": "{s} s",
+      "status": {
+        "done": "done",
+        "active": "In progress",
+        "pending": "up next",
+        "stopped": "stopped"
+      },
+      "prepare": {
+        "title": "Preparing",
+        "hint": "Reading your brief, brand and rules",
+        "hintSystem": "Getting things ready"
+      },
+      "images": {
+        "title": "Making images",
+        "hint": "Creating image options",
+        "count": "{count, plural, one {# option made} other {# options made}}"
+      },
+      "pick": {
+        "title": "Your pick",
+        "hint": "Waiting for you to pick an image",
+        "auto": "Picked for you",
+        "manual": "You picked your favorite"
+      },
+      "check": {
+        "title": "Polishing and checking",
+        "hint": "Refining the image and checking it against the rules",
+        "count": "{count, plural, one {# check} other {# checks}}"
+      },
+      "compose": {
+        "title": "Writing and composing",
+        "hint": "Caption, channel sizes and a final check",
+        "count": "{count, plural, one {# channel image ready} other {# channel images ready}}"
+      },
+      "work": {
+        "self_test": "Running the checks",
+        "library_ingest": "Getting your photos ready",
+        "brand_kit": "Making your brand kit",
+        "image_probe": "Trying the image mode",
+        "campaign": "Working",
+        "campaign_replay": "Working",
+        "unknown": "Working",
+        "hint": "Working on it",
+        "photos": "{count, plural, one {# photo ready} other {# photos ready}}",
+        "sections": "{count, plural, one {# section ready} other {# sections ready}}"
+      },
+      "done": {
+        "title": "Done",
+        "pending": "Finishes when every step is done",
+        "credits": "{count, plural, =0 {No credits used.} one {# credit used.} other {# credits used.}}"
+      }
     }
   },
   "library": {
@@ -245,7 +503,7 @@
     "hiddenThumb": "Image hidden",
     "noThumb": "No image yet",
     "errorHint": "Go back to the library and try again.",
-    "limits": "{active} of {max} photos used. {ingested} of {maxIngest} photos processed in the last 30 days.",
+    "limits": "{active} of {max} photos in your library. {ingested} of {maxIngest} uploads used in the last 30 days.",
     "demoNotice": "Demo mode: you can upload, edit tags, set consent and manage products. Deleting photos is not available.",
     "category": {
       "product": "Product",
@@ -269,12 +527,12 @@
     },
     "status": {
       "uploaded": "Uploaded",
-      "processing": "Processing",
+      "processing": "Getting ready",
       "ready": "Ready",
       "needs_review": "Needs review",
       "duplicate": "Duplicate",
       "quarantined": "Hidden",
-      "failed": "Processing failed",
+      "failed": "Not ready, try again",
       "deleted": "Deleted"
     },
     "badge": {
@@ -285,7 +543,7 @@
     "cutout": {
       "title": "Product cutout",
       "alt": "Product cutout of {name}",
-      "description": "Your product's original pixels on a transparent background, used later when composing content.",
+      "description": "Your real product on a clear background, ready to place in new promos.",
       "none": "This photo is not a product or packaging, so no cutout was made.",
       "ratio": "The product fills {percent}% of the photo",
       "reasonsTitle": "What to check",
@@ -301,7 +559,7 @@
         "multiple_objects": "There are several separate objects in the photo.",
         "touches_edge": "The product touches the edge of the photo.",
         "holes": "The cutout has holes.",
-        "segmenter_error": "The automatic cutter could not process this photo."
+        "segmenter_error": "We couldn't cut the product out of this photo."
       }
     },
     "consent": {
@@ -326,7 +584,7 @@
       }
     },
     "notice": {
-      "title": "About photo processing",
+      "title": "Where your photos go",
       "short": "Your original photos are stored in Indonesia. For analysis, photos are processed by AI services in the United States, and their descriptions are stored in a search service in Sweden. Photos showing people need their consent.",
       "more": "Read more",
       "full": "Original photos, working copies and product cutouts are stored in the Microsoft Azure Indonesia Central data center. Photo pixels are sent to Microsoft Azure AI services in East US 2 (content safety, descriptions and text) and East US (image similarity), and the results come back. Derived descriptions and search vectors (no photos, links or personal data) are stored in a search service in Sweden Central. JagaRupa never recognizes faces or identities of people in photos."
@@ -341,7 +599,13 @@
       "title": "Your library is empty",
       "body": "Upload 3 to 20 photos from your phone gallery: products from several angles, packaging, your logo and your store. Everyday photos are fine, JagaRupa sorts them for you.",
       "example": "Example: 5 photos of a chili sauce bottle from the front and side, 1 logo, 1 photo of your store front.",
-      "action": "Add photos"
+      "action": "Add photos",
+      "tipsTitle": "Tips for good photos",
+      "tips": {
+        "angles": "Shoot each product from the front, side and back.",
+        "light": "Use daylight near a window. No flash needed.",
+        "brand": "Add your logo and a photo of your shop front."
+      }
     },
     "filter": {
       "open": "Filter",
@@ -356,7 +620,7 @@
       "peopleYes": "With people",
       "peopleNo": "Without people",
       "consent": "Consent",
-      "status": "Processing status",
+      "status": "Status",
       "duplicates": "Show duplicates",
       "any": "Any",
       "apply": "Apply",
@@ -400,12 +664,31 @@
         "uploading": "Sending...",
         "uploaded": "Sent",
         "upload_failed": "Failed to send",
-        "processing": "Processing...",
+        "processing": "Getting ready...",
         "processed": "Done"
       },
       "retakeTitle": "Retake",
       "retakeDescription": "Take one new photo. It is linked to the old one, and if it scores higher you can replace the old photo.",
-      "retakeOld": "Old photo"
+      "retakeOld": "Old photo",
+      "backToStudio": "Back to your promo",
+      "examples": {
+        "title": "Photos that work",
+        "body": "Everyday phone photos are fine. A few things help a lot.",
+        "bodyOwn": "Like these from your library. Everyday phone photos are fine.",
+        "doTitle": "Do",
+        "dontTitle": "Avoid",
+        "do": {
+          "sharp": "Sharp, in focus",
+          "light": "Bright daylight",
+          "frame": "Whole product in frame"
+        },
+        "dont": {
+          "blurry": "Blurry or shaky",
+          "dark": "Too dark"
+        },
+        "photoAlt": "Good example: {name}",
+        "photoAltPlain": "Good example from your library"
+      }
     },
     "retake": {
       "checking": "Comparing with the old photo...",
@@ -421,18 +704,18 @@
       "demoKeep": "Demo mode: both photos are kept because deleting is not available."
     },
     "timeline": {
-      "title": "Library processing",
+      "title": "Getting your photos ready",
       "counter": "{processed} of {total} done",
       "live": "Connected",
       "reconnecting": "Reconnecting...",
       "closed": "Updates finished",
-      "waiting": "Waiting to be processed...",
-      "done": "All photos are processed.",
-      "partial": "Done. Some photos failed to process; you can process them again.",
-      "stopped": "Processing stopped. Unfinished photos can be processed again.",
-      "reprocess": "Process again",
-      "reprocessing": "Processing again...",
-      "openRun": "View run details",
+      "waiting": "Waiting for a turn...",
+      "done": "All photos are ready.",
+      "partial": "Done. A few photos didn't go through; you can try them again.",
+      "stopped": "Stopped. Unfinished photos can be tried again.",
+      "reprocess": "Try again",
+      "reprocessing": "Trying again...",
+      "openRun": "See details",
       "quarantined": "This photo is hidden because it did not pass the content safety check.",
       "duplicateOf": "Matches an existing photo and is kept as a duplicate.",
       "brandKitStarted": "You have enough product photos, so your brand kit is being made now. Free.",
@@ -482,15 +765,15 @@
       },
       "retakeOf": "Retake of",
       "openOriginal": "Open the old photo",
-      "history": "Processing history",
-      "processedAt": "Processed",
-      "runLink": "Run {index}",
+      "history": "Photo history",
+      "processedAt": "Ready on",
+      "runLink": "Check {index}",
       "failure": "Failed at step {step}.",
       "userEdited": "Edited by you",
       "aiSuggested": "Automatic suggestion",
       "edit": "Edit details",
       "editTitle": "Edit photo details",
-      "editDescription": "Your changes are never overwritten by automatic processing.",
+      "editDescription": "Automatic updates never overwrite your changes.",
       "fieldCategory": "Category",
       "fieldProductName": "Product name",
       "fieldVariant": "Variant",
@@ -507,20 +790,21 @@
       "deleteConfirm": "Delete permanently",
       "deleting": "Deleting...",
       "deleteDemo": "Demo mode cannot delete photos.",
-      "reprocess": "Process again",
-      "reprocessHint": "This photo failed to process. Try processing it again.",
-      "reprocessStarted": "Processing started again.",
-      "recategorizeHint": "The category is now a product. Process again to create the product cutout.",
+      "reprocess": "Try again",
+      "reprocessHint": "We couldn't read this photo. Try again.",
+      "reprocessStarted": "Trying again now.",
+      "recategorizeHint": "This is now a product. Try again to make its cutout.",
       "safetyTitle": "Needs a check first",
       "safetyBody": "The content safety check flagged this photo. It can be used after you confirm its content is appropriate.",
       "safetyConfirm": "The content is fine, use this photo",
       "safetyConfirmed": "Photo confirmed.",
       "quarantinedTitle": "Photo hidden",
       "quarantinedBody": "This photo did not pass the content safety check, so it is not shown or used. It is deleted automatically within 30 days, or you can delete it now.",
-      "processingBody": "This photo is still processing. Reload in a moment.",
+      "processingBody": "This photo is still getting ready. Reload in a moment.",
       "notFound": "This photo was not found in your library.",
       "loadError": "Photo details could not be loaded.",
-      "readOnly": "Only the shop owner can change photos."
+      "readOnly": "Only the shop owner can change photos.",
+      "usePromo": "Use in promo"
     },
     "duplicates": {
       "title": "Duplicates",
@@ -578,7 +862,13 @@
       "saved": "Product saved.",
       "notFound": "This product was not found in your library.",
       "loadError": "The product could not be loaded.",
-      "open": "Open product {name}"
+      "open": "Open product {name}",
+      "seeAll": "See all products",
+      "total": "{count, plural, one {# product} other {# products}}",
+      "makePromo": "Make promo",
+      "makePromoFor": "Make a promo with {name}",
+      "addTitle": "Add a product",
+      "addHint": "Upload 3 or more photos of it"
     },
     "tip": {
       "RT-BLUR": {
@@ -625,7 +915,11 @@
         "title": "Label text hard to read",
         "body": "Shoot closer and straight at the label."
       }
-    }
+    },
+    "demoChip": "Demo library: deleting is off",
+    "addShort": "Add",
+    "limitsShort": "{active} of {max} photos",
+    "limitsLabel": "Library space used"
   },
   "tenancy": {
     "plan": {
@@ -889,7 +1183,9 @@
       "brandbookEn": "Download (English)",
       "brandbookLoading": "Preparing link...",
       "loadError": "The brand kit could not be loaded.",
-      "runsLeft": "{count, plural, one {# brand kit run} other {# brand kit runs}} left in 24 hours."
+      "runsLeft": "{count, plural, one {# brand kit try} other {# brand kit tries}} left in the next 24 hours.",
+      "more": "More actions",
+      "moreActions": "Other brand kit actions"
     },
     "reminder": {
       "expiring": "A halal certificate expires on {date}. Time to renew.",
@@ -922,7 +1218,7 @@
       "replaceDraft": "Replace my current draft with the new result",
       "replaceDraftHint": "You still have an unused draft. Tick this to replace it.",
       "runActive": "A brand kit is being made. Please wait until it finishes.",
-      "capReached": "You've used all brand kit runs for the last 24 hours. Please try again later.",
+      "capReached": "You've made the brand kit as often as allowed in 24 hours. Try again later.",
       "selected": "Selected",
       "loadError": "Photo suggestions could not be loaded."
     },
@@ -1174,7 +1470,7 @@
     "rules": {
       "title": "Scoring rules",
       "pass": "An image passes with a score of at least {pass} out of 100.",
-      "loops": "At most {loops} automatic fix rounds.",
+      "loops": "We fix each image automatically up to {loops} times.",
       "gates": "Must-pass checks",
       "gate": {
         "PROD_01": "Products look like the real photos",
@@ -1308,7 +1604,23 @@
       "paletteLabel": "Colors of version {version}",
       "viewing": "You are viewing version {version}.",
       "backToActive": "Back to the active version",
-      "loadError": "History could not be loaded."
+      "loadError": "History could not be loaded.",
+      "changes": {
+        "label": "What changed:",
+        "first": "First version of your kit.",
+        "none": "No visible changes from the version before.",
+        "restored": "Copied from version {version}."
+      },
+      "confirmedOn": "Confirmed on {date}"
+    },
+    "tabs": {
+      "label": "Brand sections",
+      "kit": "Kit",
+      "health": "Health"
+    },
+    "board": {
+      "fontsVoice": "Fonts and voice",
+      "voiceTraits": "Voice traits"
     }
   },
   "brandkit": {
@@ -1319,7 +1631,7 @@
       "photos": "Reading your product photo style",
       "synthesize": "Putting your brand kit together",
       "validate": "Checking rules and color contrast",
-      "render": "Rendering previews and the brand book"
+      "render": "Making previews and your brand book"
     },
     "tip": {
       "logo_front_light": "Shoot the logo straight on, in bright light",
@@ -1357,43 +1669,43 @@
     },
     "badgesLabel": "Capabilities: {badges}",
     "tooltip": {
-      "compositeInCode": "This engine does not edit your product photo. JagaRupa creates the background first, then places your real product photo on top, so the product stays exactly the same.",
-      "maiRegion": "Images for this engine are processed in a Microsoft data center in East US (United States).",
-      "open": "About the {engine} engine"
+      "compositeInCode": "This mode never edits your product photo. JagaRupa makes the background first, then places your real product photo on top, so the product stays exactly the same.",
+      "maiRegion": "Images in this mode are made in a Microsoft data center in East US (United States).",
+      "open": "About the {engine} mode"
     },
     "estimate": {
       "label": "Estimated cost",
       "approximate": "estimate",
-      "approximateHint": "This engine's cost is not fully measured yet, so the number is an estimate.",
+      "approximateHint": "This mode's cost is not fully measured yet, so the number is an estimate.",
       "loading": "Calculating cost...",
       "unavailable": "The cost cannot be calculated yet. Try again in a moment.",
       "credits": "{count, plural, one {# credit} other {# credits}}",
       "summary": "{idr} or {credits}"
     },
     "fallback": {
-      "label": "Switch engine automatically",
-      "hint": "If your chosen engine is busy, JagaRupa moves to another engine you allowed. The cost may differ a little.",
-      "switched": "Engine switched to {to} because {from} {reason}.",
+      "label": "Switch mode automatically",
+      "hint": "If your chosen mode is busy, JagaRupa moves to another mode you allowed. The cost may differ a little.",
+      "switched": "Switched to {to} because {from} {reason}.",
       "reason": {
         "throttled": "is busy",
         "unavailable": "is not available",
-        "capacity_zero": "has no quota yet"
+        "capacity_zero": "is not ready yet"
       },
       "newEstimate": "New estimated cost: {idr} or {credits}.",
-      "noEngine": "No image engine is available right now. Try again later or check the image engine settings."
+      "noEngine": "No image mode is available right now. Try again later or check your image mode settings."
     },
     "progress": {
       "rendering": "{engine} is creating the image..."
     },
     "waiting": {
-      "title": "The engine is busy",
-      "engine": "Waiting for a turn on the {engine} engine, position {position} in the queue"
+      "title": "It's busy right now",
+      "engine": "Waiting for a turn on {engine}, number {position} in line"
     },
     "safety": {
       "needs_review": "Needs review",
       "needs_reviewHint": "Check this image before you use or download it.",
       "pass": "Passed the safety check",
-      "not_required": "Engine built-in safety check",
+      "not_required": "Built-in safety check",
       "discarded": "Discarded by the safety check"
     },
     "generated": {
@@ -1405,7 +1717,7 @@
         "probe": "Test"
       },
       "partial": "Preview image {n} from {engine}",
-      "alt": "Image made by the {engine} engine",
+      "alt": "Image made in {engine} mode",
       "partialAlt": "Preview image {n}",
       "loadingImage": "Loading image...",
       "imageUnavailable": "Image no longer available",
@@ -1422,12 +1734,12 @@
         "portrait": "4:5 feed",
         "story": "9:16 Story"
       },
-      "open": "Try engine",
-      "openFor": "Try the {engine} engine",
+      "open": "Try it",
+      "openFor": "Try {engine} mode",
       "start": "Start test",
       "starting": "Starting...",
-      "title": "Try the {engine} engine",
-      "description": "Creates one sample image from a ready-made background, with no text and no people. Uses credits like a normal run.",
+      "title": "Try {engine} mode",
+      "description": "Makes one sample image on a ready-made background, with no text and no people. Uses credits like a normal promo.",
       "sceneLabel": "Background",
       "ratioLabel": "Size",
       "running": "Creating the sample image...",
@@ -1435,43 +1747,55 @@
       "cost": "Cost",
       "costValue": "{idr} ({credits})",
       "safety": "Safety check",
-      "viewRun": "View run details",
+      "viewRun": "See details",
       "close": "Close",
       "failed": "The test did not succeed.",
       "loadError": "Backgrounds could not be loaded.",
-      "noEngine": "Pick an available engine first."
+      "noEngine": "Pick an available mode first."
     },
     "settings": {
-      "title": "Image engines",
-      "description": "Choose which image engines your shop may use and the default one.",
-      "linkHint": "Default engine, allowed engines and automatic switching",
-      "defaultLabel": "Default engine",
-      "defaultHint": "Used automatically every time you create images. Must be an allowed engine that is available.",
-      "allowedLabel": "Allowed engines",
+      "title": "Image modes",
+      "description": "Choose which image modes your shop can use, and the default one.",
+      "linkHint": "Default mode, allowed modes and automatic switching",
+      "defaultLabel": "Default mode",
+      "defaultHint": "Used every time you make images. It must be an allowed mode that is available.",
+      "allowedLabel": "Allowed modes",
       "allowedHint": "Choose at least one.",
       "isDefault": "Default",
       "availability": {
         "available": "Available",
         "not_deployed": "Not set up yet",
-        "no_quota": "Out of quota for now"
+        "no_quota": "Too busy for now"
       },
       "parity": {
         "unmeasured": "Quality not measured yet"
       },
       "notice": {
-        "engine_default_unavailable": "Your default engine is not available right now, so the Standard engine is used for now. Pick another default if you like.",
-        "engine_allowed_unavailable": "Some engines you allowed are not available right now. They are skipped until they are available again."
+        "engine_default_unavailable": "Your default mode is not available right now, so Standard is used for now. Pick another default if you like.",
+        "engine_allowed_unavailable": "Some modes you allowed are not available right now. We skip them until they are back."
       },
-      "ownerOnly": "Only the shop owner can change image engines.",
-      "demoNotice": "Demo mode: engine settings are view only. You can still try engines.",
-      "saved": "Engine settings saved.",
-      "loadError": "Image engines could not be loaded.",
-      "tryTitle": "Try an engine",
-      "tryHint": "Pick an engine, then create one sample image to see the result and the cost."
+      "ownerOnly": "Only the shop owner can change image modes.",
+      "demoNotice": "Demo mode: these settings are view only. You can still try each mode.",
+      "saved": "Image mode settings saved.",
+      "loadError": "Image modes could not load.",
+      "tryTitle": "Try a mode",
+      "tryHint": "Pick a mode, then make one sample image to see the result and the cost.",
+      "costPill": "Up to {credits}",
+      "details": "Details for {engine}",
+      "capabilities": "What it can do",
+      "engineHint": {
+        "standar": "Balanced quality for most promos.",
+        "cepat": "Quicker results for drafts and tries.",
+        "gayaAlternatif": "A different look when you want variety.",
+        "editKonsisten": "Keeps your product the same across edits.",
+        "hemat": "Lower cost for simple images.",
+        "klasik": "The previous Standard mode.",
+        "eksperimental": "The newest mode, still being tested."
+      }
     },
     "picker": {
-      "label": "Image engine",
-      "hint": "Your shop's default engine is already picked. Change it for a different look or cost.",
+      "label": "Image mode",
+      "hint": "Your shop's default mode is already picked. Change it for a different look or cost.",
       "optionDescription": "{speed}. {badges}. {estimate}",
       "startBlocked": "Wait for the estimated cost to appear before starting."
     }
@@ -1493,8 +1817,8 @@
       "action": "Open Library"
     },
     "restore": {
-      "banner": "This brief is filled from an earlier run. Starting makes a new run with new credits.",
-      "notFound": "The earlier brief was not found, so the form starts fresh."
+      "banner": "We filled this from an earlier promo. Starting makes a new promo and uses new credits.",
+      "notFound": "We couldn't find the earlier brief, so you start fresh."
     },
     "required": "required",
     "optional": "optional",
@@ -1508,11 +1832,11 @@
       "display": "Logo and registration",
       "style": "Photo style",
       "languages": "Caption language",
-      "engine": "Image engine and cost"
+      "engine": "Image mode and cost"
     },
     "product": {
       "label": "Choose a product",
-      "hint": "One campaign per product.",
+      "hint": "One product per promo.",
       "ready": "Ready",
       "notReady": {
         "cutout_missing": "No cutout yet",
@@ -1521,12 +1845,21 @@
       },
       "notReadyHint": "This product works only for real photo channels until its cutout is ready.",
       "fixLink": "Fix in library",
-      "coverAlt": "Product photo of {name}"
+      "coverAlt": "Product photo of {name}",
+      "photoCount": "{count, plural, one {# photo} other {# photos}}",
+      "quality": {
+        "good": "Good photo",
+        "fair": "Okay photo",
+        "poor": "Needs a retake"
+      }
     },
     "goal": {
       "label": "Goal",
       "occasionLabel": "Occasion",
-      "occasionHint": "The occasion sets the mood only; it is not required."
+      "occasionHint": "The occasion sets the mood only; it is not required.",
+      "moreOccasions": "More occasions ({count})",
+      "fewerOccasions": "Fewer occasions",
+      "nextMomentHint": "Picked for your next moment, {name}. Change it anytime."
     },
     "goals": {
       "promo": "Promo",
@@ -1621,7 +1954,9 @@
       "tiktok_vertical": "TikTok (vertical)",
       "shopeefood_outlet_card": "ShopeeFood (outlet card)",
       "shopeefood_banner": "ShopeeFood (outlet banner)",
-      "grabfood_banner": "GrabFood (store banner)"
+      "grabfood_banner": "GrabFood (store banner)",
+      "more": "More places ({count})",
+      "fewer": "Fewer places"
     },
     "facts": {
       "label": "Product facts",
@@ -1694,18 +2029,18 @@
       "unavailable": "The cost could not be calculated, so Start is off for now.",
       "incomplete": "Choose a product and channels to see the cost.",
       "candidates": "{n, plural, one {# image option} other {# image options}}",
-      "loopCap": "Up to {cap} fix rounds",
+      "loopCap": "Fixed automatically up to {cap} times",
       "skipsGeneration": "Every channel uses the real photo, so no new image is created.",
       "nReason": {
         "default": "Normal number of options.",
-        "rate_budget": "Saving quota: {n, plural, one {# option} other {# options}} because the image engine is busy.",
-        "credits": "Saving quota: {n, plural, one {# option} other {# options}} so your credits are enough.",
-        "engine_capability": "Saving quota: {n, plural, one {# option} other {# options}} because of the image engine limits."
+        "rate_budget": "Making {n, plural, one {# option} other {# options}} for now because it's busy.",
+        "credits": "Making {n, plural, one {# option} other {# options}} so your credits are enough.",
+        "engine_capability": "Making {n, plural, one {# option} other {# options}}, the most this image mode allows."
       }
     },
-    "start": "Start",
-    "starting": "Starting...",
-    "startHint": "Credits for the maximum estimate are reserved; the rest comes back when it finishes.",
+    "start": "Create promo",
+    "starting": "Creating...",
+    "startHint": "We hold credits for the highest possible cost; whatever isn't used comes back when it's done.",
     "fixErrors": "Some fields are not quite right. Check the marked parts.",
     "noPermission": "You cannot start a promo yet.",
     "refusal": {
@@ -1726,7 +2061,7 @@
         "presetId": "Photo style",
         "languages": "Caption language",
         "keyMessage": "Key message",
-        "imageEngine": "Image engine",
+        "imageEngine": "Image mode",
         "brief": "Brief"
       },
       "fix": {
@@ -1737,17 +2072,17 @@
         "PRODUCT_NOT_ALLOWED": "Tip: choose just one product for this promo.",
         "REGULATED_DISPLAY_INVALID": "Tip: turn off {field} or add its details under Brand first.",
         "VALIDATION_ERROR": "Tip: check {field} again.",
-        "ENGINE_NOT_ALLOWED": "Tip: choose another image engine below.",
-        "ENGINE_UNAVAILABLE": "Tip: choose another image engine or try again shortly."
+        "ENGINE_NOT_ALLOWED": "Tip: choose another image mode below.",
+        "ENGINE_UNAVAILABLE": "Tip: choose another image mode or try again shortly."
       }
     },
     "run": {
       "title": "Your promo",
       "back": "Create a new promo",
-      "notFound": "This promo run was not found in your shop.",
-      "loadError": "The promo run could not load.",
-      "notCampaign": "This run is not a promo run.",
-      "openGeneric": "Open run details",
+      "notFound": "We couldn't find this promo in your shop.",
+      "loadError": "This promo could not load.",
+      "notCampaign": "This isn't a promo.",
+      "openGeneric": "Open details",
       "stepsTitle": "Steps",
       "imagePane": "Image",
       "imagePaneEmpty": "Images show up here once ready.",
@@ -1756,7 +2091,8 @@
       "cancelTitle": "Cancel this promo?",
       "cancelBody": "Running steps stop. Credits for steps that did not run come back to you.",
       "cancelConfirm": "Yes, cancel",
-      "cancelKeep": "Keep running"
+      "cancelKeep": "Keep going",
+      "allSteps": "See every step"
     },
     "styleRefs": {
       "title": "Style references",
@@ -1778,6 +2114,49 @@
       "openCampaign": "View campaign",
       "unavailable": "Image unavailable",
       "empty": "No style reference pinned yet."
+    },
+    "steps": {
+      "product": "Product",
+      "promo": "Promo",
+      "style": "Style",
+      "stepOf": "Step {current} of {total}",
+      "next": "Next",
+      "back": "Back",
+      "moreOptions": "More options",
+      "moreOptionsHint": "Product story, claims, logo, style references, caption language and image mode.",
+      "changedCount": "{count} set",
+      "newPhoto": "New photo",
+      "newPhotoHint": "Upload a product photo",
+      "usePlan": "Use the promo planner",
+      "usePlanHint": "Planning promos for several dates?",
+      "titles": {
+        "product": "Pick your product",
+        "promo": "Set up the promo",
+        "style": "Choose the look"
+      },
+      "errors": {
+        "product": "Pick a product first.",
+        "channels": "Pick at least one place to post."
+      },
+      "summary": {
+        "title": "Your promo",
+        "product": "Product",
+        "occasion": "Goal and occasion",
+        "channels": "Channels",
+        "style": "Style",
+        "credits": "Estimated cost",
+        "empty": "Not set yet",
+        "edit": "Edit {section}"
+      },
+      "needsAttention": "needs attention"
+    },
+    "moreActions": "More actions",
+    "preview": {
+      "title": "Live preview",
+      "hint": "A quick sketch of your photo in this style. The real promo images are made when you start.",
+      "noProduct": "Pick a product to see it here.",
+      "square": "Square post",
+      "ratioWhite": "{ratio}, white background"
     }
   },
   "timeline": {
@@ -1789,13 +2168,13 @@
     "closed": "Updates finished",
     "expired": "The step history has expired. Here is the result summary.",
     "notFound": "The step history was not found.",
-    "accepted": "Promo accepted, {credits, plural, one {# credit} other {# credits}} reserved",
+    "accepted": "Promo accepted, {credits, plural, one {# credit} other {# credits}} held",
     "queued": "Waiting for a slot, position {position}",
     "started": "Getting started",
-    "loop": "Round {n} of {cap}",
+    "loop": "Fix {n} of {cap}",
     "loopReason": {
       "guardian_regenerate": "Fixing because of: {rules}",
-      "content_filter_retry": "Recreated with a safer instruction"
+      "content_filter_retry": "Made again with safer wording"
     },
     "candidateReady": "Option {n} ready, {preset} style",
     "candidateFinal": "Final image ready, {preset} style",
@@ -1814,9 +2193,9 @@
     "finding": "{rule}: {note}",
     "copyReady": "Caption ready",
     "copyFlagged": "Caption ready, some phrases need your review",
-    "g3Notice": "One source was ignored for safety",
+    "g3Notice": "Something you added was skipped to keep it safe",
     "blocked": "Blocked by a safety check",
-    "degraded": "using the backup model",
+    "degraded": "using a stand-in",
     "duration": "{seconds} s",
     "succeeded": "Promo finished",
     "failed": "Promo failed",
@@ -1859,7 +2238,7 @@
         "started": "Creating images",
         "completed": "Images created",
         "skipped": "Image skipped for this channel",
-        "retrying": "Creating the image again with a safer instruction",
+        "retrying": "Making the image again with safer wording",
         "failed": "Could not create the image"
       },
       "composite": {
@@ -1946,7 +2325,7 @@
     "styleRefs": {
       "title": "Style references used",
       "none": "No style references from campaigns.",
-      "memoryOff": "Campaign style was turned off for this run.",
+      "memoryOff": "Campaign style was off for this promo.",
       "source": {
         "pinned": "Pinned by you",
         "memory": "From a previous campaign",
@@ -2014,7 +2393,7 @@
     "expires": "Time left to pick {time}",
     "expired": "Time to pick is up",
     "autoPickNote": "If you do not pick, JagaRupa uses the brand default style.",
-    "savingQuota": "Saving quota: {n, plural, one {# option} other {# options}}",
+    "savingQuota": "{n, plural, one {Just # option this time} other {Just # options this time}}",
     "chipsLabel": "Why? (optional)",
     "chipsDemo": "Reasons are not saved in demo mode.",
     "chipsSave": "Save reasons",
@@ -2066,9 +2445,9 @@
     },
     "outcomeHint": {
       "passed": "The image and caption are ready to use.",
-      "needs_review": "The fix round limit was reached or it was not checked automatically. This is the best image; review the findings below.",
+      "needs_review": "We tried to fix it, but a few things still need your eye. This is the best image; see what to check below.",
       "partial": "Some steps did not finish. The finished parts are saved.",
-      "none": "The run stopped before any image was made."
+      "none": "It stopped before any image was made."
     },
     "imageAlt": "Final promo image",
     "restore": "Remake from this brief",
@@ -2080,8 +2459,8 @@
     "costVsEstimate": "Estimate {estimate}, actual cost {actual}",
     "refundTitle": "Credits refunded",
     "refundBody": "{credits, plural, one {# credit is} other {# credits are}} back in your balance.",
-    "creditsSummary": "Credits: {reserved} reserved, {actual} used, {refunded} refunded",
-    "loops": "Fix rounds: {used} of {cap}",
+    "creditsSummary": "Credits: {reserved} held, {actual} used, {refunded} back",
+    "loops": "Fixes tried: {used} of {cap}",
     "autoPick": "Picked automatically because time ran out",
     "composition": {
       "done": "Layout done",
@@ -2094,17 +2473,80 @@
       "not_applicable": "No approval needed"
     },
     "missing": "Not finished: {parts}",
-    "engine": "Image engine: {engine}",
-    "degraded": "Some steps used the backup model.",
+    "engine": "Made with: {engine}",
+    "degraded": "A few steps used a stand-in because the usual helper was not available.",
     "findingsSummary": "{blocker} must change, {major} important, {minor} minor",
     "failedTitle": "Promo failed",
-    "cancelledTitle": "Promo cancelled"
+    "cancelledTitle": "Promo cancelled",
+    "downloadPack": "Download listing pack",
+    "actionsTitle": "Next steps",
+    "detailsTitle": "Details",
+    "verdict": {
+      "label": "Guardian verdict",
+      "passedTitle": "Ready to share",
+      "reviewTitle": "Check before you share",
+      "partialTitle": "Partly ready",
+      "blockedTitle": "Stopped by the rules",
+      "blockedBody": "Guardian stopped this promo because it breaks a rule. Change the brief and try again.",
+      "checks": "Passed {passed} of {total} checks",
+      "reviewBody": "We made the best image we could. {count, plural, one {# thing still needs} other {# things still need}} a fix before you share.",
+      "checksAll": "All {total} checks passed",
+      "chipsTitle": "Fix in one tap",
+      "chipAction": "Fix"
+    },
+    "actions": {
+      "fix": "{count, plural, one {Fix # thing} other {Fix # things}}",
+      "fixHint": "Opens your brief at step {step} with the same choices.",
+      "changeBrief": "Change the brief",
+      "tryAgain": "Try again"
+    },
+    "fixHint": {
+      "product": "Fix: pick a clearer photo of your product (step 1).",
+      "channel": "Fix: check the channel and promo details (step 2).",
+      "words": "Fix: change the words or claims (step 3).",
+      "layout": "Fix: make it again; the text layout is redone.",
+      "look": "Fix: try another style or make it again (step 3).",
+      "self": "Check it yourself before you share."
+    },
+    "findings": {
+      "title": "What to fix",
+      "none": "Nothing needs fixing in this image.",
+      "tier": {
+        "must": "Must change ({count})",
+        "worth": "Worth fixing ({count})",
+        "minor": "Minor ({count})"
+      },
+      "tierHint": {
+        "must": "Fix these before you share.",
+        "worth": "Fixing these makes the promo better.",
+        "minor": "Small things. You can still share."
+      },
+      "handled": "Already handled for you ({count})",
+      "handledHint": "We fixed these, or made the image again because of them."
+    },
+    "viewer": {
+      "label": "Promo image",
+      "final": "Final",
+      "option": "Try {n}",
+      "finalAlt": "Final promo image",
+      "optionAlt": "Earlier try {n}",
+      "finalHint": "Tap a numbered mark to see what to fix.",
+      "optionHint": "An earlier try. The final image is the one we checked.",
+      "strip": "All tries"
+    },
+    "details": {
+      "hint": "For your records. You don't need to do anything here.",
+      "cost": "Cost {actual} (estimate {estimate})",
+      "credits": "Credits: {actual} used, {refunded} back ({reserved} held at the start)",
+      "loops": "Tried to fix it {used} of {cap} times",
+      "degraded": "A few steps used a stand-in because the usual helper was not available."
+    }
   },
   "replays": {
     "title": "Replays",
     "description": "Finished promos can be replayed without credits, handy for demos.",
     "badge": "Replay",
-    "note": "Replays use no credits and call no model. Picking, approving and exporting are not available.",
+    "note": "Replays are free and only show what happened. You can't pick, approve or export here.",
     "emptyTitle": "No replays yet",
     "emptyBody": "Open a finished promo and tap Save as replay.",
     "limit": "{count} of {limit} saved",
@@ -2113,13 +2555,13 @@
     "unpin": "Remove",
     "unpinning": "Removing...",
     "unpinTitle": "Remove this replay?",
-    "unpinBody": "The original run stays; only the recording is removed.",
+    "unpinBody": "The original promo stays; only the recording is removed.",
     "unpinConfirm": "Yes, remove",
     "unpinKeep": "Keep",
     "pinnedAt": "Saved {time}",
     "duration": "{seconds} seconds",
-    "source": "From run {runId}",
-    "openSource": "Open the original run",
+    "source": "From promo {runId}",
+    "openSource": "Open the original promo",
     "back": "Back to Create promo",
     "loadError": "The replays list could not load.",
     "demoNote": "In demo mode you can play replays but not save or remove them."
@@ -2188,12 +2630,33 @@
       "searchPlaceholder": "Search product or campaign name",
       "searchSubmit": "Search",
       "results": "{count, plural, one {# matching campaign} other {# matching campaigns}}",
-      "dateError": "The end date cannot be before the start date."
+      "dateError": "The end date cannot be before the start date.",
+      "anyChannel": "All channels",
+      "anyOccasion": "All occasions",
+      "anyProduct": "All products",
+      "period": {
+        "label": "Approved",
+        "all": "Any time",
+        "last": "Last {days} days",
+        "range": "{from} to {to}",
+        "since": "Since {from}"
+      }
     },
     "empty": {
       "title": "No approved campaigns yet",
-      "body": "Campaigns you approve in the Studio appear here, with their images per channel.",
-      "action": "Create a promo"
+      "body": "A campaign is a promo you approved, with its images for every channel. Approved promos are saved here so you can reuse their look later.",
+      "action": "Create a promo",
+      "steps": {
+        "make": "Make a promo in the Studio.",
+        "approve": "Approve it on the result page.",
+        "reuse": "It shows up here, ready to reuse."
+      },
+      "openLatest": "Open your latest promo",
+      "openHistory": "See your promos",
+      "latestBadge": "Waiting for approval",
+      "latestTitle": "Your latest promo",
+      "latestHint": "Approve it to save it here.",
+      "latestAlt": "Latest promo for {name}"
     },
     "detail": {
       "back": "Back to Campaigns",
@@ -2445,7 +2908,7 @@
       },
       "ch027": {
         "title": "API publishable Instagram feed format",
-        "seller": "This format can only be uploaded manually, not through the API.",
+        "seller": "This size can only be uploaded by hand from your phone.",
         "console": "CH-027: API publishable Instagram feed format. Method code, severity BLOCKER.",
         "fix": "We fix this automatically when recomposing."
       },
@@ -2705,14 +3168,14 @@
     "back": "Back to the result",
     "intro": "One card per channel. Check the preview and the safe zone before you upload.",
     "loadError": "The listing pack could not load. Please try again in a moment.",
-    "notFound": "This run was not found.",
-    "empty": "No channel files for this run yet.",
+    "notFound": "We couldn't find this promo.",
+    "empty": "No channel files for this promo yet.",
     "catalogVersion": "Channel catalog v{version}",
     "composition": {
       "done": "Every channel file is ready.",
       "pending": "Channel files are still being put together. Reload in a moment.",
       "failed": "Some channel files could not be put together.",
-      "not_applicable": "This run has no channel files."
+      "not_applicable": "This promo has no channel files."
     },
     "approval": {
       "pending_approval": "Awaiting approval",
@@ -2726,7 +3189,7 @@
       "open_blocker": "A serious issue still needs fixing",
       "missing": "File not available",
       "approval_not_available": "This result needs no approval",
-      "not_eligible": "Cannot be downloaded or shared",
+      "not_eligible": "Fix the marked items first",
       "awaiting_approval": "Awaiting approval"
     },
     "lockedNotice": "You can still see the previews.",
@@ -2742,7 +3205,7 @@
       "previewUnavailable": "Preview not available yet",
       "download": "Download",
       "downloadManual": "Download for manual upload",
-      "manualOnly": "Manual upload only. The 3:4 size cannot be published through the Instagram API, so upload it yourself from your phone.",
+      "manualOnly": "Upload this one by hand. Instagram doesn't accept the 3:4 size from apps, so post it yourself from your phone.",
       "uploadGuide": "How to upload",
       "notExportable": "Not included in downloads or shares: {reason}",
       "downloadFailed": "The file could not be downloaded. Please try again."
@@ -2769,7 +3232,7 @@
     "safeZone": {
       "toggle": "Show safe zone",
       "zone": "Safe zone",
-      "hint": "The lines only appear on the preview; the file does not change."
+      "hint": "The lines only show on the preview; the file stays the same."
     },
     "captions": {
       "title": "Caption",
@@ -2779,7 +3242,7 @@
       },
       "copy": "Copy caption",
       "copied": "Caption copied",
-      "empty": "No caption for this run yet."
+      "empty": "No caption for this promo yet."
     },
     "export": {
       "title": "Download and share",
@@ -2788,7 +3251,7 @@
       "preparing": "Preparing files...",
       "locked": "Locked: {reason}",
       "fileCount": "{count, plural, one {# file} other {# files}} ready to share",
-      "shared": "The share sheet is open.",
+      "shared": "The share menu is open.",
       "fallback": "The files are downloaded. Open WhatsApp and attach them.",
       "openWhatsApp": "Open WhatsApp",
       "failed": "The files could not be prepared. Please try again.",
@@ -2824,6 +3287,17 @@
         "zip": "Approve and download ZIP",
         "share": "Approve and share"
       }
+    },
+    "channelsTitle": "{count, plural, one {# channel} other {# channels}}",
+    "lockBar": {
+      "fixTitle": "Not ready to share: {count, plural, one {# thing needs} other {# things need}} a fix first.",
+      "fix": "{count, plural, one {Fix # thing} other {Fix # things}}"
+    },
+    "notMade": {
+      "badge": "Not made",
+      "title": "Not made in this promo",
+      "body": "This channel was in your brief, but this pack has no file for it.",
+      "action": "Make it in a new promo"
     }
   },
   "composer": {
@@ -3025,7 +3499,7 @@
       "toggle": "Detail",
       "hide": "Hide detail",
       "title": "Check details",
-      "ruleIds": "Rule ids",
+      "ruleIds": "Rule codes",
       "criteria": "Scores per criterion",
       "criterion": "Criterion",
       "score": "Score",
@@ -3037,7 +3511,7 @@
         "brand": "Brand",
         "slop": "AI look"
       },
-      "gates": "Hard gates",
+      "gates": "Must-pass checks",
       "gateResult": {
         "pass": "Passed",
         "fail": "Failed",
@@ -3045,29 +3519,29 @@
         "not_evaluated": "Not checked",
         "delegated": "Checked elsewhere"
       },
-      "judges": "Judges",
+      "judges": "Who checked",
       "judge": {
-        "first_pass": "First pass judge",
-        "final": "Final judge",
-        "code_only": "Code checks only",
-        "none": "No judge"
+        "first_pass": "Quick look",
+        "final": "Close look",
+        "code_only": "Automatic checks only",
+        "none": "Not checked"
       },
       "judgeStatus": {
         "ok": "ok",
         "repaired": "repaired",
-        "fallback": "fallback",
+        "fallback": "used a stand-in",
         "failed": "failed",
         "skipped": "skipped"
       },
       "versions": "Versions",
       "rubricVersion": "Rubric {id} v{version}",
       "slopVersion": "AI look detector v{version}",
-      "calibrationVersion": "Calibration v{version}",
-      "gatesVersion": "Hard gates v{version}",
+      "calibrationVersion": "Limits v{version}",
+      "gatesVersion": "Must-pass checks v{version}",
       "pack": "Pack {packId} v{version}",
       "calibration": {
-        "uncalibrated": "uncalibrated thresholds",
-        "calibrated": "calibrated thresholds"
+        "uncalibrated": "limits not tuned yet",
+        "calibrated": "tuned limits"
       },
       "severity": {
         "BLOCKER": "Must change",
@@ -3082,23 +3556,23 @@
         "not_evaluated": "Not checked automatically"
       },
       "stage": {
-        "in_loop": "Round {loop} check",
+        "in_loop": "Check during fix {loop}",
         "final": "Final check"
       },
       "attempt": "attempt {attempt}",
       "history": "Check history",
       "overallScore": "Score {score}",
       "slopScore": "AI look score {score}",
-      "borderline": "Close to the limit, rechecked by the final judge",
-      "loops": "{used, plural, one {# fix round} other {# fix rounds}}",
+      "borderline": "Close to the limit, so we took a closer look",
+      "loops": "{used, plural, one {# fix} other {# fixes}}",
       "none": "No detail yet.",
       "latency": "{seconds} s"
     },
     "phases": {
       "code": "Checking colors, text and product",
       "text": "Checking the caption",
-      "vision_first": "The first pass judge is looking at the image",
-      "vision_final": "The final judge is looking at the image"
+      "vision_first": "Taking a quick look at the image",
+      "vision_final": "Taking a closer look at the image"
     },
     "report": {
       "title": "Check result",
@@ -3162,7 +3636,7 @@
     },
     "warnings": {
       "title": "Rules pack notes",
-      "pack_unresolved": "A rules pack is not available yet, so some checks did not run.",
+      "pack_unresolved": "Some rules couldn't load, so a few checks didn't run.",
       "reference_lagging": "Your brand points to an older pack version. The latest version is used.",
       "weakening_ignored": "A change that would relax a rule was ignored.",
       "reference_ignored": "A pack that does not fit your business category was ignored.",
@@ -3204,11 +3678,16 @@
       "blockerNote": "Fix the must-change findings first so you can start.",
       "majorNote": "{count} findings need confirmation before you start.",
       "allConfirmed": "You have confirmed all important findings.",
-      "packs": "Checked with {count} rules packs"
+      "packs": "Checked with {count} rules packs",
+      "summaryClear": "{count, plural, =0 {Rules checked, all clear} one {# rules pack checked, all clear} other {# rules packs checked, all clear}}",
+      "summaryReview": "{count, plural, one {# finding needs your answer} other {# findings need your answer}}",
+      "summaryBlocked": "{count, plural, one {# thing must change before you start} other {# things must change before you start}}",
+      "summaryNotes": "{count, plural, one {All clear, # note} other {All clear, # notes}}",
+      "details": "Details"
     },
     "run": {
       "title": "Needs confirmation",
-      "description": "Important findings from this run. Confirm them with a reason before use.",
+      "description": "Important findings from this promo. Confirm them with a reason before you use it.",
       "none": "No findings need confirmation.",
       "confirmationsTitle": "Recorded confirmations",
       "confirmedAt": "Confirmed {date}",
@@ -3229,7 +3708,7 @@
       "description": "The promotion rules used for your shop and brand today.",
       "readOnly": "View only. The rules are written by the JagaRupa team and updated regularly.",
       "evaluationDate": "As of {date}",
-      "ruleCount": "{count} rules",
+      "ruleCount": "{count, plural, one {# rule} other {# rules}}",
       "unverifiedCount": "{count} not verified",
       "packsTitle": "Rules packs",
       "packVersion": "Version {version}",
@@ -3295,7 +3774,8 @@
         "close": "Close",
         "effectiveLabel": "In effect",
         "lexiconLabel": "Terms checked"
-      }
+      },
+      "topicsNav": "Topics"
     }
   },
   "playbook": {
@@ -3355,7 +3835,9 @@
     "description": "Plan promos for selling moments up to 3 months ahead, in one go.",
     "entry": {
       "title": "Promo Planner",
-      "body": "Prepare payday, 11.11, Lebaran and other moments at once."
+      "body": "Prepare payday, 11.11, Lebaran and other moments at once.",
+      "eyebrow": "Upcoming moments",
+      "cta": "Prepare promo"
     },
     "nav": {
       "settings": "Settings",
@@ -3401,7 +3883,12 @@
       "clear": "Clear selection",
       "createPlan": "Create plan",
       "provinceHint": "Set your province so regional moments show up too.",
-      "beyondHorizon": "Plans reach at most {max} months from this month. Moments after {month} are visible but cannot be picked yet."
+      "beyondHorizon": "Plans reach at most {max} months from this month. Moments after {month} are visible but cannot be picked yet.",
+      "nextMoment": "Next moment",
+      "daysLeft": "{count, plural, one {day to go} other {days to go}}",
+      "pick": "Pick",
+      "picked": "Picked",
+      "legendCalendar": "Calendar moments"
     },
     "kind": {
       "payday": "Payday",
@@ -3434,7 +3921,8 @@
       "emptyBody": "Pick moments on the calendar, then tap Create plan.",
       "items": "{count, plural, one {# item} other {# items}}",
       "progress": "{done} of {total} done",
-      "loadError": "Your plans could not load."
+      "loadError": "Your plans could not load.",
+      "attention": "{count, plural, one {# needs attention} other {# need attention}}"
     },
     "planState": {
       "draft": "Draft",
@@ -3463,7 +3951,7 @@
       "RULES_MAJOR_UNCONFIRMED": "An important finding still needs your confirmation.",
       "PRODUCT_NOT_READY": "Product photo not ready",
       "BRAND_KIT_NONE": "Your Brand Kit is not active. Activate it under Brand.",
-      "IMAGE_ENGINE_UNAVAILABLE": "The chosen image engine is not available right now.",
+      "IMAGE_ENGINE_UNAVAILABLE": "The chosen image mode is not available right now.",
       "MOMENT_REMOVED": "This moment was removed from the calendar.",
       "WINDOW_MISSED": "The latest start has passed. Tap Make now if you still want it.",
       "PLAN_ESTIMATE_CHANGED": "This item now costs more than estimated. Check the new cost through Make again.",
@@ -3511,7 +3999,15 @@
       "toBrand": "Open Brand",
       "noProducts": "No products yet",
       "noProductsBody": "Upload product photos in the Library first, then come back.",
-      "toLibrary": "Open Library"
+      "toLibrary": "Open Library",
+      "rail": {
+        "title": "Your plan",
+        "items": "{count, plural, one {item} other {items}}",
+        "none": "Nothing picked yet",
+        "creditsUpTo": "Up to {count, plural, one {# credit} other {# credits}}",
+        "creditsLater": "Credits show before you confirm",
+        "creditsHint": "Charged only when an item is made."
+      }
     },
     "look": {
       "title": "Series look",
@@ -3519,8 +4015,8 @@
       "preset": "Style",
       "storePhotos": "Use my store photos",
       "storePhotosHint": "Store photos you approved are used as backgrounds.",
-      "engine": "Image engine",
-      "fallback": "Switch engine automatically",
+      "engine": "Image mode",
+      "fallback": "Switch mode automatically",
       "refs": "Style references",
       "refsCount": "{count, plural, =0 {None} one {# photo} other {# photos}}",
       "edit": "Edit look",
@@ -3535,7 +4031,7 @@
       "refsEmpty": "No approved campaigns yet.",
       "refsBack": "Back to Campaigns",
       "refsPick": "Use {name} as a reference",
-      "engineUnavailable": "The image engine list could not load. The current engine stays.",
+      "engineUnavailable": "The image mode list could not load. The current mode stays.",
       "save": "Save look"
     },
     "estimate": {
@@ -3589,13 +4085,13 @@
       "findings": "Rule check results",
       "edit": "Edit",
       "remove": "Remove item",
-      "openRun": "View run",
+      "openRun": "See progress",
       "review": "Review result",
       "startNow": "Make now",
       "retry": "Make again",
       "cancel": "Cancel item",
       "cancelTitle": "Cancel this item?",
-      "cancelBody": "If it is being made, the run stops and unused credits are refunded.",
+      "cancelBody": "If it is being made, we stop it and refund the unused credits.",
       "cancelConfirm": "Yes, cancel item",
       "retryTitle": "Make this item again?",
       "retryBody": "The item is made again with the same brief. Check the latest cost first.",
@@ -3603,7 +4099,7 @@
       "retryConfirm": "Make again now",
       "late": "May be late, can be made now",
       "fixProduct": "Fix the product photo",
-      "fixEngine": "Choose an image engine",
+      "fixEngine": "Choose an image mode",
       "attemptN": "Attempt {n}",
       "origin": {
         "plan": "As planned",
@@ -3647,8 +4143,8 @@
       "refreshing": "Updates every 15 seconds.",
       "steps": "Latest steps",
       "empty": "No item is being made right now.",
-      "expired": "Step history is no longer available. The summary is on the run page.",
-      "openRun": "Open full run"
+      "expired": "Step history is no longer available. The summary is on the details page.",
+      "openRun": "See every step"
     },
     "series": {
       "title": "Series consistency",
@@ -3728,7 +4224,9 @@
       "reminders": "Moment reminders",
       "remindersHint": "Tell me 14 days before a moment and when items are waiting.",
       "saved": "Settings saved.",
-      "demoNote": "Demo mode can only view settings."
+      "demoNote": "Demo mode can only view settings.",
+      "regionTitle": "Time and region",
+      "remindersTitle": "Reminders"
     },
     "custom": {
       "title": "Your moments",
@@ -3737,7 +4235,7 @@
       "listTitle": "Moments",
       "count": "{count} of {max}",
       "empty": "No moments of your own yet",
-      "emptyBody": "Add your first moment with the form below.",
+      "emptyBody": "Use the Add a moment form to add your first one.",
       "inUse": "Used in a plan",
       "edit": "Edit",
       "editFor": "Edit {name}",
@@ -3814,6 +4312,16 @@
       "noMoments": "No other moments in this plan period.",
       "noProducts": "Every product is already in the plan.",
       "save": "{count, plural, =0 {Add} one {Add # item} other {Add # items}}"
+    },
+    "rail": {
+      "comingUp": "Coming up",
+      "comingUpHint": "Make a promo for the next moments in one tap.",
+      "suggested": "Suggested product: {name}",
+      "inDays": "{count, plural, =0 {Today} one {In # day} other {In # days}}",
+      "make": "Make it",
+      "makeFor": "Make it for {name}",
+      "openPlans": "Open plans",
+      "pastPlans": "Past plans ({count})"
     }
   },
   "moments": {
@@ -3917,7 +4425,7 @@
     "notApplicable": {
       "replay": "Replays do not need approval.",
       "no_composed_assets": "No finished asset to approve yet.",
-      "run_not_succeeded": "The run did not finish well."
+      "run_not_succeeded": "This promo didn't finish, so there's nothing to approve."
     },
     "actions": {
       "seller_approve": "Approved",
@@ -3936,7 +4444,7 @@
       "safetyAck": "I have looked at this asset and still want to use it",
       "exportUnlocked": "Download and share again any time.",
       "history": "Decision history",
-      "advice": "Advice, rule not verified",
+      "advice": "Tip only, not an official rule",
       "loadError": "The approval could not be loaded.",
       "reloaded": "The approval was reloaded. Please check it again.",
       "eligibleHeading": "Assets to approve",
@@ -4231,8 +4739,16 @@
       "prompt": "Enter a tenant ID to see its audit records.",
       "tenantNotFound": "Tenant not found.",
       "backToList": "Back to the record list",
-      "openTrace": "Open trace"
-    }
+      "openTrace": "Open trace",
+      "pickerLabel": "Shop",
+      "pickerPlaceholder": "Choose a shop ({count})",
+      "pickerEmpty": "No shops to choose",
+      "or": "or",
+      "promptPick": "Pick a shop or enter a tenant ID to see its audit records."
+    },
+    "emptyHint": "A record appears here each time a promo pack is downloaded or shared. It keeps the checks and approvals for that image.",
+    "emptyAction": "Open History",
+    "emptyFiltered": "No records match these filters."
   },
   "ops": {
     "audit": {
@@ -4308,11 +4824,24 @@
       "costPerRun": "Cost per run",
       "finalCompliance": "Final compliance",
       "safetyEvents": "Safety events",
-      "lastActivity": "Last activity"
+      "lastActivity": "Last activity",
+      "sortValue": "Sort: {sort}"
     },
     "export": {
       "scope": "Scope: all shops (aggregates)",
       "plan": "Plan: {plan}"
+    },
+    "kpi": {
+      "n": "n {n}",
+      "soFar": "so far {value}",
+      "delta": "{delta} vs previous",
+      "target": "target {target}",
+      "noData": "No data yet",
+      "notEnough": "Not enough data"
+    },
+    "evalEmpty": {
+      "body": "No golden-set results yet. They show here once an eval completes.",
+      "link": "Open Evaluation"
     }
   },
   "eval": {
@@ -4383,7 +4912,9 @@
       "headlinePartial": "Partial summary: some briefs were skipped by a budget cap.",
       "openRun": "Open results",
       "activeRun": "Eval in progress: {id}",
-      "openActive": "View progress"
+      "openActive": "View progress",
+      "noData": "No data",
+      "briefsMeta": "{count, plural, one {# brief} other {# briefs}}"
     },
     "schedule": {
       "title": "Automatic schedule",
@@ -4425,7 +4956,9 @@
       "starting": "Starting...",
       "started": "Eval {id} started. Estimate US${usd} ({idr}), {calls} image calls.",
       "activeBlocked": "Wait until the running eval finishes.",
-      "open": "View progress"
+      "open": "View progress",
+      "reasonNoDataset": "No golden set is available yet.",
+      "reasonNotReady": "Golden set {version} is not ready: its product photos are not seeded yet."
     },
     "runs": {
       "title": "Eval history",
@@ -4573,7 +5106,10 @@
       "keyboardHint": "Shortcuts: 1 pass, 2 fail, 3 to 5 toggle hard gates, S skip.",
       "saving": "Saving...",
       "finished": "This queue is done. Thank you!",
-      "imageAlt": "Output of brief {brief} on engine {engine}"
+      "imageAlt": "Output of brief {brief} on engine {engine}",
+      "noRunBody": "Labels go on images from a finished eval. Start one on the Evaluation page, then come back here to mark pass or fail.",
+      "goToEval": "Go to Evaluation",
+      "emptyBody": "You have labeled every image in this eval. Pick another eval above."
     },
     "calibration": {
       "title": "Calibration datasets",
@@ -4597,7 +5133,8 @@
         "setId": "Set id",
         "setIdHint": "Lowercase letters, digits and hyphens, 3 to 40 characters. Reusing an id creates a new version.",
         "submit": "Create set",
-        "creating": "Creating..."
+        "creating": "Creating...",
+        "reasonNoId": "Enter a set id first."
       },
       "upload": {
         "title": "Upload a photo",
@@ -4622,7 +5159,8 @@
         "maxGenerated": "Max AI outputs",
         "maxPairs": "Max fidelity pairs",
         "submit": "Harvest images",
-        "submitting": "Working..."
+        "submitting": "Working...",
+        "reasonNoRun": "Enter the ID of a finished eval first."
       },
       "label": {
         "title": "Hard gate labels",
@@ -4640,7 +5178,16 @@
       },
       "export": "Export manifest",
       "exporting": "Exporting...",
-      "exported": "Manifest: {path}"
+      "exported": "Manifest: {path}",
+      "emptyBody": "Create a set first, then upload consented photos or pull images from a finished eval."
+    },
+    "readiness": {
+      "title": "No eval summary yet",
+      "running": "Eval {id} is running. Its summary shows here when it finishes.",
+      "noDataset": "No golden set is available, so an eval cannot start.",
+      "ready": "Golden set {version} is ready: {briefs} briefs, {mustRefuse} of them must be refused. Start the first eval below.",
+      "notReady": "Golden set {version} is not ready: none of its {briefs} briefs has a product photo ready yet, so an eval cannot start.",
+      "notReleased": "Version {version} is a draft, not a released golden set yet."
     }
   },
   "study": {
@@ -4654,7 +5201,8 @@
       "colCompleted": "Completed",
       "colResult": "Result",
       "sufficient": "Sufficient",
-      "insufficient": "Not enough raters"
+      "insufficient": "Not enough raters",
+      "emptyBody": "A study compares images from a finished full-suite eval. Create one with the form."
     },
     "state": {
       "draft": "Draft",
@@ -4673,7 +5221,8 @@
       "source": "Source eval (full suite, completed)",
       "sourceNone": "No completed full-suite eval yet.",
       "submit": "Create study",
-      "creating": "Creating..."
+      "creating": "Creating...",
+      "sourceNoneLink": "Run one on Evaluation"
     },
     "editor": {
       "back": "Back to studies",
@@ -4788,6 +5337,21 @@
       "runIdPlaceholder": "r-01HZX...",
       "open": "Open trace",
       "invalid": "Invalid run ID. It is r- followed by 10 to 40 letters or digits."
+    },
+    "colTimeline": "Timeline",
+    "recent": {
+      "title": "Recent runs",
+      "description": "Runs from the latest evals, newest first. Open one to see its trace.",
+      "auditLink": "Seller runs are in Audit",
+      "empty": "No recent runs yet",
+      "loadError": "Recent runs could not be loaded",
+      "emptyBody": "Runs show here once an eval has run. For a seller run, open the shop in Audit; each record links to its trace.",
+      "colRun": "Run",
+      "colState": "State",
+      "colBrief": "Brief",
+      "colEngine": "Engine",
+      "colSource": "Eval",
+      "colStarted": "Eval started"
     }
   },
   "rate": {
@@ -4840,7 +5404,7 @@
     "intro": "How safe and consistent your shop's content is, what it costs, and the proof.",
     "updatedAt": "Updated {time}",
     "sectionError": "This section could not load.",
-    "smallN": "Not enough data yet (n {n})",
+    "smallN": "Not enough promos yet ({n} so far)",
     "refresh": "Refresh numbers",
     "refreshTooSoon": "The numbers were just computed, so you are seeing the latest result. Try again after 30 seconds.",
     "truncated": "There is a lot of data, so some of the oldest records were not counted. Narrow the period for complete numbers.",
@@ -4866,8 +5430,9 @@
     "summary": {
       "title": "Summary",
       "vsPrevious": "vs previous period",
-      "nHint": "n {n}",
-      "target": "Target {target}."
+      "nHint": "From {n} promos",
+      "target": "Target {target}.",
+      "brandScore": "Brand score"
     },
     "filters": {
       "period": "Period",
@@ -4889,28 +5454,28 @@
     },
     "trends": {
       "title": "Daily trends",
-      "description": "Compliance and scores per day (Jakarta time).",
+      "description": "Checks passed and scores per day (Jakarta time).",
       "empty": "No daily data in this period yet.",
       "complianceTitle": "Passed brand checks",
-      "firstPass": "First pass",
-      "final": "Final",
-      "complianceCaption": "Table of first-pass and final compliance per day",
-      "scoresTitle": "Rubric and anti-slop scores",
-      "rubric": "Rubric score",
-      "slop": "Anti-slop score",
+      "firstPass": "Passed on first try",
+      "final": "Passed in the end",
+      "complianceCaption": "Table of promos passed on first try and in the end per day",
+      "scoresTitle": "Brand score and natural look",
+      "rubric": "Brand score",
+      "slop": "Looks natural",
       "line60": "60",
       "line75": "75",
-      "scoresCaption": "Table of mean rubric and anti-slop scores per day"
+      "scoresCaption": "Table of mean brand score and natural look per day"
     },
     "slopBands": {
-      "title": "Anti-slop score bands",
+      "title": "How natural your images look",
       "description": "Final verdicts per score band.",
       "pass75": "75 and above (safe)",
       "band60to74": "60 to 74 (check it)",
       "below60": "Below 60 (looks AI-made)",
       "empty": "No final verdicts yet.",
-      "caption": "Table of final verdicts per anti-slop score band",
-      "verdicts": "verdicts"
+      "caption": "Table of final checks per natural look score band",
+      "verdicts": "checks"
     },
     "signals": {
       "title": "Product, refusals, safety and time"
@@ -4923,13 +5488,13 @@
     "refusals": {
       "title": "Refused briefs",
       "rate": "{rate} of {n} briefs",
-      "inputGate": "Refused by the input check",
-      "precheck": "Refused by brand rules"
+      "inputGate": "Stopped at the brief check",
+      "precheck": "Stopped by your brand rules"
     },
     "safety": {
       "title": "Safety events",
       "none": "No safety events in this period.",
-      "caption": "Counted once per run and image.",
+      "caption": "Counted once per promo and image.",
       "source": {
         "image": "Image safety",
         "image_safety": "Image safety",
@@ -4969,70 +5534,70 @@
       }
     },
     "latency": {
-      "title": "Run time",
-      "caption": "Median of {n} completed runs",
-      "p50": "Median (p50)",
-      "p95": "Slowest (p95)",
-      "queueP50": "Queue wait (p50)"
+      "title": "Wait time",
+      "caption": "From {n} finished promos",
+      "p50": "Typical",
+      "p95": "Longest",
+      "queueP50": "Waiting in line (typical)"
     },
     "value": {
       "title": "Money saved",
       "sectionTitle": "Value for your shop",
       "estimate": "estimate",
       "saved": "About {amount} saved",
-      "assetsMade": "From {count} assets you approved",
+      "assetsMade": "From {count} images you approved",
       "methodToggle": "How we compute it",
-      "method": "Assets you approved times the estimated design service price per asset, minus the actual cost of the runs. A negative result shows as zero. This is an estimate, not a bill (model {version})."
+      "method": "Images you approved times a typical design fee per image, minus what it cost to make them. If that is below zero, we show zero. An estimate, not a bill (formula {version})."
     },
     "cost": {
       "title": "Cost and credits",
-      "perAsset": "Cost per asset",
-      "perRun": "Cost per run",
-      "perRunCaption": "{usd}, over {runs} runs",
+      "perAsset": "Cost per image",
+      "perRun": "Cost per promo",
+      "perRunCaption": "{usd}, across {runs} promos",
       "total": "Total cost",
       "estimateTitle": "Actual versus estimate",
       "meanDiff": "Mean difference {value}",
-      "estimateCaption": "{compared} runs compared, {excluded} without an estimate excluded",
-      "overrunShare": "Runs more than 20% above estimate",
-      "incompleteRuns": "Runs with incomplete cost records",
+      "estimateCaption": "{compared} promos compared; {excluded} had no estimate",
+      "overrunShare": "Promos that cost 20% more than estimated",
+      "incompleteRuns": "Promos with missing cost records",
       "fxRange": "Exchange rate used (IDR per USD)",
       "creditsTitle": "Credits",
       "creditsAvailable": "{count} credits available",
-      "creditsReserved": "{count} credits held by running jobs",
+      "creditsReserved": "{count} credits held for promos in progress",
       "consumed": "Used in this period",
       "refunded": "Refunded",
       "granted": "Granted",
-      "fromLedger": "Computed from the usage ledger, not an official bill."
+      "fromLedger": "Worked out from your usage records, not an official bill."
     },
     "engines": {
-      "title": "Per image engine",
-      "description": "Images count toward the engine that made them, runs toward their final engine.",
+      "title": "By image mode",
+      "description": "Images count toward the mode that made them; promos toward the last mode used.",
       "empty": "No images in this period yet.",
-      "fromLedger": "Costs from the usage ledger.",
-      "tableLabel": "Breakdown per image engine",
-      "engine": "Engine",
-      "runs": "Runs",
+      "fromLedger": "Costs from your usage records.",
+      "tableLabel": "Breakdown per image mode",
+      "engine": "Image mode",
+      "runs": "Promos",
       "images": "Images",
-      "firstPass": "First pass",
-      "final": "Final",
-      "slopMean": "Mean anti-slop",
-      "render": "Render time p50 / p95",
+      "firstPass": "Passed on first try",
+      "final": "Passed in the end",
+      "slopMean": "Looks natural (mean)",
+      "render": "Time to make (typical / longest)",
       "costPerImage": "Cost per image",
-      "costPerRun": "Cost per run",
-      "fallbacks": "Engine switches",
-      "throttled": "Throttled",
+      "costPerRun": "Cost per promo",
+      "fallbacks": "Switched to another mode",
+      "throttled": "Too busy",
       "safetyDiscards": "Discarded for safety",
       "preview": "preview"
     },
     "rules": {
       "title": "Most violated rules",
-      "description": "Open a rule to see its runs, assets and audit records.",
+      "description": "Open a rule to see the promos, images and records behind it.",
       "empty": "No rule violations in this period.",
       "tableLabel": "Most violated rules",
       "rule": "Rule",
       "severity": "Severity",
       "occurrences": "Occurrences",
-      "runs": "Runs",
+      "runs": "Promos",
       "fixedInPost": "Fixed automatically",
       "confirmations": "You confirmed",
       "delta": "Vs previous period",
@@ -5112,67 +5677,67 @@
     },
     "empty": {
       "title": "Numbers appear after your first campaign",
-      "body": "Create your first promo in the Studio. Compliance, cost and savings show up here after that.",
+      "body": "Make your first promo in the Studio. Your checks, costs and savings show up here after that.",
       "action": "Open Studio"
     },
     "definitions": {
       "title": "Metric definitions",
-      "versions": "Definitions version {definitions}, value model {value}.",
+      "versions": "Definitions v{definitions}, savings formula v{value}.",
       "firstPass": {
-        "term": "First-pass compliance",
-        "body": "Share of completed campaign runs that passed every rule on the first attempt, without fixes."
+        "term": "Passed on first try",
+        "body": "Share of finished promos that passed every rule on the first try, with no fixes."
       },
       "final": {
-        "term": "Final compliance",
-        "body": "Share of completed campaign runs whose final result passed every brand rule."
+        "term": "Passed in the end",
+        "body": "Share of finished promos whose final image passed every brand rule."
       },
       "avgLoops": {
-        "term": "Average loops",
-        "body": "How many times an image was fixed on average before it was done."
+        "term": "Fixes per promo",
+        "body": "How many times, on average, an image was fixed before it was done."
       },
       "rubric": {
-        "term": "Rubric score",
-        "body": "A 0 to 100 score from the automated judge at the final check."
+        "term": "Brand score",
+        "body": "0 to 100: how well the final image fits your brand kit. 75 or more meets the target."
       },
       "slop": {
-        "term": "Anti-slop score",
-        "body": "0 to 100; higher looks more natural. Below 60 looks AI-made, 75 and above is safe."
+        "term": "Looks natural",
+        "body": "0 to 100; higher looks more like a real photo. Below 60 looks AI-made, 75 and up is safe."
       },
       "fidelity": {
-        "term": "Product fidelity",
-        "body": "Share of AI-generated images whose product passed the color and shape similarity checks against the original photo."
+        "term": "Product stays true",
+        "body": "Share of AI images whose product matches the color and shape in your photo."
       },
       "refusals": {
-        "term": "Refused briefs",
-        "body": "Briefs refused by the input check or brand rules, divided by all briefs received."
+        "term": "Briefs turned down",
+        "body": "Briefs stopped by the input check or your brand rules, out of all briefs."
       },
       "safety": {
-        "term": "Safety events",
-        "body": "Images or briefs blocked by safety checks, counted once per run and image."
+        "term": "Safety blocks",
+        "body": "Images or briefs blocked by safety checks, counted once per promo and image."
       },
       "cost": {
         "term": "Cost",
-        "body": "Sum of each run's usage ledger entries in USD, converted to Rupiah with the recorded exchange rate."
+        "body": "What each promo used in USD, converted to Rupiah at the recorded rate."
       },
       "estimate": {
         "term": "Actual versus estimate",
-        "body": "Difference between actual cost and the estimate at admission. Runs without an estimate are excluded."
+        "body": "Actual cost compared with the estimate at the start. Promos without an estimate are left out."
       },
       "credits": {
         "term": "Credits",
-        "body": "Balance, credits held by running jobs, and credits used, refunded and granted in the period."
+        "body": "Your balance, credits held by running promos, and credits used, refunded and added."
       },
       "latency": {
-        "term": "Run time",
-        "body": "Time from run creation to completion. p50 is the median, p95 the slowest."
+        "term": "Wait time",
+        "body": "Time from starting a promo until it is done. Typical is the middle value, longest the slowest."
       },
       "value": {
         "term": "Money saved",
-        "body": "Estimate: approved assets times the design service price per asset, minus the actual cost."
+        "body": "Estimate: approved images times a design service price per image, minus the actual cost."
       },
       "smallN": {
-        "term": "Not enough data",
-        "body": "With fewer than 5 data points the value still shows, without a comparison to the previous period."
+        "term": "Collecting data",
+        "body": "Rates need at least 5 promos. Until then you see how many more to make."
       },
       "period": {
         "term": "Period",
@@ -5318,6 +5883,29 @@
         "warn80": "Above 80%",
         "over100": "Over budget"
       }
+    },
+    "sellerMetrics": {
+      "runs": "Promos made",
+      "first_pass": "Passed on first try",
+      "final": "Passed in the end",
+      "avg_loops": "Fixes per promo",
+      "rubric": "Brand score",
+      "slop": "Looks natural",
+      "fidelity": "Product stays true",
+      "refusal_rate": "Briefs turned down",
+      "safety_events": "Safety blocks",
+      "cost_per_run": "Cost per promo",
+      "cost_per_asset": "Cost per image",
+      "credits_available": "Credits left",
+      "latency_p50": "Typical wait",
+      "latency_p95": "Longest wait"
+    },
+    "collecting": {
+      "title": "Collecting data",
+      "more": "{count, plural, one {Make # more promo to see this} other {Make # more promos to see this}}",
+      "moreScore": "{count, plural, one {Make # more promo to see your score} other {Make # more promos to see your score}}",
+      "soFar": "Early reading: {value}",
+      "progress": "{n} of {min} promos"
     }
   },
   "healthCard": {
@@ -5331,9 +5919,9 @@
     "retry": "Try again",
     "viewDetail": "View details",
     "credits": "Credits available",
-    "assetsMade": "Assets made",
-    "empty": "No campaigns yet. Create your first promo and your brand check results and savings will show up here.",
-    "compliance": "{passed} of {total} assets passed the brand check",
+    "assetsMade": "Images made",
+    "empty": "No promos yet. Make your first one and your check results and savings show up here.",
+    "compliance": "{passed} of {total} images passed the brand check",
     "saved": "About {amount} saved",
     "loading": "Loading brand health..."
   }

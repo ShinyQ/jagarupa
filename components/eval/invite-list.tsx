@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 
 import { Link2 } from "lucide-react";
 
+import { denseTable, opsField, opsLabel } from "@/components/ops/dense";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -28,8 +29,7 @@ import type { IssuedInvite, StudyInvite, StudyState } from "@/lib/types/eval";
 
 import { useAppLocale } from "./use-app-locale";
 
-const fieldClass =
-  "min-h-11 w-full rounded-sm border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden focus-ring hover:border-border-strong";
+const fieldClass = opsField;
 
 /**
  * Rater invites (FR-053): issue links (shown once, kept only in this
@@ -89,15 +89,15 @@ export function InviteList({
 
   return (
     <Card>
-      <div className="flex flex-col gap-3 p-4">
+      <div className="flex flex-col gap-3 p-4 md:p-5">
         <div>
-          <h2 className="text-subtitle font-semibold text-neutral-fg1">{t("title")}</h2>
+          <h2 className="text-subtitle text-neutral-fg1">{t("title")}</h2>
           <p className="text-caption text-neutral-fg3">{t("description")}</p>
         </div>
         {canIssue ? (
           <form onSubmit={issue} className="grid grid-cols-2 items-end gap-2 sm:grid-cols-[1fr_1fr_auto]">
             <div className="flex flex-col gap-1">
-              <label htmlFor={`${ids}-count`} className="text-body font-semibold text-neutral-fg1">
+              <label htmlFor={`${ids}-count`} className={opsLabel}>
                 {t("count")}
               </label>
               <input
@@ -111,7 +111,7 @@ export function InviteList({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor={`${ids}-days`} className="text-body font-semibold text-neutral-fg1">
+              <label htmlFor={`${ids}-days`} className={opsLabel}>
                 {t("validDays")}
               </label>
               <input
@@ -124,7 +124,7 @@ export function InviteList({
                 className={fieldClass}
               />
             </div>
-            <Button type="submit" variant="primary" className="col-span-2 min-h-11 sm:col-span-1" disabled={pending}>
+            <Button type="submit" variant="primary" className="col-span-2 sm:col-span-1" disabled={pending}>
               <Link2 aria-hidden />
               {pending && !revoking ? t("issuing") : t("issue")}
             </Button>
@@ -133,12 +133,12 @@ export function InviteList({
         {error ? <MessageBar intent="error">{localizeError(te, error)}</MessageBar> : null}
 
         {issued.length > 0 ? (
-          <div className="rounded-md border border-status-warning-border bg-status-warning-bg p-3">
-            <p className="text-body font-semibold text-neutral-fg1">{t("issuedTitle")}</p>
+          <div className="rounded-md bg-status-warning-bg p-3">
+            <p className="text-dense font-semibold text-status-warning-fg">{t("issuedTitle")}</p>
             <p className="text-caption text-neutral-fg2">{t("issuedWarning")}</p>
             <ul className="mt-2 flex flex-col gap-1.5">
               {issued.map((invite) => (
-                <li key={invite.raterId} className="flex min-w-0 items-center gap-2 rounded-sm border border-neutral-stroke2 bg-card px-2 py-1">
+                <li key={invite.raterId} className="flex min-w-0 items-center gap-2 rounded-md bg-card px-2 py-1">
                   <span className="shrink-0 font-mono text-caption text-neutral-fg3">{invite.raterId}</span>
                   <code className="min-w-0 flex-1 truncate font-mono text-caption text-neutral-fg1">
                     {invite.link}
@@ -151,14 +151,14 @@ export function InviteList({
         ) : null}
 
         {invites.length === 0 ? (
-          <p className="text-body text-neutral-fg3">{t("empty")}</p>
+          <p className="text-dense text-neutral-fg3">{t("empty")}</p>
         ) : (
-          <div className="scrollbar-thin overflow-x-auto">
-            <Table>
+          <div className="-mx-4 scrollbar-thin overflow-x-auto border-t border-neutral-stroke2 md:-mx-5">
+            <Table className={denseTable}>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("colRater")}</TableHead>
-                  <TableHead>{t("colProgress")}</TableHead>
+                  <TableHead className="text-right">{t("colProgress")}</TableHead>
                   <TableHead>{t("colExpires")}</TableHead>
                   <TableHead>{t("colState")}</TableHead>
                   <TableHead />
@@ -169,15 +169,16 @@ export function InviteList({
                   const status = invite.revoked ? "revoked" : invite.completedAt ? "completed" : "active";
                   return (
                     <TableRow key={invite.raterId}>
-                      <TableCell className="font-mono">{invite.raterId}</TableCell>
-                      <TableCell className="metric">
+                      <TableCell className="font-mono text-[13px]">{invite.raterId}</TableCell>
+                      <TableCell className="text-right">
                         {t("progressValue", { rated: invite.progress.rated, total: invite.progress.total })}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap">{formatDateTime(invite.expiresAt, locale)}</TableCell>
+                      <TableCell className="whitespace-nowrap text-neutral-fg2">{formatDateTime(invite.expiresAt, locale)}</TableCell>
                       <TableCell>
                         <Badge
                           appearance="tint"
-                          color={status === "revoked" ? "neutral" : status === "completed" ? "success" : "brand"}
+                          color={status === "revoked" ? "neutral" : status === "completed" ? "success" : "informative"}
+                          dot
                         >
                           {t(status)}
                         </Badge>

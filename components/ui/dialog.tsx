@@ -6,6 +6,13 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
+
+/*
+  JagaRupa dialog: a centered 20px-radius card with a 1px strong line over a
+  solid scrim from `sm` up. Below `sm` it becomes a full-width bottom sheet
+  (rounded top, grab handle, safe-area padding) that slides up 8px.
+*/
 
 const Dialog = DialogPrimitive.Root;
 
@@ -22,7 +29,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-scrim duration-200 ease-fluent data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+      "fixed inset-0 z-50 bg-scrim duration-200 ease-jr data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
       className,
     )}
     {...props}
@@ -39,14 +46,19 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[600px] translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto rounded-lg border border-border-strong bg-popover p-6 text-popover-foreground duration-200 ease-fluent-decelerate data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98] dark:border-neutral-stroke2",
+        "fixed inset-x-0 bottom-0 z-50 mx-auto grid max-h-[92dvh] w-full max-w-[600px] gap-4 overflow-y-auto rounded-t-2xl border border-b-0 border-border-strong bg-card p-5 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-card-foreground duration-200 ease-jr data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 max-sm:data-[state=closed]:slide-out-to-bottom-8 max-sm:data-[state=open]:slide-in-from-bottom-8 sm:top-[50%] sm:right-auto sm:bottom-auto sm:left-[50%] sm:mx-0 sm:max-h-[calc(100dvh-2rem)] sm:w-[calc(100%-2rem)] sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-2xl sm:border-b sm:p-6 sm:data-[state=closed]:zoom-out-[0.98] sm:data-[state=open]:zoom-in-[0.98]",
         className,
       )}
       {...props}
     >
+      <span
+        aria-hidden
+        data-slot="sheet-handle"
+        className="pointer-events-none absolute top-2.5 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full bg-neutral-bg6 sm:hidden"
+      />
       {children}
-      <DialogPrimitive.Close className="absolute top-5 right-5 inline-flex size-8 items-center justify-center rounded-sm text-neutral-fg2 focus-ring transition-colors duration-100 hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed disabled:pointer-events-none">
-        <X className="size-5" strokeWidth={1.5} />
+      <DialogPrimitive.Close className="absolute top-4 right-4 inline-flex size-10 items-center justify-center rounded-md text-neutral-fg2 focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover hover:text-neutral-fg1 active:bg-subtle-pressed disabled:pointer-events-none sm:top-5 sm:right-5 sm:size-8 sm:rounded-sm">
+        <X className="size-5" strokeWidth={ICON_STROKE} />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>

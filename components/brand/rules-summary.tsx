@@ -2,8 +2,11 @@
 
 import { useTranslations } from "next-intl";
 
+import { ShieldCheck } from "lucide-react";
+
 import { Badge } from "@/components/ui/badge";
 import type { Rubric, RulesPackRef } from "@/lib/actions/brand/brand.types";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const DEFAULT_PASS = 75;
 const DEFAULT_LOOPS = 2;
@@ -23,19 +26,27 @@ export function RulesSummary({
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="flex flex-col gap-1 text-body text-neutral-fg1">
-        <li>{t("pass", { pass })}</li>
-        <li>{t("loops", { loops })}</li>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        <li className="rounded-lg bg-neutral-bg3 px-4 py-3 text-body text-neutral-fg1">
+          {t("pass", { pass })}
+        </li>
+        <li className="rounded-lg bg-neutral-bg3 px-4 py-3 text-body text-neutral-fg1">
+          {t("loops", { loops })}
+        </li>
       </ul>
       {gates.length > 0 ? (
         <div>
-          <h3 className="text-body font-semibold text-neutral-fg1">{t("gates")}</h3>
-          <ul className="mt-1 flex flex-col gap-1">
+          <h3 className="text-subtitle text-neutral-fg1">{t("gates")}</h3>
+          <ul className="mt-2 grid gap-x-6 gap-y-1.5 md:grid-cols-2">
             {gates.map((gate) => {
               const key = `gate.${gate.id.replace(/-/g, "_")}`;
               return (
-                <li key={gate.id} className="flex items-baseline gap-2 text-body text-neutral-fg2">
-                  <span aria-hidden className="size-1.5 shrink-0 translate-y-[-2px] rounded-full bg-neutral-fg3" />
+                <li key={gate.id} className="flex items-start gap-2 text-body text-neutral-fg2">
+                  <ShieldCheck
+                    aria-hidden
+                    strokeWidth={ICON_STROKE}
+                    className="mt-0.5 size-4 shrink-0 text-status-success-fg"
+                  />
                   <span>{t.has(key) ? t(key) : t("gateFallback", { id: gate.id })}</span>
                 </li>
               );
@@ -45,12 +56,12 @@ export function RulesSummary({
       ) : null}
       {rulesPacks.length > 0 ? (
         <div>
-          <h3 className="text-body font-semibold text-neutral-fg1">{t("packs")}</h3>
+          <h3 className="text-subtitle text-neutral-fg1">{t("packs")}</h3>
           <ul className="mt-1 flex flex-wrap gap-2">
             {rulesPacks.map((pack) => (
               <li
                 key={`${pack.packId}@${pack.version}`}
-                className="inline-flex items-center gap-2 rounded-sm border border-neutral-stroke2 bg-neutral-bg2 px-2 py-1"
+                className="inline-flex min-h-9 items-center gap-2 rounded-full bg-neutral-bg3 py-1 pr-1.5 pl-3"
               >
                 <span className="font-mono text-caption text-neutral-fg1">
                   {`${pack.packId}@${pack.version}`}

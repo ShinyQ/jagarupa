@@ -1,7 +1,7 @@
+import { Globe } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Globe } from "lucide-react";
-
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,14 +13,14 @@ export function CrossBorderNotice({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "rounded-md border border-status-info-border bg-status-info-bg p-3 text-body text-neutral-fg1",
+        "rounded-md bg-status-info-bg p-3 text-body text-neutral-fg1",
         className,
       )}
     >
       <p className="flex items-start gap-2">
         <Globe
           aria-hidden
-          strokeWidth={1.5}
+          strokeWidth={ICON_STROKE}
           className="mt-0.5 size-4 shrink-0 text-status-info-fg"
         />
         <span>
@@ -29,7 +29,7 @@ export function CrossBorderNotice({ className }: { className?: string }) {
         </span>
       </p>
       <details className="mt-2 pl-6">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-sm text-brand-foreground outline-hidden focus-ring hover:underline">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-md font-semibold text-brand-foreground outline-hidden focus-ring hover:underline">
           {t("more")}
         </summary>
         <p className="mt-1 text-caption text-neutral-fg2">{t("full")}</p>

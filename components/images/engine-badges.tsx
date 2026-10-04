@@ -20,12 +20,22 @@ export function EngineBadges({
   className?: string;
 }) {
   const { t, badgeLabel } = useEngineText();
-  const speedText = t("images.speedLabel", { speed: t(`images.speed.${speed}`) });
+  const speedText = t("images.speedLabel", {
+    speed: t(`images.speed.${speed}`),
+  });
   return (
-    <span id={id} role="list" className={cn("flex flex-wrap gap-1.5", className)}>
+    <span
+      id={id}
+      role="list"
+      className={cn("flex flex-wrap gap-1.5", className)}
+    >
       <span
         role="listitem"
-        className={badgeVariants({ appearance: "tint", color: "brand", size: "lg" })}
+        className={badgeVariants({
+          appearance: "tint",
+          color: "brand",
+          size: "lg",
+        })}
       >
         {speedText}
       </span>
@@ -35,7 +45,10 @@ export function EngineBadges({
           role="listitem"
           className={badgeVariants({
             appearance: "outline",
-            color: badge === "preview" || badge === "experimental" ? "warning" : "neutral",
+            color:
+              badge === "preview" || badge === "experimental"
+                ? "warning"
+                : "neutral",
             size: "lg",
           })}
         >

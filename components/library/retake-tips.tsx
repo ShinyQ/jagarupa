@@ -1,7 +1,7 @@
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { Camera } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -27,10 +27,7 @@ export function RetakeTips({
     <div className={cn("flex flex-col gap-3", className)}>
       <ul className="flex flex-col gap-2">
         {known.map((id) => (
-          <li
-            key={id}
-            className="rounded-md border border-status-warning-border bg-status-warning-bg p-3"
-          >
+          <li key={id} className="rounded-md bg-status-warning-bg p-3">
             <p className="text-body font-semibold text-status-warning-fg">
               {t(`tip.${id}.title`)}
             </p>

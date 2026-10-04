@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export type PeriodView = "month" | "quarter";
 
-/** Segmented control Bulan / Kuartal (research R16). */
+/** Segmented pill Bulan / Kuartal (research R16), same look as the default Tabs. */
 export function PeriodToggle({
   value,
   onChange,
@@ -20,7 +20,7 @@ export function PeriodToggle({
     <div
       role="radiogroup"
       aria-label={t("label")}
-      className="inline-flex rounded-sm border border-neutral-stroke1 bg-card p-0.5"
+      className="inline-flex gap-1 rounded-md bg-neutral-bg3 p-1"
     >
       {options.map((option) => {
         const checked = option === value;
@@ -32,10 +32,10 @@ export function PeriodToggle({
             aria-checked={checked}
             onClick={() => onChange(option)}
             className={cn(
-              "inline-flex min-h-11 min-w-20 items-center justify-center rounded-[3px] px-3 text-body focus-ring transition-colors duration-100 ease-fluent",
+              "inline-flex min-h-11 min-w-20 items-center justify-center rounded-[10px] px-4 text-body focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none",
               checked
-                ? "bg-primary font-semibold text-primary-foreground"
-                : "text-neutral-fg1 hover:bg-subtle-hover active:bg-subtle-pressed",
+                ? "bg-card font-semibold text-neutral-fg1"
+                : "text-neutral-fg2 hover:bg-neutral-bg4 hover:text-neutral-fg1 active:bg-neutral-bg5",
             )}
           >
             {t(option)}

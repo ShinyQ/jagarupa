@@ -13,6 +13,8 @@ import hashlib
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from app.guardian.repository import latest_final_verdict
+
 if TYPE_CHECKING:
     from app.campaign.repository import CampaignRepository
     from app.tenancy.context import TenantContext
@@ -74,17 +76,7 @@ def fingerprint(finding: dict[str, Any], stage: str, subject: str | None) -> str
 
 
 def _latest_final(verdicts: list[dict[str, Any]], asset: dict[str, Any]) -> dict[str, Any] | None:
-    ref = asset.get("finalVerdictRef")
-    if ref:
-        found = next((v for v in verdicts if v.get("id") == ref), None)
-        if found is not None:
-            return found
-    mine = [
-        v for v in verdicts if v.get("stage") == "final" and v.get("subjectId") == asset.get("id")
-    ]
-    if not mine:
-        return None
-    return max(mine, key=lambda v: (int(v.get("attempt") or 1), str(v.get("createdAt") or "")))
+    return latest_final_verdict(verdicts, asset)
 
 
 async def load(repo: CampaignRepository, ctx: TenantContext, run_id: str) -> RunSnapshot:

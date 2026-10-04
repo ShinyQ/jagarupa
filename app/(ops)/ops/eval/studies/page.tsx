@@ -1,9 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
+import { Users } from "lucide-react";
+
 import { StudyCreateForm } from "@/components/eval/study-editor";
 import { PageContainer } from "@/components/layout/page-container";
-import { PageHeader } from "@/components/layout/page-header";
+import { denseLink, denseTable } from "@/components/ops/dense";
+import { OpsPageHeader } from "@/components/ops/ops-page-header";
 import { DataTableScrollRegion, DataTableShell } from "@/components/data/data-table-shell";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -34,25 +37,29 @@ export default async function StudiesPage() {
   const sources = runs.ok ? runs.data.items.filter((r) => r.state === "complete") : [];
 
   return (
-    <PageContainer size="xl">
-      <PageHeader title={t("list.title")} description={t("list.description")} />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <PageContainer size="full">
+      <OpsPageHeader
+        title={t("list.title")}
+        description={t("list.description")}
+        icon={<Users />}
+      />
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
           {!studies.ok ? (
             <MessageBar intent="error">{localizeError(te, studies.error)}</MessageBar>
           ) : (
             <DataTableShell title={t("list.title")}>
               {studies.data.length === 0 ? (
-                <EmptyState title={t("list.empty")} description={t("list.description")} size="sm" />
+                <EmptyState title={t("list.empty")} description={t("list.emptyBody")} size="sm" />
               ) : (
                 <DataTableScrollRegion>
-                  <Table>
+                  <Table className={denseTable}>
                     <TableHeader>
                       <TableRow>
                         <TableHead>{t("list.colTitle")}</TableHead>
                         <TableHead>{t("list.colState")}</TableHead>
-                        <TableHead>{t("list.colRaters")}</TableHead>
-                        <TableHead>{t("list.colCompleted")}</TableHead>
+                        <TableHead className="text-right">{t("list.colRaters")}</TableHead>
+                        <TableHead className="text-right">{t("list.colCompleted")}</TableHead>
                         <TableHead>{t("list.colResult")}</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -62,18 +69,18 @@ export default async function StudiesPage() {
                           <TableCell>
                             <Link
                               href={opsStudyHref(s.studyId)}
-                              className="text-body font-semibold text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
+                              className={denseLink}
                             >
                               {s.title}
                             </Link>
                           </TableCell>
                           <TableCell>
-                            <Badge appearance="tint" color={s.state === "open" ? "brand" : "neutral"}>
+                            <Badge appearance="tint" color={s.state === "open" ? "informative" : "neutral"} dot>
                               {t(`state.${s.state}`)}
                             </Badge>
                           </TableCell>
-                          <TableCell className="metric">{s.raters}</TableCell>
-                          <TableCell className="metric">{s.completedRaters}</TableCell>
+                          <TableCell className="text-right">{s.raters}</TableCell>
+                          <TableCell className="text-right">{s.completedRaters}</TableCell>
                           <TableCell>
                             <Badge appearance="tint" color={s.sufficient ? "success" : "warning"}>
                               {s.sufficient ? t("list.sufficient") : t("list.insufficient")}

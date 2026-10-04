@@ -3,14 +3,16 @@
 import { useId, useState } from "react";
 
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 
-import { FileArchive, Info, Lock } from "lucide-react";
+import { FileArchive, Info, Lock, PencilLine } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
 import type { ActionErrorPayload } from "@/lib/actions/action-result";
 import { getZipLink } from "@/lib/actions/listing-pack/listing-pack.actions";
 import { localizeError } from "@/lib/i18n/error-message";
+import { cn } from "@/lib/utils";
 import {
   type ListingPack,
   type LockReason,
@@ -21,6 +23,7 @@ import {
 import { captionText } from "./caption-panel";
 import { useExportApproval } from "./export-approval";
 import { ShareToWhatsApp } from "./share-to-whatsapp";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Why exports are locked for the whole pack (FR-049). */
 export function packLockReason(pack: ListingPack): LockReason | null {
@@ -41,6 +44,52 @@ export function shareableCards(pack: ListingPack): PackCard[] {
   );
 }
 
+/**
+ * Locked pack (017 B5): a slim amber bar instead of a card of disabled
+ * buttons. Open findings get "Fix N things" (the Studio brief prefilled at the
+ * owning step); other reasons say why in plain words. Previews stay visible.
+ */
+export function LockBar({
+  reason,
+  fix,
+}: {
+  reason: LockReason;
+  fix: { count: number; href: string } | null;
+}) {
+  const t = useTranslations("listingPack");
+  const fixable = fix !== null && (reason === "open_blocker" || reason === "not_eligible");
+  return (
+    <section
+      aria-label={t("export.title")}
+      data-testid="pack-export-bar"
+      data-locked="true"
+      className="flex flex-col gap-3 rounded-lg bg-warning px-4 py-3 text-warning-foreground sm:flex-row sm:items-center"
+    >
+      <p className="flex min-w-0 flex-1 items-start gap-2.5 text-body">
+        <Lock aria-hidden strokeWidth={ICON_STROKE} className="mt-0.5 size-5 shrink-0" />
+        <span>
+          <span className="font-semibold">
+            {fixable ? t("lockBar.fixTitle", { count: fix.count }) : t("export.locked", { reason: t(`lock.${reason}`) })}
+          </span>{" "}
+          <span className="opacity-90">{t("lockedNotice")}</span>
+        </span>
+      </p>
+      {fixable ? (
+        <Link
+          href={fix.href}
+          className={buttonVariants({
+            className:
+              "shrink-0 border-transparent bg-white text-espresso hover:bg-white/90 active:bg-white/80",
+          })}
+        >
+          <PencilLine aria-hidden />
+          {t("lockBar.fix", { count: fix.count })}
+        </Link>
+      ) : null}
+    </section>
+  );
+}
+
 type ZipStatus =
   | { kind: "idle" }
   | { kind: "working" }
@@ -54,7 +103,7 @@ type ZipStatus =
  * approval first (010 `approve_by_export`). Disabled with the lock reason
  * when no file is exportable.
  */
-export function ExportBar({ pack }: { pack: ListingPack }) {
+export function ExportBar({ pack, className }: { pack: ListingPack; className?: string }) {
   const t = useTranslations("listingPack");
   const te = useTranslations("errors");
   const locale = useLocale();
@@ -92,11 +141,11 @@ export function ExportBar({ pack }: { pack: ListingPack }) {
     <section
       aria-label={t("export.title")}
       data-testid="pack-export-bar"
-      className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4"
+      className={cn("flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4", className)}
     >
       {locked ? (
         <p id={reasonId} className="flex items-start gap-2 text-body text-neutral-fg1">
-          <Lock aria-hidden strokeWidth={1.5} className="mt-0.5 size-4 shrink-0 text-neutral-fg3" />
+          <Lock aria-hidden strokeWidth={ICON_STROKE} className="mt-0.5 size-5 shrink-0 text-neutral-fg2" />
           <span>
             <span className="font-semibold">{t("export.locked", { reason: t(`lock.${lock}`) })}</span>
             <span className="block text-caption text-neutral-fg2">{t("lockedNotice")}</span>
@@ -107,13 +156,13 @@ export function ExportBar({ pack }: { pack: ListingPack }) {
           <p className="text-caption text-neutral-fg2">{t("export.fileCount", { count: cards.length })}</p>
           {pack.approval !== "approved" ? (
             <p data-testid="approve-on-export-note" className="flex items-start gap-2 text-caption text-neutral-fg1">
-              <Info aria-hidden strokeWidth={1.5} className="mt-0.5 size-4 shrink-0 text-brand-foreground" />
+              <Info aria-hidden strokeWidth={ICON_STROKE} className="mt-0.5 size-4 shrink-0 text-brand-foreground" />
               {t("export.approvesNote")}
             </p>
           ) : null}
         </div>
       )}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
         <ShareToWhatsApp
           runId={pack.runId}
           cards={cards}
@@ -124,8 +173,9 @@ export function ExportBar({ pack }: { pack: ListingPack }) {
         <div className="flex flex-col gap-2">
           <Button
             type="button"
-            variant="outline"
-            className="min-h-11 w-full"
+            variant="secondary"
+            size="lg"
+            className="w-full"
             disabled={locked || zip.kind === "working"}
             aria-describedby={locked ? reasonId : undefined}
             onClick={() => void downloadZip()}

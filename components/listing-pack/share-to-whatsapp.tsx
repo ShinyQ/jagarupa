@@ -95,7 +95,9 @@ export function ShareToWhatsApp({
       {status.kind === "gesture" ? (
         <Button
           type="button"
-          className="min-h-11 w-full"
+          variant="dark"
+          size="lg"
+          className="w-full"
           onClick={() => void finish(status.files, true)}
         >
           <Send aria-hidden />
@@ -104,7 +106,9 @@ export function ShareToWhatsApp({
       ) : (
         <Button
           type="button"
-          className="min-h-11 w-full"
+          variant="dark"
+          size="lg"
+          className="w-full"
           disabled={disabled || working || cards.length === 0}
           aria-describedby={describedBy}
           onClick={() => void start()}
@@ -122,7 +126,7 @@ export function ShareToWhatsApp({
               href={status.outcome.waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-sm font-semibold text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
+              className="rounded-md font-semibold text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
             >
               {t("openWhatsApp")}
             </a>

@@ -94,6 +94,10 @@ async def pin_rules(state: CampaignState, wctx: WorkflowContext) -> None:
 async def run_brand(state: CampaignState, wctx: WorkflowContext) -> None:
     await step(wctx, state, "brand_knowledge", "started")
     brand = await hooks.get("brand_knowledge").resolve(state.ctx, state.brief.productSkuClusterId)
+    name = await _product_name(state)
+    if name and not brand.product.get("name"):
+        # Frozen on the snapshot so the run keeps its title if the product is later removed.
+        brand.product = {**brand.product, "name": name}
     state.brand = brand
     admitted = state.admission.profile if state.admission is not None else None
     state.profile = admitted or resolve_profile(brand.rubric)
@@ -140,3 +144,20 @@ class BrandKnowledgeExecutor(Executor):
         await guard(state, "brand_knowledge", run_brand(state, ctx))
         if not state.stopped():
             await ctx.send_message(BrandDone())
+
+
+async def _product_name(state: CampaignState) -> str | None:
+    """Display name of the brief's SKU cluster (tenant partition read); None when unknown."""
+    sku = state.brief.productSkuClusterId
+    repo = getattr(getattr(state.deps, "library", None), "repo", None)
+    if not sku or repo is None:
+        return None
+    try:
+        found = await repo.get_cluster(state.ctx, sku)
+    except Exception:  # noqa: BLE001 - the name is a nice-to-have, never block the run
+        return None
+    if found is None or found[0].tenantId != state.ctx.tenant_id:
+        return None
+    name = (found[0].name or "").strip()[:80]
+    return name or None
+

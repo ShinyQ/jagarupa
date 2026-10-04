@@ -1,20 +1,27 @@
-import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
-import { ImagePlus } from "lucide-react";
+import { ArrowRight, ImagePlus, Search } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
-import { LibraryTabs } from "@/components/campaign-library/library-tabs";
+import {
+  LibraryTabs,
+  SEGMENT_WELL,
+  segmentClass,
+} from "@/components/campaign-library/library-tabs";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
 import { AssetGrid } from "@/components/library/asset-grid";
-import { AssetThumb } from "@/components/library/asset-thumb";
 import { FilterSheet } from "@/components/library/filter-sheet";
 import { LibraryEmptyState } from "@/components/library/library-empty-state";
+import { AddProductTile, ProductTile } from "@/components/library/product-tile";
+import { QuotaMeter } from "@/components/library/quota-meter";
 import { buttonVariants } from "@/components/ui/button";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 import { MessageBar } from "@/components/ui/message-bar";
+import { NoticeChip } from "@/components/ui/notice-chip";
 import { listLibraryAssets } from "@/lib/actions/library/assets.actions";
-import { getLibraryLimits } from "@/lib/actions/library/limits.actions";
 import type { SkuCluster } from "@/lib/actions/library/library.types";
+import { getLibraryLimits } from "@/lib/actions/library/limits.actions";
 import { listSkuClusters } from "@/lib/actions/library/skus.actions";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { localizeError } from "@/lib/i18n/error-message";
@@ -72,34 +79,48 @@ export default async function LibraryPage({
       <Link
         href={libraryHref({ ...filters, view })}
         aria-current={active ? "page" : undefined}
-        className={cn(
-          "inline-flex min-h-11 flex-1 items-center justify-center px-4 text-body outline-hidden focus-ring transition-colors duration-100 sm:flex-none",
-          active
-            ? "bg-brand-subtle font-semibold text-brand-subtle-foreground"
-            : "bg-card text-neutral-fg2 hover:bg-subtle-hover active:bg-subtle-pressed",
-        )}
+        className={segmentClass(active)}
       >
         {t(`view.${view}`)}
       </Link>
     );
   };
 
+  const items = page?.ok ? page.data.items : null;
+  const libraryEmpty =
+    !byProduct && !filtered && items !== null && items.length === 0;
+  const showProductRow =
+    !byProduct && !filtered && products.length > 0 && !!items?.length;
+
   return (
-    <PageContainer size="lg" className="pb-24 md:pb-6">
+    <PageContainer>
       <PageHeader
         title={t("title")}
         description={t("description")}
+        compact
+        className="max-sm:[&>div]:flex-row max-sm:[&>div]:items-start"
+        meta={
+          ctx.data.demo || limits.ok ? (
+            <>
+              {ctx.data.demo ? (
+                <NoticeChip title={t("demoNotice")}>{t("demoChip")}</NoticeChip>
+              ) : null}
+              {limits.ok ? <QuotaMeter limits={limits.data} /> : null}
+            </>
+          ) : undefined
+        }
         actions={
-          canUpload ? (
+          canUpload && !libraryEmpty ? (
             <Link
               href="/app/library/upload"
               className={cn(
-                buttonVariants({ variant: "primary", size: "lg" }),
-                "hidden min-h-11 md:inline-flex",
+                buttonVariants({ variant: "primary" }),
+                "px-3.5 sm:h-12 sm:px-5 sm:text-subtitle",
               )}
             >
               <ImagePlus aria-hidden />
-              {t("addPhotos")}
+              <span className="sm:hidden">{t("addShort")}</span>
+              <span className="hidden sm:inline">{t("addPhotos")}</span>
             </Link>
           ) : undefined
         }
@@ -107,35 +128,29 @@ export default async function LibraryPage({
       <LibraryTabs active="photos" />
 
       <div className="flex flex-col gap-3">
-        {ctx.data.demo ? (
-          <MessageBar intent="info" layout="multiline">
-            {t("demoNotice")}
-          </MessageBar>
-        ) : null}
-        {limits.ok ? (
-          <p className="text-caption text-neutral-fg3 tabular-nums">
-            {t("limits", {
-              active: limits.data.activeAssets,
-              max: limits.data.maxActiveAssets,
-              ingested: limits.data.ingested30Days,
-              maxIngest: limits.data.maxIngestPer30Days,
-            })}
-          </p>
-        ) : null}
-
         <div className="flex flex-col gap-2 md:flex-row md:items-center">
           <form
             action="/app/library"
             method="get"
             role="search"
-            className="flex min-w-0 flex-1 gap-2"
+            className="relative min-w-0 flex-1"
           >
             {hiddenParams.map(([key, value], index) => (
-              <input key={`${key}-${index}`} type="hidden" name={key} value={value} />
+              <input
+                key={`${key}-${index}`}
+                type="hidden"
+                name={key}
+                value={value}
+              />
             ))}
             <label htmlFor="library-q" className="sr-only">
               {t("search.label")}
             </label>
+            <Search
+              aria-hidden
+              strokeWidth={ICON_STROKE}
+              className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-neutral-fg3"
+            />
             <input
               id="library-q"
               name="q"
@@ -143,23 +158,28 @@ export default async function LibraryPage({
               defaultValue={filters.q}
               maxLength={200}
               placeholder={t("search.placeholder")}
-              className="min-h-11 min-w-0 flex-1 rounded-sm border border-neutral-stroke1 bg-card px-3 text-body text-neutral-fg1 outline-hidden placeholder:text-neutral-fg3 focus-ring hover:border-border-strong"
+              className="h-11 w-full min-w-0 rounded-full border border-neutral-stroke2 bg-card pr-12 pl-10 text-body text-neutral-fg1 outline-hidden focus-ring placeholder:text-neutral-fg3 hover:border-border-strong [&::-webkit-search-cancel-button]:hidden"
             />
             <button
               type="submit"
-              className={cn(
-                buttonVariants({ variant: "outline", size: "lg" }),
-                "min-h-11",
-              )}
+              aria-label={t("search.submit")}
+              title={t("search.submit")}
+              className="group/submit absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-full outline-hidden focus-ring"
             >
-              {t("search.submit")}
+              <span className="flex size-8 items-center justify-center rounded-full bg-neutral-bg3 text-neutral-fg1 transition-colors duration-150 ease-jr group-hover/submit:bg-clay-500 group-hover/submit:text-white motion-reduce:transition-none">
+                <ArrowRight
+                  aria-hidden
+                  strokeWidth={ICON_STROKE}
+                  className="size-4"
+                />
+              </span>
             </button>
           </form>
           <div className="flex gap-2">
             <div
               role="group"
               aria-label={t("view.label")}
-              className="flex flex-1 overflow-hidden rounded-sm border border-neutral-stroke1 md:flex-none"
+              className={cn(SEGMENT_WELL, "flex-1 md:w-fit md:flex-none")}
             >
               {viewLink("category")}
               {viewLink("product")}
@@ -178,7 +198,7 @@ export default async function LibraryPage({
             <span>{t("search.results", { q: filters.q })}</span>
             <Link
               href={libraryHref({ ...filters, q: "" })}
-              className="inline-flex min-h-11 items-center rounded-sm px-1 text-brand-foreground outline-hidden focus-ring hover:underline"
+              className="inline-flex min-h-11 items-center rounded-md px-1 font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
             >
               {t("search.clear")}
             </Link>
@@ -186,12 +206,22 @@ export default async function LibraryPage({
         ) : null}
       </div>
 
-      <div className="mt-5">
+      {showProductRow ? (
+        <ProductRow
+          products={products}
+          canUpload={canUpload}
+          seeAllHref={libraryHref({ ...filters, view: "product" })}
+        />
+      ) : null}
+
+      <div className="mt-6 md:mt-8">
         {byProduct ? (
           <ProductList products={products} failed={!skus.ok} />
         ) : !page ? null : !page.ok ? (
           <MessageBar
-            intent={page.error.code === "SEARCH_UNAVAILABLE" ? "warning" : "error"}
+            intent={
+              page.error.code === "SEARCH_UNAVAILABLE" ? "warning" : "error"
+            }
             layout="multiline"
           >
             {page.error.code === "SEARCH_UNAVAILABLE"
@@ -222,20 +252,65 @@ export default async function LibraryPage({
           />
         )}
       </div>
-
-      {canUpload ? (
-        <Link
-          href="/app/library/upload"
-          className={cn(
-            buttonVariants({ variant: "primary", size: "lg" }),
-            "fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 min-h-12 rounded-lg border border-primary-pressed md:hidden",
-          )}
-        >
-          <ImagePlus aria-hidden />
-          {t("addPhotos")}
-        </Link>
-      ) : null}
     </PageContainer>
+  );
+}
+
+const PRODUCT_ROW_MAX = 6;
+/** Below this many products the row ends with an "add a product" tile. */
+const PRODUCT_ROW_FILL = 5;
+
+/**
+ * Products row above the photos: large 4:5 tiles in a sideways snap
+ * scroller on phones, a 5 to 6 column grid (tiles of at least 200px) from md.
+ */
+async function ProductRow({
+  products,
+  canUpload,
+  seeAllHref,
+}: {
+  products: SkuCluster[];
+  canUpload: boolean;
+  seeAllHref: string;
+}) {
+  const t = await getTranslations("library");
+  const shown = products.slice(0, PRODUCT_ROW_MAX);
+  const showAdd = canUpload && shown.length < PRODUCT_ROW_FILL;
+  return (
+    <section aria-labelledby="library-products" className="mt-5 md:mt-6">
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h2
+          id="library-products"
+          className="flex items-baseline gap-2 text-title3 text-neutral-fg1"
+        >
+          {t("product.listTitle")}
+          <span className="font-sans text-caption font-medium tracking-normal text-neutral-fg3 tabular-nums">
+            {t("product.total", { count: products.length })}
+          </span>
+        </h2>
+        <Link
+          href={seeAllHref}
+          className="inline-flex min-h-11 items-center rounded-md px-1 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
+        >
+          {t("product.seeAll")}
+        </Link>
+      </div>
+      <ul className="-mx-4 scrollbar-none flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:scroll-px-0 md:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] md:gap-4 md:overflow-visible md:px-0">
+        {shown.map((product) => (
+          <li
+            key={product.id}
+            className="flex w-[200px] shrink-0 snap-start md:w-auto"
+          >
+            <ProductTile product={product} />
+          </li>
+        ))}
+        {showAdd ? (
+          <li className="flex w-[200px] shrink-0 snap-start md:w-auto">
+            <AddProductTile />
+          </li>
+        ) : null}
+      </ul>
+    </section>
   );
 }
 
@@ -258,33 +333,10 @@ async function ProductList({
     );
   }
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] md:gap-x-4">
       {products.map((product) => (
         <li key={product.id} className="flex">
-          <Link
-            href={`/app/library/products/${product.id}`}
-            aria-label={t("product.open", { name: product.name })}
-            className="flex w-full flex-col overflow-hidden rounded-lg border border-neutral-stroke2 bg-card outline-hidden focus-ring hover:border-border-strong active:bg-neutral-bg2"
-          >
-            <AssetThumb
-              src={product.coverThumb}
-              alt={t("product.coverAlt", { name: product.name })}
-              hiddenLabel={t("product.noCover")}
-            />
-            <div className="flex min-w-0 flex-col gap-0.5 p-2">
-              <p className="truncate text-body font-semibold text-neutral-fg1">
-                {product.name}
-              </p>
-              {product.variants?.length ? (
-                <p className="truncate text-caption text-neutral-fg2">
-                  {product.variants.join(", ")}
-                </p>
-              ) : null}
-              <p className="text-caption text-neutral-fg3 tabular-nums">
-                {t("product.count", { count: product.memberCount })}
-              </p>
-            </div>
-          </Link>
+          <ProductTile product={product} />
         </li>
       ))}
     </ul>

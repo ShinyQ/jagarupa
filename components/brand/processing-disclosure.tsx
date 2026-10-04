@@ -2,9 +2,10 @@
 
 import { useTranslations } from "next-intl";
 
-import { Globe } from "lucide-react";
+import { Check, Globe } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /**
  * Cross-border processing disclosure shown before the first kit run (FR-056):
@@ -23,11 +24,15 @@ export function ProcessingDisclosure({
   return (
     <section
       aria-labelledby="kit-disclosure"
-      className="flex gap-3 rounded-lg border border-neutral-stroke2 bg-neutral-bg2 p-4"
+      className="flex gap-3 rounded-lg bg-status-info-bg p-4"
     >
-      <Globe aria-hidden strokeWidth={1.5} className="mt-0.5 size-5 shrink-0 text-neutral-fg2" />
-      <div className="flex flex-col gap-2">
-        <h2 id="kit-disclosure" className="text-body font-semibold text-neutral-fg1">
+      <Globe
+        aria-hidden
+        strokeWidth={ICON_STROKE}
+        className="mt-0.5 size-5 shrink-0 text-status-info-fg"
+      />
+      <div className="flex min-w-0 flex-col gap-2">
+        <h2 id="kit-disclosure" className="text-subtitle text-neutral-fg1">
           {t("title")}
         </h2>
         <p className="text-body text-neutral-fg1">{t("body")}</p>
@@ -35,9 +40,10 @@ export function ProcessingDisclosure({
           <Button
             type="button"
             variant="outline"
-            className="min-h-11 self-start"
+            className="self-start"
             onClick={onAcknowledge}
           >
+            <Check aria-hidden />
             {t("ack")}
           </Button>
         ) : null}

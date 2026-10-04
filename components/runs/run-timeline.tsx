@@ -4,14 +4,25 @@ import { type ReactNode, useState, useTransition } from "react";
 
 import { useLocale, useTranslations } from "next-intl";
 
-import { CircleStop, Hourglass } from "lucide-react";
+import {
+  Ban,
+  Check,
+  ChevronDown,
+  CircleStop,
+  Hourglass,
+  LoaderCircle,
+  ShieldAlert,
+  X,
+} from "lucide-react";
 
 import { EngineSwitchedEvent } from "@/components/images/timeline/engine-switched";
 import { ImageGeneratedEvent } from "@/components/images/timeline/image-generated";
 import { ImagePartialEvent } from "@/components/images/timeline/image-partial";
 import { useEngineText } from "@/components/images/use-engine-text";
+import { useCampaignText } from "@/components/campaign/use-campaign-text";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ICON_STROKE, ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 import { MessageBar } from "@/components/ui/message-bar";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import type { ActionErrorPayload } from "@/lib/actions/action-result";
@@ -30,6 +41,7 @@ import { localizeError } from "@/lib/i18n/error-message";
 import { formatTime } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
 import { useRunEvents } from "@/lib/hooks/use-run-events";
+import type { EventParams } from "@/lib/types/campaign";
 import {
   ENGINE_LABEL_KEYS,
   type EngineSwitchedData,
@@ -37,8 +49,15 @@ import {
   type ImagePartialData,
 } from "@/lib/types/images";
 
-import { runKindKey } from "./run-kind-label";
-import { RunStatusBadge } from "./run-status-badge";
+import { isCampaignKind, runKindKey } from "./run-kind-label";
+import {
+  durationParts,
+  groupRunPhases,
+  type PhaseStatus,
+  type RunPhase,
+  runDurationMs,
+} from "./run-phases";
+import { cn } from "@/lib/utils";
 
 const STATE_BY_EVENT: Partial<Record<RunEvent["type"], RunState>> = {
   "run.accepted": "queued",
@@ -74,7 +93,18 @@ function deriveState(initial: RunState, events: RunEvent[]): RunState {
   return isTerminalState(initial) && !isTerminalState(state) ? initial : state;
 }
 
-/** Live run timeline: localized events, seq counter, cancel (US3, US7). */
+const PHASE_ICON: Record<PhaseStatus, { icon: typeof Check; className: string }> = {
+  done: { icon: Check, className: "bg-teal-500 text-white" },
+  active: { icon: LoaderCircle, className: "bg-clay-500 text-white" },
+  pending: { icon: Check, className: "border-2 border-neutral-stroke1 bg-card text-transparent" },
+  stopped: { icon: X, className: "bg-crimson text-white" },
+};
+
+/**
+ * Live run timeline (US3, US7): the event log grouped into named phases with
+ * durations, a status card (progress, queue, cancel) and the raw events
+ * behind a "Show all events" disclosure.
+ */
 export function RunTimeline({
   run,
   canCancel,
@@ -86,6 +116,7 @@ export function RunTimeline({
   const te = useTranslations("errors");
   const tRoot = useTranslations();
   const { engineLabel } = useEngineText();
+  const { messageFor } = useCampaignText();
   const rawLocale = useLocale();
   const locale = isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const { events, lastSeq, status, errorCode } = useRunEvents(run.runId);
@@ -182,8 +213,10 @@ export function RunTimeline({
           section: tRoot.has(key) ? tRoot(key) : section,
         });
       }
-      default:
-        return t("detail.progressFallback");
+      default: {
+        const key = typeof event.data.messageKey === "string" ? event.data.messageKey : undefined;
+        return messageFor(key, event.data.params as EventParams | undefined, "runs.detail.progressFallback");
+      }
     }
   }
 
@@ -228,113 +261,215 @@ export function RunTimeline({
           ? t("detail.closed")
           : null;
 
+  function duration(ms: number | null): string | null {
+    if (ms === null) return null;
+    const { h, m, s } = durationParts(ms);
+    if (h > 0) return t("phases.durationHours", { h, m });
+    if (m > 0) return t("phases.durationMinutes", { m, s });
+    return t("phases.durationSeconds", { s });
+  }
+
+  function count(phase: RunPhase, predicate: (e: RunEvent) => boolean): number {
+    return phase.events.filter(predicate).length;
+  }
+
+  function phaseTitle(phase: RunPhase): string {
+    if (phase.id === "done") {
+      return state === "succeeded" || !terminal ? t("phases.done.title") : t(`state.${state}`);
+    }
+    if (phase.id === "work") return t(`phases.work.${runKindKey(run.kind)}`);
+    return t(`phases.${phase.id}.title`);
+  }
+
+  function phaseNote(phase: RunPhase): string {
+    switch (phase.id) {
+      case "images": {
+        const n = count(phase, (e) => e.type === "candidate.ready");
+        return n > 0 ? t("phases.images.count", { count: n }) : t("phases.images.hint");
+      }
+      case "pick": {
+        const received = phase.events.find((e) => e.type === "pick.received");
+        if (!received) return t("phases.pick.hint");
+        return received.data.auto ? t("phases.pick.auto") : t("phases.pick.manual");
+      }
+      case "check": {
+        const n = count(phase, (e) => e.type === "guardian.verdict");
+        return n > 0 ? t("phases.check.count", { count: n }) : t("phases.check.hint");
+      }
+      case "compose": {
+        const n = count(
+          phase,
+          (e) => e.type === "composer.asset_ready" && e.data.status === "composed",
+        );
+        return n > 0 ? t("phases.compose.count", { count: n }) : t("phases.compose.hint");
+      }
+      case "work": {
+        const assets = count(phase, (e) => e.type === "library.asset_processed");
+        if (assets > 0) return t("phases.work.photos", { count: assets });
+        const sections = count(phase, (e) => e.type === "brandkit.section_ready");
+        if (sections > 0) return t("phases.work.sections", { count: sections });
+        return t("phases.work.hint");
+      }
+      case "done": {
+        if (!terminal) return t("phases.done.pending");
+        const extra = terminalData?.code ? codeText(terminalData.code) : null;
+        const credits = terminalData?.credits
+          ? t("phases.done.credits", { count: terminalData.credits.actual })
+          : null;
+        return [extra, credits].filter(Boolean).join(" ") || t(`detail.verdict.${state as "succeeded"}.body`);
+      }
+      case "prepare":
+        return isCampaignKind(run.kind) ? t("phases.prepare.hint") : t("phases.prepare.hintSystem");
+      default:
+        return t("phases.work.hint");
+    }
+  }
+
+  const phases = groupRunPhases(run.kind, events, state);
+  const total = terminal ? runDurationMs(events) : null;
+  const endIcon = state === "blocked" ? ShieldAlert : state === "cancelled" ? Ban : null;
+  const showStatus =
+    !terminal || waiting || errorCode || cancelError || streamLabel === t("detail.reconnecting");
+
   return (
     <div className="flex flex-col gap-4">
-      <Card className="p-4 sm:p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="min-w-0 flex-1 text-subtitle font-semibold text-neutral-fg1">
-            {t(`kind.${runKindKey(run.kind)}`)}
-          </h2>
-          <RunStatusBadge state={state} />
-        </div>
-        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-caption">
-          <dt className="text-neutral-fg3">{t("detail.runId")}</dt>
-          <dd className="truncate font-mono text-neutral-fg2">{run.runId}</dd>
-        </dl>
-        <p
-          className="mt-3 text-body text-neutral-fg2"
-          role="status"
-          aria-live="polite"
-        >
-          <span className="tabular-nums">
-            {t("detail.eventCount", { count: events.length })}
-          </span>
-          {lastSeq > 0 ? (
-            <span className="ml-2 text-neutral-fg3 tabular-nums">
-              {t("detail.lastSeq", { seq: lastSeq })}
-            </span>
-          ) : null}
-          {streamLabel ? (
-            <span className="ml-2 text-neutral-fg3">{streamLabel}</span>
-          ) : null}
-        </p>
-        {!terminal && typeof lastProgress?.percent === "number" ? (
-          <ProgressBar
-            className="mt-3"
-            value={lastProgress.percent}
-            aria-label={t("detail.progressFallback")}
-          />
-        ) : null}
-        {waiting ? (
-          <MessageBar
-            className="mt-3"
-            intent="warning"
-            icon={<Hourglass />}
-            title={
-              waitingEngine(waiting)
-                ? tRoot("images.waiting.title")
-                : t("detail.waitingQuota")
-            }
-          >
-            {waitingEngine(waiting)
-              ? tRoot("images.waiting.engine", {
-                  engine: engineLabel(waitingEngine(waiting) ?? ""),
-                  position: waiting.position,
-                })
-              : t("detail.waitingPosition", { position: waiting.position })}
-          </MessageBar>
-        ) : null}
-        {terminalData?.credits ? (
-          <p className="mt-3 text-caption text-neutral-fg2">
-            {t("detail.creditsSummary", terminalData.credits)}
+      {showStatus ? (
+        <Card className="flex flex-col gap-3 p-4 sm:p-5">
+          <p className="text-body text-neutral-fg2" role="status" aria-live="polite">
+            {streamLabel ?? t("detail.progressFallback")}
           </p>
-        ) : null}
-        {errorCode ? (
-          <MessageBar className="mt-3" intent="error">
-            {te(errorCode)}
-          </MessageBar>
-        ) : null}
-        {cancelError ? (
-          <MessageBar className="mt-3" intent="error">
-            {localizeError(te, cancelError)}
-          </MessageBar>
-        ) : null}
-        {canCancel && !terminal ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="mt-4 min-h-11 w-full sm:w-auto"
-            disabled={cancelling}
-            onClick={onCancel}
-          >
-            <CircleStop aria-hidden />
-            {cancelling ? t("detail.cancelling") : t("detail.cancel")}
-          </Button>
-        ) : null}
-      </Card>
+          {!terminal && typeof lastProgress?.percent === "number" ? (
+            <ProgressBar value={lastProgress.percent} aria-label={t("detail.progressFallback")} />
+          ) : null}
+          {waiting ? (
+            <MessageBar
+              intent="warning"
+              icon={<Hourglass />}
+              title={waitingEngine(waiting) ? tRoot("images.waiting.title") : t("detail.waitingQuota")}
+            >
+              {waitingEngine(waiting)
+                ? tRoot("images.waiting.engine", {
+                    engine: engineLabel(waitingEngine(waiting) ?? ""),
+                    position: waiting.position,
+                  })
+                : t("detail.waitingPosition", { position: waiting.position })}
+            </MessageBar>
+          ) : null}
+          {errorCode ? <MessageBar intent="error">{te(errorCode)}</MessageBar> : null}
+          {cancelError ? (
+            <MessageBar intent="error">{localizeError(te, cancelError)}</MessageBar>
+          ) : null}
+          {canCancel && !terminal ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="min-h-11 w-full sm:w-auto sm:self-start"
+              disabled={cancelling}
+              onClick={onCancel}
+            >
+              <CircleStop aria-hidden />
+              {cancelling ? t("detail.cancelling") : t("detail.cancel")}
+            </Button>
+          ) : null}
+        </Card>
+      ) : null}
 
-      <section aria-labelledby="run-timeline-heading">
-        <h2
-          id="run-timeline-heading"
-          className="mb-2 text-body font-semibold text-neutral-fg1"
-        >
-          {t("detail.timeline")}
-        </h2>
+      <section aria-labelledby="run-phases-heading" className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="run-phases-heading" className="text-subtitle font-semibold text-neutral-fg1">
+            {t("phases.heading")}
+          </h2>
+          {total !== null ? (
+            <p className="text-caption text-neutral-fg3 metric">
+              {t("phases.total", { duration: duration(total) ?? "" })}
+            </p>
+          ) : null}
+        </div>
         {events.length === 0 && !errorCode ? (
           <p className="rounded-lg border border-neutral-stroke2 bg-card p-4 text-body text-neutral-fg2">
             {t("detail.noEvents")}
           </p>
         ) : (
-          <ol className="divide-y divide-neutral-stroke2 overflow-hidden rounded-lg border border-neutral-stroke2 bg-card">
+          <ol className="rounded-lg border border-neutral-stroke2 bg-card px-4 py-2 sm:px-5">
+            {phases.map((phase, index) => {
+              const last = index === phases.length - 1;
+              const tone = PHASE_ICON[phase.status];
+              const Icon = phase.id === "done" && phase.status === "stopped" && endIcon ? endIcon : tone.icon;
+              const time = phase.id === "done" ? (phase.startTs ? formatTime(phase.startTs, locale) : null) : duration(phase.durationMs);
+              return (
+                <li key={phase.id} className="relative flex gap-3 py-3">
+                  {!last ? (
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "absolute top-11 bottom-[-0.75rem] left-[15px] w-0.5",
+                        phase.status === "done" ? "bg-teal-500" : "bg-neutral-stroke2",
+                      )}
+                    />
+                  ) : null}
+                  <span
+                    aria-hidden
+                    className={cn("relative flex size-8 shrink-0 items-center justify-center rounded-full", tone.className)}
+                  >
+                    <Icon
+                      strokeWidth={ICON_STROKE_BOLD}
+                      className={cn(
+                        "size-4",
+                        phase.status === "active" && "animate-spin motion-reduce:animate-none",
+                      )}
+                    />
+                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-1">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p
+                        className={cn(
+                          "min-w-0 text-body font-semibold",
+                          phase.status === "pending" ? "text-neutral-fg3" : "text-neutral-fg1",
+                        )}
+                      >
+                        {phaseTitle(phase)}
+                        <span className="sr-only">{`, ${t(`phases.status.${phase.status}`)}`}</span>
+                      </p>
+                      {time ? (
+                        <span className="shrink-0 text-caption text-neutral-fg2 metric">{time}</span>
+                      ) : phase.status === "active" ? (
+                        <span className="shrink-0 text-caption font-semibold text-brand-foreground">
+                          {t("phases.status.active")}
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="text-caption text-neutral-fg2">{phaseNote(phase)}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+
+      {events.length > 0 ? (
+        <details aria-label={t("detail.timeline")} className="group rounded-lg border border-neutral-stroke2 bg-card">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-4 py-2.5 text-body font-semibold text-neutral-fg1 focus-ring hover:bg-subtle-hover sm:px-5 [&::-webkit-details-marker]:hidden">
+            <ChevronDown
+              aria-hidden
+              strokeWidth={ICON_STROKE}
+              className="size-4 shrink-0 text-neutral-fg2 transition-transform duration-150 ease-jr group-open:rotate-180 motion-reduce:transition-none"
+            />
+            <span className="flex-1">{t("detail.showAll", { count: events.length })}</span>
+            {lastSeq > 0 ? (
+              <span className="text-caption font-normal text-neutral-fg3 metric">
+                {t("detail.lastSeq", { seq: lastSeq })}
+              </span>
+            ) : null}
+          </summary>
+          <ol className="divide-y divide-neutral-stroke2 border-t border-neutral-stroke2">
             {events.map((event) => (
               <li key={event.seq} className="flex items-start gap-3 px-4 py-2.5">
                 <span className="w-10 shrink-0 pt-0.5 text-right font-mono text-caption text-neutral-fg3 tabular-nums">
                   {`#${event.seq}`}
                 </span>
-                <div className="min-w-0 flex-1 text-body text-neutral-fg1">
-                  {renderEvent(event)}
-                </div>
+                <div className="min-w-0 flex-1 text-body text-neutral-fg1">{renderEvent(event)}</div>
                 <time
                   dateTime={event.ts}
                   className="shrink-0 pt-0.5 font-mono text-caption text-neutral-fg3 tabular-nums"
@@ -344,8 +479,8 @@ export function RunTimeline({
               </li>
             ))}
           </ol>
-        )}
-      </section>
+        </details>
+      ) : null}
     </div>
   );
 }

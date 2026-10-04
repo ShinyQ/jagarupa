@@ -26,23 +26,25 @@ export function BudgetCard({ budget }: { budget: BudgetStatus }) {
   const pos = (value: number) => `${Math.min(100, (value / scale) * 100)}%`;
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4">
+    <div className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4 md:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-body font-semibold text-neutral-fg2">
+        <h3 className="text-dense font-semibold text-neutral-fg2">
           {t("title", { name: budget.name })}
         </h3>
-        <span className="text-caption text-neutral-fg3">
+        <span className="metric text-caption text-neutral-fg3">
           {t("monthly", { usd: formatUsd(budget.monthlyUsd, locale) })}
         </span>
       </div>
-      <p
-        className={cn(
-          "metric text-title2 tabular-nums",
-          over ? "text-status-danger-fg" : "text-neutral-fg1",
-        )}
-      >
-        {formatUsd(budget.mtdUsd, locale)}
-        <span className="ml-2 text-body font-normal text-neutral-fg3">
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span
+          className={cn(
+            "font-display text-title1 metric",
+            over ? "text-status-danger-fg" : "text-neutral-fg1",
+          )}
+        >
+          {formatUsd(budget.mtdUsd, locale)}
+        </span>
+        <span className="metric text-dense text-neutral-fg3">
           {formatIdr(budget.mtdIdr)}
         </span>
       </p>
@@ -52,16 +54,16 @@ export function BudgetCard({ budget }: { budget: BudgetStatus }) {
           pct: formatPercent(ratio, locale),
           forecast: formatPercent(forecastRatio, locale),
         })}
-        className="relative h-3 w-full rounded-sm bg-neutral-bg3"
+        className="relative h-3 w-full rounded-full bg-neutral-bg3"
       >
         <div
           className={cn(
-            "absolute inset-y-0 left-0 rounded-sm",
+            "absolute inset-y-0 left-0 rounded-full",
             over
-              ? "bg-status-danger-strong"
+              ? "bg-crimson"
               : warn
                 ? "bg-status-warning-strong"
-                : "bg-primary",
+                : "bg-teal-500",
           )}
           style={{ width: pos(ratio) }}
         />
@@ -74,7 +76,7 @@ export function BudgetCard({ budget }: { budget: BudgetStatus }) {
           <div
             key={marker}
             aria-hidden
-            className="absolute inset-y-0 w-px bg-neutral-stroke1"
+            className="absolute inset-y-0 w-px bg-neutral-bg1"
             style={{ left: pos(marker) }}
           />
         ))}
@@ -83,14 +85,14 @@ export function BudgetCard({ budget }: { budget: BudgetStatus }) {
         {MARKERS.map((marker) => (
           <span
             key={marker}
-            className="absolute -translate-x-1/2 tabular-nums"
+            className="absolute -translate-x-1/2 metric"
             style={{ left: pos(marker) }}
           >
             {formatPercent(marker, locale)}
           </span>
         ))}
       </div>
-      <p className="text-caption text-neutral-fg2">
+      <p className="metric text-dense text-neutral-fg2">
         {t("forecast", {
           usd: formatUsd(budget.forecastUsd, locale),
           pct: formatPercent(forecastRatio, locale),

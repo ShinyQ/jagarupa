@@ -21,7 +21,10 @@ export function ImagePartialEvent({
   return (
     <div className="flex flex-col gap-2">
       <span>
-        {t("images.generated.partial", { n, engine: engineLabel(data.engineId) })}
+        {t("images.generated.partial", {
+          n,
+          engine: engineLabel(data.engineId),
+        })}
       </span>
       {showImage ? (
         <GenerationThumb

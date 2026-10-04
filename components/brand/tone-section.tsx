@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 
-import { Pencil } from "lucide-react";
+import { Pencil, Quote } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import type { BrandProfile } from "@/lib/actions/brand/brand.types";
 
 import type { KitEditor } from "./kit-types";
 import { useBilingual } from "./use-bilingual";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const ToneEditSheet = dynamic(() => import("./tone-edit-sheet"), { ssr: false });
 
@@ -33,21 +34,21 @@ export function ToneSection({
   if (!tone) return null;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {profile.tagline ? (
-        <div>
+        <div className="rounded-lg bg-neutral-bg3 p-4">
           <p className="text-caption text-neutral-fg2">{t("tagline")}</p>
-          <p className="text-subtitle text-neutral-fg1">{pick(profile.tagline)}</p>
+          <p className="mt-1 font-display text-title3 text-neutral-fg1">{pick(profile.tagline)}</p>
         </div>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <Badge appearance="tint" color="brand" size="default">
+        <Badge appearance="tint" color="brand" size="lg">
           {tb(`register.${tone.register}.label`)}
         </Badge>
-        <Badge appearance="outline" color="neutral" size="default">
+        <Badge appearance="tint" color="neutral" size="lg">
           {`${tb("sapaan.label")}: ${tone.sapaan}`}
         </Badge>
-        <Badge appearance="outline" color="neutral" size="default">
+        <Badge appearance="tint" color="neutral" size="lg">
           {t("emoji", { count: tone.emojiMax })}
         </Badge>
       </div>
@@ -56,22 +57,35 @@ export function ToneSection({
       </p>
       {tone.reviewFlag ? <MessageBar intent="warning">{t("reviewFlag")}</MessageBar> : null}
       <div>
-        <h3 className="text-body font-semibold text-neutral-fg1">{t("principles")}</h3>
-        <ol className="mt-1 list-decimal pl-5 text-body text-neutral-fg1">
+        <h3 className="text-subtitle text-neutral-fg1">{t("principles")}</h3>
+        <ol className="mt-2 flex flex-col gap-2">
           {(tone.principles ?? []).map((p, i) => (
-            <li key={i}>{pick(p)}</li>
+            <li key={i} className="flex gap-3 text-body text-neutral-fg1">
+              <span
+                aria-hidden
+                className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-caption font-semibold text-brand-subtle-foreground tabular-nums"
+              >
+                {i + 1}
+              </span>
+              <span className="min-w-0">{pick(p)}</span>
+            </li>
           ))}
         </ol>
       </div>
       <div>
-        <h3 className="text-body font-semibold text-neutral-fg1">{t("samples")}</h3>
-        <ul className="mt-1 flex flex-col gap-2">
+        <h3 className="text-subtitle text-neutral-fg1">{t("samples")}</h3>
+        <ul className="mt-2 flex flex-col items-start gap-2">
           {(tone.samples ?? []).map((s, i) => (
             <li
               key={i}
-              className="rounded-md border border-neutral-stroke2 bg-neutral-bg2 p-3 text-body text-neutral-fg1"
+              className="flex max-w-full gap-2 rounded-2xl rounded-bl-sm bg-neutral-bg3 px-4 py-3 text-body text-neutral-fg1"
             >
-              {pick(s)}
+              <Quote
+                aria-hidden
+                strokeWidth={ICON_STROKE}
+                className="mt-0.5 size-4 shrink-0 text-brand-foreground"
+              />
+              <span className="min-w-0">{pick(s)}</span>
             </li>
           ))}
         </ul>
@@ -86,8 +100,7 @@ export function ToneSection({
         <Button
           type="button"
           variant="outline"
-          size="lg"
-          className="min-h-11 self-start"
+          className="self-start"
           disabled={editor.pending}
           onClick={() => setOpen(true)}
         >

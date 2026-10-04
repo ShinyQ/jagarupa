@@ -37,7 +37,7 @@ export function RegistrationRow({
   const err = (field: string) => errors[`${base}.${field}`];
 
   return (
-    <li className="flex flex-col gap-3 rounded-md border border-neutral-stroke2 bg-card p-3 sm:flex-row sm:items-start">
+    <li className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4 sm:flex-row sm:items-start">
       <div className="flex flex-1 flex-col gap-1">
         <label htmlFor={`${id}-product`} className="text-caption font-semibold text-neutral-fg1">
           {t("product")}

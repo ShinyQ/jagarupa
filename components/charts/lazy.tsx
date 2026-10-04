@@ -19,7 +19,7 @@ export function ChartFallback({
   return (
     <div
       aria-hidden
-      className={cn("w-full skeleton-shimmer rounded-sm", className)}
+      className={cn("w-full shimmer rounded-md bg-neutral-bg4", className)}
       style={{ height }}
     />
   );

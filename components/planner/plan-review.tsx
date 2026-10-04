@@ -28,6 +28,7 @@ import { EstimateSummary } from "./estimate-summary";
 import { PlanItems } from "./plan-items";
 import { StaleNotice } from "./stale-notice";
 import { usePlannerText } from "./use-planner-text";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 // Heavy parts load on demand to keep the seller first-load JS budget (FR-032).
 const ItemBriefSheet = dynamic(() => import("./item-brief-sheet").then((m) => m.ItemBriefSheet));
@@ -50,6 +51,7 @@ function itemIdsOf(error: ActionErrorPayload): string[] {
 export function PlanReview({
   initialPlan,
   products,
+  thumbs,
   customNames,
   channels,
   presets,
@@ -60,6 +62,7 @@ export function PlanReview({
 }: {
   initialPlan: Plan;
   products: Record<string, string>;
+  thumbs?: Record<string, string | null>;
   customNames?: Record<string, string>;
   channels: ChannelOption[];
   presets: PresetOption[];
@@ -224,7 +227,7 @@ export function PlanReview({
 
       <section aria-labelledby="review-items" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="review-items" className="text-subtitle font-semibold text-neutral-fg1">
+          <h2 id="review-items" className="text-title3 text-neutral-fg1">
             {t("review.itemsHeading", { count: live.length })}
           </h2>
           <Button
@@ -243,6 +246,7 @@ export function PlanReview({
           planId={plan.planId}
           planState={plan.state}
           products={products}
+          thumbs={thumbs}
           customNames={customNames}
           estimate={estimate}
           busyItemId={pending && !busyItem ? "*" : busyItem}
@@ -265,7 +269,7 @@ export function PlanReview({
             <p className="text-body text-status-warning-fg">{t("review.blocked")}</p>
           ) : (
             <p className="flex items-center gap-1.5 text-body text-neutral-fg1">
-              <CheckCircle2 aria-hidden strokeWidth={1.5} className="size-4 text-status-success-fg" />
+              <CheckCircle2 aria-hidden strokeWidth={ICON_STROKE} className="size-4 text-status-success-fg" />
               {t("review.ready")}
             </p>
           )}

@@ -22,14 +22,14 @@ export function InfoCard({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col gap-2 rounded-lg border border-neutral-stroke2 bg-card p-4",
+        "flex min-w-0 flex-col gap-2 rounded-lg border border-neutral-stroke2 bg-card p-4 md:p-5",
         className,
       )}
     >
-      <h3 className="text-body font-semibold text-neutral-fg2">{title}</h3>
+      <h3 className="text-caption font-semibold text-neutral-fg2">{title}</h3>
       <p
         className={cn(
-          "metric text-title2 tabular-nums",
+          "font-display text-title2 metric tabular-nums",
           tone === "danger"
             ? "text-status-danger-fg"
             : tone === "success"

@@ -39,6 +39,60 @@ async def test_failed_terminal_write_does_not_refund_a_settled_run(env):
     assert _entries(env, run_id) == ["reserve", "settle"]
 
 
+async def test_terminal_write_is_retried_through_an_outage(env):
+    """2026-10-04 dev outage: one finalize attempt left the run `running` with its slot held.
+    Three failed terminal writes are now retried with backoff and the run still ends once."""
+    original = env.runs.update
+    failures = {"n": 0}
+
+    async def down_three_times(ctx, run):
+        if run.state == "succeeded" and failures["n"] < 3:
+            failures["n"] += 1
+            raise RuntimeError("token endpoint unreachable")
+        await original(ctx, run)
+
+    env.runs.update = down_three_times
+    async with env.client_for() as client:
+        run_id = (await client.post("/api/v1/runs", json=SELF_TEST)).json()["runId"]
+        doc = await wait_terminal(env, TENANT_A, run_id)
+        assert doc["state"] == "succeeded"
+        events = parse_sse((await client.get(f"/api/v1/runs/{run_id}/events")).text)
+        assert [e["type"] for e in events].count("run.succeeded") == 1
+    assert failures["n"] == 3
+    assert _entries(env, run_id) == ["reserve", "settle"]
+
+
+async def test_failed_run_is_refunded_and_ended_when_the_refund_fails_at_first(env):
+    """The run fails and the refund hits the same outage twice: it is still refunded once and
+    ends `failed` instead of staying `running`."""
+    original_update = env.runs.update
+    original_refund = env.services.ledger.refund
+    calls = {"update": 0, "refund": 0}
+
+    async def crash_on_start(ctx, run):
+        if run.state == "running" and calls["update"] == 0:
+            calls["update"] += 1
+            raise RuntimeError("store unreachable")
+        await original_update(ctx, run)
+
+    async def flaky_refund(*args, **kwargs):
+        calls["refund"] += 1
+        if calls["refund"] <= 2:
+            raise RuntimeError("store unreachable")
+        return await original_refund(*args, **kwargs)
+
+    env.runs.update = crash_on_start
+    env.services.ledger.refund = flaky_refund
+    async with env.client_for() as client:
+        run_id = (await client.post("/api/v1/runs", json=SELF_TEST)).json()["runId"]
+        doc = await wait_terminal(env, TENANT_A, run_id)
+        assert doc["state"] == "failed"
+        assert doc["outcome"]["code"] == "INTERNAL_ERROR"
+        assert (await client.get("/api/v1/credits")).json()["available"] == 20
+    assert calls["refund"] == 3
+    assert _entries(env, run_id) == ["refund", "reserve"]
+
+
 async def test_cancel_racing_with_completion_is_rejected_without_refund(env):
     async with env.client_for() as client:
         run_id = (await client.post("/api/v1/runs", json=SELF_TEST)).json()["runId"]

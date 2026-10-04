@@ -19,6 +19,7 @@ from app.campaign_library.config import CampaignLibraryConfig
 from app.campaign_library.labels import aspect_ratio, campaign_label, sanitize_text
 from app.campaign_library.search import CampaignHit, CampaignSearchQuery
 from app.core.errors import JrError
+from app.guardian.repository import latest_final_verdict
 
 if TYPE_CHECKING:
     from app.campaign_library.final_assets import FinalAssetService
@@ -600,14 +601,13 @@ class CampaignLibraryService:
             if snapshot_id
             else None
         ) or {}
-        final_score = 0.0
-        if composed.get("finalVerdictRef"):
-            verdict = await self.repo.get_run_doc(
-                ctx, composed["finalVerdictRef"], "guardian_verdict"
-            )
-            score = ((verdict or {}).get("verdict") or {}).get("score")
-            final_score = float(score or 0) if not isinstance(score, dict) else 0.0
+        verdict = latest_final_verdict(
+            await self.repo.list_run_docs(ctx, run_id, "guardian_verdict"), composed
+        )
+        score = ((verdict or {}).get("verdict") or {}).get("score")
+        final_score = float(score or 0) if not isinstance(score, dict) else 0.0
         product = snapshot.get("product") or {}
+        product_name = product.get("name") or product.get("productName")
         fields = {
             "kind": "approved_campaign",
             "approvedRole": role,
@@ -624,8 +624,9 @@ class CampaignLibraryService:
             "approvedAt": approved_at,
             "finalScore": final_score,
             "approvalState": "approved",
+            "productName": sanitize_text(product_name, 80) or None,
             "campaignLabel": campaign_label(
-                product.get("name") or product.get("productName"),
+                product_name,
                 brief.get("occasion"),
                 brief.get("goal"),
             ),
@@ -684,6 +685,7 @@ APPROVED_INDEX_FIELDS = (
     "approvedAt",
     "finalScore",
     "skuClusterId",
+    "productName",
 )
 
 

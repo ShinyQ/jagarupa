@@ -1,10 +1,16 @@
 """Final gate handoff (T028, FR-036, FR-038): the 007 `composed-asset-input.v1` record per composed
 asset. Layout roles map to the 007 vocabulary (`registration` > `other`, `ai_label` >
-`disclaimer`); required disclaimers keep their rule ids and exact text."""
+`disclaimer`); required disclaimers keep their rule ids and exact text.
+
+A run disclaimer is required on a file only when it applies to that file: its 008 `channels`
+scope (when present) names the channel, and the AI label (`aiLabel.ruleId`, AI-01) only on files
+that carry generated pixels (a packshot or a real photo has none, research R8 note 2026-10-04)."""
 
 from __future__ import annotations
 
 from typing import Any
+
+from app.composer.config import composer_config
 
 ROLE_MAP = {"registration": "other", "ai_label": "disclaimer"}
 COPY_ROLES = ("headline", "subhead", "price", "cta", "badge", "registration")
@@ -33,6 +39,8 @@ def composed_asset_input(
         if b["role"] in ("disclaimer", "ai_label") and b.get("ruleId") and b.get("text")
     ]
     for d in disclaimers:
+        if not _applies(d, doc):
+            continue
         entry = {"ruleId": d["ruleId"], "text": d["text"]}
         if entry not in required and "caption" not in (d.get("placement") or ""):
             required.append(entry)
@@ -69,3 +77,20 @@ def composed_asset_input(
     if doc.get("safety"):
         record["safety"] = doc["safety"]
     return {k: v for k, v in record.items() if v is not None}
+
+
+def generated_pixels(doc: dict[str, Any]) -> bool:
+    """The file carries model-generated pixels (C2PA/IPTC source type or raw generation ids)."""
+    source = (doc.get("metadata") or {}).get("digitalSourceType")
+    if source and source != "none":
+        return True
+    return bool((doc.get("lineage") or {}).get("rawGenerationIds"))
+
+
+def _applies(disclaimer: dict[str, Any], doc: dict[str, Any]) -> bool:
+    scope = disclaimer.get("channels")
+    if scope and doc.get("channelId") not in scope:
+        return False
+    if disclaimer.get("ruleId") == composer_config()["aiLabel"]["ruleId"]:
+        return generated_pixels(doc)
+    return True

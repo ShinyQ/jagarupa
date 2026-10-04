@@ -285,3 +285,21 @@ def test_compatible_or_unknown_cutout_angle_passes(angle: str | None) -> None:
 )
 def test_cutout_angle_from_record_text(texts: list[str | None], angle: str | None) -> None:
     assert ss.cutout_angle(texts) == angle
+
+
+def test_render_prompt_product_modes() -> None:
+    """Masked edits keep the protected product area untouched and forbid a second product;
+    generate-only scenes leave the spot empty; the default still renders from the reference."""
+    masked = ss.render_prompt(base(), "masked")
+    assert "masked product area is reserved for the real product photo" in masked
+    assert "leave it untouched and paint nothing into it" in masked
+    assert "do not draw the product anywhere else" in masked
+    empty = ss.render_prompt(base(), "empty")
+    assert "leave an empty, well lit spot" in empty and "first reference" not in empty
+    assert "do not draw the product anywhere else" in empty
+    reference = ss.render_prompt(base())
+    assert "exactly as in the first reference" in reference and "exactly once" in reference
+    for prompt in (masked, empty, reference):
+        positions = [prompt.index(label) for label in ("Scene:", "Subject:", "Details:")]
+        assert positions == sorted(positions) and "\u2014" not in prompt
+    assert len({ss.prompt_hash(p) for p in (masked, empty, reference)}) == 3

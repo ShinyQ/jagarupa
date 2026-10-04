@@ -83,10 +83,15 @@ def synthesizer_user_text(
         "photoAnalysis": analysis,
         "swatches": {
             "candidates": [
-                {"ref": f"c{c['index']}", "areaShare": c["areaShare"], "from": c["from"]}
+                {
+                    "ref": f"c{c['index']}",
+                    "hex": c["hex"],
+                    "areaShare": c["areaShare"],
+                    "from": c["from"],
+                }
                 for c in candidates
             ],
-            "derived": list(derived),
+            "derived": [{"ref": ref, "hex": value} for ref, value in derived.items()],
         },
         "logoLettering": lettering,
         "noLogo": no_logo,

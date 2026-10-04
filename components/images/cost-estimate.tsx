@@ -23,10 +23,20 @@ export function CostEstimate({
 
   if (loading) {
     return (
-      <span id={id} className={cn("flex flex-col gap-1", className)} role="status">
+      <span
+        id={id}
+        className={cn("flex flex-col gap-1", className)}
+        role="status"
+      >
         <span className="sr-only">{t("images.estimate.loading")}</span>
-        <span aria-hidden className="skeleton-shimmer block h-5 w-24 rounded-sm" />
-        <span aria-hidden className="skeleton-shimmer block h-4 w-16 rounded-sm" />
+        <span
+          aria-hidden
+          className="block h-6 w-24 skeleton-shimmer rounded-md"
+        />
+        <span
+          aria-hidden
+          className="block h-4 w-16 skeleton-shimmer rounded-md"
+        />
       </span>
     );
   }
@@ -43,13 +53,17 @@ export function CostEstimate({
     <span id={id} className={cn("flex flex-col gap-0.5", className)}>
       <span className="sr-only">{t("images.estimate.label")}</span>
       <span className="flex flex-wrap items-center gap-1.5">
-        <span className="text-subtitle font-semibold text-neutral-fg1 tabular-nums">
+        <span className="font-display metric text-title3 font-extrabold text-neutral-fg1">
           {formatRupiah(estimate.idr)}
         </span>
         {estimate.approximate ? (
           <span
             title={t("images.estimate.approximateHint")}
-            className={badgeVariants({ appearance: "outline", color: "neutral", size: "sm" })}
+            className={badgeVariants({
+              appearance: "outline",
+              color: "neutral",
+              size: "sm",
+            })}
           >
             {t("images.estimate.approximate")}
           </span>

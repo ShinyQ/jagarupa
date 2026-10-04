@@ -1,12 +1,14 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
-import { ScrollText } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
 
 import { ChainVerifyCard } from "@/components/audit/chain-status-badge";
 import { RecordList } from "@/components/audit/record-list";
 import { PageContainer } from "@/components/layout/page-container";
-import { PageHeader } from "@/components/layout/page-header";
+import { opsLabel } from "@/components/ops/dense";
+import { OpsPageHeader } from "@/components/ops/ops-page-header";
+import { TenantPicker } from "@/components/ops/tenant-picker";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -78,7 +80,9 @@ export default async function OpsAuditPage({
   ]);
 
   const options = tenants.ok
-    ? tenants.data.items.map((row) => ({ id: row.tenantId, label: `${row.name} (${row.tenantId})` }))
+    ? tenants.data.items
+        .map((row) => ({ id: row.tenantId, label: `${row.name} (${row.tenantId})` }))
+        .sort((a, b) => a.label.localeCompare(b.label))
     : [];
   const current = options.find((o) => o.id === tenantId);
 
@@ -88,59 +92,77 @@ export default async function OpsAuditPage({
     .map(([id, label]) => ({ id, label }));
 
   return (
-    <PageContainer size="lg">
-      <PageHeader title={t("title")} description={t("description")} icon={<ScrollText />} />
+    <PageContainer size="full">
+      <OpsPageHeader
+        title={t("title")}
+        description={t("description")}
+        icon={<ClipboardCheck />}
+      />
       <div className="flex flex-col gap-4">
-        <MessageBar intent="info">{tOps("readOnly")}</MessageBar>
-        <section className="rounded-lg border border-neutral-stroke2 bg-card p-4">
-          <form method="get" action={OPS_AUDIT_HREF} className="flex flex-col gap-2 sm:flex-row sm:items-end">
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <section
+          aria-label={t("pickerLabel")}
+          className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4 md:px-5 lg:flex-row lg:items-end lg:gap-5"
+        >
+          <div className="flex min-w-0 flex-col gap-1">
+            <span aria-hidden className={opsLabel}>
+              {t("pickerLabel")}
+            </span>
+            <TenantPicker
+              label={t("pickerLabel")}
+              placeholder={
+                options.length > 0
+                  ? t("pickerPlaceholder", { count: options.length })
+                  : t("pickerEmpty")
+              }
+              options={options}
+              value={tenantId ?? null}
+            />
+          </div>
+          <span className="text-caption font-semibold text-neutral-fg3 lg:pb-3.5">
+            {t("or")}
+          </span>
+          <form
+            method="get"
+            action={OPS_AUDIT_HREF}
+            className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-end"
+          >
+            <div className="flex min-w-0 flex-1 flex-col gap-1 sm:max-w-sm">
               <Label htmlFor="ops-audit-tenant">{t("tenantLabel")}</Label>
               <Input
                 id="ops-audit-tenant"
                 name="tenant"
-                list="ops-audit-tenants"
-                defaultValue={tenantId ?? rawTenant}
+                defaultValue={tenantId ? "" : rawTenant}
                 placeholder={t("tenantPlaceholder")}
                 pattern="t-[a-z0-9\-]{3,60}"
                 required
                 autoComplete="off"
                 className="font-mono"
               />
-              <datalist id="ops-audit-tenants">
-                {options.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </datalist>
             </div>
-            <Button type="submit" className="min-h-11">
+            <Button type="submit" variant="outline">
               {t("show")}
             </Button>
           </form>
-          {tenants.ok ? null : (
-            <MessageBar intent="warning" className="mt-3">
-              {tOps("tenantsError")}
-            </MessageBar>
-          )}
         </section>
+        {tenants.ok ? null : (
+          <MessageBar intent="warning">{tOps("tenantsError")}</MessageBar>
+        )}
 
         {!tenantId ? (
           rawTenant ? (
             <ErrorState title={t("tenantNotFound")} className="rounded-lg border border-neutral-stroke2 bg-card" />
           ) : (
-            <EmptyState title={t("prompt")} className="rounded-lg border border-neutral-stroke2 bg-card" />
+            <EmptyState title={t("promptPick")} description={null} size="sm" className="rounded-lg border border-neutral-stroke2 bg-card" />
           )
         ) : records && !records.ok && records.error.code === "NOT_FOUND" ? (
           <ErrorState title={t("tenantNotFound")} className="rounded-lg border border-neutral-stroke2 bg-card" />
         ) : (
           <>
-            <h2 className="text-subtitle font-semibold text-neutral-fg1">
+            <h2 className="mt-1 text-title3 text-neutral-fg1">
               {tOps("currentTenant", { tenant: current?.label ?? tenantId })}
             </h2>
             <ChainVerifyCard verifyAction={verifyOpsAuditChain.bind(null, tenantId)} />
-            <h2 className="text-subtitle font-semibold text-neutral-fg1">{tOps("records")}</h2>
+            <h2 className="mt-1 text-subtitle text-neutral-fg1">{tOps("records")}</h2>
             {records?.ok ? (
               <RecordList
                 items={records.data.items}

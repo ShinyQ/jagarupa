@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 
 import { BookOpen, ChevronDown } from "lucide-react";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const DEFINITION_KEYS = [
   "firstPass",
@@ -37,24 +38,24 @@ export function MetricDefinitionsSheet({
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-4 py-2 text-body font-semibold text-neutral-fg1 outline-hidden focus-ring hover:bg-neutral-bg2 [&::-webkit-details-marker]:hidden">
         <BookOpen
           aria-hidden
-          strokeWidth={1.5}
+          strokeWidth={ICON_STROKE}
           className="size-4 shrink-0 text-brand-foreground"
         />
         <span className="flex-1">{t("title")}</span>
         <ChevronDown
           aria-hidden
-          strokeWidth={1.5}
+          strokeWidth={ICON_STROKE}
           className="size-4 shrink-0 text-neutral-fg3 transition-transform group-open:rotate-180 motion-reduce:transition-none"
         />
       </summary>
       <div className="border-t border-neutral-stroke2 px-4 py-3">
-        <dl className="grid gap-3 md:grid-cols-2">
+        <dl className="grid gap-x-8 gap-y-4 md:grid-cols-2">
           {DEFINITION_KEYS.map((key) => (
-            <div key={key} className="min-w-0">
+            <div key={key} className="min-w-0 max-w-[70ch]">
               <dt className="text-body font-semibold text-neutral-fg1">
                 {t(`${key}.term`)}
               </dt>
-              <dd className="text-caption text-neutral-fg2">
+              <dd className="mt-0.5 max-w-[60ch] text-body text-neutral-fg2">
                 {t(`${key}.body`)}
               </dd>
             </div>

@@ -77,7 +77,7 @@ export function RetryDialog({
             {name} {t("item.retryBody")}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <div className="flex flex-col gap-2 rounded-md border border-neutral-stroke2 bg-neutral-bg2 p-3" role="status" aria-live="polite">
+        <div className="flex flex-col gap-2 rounded-md bg-neutral-bg3 p-3" role="status" aria-live="polite">
           {error ? (
             <MessageBar intent="error">{errorText(error)}</MessageBar>
           ) : !estimate ? (

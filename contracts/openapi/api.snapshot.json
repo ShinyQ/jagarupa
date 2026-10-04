@@ -12075,6 +12075,21 @@
       },
       "RunView": {
         "properties": {
+          "channels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Channel ids of the brief",
+            "title": "Channels"
+          },
           "createdAt": {
             "title": "Createdat",
             "type": "string"
@@ -12100,6 +12115,18 @@
             ],
             "title": "Endedat"
           },
+          "heroThumbUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Short-lived signed read link (at most 15 minutes) of the run's hero image: the chosen campaign candidate, or the first processed asset thumbnail of a library ingest run",
+            "title": "Herothumburl"
+          },
           "kind": {
             "title": "Kind",
             "type": "string"
@@ -12108,6 +12135,18 @@
             "minimum": 0.0,
             "title": "Lastseq",
             "type": "integer"
+          },
+          "occasion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Occasion id of the campaign brief",
+            "title": "Occasion"
           },
           "outcome": {
             "anyOf": [
@@ -12149,6 +12188,36 @@
             ],
             "title": "State",
             "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Product display name (campaign runs)",
+            "title": "Title"
+          },
+          "verdictStatus": {
+            "anyOf": [
+              {
+                "enum": [
+                  "passed",
+                  "review",
+                  "blocked",
+                  "approved"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Seller verdict of the final outcome; approved once the seller approved it",
+            "title": "Verdictstatus"
           }
         },
         "required": [

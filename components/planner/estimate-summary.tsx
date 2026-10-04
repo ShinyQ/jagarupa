@@ -21,7 +21,7 @@ export function EstimateSummary({ estimate, loading = false }: { estimate: PlanE
   return (
     <section aria-labelledby="plan-estimate" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 id="plan-estimate" className="text-subtitle font-semibold text-neutral-fg1">
+        <h2 id="plan-estimate" className="text-title3 text-neutral-fg1">
           {t("estimate.title")}
         </h2>
         {perkiraan}
@@ -39,7 +39,8 @@ export function EstimateSummary({ estimate, loading = false }: { estimate: PlanE
           value={estimate ? formatRupiah(estimate.typicalIdr) : "0"}
           hint={estimate?.perkiraan ? t("estimate.perkiraan") : t("estimate.typicalHint")}
           icon={Receipt}
-          tone="teal"
+          variant="block"
+          tone="espresso"
           loading={loading || !estimate}
         />
         <StatCard
@@ -59,7 +60,7 @@ export function EstimateSummary({ estimate, loading = false }: { estimate: PlanE
           }
           hint={t("estimate.durationHint")}
           icon={Clock}
-          tone="purple"
+          tone="brand"
           loading={loading || !estimate}
         />
       </div>

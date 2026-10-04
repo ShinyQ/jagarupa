@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 import { MomentChip } from "./moment-chip";
 
-const VISIBLE_PER_DAY = 2;
+const VISIBLE_PER_DAY = 3;
 
 /** Occurrences shown on a day: their start date, or day 1 when they began last month. */
 export function occurrencesByDay(month: string, occurrences: Occurrence[]): Map<string, Occurrence[]> {
@@ -26,8 +26,10 @@ export function occurrencesByDay(month: string, occurrences: Occurrence[]): Map<
 }
 
 /**
- * Month grid from 768 px (research R16): 7 columns, Monday first, up to two
- * moment chips per day and a "+n" button that opens the rest in the sheet.
+ * Month grid from 768 px (research R16): 7 columns, Monday first, up to three
+ * color-blocked moment pills per day and a "+n" button that opens the rest in
+ * the sheet. Today keeps its dark marker.
+ * Moments already in a plan carry a clay dot (legend under the grid).
  */
 export function MonthGrid({
   month,
@@ -51,9 +53,9 @@ export function MonthGrid({
   const names = weekdayNames(locale);
   return (
     <div className="overflow-hidden rounded-lg border border-neutral-stroke2 bg-card" role="grid" aria-readonly>
-      <div role="row" className="grid grid-cols-7 border-b border-neutral-stroke2 bg-neutral-bg2">
+      <div role="row" className="grid grid-cols-7 border-b border-neutral-stroke2">
         {names.map((name) => (
-          <div role="columnheader" key={name} className="px-2 py-1.5 text-caption font-semibold text-neutral-fg2">
+          <div role="columnheader" key={name} className="px-2.5 py-2 text-caption font-semibold text-neutral-fg3">
             {name}
           </div>
         ))}
@@ -69,15 +71,15 @@ export function MonthGrid({
               key={date}
               aria-label={list.length > 0 ? `${date}: ${list.length}` : undefined}
               className={cn(
-                "flex min-h-24 flex-col gap-1 border-r border-b border-neutral-stroke2 p-1.5 [&:nth-child(7n)]:border-r-0",
+                "flex min-h-24 min-w-0 flex-col gap-1 border-r border-b border-neutral-stroke2 p-1.5 [&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0 lg:min-h-26",
                 !inMonth && "bg-neutral-bg2",
               )}
             >
               <span
                 className={cn(
-                  "inline-flex size-6 items-center justify-center rounded-full font-mono text-caption tabular-nums",
-                  inMonth ? "text-neutral-fg2" : "text-neutral-fg3",
-                  isToday && "bg-primary font-semibold text-primary-foreground",
+                  "inline-flex size-7 shrink-0 items-center justify-center rounded-full font-display text-caption font-bold metric",
+                  inMonth && date >= today ? "text-neutral-fg1" : "text-neutral-fg3",
+                  isToday && "bg-neutral-fg1 text-neutral-bg1",
                 )}
                 aria-label={isToday ? t("today") : undefined}
               >
@@ -98,7 +100,7 @@ export function MonthGrid({
                   type="button"
                   onClick={() => onOpen(list)}
                   aria-label={t("moreLabel", { count: hidden })}
-                  className="inline-flex min-h-6 items-center self-start rounded-sm px-1.5 text-caption font-semibold text-brand-foreground focus-ring hover:bg-subtle-hover"
+                  className="inline-flex min-h-7 items-center self-start rounded-sm px-2 text-caption font-semibold text-brand-foreground focus-ring hover:bg-subtle-hover"
                 >
                   {t("more", { count: hidden })}
                 </button>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+import { BrandTabs } from "@/components/brand/brand-tabs";
 import { FilterBar } from "@/components/health/filter-bar";
 import { LazySafetyEventsTable } from "@/components/health/lazy";
 import {
@@ -30,6 +31,7 @@ import type {
   SafetyEventFilters,
   SafetyEventPage,
 } from "@/lib/types/health";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("health.safety.events");
@@ -74,13 +76,13 @@ export default async function SafetyEventsPage({
   ].filter(Boolean);
 
   return (
-    <PageContainer size="xl">
+    <PageContainer>
       <div className="pt-3">
         <Link
           href={back}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
+          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover"
         >
-          <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
+          <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
           {t("events.back")}
         </Link>
       </div>
@@ -93,8 +95,9 @@ export default async function SafetyEventsPage({
         }
         className="pt-1 md:pt-1"
       />
-      <div className="flex flex-col gap-6">
-        <Suspense fallback={<SectionSkeleton height={76} />}>
+      <BrandTabs />
+      <div className="mt-4 flex flex-col gap-6 md:mt-5">
+        <Suspense fallback={<SectionSkeleton height={44} />}>
           <SafetyFilters view={view} safety={safety} optionsP={optionsP} />
         </Suspense>
         {scope.length > 0 ? (

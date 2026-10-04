@@ -5,6 +5,7 @@ import * as React from "react";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export type MenuItem = {
   id: string;
@@ -36,14 +37,14 @@ function MenuItemComponent({
         type="button"
         onClick={() => (hasChildren ? setOpen(!open) : undefined)}
         className={cn(
-          "flex h-9 w-full items-center gap-2 rounded-sm px-3 text-body text-neutral-fg1 focus-ring transition-colors duration-100 ease-fluent hover:bg-subtle-hover active:bg-subtle-pressed",
+          "flex h-10 w-full items-center gap-2.5 rounded-[10px] px-3 text-body text-neutral-fg1 focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover active:bg-subtle-pressed",
         )}
         style={{ paddingLeft: `${depth * 12 + 12}px` }}
       >
         {Icon ? (
           <Icon
             className="size-4 shrink-0 text-neutral-fg2"
-            strokeWidth={1.5}
+            strokeWidth={ICON_STROKE}
           />
         ) : null}
         {item.href && !hasChildren ? (
@@ -56,7 +57,7 @@ function MenuItemComponent({
         {hasChildren ? (
           <ChevronDown
             className={cn(
-              "size-4 text-neutral-fg2 transition-transform duration-150 ease-fluent",
+              "size-4 text-neutral-fg2 transition-transform duration-150 ease-jr",
               open && "rotate-180",
             )}
           />

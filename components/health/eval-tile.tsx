@@ -16,6 +16,7 @@ import type { EvalTile as EvalTileData } from "@/lib/types/health";
 import { cn } from "@/lib/utils";
 
 import { BreakdownList } from "./info-card";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Below this lower bound the A/B win rate is not yet significant. */
 const SIGNIFICANCE_FLOOR = 0.5;
@@ -141,7 +142,7 @@ export function EvalTile({
   ];
 
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-neutral-stroke2 bg-card p-4">
+    <div className="flex flex-col gap-4 rounded-lg border border-neutral-stroke2 bg-card p-4 md:p-5">
       <div className="flex flex-wrap items-center gap-2 text-caption text-neutral-fg3">
         <span>
           {t("meta", {
@@ -151,7 +152,7 @@ export function EvalTile({
           })}
         </span>
         {data.latestPartial || latest.status === "partial" ? (
-          <span className="rounded-sm border border-neutral-stroke1 px-1.5 text-neutral-fg2">
+          <span className="inline-flex h-5 items-center rounded-full bg-status-warning-bg px-2 text-caption font-semibold text-status-warning-fg">
             {t("partial")}
           </span>
         ) : null}
@@ -163,7 +164,7 @@ export function EvalTile({
             className="inline-flex min-h-11 items-center gap-1 rounded-sm text-body text-brand-foreground outline-hidden focus-ring hover:underline"
           >
             {t("report")}
-            <ExternalLink aria-hidden strokeWidth={1.5} className="size-4" />
+            <ExternalLink aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
           </a>
         ) : null}
       </div>
@@ -172,12 +173,12 @@ export function EvalTile({
         {rows.map((row) => (
           <li
             key={row.key}
-            className="flex min-w-0 flex-col gap-0.5 rounded-md border border-neutral-stroke2 p-3"
+            className="flex min-w-0 flex-col gap-0.5 rounded-lg bg-neutral-bg3 p-3"
           >
             <span className="text-caption text-neutral-fg2">
               {t(`metric.${row.key}`)}
             </span>
-            <span className="metric text-title3 text-neutral-fg1 tabular-nums">
+            <span className="font-display text-title3 metric text-neutral-fg1 tabular-nums">
               {row.value}
             </span>
             <span className="flex flex-wrap items-center gap-1 text-caption text-neutral-fg3">
@@ -255,7 +256,7 @@ function MetMarker({ met }: { met: boolean | null }) {
         met ? "text-status-success-fg" : "text-status-danger-fg",
       )}
     >
-      <Icon aria-hidden strokeWidth={1.75} className="size-3.5" />
+      <Icon aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
       {met ? t("targetMet") : t("targetNotMet")}
     </span>
   );

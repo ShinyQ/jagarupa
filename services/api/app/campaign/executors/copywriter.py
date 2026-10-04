@@ -26,6 +26,9 @@ from app.campaign.executors.common import call_agent, guard, json_part, out, ste
 from app.campaign.executors.state import CampaignState, CopyDone, RefsDone, Verdict
 from app.campaign.hooks.base import CopyRules
 from app.campaign.models import CopyChecks, CopyPack, CopyVariant, Disclaimer, new_id
+from app.channels.catalog import catalog
+from app.channels.checks._base import term_pattern
+from app.channels.checks.content import own_platform_names
 
 SYSTEM_ID = (
     "You are the Copywriter of JagaRupa for Indonesian small sellers. Write natively in Bahasa "
@@ -34,7 +37,9 @@ SYSTEM_ID = (
     "hashtags. Never write prices, discounts, dates or registration numbers as numbers: use only "
     "the allowed placeholder tokens, for example {harga_promo}. No em dashes or en dashes, at most "
     "one exclamation mark, stay within the word and emoji limits, avoid cliches and the banned "
-    "phrases. Never invent claims. Return JSON only."
+    "phrases. Never invent claims. The headline and call to action are printed on the image: "
+    "never name the platforms in imageForbiddenNames there (say toko kami or tanya kami instead); "
+    "the caption may name them. Return JSON only."
 )
 SYSTEM_EN = (
     "Translate this Bahasa Indonesia campaign copy into natural English for the same seller. "
@@ -63,6 +68,24 @@ def allowed_placeholders(state: CampaignState) -> set[str]:
     return allowed
 
 
+def image_forbidden_names(channels: list[str]) -> list[str]:
+    """Platform names the composer would print on a channel that CH-012 blocks there.
+
+    Headline and CTA are shared by every selected channel, so a name is forbidden as soon as one
+    selected channel does not own it (Shopee is fine on shopee_main, not on wa_status_9x16)."""
+    cat = catalog()
+    check = cat.checks.get("CH-012")
+    if check is None:
+        return []
+    lexicon = [str(t) for t in check.params.get("lexicon") or []]
+    forbidden: set[str] = set()
+    for channel_id in channels:
+        pack = cat.packs.get(channel_id)
+        if pack is not None:
+            forbidden.update(set(lexicon) - own_platform_names(pack.platform, lexicon))
+    return [t for t in lexicon if t in forbidden]
+
+
 def variant_problems(
     state: CampaignState, variant: CopyVariant, rules: CopyRules, lang: str
 ) -> tuple[list[str], dict[str, Any]]:
@@ -86,6 +109,12 @@ def variant_problems(
     problems.extend(f"placeholder_not_allowed:{p}" for p in sorted(used - allowed))
     if LITERAL_PRICE.search(PLACEHOLDER.sub("", text)):
         problems.append("literal_number_use_placeholder")
+    on_image = " ".join([variant.headline, variant.cta])
+    problems.extend(
+        f"platform_name_on_image:{name}"
+        for name in image_forbidden_names(list(state.brief.channels))
+        if term_pattern(name).search(on_image)
+    )
     return problems, result.as_doc()
 
 
@@ -112,6 +141,7 @@ def payload(state: CampaignState, rules: CopyRules) -> dict[str, Any]:
         "promoType": state.brief.promo.type if state.brief.promo else None,
         "channels": list(state.brief.channels),
         "allowedPlaceholders": sorted(allowed_placeholders(state)),
+        "imageForbiddenNames": image_forbidden_names(list(state.brief.channels)),
         "bannedPhrases": rules.banned.get("id", [])[:80],
     }
 

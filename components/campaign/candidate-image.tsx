@@ -8,6 +8,7 @@ import { ImageIcon } from "lucide-react";
 
 import { getCandidateLink } from "@/lib/actions/campaign/detail.actions";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Refresh a read link this long before it expires (links live 15 minutes). */
 const EXPIRY_MARGIN_MS = 60_000;
@@ -84,6 +85,7 @@ export function CandidateImage({
   runId: string;
   candidateId: string;
   alt: string;
+  /** CSS aspect ratio, or "auto" to follow the image once loaded (4:5 until then). */
   ratio?: string;
   className?: string;
   imgClassName?: string;
@@ -99,6 +101,7 @@ export function CandidateImage({
     return url ? { key, url } : null;
   });
   const [attempt, setAttempt] = useState(0);
+  const [natural, setNatural] = useState<{ key: string; w: number; h: number } | null>(null);
   const eager = layout === "full";
   const { ref, near } = useNearViewport(eager);
   const current = link?.key === key ? link : null;
@@ -125,6 +128,9 @@ export function CandidateImage({
     };
   }, [runId, candidateId, key, attempt, hasLink, near]);
 
+  const autoRatio =
+    natural?.key === key && natural.w > 0 && natural.h > 0 ? `${natural.w} / ${natural.h}` : "4 / 5";
+
   function onError() {
     linkCache.delete(key);
     if (attempt < 1) setAttempt((n) => n + 1);
@@ -135,14 +141,14 @@ export function CandidateImage({
     <div
       ref={ref}
       className={cn(
-        "relative w-full overflow-hidden rounded-md border border-neutral-stroke2 bg-neutral-bg3",
+        "relative w-full overflow-hidden rounded-lg bg-neutral-bg3",
         className,
       )}
-      style={{ aspectRatio: ratio }}
+      style={{ aspectRatio: ratio === "auto" ? autoRatio : ratio }}
     >
       {current === null ? (
         <>
-          <span aria-hidden className="absolute inset-0 bg-neutral-bg4" />
+          <span aria-hidden className="absolute inset-0 skeleton-shimmer" />
           <span className="sr-only" role="status">
             {t("loadingImage")}
           </span>
@@ -157,6 +163,16 @@ export function CandidateImage({
           decoding="async"
           referrerPolicy="no-referrer"
           onError={onError}
+          onLoad={
+            ratio === "auto"
+              ? (event) =>
+                  setNatural({
+                    key,
+                    w: event.currentTarget.naturalWidth,
+                    h: event.currentTarget.naturalHeight,
+                  })
+              : undefined
+          }
           className={cn("size-full object-contain", imgClassName)}
         />
       ) : (
@@ -165,7 +181,7 @@ export function CandidateImage({
           aria-label={t("imageUnavailable")}
           className="flex size-full flex-col items-center justify-center gap-1 p-2 text-neutral-fg3"
         >
-          <ImageIcon aria-hidden strokeWidth={1.5} className="size-6" />
+          <ImageIcon aria-hidden strokeWidth={ICON_STROKE} className="size-6" />
           <span className="text-center text-caption">{t("imageUnavailable")}</span>
         </div>
       )}

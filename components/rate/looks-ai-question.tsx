@@ -21,7 +21,7 @@ export function LooksAiQuestion({
 }) {
   const t = useTranslations("rate.looksAi");
   return (
-    <div role="radiogroup" aria-label={t("groupLabel", { image: imageLabel })} className="flex flex-col gap-1">
+    <div role="radiogroup" aria-label={t("groupLabel", { image: imageLabel })} className="flex flex-col gap-1.5">
       <p className="text-caption font-semibold text-neutral-fg1">{t("question")}</p>
       <div className="flex flex-col gap-1">
         {ANSWERS.map((answer) => {
@@ -35,10 +35,10 @@ export function LooksAiQuestion({
               disabled={disabled}
               onClick={() => onChange(answer)}
               className={cn(
-                "min-h-11 rounded-md border px-2 text-body outline-hidden focus-ring transition-colors duration-100 ease-fluent motion-reduce:transition-none disabled:opacity-60",
+                "min-h-11 rounded-md border px-2 text-body focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none disabled:opacity-60",
                 selected
-                  ? "border-brand-foreground bg-subtle-selected font-semibold text-neutral-fg1"
-                  : "border-neutral-stroke1 bg-card text-neutral-fg1 hover:bg-subtle-hover active:bg-subtle-pressed",
+                  ? "border-primary bg-tone-brand-bg font-semibold text-tone-brand-fg"
+                  : "border-input bg-card text-neutral-fg1 hover:bg-subtle-hover active:bg-subtle-pressed",
               )}
             >
               {t(answer)}

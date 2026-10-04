@@ -367,8 +367,43 @@ def _words(value: str | None) -> str:
     return (value or "").replace("_", " ").strip()
 
 
-def render_prompt(spec: dict[str, Any]) -> str:
-    """Engine prompt in the fixed order (FR-027) plus the constant suffix."""
+# How the product reaches the frame (research R5, R6): `masked` edit canvas with the real product in
+# the protected area, `reference` (engine draws it from the cutout reference, covered afterwards) or
+# `empty` (generate-only: the engine never sees the product and leaves its spot free).
+PRODUCT_MODES: tuple[str, ...] = ("reference", "masked", "empty")
+_NO_SECOND_PRODUCT = (
+    "do not draw the product anywhere else, no copy of it and no other jar, bottle, pouch, box "
+    "or package"
+)
+
+
+def _subject_line(stype: str, where: str, size: str, mode: str) -> str:
+    if stype == "people":
+        return "Subject: everyday people, no product in hand"
+    if mode == "masked":
+        line = (
+            f"Subject: the seller's real product already stands in Image 1 {where}{size}; that "
+            "masked product area is reserved for the real product photo, so leave it untouched "
+            f"and paint nothing into it, paint only the scene around it, and {_NO_SECOND_PRODUCT}"
+        )
+    elif mode == "empty":
+        line = (
+            f"Subject: leave an empty, well lit spot {where}{size} on the surface for the "
+            f"seller's product photo, which is added afterwards; {_NO_SECOND_PRODUCT}"
+        )
+    else:
+        line = (
+            f"Subject: the seller's product exactly as in the first reference {where}{size}, "
+            "shown exactly once"
+        )
+    if stype == "people_with_product":
+        line += ", with people nearby"
+    return line
+
+
+def render_prompt(spec: dict[str, Any], product_mode: str = "reference") -> str:
+    """Engine prompt in the fixed order (FR-027) plus the constant suffix. `product_mode` is one
+    of `PRODUCT_MODES` (the image path decides it)."""
     pack = context_pack()
     scene = spec.get("scene") or {}
     subject = spec.get("subject") or {}
@@ -393,14 +428,7 @@ def render_prompt(spec: dict[str, Any]) -> str:
         if subject.get("scale")
         else ""
     )
-    if stype == "people":
-        subject_line = "Subject: everyday people, no product in hand"
-    else:
-        subject_line = (
-            f"Subject: the seller's product exactly as in the first reference {where}{size}"
-        )
-        if stype == "people_with_product":
-            subject_line += ", with people nearby"
+    subject_line = _subject_line(stype, where, size, product_mode)
 
     details: list[str] = []
     for person in spec.get("people") or []:

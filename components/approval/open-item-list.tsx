@@ -9,6 +9,7 @@ import { usePackText } from "@/components/listing-pack/use-pack-text";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { EligibleAsset, OpenItem } from "@/lib/types/approval";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export function openItemKey(item: OpenItem): string {
   return `${item.kind}:${item.composedAssetId ?? "run"}:${item.findingFingerprint ?? item.ruleId ?? ""}`;
@@ -19,7 +20,7 @@ function AdviceNote() {
   const t = useTranslations("approval.panel");
   return (
     <p className="flex items-start gap-1.5 text-caption text-neutral-fg2">
-      <Info aria-hidden strokeWidth={1.5} className="mt-0.5 size-3.5 shrink-0 text-status-warning-fg" />
+      <Info aria-hidden strokeWidth={ICON_STROKE} className="mt-0.5 size-3.5 shrink-0 text-status-warning-fg" />
       {t("advice")}
     </p>
   );
@@ -73,10 +74,10 @@ export function OpenItemList({
             <li
               key={openItemKey(item)}
               data-testid={`open-item-${item.kind}`}
-              className="flex flex-col gap-2 rounded-md border border-status-warning-border bg-status-warning-bg p-3"
+              className="flex flex-col gap-2 rounded-md bg-status-warning-bg p-3"
             >
               <p className="flex items-start gap-2 text-body font-semibold text-neutral-fg1">
-                <Icon aria-hidden strokeWidth={1.5} className="mt-0.5 size-4 shrink-0 text-status-warning-fg" />
+                <Icon aria-hidden strokeWidth={ICON_STROKE} className="mt-0.5 size-4 shrink-0 text-status-warning-fg" />
                 <span className="min-w-0 flex-1">
                   {t(`openItems.${item.kind}`)}
                   {channel ? <span className="block text-caption font-normal text-neutral-fg2">{channel}</span> : null}

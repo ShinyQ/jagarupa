@@ -2,11 +2,11 @@
 
 import { useState, useTransition } from "react";
 
-import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
 import { RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -66,7 +66,10 @@ export function AssetDeleteButton({
         {t("delete")}
       </Button>
       {demo ? (
-        <p id={`${assetId}-delete-demo`} className="text-caption text-neutral-fg3">
+        <p
+          id={`${assetId}-delete-demo`}
+          className="text-caption text-neutral-fg3"
+        >
           {t("deleteDemo")}
         </p>
       ) : null}
@@ -126,7 +129,9 @@ export function SafetyConfirmButton({
         <ShieldCheck aria-hidden />
         {t("safetyConfirm")}
       </Button>
-      {done ? <MessageBar intent="success">{t("safetyConfirmed")}</MessageBar> : null}
+      {done ? (
+        <MessageBar intent="success">{t("safetyConfirmed")}</MessageBar>
+      ) : null}
       {error ? <ActionErrorBar error={error} /> : null}
     </div>
   );

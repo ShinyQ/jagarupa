@@ -8,6 +8,7 @@ from app.api.deps import ServicesDep
 from app.core.errors import error_body
 from app.runs.models import CreateRunRequest, RunAccepted, RunList, RunView
 from app.runs.sse import open_stream
+from app.runs.summary import RunSummaries
 from app.tenancy.context import TenantCtx
 
 router = APIRouter(tags=["runs"])
@@ -29,7 +30,12 @@ async def list_runs(
     limit: Annotated[int, Query(ge=1, le=50)] = 20,
 ) -> RunList:
     runs = await services.runs.list(ctx, limit)
-    return RunList(items=[r.view(services.runs.last_seq(r)) for r in runs])
+    extras = await RunSummaries(services).for_runs(ctx, runs)
+    return RunList(
+        items=[
+            r.view(services.runs.last_seq(r)).model_copy(update=extras.get(r.id, {})) for r in runs
+        ]
+    )
 
 
 @router.post(
@@ -54,7 +60,8 @@ async def create_run(body: CreateRunRequest, ctx: TenantCtx, services: ServicesD
 )
 async def get_run(runId: RunIdPath, ctx: TenantCtx, services: ServicesDep) -> RunView:  # noqa: N803
     run = await services.runs.get(ctx, runId)
-    return run.view(services.runs.last_seq(run))
+    extras = await RunSummaries(services).for_runs(ctx, [run])
+    return run.view(services.runs.last_seq(run)).model_copy(update=extras.get(run.id, {}))
 
 
 @router.post(

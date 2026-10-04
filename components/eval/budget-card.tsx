@@ -54,16 +54,14 @@ export function BudgetCard({
 
   return (
     <Card className={className}>
-      <div className="p-4">
-        <h2 className="text-subtitle font-semibold text-neutral-fg1">
-          {t("budget.title")}
-        </h2>
+      <div className="p-4 md:p-5">
+        <h2 className="text-subtitle text-neutral-fg1">{t("budget.title")}</h2>
         <dl className="mt-3 flex flex-col gap-3">
           {rows.map((row) => (
             <div key={row.key} className="flex flex-col gap-1">
               <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-body text-neutral-fg2">{row.label}</dt>
-                <dd className="metric text-body font-semibold text-neutral-fg1">
+                <dt className="text-dense text-neutral-fg2">{row.label}</dt>
+                <dd className="metric text-dense font-semibold text-neutral-fg1">
                   {row.used !== null
                     ? t("budget.consumed", { used: row.used, max: row.max })
                     : row.max}
@@ -73,7 +71,7 @@ export function BudgetCard({
                 <ProgressBar
                   value={row.value}
                   max={row.cap > 0 ? row.cap : 1}
-                  variant={row.cap > 0 && row.value / row.cap >= 0.9 ? "warning" : "default"}
+                  variant={row.cap > 0 && row.value / row.cap >= 0.9 ? "warning" : "success"}
                   aria-label={row.label}
                 />
               ) : null}

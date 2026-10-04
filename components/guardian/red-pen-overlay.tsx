@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 import { SEVERITY_ICON, SEVERITY_STYLE, useGuardianText } from "./finding-note";
 import type { DisplayFinding } from "./guardian-model";
+import { ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 type Box = { left: number; top: number; width: number; height: number };
 
@@ -31,7 +32,7 @@ function contentBox(img: HTMLImageElement): Box | null {
   };
 }
 
-/** Tracks the rendered image box of the sibling `<img>` across resizes and orientation changes. */
+/** Tracks the rendered box of the sibling image element across resizes and orientation changes. */
 function useImageBox() {
   const ref = useRef<HTMLDivElement | null>(null);
   const [box, setBox] = useState<Box | null>(null);
@@ -119,20 +120,20 @@ export function RedPenOverlay({
                   })}
                   onClick={() => onSelect(item.n)}
                   className={cn(
-                    "pointer-events-auto absolute inset-0 cursor-pointer rounded-[2px] outline-hidden focus-ring",
+                    "pointer-events-auto absolute inset-0 cursor-pointer rounded-sm outline-hidden focus-ring",
                     on ? "border-2" : "border",
                     style.border,
                   )}
                 >
-                  <span aria-hidden className="absolute inset-0 rounded-[1px] border border-white/70" />
+                  <span aria-hidden className="absolute inset-0 rounded-sm border border-white/70" />
                   <span
                     aria-hidden
                     className={cn(
-                      "absolute -top-px -left-px flex h-5 min-w-5 items-center justify-center gap-0.5 px-1 font-mono text-caption font-semibold",
-                      on ? "bg-primary text-primary-foreground" : style.tag,
+                      "absolute -top-px -left-px flex h-5 min-w-5 items-center justify-center gap-0.5 rounded-sm px-1 font-mono text-caption font-semibold",
+                      on ? "bg-espresso text-white" : style.tag,
                     )}
                   >
-                    <Icon strokeWidth={2} className="size-3" />
+                    <Icon strokeWidth={ICON_STROKE_BOLD} className="size-3" />
                     {item.n}
                   </span>
                 </button>

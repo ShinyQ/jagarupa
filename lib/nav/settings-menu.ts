@@ -1,5 +1,4 @@
 import {
-  Activity,
   History,
   ImageIcon,
   type LucideIcon,
@@ -7,7 +6,6 @@ import {
   Settings,
 } from "lucide-react";
 
-import { HEALTH_HREF } from "@/lib/nav/health-menu";
 import {
   AUDIT_HREF,
   ENGINE_SETTINGS_HREF,
@@ -29,17 +27,11 @@ export type SettingsNavItem = {
 };
 
 /**
- * Pages opened from Akun (the bottom nav stays at 5 items): Kesehatan Brand
- * (013 FR-039), the settings pages and "Riwayat audit" (010 T061).
+ * Pages opened from Akun (header avatar menu, spec 017): the settings pages
+ * and "Riwayat audit" (010 T061). Kesehatan Brand (013 FR-039) moved to the
+ * Merek tabs.
  */
 export const SETTINGS_MENU: readonly SettingsNavItem[] = [
-  {
-    id: "health",
-    href: HEALTH_HREF,
-    labelKey: "healthLink",
-    hintKey: "healthHint",
-    icon: Activity,
-  },
   {
     id: "shop",
     href: SHOP_SETTINGS_HREF,

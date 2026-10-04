@@ -1,16 +1,22 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
+import { Tags } from "lucide-react";
+
 import { LabelQueue } from "@/components/eval/label-queue";
+import { EvalReadinessStrip } from "@/components/eval/readiness-strip";
 import { PageContainer } from "@/components/layout/page-container";
-import { PageHeader } from "@/components/layout/page-header";
+import { opsChip } from "@/components/ops/dense";
+import { OpsPageHeader } from "@/components/ops/ops-page-header";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Button } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
+import { getEvalOverview } from "@/lib/actions/ops-eval/get-overview";
 import { getEvalResults } from "@/lib/actions/ops-eval/get-results";
 import { listEvalRuns } from "@/lib/actions/ops-eval/list-runs";
 import { requirePlatformOps } from "@/lib/auth/ops";
 import { localizeError } from "@/lib/i18n/error-message";
-import { opsLabelsHref } from "@/lib/nav/ops-menu";
+import { OPS_EVAL_HREF, opsLabelsHref } from "@/lib/nav/ops-menu";
 import { EVAL_RUN_ID_PATTERN } from "@/lib/types/eval";
 import { cn } from "@/lib/utils";
 
@@ -35,7 +41,10 @@ export default async function EvalLabelsPage({
   const candidates = runs.ok ? runs.data.items.filter((r) => LABELABLE.has(r.state)).slice(0, 8) : [];
   const runId =
     requested && EVAL_RUN_ID_PATTERN.test(requested) ? requested : candidates[0]?.evalRunId;
-  const results = runId ? await getEvalResults(runId) : null;
+  const [results, overview] = await Promise.all([
+    runId ? getEvalResults(runId) : Promise.resolve(null),
+    runId ? Promise.resolve(null) : getEvalOverview(),
+  ]);
 
   const queue =
     results?.ok
@@ -48,32 +57,44 @@ export default async function EvalLabelsPage({
       : [];
 
   return (
-    <PageContainer size="lg">
-      <PageHeader title={t("labels.title")} description={t("labels.description")} />
+    <PageContainer size="full">
+      <OpsPageHeader
+        title={t("labels.title")}
+        description={t("labels.description")}
+        icon={<Tags />}
+      />
       {candidates.length > 0 ? (
-        <nav aria-label={t("labels.runPicker")} className="mb-4 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-body text-neutral-fg2">{t("labels.runPicker")}</span>
+        <nav
+          aria-label={t("labels.runPicker")}
+          className="-mx-4 mb-4 flex scrollbar-none items-center gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0"
+        >
+          <span className="mr-1 shrink-0 text-caption font-semibold text-neutral-fg3">
+            {t("labels.runPicker")}
+          </span>
           {candidates.map((r) => (
             <Link
               key={r.evalRunId}
               href={opsLabelsHref(r.evalRunId)}
               aria-current={r.evalRunId === runId ? "page" : undefined}
-              className={cn(
-                "inline-flex min-h-8 items-center rounded-sm border px-2 font-mono text-caption outline-hidden focus-ring",
-                r.evalRunId === runId
-                  ? "border-brand-foreground bg-subtle-selected text-neutral-fg1"
-                  : "border-neutral-stroke1 bg-card text-neutral-fg2 hover:bg-subtle-hover",
-              )}
+              className={cn(opsChip(r.evalRunId === runId), "shrink-0 font-mono font-medium")}
             >
               {r.evalRunId}
             </Link>
           ))}
         </nav>
       ) : null}
+      {!runId && overview?.ok ? (
+        <EvalReadinessStrip overview={overview.data} className="mb-4" />
+      ) : null}
       {!runId ? (
         <EmptyState
           title={t("labels.noRun")}
-          description={t("description")}
+          description={t("labels.noRunBody")}
+          action={
+            <Button asChild variant="primary">
+              <Link href={OPS_EVAL_HREF}>{t("labels.goToEval")}</Link>
+            </Button>
+          }
           className="rounded-lg border border-neutral-stroke2 bg-card"
         />
       ) : results && !results.ok ? (
@@ -81,7 +102,7 @@ export default async function EvalLabelsPage({
       ) : queue.length === 0 ? (
         <EmptyState
           title={t("labels.empty")}
-          description={t("labels.description")}
+          description={t("labels.emptyBody")}
           className="rounded-lg border border-neutral-stroke2 bg-card"
         />
       ) : (

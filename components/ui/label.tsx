@@ -7,6 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
+/* JagaRupa field label: body size, semibold, espresso ink. */
 const labelVariants = cva(
   "text-body font-semibold text-neutral-fg1 peer-disabled:cursor-not-allowed peer-disabled:text-neutral-fg3",
 );

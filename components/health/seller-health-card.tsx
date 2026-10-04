@@ -18,6 +18,7 @@ import type {
   SellerHealthCard as CardData,
 } from "@/lib/types/health";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 
 const PERIODS: readonly SellerCardPeriod[] = ["month", "30d"];
@@ -51,19 +52,19 @@ export function SellerHealthCard({
     <section
       aria-labelledby="health-card-title"
       aria-busy={pending || undefined}
-      className="flex min-w-0 flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4"
+      className="flex h-full min-w-0 flex-col gap-4 rounded-lg border border-neutral-stroke2 bg-card p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
           id="health-card-title"
-          className="text-subtitle font-semibold text-neutral-fg1"
+          className="text-title3 text-neutral-fg1"
         >
           {t("title")}
         </h2>
         <div
           role="group"
           aria-label={t("periodLabel")}
-          className="flex rounded-sm border border-neutral-stroke1"
+          className="flex rounded-full bg-neutral-bg3"
         >
           {PERIODS.map((value) => (
             <button
@@ -73,10 +74,10 @@ export function SellerHealthCard({
               disabled={pending}
               onClick={() => load(value)}
               className={cn(
-                "min-h-11 min-w-11 px-3 text-body outline-hidden focus-ring first:rounded-l-sm last:rounded-r-sm",
+                "min-h-11 min-w-11 rounded-full px-4 text-caption font-semibold outline-hidden focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none",
                 period === value
-                  ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
-                  : "text-neutral-fg2 hover:bg-neutral-bg2",
+                  ? "bg-brand-subtle text-brand-subtle-foreground"
+                  : "text-neutral-fg2 hover:text-neutral-fg1",
               )}
             >
               {t(`period.${value}`)}
@@ -105,10 +106,10 @@ export function SellerHealthCard({
 
       <Link
         href={HEALTH_HREF}
-        className="inline-flex min-h-11 items-center gap-1 self-start rounded-sm text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
+        className="mt-auto inline-flex min-h-11 items-center gap-1 self-start rounded-md text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
       >
         {t("viewDetail")}
-        <ChevronRight aria-hidden strokeWidth={1.5} className="size-4" />
+        <ChevronRight aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
       </Link>
     </section>
   );
@@ -122,16 +123,16 @@ function CardBody({ data, dim }: { data: CardData; dim: boolean }) {
   return (
     <div className={cn("flex flex-col gap-3", dim && "opacity-60")}>
       <dl className="grid grid-cols-2 gap-3">
-        <div className="min-w-0">
-          <dt className="text-caption text-neutral-fg3">{t("credits")}</dt>
-          <dd className="metric text-title3 text-neutral-fg1 tabular-nums">
+        <div className="min-w-0 rounded-md bg-neutral-bg3 px-3 py-2.5">
+          <dt className="text-caption text-neutral-fg2">{t("credits")}</dt>
+          <dd className="font-display text-title2 font-extrabold text-neutral-fg1 metric">
             {formatCount(data.creditsAvailable, locale)}
           </dd>
         </div>
         {data.empty ? null : (
-          <div className="min-w-0">
-            <dt className="text-caption text-neutral-fg3">{t("assetsMade")}</dt>
-            <dd className="metric text-title3 text-neutral-fg1 tabular-nums">
+          <div className="min-w-0 rounded-md bg-neutral-bg3 px-3 py-2.5">
+            <dt className="text-caption text-neutral-fg2">{t("assetsMade")}</dt>
+            <dd className="font-display text-title2 font-extrabold text-neutral-fg1 metric">
               {formatCount(data.assetsMade, locale)}
             </dd>
           </div>
@@ -153,12 +154,12 @@ function CardBody({ data, dim }: { data: CardData; dim: boolean }) {
                 <span className="font-semibold">
                   {t("saved", { amount: formatIdr(data.moneySavedIdr) })}
                 </span>
-                <span className="rounded-sm border border-neutral-stroke1 px-1.5 text-caption text-neutral-fg2">
+                <span className="rounded-full bg-neutral-bg3 px-2 py-0.5 text-caption font-semibold text-neutral-fg2">
                   {th("estimate")}
                 </span>
               </p>
               <details>
-                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-sm text-body text-brand-foreground outline-hidden focus-ring hover:underline [&::-webkit-details-marker]:hidden">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-md text-body text-brand-foreground outline-hidden focus-ring hover:underline [&::-webkit-details-marker]:hidden">
                   {th("methodToggle")}
                 </summary>
                 <p className="text-caption text-neutral-fg2">
@@ -180,14 +181,14 @@ export function SellerHealthCardSkeleton() {
     <div
       role="status"
       aria-busy
-      className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4"
+      className="flex flex-col gap-4 rounded-lg border border-neutral-stroke2 bg-card p-4 sm:p-5"
     >
-      <p className="text-subtitle font-semibold text-neutral-fg1">{t("title")}</p>
+      <p className="text-title3 text-neutral-fg1">{t("title")}</p>
       <div className="grid grid-cols-2 gap-3">
-        <div className="h-12 skeleton-shimmer rounded-sm" />
-        <div className="h-12 skeleton-shimmer rounded-sm" />
+        <div className="h-16 skeleton-shimmer rounded-md" />
+        <div className="h-16 skeleton-shimmer rounded-md" />
       </div>
-      <div className="h-5 w-3/4 skeleton-shimmer rounded-sm" />
+      <div className="h-5 w-3/4 skeleton-shimmer rounded-md" />
       <span className="sr-only">{t("loading")}</span>
     </div>
   );

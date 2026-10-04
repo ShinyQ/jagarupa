@@ -1,10 +1,10 @@
 import {
+  History,
+  House,
   Images,
-  ListChecks,
   type LucideIcon,
-  Megaphone,
   Palette,
-  UserRound,
+  Plus,
 } from "lucide-react";
 
 export const STUDIO_HREF = "/app/studio";
@@ -15,6 +15,11 @@ export const PLANNER_HREF = "/app/planner";
 /** Studio run page of a campaign or replay run. */
 export function studioRunHref(runId: string): string {
   return `${STUDIO_HREF}/runs/${encodeURIComponent(runId)}`;
+}
+
+/** Studio brief with a product preselected (Library "Make promo", 017). */
+export function studioProductHref(skuClusterId: string): string {
+  return `${STUDIO_HREF}?sku=${encodeURIComponent(skuClusterId)}`;
 }
 
 /** Studio brief form prefilled from a finished run (FR-007). */
@@ -40,32 +45,36 @@ export function studioStyleRefHref(baseAssetId: string): string {
   return `${STUDIO_HREF}?styleRef=${encodeURIComponent(baseAssetId)}`;
 }
 
+export type SellerNavId = "home" | "library" | "studio" | "runs" | "brand";
+
 export type SellerNavItem = {
-  id: "studio" | "library" | "brand" | "runs" | "account";
+  id: SellerNavId;
   href: string;
   /** Key under `common.nav`. */
-  labelKey: "studio" | "library" | "brand" | "runs" | "account";
+  labelKey: SellerNavId;
   icon: LucideIcon;
+  /** The center Create action (clay button in the bottom nav, top of the rail). */
+  primary?: boolean;
   /** Only an exact match marks the item active (home is a prefix of every route). */
   exact?: boolean;
   /** Extra route prefixes that belong to this destination. */
   alsoActiveFor?: string[];
 };
 
+export const HOME_HREF = "/app";
+export const RUNS_HREF = "/app/runs";
+export const BRAND_HREF = "/app/brand";
+export const ACCOUNT_HREF = "/app/account";
+
 /**
- * Seller destinations (FR-028): at most 5. Buat Promo (006 T040) takes the
- * first slot; Beranda stays one tap away through the brand mark in the header.
- * Then Pustaka (003 FR-030), Merek (004), Proses and Akun. Settings open from Akun.
- * Kampanye (011) lives under Pustaka through its "Foto | Kampanye" switcher.
+ * Seller destinations (FR-028, spec 017 hub IA): at most 5, in bottom-nav
+ * order. Buat (Create) sits in the center as the primary action and owns the
+ * Studio and the Rencana Promo planner. Pustaka also covers Kampanye (011),
+ * Merek also covers Kesehatan Brand (013). Akun moved to the header avatar
+ * menu, which also opens settings, rules and audit.
  */
 export const SELLER_MENU: readonly SellerNavItem[] = [
-  {
-    id: "studio",
-    href: STUDIO_HREF,
-    labelKey: "studio",
-    icon: Megaphone,
-    alsoActiveFor: [PLANNER_HREF],
-  },
+  { id: "home", href: HOME_HREF, labelKey: "home", icon: House, exact: true },
   {
     id: "library",
     href: LIBRARY_HREF,
@@ -73,22 +82,57 @@ export const SELLER_MENU: readonly SellerNavItem[] = [
     icon: Images,
     alsoActiveFor: [CAMPAIGNS_HREF],
   },
-  { id: "brand", href: "/app/brand", labelKey: "brand", icon: Palette },
-  { id: "runs", href: "/app/runs", labelKey: "runs", icon: ListChecks },
   {
-    id: "account",
-    href: "/app/account",
-    labelKey: "account",
-    icon: UserRound,
-    alsoActiveFor: ["/app/settings", "/app/rules"],
+    id: "studio",
+    href: STUDIO_HREF,
+    labelKey: "studio",
+    icon: Plus,
+    primary: true,
+    alsoActiveFor: [PLANNER_HREF],
+  },
+  { id: "runs", href: RUNS_HREF, labelKey: "runs", icon: History },
+  {
+    id: "brand",
+    href: BRAND_HREF,
+    labelKey: "brand",
+    icon: Palette,
+    alsoActiveFor: ["/app/health"],
   },
 ];
+
+/** Routes that belong to the header avatar menu (Akun). */
+export const ACCOUNT_PREFIXES: readonly string[] = [
+  ACCOUNT_HREF,
+  "/app/settings",
+  "/app/rules",
+];
+
+export function isAccountActive(pathname: string): boolean {
+  return ACCOUNT_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
 
 export function isSellerNavActive(pathname: string, item: SellerNavItem) {
   if (item.exact) return pathname === item.href;
   return [item.href, ...(item.alsoActiveFor ?? [])].some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
+}
+
+/**
+ * Routes where the phone bottom nav steps aside so the sticky step bar owns
+ * the bottom edge: the Studio wizard only (`/app/studio`, any `?step=`), not
+ * its runs or replays.
+ */
+export const BOTTOM_NAV_HIDDEN_ROUTES: readonly string[] = [STUDIO_HREF];
+
+export function isBottomNavHidden(pathname: string): boolean {
+  const path =
+    pathname.length > 1 && pathname.endsWith("/")
+      ? pathname.slice(0, -1)
+      : pathname;
+  return BOTTOM_NAV_HIDDEN_ROUTES.includes(path);
 }
 
 export const SHOP_SETTINGS_HREF = "/app/settings";

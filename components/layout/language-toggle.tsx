@@ -2,8 +2,9 @@
 
 import { useTransition } from "react";
 
-import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+
+import { useLocale, useTranslations } from "next-intl";
 
 import { setLocaleAction } from "@/lib/actions/preferences/preferences.actions";
 import { type AppLocale, LOCALES } from "@/lib/i18n/locale";
@@ -19,7 +20,8 @@ export function LanguageToggle({
   appearance = "subtle",
   className,
 }: {
-  appearance?: "appbar" | "subtle";
+  /** `subtle` (default) sits on light surfaces, `rail` on the espresso rail. */
+  appearance?: "subtle" | "rail";
   className?: string;
 }) {
   const t = useTranslations("common.language");
@@ -42,8 +44,8 @@ export function LanguageToggle({
       aria-busy={pending || undefined}
       className={cn(
         "inline-flex shrink-0 items-center rounded-md border p-0.5",
-        appearance === "appbar"
-          ? "border-appbar-fg/40"
+        appearance === "rail"
+          ? "border-nav-border"
           : "border-neutral-stroke1 bg-card",
         className,
       )}
@@ -61,20 +63,14 @@ export function LanguageToggle({
             title={t(option)}
             onClick={() => choose(option)}
             className={cn(
-              "inline-flex h-10 min-w-11 items-center justify-center rounded-sm px-2 text-body font-semibold outline-hidden transition-colors duration-150 ease-fluent motion-reduce:transition-none",
-              appearance === "appbar"
-                ? cn(
-                    "focus-ring-appbar",
-                    active
-                      ? "bg-appbar-fg text-appbar-bg"
-                      : "text-appbar-fg hover:bg-appbar-hover",
-                  )
-                : cn(
-                    "focus-ring",
-                    active
-                      ? "bg-primary text-primary-foreground"
-                      : "text-neutral-fg2 hover:bg-subtle-hover hover:text-neutral-fg1",
-                  ),
+              "inline-flex h-10 min-w-11 items-center justify-center rounded-sm px-2 text-body font-semibold outline-hidden focus-ring transition-colors duration-150 ease-jr motion-reduce:transition-none",
+              appearance === "rail"
+                ? active
+                  ? "bg-nav-active-bg text-nav-active-fg"
+                  : "text-nav-fg hover:bg-nav-hover-bg hover:text-nav-active-fg"
+                : active
+                  ? "bg-primary text-primary-foreground"
+                  : "text-neutral-fg2 hover:bg-subtle-hover hover:text-neutral-fg1",
             )}
           >
             {t(SHORT_KEY[option])}

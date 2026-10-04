@@ -14,6 +14,7 @@ const PlanView = dynamic(() => import("./plan-view").then((m) => m.PlanView));
 export function PlanDetail({
   plan,
   products,
+  thumbs,
   customNames,
   channels,
   presets,
@@ -26,6 +27,7 @@ export function PlanDetail({
 }: {
   plan: Plan;
   products: Record<string, string>;
+  thumbs?: Record<string, string | null>;
   customNames: Record<string, string>;
   channels: ChannelOption[];
   presets: PresetOption[];
@@ -41,6 +43,7 @@ export function PlanDetail({
       <PlanReview
         initialPlan={plan}
         products={products}
+        thumbs={thumbs}
         customNames={customNames}
         channels={channels}
         presets={presets}
@@ -55,6 +58,7 @@ export function PlanDetail({
     <PlanView
       initialPlan={plan}
       products={products}
+      thumbs={thumbs}
       customNames={customNames}
       presets={presets}
       canStart={canStart}

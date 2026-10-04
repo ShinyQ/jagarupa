@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { RotateCcw } from "lucide-react";
+import { useTranslations } from "next-intl";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { MessageBar } from "@/components/ui/message-bar";
@@ -17,18 +16,25 @@ import {
   isLibraryCategory,
   LIBRARY_CATEGORIES,
   type LibraryCategory,
+  type QualityBand,
 } from "@/lib/actions/library/library.types";
 import {
   type ProgressData,
   RUN_ID_PATTERN,
   type TerminalData,
 } from "@/lib/actions/runs/runs.types";
-import type { RunStreamStatus } from "@/lib/hooks/use-run-events";
 import type { UploadItem } from "@/lib/hooks/use-library-upload";
+import type { RunStreamStatus } from "@/lib/hooks/use-run-events";
 import { localizeError } from "@/lib/i18n/error-message";
 
 import { AssetThumb } from "./asset-thumb";
-import { QualityBadge } from "./quality-badge";
+import { PhotoPill, PhotoPills, type PhotoPillTone } from "./photo-pill";
+
+const BAND_TONE: Record<QualityBand, PhotoPillTone> = {
+  good: "ok",
+  fair: "review",
+  poor: "blocked",
+};
 
 type Props = {
   items: UploadItem[];
@@ -129,10 +135,7 @@ export function IngestTimeline({
     <section aria-labelledby="ingest-timeline" className="flex flex-col gap-4">
       <Card className="p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2
-            id="ingest-timeline"
-            className="text-subtitle font-semibold text-neutral-fg1"
-          >
+          <h2 id="ingest-timeline" className="text-title3 text-neutral-fg1">
             {t("timeline.title")}
           </h2>
           {streamLabel ? (
@@ -140,14 +143,15 @@ export function IngestTimeline({
           ) : null}
         </div>
         <p
-          className="mt-2 text-body text-neutral-fg1 tabular-nums"
+          className="mt-3 font-display metric text-title2 font-extrabold text-neutral-fg1"
           role="status"
           aria-live="polite"
         >
           {t("timeline.counter", { processed, total })}
         </p>
         <ProgressBar
-          className="mt-2"
+          className="mt-3"
+          variant={total > 0 && processed >= total ? "success" : "default"}
           value={total > 0 ? processed : 0}
           max={Math.max(total, 1)}
           aria-label={t("timeline.counter", { processed, total })}
@@ -173,7 +177,7 @@ export function IngestTimeline({
             actions={
               <Link
                 href={`/app/brand/review?run=${brandKitRunId}`}
-                className="inline-flex min-h-11 items-center rounded-sm px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
+                className="inline-flex min-h-11 items-center rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
               >
                 {t("timeline.openBrandKit")}
               </Link>
@@ -185,7 +189,7 @@ export function IngestTimeline({
         {runId ? (
           <Link
             href={`/app/runs/${runId}`}
-            className="mt-2 inline-flex min-h-11 items-center rounded-sm text-body text-brand-foreground outline-hidden focus-ring hover:underline"
+            className="mt-2 inline-flex min-h-11 items-center rounded-md text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
           >
             {t("timeline.openRun")}
           </Link>
@@ -202,13 +206,13 @@ export function IngestTimeline({
           const list = groups.get(key) ?? [];
           return (
             <div key={key} className="flex flex-col gap-2">
-              <h3 className="flex items-baseline gap-2 text-body font-semibold text-neutral-fg1">
+              <h3 className="flex items-baseline gap-2 text-subtitle text-neutral-fg1">
                 {key === "failed" ? t("status.failed") : t(`category.${key}`)}
-                <span className="text-caption font-normal text-neutral-fg3 tabular-nums">
+                <span className="text-caption font-medium text-neutral-fg3 tabular-nums">
                   {t("count", { count: list.length })}
                 </span>
               </h3>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 lg:grid-cols-4">
                 {list.map((item) => (
                   <TimelineCard
                     key={item.clientId}
@@ -240,7 +244,9 @@ function TimelineCard({
   const t = useTranslations("library");
   const result = item.result;
   if (!result || !item.assetId) return null;
-  const category = isLibraryCategory(result.category) ? result.category : "other";
+  const category = isLibraryCategory(result.category)
+    ? result.category
+    : "other";
   const categoryLabel = t(`category.${category}`);
   const quarantined = result.status === "quarantined";
   const failed = result.status === "failed";
@@ -248,71 +254,80 @@ function TimelineCard({
 
   const body = (
     <>
-      <AssetThumb
-        src={item.previewUrl}
-        alt={t("cardAlt", { category: categoryLabel, name: item.fileName })}
-        hidden={quarantined}
-        hiddenLabel={t("hiddenThumb")}
-                    missingLabel={t("noThumb")}
-        checkerboard={category === "logo"}
-      />
-      <div className="flex min-w-0 flex-col gap-1 p-2">
-        <p className="truncate text-caption text-neutral-fg2">{item.fileName}</p>
-        <div className="flex flex-wrap gap-1">
+      <div className="relative overflow-hidden rounded-lg bg-neutral-bg3 transition-opacity duration-150 ease-jr group-hover:opacity-90 motion-reduce:transition-none">
+        <AssetThumb
+          src={item.previewUrl}
+          alt={t("cardAlt", { category: categoryLabel, name: item.fileName })}
+          hidden={quarantined}
+          hiddenLabel={t("hiddenThumb")}
+          missingLabel={t("noThumb")}
+          checkerboard={category === "logo"}
+        />
+        <PhotoPills>
           {failed || quarantined || result.status === "needs_review" ? (
-            <Badge
-              appearance="tint"
-              color={result.status === "needs_review" ? "warning" : "danger"}
-              size="sm"
+            <PhotoPill
+              tone={result.status === "needs_review" ? "review" : "blocked"}
             >
               {t(`status.${result.status}`)}
-            </Badge>
+            </PhotoPill>
           ) : (
-            <Badge appearance="tint" color="neutral" size="sm">
-              {categoryLabel}
-            </Badge>
+            <PhotoPill tone="ok">{categoryLabel}</PhotoPill>
           )}
-          {band ? <QualityBadge band={band} /> : null}
-          {result.status === "duplicate" ? (
-            <Badge appearance="tint" color="neutral" size="sm">
-              {t("status.duplicate")}
-            </Badge>
+          {band ? (
+            <PhotoPill
+              tone={BAND_TONE[band]}
+              aria-label={t("band.label", { band: t(`band.${band}`) })}
+            >
+              {t(`band.${band}`)}
+            </PhotoPill>
           ) : null}
-        </div>
+          {result.status === "duplicate" ? (
+            <PhotoPill>{t("status.duplicate")}</PhotoPill>
+          ) : null}
+        </PhotoPills>
+      </div>
+      <div className="flex min-w-0 flex-col gap-0.5 px-0.5">
+        <p className="truncate text-caption text-neutral-fg2">
+          {item.fileName}
+        </p>
         {quarantined ? (
-          <p className="text-caption text-neutral-fg2">{t("timeline.quarantined")}</p>
+          <p className="text-caption text-neutral-fg2">
+            {t("timeline.quarantined")}
+          </p>
         ) : null}
         {result.status === "duplicate" ? (
-          <p className="text-caption text-neutral-fg2">{t("timeline.duplicateOf")}</p>
+          <p className="text-caption text-neutral-fg2">
+            {t("timeline.duplicateOf")}
+          </p>
         ) : null}
       </div>
     </>
   );
 
   return (
-    <li className="flex animate-enter flex-col overflow-hidden rounded-lg border border-neutral-stroke2 bg-card motion-reduce:animate-none">
+    <li className="flex animate-enter flex-col motion-reduce:animate-none">
       {failed ? (
-        <>
+        <div className="flex flex-col gap-2">
           {body}
           {canReingest ? (
-            <div className="px-2 pb-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-11 w-full"
-                disabled={reingesting}
-                onClick={() => onReingest(item.assetId as string)}
-              >
-                <RotateCcw aria-hidden />
-                {reingesting ? t("timeline.reprocessing") : t("timeline.reprocess")}
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              disabled={reingesting}
+              onClick={() => onReingest(item.assetId as string)}
+            >
+              <RotateCcw aria-hidden />
+              {reingesting
+                ? t("timeline.reprocessing")
+                : t("timeline.reprocess")}
+            </Button>
           ) : null}
-        </>
+        </div>
       ) : (
         <Link
           href={`/app/library/${item.assetId}`}
-          className="flex flex-col outline-hidden focus-ring hover:bg-subtle-hover"
+          className="group flex flex-col gap-2 rounded-lg outline-hidden focus-ring"
         >
           {body}
         </Link>

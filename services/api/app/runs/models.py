@@ -135,6 +135,20 @@ class RunView(BaseModel):
     lastSeq: int = Field(ge=0)
     outcome: RunOutcome | None = None
     credits: RunCredits | None = None
+    # 017 seller summary (additive, optional; null when unknown or not computable).
+    heroThumbUrl: str | None = Field(
+        default=None,
+        description="Short-lived signed read link (at most 15 minutes) of the run's hero image: "
+        "the chosen campaign candidate, or the first processed asset thumbnail of a library "
+        "ingest run",
+    )
+    title: str | None = Field(default=None, description="Product display name (campaign runs)")
+    occasion: str | None = Field(default=None, description="Occasion id of the campaign brief")
+    channels: list[str] | None = Field(default=None, description="Channel ids of the brief")
+    verdictStatus: Literal["passed", "review", "blocked", "approved"] | None = Field(
+        default=None,
+        description="Seller verdict of the final outcome; approved once the seller approved it",
+    )
 
 
 class RunList(BaseModel):

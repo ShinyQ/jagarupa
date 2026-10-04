@@ -4,8 +4,11 @@ Draft stage: N candidates through `ImageService.render` only (never a provider),
 draft quality, paced by the 005 limiter, within the draft-stage deadline (3 minutes; the contact
 sheet shows what is ready when at least one candidate exists). The path adapts to the served
 engine (FR-031): `edit_mask` (product canvas on neutral grey, mask protecting the product,
-references after it), `edit_refs` (references only, cutout first) or `generate` (scene with
-reserved product and text zones; the product is placed in code and gets a code contact shadow).
+references after it; the prompt reserves the masked product area and forbids a second product),
+`edit_refs` (references only, cutout first) or `generate` (scene with reserved product and text
+zones; the product is placed in code and gets a code contact shadow). Engines do not reliably
+honor the mask (gpt-image-2 repaints the whole frame), so composite-back locates any product the
+engine painted and replaces it with the real one (`composite.place_product`).
 A content-filter block gets one sanitized retry inside 005, counted as a loop; a second block ends
 that candidate as blocked. No candidates left: `NO_CANDIDATES` (or the 005 image code).
 """
@@ -41,10 +44,13 @@ from app.images.capabilities import ImageOp, ImageReference, RenderTarget
 
 # Draft renders in flight per run (research: concurrency 3); the 005 limiter paces the engine.
 DRAFT_CONCURRENCY = 3
-GENERATE_ZONES = (
-    " Leave the {zone} area calm for text added later, and leave an empty, well lit spot "
-    "{where} for the product, which is added afterwards."
+GENERATE_ZONES = " Leave the {zone} area calm for text added later."
+# Library style photos often show the product too; the engine must not copy it from them.
+STYLE_REFS_NOTE = (
+    " Images after the first are references for light, palette, surfaces and grain only: do not "
+    "copy any product, package, text or person from them."
 )
+_PRODUCT_MODE = {"edit_mask": "masked", "edit_refs": "reference", "generate": "empty"}
 
 
 def target(state: CampaignState) -> RenderTarget:
@@ -86,12 +92,15 @@ def build_op(
     stage: str,
     *,
     base_image: bytes | None = None,
+    base_box: tuple[int, int, int, int] | None = None,
     extra_refs: list[tuple[str, bytes]] | None = None,
 ) -> tuple[ImageOp, str, list[ReferenceItem]]:
-    """ImageOp for one candidate; returns (op, path, references in send order)."""
+    """ImageOp for one candidate; returns (op, path, references in send order). `base_box` is
+    where the product sits in `base_image` (the picked draft's composite box) so the mask
+    protects the real product there instead of at the planned placement."""
     t = target(state)
-    prompt = shot_spec.render_prompt(spec)
     path = choose_path(state)
+    prompt = shot_spec.render_prompt(spec, _PRODUCT_MODE[path])
     size = gen_size(t)
     where, scale = placement(spec)
     refs: list[ImageReference] = []
@@ -99,12 +108,16 @@ def build_op(
     mask = None
     if path == "generate":
         zone = (spec.get("negativeSpace") or {}).get("zone", "top_30").replace("_", " ")
-        prompt += GENERATE_ZONES.format(zone=zone, where=where.replace("_", " "))
+        prompt += GENERATE_ZONES.format(zone=zone)
         items = [r for r in state.references if r.role == "product_cutout"]
     else:
         assert state.cutout is not None
         if path == "edit_mask":
-            box = placement_box(size, where, scale, state.cutout_wh)
+            box = (
+                base_box
+                if base_image is not None and base_box is not None
+                else placement_box(size, where, scale, state.cutout_wh)
+            )
             canvas, mask = build_canvas(state.cutout, size, box)
             first = base_image or canvas
         else:
@@ -124,6 +137,8 @@ def build_op(
                     )
                 )
                 items.append(item)
+        if len(refs) > 1:
+            prompt += STYLE_REFS_NOTE
     op = ImageOp(
         stage=stage,  # type: ignore[arg-type]
         operation="generate" if path == "generate" else "edit",

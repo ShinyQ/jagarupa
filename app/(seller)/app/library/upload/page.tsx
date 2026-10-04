@@ -1,23 +1,67 @@
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
-
-import { ArrowLeft } from "lucide-react";
 
 import { PageContainer } from "@/components/layout/page-container";
+import {
+  PageGrid,
+  PageGridAside,
+  PageGridMain,
+} from "@/components/layout/page-grid";
 import { PageHeader } from "@/components/layout/page-header";
-import { type RetakeSource, UploadPanel } from "@/components/library/upload-panel";
+import { CrossBorderNotice } from "@/components/library/cross-border-notice";
+import {
+  type ExamplePhoto,
+  PhotoExamples,
+} from "@/components/library/photo-examples";
+import { QuotaMeter } from "@/components/library/quota-meter";
+import {
+  type RetakeSource,
+  UploadPanel,
+} from "@/components/library/upload-panel";
 import { MessageBar } from "@/components/ui/message-bar";
-import { getLibraryAsset } from "@/lib/actions/library/assets.actions";
-import { getLibraryLimits } from "@/lib/actions/library/limits.actions";
+import {
+  getLibraryAsset,
+  listLibraryAssets,
+} from "@/lib/actions/library/assets.actions";
 import {
   isLibraryCategory,
   LIBRARY_ASSET_ID_PATTERN,
+  type LibraryAssetSummary,
 } from "@/lib/actions/library/library.types";
+import { getLibraryLimits } from "@/lib/actions/library/limits.actions";
 import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
+import { safeReturnTo } from "@/lib/nav/return-to";
 
 export async function generateMetadata() {
   const t = await getTranslations("library.upload");
   return { title: t("title") };
+}
+
+const BAND_RANK: Record<string, number> = { good: 0, fair: 1 };
+
+/** Up to 3 of the seller's own product photos that make good examples. */
+function pickExamples(
+  items: LibraryAssetSummary[],
+  altFor: (name: string) => string,
+): ExamplePhoto[] {
+  return items
+    .filter(
+      (item) =>
+        !!item.thumb &&
+        item.status === "ready" &&
+        item.qualityBand !== null &&
+        item.qualityBand !== undefined &&
+        item.qualityBand in BAND_RANK,
+    )
+    .sort(
+      (a, b) =>
+        BAND_RANK[a.qualityBand ?? "fair"] - BAND_RANK[b.qualityBand ?? "fair"],
+    )
+    .slice(0, 3)
+    .map((item) => ({
+      id: item.id,
+      src: item.thumb as string,
+      alt: altFor(item.productName?.trim() || ""),
+    }));
 }
 
 /**
@@ -35,12 +79,15 @@ export default async function LibraryUploadPage({
     : params.retakeOf;
   const retakeId =
     rawRetake && LIBRARY_ASSET_ID_PATTERN.test(rawRetake) ? rawRetake : null;
+  // Opened from the Studio brief: come back there when done (017 T032).
+  const returnTo = retakeId ? null : safeReturnTo(params.returnTo);
 
   const t = await getTranslations("library");
-  const [ctx, limits, old] = await Promise.all([
+  const [ctx, limits, old, samples] = await Promise.all([
     getTenantContext(),
     getLibraryLimits(),
     retakeId ? getLibraryAsset(retakeId) : Promise.resolve(null),
+    listLibraryAssets({ category: ["product", "packaging"], limit: 12 }),
   ]);
   if (!ctx.ok) return null;
   const canUpload =
@@ -62,49 +109,61 @@ export default async function LibraryUploadPage({
     };
   }
 
+  const examples = samples.ok
+    ? pickExamples(samples.data.items, (name) =>
+        name
+          ? t("upload.examples.photoAlt", { name })
+          : t("upload.examples.photoAltPlain"),
+      )
+    : [];
+
   return (
-    <PageContainer size="md">
-      <div className="pt-3">
-        <Link
-          href={retake ? `/app/library/${retake.id}` : "/app/library"}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
-        >
-          <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
-          {retake ? t("detail.title") : t("upload.back")}
-        </Link>
-      </div>
+    <PageContainer>
       <PageHeader
-        className="pt-1 md:pt-1"
+        back={{
+          href: retake
+            ? `/app/library/${retake.id}`
+            : (returnTo ?? "/app/library"),
+          label: retake
+            ? t("detail.title")
+            : returnTo
+              ? t("upload.backToStudio")
+              : t("upload.back"),
+        }}
+        compact
         title={retake ? t("upload.retakeTitle") : t("upload.title")}
         description={
           retake ? t("upload.retakeDescription") : t("upload.description")
         }
+        meta={
+          limits.ok ? (
+            <QuotaMeter limits={limits.data} mobile="none" />
+          ) : undefined
+        }
       />
-      <div className="flex flex-col gap-4">
-        {!canUpload ? (
-          <MessageBar intent="info">{t("detail.readOnly")}</MessageBar>
-        ) : null}
-        {retakeId && !retake ? (
-          <MessageBar intent="warning">{t("detail.notFound")}</MessageBar>
-        ) : null}
-        {limits.ok ? (
-          <p className="text-caption text-neutral-fg3 tabular-nums">
-            {t("limits", {
-              active: limits.data.activeAssets,
-              max: limits.data.maxActiveAssets,
-              ingested: limits.data.ingested30Days,
-              maxIngest: limits.data.maxIngestPer30Days,
-            })}
-          </p>
-        ) : null}
-        {retakeId && !retake ? null : (
-          <UploadPanel
-            retake={retake}
-            demo={ctx.data.demo}
-            canUpload={canUpload}
-          />
-        )}
-      </div>
+      <PageGrid variant="7-5">
+        <PageGridMain className="gap-4">
+          {!canUpload ? (
+            <MessageBar intent="info">{t("detail.readOnly")}</MessageBar>
+          ) : null}
+          {retakeId && !retake ? (
+            <MessageBar intent="warning">{t("detail.notFound")}</MessageBar>
+          ) : null}
+          {retakeId && !retake ? null : (
+            <UploadPanel
+              retake={retake}
+              returnTo={returnTo}
+              demo={ctx.data.demo}
+              canUpload={canUpload}
+              noticeClassName="lg:hidden"
+            />
+          )}
+        </PageGridMain>
+        <PageGridAside sticky>
+          <PhotoExamples photos={examples} />
+          <CrossBorderNotice className="hidden lg:block" />
+        </PageGridAside>
+      </PageGrid>
     </PageContainer>
   );
 }

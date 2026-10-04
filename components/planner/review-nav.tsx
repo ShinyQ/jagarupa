@@ -10,6 +10,7 @@ import { studioRunHref } from "@/lib/nav/seller-menu";
 import { plannerPlanHref } from "@/lib/planner/routes";
 import type { PlanItem } from "@/lib/types/planner";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** "Siap dicek" items with a run, in dispatch order (kept local: this mounts on the Studio run page). */
 function reviewQueue(items: readonly PlanItem[]): PlanItem[] {
@@ -51,14 +52,51 @@ export function ReviewNav({
   const next = index >= 0 ? (queue[index + 1] ?? null) : (queue[0] ?? null);
   const nameOf = (item: PlanItem) => products?.[item.productSkuClusterId];
 
+  // On the plan page the queue is the main call to action: a clay block with one way in.
+  if (!currentRunId) {
+    return (
+      <nav
+        aria-label={t("reviewNav.title")}
+        className={cn(
+          "flex flex-col gap-4 rounded-lg bg-clay-500 p-4 text-white sm:flex-row sm:items-center md:p-5",
+          className,
+        )}
+      >
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <ClipboardCheck aria-hidden strokeWidth={ICON_STROKE} className="mt-0.5 size-6 shrink-0" />
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <p className="text-title3">
+              {queue.length === 0 ? t("reviewNav.none") : t("reviewNav.count", { count: queue.length })}
+            </p>
+            <p className="text-caption text-white/90">{t("reviewNav.oneByOne")}</p>
+          </div>
+        </div>
+        {next ? (
+          <Link
+            href={reviewHref(next, planId)}
+            className={buttonVariants({
+              variant: "outline",
+              size: "lg",
+              className: "border-transparent focus-ring-inverse sm:min-w-40",
+            })}
+          >
+            {t("reviewNav.start")}
+            {nameOf(next) ? <span className="max-w-40 truncate font-normal">{nameOf(next)}</span> : null}
+            <ChevronRight aria-hidden />
+          </Link>
+        ) : null}
+      </nav>
+    );
+  }
+
   return (
     <nav
       aria-label={t("reviewNav.title")}
-      className={cn("flex flex-col gap-2 rounded-lg border border-neutral-stroke2 bg-card p-3", className)}
+      className={cn("flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4", className)}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <ClipboardCheck aria-hidden strokeWidth={1.5} className="size-5 text-brand-foreground" />
-        <p className="min-w-0 flex-1 text-body font-semibold text-neutral-fg1">
+        <ClipboardCheck aria-hidden strokeWidth={ICON_STROKE} className="size-5 text-brand-foreground" />
+        <p className="min-w-0 flex-1 text-subtitle font-semibold text-neutral-fg1">
           {queue.length === 0
             ? t("reviewNav.none")
             : index >= 0
@@ -67,7 +105,7 @@ export function ReviewNav({
         </p>
         <Link
           href={plannerPlanHref(planId)}
-          className="inline-flex min-h-11 items-center rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
+          className="inline-flex min-h-11 items-center rounded-sm px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
         >
           {t("reviewNav.backToPlan")}
         </Link>
@@ -75,7 +113,7 @@ export function ReviewNav({
       {queue.length > 0 ? (
         <div className="flex flex-wrap gap-2">
           {prev ? (
-            <Link href={reviewHref(prev, planId)} className={buttonVariants({ variant: "outline", className: "min-h-11" })}>
+            <Link href={reviewHref(prev, planId)} className={buttonVariants({ variant: "secondary" })}>
               <ChevronLeft aria-hidden />
               {t("reviewNav.prev")}
             </Link>
@@ -83,7 +121,7 @@ export function ReviewNav({
           {next ? (
             <Link
               href={reviewHref(next, planId)}
-              className={cn(buttonVariants({ variant: index >= 0 ? "outline" : "primary", className: "min-h-11" }))}
+              className={buttonVariants({ variant: index >= 0 ? "secondary" : "primary" })}
             >
               {index >= 0 ? t("reviewNav.next") : t("reviewNav.start")}
               {nameOf(next) ? <span className="max-w-40 truncate font-normal">{nameOf(next)}</span> : null}

@@ -192,3 +192,132 @@ def test_ai_provenance_marker_keeps_pixels() -> None:
     src = np.asarray(Image.open(io.BytesIO(cutout)).convert("RGB"))
     core = core_mask(cutout, 3)
     assert np.array_equal(decode(marked)[900 : 900 + 560, 500 : 500 + 400][core], src[core])
+
+
+# Real product replaces the engine's product (PROD-02, MKT-SHP-04) and tight cutout box (SLP-C09).
+
+MAGENTA_MIN = 170
+
+
+def make_label_cutout(
+    w: int = 260, h: int = 360, border: int = 0, inner_alpha: int = 254, seed: int = 5
+) -> bytes:
+    """A pouch-like product: kraft body, magenta label band, stripes and noise, rembg-like alpha
+    (interior 254, never 255) and an optional transparent border around it."""
+    rng = np.random.default_rng(seed)
+    rgb = np.empty((h, w, 3), np.int16)
+    rgb[:] = (196, 160, 112)
+    rgb[h // 5 : h // 2, 16 : w - 16] = (240, 20, 230)
+    rgb[:, ::14] -= 40
+    rgb += rng.integers(-12, 13, size=rgb.shape, dtype=np.int16)
+    shape = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(shape).rounded_rectangle([0, 0, w - 1, h - 1], radius=24, fill=inner_alpha)
+    img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    img.putalpha(shape)
+    if border:
+        canvas = Image.new("RGBA", (w + 2 * border, h + border * 3), (0, 0, 0, 0))
+        canvas.paste(img, (border, border * 2))
+        img = canvas
+    return _png(img)
+
+
+def smooth_scene(size: tuple[int, int] = (1080, 1350), seed: int = 11) -> Image.Image:
+    rng = np.random.default_rng(seed)
+    w, h = size
+    yy = np.linspace(0, 1, h)[:, None]
+    base = np.stack([150 + 40 * yy, 120 + 30 * yy, 90 + 20 * yy], axis=2) * np.ones((1, w, 1))
+    base += rng.normal(0, 3, size=base.shape)
+    return Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB")
+
+
+def magenta(rgb: np.ndarray) -> np.ndarray:
+    r, g, b = (rgb[..., i].astype(int) for i in range(3))
+    return (r > MAGENTA_MIN) & (b > MAGENTA_MIN) & (g < 90)
+
+
+def paint_copy(scene: Image.Image, cutout: bytes, box: tuple[int, int, int, int]) -> bytes:
+    """The engine's own rendering of the product: same design, re-rendered (scaled, slightly
+    warmer and softer) at a box of its choosing."""
+    x, y, w, h = box
+    cut = Image.open(io.BytesIO(cutout)).convert("RGBA").resize((w, h), Image.Resampling.BICUBIC)
+    arr = np.asarray(cut).astype(np.int16)
+    arr[..., 0] = np.clip(arr[..., 0] + 6, 0, 255)
+    arr[..., 3] = np.where(arr[..., 3] > 127, 255, 0)
+    painted = Image.fromarray(arr.astype(np.uint8), "RGBA").filter(ImageFilter.GaussianBlur(0.7))
+    out = scene.copy()
+    out.paste(painted, (x, y), painted)
+    return _png(out)
+
+
+def test_trim_cutout_drops_transparent_border_once() -> None:
+    raw = make_label_cutout(border=40)
+    tight, wh = cp.trim_cutout(raw)
+    assert wh == (260, 360)
+    assert Image.open(io.BytesIO(tight)).size == wh
+    again, wh2 = cp.trim_cutout(tight)
+    assert again == tight and wh2 == wh  # idempotent, bytes untouched
+    assert cp.placement_box(SIZE, "center", 0.4, wh)[2:] == (round(1920 * 0.4 * 260 / 360), 768)
+
+
+def test_core_equals_cutout_when_segmenter_alpha_stops_at_254() -> None:
+    """rembg masks top out at 254: the core must still be the cutout's own pixels, not a
+    Reinhard-shifted copy of them (the whole-product recolor that failed SLP-C09)."""
+    tight, _ = cp.trim_cutout(make_label_cutout(border=30))
+    scene = _png(Image.new("RGB", SIZE, (20, 200, 40)))
+    out, record = cp.composite_back(scene, tight, (300, 700, 260, 360))
+    result = decode(out)[700 : 700 + 360, 300 : 300 + 260]
+    img = Image.open(io.BytesIO(tight))
+    src = np.asarray(img.convert("RGB"))
+    alpha = np.asarray(img.getchannel("A"))
+    padded = Image.fromarray(np.pad((alpha >= 250).astype(np.uint8) * 255, 4))
+    core = (np.asarray(padded.filter(ImageFilter.MinFilter(7))) > 127)[4:-4, 4:-4]
+    assert core.sum() > 60_000
+    assert np.array_equal(result[core], src[core])
+    assert record["colorMatch"]["applied"] is True
+
+
+def test_real_product_replaces_the_engine_product_exactly_once() -> None:
+    """The engine painted its own pouch (bigger, elsewhere): the real cutout goes over it, the
+    painted rest is erased, and nothing is pasted at the unused planned placement."""
+    tight, wh = cp.trim_cutout(make_label_cutout(border=40))
+    scene = smooth_scene()
+    size = scene.size
+    planned = cp.placement_box(size, "left_third", 0.3, wh)
+    painted_box = (640, 380, 330, 457)  # right side, 27% larger than planned
+    generated = paint_copy(scene, tight, painted_box)
+
+    placed = cp.place_product(generated, tight, planned)
+    assert placed.source == "detected" and placed.score >= cp.DETECT_MIN_SCORE
+    x, y, w, h = placed.box
+    px, py, pw, ph = painted_box
+    assert x <= px + 3 and y <= py + 3 and x + w >= px + pw - 3 and y + h >= py + ph - 3
+    assert abs(w / h - wh[0] / wh[1]) < 0.01  # real aspect kept, never stretched
+
+    out, record = cp.composite_back(generated, tight, placed.box, erase=placed.erase)
+    result = decode(out)
+    assert "erasedPx" in record
+    ours = np.zeros(result.shape[:2], bool)
+    alpha = np.asarray(Image.open(io.BytesIO(tight)).getchannel("A").resize((w, h))) > 0
+    ours[y : y + h, x : x + w] = alpha
+    # Exactly one product: label pixels only inside the real cutout, none left of the painted one.
+    assert magenta(result)[~ours].sum() == 0
+    assert magenta(result)[ours].sum() > 0.2 * ours.sum()
+    # The unused planned placement was not touched.
+    qx, qy, qw, qh = planned
+    original = np.asarray(Image.open(io.BytesIO(generated)).convert("RGB"))
+    assert np.array_equal(result[qy : qy + qh, qx : qx + qw], original[qy : qy + qh, qx : qx + qw])
+
+
+def test_planned_placement_when_the_engine_drew_no_product() -> None:
+    tight, wh = cp.trim_cutout(make_label_cutout())
+    scene = smooth_scene()
+    planned = cp.placement_box(scene.size, "right_third", 0.35, wh)
+    placed = cp.place_product(_png(scene), tight, planned)
+    assert placed.source == "planned" and placed.box == planned and placed.erase is None
+    assert placed.score < cp.DETECT_MIN_SCORE
+
+
+def test_cover_box_follows_a_product_cut_by_the_frame_edge() -> None:
+    """Not pushed back inside the frame: that would move the real product off the painted one."""
+    box = cp.cover_box((900.0, 400.0, 300.0, 400.0), (300, 400), (1080, 1350))
+    assert box[0] + box[2] > 1080 and box[0] >= 890

@@ -1,8 +1,9 @@
+import { Ruler } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { CalibrationBuilder } from "@/components/eval/calibration-builder";
 import { PageContainer } from "@/components/layout/page-container";
-import { PageHeader } from "@/components/layout/page-header";
+import { OpsPageHeader } from "@/components/ops/ops-page-header";
 import { MessageBar } from "@/components/ui/message-bar";
 import { listCalibrationSets } from "@/lib/actions/ops-eval/calibration";
 import { localizeError } from "@/lib/i18n/error-message";
@@ -18,8 +19,12 @@ export default async function CalibrationPage() {
   const te = await getTranslations("errors");
   const sets = await listCalibrationSets();
   return (
-    <PageContainer size="xl">
-      <PageHeader title={t("title")} description={t("description")} />
+    <PageContainer size="full">
+      <OpsPageHeader
+        title={t("title")}
+        description={t("description")}
+        icon={<Ruler />}
+      />
       {sets.ok ? (
         <CalibrationBuilder sets={sets.data} />
       ) : (

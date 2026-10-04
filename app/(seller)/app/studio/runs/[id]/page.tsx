@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 
 import { ArrowLeft } from "lucide-react";
@@ -6,7 +7,6 @@ import { ArrowLeft } from "lucide-react";
 import { CampaignRunView } from "@/components/campaign/run-view";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
-import { ReviewNav } from "@/components/planner/review-nav";
 import { ErrorState } from "@/components/ui/error-state";
 import { MessageBar } from "@/components/ui/message-bar";
 import { getRunApproval } from "@/lib/actions/approval/approval.actions";
@@ -17,6 +17,13 @@ import { getTenantContext } from "@/lib/actions/tenancy/tenancy.actions";
 import { STUDIO_HREF } from "@/lib/nav/seller-menu";
 import { CAMPAIGN_RUN_KINDS } from "@/lib/types/campaign";
 import { PLAN_ID_PATTERN } from "@/lib/types/planner";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
+
+// Only planner runs show the review nav; lazy keeps it out of the run page's
+// first load (FR-032).
+const ReviewNav = dynamic(() =>
+  import("@/components/planner/review-nav").then((m) => m.ReviewNav),
+);
 
 export async function generateMetadata() {
   const t = await getTranslations("studio.run");
@@ -47,9 +54,9 @@ export default async function StudioRunPage({
   const back = (
     <Link
       href={STUDIO_HREF}
-      className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
+      className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring hover:underline"
     >
-      <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
+      <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
       {t("back")}
     </Link>
   );
@@ -60,7 +67,7 @@ export default async function StudioRunPage({
   const demo = ctx.ok ? ctx.data.demo : false;
 
   return (
-    <PageContainer size="xl" className="pb-24 md:pb-6">
+    <PageContainer className="pb-24 md:pb-6">
       <div className="pt-3">{back}</div>
       <PageHeader title={t("title")} className="pt-1 md:pt-1" />
       {plan && plan.ok ? (
@@ -76,7 +83,7 @@ export default async function StudioRunPage({
           {t("notCampaign")}{" "}
           <Link
             href={`/app/runs/${encodeURIComponent(run.data.runId)}`}
-            className="rounded-sm text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
+            className="rounded-md font-semibold text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
           >
             {t("openGeneric")}
           </Link>

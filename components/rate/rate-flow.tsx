@@ -4,6 +4,9 @@ import { useState, useTransition } from "react";
 
 import { useTranslations } from "next-intl";
 
+import { Link2Off } from "lucide-react";
+
+import { StatePanel } from "@/components/public/state-page";
 import { MessageBar } from "@/components/ui/message-bar";
 import type { ActionErrorPayload } from "@/lib/actions/action-result";
 import { getStudySession } from "@/lib/actions/study/get-session";
@@ -39,10 +42,9 @@ export function RateFlow({ token, initial }: { token: string; initial: StudySess
 
   if (invalid) {
     return (
-      <div className="flex flex-col gap-2 py-8 text-center">
-        <h1 className="text-title2 font-semibold text-neutral-fg1">{t("invalid.title")}</h1>
-        <p className="text-body text-neutral-fg2">{te("STUDY_LINK_INVALID")}</p>
-      </div>
+      <StatePanel icon={Link2Off} tone="neutral" title={t("invalid.title")} className="py-8">
+        <p>{te("STUDY_LINK_INVALID")}</p>
+      </StatePanel>
     );
   }
 
@@ -97,7 +99,7 @@ export function RateFlow({ token, initial }: { token: string; initial: StudySess
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <RateProgress rated={session.progress.rated} total={session.progress.total} />
       <PairCard
         key={pair.pairId}

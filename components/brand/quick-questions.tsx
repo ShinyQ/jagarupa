@@ -172,15 +172,15 @@ export function QuickQuestions({
               <label
                 key={id}
                 className={cn(
-                  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border px-3 text-body has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1",
+                  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-body transition-colors duration-150 ease-jr has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary motion-reduce:transition-none",
                   checked
-                    ? "border-primary bg-brand-subtle text-brand-subtle-foreground"
-                    : "border-neutral-stroke1 bg-card text-neutral-fg1 hover:border-border-strong",
+                    ? "border-transparent bg-brand-subtle font-semibold text-brand-subtle-foreground"
+                    : "border-transparent bg-neutral-bg3 text-neutral-fg1 hover:bg-neutral-bg4",
                 )}
               >
                 <input
                   type="checkbox"
-                  className="size-4 accent-primary"
+                  className="size-4 accent-primary outline-hidden"
                   checked={checked}
                   onChange={() =>
                     set(

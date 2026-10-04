@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 
 import { ArrowLeft } from "lucide-react";
 
+import { BrandTabs } from "@/components/brand/brand-tabs";
 import { FilterBar } from "@/components/health/filter-bar";
 import { LazyOccurrenceTable } from "@/components/health/lazy";
 import { RuleTitle } from "@/components/health/rule-heading";
@@ -30,6 +31,7 @@ import {
   type HealthFilterOptions,
   type OccurrencePage,
 } from "@/lib/types/health";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 export async function generateMetadata() {
   const t = await getTranslations("health.occurrences");
@@ -67,13 +69,13 @@ export default async function RuleOccurrencesPage({
   });
 
   return (
-    <PageContainer size="xl">
+    <PageContainer>
       <div className="pt-3">
         <Link
           href={back}
-          className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-sm px-2 text-body text-brand-foreground outline-hidden focus-ring hover:underline"
+          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-body font-semibold text-brand-foreground outline-hidden focus-ring transition-colors duration-150 ease-jr hover:bg-subtle-hover"
         >
-          <ArrowLeft aria-hidden strokeWidth={1.5} className="size-4" />
+          <ArrowLeft aria-hidden strokeWidth={ICON_STROKE} className="size-4" />
           {t("back")}
         </Link>
       </div>
@@ -82,8 +84,9 @@ export default async function RuleOccurrencesPage({
         description={t("intro", { ruleId })}
         className="pt-1 md:pt-1"
       />
-      <div className="flex flex-col gap-6">
-        <Suspense fallback={<SectionSkeleton height={76} />}>
+      <BrandTabs />
+      <div className="mt-4 flex flex-col gap-6 md:mt-5">
+        <Suspense fallback={<SectionSkeleton height={44} />}>
           <RuleFilters ruleId={ruleId} view={view} optionsP={optionsP} />
         </Suspense>
         <Suspense fallback={<SectionSkeleton title={t("title")} height={320} />}>

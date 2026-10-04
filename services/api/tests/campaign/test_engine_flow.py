@@ -56,6 +56,7 @@ async def test_happy_path_pick_to_result(campaign_env):
     assert len(candidates) == 5
     for cand in candidates:
         assert cand["composite"]["cutoutId"]
+        assert cand["composite"]["placementSource"] in ("planned", "detected")
         assert cand["workingRef"].startswith(f"runs/{run_id}/candidates/")
         assert all(r["role"] != "logo" for r in cand["references"])
         assert cand["references"][0]["role"] == "product_cutout"
@@ -63,12 +64,20 @@ async def test_happy_path_pick_to_result(campaign_env):
     assert statuses.count("discarded") == 3 and "picked" in statuses and "best" in statuses
     assert cenv.repo.of(TENANT_A, "campaign_result")[0]["approval"] == "not_applicable"
     assert cenv.repo.of(TENANT_A, "campaign_copy")
-    assert cenv.repo.of(TENANT_A, "campaign_brand_snapshot")
+    snapshots = cenv.repo.of(TENANT_A, "campaign_brand_snapshot")
+    assert snapshots
+    # The product name is frozen on the snapshot so History keeps the title (017 polish).
+    assert snapshots[0]["product"].get("name") == "Sambal Bawang"
 
     doc = cenv.env.runs.runs[(TENANT_A, run_id)]
     assert doc["campaign"]["pick"]["state"] == "received"
     assert doc["campaign"]["resultId"] == result["resultId"]
     assert doc["image"]["actual"]["operations"] == 5
+    # Masked edits tell the engine to leave the product area alone and draw no second product.
+    masked = [req for _, req in ScriptedAdapter.calls if req.mask is not None]
+    assert len(masked) == 5
+    assert all("masked product area is reserved" in req.prompt for req in masked)
+    assert all("do not draw the product anywhere else" in req.prompt for req in masked)
 
     refs_step = [
         e["data"]

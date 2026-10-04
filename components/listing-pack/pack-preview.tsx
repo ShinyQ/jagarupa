@@ -8,6 +8,7 @@ import { ImageIcon } from "lucide-react";
 
 import { getAssetLink } from "@/lib/actions/listing-pack/listing-pack.actions";
 import { cn } from "@/lib/utils";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 /** Refresh a read link this long before it expires (links live 15 minutes). */
 const EXPIRY_MARGIN_MS = 60_000;
@@ -83,14 +84,14 @@ export function PackPreview({
   return (
     <div
       className={cn(
-        "relative w-full overflow-hidden rounded-md border border-neutral-stroke2 bg-neutral-bg3",
+        "relative w-full overflow-hidden rounded-lg bg-neutral-bg3",
         className,
       )}
       style={{ aspectRatio: `${Math.max(1, width)} / ${Math.max(1, height)}` }}
     >
       {current === null ? (
         <>
-          <span aria-hidden className="absolute inset-0 bg-neutral-bg4" />
+          <span aria-hidden className="absolute inset-0 skeleton-shimmer" />
           <span className="sr-only" role="status">
             {t("loadingPreview")}
           </span>
@@ -113,7 +114,7 @@ export function PackPreview({
           aria-label={t("previewUnavailable")}
           className="flex size-full flex-col items-center justify-center gap-1 p-2 text-neutral-fg3"
         >
-          <ImageIcon aria-hidden strokeWidth={1.5} className="size-6" />
+          <ImageIcon aria-hidden strokeWidth={ICON_STROKE} className="size-6" />
           <span className="text-center text-caption">{t("previewUnavailable")}</span>
         </div>
       )}

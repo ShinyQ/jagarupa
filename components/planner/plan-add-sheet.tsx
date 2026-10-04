@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 
 import { SHEET_CLASSES } from "./occurrence-sheet";
 import { usePlannerText } from "./use-planner-text";
+import { ICON_STROKE_BOLD } from "@/components/ui/icon-stroke";
 
 function CheckRow({
   checked,
@@ -51,11 +52,11 @@ function CheckRow({
         <span
           aria-hidden
           className={cn(
-            "flex size-5 shrink-0 items-center justify-center rounded-[2px] border",
+            "flex size-5 shrink-0 items-center justify-center rounded-sm border",
             checked ? "border-primary bg-primary text-primary-foreground" : "border-neutral-fg3 bg-card",
           )}
         >
-          {checked ? <Check strokeWidth={2.5} className="size-3.5" /> : null}
+          {checked ? <Check strokeWidth={ICON_STROKE_BOLD} className="size-3.5" /> : null}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-body font-semibold text-neutral-fg1">{title}</span>

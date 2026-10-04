@@ -1,5 +1,6 @@
-import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+
+import { getTranslations } from "next-intl/server";
 
 import { CampaignDetail } from "@/components/campaign-library/campaign-detail";
 import { campaignName } from "@/components/campaign-library/campaign-meta";
@@ -22,7 +23,11 @@ export async function generateMetadata({ params }: { params: Params }) {
 }
 
 /** Campaign detail (011 US3 scenario 5, FR-037). Other tenants' campaigns read as not found. */
-export default async function CampaignDetailPage({ params }: { params: Params }) {
+export default async function CampaignDetailPage({
+  params,
+}: {
+  params: Params;
+}) {
   const { campaignId } = await params;
   const t = await getTranslations("campaignLibrary");
   const te = await getTranslations("errors");
@@ -33,15 +38,21 @@ export default async function CampaignDetailPage({ params }: { params: Params })
 
   if (!detail.ok) {
     const missing =
-      detail.error.code === "CAMPAIGN_LIBRARY_NOT_FOUND" || detail.error.code === "NOT_FOUND";
+      detail.error.code === "CAMPAIGN_LIBRARY_NOT_FOUND" ||
+      detail.error.code === "NOT_FOUND";
     return (
-      <PageContainer size="lg">
+      <PageContainer>
         <ErrorState
-          title={missing ? localizeError(te, detail.error) : t("detail.loadError")}
+          title={
+            missing ? localizeError(te, detail.error) : t("detail.loadError")
+          }
           description={null}
           className="rounded-lg border border-neutral-stroke2 bg-card"
           retry={
-            <Link href={CAMPAIGNS_HREF} className={buttonVariants({ className: "min-h-11" })}>
+            <Link
+              href={CAMPAIGNS_HREF}
+              className={buttonVariants({ variant: "primary" })}
+            >
               {t("detail.back")}
             </Link>
           }
@@ -51,8 +62,12 @@ export default async function CampaignDetailPage({ params }: { params: Params })
   }
 
   return (
-    <PageContainer size="lg" className="pb-24 md:pb-6">
-      <CampaignDetail detail={detail.data} labels={labelsFromOptions(options)} auditHref={null} />
+    <PageContainer>
+      <CampaignDetail
+        detail={detail.data}
+        labels={labelsFromOptions(options)}
+        auditHref={null}
+      />
     </PageContainer>
   );
 }

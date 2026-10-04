@@ -2,19 +2,25 @@
 
 import { useState, useTransition } from "react";
 
-import { useLocale, useTranslations } from "next-intl";
-
 import { ShieldCheck } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MessageBar } from "@/components/ui/message-bar";
-import type { ActionErrorPayload, ActionResult } from "@/lib/actions/action-result";
+import type {
+  ActionErrorPayload,
+  ActionResult,
+} from "@/lib/actions/action-result";
 import { verifyAuditChain } from "@/lib/actions/audit/audit.actions";
-import { formatDateTime, formatNumber } from "@/lib/i18n/format";
 import { localizeError } from "@/lib/i18n/error-message";
+import { formatDateTime, formatNumber } from "@/lib/i18n/format";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locale";
-import type { AuditChainVerify, ChainBreakKind, ChainMode } from "@/lib/types/audit";
+import type {
+  AuditChainVerify,
+  ChainBreakKind,
+  ChainMode,
+} from "@/lib/types/audit";
 
 export type ChainBadgeStatus = "intact" | "broken" | "unverified";
 
@@ -36,7 +42,13 @@ export function ChainStatusBadge({
     <div className="flex flex-col gap-2">
       <Badge
         appearance="tint"
-        color={status === "intact" ? "success" : status === "broken" ? "danger" : "neutral"}
+        color={
+          status === "intact"
+            ? "success"
+            : status === "broken"
+              ? "danger"
+              : "neutral"
+        }
         dot
         className="self-start"
         data-testid="chain-status"
@@ -55,7 +67,9 @@ export function ChainStatusBadge({
   );
 }
 
-export type VerifyChainAction = (mode: ChainMode) => Promise<ActionResult<AuditChainVerify>>;
+export type VerifyChainAction = (
+  mode: ChainMode,
+) => Promise<ActionResult<AuditChainVerify>>;
 
 /**
  * "Verifikasi rantai": runs a full verification and shows the result. The
@@ -88,11 +102,16 @@ export function ChainVerifyCard({
   return (
     <section
       aria-label={t("title")}
-      className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4"
+      className="flex flex-col gap-3 rounded-lg border border-neutral-stroke2 bg-card p-4 md:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-body font-semibold text-neutral-fg1">{t("title")}</h2>
-        <Button type="button" variant="outline" className="min-h-11" disabled={pending} onClick={verify}>
+        <h2 className="text-subtitle text-neutral-fg1">{t("title")}</h2>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={pending}
+          onClick={verify}
+        >
           <ShieldCheck aria-hidden />
           {pending ? t("verifying") : t("verify")}
         </Button>
@@ -103,18 +122,26 @@ export function ChainVerifyCard({
         breakKind={result?.breakKind}
       />
       {result ? (
-        <dl className="grid gap-1 text-caption text-neutral-fg2 sm:grid-cols-[auto_1fr] sm:gap-x-4">
+        <dl className="grid gap-1 rounded-md bg-neutral-bg3 p-3 text-caption text-neutral-fg2 sm:grid-cols-[auto_1fr] sm:gap-x-4">
           <dt>{t("checkedLabel")}</dt>
-          <dd className="tabular-nums text-neutral-fg1">
-            {t("checked", { count: formatNumber(result.entriesChecked, locale) })}
+          <dd className="text-neutral-fg1 tabular-nums">
+            {t("checked", {
+              count: formatNumber(result.entriesChecked, locale),
+            })}
           </dd>
           <dt>{t("headHash")}</dt>
-          <dd className="font-mono break-all text-neutral-fg1">{result.headHash}</dd>
+          <dd className="font-mono break-all text-neutral-fg1">
+            {result.headHash}
+          </dd>
           <dt>{t("verifiedAt")}</dt>
-          <dd className="tabular-nums text-neutral-fg1">{formatDateTime(result.verifiedAt, locale)}</dd>
+          <dd className="text-neutral-fg1 tabular-nums">
+            {formatDateTime(result.verifiedAt, locale)}
+          </dd>
         </dl>
       ) : null}
-      {error ? <MessageBar intent="error">{localizeError(te, error)}</MessageBar> : null}
+      {error ? (
+        <MessageBar intent="error">{localizeError(te, error)}</MessageBar>
+      ) : null}
     </section>
   );
 }

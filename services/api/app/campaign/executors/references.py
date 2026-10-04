@@ -64,13 +64,14 @@ async def _product(state: CampaignState) -> None:
         fallback = next((a for a in members if a.id == preferred), members[0] if members else None)
         state.product = {"skuClusterId": sku, "assetId": fallback.id if fallback else None}
         return
-    import io
+    import asyncio
 
-    from PIL import Image
+    from app.campaign.composite import trim_cutout
 
-    state.cutout = await library.blobs.get(ctx, chosen.cutout.file)
-    with Image.open(io.BytesIO(state.cutout)) as img:
-        state.cutout_wh = img.size
+    raw = await library.blobs.get(ctx, chosen.cutout.file)
+    # One tight product box for every later step: the composite box, the Guardian fidelity crop
+    # and the Composer re-paste all assume the cutout has no transparent border.
+    state.cutout, state.cutout_wh = await asyncio.to_thread(trim_cutout, raw)
     desc = chosen.description
     state.product = {
         "skuClusterId": sku,

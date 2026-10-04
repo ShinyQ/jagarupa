@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { AdviceLabel } from "./advice-label";
 import { PlaybookCitationChip } from "./playbook-citation-chip";
 import { ResponsiveSheet } from "./responsive-sheet";
+import { ICON_STROKE } from "@/components/ui/icon-stroke";
 
 const CITE_SPLIT = /\{\{cite:(\d{1,3})\}\}/;
 /** Shown as their own badge or notice, not in the generic notice list. */
@@ -77,12 +78,12 @@ function AnswerBubble({
   const unavailable = message.errorCode === "ASK_UNAVAILABLE";
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-neutral-stroke2 bg-card px-3 py-2.5">
+    <div className="flex flex-col gap-2 rounded-lg border border-neutral-stroke2 bg-card p-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex items-center gap-1 text-caption font-semibold text-neutral-fg2">
           <BookOpen
             aria-hidden
-            strokeWidth={1.5}
+            strokeWidth={ICON_STROKE}
             className="size-4 text-brand-foreground"
           />
           {t("guide")}
@@ -107,7 +108,7 @@ function AnswerBubble({
           className="flex items-center gap-1.5 text-caption text-neutral-fg3"
           role="status"
         >
-          <Search aria-hidden strokeWidth={1.5} className="size-3.5" />
+          <Search aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
           {t("tool.searching")}
         </p>
       ) : null}
@@ -237,15 +238,15 @@ export function PlaybookAskPanel({
           }}
         >
           {contextRule ? (
-            <span className="inline-flex w-fit items-center gap-1 rounded-sm border border-status-info-border bg-brand-subtle py-0.5 pr-0.5 pl-1.5 text-caption text-brand-subtle-foreground">
+            <span className="inline-flex w-fit items-center gap-1 rounded-full bg-brand-subtle py-0.5 pr-0.5 pl-2.5 text-caption font-semibold text-brand-subtle-foreground">
               {t("contextRule", { ruleId: contextRule })}
               <button
                 type="button"
                 aria-label={t("clearContext")}
-                className="inline-flex size-6 items-center justify-center rounded-sm focus-ring hover:bg-subtle-hover"
+                className="inline-flex size-6 items-center justify-center rounded-full focus-ring hover:bg-subtle-hover"
                 onClick={() => setContextRule(null)}
               >
-                <X aria-hidden strokeWidth={1.5} className="size-3.5" />
+                <X aria-hidden strokeWidth={ICON_STROKE} className="size-3.5" />
               </button>
             </span>
           ) : null}
@@ -315,7 +316,7 @@ export function PlaybookAskPanel({
     >
       <div className="flex flex-col gap-3 pb-2" aria-live="polite">
         {messages.length === 0 ? (
-          <div className="flex flex-col gap-1 rounded-lg border border-neutral-stroke2 bg-card px-3 py-2.5">
+          <div className="flex flex-col gap-1 rounded-lg bg-neutral-bg3 p-4">
             <p className="text-body text-neutral-fg1">{t("intro")}</p>
             <p className="text-caption text-neutral-fg3">{t("notStored")}</p>
           </div>
@@ -324,7 +325,7 @@ export function PlaybookAskPanel({
           message.role === "user" ? (
             <div key={message.id} className="flex flex-col items-end gap-0.5">
               <span className="text-caption text-neutral-fg3">{t("you")}</span>
-              <p className="max-w-[85%] rounded-lg border border-status-info-border bg-brand-subtle px-3 py-2 text-body whitespace-pre-wrap text-neutral-fg1">
+              <p className="max-w-[85%] rounded-lg bg-brand-subtle px-3 py-2 text-body whitespace-pre-wrap text-neutral-fg1">
                 {message.text}
               </p>
             </div>

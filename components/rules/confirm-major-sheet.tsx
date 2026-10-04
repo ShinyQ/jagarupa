@@ -121,14 +121,14 @@ export function ConfirmMajorSheet({
       }
     >
       <div className="flex flex-col gap-4 pb-2">
-        <div className="flex flex-col gap-1.5 rounded-sm border border-status-warning-border bg-status-warning-bg px-3 py-2">
-          <span className="w-fit rounded-sm border border-neutral-stroke2 bg-card px-1.5 font-mono text-caption text-neutral-fg2">
+        <div className="flex flex-col gap-2 rounded-lg border border-status-warning-border bg-status-warning-bg p-4">
+          <span className="w-fit rounded-full border border-neutral-stroke2 bg-card px-2 py-0.5 font-mono text-caption text-neutral-fg2">
             {t("finding.ruleChip", { ruleId: finding.ruleId })}
           </span>
           <p className="text-body text-neutral-fg1">{explanation(finding)}</p>
           {finding.evidence?.quote ? (
             <p className="text-caption text-neutral-fg2">
-              <mark className="rounded-[2px] bg-status-warning-border/40 px-0.5 text-neutral-fg1">
+              <mark className="rounded-sm bg-status-warning-border/40 px-1 text-neutral-fg1">
                 {finding.evidence.quote}
               </mark>
             </p>
@@ -137,7 +137,7 @@ export function ConfirmMajorSheet({
         </div>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-body font-semibold text-neutral-fg1">
+          <legend className="mb-2 text-subtitle text-neutral-fg1">
             {t("confirm.reasonLabel")}
           </legend>
           <RadioGroup

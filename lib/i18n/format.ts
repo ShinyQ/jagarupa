@@ -25,11 +25,19 @@ export function formatNumber(value: number, locale: AppLocale): string {
 export function formatDateTime(value: string | Date, locale: AppLocale): string {
   const date = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(intlLocale(locale), {
+  // Date and time are formatted apart and joined by hand: ICU builds disagree on
+  // the combined pattern ("Oct 2, 2026, 8:40 AM" vs "Oct 2, 2026 at 8:40 AM"),
+  // which broke hydration between the server runtime and the browser.
+  const lang = intlLocale(locale);
+  const day = new Intl.DateTimeFormat(lang, {
     dateStyle: "medium",
+    timeZone: TIME_ZONE,
+  }).format(date);
+  const time = new Intl.DateTimeFormat(lang, {
     timeStyle: "short",
     timeZone: TIME_ZONE,
   }).format(date);
+  return `${day}, ${time}`;
 }
 
 export function formatTime(value: string | Date, locale: AppLocale): string {

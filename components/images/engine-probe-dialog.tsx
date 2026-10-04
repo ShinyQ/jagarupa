@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useState, useTransition } from "react";
 
-import { useTranslations } from "next-intl";
 import Link from "next/link";
+
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -25,9 +26,9 @@ import type {
   TerminalData,
   WaitingQuotaData,
 } from "@/lib/actions/runs/runs.types";
+import { useRunEvents } from "@/lib/hooks/use-run-events";
 import { localizeError } from "@/lib/i18n/error-message";
 import { formatRupiah } from "@/lib/i18n/format";
-import { useRunEvents } from "@/lib/hooks/use-run-events";
 import type {
   EngineSwitchedData,
   ImageGeneratedData,
@@ -88,7 +89,8 @@ export default function EngineProbeDialog({
       const first = result.data.items[0];
       if (first) {
         setSceneId(first.id);
-        if (!first.ratios.includes("1:1") && first.ratios[0]) setRatio(first.ratios[0]);
+        if (!first.ratios.includes("1:1") && first.ratios[0])
+          setRatio(first.ratios[0]);
       }
     });
     return () => {
@@ -103,14 +105,20 @@ export default function EngineProbeDialog({
 
   function chooseScene(next: ProbeScene) {
     setSceneId(next.id);
-    if (!next.ratios.includes(ratio) && next.ratios[0]) setRatio(next.ratios[0]);
+    if (!next.ratios.includes(ratio) && next.ratios[0])
+      setRatio(next.ratios[0]);
   }
 
   function start() {
     if (!sceneId) return;
     setError(null);
     startTransition(async () => {
-      const result = await startEngineProbe({ engineId, sceneId, ratio, allowFallback });
+      const result = await startEngineProbe({
+        engineId,
+        sceneId,
+        ratio,
+        allowFallback,
+      });
       if (!result.ok) {
         setError(result.error);
         return;
@@ -124,7 +132,7 @@ export default function EngineProbeDialog({
   }
 
   const optionClass =
-    "flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-1 text-body text-neutral-fg1 hover:bg-subtle-hover";
+    "flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-body text-neutral-fg1 hover:bg-subtle-hover";
 
   return (
     <Dialog open onOpenChange={(next) => (next ? undefined : onClose())}>
@@ -186,7 +194,9 @@ export default function EngineProbeDialog({
                         onChange={() => setRatio(option)}
                         className="size-5 accent-primary focus-ring"
                       />
-                      <span>{t(`images.probe.ratio.${RATIO_KEYS[option]}`)}</span>
+                      <span>
+                        {t(`images.probe.ratio.${RATIO_KEYS[option]}`)}
+                      </span>
                     </label>
                   );
                 })}
@@ -204,7 +214,9 @@ export default function EngineProbeDialog({
         <DialogFooter>
           {runId ? (
             <Button asChild variant="outline" size="lg" className="min-h-11">
-              <Link href={`/app/runs/${runId}`}>{t("images.probe.viewRun")}</Link>
+              <Link href={`/app/runs/${runId}`}>
+                {t("images.probe.viewRun")}
+              </Link>
             </Button>
           ) : null}
           <Button
@@ -242,28 +254,32 @@ function ProbeRunStatus({ runId }: { runId: string }) {
 
   const generated = [...events]
     .reverse()
-    .find((e) => e.type === "image.generated")?.data as ImageGeneratedData | undefined;
-  const switched = events.find((e) => e.type === "image.engine_switched")?.data as
-    | EngineSwitchedData
-    | undefined;
+    .find((e) => e.type === "image.generated")?.data as
+    ImageGeneratedData | undefined;
+  const switched = events.find((e) => e.type === "image.engine_switched")
+    ?.data as EngineSwitchedData | undefined;
   const blocked = events.find((e) => e.type === "guardrail.blocked")?.data as
-    | GuardrailBlockedData
-    | undefined;
+    GuardrailBlockedData | undefined;
   const terminalEvent = events.find(
-    (e) => e.type === "run.succeeded" || e.type === "run.failed" || e.type === "run.cancelled",
+    (e) =>
+      e.type === "run.succeeded" ||
+      e.type === "run.failed" ||
+      e.type === "run.cancelled",
   );
   const terminal = terminalEvent?.data as TerminalData | undefined;
   const result = terminal?.result as Partial<ImageProbeResult> | undefined;
   const last = events.at(-1);
-  const progress = [...events].reverse().find((e) => e.type === "run.progress")?.data as
-    | ProgressData
-    | undefined;
+  const progress = [...events].reverse().find((e) => e.type === "run.progress")
+    ?.data as ProgressData | undefined;
 
   let statusText = t("images.probe.running");
   if (last?.type === "status.waiting_quota") {
     const data = last.data as unknown as WaitingQuotaData;
     statusText = data.resource
-      ? t("images.waiting.engine", { engine: engineLabel(data.resource), position: data.position })
+      ? t("images.waiting.engine", {
+          engine: engineLabel(data.resource),
+          position: data.position,
+        })
       : t("runs.events.waitingQuota", { position: data.position });
   } else if (progress?.messageKey === "images.progress.rendering") {
     statusText = t("images.progress.rendering", {
@@ -273,7 +289,8 @@ function ProbeRunStatus({ runId }: { runId: string }) {
 
   const safetyAction = result?.safetyAction ?? generated?.safetyAction;
   const safetyKey = safetyAction ? `images.safety.${safetyAction}` : null;
-  const failureCode = terminal?.code ?? blocked?.reasonCode ?? errorCode ?? null;
+  const failureCode =
+    terminal?.code ?? blocked?.reasonCode ?? errorCode ?? null;
 
   return (
     <div className="flex flex-col gap-3">
@@ -284,7 +301,11 @@ function ProbeRunStatus({ runId }: { runId: string }) {
       ) : null}
       {!terminalEvent && !errorCode ? (
         <div className="flex flex-col gap-2">
-          <p className="text-body text-neutral-fg2" role="status" aria-live="polite">
+          <p
+            className="text-body text-neutral-fg2"
+            role="status"
+            aria-live="polite"
+          >
             {statusText}
           </p>
           {typeof progress?.percent === "number" ? (
@@ -294,10 +315,14 @@ function ProbeRunStatus({ runId }: { runId: string }) {
       ) : null}
       {generated ? (
         <div className="flex flex-col gap-2">
-          <h3 className="text-body font-semibold text-neutral-fg1">{t("images.probe.result")}</h3>
+          <h3 className="text-body font-semibold text-neutral-fg1">
+            {t("images.probe.result")}
+          </h3>
           <GenerationThumb
             generationId={generated.generationId}
-            alt={t("images.generated.alt", { engine: engineLabel(generated.engineId) })}
+            alt={t("images.generated.alt", {
+              engine: engineLabel(generated.engineId),
+            })}
             width={generated.width}
             height={generated.height}
           />
@@ -315,7 +340,13 @@ function ProbeRunStatus({ runId }: { runId: string }) {
           {safetyKey && t.has(safetyKey) ? (
             <>
               <dt className="text-neutral-fg3">{t("images.probe.safety")}</dt>
-              <dd className={safetyAction === "needs_review" ? "font-semibold text-status-warning-fg" : "text-neutral-fg1"}>
+              <dd
+                className={
+                  safetyAction === "needs_review"
+                    ? "font-semibold text-status-warning-fg"
+                    : "text-neutral-fg1"
+                }
+              >
                 {t(safetyKey)}
               </dd>
             </>

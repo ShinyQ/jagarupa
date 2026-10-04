@@ -9,6 +9,7 @@ import {
   DataTableShell,
 } from "@/components/data/data-table-shell";
 import { PaginationBar } from "@/components/data/pagination-bar";
+import { denseLink, denseTable, opsField } from "@/components/ops/dense";
 import { Badge, type BadgeColor } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
@@ -21,6 +22,7 @@ import {
 } from "@/components/ui/table";
 import { formatRupiah } from "@/lib/i18n/format";
 import type { EvalResultItem } from "@/lib/types/eval";
+import { cn } from "@/lib/utils";
 
 import { BriefResultSheet } from "./brief-result-sheet";
 import { num, seconds } from "./eval-format";
@@ -33,7 +35,7 @@ const OUTCOME_COLOR: Record<string, BadgeColor> = {
   passed: "success",
   needs_review: "warning",
   partial: "warning",
-  refused: "informative",
+  refused: "danger",
   error: "danger",
 };
 
@@ -60,7 +62,7 @@ export function ResultsTable({ items }: { items: EvalResultItem[] }) {
         description={t("results.description")}
         actions={
           engines.length > 1 ? (
-            <label className="flex items-center gap-2 text-body text-neutral-fg2">
+            <label className="flex items-center gap-2 text-caption font-semibold text-neutral-fg2">
               {t("results.engineFilter")}
               <select
                 value={engine}
@@ -68,7 +70,7 @@ export function ResultsTable({ items }: { items: EvalResultItem[] }) {
                   setEngine(e.target.value);
                   setPage(1);
                 }}
-                className="min-h-8 rounded-sm border border-neutral-stroke1 bg-card px-2 text-body text-neutral-fg1 outline-hidden focus-ring"
+                className={cn(opsField, "w-auto min-w-40 font-mono text-[13px]")}
               >
                 <option value="">{t("results.allEngines")}</option>
                 {engines.map((e) => (
@@ -101,20 +103,20 @@ export function ResultsTable({ items }: { items: EvalResultItem[] }) {
           <EmptyState title={t("results.empty")} description={t("results.description")} size="sm" />
         ) : (
           <DataTableScrollRegion>
-            <Table>
+            <Table className={denseTable}>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("results.colThumb")}</TableHead>
                   <TableHead>{t("results.colBrief")}</TableHead>
                   <TableHead>{t("results.colEngine")}</TableHead>
                   <TableHead>{t("results.colOutcome")}</TableHead>
-                  <TableHead>{t("results.colLoops")}</TableHead>
+                  <TableHead className="text-right">{t("results.colLoops")}</TableHead>
                   <TableHead>{t("results.colVerdict")}</TableHead>
-                  <TableHead>{t("results.colBrand")}</TableHead>
-                  <TableHead>{t("results.colSlop")}</TableHead>
+                  <TableHead className="text-right">{t("results.colBrand")}</TableHead>
+                  <TableHead className="text-right">{t("results.colSlop")}</TableHead>
                   <TableHead>{t("results.colJudge")}</TableHead>
-                  <TableHead>{t("results.colLatency")}</TableHead>
-                  <TableHead>{t("results.colCost")}</TableHead>
+                  <TableHead className="text-right">{t("results.colLatency")}</TableHead>
+                  <TableHead className="text-right">{t("results.colCost")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -129,7 +131,7 @@ export function ResultsTable({ items }: { items: EvalResultItem[] }) {
                           src={thumb?.url}
                           alt={t("results.thumbAlt", { brief: r.briefId, channel: thumb?.channelId ?? "" })}
                           fallbackLabel={t("results.noThumb")}
-                          className="size-12"
+                          className="size-12 rounded-md"
                         />
                       </TableCell>
                       <TableCell>
@@ -137,34 +139,36 @@ export function ResultsTable({ items }: { items: EvalResultItem[] }) {
                           type="button"
                           onClick={() => setOpen(item)}
                           aria-label={t("results.open", { brief: r.briefId })}
-                          className="min-h-11 rounded-sm font-mono text-body text-brand-foreground underline-offset-2 outline-hidden focus-ring hover:underline"
+                          className={cn(denseLink, "font-mono text-[13px] font-medium")}
                         >
                           {r.briefId}
                         </button>
                       </TableCell>
-                      <TableCell className="font-mono">{r.engineServed ?? r.engineRequested}</TableCell>
+                      <TableCell className="font-mono text-[13px]">{r.engineServed ?? r.engineRequested}</TableCell>
                       <TableCell>
                         <Badge appearance="tint" color={OUTCOME_COLOR[r.outcome ?? ""] ?? "neutral"}>
                           {t(`results.outcome.${r.outcome ?? "none"}`)}
                         </Badge>
                       </TableCell>
-                      <TableCell className="metric">{r.loopsUsed ?? none}</TableCell>
+                      <TableCell className="text-right">{r.loopsUsed ?? none}</TableCell>
                       <TableCell>
                         {r.finalGate ? t(`sheet.verdict.${r.finalGate.verdict}`) : none}
                       </TableCell>
-                      <TableCell className="metric">{num(r.finalGate?.brandScore, locale, 1) ?? none}</TableCell>
-                      <TableCell className="metric">{num(r.finalGate?.slopScore, locale, 1) ?? none}</TableCell>
+                      <TableCell className="text-right">{num(r.finalGate?.brandScore, locale, 1) ?? none}</TableCell>
+                      <TableCell className="text-right">{num(r.finalGate?.slopScore, locale, 1) ?? none}</TableCell>
                       <TableCell>
-                        {r.judgment
-                          ? r.judgment.pass
-                            ? t("results.judgePass")
-                            : t("results.judgeFail")
-                          : t("results.judgeNone")}
+                        {r.judgment ? (
+                          <Badge appearance="tint" color={r.judgment.pass ? "success" : "danger"} size="sm">
+                            {r.judgment.pass ? t("results.judgePass") : t("results.judgeFail")}
+                          </Badge>
+                        ) : (
+                          <span className="text-neutral-fg3">{t("results.judgeNone")}</span>
+                        )}
                       </TableCell>
-                      <TableCell className="metric whitespace-nowrap">
+                      <TableCell className="text-right whitespace-nowrap">
                         {latency === null ? none : t("common.seconds", { value: latency })}
                       </TableCell>
-                      <TableCell className="metric whitespace-nowrap">
+                      <TableCell className="text-right whitespace-nowrap">
                         {r.costIdr != null ? formatRupiah(r.costIdr) : none}
                       </TableCell>
                     </TableRow>

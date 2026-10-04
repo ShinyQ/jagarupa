@@ -13,8 +13,10 @@ async def run(state: KitState) -> list[RunEventOut]:
     if state.logo_image is None or state.logo_asset is None:
         return []
     rules = state.deps.catalogs.tips["logoQuality"]
-    result = await logo_mod.clean(state.logo_image, state.deps.library.ai.segmenter, rules)
-    state.segmentations += 1
+    source = state.logo_rgba if state.logo_rgba is not None else state.logo_image
+    result = await logo_mod.clean(source, state.deps.library.ai.segmenter, rules)
+    if result.segmented:
+        state.segmentations += 1
     state.logo = result
     if result.rgba is None:
         return []
