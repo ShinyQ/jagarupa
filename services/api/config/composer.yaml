@@ -8,6 +8,13 @@ contrast:
   largeHeadlineMinPxAt1080: 24
   percentile: 5
   dilatePx: 4
+  # Text on a textured background gets a plate even when the luminance ratio passes: contrast
+  # alone ignores busy detail that breaks legibility (same thresholds as the logo plate). Measured
+  # on the region box-downscaled by `downscale` so preset grain (sigma up to 4) is not detail.
+  busy:
+    laplacianVariance: 350
+    luminanceStd: 42
+    downscale: 4
 upscale:
   max: 1.25
   productMarginPct: 4
@@ -16,6 +23,10 @@ quality:
   maxEncodes: 6
   progressiveBelowKb: 1024
 brandMarginPctOfShortSide: 5
+# Overlays (text plates, logo, halal mark) keep this clearance around the product box; an element
+# whose slot hits it moves to a free band or, when optional, is skipped (`product_clearance`).
+layout:
+  productClearancePctOfShortSide: 2
 grid:
   columns: 12
   outerMarginPctOfShortSide: 5

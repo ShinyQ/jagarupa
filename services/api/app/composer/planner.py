@@ -177,6 +177,7 @@ def compose_channel(
                 text_max_area_pct=pack.textMaxAreaPct,
                 cfg=cfg,
                 halal_mark=None,
+                product_box=out.product_box,
             )
             out.image, out.layout, out.logo = result.image, result.boxes, result.logo
             out.overlay_log, out.findings = result.overlay_log, result.findings
@@ -237,6 +238,7 @@ def compose_channel(
             halal_mark=halal,
             negative_zone=sources.negative_zone,
             force_footer=fixes.force_footer,
+            product_box=out.product_box,
         )
         out.image = result.image
         out.layout, out.logo, out.marks = result.boxes, result.logo, result.marks

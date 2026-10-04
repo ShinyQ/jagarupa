@@ -71,7 +71,7 @@ Pack fields. Seed fields from 006 (unchanged names and values, UMKM entries only
 | `layout` | array | layout boxes (role, box normalized, text, fontFamily, fontPx, contrast, plateColor) as in `composed-asset-input.v1` |
 | `logo` | object or null | `{box, variant primary|on_dark|mono_white|mono_black|wordmark, widthPx}` |
 | `marks` | array | `{type halal_mark|registration_text|ai_label, box, source, certId?}` |
-| `skipped` | array | `{element, reason overlays_not_allowed|no_directive|certificate_expired|text_area_budget|glyphs_missing}` |
+| `skipped` | array | `{element, reason overlays_not_allowed|no_directive|certificate_expired|text_area_budget|glyphs_missing|product_clearance}` |
 | `postFixesApplied`, `postFixesNotApplied` | array of rule ids | |
 | `preflight` | array | channel check results (code-decided only) |
 | `safety` | object or null | `{worstSeverity 0|2|4|6, categories, analyzedAt}` |

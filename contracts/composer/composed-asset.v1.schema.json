@@ -332,7 +332,8 @@
               "no_directive",
               "certificate_expired",
               "text_area_budget",
-              "glyphs_missing"
+              "glyphs_missing",
+              "product_clearance"
             ]
           }
         }
