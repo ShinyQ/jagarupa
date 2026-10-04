@@ -77,7 +77,7 @@ Pack fields. Seed fields from 006 (unchanged names and values, UMKM entries only
 | `safety` | object or null | `{worstSeverity 0|2|4|6, categories, analyzedAt}` |
 | `metadata` | object | `{digitalSourceType compositeSynthetic|trainedAlgorithmicMedia|none, xmpWritten bool, forbiddenFound []}` |
 | `lineage` | object | `{rawGenerationIds[], c2paPresent bool, masterId, libraryAssetIds[], cutoutIds[], gradeRecipeHash, presetId, fonts[], logoVariant}` |
-| `finalVerdictRef` | string or null | 007 `guardian_verdict` id of the latest final stage |
+| `finalVerdictRef` | string or null | 007 `guardian_verdict` id of the latest final stage; written by the 006 final gate step after each evaluation (2026-10-04: nothing wrote it before, so the 011 save refused every asset) |
 | `attempt` | int 1..2 | 2 after a re-compose |
 | `createdAt`, `updatedAt` | datetime | |
 

@@ -137,6 +137,60 @@ async def test_composed_with_default_final_gate_needs_review(campaign_env):
     assert run["state"] == "succeeded" and result["outcome"] == "needs_review"
 
 
+async def test_final_gate_links_each_composed_asset_to_its_latest_final_verdict(campaign_env):
+    """2026-10-04: nothing wrote `finalVerdictRef`, so the save step refused every composed asset
+    (saved 0, failed 2) and the campaign library read score 0. A stale ref from an earlier
+    attempt is replaced by the latest final verdict."""
+    cenv = campaign_env
+    ctx = cenv.ctx(TENANT_A)
+    asset_id = "ca-01JAGARUPAASSET00001"
+
+    class Pass:
+        async def evaluate(self, ctx, candidate, sb, brand, stage, loop):
+            return GuardianVerdict(schemaVersion=1, verdict="pass", judge="first_pass", findings=[])
+
+    class Composer:
+        async def compose(self, ctx, candidate, copy, brand, channels, post_fixes):
+            await cenv.repo.put_doc(
+                ctx,
+                {
+                    "id": asset_id,
+                    "type": "composed_asset",
+                    "runId": candidate.runId,
+                    "status": "composed",
+                    "finalVerdictRef": f"gv-{candidate.runId}-{asset_id}-final-1",
+                },
+            )
+            return ComposeResult(composition="done", asset_ids=[asset_id])
+
+    class FinalGate:
+        async def evaluate(self, ctx, composed, brand):
+            run_id = (await cenv.repo.get_doc(ctx, asset_id, "composed_asset"))["runId"]
+            for attempt in (1, 2):
+                await cenv.repo.put_doc(
+                    ctx,
+                    {
+                        "id": f"gv-{run_id}-{asset_id}-final-{attempt}",
+                        "type": "guardian_verdict",
+                        "runId": run_id,
+                        "stage": "final",
+                        "subjectId": asset_id,
+                        "attempt": attempt,
+                    },
+                )
+            return GuardianVerdict(schemaVersion=1, verdict="pass", judge="final", findings=[])
+
+    hooks.register("guardian", Pass())
+    hooks.register("composer", Composer())
+    hooks.register("final_gate", FinalGate())
+    run_id = await start_campaign(cenv)
+    gate = await wait_gate(cenv, run_id)
+    gate.submit(gate.candidate_ids[0], "u-alpha")
+    await wait_terminal(cenv.env, TENANT_A, run_id, timeout=30)
+    doc = await cenv.repo.get_doc(ctx, asset_id, "composed_asset")
+    assert doc["finalVerdictRef"] == f"gv-{run_id}-{asset_id}-final-2"
+
+
 async def test_g3_without_shield_fails_closed():
     emitted: list[tuple[str, dict]] = []
 
