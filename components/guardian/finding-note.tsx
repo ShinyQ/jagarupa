@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { BookOpen, CircleAlert, Info, OctagonX, TriangleAlert } from "lucide-react";
 
 import { PlaybookCitationChip } from "@/components/rules/playbook-citation-chip";
+import { hasArgs } from "@/lib/i18n/message-args";
 import type { GuardianFinding, GuardianSeverity } from "@/lib/types/guardian";
 import { cn } from "@/lib/utils";
 
@@ -91,7 +92,7 @@ export function useGuardianText() {
     ];
     const values = params(finding);
     for (const key of candidates) {
-      if (!key || !isMessage(t, key)) continue;
+      if (!key || !isMessage(t, key) || !hasArgs(String(t.raw(key)), values)) continue;
       try {
         return t(key, values);
       } catch {
