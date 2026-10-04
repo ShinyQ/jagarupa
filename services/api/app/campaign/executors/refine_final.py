@@ -19,6 +19,7 @@ from app.campaign.executors.common import (
     blocked_candidate,
     composite_and_store,
     guard,
+    image_size,
     new_candidate_id,
     out,
     render,
@@ -28,7 +29,21 @@ from app.campaign.executors.common import (
 from app.campaign.executors.image import build_op, count_filter_loop, gen_size, placement, target
 from app.campaign.executors.references import live_references
 from app.campaign.executors.state import CampaignState, FinalReady, Generated, Picked, SpecsReady
-from app.campaign.models import ReferenceItem
+from app.campaign.models import Candidate, ReferenceItem
+
+
+def _base_box(
+    base: Candidate, stored: bytes, size: tuple[int, int]
+) -> tuple[int, int, int, int] | None:
+    """The picked draft's product box (where composite-back really pasted it) at `size`."""
+    if base.composite is None:
+        return None
+    bw, bh = image_size(stored)
+    if bw <= 0 or bh <= 0:
+        return None
+    x, y, w, h = base.composite.box
+    sx, sy = size[0] / bw, size[1] / bh
+    return round(x * sx), round(y * sy), max(1, round(w * sx)), max(1, round(h * sy))
 
 
 async def run_final(state: CampaignState, wctx: WorkflowContext, loop: int, stage: str) -> None:
@@ -44,11 +59,13 @@ async def run_final(state: CampaignState, wctx: WorkflowContext, loop: int, stag
     if spec is None or base is None or base.workingRef is None:
         await step(wctx, state, "refine_final", "skipped", loop=loop, reason_code="no_spec")
         return
-    base_png = to_png(
-        await state.deps.storage.read(state.ctx, base.workingRef), gen_size(target(state))
-    )
+    size = gen_size(target(state))
+    stored = await state.deps.storage.read(state.ctx, base.workingRef)
+    base_png = to_png(stored, size)
     if loop == 0:
-        op, path, items = build_op(state, spec, "final", base_image=base_png)
+        op, path, items = build_op(
+            state, spec, "final", base_image=base_png, base_box=_base_box(base, stored, size)
+        )
     else:
         op, path, items = build_op(state, spec, "refine", extra_refs=[("previous", base_png)])
         items = [*items, ReferenceItem(assetId=base.id, role="previous_candidate")]

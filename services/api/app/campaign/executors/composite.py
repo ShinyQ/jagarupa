@@ -1,5 +1,6 @@
 """Composite executor (T033, FR-034 to FR-036): every rendered candidate gets the original cutout
-pasted back in code (feathered edge, eroded core equal to the cutout, model shadow kept or a code
+pasted back in code (over the product the engine painted when it painted one, else at the shot
+spec placement; feathered edge, eroded core equal to the cutout, model shadow kept or a code
 contact shadow for generate-only scenes, capped edge color match); the candidate is stored under
 the tenant's `assets/.../runs/<runId>/candidates/` and announced with `candidate.ready`."""
 

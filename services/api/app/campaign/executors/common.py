@@ -271,29 +271,41 @@ async def composite_and_store(
     gen: Any,
 ) -> Candidate | None:
     """Composite the original cutout back (FR-034, FR-035), store the candidate blob and doc,
-    and emit `candidate.ready`."""
-    from app.campaign.composite import composite_back, placement_box
+    and emit `candidate.ready`. The real product replaces any product the engine painted itself
+    (`place_product`); otherwise it goes to the shot spec placement."""
+    from app.campaign.composite import composite_back, place_product, placement_box
 
     if gen.data is None or state.cutout is None:
         return None
     size = image_size(gen.data)
     placement, scale = gen.box_scale
-    box = placement_box(size, placement, scale, state.cutout_wh)
+    planned = placement_box(size, placement, scale, state.cutout_wh)
     light = ((gen.spec or {}).get("lighting") or {}).get("source")
-    # Pillow and NumPy work off the event loop (about 1 s per candidate on 1 vCPU).
+    # Pillow, NumPy and OpenCV work off the event loop (about 1 to 2 s per candidate on 1 vCPU).
+    placed = await asyncio.to_thread(place_product, gen.data, state.cutout, planned)
+    logger.info(
+        "composite placement %s score %.3f box %s planned %s",
+        placed.source,
+        placed.score,
+        list(placed.box),
+        list(planned),
+    )
     data, record = await asyncio.to_thread(
         composite_back,
         gen.data,
         state.cutout,
-        box,
-        code_shadow=gen.path == "generate",
+        placed.box,
+        code_shadow=gen.path == "generate" and placed.source == "planned",
         light_source=light,
+        erase=placed.erase,
     )
     composite = CompositeRecord.model_validate(
         {
             **record,
             "cutoutId": state.product.get("assetId") or "",
             "rawGenerationId": gen.generation_id,
+            "placementSource": placed.source,
+            "detectScore": round(placed.score, 4),
         }
     )
     ref = await state.deps.storage.put_candidate(
