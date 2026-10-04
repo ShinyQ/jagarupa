@@ -32,6 +32,23 @@ def verdict_id(run_id: str, subject_id: str, stage: str, attempt: int) -> str:
     return f"gv-{run_id}-{subject_id}-{stage}-{attempt}"
 
 
+def latest_final_verdict(
+    verdicts: list[dict[str, Any]], asset: dict[str, Any]
+) -> dict[str, Any] | None:
+    """The composed asset's `finalVerdictRef` verdict, else its latest final-stage verdict by
+    attempt (the 009 composed asset does not always carry the ref)."""
+    ref = asset.get("finalVerdictRef")
+    if ref:
+        found = next((v for v in verdicts if v.get("id") == ref), None)
+        if found is not None:
+            return found
+    subject = asset.get("id") or asset.get("composedAssetId")
+    mine = [v for v in verdicts if v.get("stage") == "final" and v.get("subjectId") == subject]
+    if not mine:
+        return None
+    return max(mine, key=lambda v: (int(v.get("attempt") or 1), str(v.get("createdAt") or "")))
+
+
 def fingerprint_id(brand_id: str) -> str:
     return f"ofp-{brand_id}"
 

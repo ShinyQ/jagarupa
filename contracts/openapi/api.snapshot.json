@@ -12207,7 +12207,8 @@
                 "enum": [
                   "passed",
                   "review",
-                  "blocked"
+                  "blocked",
+                  "approved"
                 ],
                 "type": "string"
               },
@@ -12215,7 +12216,7 @@
                 "type": "null"
               }
             ],
-            "description": "Final campaign outcome as a seller verdict",
+            "description": "Seller verdict of the final outcome; approved once the seller approved it",
             "title": "Verdictstatus"
           }
         },

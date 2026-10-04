@@ -38,11 +38,12 @@ const VERDICT: Record<VerdictState, { icon: typeof CheckCircle2; className: stri
   cancelled: { icon: Ban, className: "bg-neutral-bg3 text-neutral-fg1" },
 };
 
-/** Promo verdicts: passed teal, review amber, blocked crimson (same blocks as the Studio result). */
+/** Promo verdicts: passed and approved teal, review amber, blocked crimson (Studio result blocks). */
 const PROMO_VERDICT: Record<PromoVerdict, { icon: typeof CheckCircle2; className: string }> = {
   passed: { icon: ShieldCheck, className: "bg-teal-500 text-white" },
   review: { icon: ShieldAlert, className: "bg-warning text-warning-foreground" },
   blocked: { icon: ShieldX, className: "bg-crimson text-white" },
+  approved: { icon: CheckCircle2, className: "bg-teal-500 text-white" },
 };
 
 export default async function RunDetailPage({

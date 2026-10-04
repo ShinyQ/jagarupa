@@ -16,11 +16,12 @@ const COLOR: Record<RunState, BadgeColor> = {
 
 type Verdict = NonNullable<Run["verdictStatus"]>;
 
-/** Passed teal, review amber, blocked crimson. */
+/** Passed and approved teal, review amber, blocked crimson. */
 const VERDICT_COLOR: Record<Verdict, BadgeColor> = {
   passed: "success",
   review: "warning",
   blocked: "danger",
+  approved: "success",
 };
 
 export function RunStatusBadge({ state }: { state: RunState }) {

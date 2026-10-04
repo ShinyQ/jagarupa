@@ -145,8 +145,9 @@ class RunView(BaseModel):
     title: str | None = Field(default=None, description="Product display name (campaign runs)")
     occasion: str | None = Field(default=None, description="Occasion id of the campaign brief")
     channels: list[str] | None = Field(default=None, description="Channel ids of the brief")
-    verdictStatus: Literal["passed", "review", "blocked"] | None = Field(
-        default=None, description="Final campaign outcome as a seller verdict"
+    verdictStatus: Literal["passed", "review", "blocked", "approved"] | None = Field(
+        default=None,
+        description="Seller verdict of the final outcome; approved once the seller approved it",
     )
 
 

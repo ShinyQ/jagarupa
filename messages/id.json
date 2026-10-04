@@ -200,7 +200,8 @@
         "verdict": {
           "passed": "Siap dibagikan",
           "review": "Cek dulu",
-          "blocked": "Dihentikan"
+          "blocked": "Dihentikan",
+          "approved": "Disetujui"
         }
       },
       "summary": {
@@ -364,6 +365,10 @@
         "blocked": {
           "title": "Dihentikan aturan",
           "body": "Nggak ada yang terbit. Buka di Studio buat tahu alasannya."
+        },
+        "approved": {
+          "title": "Sudah disetujui",
+          "body": "Kamu sudah cek dan menyetujui promo ini. File-nya ada di pustaka Kampanye."
         }
       }
     },
@@ -391,7 +396,8 @@
     "verdict": {
       "passed": "Lolos",
       "review": "Perlu dicek",
-      "blocked": "Diblokir"
+      "blocked": "Diblokir",
+      "approved": "Disetujui"
     },
     "segment": {
       "label": "Tampilkan",

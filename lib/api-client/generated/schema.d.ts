@@ -5997,9 +5997,9 @@ export interface components {
             title?: string | null;
             /**
              * Verdictstatus
-             * @description Final campaign outcome as a seller verdict
+             * @description Seller verdict of the final outcome; approved once the seller approved it
              */
-            verdictStatus?: ("passed" | "review" | "blocked") | null;
+            verdictStatus?: ("passed" | "review" | "blocked" | "approved") | null;
         };
         /** SafeZoneView */
         SafeZoneView: {

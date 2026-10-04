@@ -46,7 +46,7 @@ export type Run = {
   /** Channel ids of the campaign brief. */
   channels?: string[] | null;
   /** Final campaign outcome as a seller verdict. */
-  verdictStatus?: "passed" | "review" | "blocked" | null;
+  verdictStatus?: "passed" | "review" | "blocked" | "approved" | null;
 };
 
 export type RunList = { items: Run[] };

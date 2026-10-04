@@ -200,7 +200,8 @@
         "verdict": {
           "passed": "Ready to share",
           "review": "Check first",
-          "blocked": "Stopped"
+          "blocked": "Stopped",
+          "approved": "Approved"
         }
       },
       "summary": {
@@ -364,6 +365,10 @@
         "blocked": {
           "title": "Stopped by the rules",
           "body": "Nothing was published. Open it in Studio to see why."
+        },
+        "approved": {
+          "title": "Approved",
+          "body": "You checked and approved this promo. Its files are in your Campaigns library."
         }
       }
     },
@@ -391,7 +396,8 @@
     "verdict": {
       "passed": "Passed",
       "review": "Needs a look",
-      "blocked": "Blocked"
+      "blocked": "Blocked",
+      "approved": "Approved"
     },
     "segment": {
       "label": "Show",

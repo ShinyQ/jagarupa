@@ -103,6 +103,35 @@ async def test_verdict_status_mapping(campaign_env):
     assert items[blocked]["heroThumbUrl"] is None
 
 
+async def test_approved_review_run_reads_approved(campaign_env):
+    """2026-10-04: approved "check first" promos kept showing "Needs a look" in History."""
+    seeded = await seed_campaign_run(campaign_env)
+    await store_result(campaign_env, seeded)
+    ctx = campaign_env.ctx(TENANT_A)
+    run = await campaign_env.env.runs.get(ctx, seeded["runId"])
+    run.campaign = {**run.campaign, "outcome": "needs_review"}
+    await campaign_env.env.runs.update(ctx, run)
+    doc = await campaign_env.repo.get_doc(ctx, seeded["result"]["resultId"], "campaign_result")
+    await campaign_env.repo.put_doc(ctx, {**doc, "outcome": "needs_review"})
+    approvals = campaign_env.env.services.approval_repo
+    request = {
+        "id": "ap-01M42Y39R7SSSK0TYS5YC9HFEJ",
+        "type": "approval_request",
+        "tenantId": TENANT_A,
+        "runId": seeded["runId"],
+        "state": "pending",
+        "createdAt": "2026-10-12T04:00:00Z",
+    }
+    await approvals.create(ctx, request)
+    assert (await list_items(campaign_env))[seeded["runId"]]["verdictStatus"] == "review"
+    _, etag = await approvals.get(ctx, request["id"])
+    await approvals.replace(ctx, {**request, "state": "approved"}, etag)
+    assert (await list_items(campaign_env))[seeded["runId"]]["verdictStatus"] == "approved"
+    # Another tenant's approval of the same run id is never read.
+    other = campaign_env.ctx(TENANT_B)
+    assert await approvals.by_run(other, seeded["runId"]) is None
+
+
 async def test_other_tenant_thumbs_never_appear(campaign_env):
     other = await seed_campaign_run(campaign_env, TENANT_B)
     await store_result(campaign_env, other, TENANT_B)

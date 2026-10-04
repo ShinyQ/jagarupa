@@ -16,6 +16,7 @@ const VERDICT_COLOR: Record<NonNullable<Run["verdictStatus"]>, BadgeColor> = {
   passed: "success",
   review: "warning",
   blocked: "danger",
+  approved: "success",
 };
 
 const STATE_COLOR: Record<Run["state"], BadgeColor> = {

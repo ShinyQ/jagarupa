@@ -34,10 +34,12 @@ _OUTCOME_VERDICT = {"passed": "passed", "needs_review": "review", "partial": "re
 SUMMARY_FIELDS = ("heroThumbUrl", "title", "occasion", "channels", "verdictStatus")
 
 
-def verdict_status(run: Run, outcome: str | None) -> str | None:
+def verdict_status(run: Run, outcome: str | None, approved: bool = False) -> str | None:
     if run.state == "blocked":
         return "blocked"
-    return _OUTCOME_VERDICT.get(outcome or "")
+    verdict = _OUTCOME_VERDICT.get(outcome or "")
+    # A seller approval settles a "check first" result; History must not keep asking.
+    return "approved" if approved and verdict is not None else verdict
 
 
 def _str_or_none(value: Any) -> str | None:
@@ -55,6 +57,7 @@ class RunSummaries:
     def __init__(self, services: Any) -> None:
         self.campaign_deps = getattr(services, "campaign_deps", None)
         self.library_deps = getattr(services, "library_deps", None)
+        self.approval_repo = getattr(services, "approval_repo", None)
 
     async def for_runs(self, ctx: TenantContext, runs: list[Run]) -> dict[str, dict[str, Any]]:
         """Summary fields per run id; runs whose fields could not be computed are absent."""
@@ -119,13 +122,20 @@ class RunSummaries:
         title = await title_task if title_task is not None else None
         if title is None:
             title = await self._snapshot_product_name(ctx, source, block)
+        approved = run.kind == "campaign" and await self._approved(ctx, run.id)
         return {
             "heroThumbUrl": thumb,
             "title": title,
             "occasion": _str_or_none(brief.get("occasion")),
             "channels": _channels(brief.get("channels")),
-            "verdictStatus": verdict_status(run, outcome),
+            "verdictStatus": verdict_status(run, outcome, approved),
         }
+
+    async def _approved(self, ctx: TenantContext, run_id: str) -> bool:
+        if self.approval_repo is None:
+            return False
+        found = await self.approval_repo.by_run(ctx, run_id)
+        return found is not None and found[0].get("state") == "approved"
 
     async def _snapshot_product_name(
         self, ctx: TenantContext, run_id: str, block: dict[str, Any]
