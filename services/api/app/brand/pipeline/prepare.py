@@ -36,7 +36,15 @@ async def load_inputs(state: KitState) -> None:
         logo = found.get(data.logoAssetId)
         if logo is not None and is_logo(logo) and logo.files.working is not None:
             state.logo_asset = logo
-            state.logo_image = (await _image(state, logo.files.working, long_edge)).convert("RGB")
+            image = await _image(state, logo.files.working, long_edge)
+            if image.mode == "RGBA":
+                # Transparent logos are flattened on white for the model and the palette fallback.
+                state.logo_rgba = image
+                flat = Image.new("RGB", image.size, (255, 255, 255))
+                flat.paste(image, mask=image.getchannel("A"))
+                state.logo_image = flat
+            else:
+                state.logo_image = image.convert("RGB")
     for asset_id in data.productAssetIds:
         asset = found.get(asset_id)
         if asset is None or not is_product(asset):
