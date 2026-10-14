@@ -155,7 +155,7 @@ jobs:
           echo "provision=$provision" >> "$GITHUB_OUTPUT"
           echo "Trigger: $EVENT_NAME; services: ${services:-none}; provision: $provision"
 
-      - uses: astral-sh/setup-uv@v10.2.0
+      - uses: astral-sh/setup-uv@v10.3.0
         if: steps.preflight.outputs.ready == 'true'
 
       - name: Set up Python
@@ -176,7 +176,7 @@ jobs:
 
       - name: Azure login (OIDC)
         if: steps.preflight.outputs.ready == 'true'
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
