@@ -155,7 +155,7 @@ jobs:
           echo "provision=$provision" >> "$GITHUB_OUTPUT"
           echo "Trigger: $EVENT_NAME; services: ${services:-none}; provision: $provision"
 
-      - uses: astral-sh/setup-uv@v10.2.0
+      - uses: astral-sh/setup-uv@v10.4.2
         if: steps.preflight.outputs.ready == 'true'
 
       - name: Set up Python
